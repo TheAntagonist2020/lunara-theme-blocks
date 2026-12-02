@@ -46,6 +46,37 @@ if ( ! function_exists( 'lunara_get_trailer_placement' ) ) {
 	}
 }
 
+if ( ! function_exists( 'lunara_get_trailer_url' ) ) {
+	/**
+	 * The trailer address stored for a post.
+	 *
+	 * The trailer field of the edit screen wins. A Journal entry with no value
+	 * there falls back to its canonical journal_trailer_url field, so a trailer
+	 * filed through Journal Foundation shows as well.
+	 *
+	 * @param int $post_id Post ID.
+	 * @return string
+	 */
+	function lunara_get_trailer_url( $post_id ) {
+		$post_id = absint( $post_id );
+		if ( $post_id <= 0 ) {
+			return '';
+		}
+
+		$url = get_post_meta( $post_id, '_lunara_trailer_url', true );
+		$url = is_scalar( $url ) ? trim( (string) $url ) : '';
+
+		if ( '' === $url && 'journal' === get_post_type( $post_id ) ) {
+			$url = function_exists( 'lunara_get_journal_field_value' )
+				? lunara_get_journal_field_value( $post_id, 'journal_trailer_url' )
+				: get_post_meta( $post_id, 'journal_trailer_url', true );
+			$url = is_scalar( $url ) ? trim( (string) $url ) : '';
+		}
+
+		return $url;
+	}
+}
+
 if ( ! function_exists( 'lunara_post_has_trailer' ) ) {
 	function lunara_post_has_trailer( $post_id ) {
 		$post_id = absint( $post_id );
@@ -57,7 +88,7 @@ if ( ! function_exists( 'lunara_post_has_trailer' ) ) {
 			return false;
 		}
 
-		$url = get_post_meta( $post_id, '_lunara_trailer_url', true );
+		$url = lunara_get_trailer_url( $post_id );
 		if ( '' === trim( (string) $url ) || ! lunara_is_supported_trailer_url( $url ) ) {
 			return false;
 		}
@@ -421,7 +452,7 @@ if ( ! function_exists( 'lunara_render_trailer_module' ) ) {
 			return '';
 		}
 
-		$url    = isset( $args['url'] ) && '' !== trim( (string) $args['url'] ) ? esc_url_raw( $args['url'] ) : get_post_meta( $post_id, '_lunara_trailer_url', true );
+		$url    = isset( $args['url'] ) && '' !== trim( (string) $args['url'] ) ? esc_url_raw( $args['url'] ) : lunara_get_trailer_url( $post_id );
 		$label  = isset( $args['label'] ) && '' !== trim( (string) $args['label'] ) ? sanitize_text_field( $args['label'] ) : get_post_meta( $post_id, '_lunara_trailer_label', true );
 		$credit = isset( $args['credit'] ) && '' !== trim( (string) $args['credit'] ) ? sanitize_text_field( $args['credit'] ) : get_post_meta( $post_id, '_lunara_trailer_credit', true );
 		$note   = isset( $args['note'] ) && '' !== trim( (string) $args['note'] ) ? sanitize_textarea_field( $args['note'] ) : get_post_meta( $post_id, '_lunara_trailer_note', true );

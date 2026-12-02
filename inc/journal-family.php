@@ -20,6 +20,123 @@ function lunara_journal_field_has_value( $value ) {
 	return ! is_array( $value ) || ! empty( $value );
 }
 
+/**
+ * The seven sub-fields of one Journal source row.
+ *
+ * @return string[]
+ */
+function lunara_journal_source_row_keys() {
+	return array(
+		'source_headline',
+		'source_publication',
+		'source_author',
+		'source_url',
+		'source_published_at',
+		'source_reliability',
+		'source_excerpt',
+	);
+}
+
+/**
+ * Shape a stored source value into a list of rows.
+ *
+ * Every row carries the seven sub-field keys. A row with no value is dropped.
+ * One row stored on its own, without a wrapping list, counts as one row.
+ *
+ * @param mixed $stored Stored source value.
+ * @return array<int,array<string,string>>
+ */
+function lunara_journal_normalize_source_rows( $stored ) {
+	if ( ! is_array( $stored ) || empty( $stored ) ) {
+		return array();
+	}
+
+	$keys = lunara_journal_source_row_keys();
+	if ( array_intersect( $keys, array_keys( $stored ) ) ) {
+		$stored = array( $stored );
+	}
+
+	$rows = array();
+	foreach ( $stored as $item ) {
+		if ( ! is_array( $item ) ) {
+			continue;
+		}
+
+		$row       = array();
+		$has_value = false;
+		foreach ( $keys as $key ) {
+			$value       = isset( $item[ $key ] ) && is_scalar( $item[ $key ] ) ? trim( (string) $item[ $key ] ) : '';
+			$row[ $key ] = $value;
+			if ( '' !== $value ) {
+				$has_value = true;
+			}
+		}
+
+		if ( $has_value ) {
+			$rows[] = $row;
+		}
+	}
+
+	return $rows;
+}
+
+/**
+ * Source rows for a Journal entry, read from post meta only.
+ *
+ * Journal Foundation answers when it is active. Without it the theme reads
+ * both stored shapes itself. A newer entry holds one array in
+ * journal_source_items. An older entry holds a row count there, and one meta
+ * row per sub-field named journal_source_items_{i}_{sub}.
+ *
+ * @param int $post_id Journal post ID.
+ * @return array<int,array<string,string>>
+ */
+function lunara_get_journal_source_rows( $post_id ) {
+	$post_id = absint( $post_id );
+	if ( ! $post_id ) {
+		return array();
+	}
+
+	if ( class_exists( 'Lunara_Journal_Fields' ) && is_callable( array( 'Lunara_Journal_Fields', 'get' ) ) ) {
+		return lunara_journal_normalize_source_rows( Lunara_Journal_Fields::get( $post_id, 'journal_source_items' ) );
+	}
+
+	$stored = get_post_meta( $post_id, 'journal_source_items', true );
+	if ( is_array( $stored ) ) {
+		return lunara_journal_normalize_source_rows( $stored );
+	}
+
+	if ( ! is_scalar( $stored ) || 1 !== preg_match( '/^\d+$/', (string) $stored ) ) {
+		return array();
+	}
+
+	// Older shape: the parent key holds the row count.
+	$count = min( (int) $stored, 50 );
+	$rows  = array();
+	for ( $index = 0; $index < $count; $index++ ) {
+		$row = array();
+		foreach ( lunara_journal_source_row_keys() as $key ) {
+			$row[ $key ] = get_post_meta( $post_id, 'journal_source_items_' . $index . '_' . $key, true );
+		}
+		$rows[] = $row;
+	}
+
+	return lunara_journal_normalize_source_rows( $rows );
+}
+
+/**
+ * Read one Journal field. Canonical Foundation key first, then legacy keys.
+ *
+ * Every value comes from post meta. Journal Foundation reads it when its field
+ * class is loaded. The theme reads it directly otherwise. No field plugin is
+ * called on either path.
+ *
+ * @param int             $post_id       Journal post ID.
+ * @param string          $canonical_key Canonical field name, or '' for legacy keys only.
+ * @param string|string[] $legacy_keys   Historical meta keys, tried in order.
+ * @param mixed           $default       Returned when nothing holds a value.
+ * @return mixed
+ */
 function lunara_get_journal_field_value( $post_id, $canonical_key, $legacy_keys = array(), $default = '' ) {
 	$post_id = absint( $post_id );
 	if ( ! $post_id ) {
@@ -28,9 +145,13 @@ function lunara_get_journal_field_value( $post_id, $canonical_key, $legacy_keys 
 
 	$canonical_key = sanitize_key( (string) $canonical_key );
 	if ( '' !== $canonical_key ) {
-		$value = function_exists( 'get_field' )
-			? get_field( $canonical_key, $post_id )
-			: get_post_meta( $post_id, $canonical_key, true );
+		if ( 'journal_source_items' === $canonical_key ) {
+			$value = lunara_get_journal_source_rows( $post_id );
+		} elseif ( class_exists( 'Lunara_Journal_Fields' ) && is_callable( array( 'Lunara_Journal_Fields', 'get' ) ) ) {
+			$value = Lunara_Journal_Fields::get( $post_id, $canonical_key );
+		} else {
+			$value = get_post_meta( $post_id, $canonical_key, true );
+		}
 
 		if ( lunara_journal_field_has_value( $value ) ) {
 			return $value;
@@ -434,3 +555,76 @@ function lunara_journal_archive_family_body_classes( $classes ) {
 	return array_values( array_unique( $classes ) );
 }
 add_filter( 'body_class', 'lunara_journal_archive_family_body_classes' );
+
+/**
+ * The address of the Journal archive being viewed.
+ *
+ * @return string The archive address, or '' when the request is not a Journal archive.
+ */
+function lunara_journal_archive_open_graph_url() {
+	if ( is_post_type_archive( 'journal' ) ) {
+		$url = get_post_type_archive_link( 'journal' );
+	} elseif ( is_tax( array( 'journal_section', 'journal_topic', 'journal_type' ) ) ) {
+		$url = get_term_link( get_queried_object() );
+	} else {
+		return '';
+	}
+
+	if ( ! is_string( $url ) || '' === $url ) {
+		return '';
+	}
+
+	$paged = absint( get_query_var( 'paged' ) );
+	if ( $paged > 1 ) {
+		$url = get_pagenum_link( $paged, false );
+		$url = is_string( $url ) ? strtok( $url, '?#' ) : '';
+	}
+
+	return (string) $url;
+}
+
+/**
+ * Print the Open Graph tags of a Journal archive with the archive's own address.
+ *
+ * The parent theme's companion prints og:url from the first post of the loop.
+ * On a Journal archive that is the newest entry, so a shared archive link
+ * pointed at one entry. This wraps that one printer in place: while it runs,
+ * an entry address resolves to the archive address. The printer keeps its
+ * position in the head, and every other address lookup on the page is
+ * untouched.
+ */
+function lunara_journal_archive_scope_open_graph_url() {
+	global $wp_filter;
+
+	$archive_url = lunara_journal_archive_open_graph_url();
+	if ( '' === $archive_url || empty( $wp_filter['wp_head']->callbacks[1] ) ) {
+		return;
+	}
+
+	foreach ( $wp_filter['wp_head']->callbacks[1] as $key => $registered ) {
+		$printer = isset( $registered['function'] ) ? $registered['function'] : null;
+		if (
+			! is_array( $printer )
+			|| ! isset( $printer[0], $printer[1] )
+			|| ! is_object( $printer[0] )
+			|| 'output_meta_tags' !== $printer[1]
+			|| 'Blocksy\\OpenGraphMetaData' !== get_class( $printer[0] )
+		) {
+			continue;
+		}
+
+		$wp_filter['wp_head']->callbacks[1][ $key ]['function'] = static function () use ( $printer, $archive_url ) {
+			$as_archive = static function () use ( $archive_url ) {
+				return $archive_url;
+			};
+
+			add_filter( 'post_type_link', $as_archive, PHP_INT_MAX );
+			try {
+				call_user_func( $printer );
+			} finally {
+				remove_filter( 'post_type_link', $as_archive, PHP_INT_MAX );
+			}
+		};
+	}
+}
+add_action( 'wp_head', 'lunara_journal_archive_scope_open_graph_url', 0 );

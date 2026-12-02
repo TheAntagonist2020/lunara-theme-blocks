@@ -2,12 +2,13 @@
 /**
  * Modular Essay Builder — front-end renderer (Design Spec §12 / §19A).
  *
- * Renders the ACF Flexible Content modules registered by Lunara Core
- * (essay_modules on journal entries and posts) after the main content:
- * prose passages, pull-quotes, inset frames, widescreen video spreads, and
- * full-bleed cinematic banners. Every media module carries the spec's
- * media guards — hairline borders and soft drops — via the scoped CSS in
- * style.css. Per the spec's Preview Rule, nothing renders in the editor.
+ * Renders the essay modules stored on journal entries, posts and reviews after
+ * the main content: prose passages, pull-quotes, inset frames, widescreen
+ * video spreads, and full-bleed cinematic banners. The modules are plain post
+ * meta. This file reads them directly and calls no field plugin. Every media
+ * module carries the spec's media guards — hairline borders and soft drops —
+ * via the scoped CSS in style.css. Per the spec's Preview Rule, nothing renders
+ * in the editor.
  *
  * @package Lunara_Film
  */
@@ -16,44 +17,176 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+if ( ! function_exists( 'lunara_essay_module_sub_fields' ) ) {
+	/**
+	 * The sub-fields each essay layout stores.
+	 *
+	 * @return array<string,string[]> Layout name => sub-field names.
+	 */
+	function lunara_essay_module_sub_fields() {
+		return array(
+			'prose'         => array( 'text' ),
+			'pullquote'     => array( 'quote', 'attribution' ),
+			'inset_frame'   => array( 'image', 'caption', 'side' ),
+			'video_spread'  => array( 'video', 'note' ),
+			'cinema_banner' => array( 'image', 'kicker', 'title' ),
+		);
+	}
+}
+
+if ( ! function_exists( 'lunara_get_essay_module_rows' ) ) {
+	/**
+	 * Read the stored essay modules of a post, in order.
+	 *
+	 * The stored shape is the flexible-content one. The essay_modules key holds
+	 * the ordered layout names. Each value sits in its own meta row named
+	 * essay_modules_{i}_{sub}. A list of full rows, each with a layout name and
+	 * its values, is read as well.
+	 *
+	 * @param int $post_id Post ID.
+	 * @return array<int,array<string,mixed>> Rows with a 'layout' key plus the sub-field values.
+	 */
+	function lunara_get_essay_module_rows( $post_id ) {
+		$post_id = (int) $post_id;
+		if ( $post_id <= 0 ) {
+			return array();
+		}
+
+		$stored = get_post_meta( $post_id, 'essay_modules', true );
+		if ( ! is_array( $stored ) || empty( $stored ) ) {
+			return array();
+		}
+
+		$sub_fields = lunara_essay_module_sub_fields();
+		$rows       = array();
+
+		foreach ( array_values( $stored ) as $index => $entry ) {
+			$inline = is_array( $entry ) ? $entry : array();
+			if ( is_array( $entry ) ) {
+				$entry = isset( $entry['acf_fc_layout'] ) ? $entry['acf_fc_layout'] : ( isset( $entry['layout'] ) ? $entry['layout'] : '' );
+			}
+
+			$layout = is_scalar( $entry ) ? (string) $entry : '';
+			if ( ! isset( $sub_fields[ $layout ] ) ) {
+				continue;
+			}
+
+			$row = array( 'layout' => $layout );
+			foreach ( $sub_fields[ $layout ] as $sub_field ) {
+				$value = array_key_exists( $sub_field, $inline )
+					? $inline[ $sub_field ]
+					: get_post_meta( $post_id, 'essay_modules_' . $index . '_' . $sub_field, true );
+
+				$row[ $sub_field ] = is_scalar( $value ) ? $value : '';
+			}
+
+			$rows[] = $row;
+		}
+
+		return $rows;
+	}
+}
+
+if ( ! function_exists( 'lunara_essay_format_prose' ) ) {
+	/**
+	 * Format a stored prose passage the way post content is formatted.
+	 *
+	 * The passage is stored as editor text. Embeds, typography, paragraphs,
+	 * image tags and shortcodes are applied here, in the order WordPress uses
+	 * for post content.
+	 *
+	 * @param string $text Stored editor text.
+	 * @return string
+	 */
+	function lunara_essay_format_prose( $text ) {
+		$text = (string) $text;
+		if ( '' === trim( $text ) ) {
+			return '';
+		}
+
+		if ( isset( $GLOBALS['wp_embed'] ) && is_object( $GLOBALS['wp_embed'] ) ) {
+			$text = $GLOBALS['wp_embed']->run_shortcode( $text );
+			$text = $GLOBALS['wp_embed']->autoembed( $text );
+		}
+
+		$text = wptexturize( $text );
+		$text = wpautop( $text );
+		$text = shortcode_unautop( $text );
+		$text = wp_filter_content_tags( $text );
+		$text = capital_P_dangit( $text );
+		$text = do_shortcode( $text );
+
+		return convert_smilies( $text );
+	}
+}
+
+if ( ! function_exists( 'lunara_essay_video_embed_html' ) ) {
+	/**
+	 * Embed markup for a stored video address.
+	 *
+	 * The stored value is the address the editor pasted. WordPress resolves it
+	 * through its own oEmbed providers. Anything that is not a web address is
+	 * ignored.
+	 *
+	 * @param string $url Stored video address.
+	 * @return string
+	 */
+	function lunara_essay_video_embed_html( $url ) {
+		$url = trim( (string) $url );
+		if ( 1 !== preg_match( '#^https?://#i', $url ) ) {
+			return '';
+		}
+
+		$url = esc_url_raw( $url, array( 'http', 'https' ) );
+		if ( '' === $url ) {
+			return '';
+		}
+
+		$size  = array(
+			'width'  => 640,
+			'height' => 390,
+		);
+		$embed = wp_oembed_get( $url, $size );
+
+		if ( ! $embed && isset( $GLOBALS['wp_embed'] ) && is_object( $GLOBALS['wp_embed'] ) ) {
+			$embed = $GLOBALS['wp_embed']->shortcode( $size, $url );
+		}
+
+		return is_string( $embed ) ? trim( $embed ) : '';
+	}
+}
+
 if ( ! function_exists( 'lunara_render_essay_modules' ) ) {
 	/**
-	 * Build the full module stack for a post. '' when the builder is empty
-	 * or ACF Pro is unavailable — the essay then reads exactly as before.
+	 * Build the full module stack for a post. '' when the post stores no
+	 * modules — the essay then reads exactly as before.
 	 *
 	 * @param int $post_id Post ID.
 	 * @return string
 	 */
 	function lunara_render_essay_modules( $post_id ) {
 		$post_id = (int) $post_id;
-		if ( $post_id <= 0 || ! function_exists( 'have_rows' ) ) {
-			return '';
-		}
-
-		if ( ! have_rows( 'essay_modules', $post_id ) ) {
+		if ( $post_id <= 0 ) {
 			return '';
 		}
 
 		$modules = array();
 
-		while ( have_rows( 'essay_modules', $post_id ) ) {
-			the_row();
-			$layout = (string) get_row_layout();
-
-			switch ( $layout ) {
+		foreach ( lunara_get_essay_module_rows( $post_id ) as $row ) {
+			switch ( $row['layout'] ) {
 				case 'prose':
-					$text = trim( (string) get_sub_field( 'text' ) );
+					$text = trim( lunara_essay_format_prose( $row['text'] ) );
 					if ( '' !== $text ) {
 						$modules[] = '<div class="lunara-essay-module lunara-essay-prose">' . wp_kses_post( $text ) . '</div>';
 					}
 					break;
 
 				case 'pullquote':
-					$quote = trim( (string) get_sub_field( 'quote' ) );
+					$quote = trim( (string) $row['quote'] );
 					if ( '' === $quote ) {
 						break;
 					}
-					$attribution = trim( (string) get_sub_field( 'attribution' ) );
+					$attribution = trim( (string) $row['attribution'] );
 					$html        = '<figure class="lunara-essay-module lunara-essay-pullquote">';
 					$html       .= '<blockquote>' . esc_html( $quote ) . '</blockquote>';
 					if ( '' !== $attribution ) {
@@ -64,12 +197,12 @@ if ( ! function_exists( 'lunara_render_essay_modules' ) ) {
 					break;
 
 				case 'inset_frame':
-					$image_id = (int) get_sub_field( 'image' );
+					$image_id = (int) $row['image'];
 					if ( $image_id <= 0 ) {
 						break;
 					}
-					$caption = trim( (string) get_sub_field( 'caption' ) );
-					$side    = 'left' === get_sub_field( 'side' ) ? 'left' : 'right';
+					$caption = trim( (string) $row['caption'] );
+					$side    = 'left' === $row['side'] ? 'left' : 'right';
 					$img     = wp_get_attachment_image(
 						$image_id,
 						'large',
@@ -93,13 +226,13 @@ if ( ! function_exists( 'lunara_render_essay_modules' ) ) {
 					break;
 
 				case 'video_spread':
-					$embed = trim( (string) get_sub_field( 'video' ) );
+					$embed = lunara_essay_video_embed_html( $row['video'] );
 					if ( '' === $embed ) {
 						break;
 					}
-					$note  = trim( (string) get_sub_field( 'note' ) );
+					$note  = trim( (string) $row['note'] );
 					$html  = '<figure class="lunara-essay-module lunara-essay-video">';
-					$html .= '<div class="lunara-essay-video-frame lunara-essay-media-guard">' . $embed . '</div>'; // oEmbed HTML from ACF, provider-sanitized.
+					$html .= '<div class="lunara-essay-video-frame lunara-essay-media-guard">' . $embed . '</div>'; // oEmbed HTML from WordPress, provider-sanitized.
 					if ( '' !== $note ) {
 						$html .= '<figcaption>' . esc_html( $note ) . '</figcaption>';
 					}
@@ -108,12 +241,12 @@ if ( ! function_exists( 'lunara_render_essay_modules' ) ) {
 					break;
 
 				case 'cinema_banner':
-					$image_id = (int) get_sub_field( 'image' );
+					$image_id = (int) $row['image'];
 					if ( $image_id <= 0 ) {
 						break;
 					}
-					$kicker = trim( (string) get_sub_field( 'kicker' ) );
-					$title  = trim( (string) get_sub_field( 'title' ) );
+					$kicker = trim( (string) $row['kicker'] );
+					$title  = trim( (string) $row['title'] );
 					$img    = wp_get_attachment_image(
 						$image_id,
 						'full',

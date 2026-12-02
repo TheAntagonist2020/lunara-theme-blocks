@@ -65,9 +65,13 @@ function lunara_register_journal_cpt() {
 		'show_in_nav_menus'  => true,
 		'show_in_rest'       => true,   // Gutenberg + REST API
 		'query_var'          => true,
+		// The public model is the same whoever registers the type. Journal
+		// Foundation registers the same slug, archive, feeds and supports.
 		'rewrite'            => array(
 			'slug'       => 'journal',
 			'with_front' => false,
+			'feeds'      => true,
+			'pages'      => true,
 		),
 		'capability_type'    => 'post',
 		'has_archive'        => 'journal',
@@ -89,6 +93,22 @@ function lunara_register_journal_cpt() {
 	register_post_type( 'journal', $args );
 }
 add_action( 'init', 'lunara_register_journal_cpt' );
+
+/**
+ * Keep tags on Journal entries whoever registered the post type.
+ *
+ * Journal Foundation registers on init 5 and the theme on init 10. This runs
+ * after both, so the editor and the REST tags field never lose post_tag when
+ * ownership changes.
+ */
+function lunara_journal_attach_shared_taxonomies() {
+	if ( ! post_type_exists( 'journal' ) || ! taxonomy_exists( 'post_tag' ) ) {
+		return;
+	}
+
+	register_taxonomy_for_object_type( 'post_tag', 'journal' );
+}
+add_action( 'init', 'lunara_journal_attach_shared_taxonomies', 11 );
 
 
 /* =========================================================================

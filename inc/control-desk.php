@@ -7760,7 +7760,11 @@ function lunara_control_desk_trinity_suggest( $review_id, $relation ) {
 }
 
 /**
- * One-click link handler: writes the ACF post-object pair for a relation.
+ * One-click link handler: stores the linked film for a relation.
+ *
+ * It writes the {relation}_movie value only. Older reviews may still hold a
+ * "_{relation}_movie" => "field_lunara_review_..." reference row; readers
+ * accept it, and nothing writes a new one.
  */
 function lunara_control_desk_handle_trinity_link() {
     $review_id = isset( $_POST['review_id'] ) ? (int) $_POST['review_id'] : 0;
@@ -7783,8 +7787,6 @@ function lunara_control_desk_handle_trinity_link() {
     }
 
     update_post_meta( $review_id, $relation . '_movie', $movie_id );
-    // ACF field-key mirror so the picker shows the value in the editor.
-    update_post_meta( $review_id, '_' . $relation . '_movie', 'field_lunara_review_' . $relation . '_movie' );
 
     wp_safe_redirect( lunara_control_desk_admin_url( array( 'tab' => 'reviews' ) ) );
     exit;
