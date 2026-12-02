@@ -213,6 +213,12 @@ if ( ! function_exists( 'lunara_trailer_meta_box_render' ) ) {
 		$credit = get_post_meta( $post->ID, '_lunara_trailer_credit', true );
 		$note   = get_post_meta( $post->ID, '_lunara_trailer_note', true );
 		$placement = lunara_get_trailer_placement( $post->ID );
+
+		// An entry with no address here can still show a trailer from its Journal field. Say so.
+		$fallback_url = '';
+		if ( '' === trim( is_scalar( $url ) ? (string) $url : '' ) && 'journal' === get_post_type( $post->ID ) ) {
+			$fallback_url = lunara_get_trailer_url( $post->ID );
+		}
 		?>
 		<style>
 			.lunara-trailer-meta-field { margin: 0 0 14px; }
@@ -223,12 +229,20 @@ if ( ! function_exists( 'lunara_trailer_meta_box_render' ) ) {
 			.lunara-trailer-meta-field textarea { width: 100%; box-sizing: border-box; }
 			.lunara-trailer-meta-field textarea { height: 72px; resize: vertical; }
 			.lunara-trailer-meta-field .description { margin-top: 4px; font-size: 11px; color: #757575; }
+			.lunara-trailer-meta-fallback code { word-break: break-all; }
 		</style>
 
 		<div class="lunara-trailer-meta-field">
 			<label for="lunara_trailer_url"><?php esc_html_e( 'Trailer URL', 'lunara-film' ); ?></label>
 			<input type="url" id="lunara_trailer_url" name="lunara_trailer_url" value="<?php echo esc_attr( $url ); ?>" placeholder="https://www.youtube.com/watch?v=..." />
 			<p class="description"><?php esc_html_e( 'Paste a YouTube or Vimeo trailer URL.', 'lunara-film' ); ?></p>
+			<?php if ( '' !== $fallback_url ) : ?>
+				<p class="description lunara-trailer-meta-fallback">
+					<?php esc_html_e( 'No URL is set here. This entry falls back to its Journal trailer field (journal_trailer_url):', 'lunara-film' ); ?>
+					<code><?php echo esc_html( $fallback_url ); ?></code>
+					<?php esc_html_e( 'Change or clear that field to change the trailer. A URL entered here is used instead.', 'lunara-film' ); ?>
+				</p>
+			<?php endif; ?>
 		</div>
 
 		<div class="lunara-trailer-meta-field">

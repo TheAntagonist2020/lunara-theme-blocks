@@ -128,6 +128,17 @@ if ( ! function_exists( 'lunara_essay_video_embed_html' ) ) {
 	 * through its own oEmbed providers. Anything that is not a web address is
 	 * ignored.
 	 *
+	 * The provider answer is kept for seven days, so a page render makes no
+	 * outbound request for a video it already knows. A failed lookup is kept
+	 * for ten minutes only. A provider that is down slows one render in that
+	 * window, not every render, and the video returns soon after the provider
+	 * does. This step asks the providers WordPress already trusts and never
+	 * fetches the stored address itself.
+	 *
+	 * An address no provider answers goes to the WordPress embed handler, as
+	 * before. That handler keeps its own answer with the post, so its result
+	 * is not stored a second time here.
+	 *
 	 * @param string $url Stored video address.
 	 * @return string
 	 */
@@ -142,17 +153,27 @@ if ( ! function_exists( 'lunara_essay_video_embed_html' ) ) {
 			return '';
 		}
 
-		$size  = array(
+		$size      = array(
 			'width'  => 640,
 			'height' => 390,
 		);
-		$embed = wp_oembed_get( $url, $size );
+		$cache_key = 'lunara_essay_embed_v1_' . md5( $url . '|' . $size['width'] . 'x' . $size['height'] );
+		$cached    = get_transient( $cache_key );
+		$embed     = is_array( $cached ) && isset( $cached['html'] ) && is_string( $cached['html'] ) ? $cached['html'] : null;
 
-		if ( ! $embed && isset( $GLOBALS['wp_embed'] ) && is_object( $GLOBALS['wp_embed'] ) ) {
-			$embed = $GLOBALS['wp_embed']->shortcode( $size, $url );
+		if ( null === $embed ) {
+			$embed = wp_oembed_get( $url, array_merge( $size, array( 'discover' => false ) ) );
+			$embed = is_string( $embed ) ? trim( $embed ) : '';
+
+			set_transient( $cache_key, array( 'html' => $embed ), '' !== $embed ? 7 * DAY_IN_SECONDS : 10 * MINUTE_IN_SECONDS );
 		}
 
-		return is_string( $embed ) ? trim( $embed ) : '';
+		if ( '' === $embed && isset( $GLOBALS['wp_embed'] ) && is_object( $GLOBALS['wp_embed'] ) ) {
+			$embed = $GLOBALS['wp_embed']->shortcode( $size, $url );
+			$embed = is_string( $embed ) ? trim( $embed ) : '';
+		}
+
+		return $embed;
 	}
 }
 

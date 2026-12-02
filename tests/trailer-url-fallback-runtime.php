@@ -67,5 +67,42 @@ fpf_check( ! lunara_post_has_trailer( 5 ) && '' === lunara_render_trailer_module
 fpf_check( '' === lunara_get_trailer_url( 6 ) && ! lunara_post_has_trailer( 6 ), 'Blank and malformed values read as no trailer.' );
 fpf_check( '' === lunara_get_trailer_url( 0 ) && ! lunara_post_has_trailer( 0 ), 'No post ID reads as no trailer.' );
 
+// The edit-screen box says where a fallback trailer comes from.
+function wp_nonce_field() {}
+function selected( $selected, $current = true ) {
+	if ( (string) $selected === (string) $current ) {
+		echo ' selected="selected"';
+	}
+}
+function esc_textarea( $text ) { return esc_html( $text ); }
+
+function trailer_box_html( $post_id ) {
+	ob_start();
+	lunara_trailer_meta_box_render( (object) array( 'ID' => $post_id ) );
+	return ob_get_clean();
+}
+function trailer_box_url_value( $html ) {
+	return preg_match( '#name="lunara_trailer_url" value="([^"]*)"#', $html, $match ) ? $match[1] : null;
+}
+function trailer_box_fallback_note( $html ) {
+	return preg_match( '#<p class="description lunara-trailer-meta-fallback">(.*?)</p>#s', $html, $match ) ? trim( preg_replace( '/\s+/', ' ', strip_tags( $match[1] ) ) ) : '';
+}
+
+$box = trailer_box_html( 2 );
+fpf_check( '' === trailer_box_url_value( $box ), 'The box does not copy the Journal field into its own URL input.' );
+fpf_check( false !== strpos( trailer_box_fallback_note( $box ), 'https://youtu.be/CANON00002' ) && false !== strpos( trailer_box_fallback_note( $box ), 'journal_trailer_url' ), 'With no URL of its own, the box names the Journal field and shows the address the page uses.' );
+
+$box = trailer_box_html( 1 );
+fpf_check( 'https://www.youtube.com/watch?v=EDITOR0001' === trailer_box_url_value( $box ) && '' === trailer_box_fallback_note( $box ), 'An entry with its own trailer URL shows no fallback note.' );
+fpf_check( '' === trailer_box_fallback_note( trailer_box_html( 3 ) ), 'When both fields hold a value, the box shows no fallback note.' );
+fpf_check( '' === trailer_box_fallback_note( trailer_box_html( 4 ) ), 'A review shows no fallback note.' );
+fpf_check( '' === trailer_box_fallback_note( trailer_box_html( 6 ) ), 'A blank URL with no usable Journal address shows no fallback note.' );
+
+$GLOBALS['fpf_meta'][7]      = array( '_lunara_trailer_url' => '', 'journal_trailer_url' => 'https://youtu.be/CANON00007?a=1&b="><script>x</script>' );
+$GLOBALS['trailer_types'][7] = 'journal';
+$box                         = trailer_box_html( 7 );
+fpf_check( false === strpos( $box, '<script>x</script>' ) && false !== strpos( $box, '&lt;script&gt;x&lt;/script&gt;' ), 'The address in the note is escaped.' );
+fpf_check( false !== strpos( trailer_box_fallback_note( $box ), 'CANON00007' ), 'After the editor saves an empty URL, the note still shows where the trailer comes from.' );
+
 fpf_summary( 'Trailer address fallback' );
 fpf_rerun_with_traps( __FILE__ );

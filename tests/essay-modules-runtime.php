@@ -9,11 +9,32 @@
  * ordered layout names, and each value sits in essay_modules_{i}_{sub}, beside
  * a "_name" => "field_..." reference row. The expected markup for each layout
  * is written out in full, so a change to any tag or class fails here.
+ *
+ * The video layout is also checked for outbound work. A provider answer is
+ * kept, so a second render asks no provider. A failed lookup is retried only
+ * after a short wait.
  */
 require __DIR__ . '/field-plugin-free-fixture.php';
 
 $GLOBALS['essay_oembed_calls'] = array();
 $GLOBALS['essay_state']        = array( 'singular' => true, 'in_loop' => true, 'main' => true, 'post_id' => 1 );
+
+define( 'MINUTE_IN_SECONDS', 60 );
+define( 'DAY_IN_SECONDS', 86400 );
+
+// Transients with a clock the test can move.
+$GLOBALS['essay_now']        = 1000000;
+$GLOBALS['essay_transients'] = array();
+function get_transient( $key ) {
+	if ( ! isset( $GLOBALS['essay_transients'][ $key ] ) || $GLOBALS['essay_transients'][ $key ]['until'] <= $GLOBALS['essay_now'] ) {
+		return false;
+	}
+	return $GLOBALS['essay_transients'][ $key ]['value'];
+}
+function set_transient( $key, $value, $expiration = 0 ) {
+	$GLOBALS['essay_transients'][ $key ] = array( 'value' => $value, 'until' => $GLOBALS['essay_now'] + (int) $expiration );
+	return true;
+}
 
 function add_filter() {}
 function esc_html( $text ) { return htmlspecialchars( (string) $text, ENT_QUOTES, 'UTF-8' ); }
@@ -37,7 +58,7 @@ function do_shortcode( $text ) { return str_replace( '[year]', '2026', $text ); 
 function convert_smilies( $text ) { return $text; }
 function wp_oembed_get( $url, $args = array() ) {
 	$GLOBALS['essay_oembed_calls'][] = array( $url, $args );
-	if ( false !== strpos( $url, 'youtube.example' ) ) {
+	if ( false !== strpos( $url, 'youtube.example' ) && empty( $GLOBALS['essay_provider_down'] ) ) {
 		return '<iframe title="Trailer" width="' . (int) $args['width'] . '" height="' . (int) $args['height'] . '" src="https://www.youtube.example/embed/abc"></iframe>';
 	}
 	return false;
@@ -96,7 +117,14 @@ $expected .= '</section>';
 
 $html = lunara_render_essay_modules( 1 );
 fpf_check( $expected === $html, "The five layouts print the established markup.\n--- expected\n" . $expected . "\n--- actual\n" . $html );
-fpf_check( array( array( 'https://www.youtube.example/watch?v=abc', array( 'width' => 640, 'height' => 390 ) ) ) === $GLOBALS['essay_oembed_calls'], 'The stored video address is resolved once through wp_oembed_get.' );
+fpf_check( array( array( 'https://www.youtube.example/watch?v=abc', array( 'width' => 640, 'height' => 390, 'discover' => false ) ) ) === $GLOBALS['essay_oembed_calls'], 'The stored video address is resolved once through wp_oembed_get, with no fetch of the address itself.' );
+
+// A second render of the same post asks no provider and prints the same markup.
+fpf_check( $expected === lunara_render_essay_modules( 1 ) && 1 === count( $GLOBALS['essay_oembed_calls'] ), 'A second render reuses the provider answer and makes no new lookup.' );
+$GLOBALS['essay_now'] += 6 * DAY_IN_SECONDS;
+fpf_check( $expected === lunara_render_essay_modules( 1 ) && 1 === count( $GLOBALS['essay_oembed_calls'] ), 'The provider answer is still reused six days later.' );
+$GLOBALS['essay_now'] += 2 * DAY_IN_SECONDS;
+fpf_check( $expected === lunara_render_essay_modules( 1 ) && 2 === count( $GLOBALS['essay_oembed_calls'] ), 'After its keep time the provider is asked again, once.' );
 
 // Post 3: optional parts absent, defaults applied, unusable modules skipped.
 $GLOBALS['fpf_meta'][3] = array(
@@ -124,6 +152,49 @@ $html                          = lunara_render_essay_modules( 3 );
 fpf_check( $expected === $html, "Optional parts are omitted and unusable modules are skipped.\n--- expected\n" . $expected . "\n--- actual\n" . $html );
 fpf_check( array( 'https://unknown-host.example/clip' ) === array_column( $GLOBALS['essay_oembed_calls'], 0 ), 'Only a real web address reaches wp_oembed_get; stored markup never does.' );
 fpf_check( false === strpos( $html, 'evil.example' ), 'Stored markup in a video field is never printed.' );
+
+// A lookup that fails is not repeated on every render.
+fpf_check( $expected === lunara_render_essay_modules( 3 ) && 1 === count( $GLOBALS['essay_oembed_calls'] ), 'A failed lookup is not repeated on the next render.' );
+
+// Post 6: the provider is down, then comes back.
+$GLOBALS['fpf_meta'][6]          = array( 'essay_modules' => array( 'video_spread' ), 'essay_modules_0_video' => 'https://www.youtube.example/watch?v=down' );
+$GLOBALS['essay_oembed_calls']   = array();
+$GLOBALS['essay_provider_down']  = true;
+fpf_check( '' === lunara_render_essay_modules( 6 ) && 1 === count( $GLOBALS['essay_oembed_calls'] ), 'With the provider down the video is left out after one attempt.' );
+fpf_check( '' === lunara_render_essay_modules( 6 ) && '' === lunara_render_essay_modules( 6 ) && 1 === count( $GLOBALS['essay_oembed_calls'] ), 'Later renders in the short wait make no new attempt.' );
+$GLOBALS['essay_provider_down'] = false;
+$GLOBALS['essay_now']          += 9 * MINUTE_IN_SECONDS;
+fpf_check( '' === lunara_render_essay_modules( 6 ) && 1 === count( $GLOBALS['essay_oembed_calls'] ), 'Nine minutes later the failed lookup is still not repeated.' );
+$GLOBALS['essay_now'] += 2 * MINUTE_IN_SECONDS;
+$video                 = '<section class="lunara-essay-modules" aria-label="Essay"><figure class="lunara-essay-module lunara-essay-video"><div class="lunara-essay-video-frame lunara-essay-media-guard"><iframe title="Trailer" width="640" height="390" src="https://www.youtube.example/embed/abc"></iframe></div></figure></section>';
+fpf_check( $video === lunara_render_essay_modules( 6 ) && 2 === count( $GLOBALS['essay_oembed_calls'] ), 'After the short wait the provider is asked again and the video returns.' );
+fpf_check( $video === lunara_render_essay_modules( 6 ) && 2 === count( $GLOBALS['essay_oembed_calls'] ), 'A failure is never kept in place of a later provider answer.' );
+
+// Post 7: an address no provider answers goes to the WordPress embed handler.
+// The handler keeps its own answers, so it is asked on each render, and the
+// provider lookup is still not repeated.
+class Essay_Test_Embed {
+	public $calls = array();
+	public function run_shortcode( $text ) { return $text; }
+	public function autoembed( $text ) { return $text; }
+	public function shortcode( $attr, $url = '' ) {
+		$this->calls[] = array( $attr, $url );
+		return ' <a href="' . esc_attr( $url ) . '">' . esc_html( $url ) . '</a> ';
+	}
+}
+$GLOBALS['wp_embed']           = new Essay_Test_Embed();
+$GLOBALS['fpf_meta'][7]        = array( 'essay_modules' => array( 'video_spread', 'video_spread' ), 'essay_modules_0_video' => 'https://handler.example/clip', 'essay_modules_0_note' => 'Handled', 'essay_modules_1_video' => 'https://www.youtube.example/watch?v=known' );
+$GLOBALS['essay_oembed_calls'] = array();
+$handled                       = '<section class="lunara-essay-modules" aria-label="Essay"><figure class="lunara-essay-module lunara-essay-video"><div class="lunara-essay-video-frame lunara-essay-media-guard"><a href="https://handler.example/clip">https://handler.example/clip</a></div><figcaption>Handled</figcaption></figure>';
+$handled                      .= '<figure class="lunara-essay-module lunara-essay-video"><div class="lunara-essay-video-frame lunara-essay-media-guard"><iframe title="Trailer" width="640" height="390" src="https://www.youtube.example/embed/abc"></iframe></div></figure></section>';
+fpf_check( $handled === lunara_render_essay_modules( 7 ), 'An address no provider answers prints what the WordPress embed handler returns.' );
+fpf_check( $handled === lunara_render_essay_modules( 7 ), 'A second render prints the same markup.' );
+fpf_check( array( 'https://handler.example/clip', 'https://www.youtube.example/watch?v=known' ) === array_column( $GLOBALS['essay_oembed_calls'], 0 ), 'Across both renders each address had one provider lookup.' );
+fpf_check(
+	array( array( array( 'width' => 640, 'height' => 390 ), 'https://handler.example/clip' ), array( array( 'width' => 640, 'height' => 390 ), 'https://handler.example/clip' ) ) === $GLOBALS['wp_embed']->calls,
+	'The embed handler is asked only for the address the providers did not answer.'
+);
+unset( $GLOBALS['wp_embed'] );
 
 // Post 4: every module unusable.
 $GLOBALS['fpf_meta'][4] = array( 'essay_modules' => array( 'prose', 'inset_frame' ), 'essay_modules_0_text' => '', 'essay_modules_1_image' => '' );

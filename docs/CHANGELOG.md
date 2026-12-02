@@ -19,7 +19,7 @@ No stored data is migrated. A repeater saved by the field plugin is a row count 
 
 **Journal fields.** `lunara_get_journal_field_value()` no longer calls `get_field()`. It asks `Lunara_Journal_Fields::get()` when Journal Foundation is loaded, and reads post meta itself otherwise. `lunara_get_journal_source_rows()` returns the same seven-key rows from either stored shape. Scalar fields read exactly as before. Source items in the row shape count again in the publish guard and the Control Desk source checks.
 
-**Essay modules.** `inc/essay-builder.php` reads `essay_modules` (the ordered layout names) and `essay_modules_{i}_{sub}` directly. Each layout prints the same markup as before. A video is stored as an address and is resolved through `wp_oembed_get()`. Prose is formatted with the same steps WordPress uses for post content. This keeps stored modules visible. The editor for them belongs to Core.
+**Essay modules.** `inc/essay-builder.php` reads `essay_modules` (the ordered layout names) and `essay_modules_{i}_{sub}` directly. Each layout prints the same markup as before. A video is stored as an address and is resolved through `wp_oembed_get()`. That call has no cache in WordPress, so the theme keeps the provider answer for seven days in a transient (`lunara_essay_embed_v1_{hash}`) and a failed lookup for ten minutes. A warm render makes no outbound request, and a provider that is down slows one render in ten minutes, not every one. The provider step never fetches the stored address itself. An address no provider answers still goes to the WordPress embed handler, which keeps its own answer with the post. Prose is formatted with the same steps WordPress uses for post content. This keeps stored modules visible. The editor for them belongs to Core.
 
 **Where to Watch.** `single-movie.php` calls `lunara_entity_where_to_watch_rows()`, which asks Core's `Lunara_Entity_Meta::get_rows()` when it exists and reads post meta otherwise. The chip markup is unchanged.
 
@@ -31,7 +31,7 @@ No stored data is migrated. A repeater saved by the field plugin is a row count 
 
 **Three small defects.**
 
-- A trailer filed in `journal_trailer_url` now shows. `_lunara_trailer_url` still wins when both are set. Entries that already hold `journal_trailer_url` gain a trailer module and a card badge.
+- A trailer filed in `journal_trailer_url` now shows. `_lunara_trailer_url` still wins when both are set. Entries that already hold `journal_trailer_url` gain a trailer module and a card badge. The "Lunara Film Trailer" box on the edit screen says so: when its own URL is empty and the entry falls back, the box shows the address in use and names the field to change.
 - The archive card alt uses `lunara_get_journal_hero_alt()`, the helper the single entry uses. A card whose image had no stored alt used the entry title; it now uses the caption, then "Lead image for {title}". A card with `journal_image_alt` now uses it.
 - `/journal/` printed `og:url` as the newest entry's permalink. Blocksy Companion prints that tag from `get_permalink()` with no post, which on an archive is the first post of the loop. The theme now wraps that one printer on Journal archives so the tag is the archive address. Other archives (Reviews, terms outside the Journal) go through the same printer and are not changed here; their tags were not measured.
 
