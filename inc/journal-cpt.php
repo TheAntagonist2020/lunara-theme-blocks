@@ -360,14 +360,16 @@ function lunara_journal_meta_box_save( $post_id ) {
 	}
 
 	// Curation v1 — unified homepage feature pin (shared across review + journal feeds).
-	update_post_meta(
+	// An entry that was never pinned gets no "0" rows from an untouched save.
+	lunara_update_post_meta_unless_default(
 		$post_id,
 		'_lunara_home_featured',
-		isset( $_POST['lunara_home_featured'] ) ? '1' : '0'
+		isset( $_POST['lunara_home_featured'] ) ? '1' : '0',
+		'0'
 	);
 
 	$home_feature_order = isset( $_POST['lunara_home_feature_order'] ) ? intval( wp_unslash( $_POST['lunara_home_feature_order'] ) ) : 0;
-	update_post_meta( $post_id, '_lunara_home_feature_order', (string) $home_feature_order );
+	lunara_update_post_meta_unless_default( $post_id, '_lunara_home_feature_order', (string) $home_feature_order, '0' );
 }
 add_action( 'save_post_journal', 'lunara_journal_meta_box_save' );
 

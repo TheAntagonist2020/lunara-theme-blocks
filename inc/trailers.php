@@ -305,8 +305,9 @@ if ( ! function_exists( 'lunara_trailer_meta_box_save' ) ) {
 				continue;
 			}
 
+			// A post with no trailer gets no empty rows from an untouched save.
 			$value = call_user_func( $sanitize_callback, wp_unslash( $_POST[ $field ] ) );
-			update_post_meta( $post_id, '_' . $field, $value );
+			lunara_update_post_meta_unless_default( $post_id, '_' . $field, $value, 'lunara_trailer_placement' === $field ? 'after_first_paragraph' : '' );
 		}
 	}
 }
