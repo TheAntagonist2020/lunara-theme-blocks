@@ -4,6 +4,13 @@ Ideas that are not defects. Each needs three lines and Dalton's yes before any
 agent builds it; features batch into at most one release a quarter. Newest
 first.
 
+## Automatic Journal publication (Journal Foundation 1.6.0) — Dalton, 2026-11-21 and 2026-12-01
+
+- Visitor gains: two or three new Journal entries a day without waiting for someone to press Publish, so `/journal/`, the Home Journal door and the pillar desk stay current.
+- Build cost: an automatic publication step in Journal Foundation 1.6.0 with three modes (`off`, `dry-run`, `on`), a floor ID so no older draft is ever eligible, and a delivery log of the last 200 rows. Dispatch 3.5.0 records a publish gate on each draft it files and never publishes. Theme 3.2.165 lets the publisher ask the featured image guard for its reason first. No new post type, table or outside service.
+- Keep cost: the gate, the daily cap and the guard reason stay under test in three repos. Someone reads the delivery log when an entry is held. The mode and the floor are database options, so they are checked after each deploy. Dispatch needs a working model account; its last live run failed with a billing error.
+- Status: Dalton asked for it on 2026-11-21 and again on 2026-12-01. It ships in dry-run mode, which publishes nothing and logs what it would publish. Turning it on is a separate setting change. The quarterly batch rule still stands: feature releases already landed this quarter, and this proceeds because he asked for it now.
+
 ## Living pillar desk — Dalton, 2026-11-21
 
 - Visitor gains: Journal, Reviews, and the Oscars read as one desk that is moving, with the newest fact and a freshness line on each pillar, on the archives and the Oscars portal as well as the Home doors.

@@ -46,6 +46,37 @@ if ( ! function_exists( 'lunara_get_trailer_placement' ) ) {
 	}
 }
 
+if ( ! function_exists( 'lunara_get_trailer_url' ) ) {
+	/**
+	 * The trailer address stored for a post.
+	 *
+	 * The trailer field of the edit screen wins. A Journal entry with no value
+	 * there falls back to its canonical journal_trailer_url field, so a trailer
+	 * filed through Journal Foundation shows as well.
+	 *
+	 * @param int $post_id Post ID.
+	 * @return string
+	 */
+	function lunara_get_trailer_url( $post_id ) {
+		$post_id = absint( $post_id );
+		if ( $post_id <= 0 ) {
+			return '';
+		}
+
+		$url = get_post_meta( $post_id, '_lunara_trailer_url', true );
+		$url = is_scalar( $url ) ? trim( (string) $url ) : '';
+
+		if ( '' === $url && 'journal' === get_post_type( $post_id ) ) {
+			$url = function_exists( 'lunara_get_journal_field_value' )
+				? lunara_get_journal_field_value( $post_id, 'journal_trailer_url' )
+				: get_post_meta( $post_id, 'journal_trailer_url', true );
+			$url = is_scalar( $url ) ? trim( (string) $url ) : '';
+		}
+
+		return $url;
+	}
+}
+
 if ( ! function_exists( 'lunara_post_has_trailer' ) ) {
 	function lunara_post_has_trailer( $post_id ) {
 		$post_id = absint( $post_id );
@@ -57,7 +88,7 @@ if ( ! function_exists( 'lunara_post_has_trailer' ) ) {
 			return false;
 		}
 
-		$url = get_post_meta( $post_id, '_lunara_trailer_url', true );
+		$url = lunara_get_trailer_url( $post_id );
 		if ( '' === trim( (string) $url ) || ! lunara_is_supported_trailer_url( $url ) ) {
 			return false;
 		}
@@ -182,6 +213,12 @@ if ( ! function_exists( 'lunara_trailer_meta_box_render' ) ) {
 		$credit = get_post_meta( $post->ID, '_lunara_trailer_credit', true );
 		$note   = get_post_meta( $post->ID, '_lunara_trailer_note', true );
 		$placement = lunara_get_trailer_placement( $post->ID );
+
+		// An entry with no address here can still show a trailer from its Journal field. Say so.
+		$fallback_url = '';
+		if ( '' === trim( is_scalar( $url ) ? (string) $url : '' ) && 'journal' === get_post_type( $post->ID ) ) {
+			$fallback_url = lunara_get_trailer_url( $post->ID );
+		}
 		?>
 		<style>
 			.lunara-trailer-meta-field { margin: 0 0 14px; }
@@ -192,12 +229,20 @@ if ( ! function_exists( 'lunara_trailer_meta_box_render' ) ) {
 			.lunara-trailer-meta-field textarea { width: 100%; box-sizing: border-box; }
 			.lunara-trailer-meta-field textarea { height: 72px; resize: vertical; }
 			.lunara-trailer-meta-field .description { margin-top: 4px; font-size: 11px; color: #757575; }
+			.lunara-trailer-meta-fallback code { word-break: break-all; }
 		</style>
 
 		<div class="lunara-trailer-meta-field">
 			<label for="lunara_trailer_url"><?php esc_html_e( 'Trailer URL', 'lunara-film' ); ?></label>
 			<input type="url" id="lunara_trailer_url" name="lunara_trailer_url" value="<?php echo esc_attr( $url ); ?>" placeholder="https://www.youtube.com/watch?v=..." />
 			<p class="description"><?php esc_html_e( 'Paste a YouTube or Vimeo trailer URL.', 'lunara-film' ); ?></p>
+			<?php if ( '' !== $fallback_url ) : ?>
+				<p class="description lunara-trailer-meta-fallback">
+					<?php esc_html_e( 'No URL is set here. This entry falls back to its Journal trailer field (journal_trailer_url):', 'lunara-film' ); ?>
+					<code><?php echo esc_html( $fallback_url ); ?></code>
+					<?php esc_html_e( 'Change or clear that field to change the trailer. A URL entered here is used instead.', 'lunara-film' ); ?>
+				</p>
+			<?php endif; ?>
 		</div>
 
 		<div class="lunara-trailer-meta-field">
@@ -260,8 +305,9 @@ if ( ! function_exists( 'lunara_trailer_meta_box_save' ) ) {
 				continue;
 			}
 
+			// A post with no trailer gets no empty rows from an untouched save.
 			$value = call_user_func( $sanitize_callback, wp_unslash( $_POST[ $field ] ) );
-			update_post_meta( $post_id, '_' . $field, $value );
+			lunara_update_post_meta_unless_default( $post_id, '_' . $field, $value, 'lunara_trailer_placement' === $field ? 'after_first_paragraph' : '' );
 		}
 	}
 }
@@ -421,7 +467,7 @@ if ( ! function_exists( 'lunara_render_trailer_module' ) ) {
 			return '';
 		}
 
-		$url    = isset( $args['url'] ) && '' !== trim( (string) $args['url'] ) ? esc_url_raw( $args['url'] ) : get_post_meta( $post_id, '_lunara_trailer_url', true );
+		$url    = isset( $args['url'] ) && '' !== trim( (string) $args['url'] ) ? esc_url_raw( $args['url'] ) : lunara_get_trailer_url( $post_id );
 		$label  = isset( $args['label'] ) && '' !== trim( (string) $args['label'] ) ? sanitize_text_field( $args['label'] ) : get_post_meta( $post_id, '_lunara_trailer_label', true );
 		$credit = isset( $args['credit'] ) && '' !== trim( (string) $args['credit'] ) ? sanitize_text_field( $args['credit'] ) : get_post_meta( $post_id, '_lunara_trailer_credit', true );
 		$note   = isset( $args['note'] ) && '' !== trim( (string) $args['note'] ) ? sanitize_textarea_field( $args['note'] ) : get_post_meta( $post_id, '_lunara_trailer_note', true );

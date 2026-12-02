@@ -9,6 +9,8 @@ if ( ! defined( 'ABSPATH' ) ) {
     exit;
 }
 
+require_once __DIR__ . '/review-display-meta.php';
+
 if ( ! function_exists( 'lunara_add_post_editorial_meta_box' ) ) {
 
     /**
@@ -143,24 +145,28 @@ if ( ! function_exists( 'lunara_add_post_editorial_meta_box' ) ) {
     function lunara_review_editorial_meta_callback( $post ) {
         wp_nonce_field( 'lunara_review_editorial_controls_nonce', 'lunara_review_editorial_controls_nonce' );
 
-        $lane_label      = get_post_meta( $post->ID, '_lunara_review_lane_label_override', true );
-        $standfirst      = get_post_meta( $post->ID, '_lunara_review_standfirst', true );
-        $pull_quote      = get_post_meta( $post->ID, '_lunara_pull_quote', true );
+        // Text, address and number values go through the editor reader, so a
+        // stale field reference never prints as a value. Checkboxes compare
+        // with '1' and need no reader.
+
+        $lane_label      = lunara_get_review_editor_meta( $post->ID, '_lunara_review_lane_label_override' );
+        $standfirst      = lunara_get_review_editor_meta( $post->ID, '_lunara_review_standfirst' );
+        $pull_quote      = lunara_get_review_editor_meta( $post->ID, '_lunara_pull_quote' );
         if ( '' === $pull_quote ) {
-            $pull_quote = get_post_meta( $post->ID, '_lunara_review_pull_quote', true );
+            $pull_quote = lunara_get_review_editor_meta( $post->ID, '_lunara_review_pull_quote' );
         }
-        $card_image      = get_post_meta( $post->ID, '_lunara_review_card_image', true );
-        $hero_banner     = get_post_meta( $post->ID, '_lunara_review_hero_banner', true );
+        $card_image      = lunara_get_review_editor_meta( $post->ID, '_lunara_review_card_image' );
+        $hero_banner     = lunara_get_review_editor_meta( $post->ID, '_lunara_review_hero_banner' );
         $hide_standfirst = get_post_meta( $post->ID, '_lunara_review_hide_standfirst', true );
-        $archive_url     = get_post_meta( $post->ID, '_lunara_review_archive_url_override', true );
+        $archive_url     = lunara_get_review_editor_meta( $post->ID, '_lunara_review_archive_url_override' );
         $hide_where             = get_post_meta( $post->ID, '_lunara_review_hide_where_card', true );
         $hide_details           = get_post_meta( $post->ID, '_lunara_review_hide_details_card', true );
         $home_hero_featured     = get_post_meta( $post->ID, '_lunara_review_home_hero_featured', true );
-        $home_hero_priority     = get_post_meta( $post->ID, '_lunara_review_home_hero_priority', true );
+        $home_hero_priority     = lunara_get_review_editor_meta( $post->ID, '_lunara_review_home_hero_priority' );
         $featured_shelf_enabled = get_post_meta( $post->ID, '_lunara_review_home_featured_shelf', true );
-        $featured_shelf_priority = get_post_meta( $post->ID, '_lunara_review_home_featured_priority', true );
+        $featured_shelf_priority = lunara_get_review_editor_meta( $post->ID, '_lunara_review_home_featured_priority' );
         $home_featured           = get_post_meta( $post->ID, '_lunara_home_featured', true );
-        $home_feature_order      = get_post_meta( $post->ID, '_lunara_home_feature_order', true );
+        $home_feature_order      = lunara_get_review_editor_meta( $post->ID, '_lunara_home_feature_order' );
         ?>
         <p>
             <label for="lunara_review_lane_label_override"><strong>Lane Label Override</strong></label><br>
@@ -289,30 +295,30 @@ if ( ! function_exists( 'lunara_add_post_editorial_meta_box' ) ) {
             return;
         }
 
-        if ( isset( $_POST['lunara_review_standfirst'] ) ) {
-            update_post_meta( $post_id, '_lunara_review_standfirst', sanitize_textarea_field( wp_unslash( $_POST['lunara_review_standfirst'] ) ) );
-        }
+        // A posted field reference, or an address a sanitizer made from one,
+        // is never stored: the row keeps what it holds.
+        $fields = array(
+            'lunara_review_standfirst'           => 'sanitize_textarea_field',
+            'lunara_pull_quote'                  => 'sanitize_textarea_field',
+            'lunara_review_card_image'           => 'esc_url_raw',
+            'lunara_review_hero_banner'          => 'esc_url_raw',
+            'lunara_review_lane_label_override'  => 'sanitize_text_field',
+            'lunara_review_archive_cta_label'    => 'sanitize_text_field',
+            'lunara_review_archive_url_override' => 'esc_url_raw',
+        );
 
-        if ( isset( $_POST['lunara_pull_quote'] ) ) {
-            update_post_meta( $post_id, '_lunara_pull_quote', sanitize_textarea_field( wp_unslash( $_POST['lunara_pull_quote'] ) ) );
-        }
-
-        if ( isset( $_POST['lunara_review_card_image'] ) ) {
-            update_post_meta( $post_id, '_lunara_review_card_image', esc_url_raw( wp_unslash( $_POST['lunara_review_card_image'] ) ) );
-        }
-
-        if ( isset( $_POST['lunara_review_hero_banner'] ) ) {
-            update_post_meta( $post_id, '_lunara_review_hero_banner', esc_url_raw( wp_unslash( $_POST['lunara_review_hero_banner'] ) ) );
-        }
-
-        foreach ( array( 'lunara_review_lane_label_override', 'lunara_review_archive_cta_label' ) as $field ) {
-            if ( isset( $_POST[ $field ] ) ) {
-                update_post_meta( $post_id, '_' . $field, sanitize_text_field( wp_unslash( $_POST[ $field ] ) ) );
+        foreach ( $fields as $field => $sanitize ) {
+            if ( ! isset( $_POST[ $field ] ) || ! is_scalar( $_POST[ $field ] ) ) {
+                continue;
             }
-        }
 
-        if ( isset( $_POST['lunara_review_archive_url_override'] ) ) {
-            update_post_meta( $post_id, '_lunara_review_archive_url_override', esc_url_raw( wp_unslash( $_POST['lunara_review_archive_url_override'] ) ) );
+            $posted = wp_unslash( (string) $_POST[ $field ] );
+            $value  = call_user_func( $sanitize, $posted );
+            if ( lunara_review_meta_is_field_reference( $posted ) || lunara_review_meta_is_field_reference( $value ) ) {
+                continue;
+            }
+
+            update_post_meta( $post_id, '_' . $field, $value );
         }
 
         update_post_meta( $post_id, '_lunara_review_hide_standfirst', isset( $_POST['lunara_review_hide_standfirst'] ) ? '1' : '0' );

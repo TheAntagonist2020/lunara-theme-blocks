@@ -42,15 +42,17 @@
     cancel=mount(parent,params,false);
    },250);
   }
-  if(movie && window.jQuery){window.jQuery(input).on('change.lunaraReviewStatus',update);}else{input.addEventListener('change',update);input.addEventListener('input',update);}
+  if(movie && window.jQuery){window.jQuery(input).on('change.lunaraReviewStatus input.lunaraReviewStatus',update);}else{input.addEventListener('change',update);input.addEventListener('input',update);}
   update();
  }
  function scan() {
   ['theme_echo','counter_program','career_context'].forEach(function (role) {
    var legacy=document.getElementById('lunara_'+role);if(legacy){bind(legacy,false);}
-   var movie=document.querySelector('[data-key="field_lunara_review_'+role+'_movie"] select');if(movie){bind(movie,true);}
+   /* The film picker is found by its input name. Older picker markup is the fallback. */
+   var name=role+'_movie';
+   var movie=document.querySelector('select[name="'+name+'"],input[name="'+name+'"],select[name$="['+name+']"],input[name$="['+name+']"]') || document.querySelector('[data-key="field_lunara_review_'+role+'_movie"] select');
+   if(movie){bind(movie,true);}
   });
  }
  if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',scan);}else{scan();}
- if(window.acf && window.acf.addAction){window.acf.addAction('ready',scan);window.acf.addAction('append',scan);}
 }());

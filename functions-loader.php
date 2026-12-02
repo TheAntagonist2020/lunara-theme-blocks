@@ -113,8 +113,8 @@ require_once $lunara_inc . 'hero-delivery.php';
 // compatible responsive set.
 require_once $lunara_inc . 'journal-archive-media.php';
 
-// Layer 11 — Modular Essay Builder (Design Spec §12): renders the ACF
-// flexible-content modules registered by Lunara Core after essay content.
+// Layer 11 — Modular Essay Builder (Design Spec §12): renders the essay
+// modules stored in post meta after essay content. It calls no field plugin.
 require_once $lunara_inc . 'essay-builder.php';
 
 // Layer 12 — Live Global Search (Design Spec §6): REST endpoint + overlay
