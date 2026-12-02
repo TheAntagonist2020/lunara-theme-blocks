@@ -5135,6 +5135,11 @@ function lunara_control_desk_get_journal_growth_checks( $post_id ) {
 
     $thumbnail_id = get_post_thumbnail_id( $post_id );
     $thumbnail_block = $thumbnail_id && function_exists( 'lunara_featured_image_guard_block_reason' ) ? lunara_featured_image_guard_block_reason( $thumbnail_id ) : '';
+    // The same question the publish guard asks. Without it the checks below
+    // read an undefined variable and never report a subject mismatch.
+    $thumbnail_subject_mismatch = $thumbnail_id && function_exists( 'lunara_featured_image_guard_subject_mismatch_reason' )
+        ? lunara_featured_image_guard_subject_mismatch_reason( $post_id, $thumbnail_id )
+        : '';
     $thumbnail_meta  = $thumbnail_id ? wp_get_attachment_metadata( $thumbnail_id ) : array();
     $thumbnail_size  = ! empty( $thumbnail_meta['width'] ) && ! empty( $thumbnail_meta['height'] )
         ? sprintf( '%1$dx%2$d', absint( $thumbnail_meta['width'] ), absint( $thumbnail_meta['height'] ) )
