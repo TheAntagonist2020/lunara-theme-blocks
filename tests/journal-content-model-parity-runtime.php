@@ -138,8 +138,8 @@ parity_run_init(
 		},
 	)
 );
-parity_check( 'Registered by the plugin.' === $GLOBALS['parity_post_types']['journal']['description'], 'The theme yields to a plugin that registered the Journal first.' );
-parity_check( $expected === parity_public_model(), 'The plugin registration carries the same public model.' );
+parity_check( $plugin_args === $GLOBALS['parity_post_types']['journal'], 'The theme yields to a plugin that registered the Journal first, and leaves its arguments alone.' );
+parity_check( $expected === parity_public_model(), 'With matching plugin arguments a visitor sees the same public model under either owner.' );
 parity_check( array( 'journal_section', 'journal_topic', 'journal_type', 'post_tag' ) === parity_object_taxonomies( 'journal' ), 'Under the plugin, Journal entries keep tags and gain sections and topics.' );
 parity_check( in_array( 'post', $GLOBALS['parity_taxonomies']['post_tag']['object_types'], true ), 'Attaching tags to the Journal leaves them on posts.' );
 
