@@ -25,6 +25,13 @@ there; `AGENTS.md` is the single canonical copy.)
 
 ---
 
+## 2026-12-03 — Journal upgrade and theme compatibility checks
+
+- **Built** on the existing drafts. The Control Desk identifies the running Journal and Dispatch entry files and shows one repository when Journal supplies Dispatch. On small phones the home doorway stills use a source width sized to cover the card. [Journal #42](https://github.com/TheAntagonist2020/lunara-plugin-journal-foundation/pull/42) fixes a PHP class collision when WordPress loads Journal before an existing standalone Dispatch plugin.
+- **Verified** in four freshly installed WordPress 7.1.5 databases with SQLite, Core 0.9.0 and no ACF. The combined Journal ran alone and alongside Dispatch 3.4.7 in either load order. After the standalone plugin was deactivated, the next request restored exactly one scheduled worker and preserved its saved setting. On this WordPress version, trying to activate a redundant standalone plugin returned an explanatory error. The separate Foundation 1.6.0 and Dispatch 3.5.0 drafts also ran together. All four cases read Where to Watch and Journal source rows through the theme, returned a native-fields pulse, and kept the test article in draft with dry-run mode. Reproduce with `python tests/tools/verify-revamp/test-revamp.py` from the theme checkout.
+- **Live** unchanged. No code was merged or deployed. No production settings, posts, scheduled jobs or caches were changed.
+- **Holding** the existing release-order decision on Journal #41. The checks above use local fixtures. They do not verify hosting connections, production provider billing or real news delivery.
+
 ## 2026-12-02 — The Journal outage: the cause, and seven releases with no field plugin (not merged, not live)
 
 - **Asked:** Dalton, 2026-12-01: every plugin and the theme need an update, the Journal and Dispatch do not work, there is no news post, and nothing may depend on ACF Pro. Later: "keep going".

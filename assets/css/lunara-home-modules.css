@@ -1217,6 +1217,13 @@ body.home .lunara-home-masthead.lunara-home-doors .lunara-home-door:hover .lunar
     margin-inline: .38em;
   }
 }
+/* Allow a third line of editorial copy on small phones. All three doors
+   reserve the same height; a longer headline can still expand its card. */
+@media (max-width: 360px) {
+  body.home .lunara-home-masthead.lunara-home-doors .lunara-home-door {
+    min-height: max(var(--lunara-home-route-card-min-setting, 126px), 214px) !important;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   body.home .lunara-home-masthead.lunara-home-doors .lunara-home-door-status.is-live .lunara-pillar-desk-mark {
     animation: none !important;
