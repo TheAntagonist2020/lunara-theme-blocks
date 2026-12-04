@@ -6,7 +6,8 @@ const { chromium } = require('playwright-core');
 const assertSquareSurfaces = require('./tools/assert-square-surfaces.cjs');
 const root = path.resolve(__dirname, '..');
 const executablePath = process.env.LUNARA_BROWSER_EXECUTABLE || ['C:/Program Files/Google/Chrome/Application/chrome.exe', '/usr/bin/chromium', '/usr/bin/chromium-browser', '/usr/bin/google-chrome'].find(fs.existsSync);
-const masthead = execFileSync('php', [path.join(__dirname, 'home-front-desk-runtime.php'), '--fixture'], { encoding: 'utf8' });
+const renderDesk = flag => execFileSync('php', [path.join(__dirname, 'home-front-desk-runtime.php'), flag], { encoding: 'utf8' });
+const defaultDesk = renderDesk('--fixture'), deskWithPick = renderDesk('--fixture-with-pick');
 // The Home cover (3.2.130) is the header and the masthead together: the real
 // cover header (no wordmark, 64/56px) with its own printed CSS sits above the
 // masthead, and the budget below is measured from the top of the page.
@@ -26,11 +27,14 @@ const assert = (ok, message, detail) => { checks++; if (!ok) { console.error(JSO
 (async () => {
     const browser = await chromium.launch({ headless: true, executablePath });
     try {
-        for (const width of [320, 390, 640, 641, 820, 821, 1100, 1440]) {
+        for (const width of [320, 360, 361, 390, 640, 641, 820, 821, 1100, 1440]) {
             const page = await browser.newPage({ viewport: { width, height: 1000 }, javaScriptEnabled: false });
             // The live masthead carries the 1663x490 wordmark with the inline
             // sizing the renderer emits. CSS constrains it at each breakpoint.
             const wordmark = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="1663" height="490"><rect width="1663" height="490" fill="#c9a961"/></svg>');
+            // Exercise the actual Oscars artwork as well as its type-only fallback.
+            const hasPick = [320, 361, 641, 821, 1440].includes(width);
+            const masthead = hasPick ? deskWithPick : defaultDesk;
             const withLogo = masthead.replace(/src="https:[^"]+"/g, `src="${still}"`).replace(/srcset="[^"]*"/g, '').replace(/<span class="lunara-home-masthead-logo-fallback">[^<]*<\/span>/, `<img width="1663" height="490" src="${wordmark}" class="lunara-home-masthead-logo" alt="" style="display:block;width:var(--lunara-masthead-logo-w,min(100%,1180px));height:auto;max-height:var(--lunara-masthead-logo-cap,clamp(118px,22vw,312px));object-fit:contain;">`);
             await page.setContent(`<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><style>*,*::before,*::after{box-sizing:border-box}body{margin:0}</style><style>${css}</style><style>${liveTokens}</style>${header.css}</head><body class="home lunara-home-cover lunara-header-takeover lunara-header-cover">${coverHeader}<div id="primary" class="site-main lunara-front-page">${withLogo}<section class="lunara-home-section lunara-home-slot-dispatch"><p class="lunara-home-section-kicker">Journal</p><h2 class="lunara-home-section-title">Fresh movement from the Journal</h2><p class="lunara-home-section-summary">A summary line.</p><h3>A card title</h3></section></div></body></html>`, { waitUntil: 'load' });
             const d = await page.evaluate(() => {
@@ -121,7 +125,11 @@ const assert = (ok, message, detail) => { checks++; if (!ok) { console.error(JSO
             }
             assert(d.doors.every(x => x.height >= (phone ? 181 : 229) && x.height <= 320 && Math.abs(x.labelCenter - center(x)) <= 1 && x.labelSize >= 40 && x.labelColor === 'rgb(224, 196, 129)'), `${label}: the gold labels center on compact doors`, d.doors);
             assert(d.doors.every(x => x.lineFits && x.lineClamp === 'none' && x.lineSize >= 14 && x.statusSize >= 13 && x.ctaHeight >= 44), `${label}: every door shows its whole line, readable status and a 44px Enter cue`, d.doors);
-            assert(d.doors.filter(x => x.frame !== null).length >= 2 && d.emptyFrames === 0 && d.doors.every(x => x.frame === null || x.mediaFit === 'cover'), `${label}: artwork covers each available door frame`, d.doors);
+            assert(d.doors.filter(x => x.frame !== null).length === (hasPick ? 3 : 2) && d.emptyFrames === 0 && d.doors.every(x => x.frame === null || x.mediaFit === 'cover'), `${label}: artwork covers each available door frame`, d.doors);
+            if (width <= 360) {
+                const heights = d.doors.map(door => door.height);
+                assert(Math.max(...heights) - Math.min(...heights) <= 1, `${label}: doors with short and wrapped headlines reserve the same height`, d.doors);
+            }
             assert(d.doors.every(x => x.frame === null || Math.abs(Math.max(x.frame, x.height * 16 / 9) - x.mediaWidth) <= 9), `${label}: door source sizes follow the painted 16:9 cover widths`, d.doors);
             assert(d.doors.every(x => x.radius === '0px'), `${label}: doors have square corners`, d.doors);
             const ratio = narrow ? 16 / 9 : 2.08;

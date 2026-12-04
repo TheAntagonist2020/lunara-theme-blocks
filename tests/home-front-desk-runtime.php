@@ -244,6 +244,10 @@ if ( ! function_exists( 'lunara_home_oscars_selection' ) ) {
 	function lunara_home_oscar_artwork( $kind, $post_id, $use_overrides = true ) { return array( 'image_id' => 3101, 'url' => $GLOBALS['lunara_test']['artwork'][3101], 'has_image' => true ); }
 }
 $sweep = lunara_render_home_front_door();
+if ( in_array( '--fixture-with-pick', $argv ?? array(), true ) ) {
+	echo $sweep;
+	exit( 0 );
+}
 lunara_test_assert( array( 'picks', 'legacy', array(), 1, 0 ) === ( $GLOBALS['lunara_test']['lineup_args'] ?? null ), 'the Oscars door asks the picks lineup for one pick through the published selection' );
 lunara_test_assert( 1 === preg_match( '#<a class="lunara-home-masthead-route lunara-home-door is-door-oscars has-image" href="https://example.test/oscars/">(.+?)</a>#s', $sweep, $oscars_door ), 'the Oscars door opens the Oscar Ledger' );
 $oscars_image = lunara_test_img_attrs( $oscars_door[1], 'lunara-home-door-media' );

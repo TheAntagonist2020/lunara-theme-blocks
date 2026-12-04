@@ -1503,6 +1503,10 @@ if ( ! function_exists( 'lunara_sanitize_attachment_image_attributes' ) ) {
         $attr['srcset'] = $sanitized;
         if ( false === strpos( $sanitized, ',' ) ) {
             unset( $attr['sizes'] );
+        } elseif ( isset( $attr['sizes'], $attr['class'] ) && in_array( 'lunara-home-door-media', preg_split( '/\s+/', (string) $attr['class'] ), true ) ) {
+            // WordPress adds auto to lazy attachments. For a covered door,
+            // auto measures the narrow box and ignores the wider 16:9 crop.
+            $attr['sizes'] = preg_replace( '/^auto\s*,\s*/i', '', (string) $attr['sizes'], 1 );
         }
 
         return $attr;

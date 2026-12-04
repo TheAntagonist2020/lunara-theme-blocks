@@ -3841,7 +3841,7 @@ function lunara_control_desk_get_system_status() {
             'state' => lunara_control_desk_oscars_plugin_state( $aat_version ),
             'note'  => sprintf(
                 /* translators: %s: the oldest plugin version the theme's seams accept. */
-                __( 'Canonical source: Lunara-Film/lunara-plugin-oscars-ledger. The theme\'s seams need %s or newer.', 'lunara-film' ),
+                __( 'Canonical source: TheAntagonist2020/lunara-plugin-oscars-ledger. The theme\'s seams need %s or newer.', 'lunara-film' ),
                 LUNARA_OSCARS_LEDGER_SEAM
             ),
         ),
@@ -3945,40 +3945,77 @@ function lunara_control_desk_get_omdb_review_state_cards() {
     );
 }
 
+/**
+ * Both admin panels use the plugin that owns Dispatch in this request.
+ * An active standalone copy can still supply Dispatch alongside the new Journal.
+ */
+function lunara_control_desk_journal_plugins() {
+    $bundled = defined( 'LUNARA_JOURNAL_BUNDLED_DISPATCH' ) && LUNARA_JOURNAL_BUNDLED_DISPATCH;
+    $plugins = array(
+        array(
+            'label'   => $bundled ? __( 'Journal (includes Dispatch)', 'lunara-film' ) : __( 'Journal', 'lunara-film' ),
+            'repo'    => 'TheAntagonist2020/lunara-plugin-journal-foundation',
+            'version' => defined( 'LUNARA_JOURNAL_FOUNDATION_VERSION' ) ? LUNARA_JOURNAL_FOUNDATION_VERSION : '',
+            'file'    => defined( 'LUNARA_JOURNAL_FOUNDATION_FILE' ) ? LUNARA_JOURNAL_FOUNDATION_FILE : '',
+            'commit'  => 'LUNARA_JOURNAL_FOUNDATION_COMMIT',
+            'option'  => 'lunara_journal_foundation_deploy_commit',
+        ),
+    );
+
+    if ( ! $bundled ) {
+        $plugins[] = array(
+            'label'   => __( 'Standalone Dispatch', 'lunara-film' ),
+            'repo'    => 'TheAntagonist2020/lunara-plugin-dispatch',
+            'version' => defined( 'LUNARA_DISPATCH_VERSION' ) ? LUNARA_DISPATCH_VERSION : '',
+            'file'    => defined( 'LUNARA_DISPATCH_FILE' ) ? LUNARA_DISPATCH_FILE : '',
+            'commit'  => 'LUNARA_DISPATCH_COMMIT',
+            'option'  => 'lunara_dispatch_deploy_commit',
+        );
+    }
+
+    return $plugins;
+}
+
 function lunara_control_desk_get_source_status() {
-    return array(
+    $cards = array(
         array(
             'label' => __( 'Theme repository', 'lunara-film' ),
-            'value' => 'Lunara-Film/lunara-theme-blocks',
+            'value' => 'TheAntagonist2020/lunara-theme-blocks',
             'state' => 'ready',
             'note'  => __( 'GitHub main is the canonical source; live identity is measured below.', 'lunara-film' ),
         ),
         array(
             'label' => __( 'AI Classic repository', 'lunara-film' ),
-            'value' => 'Lunara-Film/lunara-plugin-ai-assistant-classic',
+            'value' => 'TheAntagonist2020/lunara-plugin-ai-assistant-classic',
             'state' => 'ready',
         ),
         array(
             'label' => __( 'Core repository', 'lunara-film' ),
-            'value' => 'Lunara-Film/lunara-plugin-core',
+            'value' => 'TheAntagonist2020/lunara-plugin-core',
             'state' => 'ready',
         ),
         array(
             'label' => __( 'Oscars repository', 'lunara-film' ),
-            'value' => 'Lunara-Film/lunara-plugin-oscars-ledger',
-            'state' => 'ready',
-        ),
-        array(
-            'label' => __( 'Dispatch repository', 'lunara-film' ),
-            'value' => 'Lunara-Film/lunara-plugin-dispatch',
+            'value' => 'TheAntagonist2020/lunara-plugin-oscars-ledger',
             'state' => 'ready',
         ),
         array(
             'label' => __( 'IMDb Guard repository', 'lunara-film' ),
-            'value' => 'Lunara-Film/lunara-plugin-imdb-guard',
+            'value' => 'TheAntagonist2020/lunara-plugin-imdb-guard',
             'state' => 'ready',
         ),
     );
+
+    foreach ( lunara_control_desk_journal_plugins() as $plugin ) {
+        $cards[] = array(
+            /* translators: %s: plugin name. */
+            'label' => sprintf( __( '%s repository', 'lunara-film' ), $plugin['label'] ),
+            'value' => $plugin['repo'],
+            'state' => 'ready',
+        );
+    }
+
+    return $cards;
 }
 
 function lunara_control_desk_deployed_file_hash( $absolute_file ) {
@@ -4028,12 +4065,12 @@ function lunara_control_desk_get_source_control_status() {
     $plugin_dir    = trailingslashit( WP_PLUGIN_DIR );
     $theme_version = (string) $theme->get( 'Version' );
 
-    return array(
+    $cards = array(
         lunara_control_desk_source_control_card(
             __( 'Live theme', 'lunara-film' ),
             $theme_version,
             get_stylesheet_directory() . '/style.css',
-            'Lunara-Film/lunara-theme-blocks',
+            'TheAntagonist2020/lunara-theme-blocks',
             'LUNARA_THEME_COMMIT',
             'lunara_theme_deploy_commit'
         ),
@@ -4041,7 +4078,7 @@ function lunara_control_desk_get_source_control_status() {
             __( 'Live Core', 'lunara-film' ),
             lunara_control_desk_plugin_file_version( 'lunara-core/lunara-core.php' ),
             $plugin_dir . 'lunara-core/lunara-core.php',
-            'Lunara-Film/lunara-plugin-core',
+            'TheAntagonist2020/lunara-plugin-core',
             'LUNARA_CORE_COMMIT',
             'lunara_core_deploy_commit'
         ),
@@ -4049,23 +4086,15 @@ function lunara_control_desk_get_source_control_status() {
             __( 'Live Oscars', 'lunara-film' ),
             defined( 'AAT_VERSION' ) ? AAT_VERSION : lunara_control_desk_plugin_file_version( 'academy-awards-table-optimized/academy-awards-table.php' ),
             $plugin_dir . 'academy-awards-table-optimized/academy-awards-table.php',
-            'Lunara-Film/lunara-plugin-oscars-ledger',
+            'TheAntagonist2020/lunara-plugin-oscars-ledger',
             'LUNARA_OSCARS_COMMIT',
             'lunara_oscars_deploy_commit'
-        ),
-        lunara_control_desk_source_control_card(
-            __( 'Live Dispatch', 'lunara-film' ),
-            defined( 'LUNARA_DISPATCH_VERSION' ) ? LUNARA_DISPATCH_VERSION : lunara_control_desk_plugin_file_version( 'lunara-dispatch/lunara-dispatch.php' ),
-            $plugin_dir . 'lunara-dispatch/lunara-dispatch.php',
-            'Lunara-Film/lunara-plugin-dispatch',
-            'LUNARA_DISPATCH_COMMIT',
-            'lunara_dispatch_deploy_commit'
         ),
         lunara_control_desk_source_control_card(
             __( 'Live IMDb Guard', 'lunara-film' ),
             lunara_control_desk_plugin_file_version( 'lunara-imdb-guard/lunara-imdb-guard.php' ),
             $plugin_dir . 'lunara-imdb-guard/lunara-imdb-guard.php',
-            'Lunara-Film/lunara-plugin-imdb-guard',
+            'TheAntagonist2020/lunara-plugin-imdb-guard',
             'LUNARA_IMDB_GUARD_COMMIT',
             'lunara_imdb_guard_deploy_commit'
         ),
@@ -4073,11 +4102,30 @@ function lunara_control_desk_get_source_control_status() {
             __( 'Live AI Classic', 'lunara-film' ),
             lunara_control_desk_plugin_file_version( 'lunara-ai-assistant-classic/lunara-ai-assistant-classic.php' ),
             $plugin_dir . 'lunara-ai-assistant-classic/lunara-ai-assistant-classic.php',
-            'Lunara-Film/lunara-plugin-ai-assistant-classic',
+            'TheAntagonist2020/lunara-plugin-ai-assistant-classic',
             'LUNARA_AI_CLASSIC_COMMIT',
             'lunara_ai_classic_deploy_commit'
         ),
     );
+
+    foreach ( lunara_control_desk_journal_plugins() as $plugin ) {
+        /* translators: %s: plugin name. */
+        $label = sprintf( __( 'Live %s', 'lunara-film' ), $plugin['label'] );
+        if ( '' === $plugin['version'] && '' === $plugin['file'] ) {
+            $cards[] = array(
+                'label' => $label,
+                'value' => __( 'Not active', 'lunara-film' ),
+                'state' => 'weak',
+                'note'  => $plugin['repo'],
+            );
+            continue;
+        }
+        $cards[] = lunara_control_desk_source_control_card(
+            $label, $plugin['version'], $plugin['file'], $plugin['repo'], $plugin['commit'], $plugin['option']
+        );
+    }
+
+    return $cards;
 }
 
 function lunara_control_desk_get_request_key( $key, $default = '' ) {
@@ -6269,7 +6317,7 @@ function lunara_control_desk_render_operating_plan_tab() {
         array( __( 'Website changelog', 'lunara-film' ), 'C:\\Users\\silve_i21do49\\OneDrive\\Desktop\\New folder\\LUNARA_WORLD_CHANGELOG.md' ),
         array( __( 'Visual QA / evidence', 'lunara-film' ), 'C:\\Users\\silve_i21do49\\OneDrive\\Desktop\\New folder\\10_VISUAL_EVIDENCE' ),
         array( __( 'Forbidden website artifact path', 'lunara-film' ), 'C:\\Users\\silve_i21do49\\OneDrive\\Documents\\New project' ),
-        array( __( 'Canonical theme repository', 'lunara-film' ), 'github.com/Lunara-Film/lunara-theme-blocks' ),
+        array( __( 'Canonical theme repository', 'lunara-film' ), 'github.com/TheAntagonist2020/lunara-theme-blocks' ),
         array( __( 'Live deployment identity', 'lunara-film' ), __( 'System Status > Deploy Truth (version, deploy time, and SHA256)', 'lunara-film' ) ),
         array( __( 'Latest remote backup', 'lunara-film' ), '/home/151589083/lunara-backups/lunara-review-card-exact-quote-20260601-0408' ),
     );

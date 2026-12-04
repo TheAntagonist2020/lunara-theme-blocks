@@ -162,7 +162,7 @@ function lunara_home_front_door_door_still( $image_url, $image_id = 0, $shared =
 
 	$sizes = function_exists( 'lunara_image_sizes_for' )
 		? lunara_image_sizes_for( 'front-door' )
-		: '(max-width: 640px) max(calc(100vw - 36px - max(32px, 8vw)), 365px), (max-width: 820px) 410px, clamp(409px, 37.33vw, 498px)';
+		: '(max-width: 360px) 380px, (max-width: 640px) max(calc(100vw - 36px - max(32px, 8vw)), 365px), (max-width: 820px) 410px, clamp(409px, 37.33vw, 498px)';
 	$attrs = array(
 		'class'    => 'lunara-home-door-media',
 		'alt'      => '',

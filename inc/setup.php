@@ -907,7 +907,8 @@ if ( ! function_exists( 'lunara_image_sizes_for' ) ) {
             'front-desk-lead'      => '(max-width: 820px) calc(100vw - 36px - max(32px, 8vw)), min(calc(93.2vw - clamp(32px, 8vw, 96px)), 1320px)',
             // A covering still needs its frame's width or the width of its
             // 16:9 source scaled to the frame's height, whichever is greater.
-            'front-door'           => '(max-width: 640px) max(calc(100vw - 36px - max(32px, 8vw)), 365px), (max-width: 820px) 410px, clamp(409px, 37.33vw, 498px)',
+            // At 360px and below, a 214px-tall door needs a 380px still.
+            'front-door'           => '(max-width: 360px) 380px, (max-width: 640px) max(calc(100vw - 36px - max(32px, 8vw)), 365px), (max-width: 820px) 410px, clamp(409px, 37.33vw, 498px)',
             // 3.2.156: the Film Index and the Talent Index cards (one column
             // to 389px, then a fluid auto-fill grid of 158px minimums: 172-241px
             // two-up, 175-187px three-up, 163-194px four-up, 166-172px from
