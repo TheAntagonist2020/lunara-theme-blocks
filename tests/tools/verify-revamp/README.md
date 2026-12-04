@@ -7,3 +7,5 @@ Keep the theme, `lunara-plugin-core`, `lunara-plugin-journal-foundation` and `lu
 The script downloads the pinned WordPress and SQLite packages once and verifies their checksums. Each run installs fresh disposable databases. WordPress blocks outbound requests, email, cron execution and updates. The run needs no site credentials and changes no existing site.
 
 The four cases cover the combined Journal alone, legacy Dispatch loading before or after Journal, and the two separate Foundation and Dispatch drafts. They exercise real plugin activation, the Control Desk, movie and Journal field round trips, the public pulse, and the default dry-run mode. The coexistence cases also deactivate standalone Dispatch and verify its next-request handoff.
+
+The combined case also adds a local image attachment. It checks that WordPress emits the theme's measured source width for a lazy homepage door and retains automatic sizing for other lazy attachments.

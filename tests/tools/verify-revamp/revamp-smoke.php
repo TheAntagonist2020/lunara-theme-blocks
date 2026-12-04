@@ -59,6 +59,10 @@ if ( 'verify-handoff' === $stage ) {
 }
 if ( 'verify' !== $stage ) { exit(1); }
 $combined = 'combined' === $case;
+if ( $combined ) {
+    require __DIR__ . '/home-artwork.php';
+}
+
 smoke_check( get_stylesheet() === 'lunara-theme-blocks' && is_plugin_active( $core ) && is_plugin_active( $journal ), 'Theme and plugin drafts active' );
 smoke_check( ! function_exists( 'get_field' ) && ! defined( 'ACF_VERSION' ), 'ACF absent' );
 smoke_check( post_type_exists( 'journal' ), 'Journal post type registered' );
