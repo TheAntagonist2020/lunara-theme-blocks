@@ -555,3 +555,76 @@ function lunara_journal_archive_family_body_classes( $classes ) {
 	return array_values( array_unique( $classes ) );
 }
 add_filter( 'body_class', 'lunara_journal_archive_family_body_classes' );
+
+/**
+ * The address of the Journal archive being viewed.
+ *
+ * @return string The archive address, or '' when the request is not a Journal archive.
+ */
+function lunara_journal_archive_open_graph_url() {
+	if ( is_post_type_archive( 'journal' ) ) {
+		$url = get_post_type_archive_link( 'journal' );
+	} elseif ( is_tax( array( 'journal_section', 'journal_topic', 'journal_type' ) ) ) {
+		$url = get_term_link( get_queried_object() );
+	} else {
+		return '';
+	}
+
+	if ( ! is_string( $url ) || '' === $url ) {
+		return '';
+	}
+
+	$paged = absint( get_query_var( 'paged' ) );
+	if ( $paged > 1 ) {
+		$url = get_pagenum_link( $paged, false );
+		$url = is_string( $url ) ? strtok( $url, '?#' ) : '';
+	}
+
+	return (string) $url;
+}
+
+/**
+ * Print the Open Graph tags of a Journal archive with the archive's own address.
+ *
+ * The parent theme's companion prints og:url from the first post of the loop.
+ * On a Journal archive that is the newest entry, so a shared archive link
+ * pointed at one entry. This wraps that one printer in place: while it runs,
+ * an entry address resolves to the archive address. The printer keeps its
+ * position in the head, and every other address lookup on the page is
+ * untouched.
+ */
+function lunara_journal_archive_scope_open_graph_url() {
+	global $wp_filter;
+
+	$archive_url = lunara_journal_archive_open_graph_url();
+	if ( '' === $archive_url || empty( $wp_filter['wp_head']->callbacks[1] ) ) {
+		return;
+	}
+
+	foreach ( $wp_filter['wp_head']->callbacks[1] as $key => $registered ) {
+		$printer = isset( $registered['function'] ) ? $registered['function'] : null;
+		if (
+			! is_array( $printer )
+			|| ! isset( $printer[0], $printer[1] )
+			|| ! is_object( $printer[0] )
+			|| 'output_meta_tags' !== $printer[1]
+			|| 'Blocksy\\OpenGraphMetaData' !== get_class( $printer[0] )
+		) {
+			continue;
+		}
+
+		$wp_filter['wp_head']->callbacks[1][ $key ]['function'] = static function () use ( $printer, $archive_url ) {
+			$as_archive = static function () use ( $archive_url ) {
+				return $archive_url;
+			};
+
+			add_filter( 'post_type_link', $as_archive, PHP_INT_MAX );
+			try {
+				call_user_func( $printer );
+			} finally {
+				remove_filter( 'post_type_link', $as_archive, PHP_INT_MAX );
+			}
+		};
+	}
+}
+add_action( 'wp_head', 'lunara_journal_archive_scope_open_graph_url', 0 );

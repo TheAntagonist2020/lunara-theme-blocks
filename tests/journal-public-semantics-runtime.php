@@ -40,6 +40,20 @@ $GLOBALS['jp_config']['retention'][0]['url'] = 'https://example.test/unrelated/'
 jp_assert( false === strpos( jp_render(), 'Retained photographer' ), 'A custom retention destination cannot borrow the latest Journal file exception.' );
 unset( $GLOBALS['jp_meta'][1]['journal_kicker'] );
 $GLOBALS['jp_config']['retention'] = $saved_retention;
+// The archive card and the single entry describe the lead image with the same alt.
+$card_alt = static function ( $post_id ) { $doc = jp_dom( jp_render() ); return $doc->query( '//a[contains(@href,"/journal/fixture-' . $post_id . '/")]//div[@class="lunara-review-grid-poster-wrap"]//img' )->item( 0 )->getAttribute( 'alt' ); };
+jp_assert( 'Film image fixture' === $card_alt( 3 ) && lunara_get_journal_hero_alt( 3 ) === $card_alt( 3 ), 'A stored alt reaches the archive card unchanged.' );
+$GLOBALS['jp_meta'][3]['journal_image_alt'] = 'Stanley Tucci in a museum gallery';
+$GLOBALS['jp_meta'][103]['_wp_attachment_image_alt'] = 'Attachment alt';
+jp_assert( 'Stanley Tucci in a museum gallery' === $card_alt( 3 ) && lunara_get_journal_hero_alt( 3 ) === $card_alt( 3 ), 'The canonical Journal alt wins on the archive card, as on the single entry.' );
+$GLOBALS['jp_meta'][3]['journal_image_alt'] = '';
+jp_assert( 'Attachment alt' === $card_alt( 3 ), 'The attachment alt comes next on the card.' );
+$GLOBALS['jp_meta'][103]['_wp_attachment_image_alt'] = '';
+$GLOBALS['jp_captions'][103] = 'Tucci on set';
+jp_assert( 'Tucci on set' === $card_alt( 3 ), 'Then the attachment caption.' );
+unset( $GLOBALS['jp_captions'][103] );
+jp_assert( 'Lead image for ' . $GLOBALS['jp_posts'][3]->post_title === $card_alt( 3 ) && lunara_get_journal_hero_alt( 3 ) === $card_alt( 3 ), 'With no stored alt the card names the entry it leads, as the single entry does.' );
+unset( $GLOBALS['jp_meta'][3], $GLOBALS['jp_meta'][103] );
 jp_assert( 1 === $dom->query( '//span[contains(@class,"lunara-trailer-card-badge")]' )->length, 'The trailer instance remains on its original story.' );
 jp_assert( 1 === $dom->query( '//article[contains(@class,"is-text-brief")]' )->length, 'The fifth no-art story renders without a broken or fabricated image.' );
 jp_assert( 0 === $dom->query( '//p[contains(@class,"kicker")]' )->length, 'Default archive eyebrow stacks are absent from the actual template.' );

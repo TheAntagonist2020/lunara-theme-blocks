@@ -11,6 +11,57 @@ directly from each repo's `git log`, not reconstructed from memory.
 
 ---
 
+## 2026-12-07 — Theme 3.2.166: the publish guard reports, and the fixes 3.2.165 did not carry
+
+Theme 3.2.165, the entry below, was merged from an early checkpoint of this work and carries the part that removes the field plugin. This release is the rest, on top of it. Every reader, the essay embed cache and the default-row rule are those of 3.2.165 and are not changed here. Journal Foundation 1.7.0 asks the publish guard for its reason when this theme is active, and works without it.
+
+**Stored data, next to 3.2.165.** Nothing 3.2.165 wrote is converted, and no key changed its shape.
+
+- Added: `_lunara_publish_guard_reason` post meta, an array with `reason`, `attachment_id` and `at`. A revert writes it and a later publish that passes deletes it. 3.2.165 does not read it.
+- No longer written: the `_{relation}_movie` => `field_lunara_review_{relation}_movie` row of a Control Desk pairing link. 3.2.165 still wrote it. The rows it wrote stay where they are, and no reader needs them.
+- Added: the action `lunara_featured_image_guard_blocked`. No option, transient or cron hook is added or renamed.
+
+**Publish guard.** The guard still flips a publish back to draft for a placeholder file, a blocked source, or a Dispatch image that does not match its Journal entry. It is not looser. What changed is that it reports. One decision function now serves the save filter and the new `lunara_featured_image_guard_reason( $post_id )`, so automation can ask before it publishes and gets the same answer the save would give. A real revert stores `_lunara_publish_guard_reason` (`reason`, `attachment_id`, `at`) on the post and fires `lunara_featured_image_guard_blocked`, with or without a logged-in user. Before, a cron publish was reverted with no record. A later publish that passes clears the record.
+
+**Pairing links.** The Control Desk link handler stores the linked film and no longer writes a `field_lunara_review_*` reference row. Reference rows from older saves still read. The pairing indicator script finds the film picker by input name, with the older picker markup as a fallback, and no longer touches `window.acf`.
+
+**Four defects, all older than 3.2.165.**
+
+- `/journal/` printed `og:url` as the newest entry's permalink. Blocksy Companion prints that tag from `get_permalink()` with no post, which on an archive is the first post of the loop. The theme now wraps that one printer on Journal archives so the tag is the archive address. Other archives (Reviews, terms outside the Journal) go through the same printer and are not changed here; their tags were not measured.
+- The Control Desk's Journal checks (`lunara_control_desk_get_journal_growth_checks()`) read `$thumbnail_subject_mismatch` and never set it. PHP logged a warning for each listed entry, and the "Image Subject Match" row could not report a mismatch. The function now asks the publish guard, as the editorial signals already did. An entry whose Dispatch image does not match now reads "Blocked image" and "Review required". Test: `tests/control-desk-journal-subject-match-runtime.php`.
+- Site Studio's Homepage order printed a row for The Running Order and for the Oscar Ledger band with no name, and PHP logged twelve warnings for each page view. The row renderer asked a list of six lanes for the eight slugs the order holds. `lunara_site_studio_homepage_specs()` now takes the slugs of the order and returns a spec for each one. The six lanes the presets use are unchanged. Test: `tests/site-studio-home-order-rows-runtime.php`.
+- `unregister_block_style( 'core/image', 'rounded' )` ran on each request for a style the registry never held, so WordPress logged a notice on each request with `WP_DEBUG` on. The block.json style is removed by the `register_block_type_args` filter, as before. The theme now asks the registry first, so a "rounded" image style that other code registers still retires. Test: `tests/public-content-geometry-runtime.php`.
+
+- Tests new in this release: `publish-guard-reporting-runtime.php`, `control-desk-trinity-link-runtime.php`, `journal-archive-open-graph-runtime.php`, `control-desk-journal-subject-match-runtime.php`, `site-studio-home-order-rows-runtime.php` and `essay-modules-core-reader-runtime.php`. The last one covers a line 3.2.165 shipped with no test: with Core's essay reader present, the theme prints the rows Core returns, and the markup is the same as from its own reader. `journal-public-semantics-runtime.php` now measures the archive card alt that 3.2.165 changed, `public-content-geometry-runtime.php` measures the rounded style, and `pairing-editor-browser-runtime.js` measures a film picker found by its input name.
+
+## 2026-12-07 — Theme 3.2.165: the theme reads its own data, with no field plugin
+
+ACF Pro has been inactive on the live site since 2026-11-17 and stays inactive. The theme still asked it for three things, and each one failed silently: the Film Dossier's "Where to Watch" chips, the essay modules on Journal entries, posts and reviews, and Journal source items saved in the older row shape. This release reads all three from post meta. It ships with Journal Foundation 1.6.0, Dispatch 3.4.8, Core 0.9.0 and Oscars Ledger 2.8.30; the plugins deploy first. It merged on 2026-12-07 as [#347](https://github.com/TheAntagonist2020/lunara-theme-blocks/pull/347) and was deployed the same day; the session log entry of 2026-12-07 records the public build `3.2.165+20261207-202435`.
+
+No stored data is migrated. A repeater saved by the field plugin is a row count in the parent key plus one meta row per value, with a `_name` => `field_...` reference row beside each. The new readers accept that shape and a plain array. The reference rows are ignored.
+
+**Journal fields.** `lunara_get_journal_field_value()` no longer calls `get_field()`. It asks `Lunara_Journal_Fields::get()` when Journal Foundation is loaded, and reads post meta itself otherwise. `lunara_get_journal_source_rows()` returns the same seven-key rows from either stored shape. Scalar fields read exactly as before. Source items in the row shape count again in the publish guard and the Control Desk source checks.
+
+**Essay modules.** `inc/essay-builder.php` asks Core's `lunara_get_essay_modules()` for the rows when Core 0.9.0 is loaded. Otherwise it reads `essay_modules` (the ordered layout names) and `essay_modules_{i}_{sub}` itself. Both readers accept the same stored shapes. Each layout prints the same markup as before. A video is stored as an address and is resolved through `wp_oembed_get()`. That call has no cache in WordPress, so the theme keeps the provider answer for seven days in a transient (`lunara_essay_embed_v1_{hash}`) and a failed lookup for ten minutes. A warm render makes no outbound request, and a provider that is down slows one render in ten minutes, not every one. The provider step never fetches the stored address itself. An address no provider answers still goes to the WordPress embed handler, which keeps its own answer with the post. Prose is formatted with the same steps WordPress uses for post content. This keeps stored modules visible. The editor for them belongs to Core.
+
+**Where to Watch.** `single-movie.php` calls `lunara_entity_where_to_watch_rows()`, which asks Core's `Lunara_Entity_Meta::get_rows()` when it exists and reads post meta otherwise. The chip markup is unchanged.
+
+**Journal content model.** `post_tag` is attached to `journal` on init 11, after either owner registers the type. The theme's registration now states `feeds` and `pages` in its rewrite arguments. Journal Foundation 1.6.0 registers the same slug, archive, feeds and supports, so activating it no longer drops tags or `/journal/feed/`.
+
+**Two small defects.**
+
+- A trailer filed in `journal_trailer_url` now shows. `_lunara_trailer_url` still wins when both are set. Entries that already hold `journal_trailer_url` gain a trailer module and a card badge. The "Lunara Film Trailer" box on the edit screen says so: when its own URL is empty and the entry falls back, the box shows the address in use and names the field to change.
+- The archive card alt uses `lunara_get_journal_hero_alt()`, the helper the single entry uses. A card whose image had no stored alt used the entry title; it now uses the caption, then "Lead image for {title}". A card with `journal_image_alt` now uses it.
+
+**Follow-up fixes (found by the end-to-end review, all older than this release).**
+
+- The "Lunara Film Review Controls" box (`inc/editorial-meta.php`, the definition that runs; the copy in `functions.php` is dead) printed a stale `field_lunara_review_hero_banner` reference as the Hero Banner address, and an untouched save stored `http://field_lunara_review_hero_banner`. The box now reads its text, address and number values through `lunara_get_review_editor_meta()`: a stored value that is not a reference prints as stored, a stale reference is resolved by Core's `Lunara_Review_Metadata::read()` when Core is loaded, and is empty otherwise. The save handler never stores a reference or an address made from one. Test: `tests/review-editor-stale-reference-runtime.php`.
+
+- An untouched Classic Editor save of a Journal entry added seven rows that held only defaults: `_lunara_home_featured` and `_lunara_home_feature_order` as `0`, and the five `_lunara_trailer_*` rows. The Journal box and the trailer box now store a value through `lunara_update_post_meta_unless_default()`, which creates no row for a default that every reader already assumes. A row that exists is updated as before, so a removed pin or a cleared trailer is still stored. No stored row is deleted and no reader changed. Test: `tests/editor-default-rows-runtime.php`.
+
+- Tests: `tests/journal-fields-native-runtime.php` replaces the unrun `tests/fixtures/journal-foundation-integration.php`. New: `essay-modules-runtime.php`, `where-to-watch-runtime.php`, `journal-content-model-parity-runtime.php`, `trailer-url-fallback-runtime.php`. Five tests (`journal-fields-native`, `essay-modules`, `where-to-watch`, `trailer-url-fallback` and `review-editor-stale-reference`) define no field plugin function, then run a second time with those functions present as traps that fail when called.
+- Not changed: the live Journal functions still sit in `functions.php`. Moving them into `inc/` is a separate release.
+
 ## 2026-11-21 — Theme 3.2.163: the pillar desk leads
 
 Dalton, on the live desk: it looks plain, and he wants it more dynamic. The logo and the colors stay.

@@ -80,8 +80,16 @@ function lunara_square_global_styles( $data ) {
 }
 add_filter( 'wp_theme_json_data_user', 'lunara_square_global_styles', 99 );
 
+/**
+ * WordPress keeps a block.json style on the block type, and the filter below
+ * removes "rounded" there. The style registry holds only a style that code
+ * registered by hand. Asking it to remove a style it does not hold logs a
+ * notice on every request, so ask first.
+ */
 function lunara_retire_rounded_block_style() {
-    unregister_block_style( 'core/image', 'rounded' );
+    if ( class_exists( 'WP_Block_Styles_Registry' ) && WP_Block_Styles_Registry::get_instance()->is_registered( 'core/image', 'rounded' ) ) {
+        unregister_block_style( 'core/image', 'rounded' );
+    }
 }
 add_action( 'init', 'lunara_retire_rounded_block_style', 100 );
 

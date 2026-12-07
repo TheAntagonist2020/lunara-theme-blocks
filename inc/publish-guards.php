@@ -332,6 +332,104 @@ function lunara_featured_image_guard_set_notice( $post_id, $attachment_id, $reas
     );
 }
 
+/**
+ * The one publish decision for a featured image.
+ *
+ * The save filter and lunara_featured_image_guard_reason() both call this, so
+ * a pre-check and a real save always agree.
+ *
+ * @param int    $post_id      Post ID, or 0 for a post that has no ID yet.
+ * @param string $post_type    Post type of the save.
+ * @param string $post_status  Status the save asks for.
+ * @param int    $thumbnail_id Featured image attachment ID.
+ * @return string '' when the save may go ahead, or the reason it is kept as a draft.
+ */
+function lunara_featured_image_guard_decide( $post_id, $post_type, $post_status, $thumbnail_id ) {
+    $post_id      = absint( $post_id );
+    $thumbnail_id = absint( $thumbnail_id );
+
+    if ( ! in_array( (string) $post_type, lunara_featured_image_guard_post_types(), true ) ) {
+        return '';
+    }
+
+    if ( ! in_array( (string) $post_status, array( 'publish', 'future' ), true ) ) {
+        return '';
+    }
+
+    if ( ! $thumbnail_id ) {
+        return '';
+    }
+
+    $reason = lunara_featured_image_guard_block_reason( $thumbnail_id );
+    if ( '' === $reason && $post_id ) {
+        $reason = lunara_featured_image_guard_subject_mismatch_reason( $post_id, $thumbnail_id );
+    }
+
+    return (string) $reason;
+}
+
+/**
+ * Would the publish guard keep this post as a draft?
+ *
+ * Automation calls this before it publishes. It reads the saved post and its
+ * saved featured image, and asks the same decision the save filter asks.
+ *
+ * @param int $post_id Post ID.
+ * @return string '' when the featured image passes, or a short reason.
+ */
+function lunara_featured_image_guard_reason( $post_id ) {
+    $post_id = absint( $post_id );
+    if ( ! $post_id ) {
+        return '';
+    }
+
+    return lunara_featured_image_guard_decide(
+        $post_id,
+        (string) get_post_type( $post_id ),
+        'publish',
+        absint( get_post_thumbnail_id( $post_id ) )
+    );
+}
+
+/**
+ * Record a real revert where automation can read it.
+ *
+ * The record does not depend on a logged-in user, so a cron or worker publish
+ * leaves the same trace as an editor's.
+ *
+ * @param int    $post_id       Post ID, or 0 for a post that has no ID yet.
+ * @param int    $attachment_id Featured image attachment ID.
+ * @param string $reason        Why the post was kept as a draft.
+ */
+function lunara_featured_image_guard_record_block( $post_id, $attachment_id, $reason ) {
+    $post_id       = absint( $post_id );
+    $attachment_id = absint( $attachment_id );
+    $reason        = (string) $reason;
+
+    if ( $post_id ) {
+        update_post_meta(
+            $post_id,
+            '_lunara_publish_guard_reason',
+            wp_slash(
+                array(
+                    'reason'        => $reason,
+                    'attachment_id' => $attachment_id,
+                    'at'            => gmdate( 'Y-m-d\TH:i:s\Z' ),
+                )
+            )
+        );
+    }
+
+    /**
+     * Fires when the publish guard keeps a post as a draft.
+     *
+     * @param int    $post_id       Post ID, or 0 for a post that has no ID yet.
+     * @param int    $attachment_id Featured image attachment ID.
+     * @param string $reason        Why the post was kept as a draft.
+     */
+    do_action( 'lunara_featured_image_guard_blocked', $post_id, $attachment_id, $reason );
+}
+
 function lunara_featured_image_guard_filter_post_data( $data, $postarr ) {
     $post_type   = isset( $data['post_type'] ) ? (string) $data['post_type'] : '';
     $post_status = isset( $data['post_status'] ) ? (string) $data['post_status'] : '';
@@ -344,22 +442,22 @@ function lunara_featured_image_guard_filter_post_data( $data, $postarr ) {
         return $data;
     }
 
+    $post_id      = isset( $postarr['ID'] ) ? absint( $postarr['ID'] ) : 0;
     $thumbnail_id = lunara_featured_image_guard_get_post_thumbnail_candidate( $postarr );
-    if ( ! $thumbnail_id ) {
-        return $data;
-    }
+    $reason       = lunara_featured_image_guard_decide( $post_id, $post_type, $post_status, $thumbnail_id );
 
-    $reason = lunara_featured_image_guard_block_reason( $thumbnail_id );
     if ( '' === $reason ) {
-        $post_id = isset( $postarr['ID'] ) ? absint( $postarr['ID'] ) : 0;
-        $reason  = $post_id ? lunara_featured_image_guard_subject_mismatch_reason( $post_id, $thumbnail_id ) : '';
-    }
-    if ( '' === $reason ) {
+        // A publish that passes clears the record of an earlier revert.
+        if ( $post_id && metadata_exists( 'post', $post_id, '_lunara_publish_guard_reason' ) ) {
+            delete_post_meta( $post_id, '_lunara_publish_guard_reason' );
+        }
+
         return $data;
     }
 
     $data['post_status'] = 'draft';
-    lunara_featured_image_guard_set_notice( isset( $postarr['ID'] ) ? absint( $postarr['ID'] ) : 0, $thumbnail_id, $reason );
+    lunara_featured_image_guard_set_notice( $post_id, $thumbnail_id, $reason );
+    lunara_featured_image_guard_record_block( $post_id, $thumbnail_id, $reason );
 
     return $data;
 }
@@ -430,10 +528,7 @@ function lunara_featured_image_guard_admin_notice() {
     }
 
     $thumbnail_id = get_post_thumbnail_id( $post_id );
-    $reason       = $thumbnail_id ? lunara_featured_image_guard_block_reason( $thumbnail_id ) : '';
-    if ( '' === $reason && $thumbnail_id ) {
-        $reason = lunara_featured_image_guard_subject_mismatch_reason( $post_id, $thumbnail_id );
-    }
+    $reason       = lunara_featured_image_guard_reason( $post_id );
     if ( '' === $reason ) {
         return;
     }
