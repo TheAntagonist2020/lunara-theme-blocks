@@ -52,6 +52,10 @@ if ( ! function_exists( 'lunara_get_essay_module_rows' ) ) {
 			return array();
 		}
 
+		if ( function_exists( 'lunara_get_essay_modules' ) ) {
+			return lunara_get_essay_modules( $post_id );
+		}
+
 		$stored = get_post_meta( $post_id, 'essay_modules', true );
 		if ( ! is_array( $stored ) || empty( $stored ) ) {
 			return array();

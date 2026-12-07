@@ -25,6 +25,12 @@ there; `AGENTS.md` is the single canonical copy.)
 
 ---
 
+## 2026-12-07 — Remove the ACF Pro dependency across the website
+
+- **Asked:** Dalton asked for the entire website to work without ACF Pro.
+- **Holding:** Theme 3.2.165 reads Journal fields and source rows, Essay Builder modules, and Film Dossier watch providers from WordPress post meta. It reads previously stored data without a bulk migration. The Journal editor and Review Controls use native fields and preserve earlier values. The release waits for combined verification and production access.
+- **Found:** The WordPress.com connector requires sign-in. The previous deployment record identified four plugins with empty GitHub repositories: Database Engine, Dossier Audit, Editorial Spotlight, and IsOnWP MCP Abilities. Their deployed source and current status still need checking.
+
 ## 2026-12-02 — The Journal outage: the cause, and seven releases with no field plugin (not merged, not live)
 
 - **Asked:** Dalton, 2026-12-01: every plugin and the theme need an update, the Journal and Dispatch do not work, there is no news post, and nothing may depend on ACF Pro. Later: "keep going".
