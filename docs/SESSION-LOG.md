@@ -25,6 +25,14 @@ there; `AGENTS.md` is the single canonical copy.)
 
 ---
 
+## 2026-12-07 — Prepare the Journal Desk GPT plugin connection
+
+- **Asked** Dalton requested continued access to Journal and Dispatch when LUNARA JOURNAL EDITOR moves to a ChatGPT plugin.
+- **Shipped** Lunara Journal Desk MCP 1.1.0 (`00fe44c`) connects all seven editorial operations through a Journal-only OAuth resource. [MCP #2](https://github.com/TheAntagonist2020/lunara-film-mcp/pull/2)
+- **Live** WordPress.com deployed the tested merge and activated `lunara-film-mcp/lunara-journal-desk-mcp.php`. The existing GitHub connection now uses the current repository owner with the same branch, destination and manual deployment mode.
+- **Verified** Disposable WordPress without ACF passed 49 checks of the original REST Actions and 52 checks of the new MCP connection, including OAuth, Dispatch cron, and single-entry publishing. On production, the connector challenges anonymous requests and exposes Journal-only discovery. ChatGPT detected the `journal_desk` scope and Dynamic Client Registration.
+- **Holding** The published GPT received `403 lunara_bridge_forbidden` when WordPress rejected its bridge credential. The replacement still needs to be linked and authorized in the owner's ChatGPT account.
+
 ## 2026-12-07 — Remove the ACF Pro dependency across the website
 
 - **Asked:** Dalton asked for the entire website to work without ACF Pro.
