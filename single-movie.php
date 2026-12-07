@@ -101,7 +101,7 @@ while ( have_posts() ) :
             <?php endif; ?>
 
             <?php
-            $wtw = function_exists( 'get_field' ) ? get_field( 'where_to_watch', $movie_id ) : null;
+            $wtw = function_exists( 'lunara_entity_where_to_watch_rows' ) ? lunara_entity_where_to_watch_rows( $movie_id ) : array();
             if ( is_array( $wtw ) && ! empty( $wtw ) ) :
                 ?>
                 <section class="lunara-entity-section" aria-label="<?php esc_attr_e( 'Where to watch', 'lunara-film' ); ?>">

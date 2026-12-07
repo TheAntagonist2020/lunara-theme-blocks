@@ -9,6 +9,30 @@ if ( ! defined( 'ABSPATH' ) ) {
     exit;
 }
 
+if ( ! function_exists( 'lunara_update_post_meta_unless_default' ) ) {
+    /**
+     * Store an edit-screen value without creating a row for its default.
+     *
+     * An untouched save used to add a row for each control that sat at its
+     * default ("0", "", "after_first_paragraph"). Every reader assumes that
+     * default for a missing row, so a missing row stays missing until the
+     * value differs. A row that exists is updated as before, default or not.
+     *
+     * @param int    $post_id Post ID.
+     * @param string $key     Meta key.
+     * @param string $value   Sanitized value.
+     * @param string $default The value readers assume for a missing row.
+     * @return bool Whether the row was written.
+     */
+    function lunara_update_post_meta_unless_default( $post_id, $key, $value, $default = '' ) {
+        if ( (string) $value === (string) $default && ! metadata_exists( 'post', $post_id, $key ) ) {
+            return false;
+        }
+
+        return false !== update_post_meta( $post_id, $key, $value );
+    }
+}
+
 /**
  * Built-in homepage Lunara Film Debrief copy shared by admin and public renderers.
  *
