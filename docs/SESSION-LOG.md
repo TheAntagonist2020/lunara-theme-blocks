@@ -25,6 +25,12 @@ there; `AGENTS.md` is the single canonical copy.)
 
 ---
 
+## 2026-12-07 — Migrate LUNARA JOURNAL EDITOR and attach Journal Desk
+
+- **Shipped** Dalton approved the migration and private connection registration. ChatGPT migrated the last published GPT to the private LUNARA JOURNAL EDITOR plugin. Version 0.25.3 binds its migrated skill to the registered Lunara Journal Desk app. [Private plugin](https://chatgpt.com/plugins/plugin_8434688260d881919ca643c8d672e6b3)
+- **Verified** The saved release preserved the migrated skill and all three launch prompts. The browser plugin page lists Lunara Journal Desk under Apps and opens the production WordPress consent screen.
+- **Holding** Dalton's WordPress approval and the first authenticated read from the migrated plugin are pending.
+
 ## 2026-12-07 — Prepare the Journal Desk GPT plugin connection
 
 - **Asked** Dalton requested continued access to Journal and Dispatch when LUNARA JOURNAL EDITOR moves to a ChatGPT plugin.
