@@ -36,7 +36,7 @@ Theme 3.2.165, the entry below, was merged from an early checkpoint of this work
 
 ## 2026-12-07 — Theme 3.2.165: the theme reads its own data, with no field plugin
 
-ACF Pro has been inactive on the live site since 2026-11-17 and stays inactive. The theme still asked it for three things, and each one failed silently: the Film Dossier's "Where to Watch" chips, the essay modules on Journal entries, posts and reviews, and Journal source items saved in the older row shape. This release reads all three from post meta. It ships with Journal Foundation 1.6.0, Dispatch 3.4.8, Core 0.9.0 and Oscars Ledger 2.8.30; the plugins deploy first. It merged on 2026-12-07 as [#347](https://github.com/TheAntagonist2020/lunara-theme-blocks/pull/347).
+ACF Pro has been inactive on the live site since 2026-11-17 and stays inactive. The theme still asked it for three things, and each one failed silently: the Film Dossier's "Where to Watch" chips, the essay modules on Journal entries, posts and reviews, and Journal source items saved in the older row shape. This release reads all three from post meta. It ships with Journal Foundation 1.6.0, Dispatch 3.4.8, Core 0.9.0 and Oscars Ledger 2.8.30; the plugins deploy first. It merged on 2026-12-07 as [#347](https://github.com/TheAntagonist2020/lunara-theme-blocks/pull/347) and was deployed the same day; the session log entry of 2026-12-07 records the public build `3.2.165+20261207-202435`.
 
 No stored data is migrated. A repeater saved by the field plugin is a row count in the parent key plus one meta row per value, with a `_name` => `field_...` reference row beside each. The new readers accept that shape and a plain array. The reference rows are ignored.
 
@@ -59,7 +59,7 @@ No stored data is migrated. A repeater saved by the field plugin is a row count 
 
 - An untouched Classic Editor save of a Journal entry added seven rows that held only defaults: `_lunara_home_featured` and `_lunara_home_feature_order` as `0`, and the five `_lunara_trailer_*` rows. The Journal box and the trailer box now store a value through `lunara_update_post_meta_unless_default()`, which creates no row for a default that every reader already assumes. A row that exists is updated as before, so a removed pin or a cleared trailer is still stored. No stored row is deleted and no reader changed. Test: `tests/editor-default-rows-runtime.php`.
 
-- Tests: `tests/journal-fields-native-runtime.php` replaces the unrun `tests/fixtures/journal-foundation-integration.php`. New: `essay-modules-runtime.php`, `where-to-watch-runtime.php`, `journal-content-model-parity-runtime.php`, `trailer-url-fallback-runtime.php`. The four reader tests define no field plugin function, then run a second time with those functions present as traps that fail when called.
+- Tests: `tests/journal-fields-native-runtime.php` replaces the unrun `tests/fixtures/journal-foundation-integration.php`. New: `essay-modules-runtime.php`, `where-to-watch-runtime.php`, `journal-content-model-parity-runtime.php`, `trailer-url-fallback-runtime.php`. Five tests (`journal-fields-native`, `essay-modules`, `where-to-watch`, `trailer-url-fallback` and `review-editor-stale-reference`) define no field plugin function, then run a second time with those functions present as traps that fail when called.
 - Not changed: the live Journal functions still sit in `functions.php`. Moving them into `inc/` is a separate release.
 
 ## 2026-11-21 — Theme 3.2.163: the pillar desk leads
