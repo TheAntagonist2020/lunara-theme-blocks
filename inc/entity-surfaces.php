@@ -193,6 +193,82 @@ function lunara_entity_filmography( $person_id ) {
 }
 
 /**
+ * Shape stored "Where to Watch" rows into the three keys the dossier prints.
+ *
+ * @param mixed $stored Stored rows.
+ * @return array<int,array{provider_name:string,access_type:string,url:string}>
+ */
+function lunara_entity_normalize_where_to_watch_rows( $stored ) {
+    if ( ! is_array( $stored ) || empty( $stored ) ) {
+        return array();
+    }
+
+    $keys = array( 'provider_name', 'access_type', 'url' );
+    if ( array_intersect( $keys, array_keys( $stored ) ) ) {
+        $stored = array( $stored ); // One row stored on its own.
+    }
+
+    $rows = array();
+    foreach ( $stored as $item ) {
+        if ( ! is_array( $item ) ) {
+            continue;
+        }
+
+        $row = array();
+        foreach ( $keys as $key ) {
+            $row[ $key ] = isset( $item[ $key ] ) && is_scalar( $item[ $key ] ) ? (string) $item[ $key ] : '';
+        }
+        $rows[] = $row;
+    }
+
+    return $rows;
+}
+
+/**
+ * "Where to Watch" rows for a film, read from post meta only.
+ *
+ * Lunara Core answers when its entity meta reader is loaded. Without it the
+ * theme reads both stored shapes itself. A newer film holds one array in
+ * where_to_watch. An older film holds a row count there, and one meta row per
+ * value named where_to_watch_{i}_provider_name, _access_type and _url.
+ *
+ * @param int $movie_id Movie post ID.
+ * @return array<int,array{provider_name:string,access_type:string,url:string}>
+ */
+function lunara_entity_where_to_watch_rows( $movie_id ) {
+    $movie_id = absint( $movie_id );
+    if ( ! $movie_id ) {
+        return array();
+    }
+
+    if ( class_exists( 'Lunara_Entity_Meta' ) && is_callable( array( 'Lunara_Entity_Meta', 'get_rows' ) ) ) {
+        return lunara_entity_normalize_where_to_watch_rows( Lunara_Entity_Meta::get_rows( $movie_id, 'where_to_watch' ) );
+    }
+
+    $stored = get_post_meta( $movie_id, 'where_to_watch', true );
+    if ( is_array( $stored ) ) {
+        return lunara_entity_normalize_where_to_watch_rows( $stored );
+    }
+
+    if ( ! is_scalar( $stored ) || 1 !== preg_match( '/^\d+$/', (string) $stored ) ) {
+        return array();
+    }
+
+    // Older shape: the parent key holds the row count.
+    $count = min( (int) $stored, 50 );
+    $rows  = array();
+    for ( $index = 0; $index < $count; $index++ ) {
+        $row = array();
+        foreach ( array( 'provider_name', 'access_type', 'url' ) as $key ) {
+            $row[ $key ] = get_post_meta( $movie_id, 'where_to_watch_' . $index . '_' . $key, true );
+        }
+        $rows[] = $row;
+    }
+
+    return lunara_entity_normalize_where_to_watch_rows( $rows );
+}
+
+/**
  * Oscars Ledger deep link for an entity (the plugin's own routes).
  */
 function lunara_entity_ledger_url( $post_id ) {

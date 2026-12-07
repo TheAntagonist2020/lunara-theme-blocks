@@ -65,9 +65,13 @@ function lunara_register_journal_cpt() {
 		'show_in_nav_menus'  => true,
 		'show_in_rest'       => true,   // Gutenberg + REST API
 		'query_var'          => true,
+		// The public model is the same whoever registers the type. Journal
+		// Foundation registers the same slug, archive, feeds and supports.
 		'rewrite'            => array(
 			'slug'       => 'journal',
 			'with_front' => false,
+			'feeds'      => true,
+			'pages'      => true,
 		),
 		'capability_type'    => 'post',
 		'has_archive'        => 'journal',
@@ -89,6 +93,22 @@ function lunara_register_journal_cpt() {
 	register_post_type( 'journal', $args );
 }
 add_action( 'init', 'lunara_register_journal_cpt' );
+
+/**
+ * Keep tags on Journal entries whoever registered the post type.
+ *
+ * Journal Foundation registers on init 5 and the theme on init 10. This runs
+ * after both, so the editor and the REST tags field never lose post_tag when
+ * ownership changes.
+ */
+function lunara_journal_attach_shared_taxonomies() {
+	if ( ! post_type_exists( 'journal' ) || ! taxonomy_exists( 'post_tag' ) ) {
+		return;
+	}
+
+	register_taxonomy_for_object_type( 'post_tag', 'journal' );
+}
+add_action( 'init', 'lunara_journal_attach_shared_taxonomies', 11 );
 
 
 /* =========================================================================
@@ -340,14 +360,16 @@ function lunara_journal_meta_box_save( $post_id ) {
 	}
 
 	// Curation v1 — unified homepage feature pin (shared across review + journal feeds).
-	update_post_meta(
+	// An entry that was never pinned gets no "0" rows from an untouched save.
+	lunara_update_post_meta_unless_default(
 		$post_id,
 		'_lunara_home_featured',
-		isset( $_POST['lunara_home_featured'] ) ? '1' : '0'
+		isset( $_POST['lunara_home_featured'] ) ? '1' : '0',
+		'0'
 	);
 
 	$home_feature_order = isset( $_POST['lunara_home_feature_order'] ) ? intval( wp_unslash( $_POST['lunara_home_feature_order'] ) ) : 0;
-	update_post_meta( $post_id, '_lunara_home_feature_order', (string) $home_feature_order );
+	lunara_update_post_meta_unless_default( $post_id, '_lunara_home_feature_order', (string) $home_feature_order, '0' );
 }
 add_action( 'save_post_journal', 'lunara_journal_meta_box_save' );
 
