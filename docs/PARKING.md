@@ -4,6 +4,13 @@ Ideas that are not defects. Each needs three lines and Dalton's yes before any
 agent builds it; features batch into at most one release a quarter. Newest
 first.
 
+## Edition 2027 (switchable redesign) — Dalton, 2026-12-11
+
+- Visitor gains: a complete new design of the public site, with the same name and the same navy and gold palette. Visitors see it only after Dalton flips one switch. Until then they see the classic design, unchanged.
+- Build cost: an edition layer in the theme (`inc/edition.php`, the folder `edition-2027/`, new stylesheets and one script), one edition template for each route, and matching edition styles in the Oscars Ledger plugin. No new settings store: the switch is the theme mod `lunara_edition`.
+- Keep cost: two designs exist while both editions ship. Each new classic callback needs one decision in the detach manifest, and each edition route needs its own test. Jetpack Boost critical CSS needs one regeneration after a flip. The classic templates can retire after the flip is final.
+- Status: Dalton asked for the complete redesign on 2026-12-11. That request is the yes. Holding on `claude/quirky-knuth-ujvo7p`. Not merged and not live. The switch stays on `classic`. As of 2026-12-12 the branch has the edition layer, the design system (`DESIGN.md`, section "Edition 2027"), the owner switch (wp-admin > Appearance > Edition, with one small option for the record of the last change), and an edition profile in each release gate. The route templates are in progress: the switch screen refuses the flip until each template is ready, and `tests/edition-gate-complete-cases.php` lists the missing parts. The quarterly batch rule still stands: a feature release already landed in this quarter (Theme 3.2.161, 2026-11-07). The edition code ships with the switch on `classic`, so visitors get no new feature until the flip. The flip is the feature release. Guide: `docs/EDITION-2027.md`, with the release checklist and the rollback.
+
 ## Living pillar desk — Dalton, 2026-11-21
 
 - Visitor gains: Journal, Reviews, and the Oscars read as one desk that is moving, with the newest fact and a freshness line on each pillar, on the archives and the Oscars portal as well as the Home doors.

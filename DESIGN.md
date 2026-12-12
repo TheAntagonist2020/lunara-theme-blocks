@@ -391,3 +391,95 @@ Grabber extension code, with exact markup/CSS and manifest hashes retained in th
 audit evidence. They remain external findings, with no theme suppression. The
 reported eight-curve contour still needs exact provenance. Do not claim complete
 overlay closure until that evidence is established.
+
+## Edition 2027
+
+The 2027 edition is a second, complete design of the public site (Dalton,
+2026-12-11). It keeps the name and the navy and gold palette, and nothing else.
+The sections above remain the contract for the classic design. This section is
+the contract for the edition. One switch selects the design for every visitor;
+`docs/EDITION-2027.md` owns the switch, the routes and the release order. The
+tokens live on `body.lunara-edition-2027` in
+`assets/css/lunara-edition-base.css`.
+
+- The idea: Lunara Film is a cinema at night. A page opens like a title card
+  over a widescreen frame. Credits read like the billing block of a one-sheet.
+  The score lands as a stamp. Be bold; plain is the defect.
+- One left hang line, one palette and one label face hold the three desks
+  together. Each desk owns one signature surface, so a reader always knows
+  the desk:
+  - Reviews, the feature presentation: the scope frame (2.39:1) with the film
+    title in a square, ground-coloured notch at its lower left corner. No
+    gradient veil over the still.
+  - Journal, the lobby: the letter board, an ink-white panel with navy
+    capitals, and one dated wire beneath it. The board is the only light
+    surface on the site.
+  - Oscars, the awards-night marquee: the gold leaf, a solid gold band with
+    navy type, and ceremony numerals at room scale.
+- Only the letter board and the gold leaf invert the palette (`ed-on-board`,
+  `ed-on-gold`). No gold text on the board; no near-white text on the gold.
+- One face, one job. GT Sectra Display carries film titles, section titles,
+  pairing titles and pull quotes; its italic carries the take and one emphasis
+  phrase in a section title. Canela Deck carries numerals and the plain words
+  of the Ledger title, never a film or a person name. Tiempos Headline carries
+  news headlines in Journal lists. Tiempos Text carries reading copy, deks and
+  captions. Bebas Neue carries labels, navigation, credits, dates, table
+  heads, the stamp numeral and the letter board.
+- Reading copy is 17px or more. A Bebas label is 15px or more, in near-white or
+  gold, never in muted grey. A dek is a whole sentence; never cut it with an
+  ellipsis. A page loads at most six font files.
+- The score stamp is the one score device: a solid gold square, a navy numeral
+  and "OUT OF 5", with the score as text for assistive technology. No star
+  row. State a score at most twice on a page.
+- Missing art gets the typographic plate: the title, the director and the year
+  in a gold hairline frame. A news story without art gets a text notice. Never
+  a grey box or an empty frame.
+- The shared devices: the header strip with the three desks and their real
+  counts, the title card with its billing row, the ticket link, the section
+  head (a label line, then a title with one italic phrase), the poster rail,
+  the ratings index, the three-desk strip, the Debrief and the one-sheet
+  footer. A route composes these; it does not invent a rival device.
+- Terracotta (`#c8735a`, Counter Program) and steel blue (`#7fa3c7`, Career
+  Context) appear inside the Debrief only. Theme Echo is gold. Every other
+  colour is a shade or a transparency of the palette. No new hue.
+- A numeral is a fact: a ceremony, a count, a score, a date. A solid ceremony
+  numeral is the record; an outline numeral is a forecast. Never print a
+  number, a quote, a caption or a count that the data does not have.
+
+Rules that differ from classic:
+
+- Composition hangs from the left gutter. Nothing is centered. Display type
+  takes columns 1 to 8, reading copy starts at column 4, and a rail exists
+  only where it has content. The classic shared centre axis does not apply.
+- Each face has one job. Classic sets editorial headings in Tiempos Headline;
+  the edition keeps that face for Journal news lists.
+- Labels are tracked capitals in Bebas Neue. Reading copy keeps ordinary case
+  and normal tracking.
+- A title sits in the notch or on the ground, not on the photograph. The
+  edition needs no scrim.
+- Every edition class starts with `ed-`, and every custom property with
+  `--ed-`. A classic class name (`lunara-*`, `aat-*`, `ct-*`) never carries
+  edition style. No `!important` and no id selector in an edition stylesheet.
+
+Rules that stay:
+
+- The name is "Lunara Film" or "LUNARA FILM". The logo is the gold wordmark
+  image, never redrawn or recoloured.
+- Square corners on every public surface, in every state. The logo is the
+  only curve.
+- No text under 13px.
+- Links and controls keep 44px touch targets. A link inside a sentence is
+  exempt.
+- A content picture is an `<img>` with real `width` and `height`. No inline
+  background image, and no CSS background picture for content.
+- Motion uses `transform` and `opacity` only, inside
+  `prefers-reduced-motion: no-preference`. Content and navigation are complete
+  with no script, no scroll and no motion. Automatic movement has a visible
+  Pause control.
+- Licensed font files stay in `/wp-content/uploads/lunara-fonts/v1/`, outside
+  Git. Bebas Neue is open source and ships in `assets/fonts/`.
+- No star glyph, no icon font, no emoji, no ornamental lighting or grain.
+- The three pairing names are written in full: Theme Echo, Counter Program,
+  Career Context.
+- Site Studio keeps its controls, saved settings, preview, Apply and history.
+  The edition reads the same saved content.

@@ -1,0 +1,343 @@
+/* ==========================================================================
+   LUNARA FILM · EDITION 2027 · HOME SHEET (budget: under 28 KB)
+   Loads after the base sheet, on Home only. Markup contract: SPEC.md.
+   Every block stands alone and works in any order.
+
+   01 Lead frame and notch     02 Three-desk strip     03 Ticker
+   04 Journal block            05 Reviews block        06 Debrief block
+   07 Ledger block (title, gold leaf, ceremony strip, Best Picture)
+   08 Sweep Watch              09 Oscar fact           10 Motion
+   ========================================================================== */
+
+/* == 01 Lead: full-bleed frame, the title in a notch cut into its lower left == */
+/* --ed-bite is how far the notch cuts up into the frame: kicker plus part of the title.
+   --ed-t is the title size of the tier, --ed-k the share of it that cuts in. */
+.ed-home-lead{--ed-pad:12px;--ed-t:var(--ed-fs-t-m);--ed-k:.9;--ed-bite:calc(var(--ed-pad) + 26px + var(--ed-t) * var(--ed-k));
+  position:relative;display:grid;grid-template-columns:var(--ed-gutter) minmax(0,1fr) auto var(--ed-gutter);padding-bottom:var(--ed-s6)}
+.ed-home-lead--xl{--ed-t:var(--ed-fs-t-xl);--ed-k:.46}
+.ed-home-lead--l{--ed-t:var(--ed-fs-t-l);--ed-k:.48}
+.ed-home-lead--s{--ed-t:var(--ed-fs-t-s);--ed-k:1.4}
+.ed-home-lead>*{grid-column:2 / 4}
+.ed-home-lead>.ed-home-lead__frame{grid-column:1 / -1;grid-row:1;aspect-ratio:var(--ed-ar-academy)}
+.ed-home-lead__card{position:relative;z-index:1;grid-row:2;justify-self:start;margin-top:calc(var(--ed-bite) * -1);padding:var(--ed-pad) 16px 0 0;background:var(--ed-ground)}
+.ed-home-lead__card::before{content:"";position:absolute;inset:0 100% 0 auto;width:100vmax;background:var(--ed-ground)} /* the notch runs off the left edge */
+.ed-home-lead__kicker{display:flex;flex-wrap:wrap;gap:0 1em;min-height:20px;margin-bottom:6px;font-size:1rem;line-height:1.25}
+.ed-home-lead__kicker span{color:var(--ed-ink)}
+.ed-home-lead__card a:hover{color:var(--ed-gold-light)}
+/* phone: the stamp stands beside the take */
+.ed-home-lead>.ed-home-lead__take{grid-column:2;grid-row:3;align-self:center;margin-top:var(--ed-s3)}
+.ed-home-lead>.ed-stamp{grid-column:3;grid-row:3;align-self:start;margin:var(--ed-s3) 0 0 var(--ed-s4)}
+.ed-home-lead__billing{grid-row:4;margin-top:var(--ed-s5)}
+.ed-home-lead__ticket{grid-row:5;justify-self:start;align-self:start;margin-top:var(--ed-s5)}
+/* the dek, and under it the caption of the picture */
+.ed-home-lead__aside{grid-row:6;margin-top:var(--ed-s5)}
+.ed-home-lead__dek{text-wrap:balance}
+.ed-home-lead__caption{margin-top:var(--ed-s3);padding-top:var(--ed-s2);border-top:var(--ed-b)}
+@media (min-width:640px){ /* tablet: a 16:9 frame; the stamp straddles its lower edge, clear of the title card */
+  .ed-home-lead>.ed-home-lead__frame{aspect-ratio:var(--ed-ar-wide);max-height:54vh;max-height:54svh}
+  .ed-home-lead>.ed-home-lead__card{grid-column:2}
+  .ed-home-lead>.ed-home-lead__take{grid-column:2 / 4}
+  .ed-home-lead>.ed-stamp{position:relative;z-index:1;grid-row:2;margin-top:calc(var(--ed-stamp) / -2)}
+}
+@media (min-width:900px){
+  /* --ed-reserve is the height the first screen keeps for the header, the title card and the desk strip.
+     Row 5 is flexible: a long dek lengthens it and leaves the take and the billing block together */
+  .ed-home-lead{--ed-pad:20px;--ed-reserve:524px;grid-template-columns:minmax(calc(var(--ed-gutter) - var(--ed-gap)),1fr) repeat(12,minmax(0,calc((var(--ed-max) - 11 * var(--ed-gap)) / 12))) minmax(calc(var(--ed-gutter) - var(--ed-gap)),1fr);grid-template-rows:repeat(4,auto) 1fr;column-gap:var(--ed-gap);padding-bottom:var(--ed-s4)}
+  /* the height is capped so the title card and the desk strip stay on the first screen */
+  .ed-home-lead>.ed-home-lead__frame{aspect-ratio:auto;max-height:none;height:max(320px,min(41.84vw,100vh - var(--ed-reserve)));height:max(320px,min(41.84vw,100svh - var(--ed-reserve)))}
+  .ed-home-lead>.ed-home-lead__card{grid-column:2 / 10;padding-right:36px}
+  .ed-home-lead>.ed-home-lead__take{grid-column:2 / 10;margin-top:calc(var(--ed-t) * .18)} /* clear of a descender */
+  .ed-home-lead>.ed-home-lead__billing{grid-column:2 / 10;margin-top:var(--ed-s4)}
+  .ed-home-lead>.ed-home-lead__ticket{grid-column:2 / 10;margin-top:var(--ed-s4)}
+  /* right column: the stamp straddles the frame edge; the dek and the caption stand under it */
+  .ed-home-lead>.ed-stamp{grid-column:10 / 12;justify-self:start;margin-left:0}
+  .ed-home-lead>.ed-home-lead__aside{grid-column:10 / 14;grid-row:3 / span 3;align-self:start;margin-top:var(--ed-s3)}
+}
+@media (min-width:1200px){ /* room for the ticket to straddle the frame edge beside the stamp */
+  .ed-home-lead{--ed-reserve:468px}
+  .ed-home-lead--s{--ed-reserve:488px}
+  .ed-home-lead>.ed-home-lead__ticket{position:relative;z-index:1;grid-column:11 / 14;grid-row:2;justify-self:end;margin-top:-28px}
+}
+
+/* == 02 Three-desk strip: one ruled column per desk == */
+.ed-home-desks{background:var(--ed-surface);border-block:var(--ed-b-2)}
+.ed-home-desks__list{display:grid;grid-template-columns:minmax(0,1fr);padding-inline:var(--ed-edge)}
+.ed-home-desks__item{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;padding-block:2px 10px}
+.ed-home-desks__item+.ed-home-desks__item{border-top:var(--ed-b)}
+.ed-home-desks__desk{display:flex;align-items:center;gap:.45em;min-height:44px;font-family:var(--ed-f-label);font-size:clamp(1.5rem,1.1rem + 1.2vw,2.125rem);letter-spacing:var(--ed-track);line-height:1;text-transform:uppercase;color:var(--ed-ink)}
+.ed-home-desks__desk b{font-weight:400;color:var(--ed-gold)}
+.ed-home-desks__desk svg{width:22px;height:11px;margin-left:.2em;color:var(--ed-gold)}
+.ed-home-desks__when{color:var(--ed-ink)}
+.ed-home-desks__line{grid-column:1 / -1;font-size:1.25rem;line-height:1.22;text-wrap:balance}
+.ed-home-desks__line.ed-film{font-size:1.4375rem;line-height:1.14}
+.ed-home-desks__line a{display:block;min-height:44px}
+.ed-home-desks__line em{font-style:italic;color:var(--ed-gold-light)}
+.ed-home-desks a:hover{color:var(--ed-gold-light)}
+@media (min-width:900px){
+  .ed-home-desks__list{grid-template-columns:repeat(3,minmax(0,1fr));column-gap:var(--ed-gap)}
+  .ed-home-desks__item{align-content:start;padding-block:2px 12px}
+  .ed-home-desks__item+.ed-home-desks__item{padding-left:var(--ed-gap);border-top:0;border-left:var(--ed-b)}
+}
+
+/* == 03 Ticker: label, window, Pause. Grid cells, so nothing overlaps. It carries what no block below prints == */
+.ed-home-ticker{display:grid;grid-template-columns:var(--ed-edge) auto minmax(0,1fr) auto;border-bottom:var(--ed-b-2)}
+.ed-home-ticker::before{content:"";background:var(--ed-gold)}
+.ed-home-ticker__label{display:flex;align-items:center;padding-right:var(--ed-s4);background:var(--ed-gold);font-family:var(--ed-f-label);font-size:1.0625rem;letter-spacing:var(--ed-track);text-transform:uppercase;color:var(--ed-ground);white-space:nowrap}
+/* a still strip that scrolls by hand until the script runs; the mask softens the two cut edges */
+.ed-home-ticker__window{overflow-x:auto;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,transparent,#0a1520 28px,#0a1520 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,transparent,#0a1520 28px,#0a1520 calc(100% - 28px),transparent)}
+.ed-home-ticker__track{display:flex;width:max-content}
+.ed-home-ticker__track ul{display:flex}
+.ed-home-ticker__item{display:flex;align-items:center;gap:.65em;height:48px;padding-inline:var(--ed-s5);border-right:var(--ed-b);font-size:1.0625rem;line-height:1;white-space:nowrap;color:var(--ed-ink);scroll-margin-inline:28px}
+.ed-home-ticker__item span,.ed-home-ticker__item b{font-family:var(--ed-f-label);font-size:1rem;font-weight:400;letter-spacing:var(--ed-track);text-transform:uppercase;color:var(--ed-gold)}
+.ed-home-ticker__item b{color:var(--ed-gold-light)}
+.ed-home-ticker__item:hover{background:var(--ed-wash)}
+.ed-home-ticker__item:focus-visible{outline-offset:-4px} /* the ring stays inside the window */
+.ed-home-ticker__toggle{position:relative;min-width:76px;padding-inline:var(--ed-s4);border-left:var(--ed-b-2);font-family:var(--ed-f-label);font-size:1.0625rem;letter-spacing:var(--ed-track);text-transform:uppercase;color:var(--ed-ink)}
+.ed-home-ticker__toggle:hover{color:var(--ed-gold-light)}
+@media not all and (min-width:640px){ /* phone: a gold bar stands for the label; the button is a drawn Pause or Play mark, its word kept for a screen reader */
+  .ed-home-ticker{grid-template-columns:6px minmax(0,1fr) auto}
+  .ed-home-ticker__label{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%)}
+  .ed-home-ticker__toggle{width:48px;min-width:0;padding:0;overflow:hidden;text-indent:99em;white-space:nowrap}
+  .ed-home-ticker__toggle::before{content:"";position:absolute;inset:17px 17px;border-inline:4px solid currentColor}
+  .ed-home-ticker.is-paused .ed-home-ticker__toggle::before{inset:16px 16px 16px 19px;border:solid transparent;border-width:8px 0 8px 12px;border-left-color:currentColor}
+}
+
+/* == 04 Journal: the letter board over a flat still, the opening of the post, and the wire column == */
+.ed-home-journal__lead{display:grid;grid-template-columns:minmax(0,1fr);align-content:start}
+.ed-home-journal>.ed-bleed>.ed-home-journal__lead{grid-column:1 / -1}
+.ed-home-journal__board{position:relative;z-index:1;padding:var(--ed-s5) var(--ed-gutter)}
+.ed-home-journal__kicker{display:flex;flex-wrap:wrap;gap:0 1em;margin-bottom:var(--ed-s3);font-size:1rem}
+.ed-home-journal__board .ed-dek{margin-top:var(--ed-s4);font-size:1.125rem;text-wrap:balance}
+.ed-home-journal__board a:hover{text-decoration:underline;text-decoration-thickness:.06em;text-underline-offset:.08em}
+.ed-home-journal__note{display:none} /* from 900px; on a phone the board carries the story */
+@media not all and (min-width:640px){ /* phone: the text notice is its headline */
+  .ed-home-journal .ed-notice__text{display:none}
+}
+@media (min-width:900px){
+  .ed-home-journal>.ed-bleed>.ed-home-journal__lead{grid-column:2 / 9;grid-template-columns:repeat(7,minmax(0,1fr));column-gap:var(--ed-gap)}
+  .ed-home-journal__still{grid-column:1 / -1}
+  .ed-home-journal__board{grid-column:1 / 7;margin-top:-40px;padding:var(--ed-s6) var(--ed-s6) var(--ed-s6) 0}
+  .ed-home-journal__board::before{content:"";position:absolute;inset:0 100% 0 auto;width:100vmax;background:var(--ed-ink)} /* the board runs off the left edge */
+  /* the opening of the post at reading size, across the lead: the label and the link stand at its left */
+  .ed-home-journal__note{display:grid;grid-column:1 / -1;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto 1fr;gap:0 var(--ed-gap);padding-top:var(--ed-s5)}
+  .ed-home-journal__text{grid-column:2;grid-row:1 / span 2;color:var(--ed-ink)}
+  .ed-home-journal__text p+p{margin-top:var(--ed-s3)}
+  .ed-home-journal__note .ed-link{grid-column:1;align-self:start;white-space:nowrap}
+  .ed-home-journal>.ed-bleed>.ed-home-journal__wire{grid-column:9 / 14}
+  .ed-home-journal__wire .ed-wire__thumb{width:8.25rem}
+}
+
+/* == 05 Reviews: the poster rail, then the ratings index == */
+.ed-home-reviews__excerpt,.ed-home-reviews__go{display:none}
+.ed-home-reviews__sub{display:flex;flex-wrap:wrap;gap:0 1em;margin-top:var(--ed-s5);padding-block:var(--ed-s3);border-top:var(--ed-bw-bar) solid var(--ed-ink);font-size:1rem;color:var(--ed-ink)}
+.ed-home-reviews__sub span{color:var(--ed-gold)}
+.ed-home-reviews__all{margin-top:var(--ed-s5)}
+@media not all and (min-width:640px){ /* phone: equal cards, so most of the second one-sheet shows; a swipe moves the rail; five index rows */
+  .ed-home-reviews .ed-rail__item{--ed-rail-w:52vw}
+  .ed-home-reviews .ed-rail__ctrl,.ed-home-reviews .ed-index__row:nth-child(n+6){display:none}
+}
+@media not all and (min-width:900px){ /* Home keeps the phone index to text rows: no thumbnail */
+  .ed-home-reviews .ed-index__row{min-height:0;padding-left:0}
+  .ed-home-reviews .ed-index__row>.ed-index__thumb{display:none}
+}
+@media (min-width:640px){ /* the newest review hangs larger: one-sheet at the left; title, take, excerpt and credit at the right */
+  .ed-home-reviews__first{--ed-rail-w:min(72vw,30rem)}
+  .ed-home-reviews__feature .ed-poster__link{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--ed-gap);align-items:start}
+  .ed-home-reviews__feature .ed-poster__body{padding-top:0}
+  .ed-home-reviews__feature .ed-poster__title{font-size:clamp(2rem,1.2rem + 1.6vw,2.75rem);line-height:1.02}
+  .ed-home-reviews__feature .ed-poster__take{margin-top:var(--ed-s2);font-size:1.5rem;line-height:1.15}
+  .ed-home-reviews__feature .ed-stamp{right:auto;left:calc((100% - var(--ed-gap)) / 2 - 56px)}
+  .ed-home-reviews__excerpt{display:block;margin-top:var(--ed-s4);font-size:1.0625rem;line-height:1.45;color:var(--ed-ink)}
+  .ed-home-reviews__feature .ed-poster__meta{margin-top:var(--ed-s4)}
+  .ed-home-reviews__go{display:inline-flex;margin-top:var(--ed-s3)}
+}
+@media (min-width:900px){
+  .ed-home-reviews__first{--ed-rail-w:clamp(34rem,47vw,42rem)}
+  .ed-home-reviews__excerpt{font-size:1.1875rem}
+}
+
+/* == 06 Debrief: one reviewed film, then its three pairings, each ruled in its own colour == */
+.ed-home-debrief{background:var(--ed-surface);border-block:var(--ed-b-2)}
+.ed-home-debrief__grid{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--ed-s6) var(--ed-gap)}
+.ed-home-debrief__film{display:grid;grid-template-columns:120px minmax(0,1fr);gap:var(--ed-s5);align-items:start}
+.ed-home-debrief__film .ed-poster .ed-stamp{top:auto;bottom:-8px}
+.ed-home-debrief__film .ed-title{font-size:clamp(2rem,1.4rem + 2.6vw,3.25rem);line-height:1}
+.ed-home-debrief__film .ed-title a{display:inline-block;min-height:44px}
+.ed-home-debrief__film .ed-take{margin-top:var(--ed-s1);font-size:1.5rem}
+.ed-home-debrief__film .ed-billing{margin-block:var(--ed-s4) var(--ed-s2);gap:var(--ed-s3) var(--ed-s5)}
+.ed-home-debrief__pairs{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--ed-s5) var(--ed-gap)}
+/* phone: a small one-sheet with the title beside it; the argument takes the full width */
+.ed-home-debrief__pair{--ed-role:var(--ed-gold);display:grid;grid-template-columns:76px minmax(0,1fr);gap:var(--ed-s3) var(--ed-s4);align-content:start;padding-top:var(--ed-s3);border-top:var(--ed-bw-bar) solid var(--ed-role)}
+.ed-home-debrief__pair--counter{--ed-role:var(--ed-terracotta)}
+.ed-home-debrief__pair--career{--ed-role:var(--ed-steel)}
+.ed-home-debrief__pair>*{grid-column:1 / -1}
+.ed-home-debrief__role{font-family:var(--ed-f-label);font-size:1.5rem;letter-spacing:var(--ed-track);line-height:1;text-transform:uppercase;color:var(--ed-role)}
+.ed-home-debrief__ask{margin-top:-4px;font-family:var(--ed-f-title);font-size:1.25rem;font-style:italic;line-height:1.2;color:var(--ed-muted)}
+.ed-home-debrief__pair>.ed-frame{grid-column:1}
+.ed-home-debrief__pair>.ed-home-debrief__what{grid-column:2;align-self:end}
+.ed-home-debrief__what .ed-film{font-size:clamp(1.5rem,1.3rem + .9vw,2rem);line-height:1.04}
+.ed-home-debrief__what .ed-label{display:block;margin-top:var(--ed-s1);color:var(--ed-ink)}
+.ed-home-debrief__why{font-size:1.0625rem;line-height:1.5;color:var(--ed-ink)}
+@media not all and (min-width:640px){ /* phone: the three questions carry the idea; a long credit takes its own line */
+  .ed-home-debrief .ed-head__copy{display:none}
+  .ed-home-debrief__film .ed-billing{grid-template-columns:minmax(0,1fr)}
+}
+@media (min-width:640px){
+  .ed-home-debrief__film{grid-template-columns:180px minmax(0,1fr)}
+}
+@media (min-width:900px){
+  /* three columns: role, question, one-sheet at column width, title, argument. The five rows are shared (subgrid), so each part starts on one line */
+  .ed-home-debrief__pairs{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .ed-home-debrief__pair{grid-row:span 5;grid-template-columns:minmax(0,1fr);grid-template-rows:subgrid}
+  .ed-home-debrief__pair>.ed-home-debrief__what{grid-column:1;align-self:start}
+}
+@media (min-width:1200px){
+  .ed-home-debrief__grid{grid-template-columns:repeat(12,minmax(0,1fr))}
+  .ed-home-debrief__film{grid-column:span 3;grid-template-columns:minmax(0,1fr);align-content:start}
+  .ed-home-debrief__pairs{grid-column:span 9}
+}
+@media (min-width:1200px) and (min-height:800px){ /* the film stays in view beside its three pairings */
+  .ed-home-debrief__film{position:sticky;top:calc(var(--ed-bar) + var(--ed-s5));align-self:start}
+}
+
+/* == 07 Ledger: Canela title, search, the room-scale 98; gold leaf; ceremony strip; Best Picture == */
+.ed-home-ledger__top{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--ed-s4) var(--ed-gap);align-items:end;padding-block:var(--ed-section) var(--ed-s6)}
+.ed-home-ledger__intro .ed-ledger{margin-top:var(--ed-s2)}
+.ed-home-ledger__intro .ed-dek{max-width:30em;margin-block:var(--ed-s5);color:var(--ed-ink)}
+.ed-home-ledger__intro .ed-field{max-width:38rem}
+.ed-home-ledger__room{display:grid;justify-items:start;gap:var(--ed-s3)}
+.ed-home-ledger__room .ed-label{font-size:1rem;color:var(--ed-ink)}
+/* gold leaf: four door totals. A ledger column on a phone, four columns on a desktop */
+.ed-home-ledger__leaf{padding:var(--ed-s4) var(--ed-edge) var(--ed-s5)}
+.ed-home-ledger__doors{--ed-door:clamp(2rem,1rem + 5.4vw,6rem);display:grid;grid-template-columns:minmax(0,1fr)}
+.ed-home-ledger__door{display:grid;grid-template-columns:calc(var(--ed-door) * 3.1) minmax(0,1fr);align-items:center;gap:0 var(--ed-s4);min-height:72px;padding-block:var(--ed-s2);border-bottom:var(--ed-b)}
+.ed-home-ledger__door .ed-numeral{grid-row:1 / span 2;font-size:var(--ed-door);line-height:.9;letter-spacing:-.03em}
+.ed-home-ledger__what{align-self:end;font-family:var(--ed-f-label);font-size:1.375rem;letter-spacing:var(--ed-track);line-height:1;text-transform:uppercase;white-space:nowrap}
+.ed-home-ledger__go{display:inline-flex;align-items:center;gap:.6em;align-self:start;font-family:var(--ed-f-label);font-size:1rem;letter-spacing:var(--ed-track);line-height:1.2;text-transform:uppercase}
+.ed-home-ledger__go svg{width:22px;height:11px}
+.ed-home-ledger__door:hover .ed-home-ledger__go{text-decoration:underline;text-underline-offset:.2em}
+.ed-home-ledger__line{margin-top:var(--ed-s4);font-size:1.125rem;line-height:1.4}
+@media (min-width:900px){
+  .ed-home-ledger__top{grid-template-columns:minmax(0,7fr) minmax(0,5fr);padding-bottom:var(--ed-s7)}
+  .ed-home-ledger__room{justify-items:end;text-align:right}
+  .ed-home-ledger__leaf{padding-block:var(--ed-s5) var(--ed-s6)}
+  .ed-home-ledger__doors{grid-template-columns:repeat(4,minmax(0,1fr));column-gap:var(--ed-gap)}
+  .ed-home-ledger__door{grid-template-columns:minmax(0,1fr);align-content:start;gap:var(--ed-s2);padding:var(--ed-s3) 0 var(--ed-s4);border-bottom:0}
+  .ed-home-ledger__doors li+li .ed-home-ledger__door{padding-left:var(--ed-gap);border-left:var(--ed-b)}
+  .ed-home-ledger__door .ed-numeral{grid-row:auto}
+  .ed-home-ledger__line{padding-top:var(--ed-s4);border-top:var(--ed-b);font-size:1.25rem}
+}
+/* ceremony strip: one bar per ceremony, the height is its nominations. A picture; the readout carries the link */
+.ed-home-strip{padding-top:var(--ed-s6)}
+.ed-home-strip__top{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--ed-s3) var(--ed-gap);align-items:end}
+.ed-home-strip__readout{min-height:3em;margin-top:var(--ed-s2);font-size:var(--ed-fs-dek);line-height:1.4;color:var(--ed-ink)}
+.ed-home-strip__readout b{font-family:var(--ed-f-title);font-weight:400;font-size:1.35em;line-height:1.1;color:var(--ed-gold-light)}
+.ed-home-strip__ctrl{display:flex;flex-wrap:wrap;align-items:center;gap:var(--ed-s2) var(--ed-s4)}
+.ed-home-strip__bars{display:flex;align-items:flex-end;gap:1px;height:clamp(110px,16vw,220px);margin-top:var(--ed-s5);border-bottom:var(--ed-b-2)}
+.ed-home-strip__bars span{flex:1 1 0;height:calc(var(--ed-n) / 190 * 100%);background:var(--ed-gold)}
+.ed-home-strip__bars .is-current{background:var(--ed-ink)}
+/* decade ticks sit under their own bar: --ed-i is the bar index, counted from 0 */
+.ed-home-strip__axis{position:relative;height:2.2em;font-family:var(--ed-f-label);font-size:var(--ed-fs-label);letter-spacing:var(--ed-track);color:var(--ed-ink)}
+.ed-home-strip__axis span{position:absolute;top:var(--ed-s2);left:calc(var(--ed-i) / var(--ed-count) * 100%);padding-left:5px;border-left:1px solid var(--ed-gold);line-height:1.2}
+@media not all and (min-width:900px){
+  /* the buttons stand over the readout, so they keep their place when its length changes */
+  .ed-home-strip__text{display:contents}
+  .ed-home-strip__readout{order:1;margin-top:0}
+  .ed-home-strip__axis span:is(:nth-child(odd),:nth-child(2)):not(:first-child){display:none} /* a phone has room for six ticks */
+}
+@media not all and (min-width:640px){
+  .ed-home-strip__readout{min-height:4.5em} /* three lines, so the chart keeps its place */
+}
+@media (min-width:900px){
+  .ed-home-strip__top{grid-template-columns:minmax(0,1fr) auto}
+  .ed-home-strip__bars{gap:2px}
+}
+/* Best Picture, the last five: ruled rows on a phone; on a desktop the newest hangs larger */
+.ed-home-bp{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--ed-s4) var(--ed-gap);padding-block:var(--ed-s6) var(--ed-section)}
+.ed-home-bp__intro .ed-head__title{font-size:clamp(1.75rem,1.2rem + 2.4vw,3.25rem)}
+.ed-home-bp__intro .ed-link{margin-top:var(--ed-s2)}
+.ed-home-bp__list{display:grid;grid-template-columns:minmax(0,1fr)}
+.ed-home-bp__film{position:relative;display:grid;grid-template-columns:5.2rem 48px minmax(0,1fr);gap:0 var(--ed-s4);align-items:center;padding-block:var(--ed-s3);border-top:var(--ed-b-2)}
+.ed-home-bp__film .ed-numeral{font-size:2.5rem;line-height:1;letter-spacing:-.03em}
+.ed-home-bp__film .ed-label{display:block;color:var(--ed-ink)}
+.ed-home-bp__film .ed-film{font-size:clamp(1.125rem,5.6vw,var(--ed-fs-film))} /* a long word fits a 320px screen */
+.ed-home-bp__film a::after{content:"";position:absolute;inset:0}
+.ed-home-bp__film a:hover{color:var(--ed-gold-light)}
+@media (min-width:900px){
+  /* four shared rows (subgrid): 1 the intro and the large numeral, 2 the small numerals, 3 the small one-sheets, 4 the captions.
+     The large one-sheet spans rows 2 and 3, so five posters stand on one line and five captions start on one line */
+  .ed-home-bp{grid-template-columns:minmax(0,1fr) repeat(4,minmax(0,.75fr));grid-template-rows:auto 1fr auto auto;row-gap:var(--ed-s2);padding-top:var(--ed-s7)}
+  .ed-home-bp__intro{grid-column:2 / -1;grid-row:1;padding-bottom:var(--ed-s5)}
+  .ed-home-bp__list{display:contents}
+  .ed-home-bp__film{grid-row:2 / span 3;grid-template-columns:minmax(0,1fr);grid-template-rows:subgrid;gap:var(--ed-s2);align-items:start;padding:0;border:0}
+  .ed-home-bp__film .ed-numeral{align-self:end;font-size:clamp(2.5rem,3.6vw,3.75rem)}
+  .ed-home-bp__film:first-child{grid-row:1 / span 4}
+  .ed-home-bp__film:first-child .ed-frame{grid-row:2 / span 2}
+  .ed-home-bp__film:first-child .ed-numeral{font-size:clamp(4rem,7vw,7.5rem);line-height:.86}
+  .ed-home-bp__film:first-child .ed-film{font-size:var(--ed-fs-h3)}
+}
+
+/* == 08 Sweep Watch: the outline 99 (a forecast), then three picks == */
+.ed-home-picks__grid{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--ed-s5) var(--ed-gap)}
+.ed-home-picks__head .ed-numeral{margin-bottom:var(--ed-s4)}
+.ed-home-picks__head .ed-head__title{margin-block:var(--ed-s2) var(--ed-s3);font-size:clamp(1.75rem,1.2rem + 2.4vw,3.25rem)}
+.ed-home-picks__list{display:grid;grid-template-columns:minmax(0,1fr);gap:0 var(--ed-gap)}
+.ed-home-picks__pick{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 112px;gap:var(--ed-s1) var(--ed-s4);align-items:start;padding-block:var(--ed-s4);border-top:var(--ed-b-2)}
+.ed-home-picks__pick>*{grid-column:1}
+.ed-home-picks__pick>.ed-frame{grid-column:2;grid-row:1 / span 2}
+.ed-home-picks__pick>.ed-still__dek,.ed-home-picks__pick--text>*{grid-column:1 / -1}
+.ed-home-picks__pick>.ed-still__dek{margin-top:var(--ed-s1);font-size:1.0625rem;line-height:1.45}
+.ed-home-picks__pick .ed-still__label,.ed-home-picks__pick .ed-still__title{margin:0}
+.ed-home-picks__pick .ed-still__title a::after{content:"";position:absolute;inset:0}
+.ed-home-picks__pick .ed-still__title a:hover{color:var(--ed-gold-light)}
+/* a pick without a picture prints no frame and no plate: the name stands once, at display size */
+.ed-home-picks__pick--text .ed-still__title{font-size:clamp(2.25rem,1.5rem + 3vw,3.5rem);line-height:1}
+@media (min-width:900px){
+  /* to 1199px the numeral stands beside the title, and the three picks take the full width */
+  .ed-home-picks__head{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 var(--ed-gap);align-content:end}
+  .ed-home-picks__head .ed-numeral{grid-row:1 / span 4;margin:0}
+  .ed-home-picks__head>:not(.ed-numeral){grid-column:2;justify-self:start}
+  .ed-home-picks__head .ed-label{align-self:end}
+  .ed-home-picks__list{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .ed-home-picks__pick{grid-template-columns:minmax(0,1fr);align-content:start;gap:var(--ed-s2);padding-block:var(--ed-s3) 0;border-top:var(--ed-bw-bar) solid var(--ed-gold)}
+  .ed-home-picks__pick>.ed-frame{grid-column:1;grid-row:auto;order:-1;margin-bottom:var(--ed-s2)}
+}
+@media (min-width:1200px){
+  .ed-home-picks__grid{grid-template-columns:repeat(12,minmax(0,1fr));align-items:end}
+  .ed-home-picks__head{grid-column:span 4;display:block}
+  .ed-home-picks__head .ed-numeral{margin-bottom:var(--ed-s4)}
+  .ed-home-picks__list{grid-column:span 8}
+}
+
+/* == 09 Oscar fact: a Canela numeral with its unit, then the sentence == */
+.ed-home-fact{background:var(--ed-surface);border-block:var(--ed-b-2)}
+.ed-home-fact__grid{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--ed-s3) var(--ed-gap);align-items:center;padding-block:var(--ed-s6)}
+.ed-home-fact__num{display:flex;align-items:flex-end;gap:var(--ed-s4)}
+.ed-home-fact__num .ed-label{padding-bottom:.4em;font-size:1.375rem;color:var(--ed-ink)}
+.ed-home-fact__text{max-width:30em;margin-block:var(--ed-s2) var(--ed-s3);font-size:clamp(1.25rem,1.05rem + 1vw,1.875rem);line-height:1.32;color:var(--ed-ink);text-wrap:pretty}
+@media (min-width:900px){
+  .ed-home-fact__grid{grid-template-columns:minmax(0,5fr) minmax(0,7fr);padding-block:var(--ed-s7)}
+}
+
+/* == 10 Motion: transform and opacity, only when the reader allows it == */
+@media (prefers-reduced-motion:no-preference){
+  /* lights down: the still comes up, the title rises into its notch, the stamp lands. Once, under a second */
+  .ed-home-lead__frame>img{animation:ed-home-up var(--ed-dur-slow) ease-out both}
+  .ed-home-lead__card>*{animation:ed-home-rise .7s var(--ed-ease) .1s both}
+  .ed-home-lead>.ed-stamp{animation:ed-home-land .5s var(--ed-ease) .35s both}
+  @keyframes ed-home-up{from{opacity:.35}}
+  @keyframes ed-home-rise{from{opacity:0;transform:translateY(22px)}}
+  @keyframes ed-home-land{from{opacity:0;transform:scale(1.3)}}
+  /* the ticker runs when the script has doubled the list. Hover and Pause hold it. A focused item stops it:
+     the strip returns to its start and the window scrolls to the item */
+  .ed-home-ticker.is-running .ed-home-ticker__window{overflow:hidden}
+  .ed-home-ticker.is-running .ed-home-ticker__track{animation:ed-home-tick var(--ed-tick,70s) linear infinite}
+  .ed-home-ticker.is-paused .ed-home-ticker__track,.ed-home-ticker__window:hover .ed-home-ticker__track{animation-play-state:paused}
+  .ed-home-ticker .ed-home-ticker__window:focus-within .ed-home-ticker__track{animation:none}
+  @keyframes ed-home-tick{to{transform:translateX(-50%)}}
+  /* room-scale numerals drift a few percent with the scroll, where the browser can */
+  @supports (animation-timeline:view()){
+    .ed-home-ledger__room .ed-numeral,.ed-home-picks__head .ed-numeral{animation:ed-home-drift linear both;animation-timeline:view()}
+    @keyframes ed-home-drift{from{transform:translateX(-3%)}to{transform:translateX(3%)}}
+  }
+}

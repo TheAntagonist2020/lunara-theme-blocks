@@ -36,11 +36,21 @@
  *   an explicit Portal Studio save — so its absence is legal; when present
  *   it must still live in the <head>.
  * - No card/pick counts are asserted: every portal chamber is data-driven.
+ *
+ * Editions (docs/EDITION-2027.md). The contracts above read the classic
+ * portal markup. `--expected-edition <name>` states the edition that the page
+ * must report in its <body> class, and selects the edition profile
+ * (lunara-edition-gate-profile.js). The default is `classic`: the classic
+ * contracts, unchanged, plus one contract that fails when the page reports an
+ * edition. The gate never takes the profile from the page alone.
  */
 
 const fs = require('node:fs');
+const editionProfile = require('./lunara-edition-gate-profile.js');
 
 const CANONICAL_OSCARS_URL = 'https://lunarafilm.com/oscars/';
+const CLASSIC_EDITION = 'classic';
+const EDITION_ROUTE_SLUG = 'oscars';
 const APPROVED_DEFAULT_LABEL_TOKEN = 'tiempos-text';
 const PORTAL_ROOT_CLASS = 'lunara-oscars-portal';
 const TIEMPOS_MARKER_CLASS = 'is-label-font-tiempos';
@@ -141,10 +151,16 @@ function analyzeOscarsCanonicalCoherency({
 	html,
 	expectedVersion,
 	expectedLabelToken = APPROVED_DEFAULT_LABEL_TOKEN,
+	expectedEdition = CLASSIC_EDITION,
 }) {
+	if (expectedEdition !== CLASSIC_EDITION) {
+		return analyzeOscarsEditionCoherency({ url, finalUrl, statusCode, html, expectedVersion, expectedEdition });
+	}
+
 	const contracts = {
 		'canonical-request-identity': false,
 		'canonical-response-identity': false,
+		'edition-identity': false,
 		'theme-version-binding': false,
 		'portal-modern-root-identity': false,
 		'portal-zero-legacy-roots': false,
@@ -195,6 +211,15 @@ function analyzeOscarsCanonicalCoherency({
 		return finalizeVerdict(contracts, failures, detail);
 	}
 	const headHtml = document.slice(0, bodyIndex);
+
+	// This run expects the classic design. A page that reports an edition is
+	// not judged as a broken classic page: the failure names the real cause.
+	const reportedEdition = editionProfile.classicEditionIdentity(document);
+	detail.reportedEdition = reportedEdition.edition;
+	contracts['edition-identity'] = reportedEdition.ok;
+	if (!reportedEdition.ok) {
+		fail('edition-identity', reportedEdition.message);
+	}
 
 	if (typeof expectedVersion !== 'string' || expectedVersion.trim() === '') {
 		fail('theme-version-binding', 'an expected deployed theme version is required; failing closed');
@@ -363,6 +388,64 @@ function finalizeVerdict(contracts, failures, detail) {
 	return { coherent, contracts, failures, detail };
 }
 
+/**
+ * The edition profile of the same route: one captured response from the
+ * anonymous canonical `/oscars/`, judged as an edition page.
+ *
+ * The request and response identity are the classic ones. The shared edition
+ * contracts hold the page identity, the version binding (the build stamp),
+ * zero classic portal roots, the two edition sheets before <body>, no classic
+ * portal CSS, one main and one h1, and in-page links that resolve. The last
+ * one is the edition form of the navigator-link integrity: it holds for every
+ * in-page link, so it needs no list of section ids. As in the classic
+ * profile, no card count is asserted: every chamber is data-driven.
+ */
+function analyzeOscarsEditionCoherency({
+	url,
+	finalUrl = url,
+	statusCode,
+	html,
+	expectedVersion,
+	expectedEdition,
+}) {
+	const contracts = {
+		'canonical-request-identity': false,
+		'canonical-response-identity': false,
+	};
+	const failures = [];
+	const detail = { profile: 'edition' };
+	const fail = (contract, message) => {
+		failures.push(contract + ': ' + message);
+	};
+
+	contracts['canonical-request-identity'] = isCanonicalOscarsUrl(url);
+	if (!contracts['canonical-request-identity']) {
+		fail('canonical-request-identity', 'the gate only accepts the exact anonymous no-query ' + CANONICAL_OSCARS_URL + ' URL; got ' + String(url));
+	}
+
+	contracts['canonical-response-identity'] = statusCode === 200 && isCanonicalOscarsUrl(finalUrl);
+	if (statusCode !== 200) {
+		fail('canonical-response-identity', 'expected HTTP 200, got ' + String(statusCode));
+	} else if (!isCanonicalOscarsUrl(finalUrl)) {
+		fail('canonical-response-identity', 'the response settled off the canonical route: ' + String(finalUrl));
+	}
+
+	const shared = editionProfile.analyzeEditionPage({
+		html,
+		expectedEdition,
+		expectedVersion,
+		routeSlug: EDITION_ROUTE_SLUG,
+		classicRootClasses: [PORTAL_ROOT_CLASS],
+		// The Studio variables block only holds custom properties, so it is not listed.
+		classicAssetIds: [STRUCTURAL_SEED_STYLE_ID, ROUTE_STYLESHEET_LINK_ID, LEGACY_SHELL_STYLE_LINK_ID],
+	});
+	Object.assign(contracts, shared.contracts);
+	Object.assign(detail, shared.detail);
+	failures.push(...shared.failures);
+
+	return finalizeVerdict(contracts, failures, detail);
+}
+
 async function fetchCanonicalOscars() {
 	const response = await fetch(CANONICAL_OSCARS_URL, {
 		redirect: 'follow',
@@ -391,13 +474,15 @@ const USAGE_ERROR_EXIT = 2;
 const REPLAY_COHERENT_EXIT = 3;
 
 function parseArgs(argv) {
-	const args = { expectedLabelToken: APPROVED_DEFAULT_LABEL_TOKEN };
+	const args = { expectedLabelToken: APPROVED_DEFAULT_LABEL_TOKEN, expectedEdition: CLASSIC_EDITION };
 	for (let i = 0; i < argv.length; i += 1) {
 		const flag = argv[i];
 		if (flag === '--expected-version') {
 			args.expectedVersion = argv[++i];
 		} else if (flag === '--expected-label-token') {
 			args.expectedLabelToken = argv[++i];
+		} else if (flag === '--expected-edition') {
+			args.expectedEdition = argv[++i];
 		} else if (flag === '--replay-html-file') {
 			args.replayHtmlFile = argv[++i];
 		} else if (flag === '--replay-final-url') {
@@ -410,6 +495,9 @@ function parseArgs(argv) {
 	}
 	if (typeof args.expectedVersion !== 'string' || args.expectedVersion.trim() === '') {
 		throw new Error('--expected-version is required: pass the deployed theme version this HTML must match.');
+	}
+	if (!editionProfile.isEditionName(args.expectedEdition)) {
+		throw new Error('--expected-edition needs an edition name: classic, or the edition that is live (for example 2027).');
 	}
 	if (args.replayHtmlFile) {
 		// Replay provenance must be stated, never fabricated: a capture's real
@@ -431,7 +519,8 @@ async function main() {
 		args = parseArgs(process.argv.slice(2));
 	} catch (error) {
 		process.stderr.write(String(error.message) + '\n');
-		process.stderr.write('Usage: node lunara-oscars-canonical-coherency-gate.js --expected-version <version> [--expected-label-token <token>] [--replay-html-file <path> --replay-status <code> --replay-final-url <url>]\n');
+		process.stderr.write('Usage: node lunara-oscars-canonical-coherency-gate.js --expected-version <version> [--expected-edition <classic|name>] [--expected-label-token <token>] [--replay-html-file <path> --replay-status <code> --replay-final-url <url>]\n');
+		process.stderr.write('--expected-edition: the edition the page must report. Default classic. --expected-label-token belongs to the classic profile.\n');
 		process.stderr.write('Exit codes: 0 live coherent (the only deployment proof); 1 incoherent; 2 usage error; 3 replay coherent (diagnostic only, never proof).\n');
 		process.exitCode = USAGE_ERROR_EXIT;
 		return;
@@ -465,9 +554,10 @@ async function main() {
 		html: capture.html,
 		expectedVersion: args.expectedVersion,
 		expectedLabelToken: args.expectedLabelToken,
+		expectedEdition: args.expectedEdition,
 	});
 	const proof = mode === 'live' && verdict.coherent;
-	process.stdout.write(JSON.stringify({ mode, proof, ...verdict }, null, 2) + '\n');
+	process.stdout.write(JSON.stringify({ mode, proof, expectedEdition: args.expectedEdition, ...verdict }, null, 2) + '\n');
 	if (!verdict.coherent) {
 		process.exitCode = INCOHERENT_EXIT;
 	} else {
@@ -496,6 +586,10 @@ module.exports = {
 	LEGACY_SHELL_STYLE_LINK_ID,
 	REQUIRED_ANCHOR_IDS,
 	DATA_CONDITIONAL_ANCHOR_IDS,
+	CLASSIC_EDITION,
+	EDITION_ROUTE_SLUG,
 	isCanonicalOscarsUrl,
 	analyzeOscarsCanonicalCoherency,
+	analyzeOscarsEditionCoherency,
+	parseArgs,
 };

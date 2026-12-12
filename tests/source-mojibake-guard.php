@@ -7,7 +7,7 @@
  * Run: php tests/source-mojibake-guard.php
  */
 $root = dirname(__DIR__);
-$files = array_merge(glob($root . '/*.php'), glob($root . '/inc/*.php'), glob($root . '/inc/*/*.php'), glob($root . '/template-parts/*.php') ?: array());
+$files = array_merge(glob($root . '/*.php'), glob($root . '/inc/*.php'), glob($root . '/inc/*/*.php'), glob($root . '/template-parts/*.php') ?: array(), glob($root . '/edition-*/*.php') ?: array(), glob($root . '/edition-*/*/*.php') ?: array());
 $hits = array();
 foreach ($files as $file) {
     foreach (file($file) as $n => $line) {
