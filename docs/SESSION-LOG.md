@@ -25,6 +25,19 @@ there; `AGENTS.md` is the single canonical copy.)
 
 ---
 
+## 2026-12-12 — Connect the private Journal Editor to Dispatch pitches
+
+- **Shipped** Dalton approved completing the Dispatch integration. [Dispatch 3.4.9](https://github.com/TheAntagonist2020/lunara-plugin-dispatch/pull/31) (`17ca6d6`) checks each pending selection against the shared inbox before saving. [Journal Desk MCP 1.2.0](https://github.com/TheAntagonist2020/lunara-film-mcp/pull/3) (`163acea`) adds pitch browsing, duplicate checks and explicit decisions. The [private editor](https://chatgpt.com/plugins/plugin_8434688260d881919ca643c8d672e6b3) is now 0.26.0.
+- **Live** WordPress.com manual runs 320622 and 320624 succeeded. Both Journal connections returned authenticated reads. After refreshing the app, all ten tools were available. The desk reported 996 pending pitches and 841 drafts. All five pitches filed on December 12 Central passed through duplicate review without a flagged match or truncation. A written pitch opened an existing Journal draft.
+- **Verified** Disposable WordPress and MariaDB covered mixed decisions, worker queueing, stale batches and Hub readback. Production verification used reads only. The checks on both merged releases passed.
+- **Next** Dalton selects the stories to write or pass. Publication requires a separate decision on each validated draft.
+
+## 2026-12-07 — Migrate LUNARA JOURNAL EDITOR and attach Journal Desk
+
+- **Shipped** Dalton approved the migration and private connection registration. ChatGPT migrated the last published GPT to the private LUNARA JOURNAL EDITOR plugin. Version 0.25.3 binds its migrated skill to the registered Lunara Journal Desk app. [Private plugin](https://chatgpt.com/plugins/plugin_8434688260d881919ca643c8d672e6b3)
+- **Verified** The saved release preserved the migrated skill and all three launch prompts. The browser plugin page lists Lunara Journal Desk under Apps and opens the production WordPress consent screen.
+- **Holding** Dalton's WordPress approval and the first authenticated read from the migrated plugin are pending.
+
 ## 2026-12-07 — Prepare the Journal Desk GPT plugin connection
 
 - **Asked** Dalton requested continued access to Journal and Dispatch when LUNARA JOURNAL EDITOR moves to a ChatGPT plugin.
