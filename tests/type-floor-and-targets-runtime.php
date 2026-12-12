@@ -91,8 +91,9 @@ foreach ( $targets as list( $file, $selector, $properties ) ) {
 		floor_assert( floor_declared( $body, $property ) >= 44, "`{$selector}` in {$file} keeps {$property} at 44px or more." );
 	}
 }
-foreach ( array( 'assets/css/*.css', 'style.css', 'inc/*.php' ) as $pattern ) {
-	foreach ( glob( ABSPATH . $pattern ) as $path ) {
+// The edition folders hold inline CSS too: inc/edition/ and each edition-<name>/ folder, one level deep.
+foreach ( array( 'assets/css/*.css', 'style.css', 'inc/*.php', 'inc/*/*.php', 'edition-*/*.php', 'edition-*/*/*.php' ) as $pattern ) {
+	foreach ( glob( ABSPATH . $pattern ) ?: array() as $path ) {
 		if ( false !== strpos( $path, 'lunara-control-desk' ) ) { continue; }
 		$css = (string) file_get_contents( $path );
 		floor_assert( 0 === preg_match( '/min-(width|height):\s*4[0-3]px/', $css ), 'No control keeps a 40-43px minimum in ' . basename( $path ) . ' (controls aim for 44px).' );
