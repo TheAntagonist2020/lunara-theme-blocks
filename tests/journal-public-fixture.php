@@ -90,7 +90,8 @@ foreach ( array( 'lunara_journal_archive_studio_defaults', 'lunara_journal_archi
 foreach ( array( 'lunara_site_studio_footer_spec', 'lunara_site_studio_mod_surface_read_state', 'lunara_site_studio_footer_read_state' ) as $fn ) { jp_extract( 'inc/site-studio-adapters.php', $fn ); }
 require dirname( __DIR__ ) . '/inc/site-studio-footer-navigation.php';
 foreach ( array( 'lunara_render_custom_footer', 'lunara_render_footer_link_list' ) as $fn ) { jp_extract( 'inc/frontend.php', $fn ); }
-foreach ( array( 'lunara_journal_field_has_value', 'lunara_get_journal_field_value', 'lunara_journal_should_show_public_credit' ) as $fn ) { jp_extract( 'inc/journal-family.php', $fn ); }
+function wp_get_attachment_caption( $id ) { return $GLOBALS['jp_captions'][ $id ] ?? ''; }
+foreach ( array( 'lunara_journal_field_has_value', 'lunara_get_journal_field_value', 'lunara_journal_should_show_public_credit', 'lunara_get_journal_hero_alt' ) as $fn ) { jp_extract( 'inc/journal-family.php', $fn ); }
 jp_extract( 'functions.php', 'lunara_render_journal_card_provenance' );
 jp_extract( 'inc/trailers.php', 'lunara_render_trailer_card_badge' );
 $GLOBALS['jp_config'] = lunara_journal_archive_studio_defaults();

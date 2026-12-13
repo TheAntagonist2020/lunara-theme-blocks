@@ -7,7 +7,7 @@ let checks=0;function check(ok,message){checks++;if(!ok){throw Error(message);}}
  const errors=[];page.on('pageerror',error=>errors.push(error.message));
  const script=fs.readFileSync(path.join(__dirname,'../assets/js/lunara-pairing-review-editor.js'),'utf8');
  let release,entered;const held=new Promise(r=>{release=r;}),started=new Promise(r=>{entered=r;});let fail=false;
- const html='<input id="post_ID" type="hidden" value="30"><label>Theme Echo<input id="lunara_theme_echo" value="Film | tt1234567"></label><div class="acf-input" data-key="field_lunara_review_counter_program_movie"><label>Counter Program<select><option value="20">Reviewed film</option><option value="21">Other film</option></select></label></div><div id="block"></div>';
+ const html='<input id="post_ID" type="hidden" value="30"><label>Theme Echo<input id="lunara_theme_echo" value="Film | tt1234567"></label><div class="acf-input" data-key="field_lunara_review_counter_program_movie"><label>Counter Program<select><option value="20">Reviewed film</option><option value="21">Other film</option></select></label></div><div class="native-pairing"><span>Career Context</span><select name="lunara_review_pairings[career_context_movie]"><option value="21">Other film</option><option value="20">Reviewed film</option></select></div><div id="block"></div>';
  await page.route('https://example.test/**',async route=>{
   const url=new URL(route.request().url());if(url.pathname==='/editor'){return route.fulfill({contentType:'text/html',body:html});}
   if(url.pathname.endsWith('/lookup')){
@@ -25,7 +25,12 @@ let checks=0;function check(ok,message){checks++;if(!ok){throw Error(message);}}
   await page.evaluate(()=>{window.wp={apiFetch:async({path})=>{const r=await fetch(path);if(!r.ok){throw Error();}return r.json();},url:{addQueryArgs:(p,args)=>{const u=new URL(p,location.origin);Object.entries(args).forEach(([k,v])=>u.searchParams.set(k,v));return u.href;}}};});
   await page.addScriptTag({content:script});
   await page.waitForFunction(()=>document.querySelectorAll('.lunara-pairing-review-status a').length===2);
-  check(await page.locator('.lunara-pairing-review-status').count()===2,'Legacy input and canonical film selector both receive indicators.');
+  check(await page.locator('.lunara-pairing-review-status').count()===3,'Legacy input, older picker markup and the native film input all receive indicators.');
+  check(await page.evaluate(()=>typeof window.acf==='undefined'),'The indicators need no field plugin script.');
+  await page.waitForFunction(()=>document.querySelector('.native-pairing .lunara-pairing-review-status').textContent.includes('No published'));
+  await page.selectOption('.native-pairing select','20');await page.locator('.native-pairing .lunara-pairing-review-status a').waitFor();
+  check(await page.locator('.native-pairing .lunara-pairing-review-status a').getAttribute('href')==='https://example.test/reviews/10/','A native film input reports the review of the chosen film.');
+  await page.selectOption('.native-pairing select','21');await page.waitForFunction(()=>document.querySelector('.native-pairing .lunara-pairing-review-status').textContent.includes('No published'));
   await page.selectOption('select','21');await page.waitForFunction(()=>document.querySelector('.acf-input .lunara-pairing-review-status').textContent.includes('No published'));
   check(await page.locator('.acf-input a').count()===0,'Changing film removes the old review link.');
   await page.fill('#lunara_theme_echo','tt3333333');await started;await page.fill('#lunara_theme_echo','tt2222222');

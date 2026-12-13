@@ -53,4 +53,18 @@ content_geometry_check( '#123456' === $result['styles']['blocks']['core/group'][
 $registration = lunara_square_block_registration( array( 'styles' => array( array( 'name' => 'default' ), array( 'name' => 'rounded' ) ), 'supports' => array( '__experimentalBorder' => array( 'radius' => true, 'color' => true ) ) ), 'core/image' );
 content_geometry_check( count( $registration['styles'] ) === 1 && false === $registration['supports']['__experimentalBorder']['radius'] && true === $registration['supports']['__experimentalBorder']['color'], 'Only the obsolete shape choice retires.' );
 content_geometry_check( isset( $GLOBALS['geometry_hooks']['render_block'], $GLOBALS['geometry_hooks']['the_content'], $GLOBALS['geometry_hooks']['wp_theme_json_data_user'] ), 'All content entry points are registered.' );
+// Registry seam with WordPress's contract: removing a style the registry does not hold is a _doing_it_wrong() notice, which throws here.
+class WP_Block_Styles_Registry {
+    public $styles = array(); private static $instance;
+    static function get_instance() { return self::$instance ?? ( self::$instance = new self() ); }
+    function is_registered( $block, $style ) { return isset( $this->styles[$block][$style] ); }
+    function unregister( $block, $style ) { if ( ! $this->is_registered( $block, $style ) ) { _doing_it_wrong( __METHOD__, 'Block "' . $block . '" does not contain a style named "' . $style . '".', '5.3.0' ); return false; } unset( $this->styles[$block][$style] ); return true; }
+}
+function unregister_block_style( $block, $style ) { return WP_Block_Styles_Registry::get_instance()->unregister( $block, $style ); }
+content_geometry_check( 'lunara_retire_rounded_block_style' === $GLOBALS['geometry_hooks']['init'][1], 'The retirement runs on init.' );
+lunara_retire_rounded_block_style();
+content_geometry_check( array() === WP_Block_Styles_Registry::get_instance()->styles, 'With no hand-registered style, the retirement asks the registry for nothing and logs no notice.' );
+WP_Block_Styles_Registry::get_instance()->styles = array( 'core/image' => array( 'rounded' => array( 'name' => 'rounded' ), 'framed' => array( 'name' => 'framed' ) ), 'core/button' => array( 'rounded' => array( 'name' => 'rounded' ) ) );
+lunara_retire_rounded_block_style();
+content_geometry_check( array( 'core/image' => array( 'framed' => array( 'name' => 'framed' ) ), 'core/button' => array( 'rounded' => array( 'name' => 'rounded' ) ) ) === WP_Block_Styles_Registry::get_instance()->styles, 'A hand-registered rounded image style still retires, and nothing else does.' );
 if ( in_array( '--fixture', $argv ?? array(), true ) ) { echo $rendered; } else { echo 'Public content geometry passed (' . ( $native ? 'native WordPress HTML API' : 'portable DOM API seam' ) . ").\n"; }
