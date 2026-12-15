@@ -24,20 +24,34 @@ require_once __DIR__ . '/review-display-meta.php';
  */
 if ( ! function_exists( 'lunara_render_stars' ) ) {
     function lunara_render_stars( $score ) {
-        if ( empty( $score ) ) {
+        if ( null === $score ) {
+            return '';
+        }
+        $raw = trim( (string) $score );
+        if ( '' === $raw || ! is_numeric( $raw ) ) {
             return '';
         }
 
-        $score = floatval( $score );
-        $full_stars = floor( $score );
-        $half_star = ( $score - $full_stars ) >= 0.5;
+        $score      = max( 0.0, min( 5.0, (float) $raw ) );
+        $score      = round( $score * 2 ) / 2;
+        $full_stars = (int) floor( $score );
+        $half_star  = ( $score - $full_stars ) >= 0.5;
+        $label      = sprintf(
+            /* translators: %s: numeric score out of 5 */
+            __( '%s out of 5 stars', 'lunara-film' ),
+            rtrim( rtrim( number_format( $score, 1, '.', '' ), '0' ), '.' )
+        );
 
-        $output = '<span class="lunara-stars">';
-        for ( $i = 0; $i < $full_stars; $i++ ) {
-            $output .= '★';
-        }
-        if ( $half_star ) {
-            $output .= '½';
+        $output = '<span class="lunara-stars" aria-label="' . esc_attr( $label ) . '">';
+        if ( 0 === $full_stars && ! $half_star ) {
+            $output .= '0 / 5';
+        } else {
+            for ( $i = 0; $i < $full_stars; $i++ ) {
+                $output .= '★';
+            }
+            if ( $half_star ) {
+                $output .= '½';
+            }
         }
         $output .= '</span>';
 

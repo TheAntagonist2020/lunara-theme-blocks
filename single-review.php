@@ -253,9 +253,17 @@ if ( have_posts() ) :
                                     <span><?php echo esc_html( $review_meta_line ); ?></span>
                                 <?php endif; ?>
                             <?php endif; ?>
+                            <?php
+                            $review_author_id   = (int) get_post_field( 'post_author', $post_id );
+                            $review_author_name = $review_author_id > 0 ? trim( (string) get_the_author_meta( 'display_name', $review_author_id ) ) : '';
+                            $review_author_url  = ( $review_author_id > 0 && function_exists( 'get_author_posts_url' ) ) ? (string) get_author_posts_url( $review_author_id ) : '';
+                            if ( '' !== $review_author_name ) :
+                                ?>
+                                <span class="lunara-review-single-byline"><?php esc_html_e( 'By', 'lunara-film' ); ?>&nbsp;<?php if ( '' !== $review_author_url ) : ?><a class="lunara-review-single-author-link" href="<?php echo esc_url( $review_author_url ); ?>"><?php echo esc_html( $review_author_name ); ?></a><?php else : ?><?php echo esc_html( $review_author_name ); ?><?php endif; ?></span>
+                            <?php endif; ?>
                             <span><?php echo esc_html( get_the_date( 'F j, Y', $post_id ) ); ?></span>
                             <?php if ( '' !== $score ) : ?>
-                                <span><?php echo wp_kses_post( lunara_render_stars( $score ) ); ?></span>
+                                <span class="lunara-review-single-score-wrap"><?php echo wp_kses_post( lunara_render_stars( $score ) ); ?> <a class="lunara-review-single-rubric-link" href="<?php echo esc_url( home_url( '/editorial-policy/#scoring' ) ); ?>"><?php esc_html_e( 'Scoring scale', 'lunara-film' ); ?></a></span>
                             <?php endif; ?>
                         </div>
                     </div>
@@ -279,6 +287,12 @@ if ( have_posts() ) :
                                 <div class="lunara-review-single-cinematic-hero">
                                     <?php echo $hero_visual; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
                                 </div>
+                            <?php endif; ?>
+                            <?php
+                            $screening_note = trim( (string) get_post_meta( $post_id, '_lunara_screening_note', true ) );
+                            if ( '' !== $screening_note ) :
+                                ?>
+                                <p class="lunara-review-single-disclosure"><?php echo esc_html( $screening_note ); ?></p>
                             <?php endif; ?>
                             <?php
                             if ( function_exists( 'lunara_render_full_spoiler_review_warning' ) ) {

@@ -3206,6 +3206,41 @@ if ( ! function_exists( 'lunara_output_review_seo_meta' ) ) {
             }
         }
 
+        $author_id     = (int) get_post_field( 'post_author', $post_id );
+        $press_profile = function_exists( 'lunara_get_press_profile' ) ? lunara_get_press_profile( $author_id ) : array();
+        $author_node   = array(
+            '@type' => 'Person',
+            'name'  => '' !== $author_name ? $author_name : ( ! empty( $press_profile['name'] ) ? $press_profile['name'] : __( 'Lunara Film', 'lunara-film' ) ),
+        );
+        if ( ! empty( $press_profile['author_url'] ) ) {
+            $author_node['url'] = $press_profile['author_url'];
+        }
+        if ( ! empty( $press_profile['role'] ) ) {
+            $author_node['jobTitle'] = $press_profile['role'];
+        }
+        if ( ! empty( $press_profile['headshot'] ) ) {
+            $author_node['image'] = $press_profile['headshot'];
+        }
+        if ( ! empty( $press_profile['same_as'] ) ) {
+            $author_node['sameAs'] = array_values( $press_profile['same_as'] );
+        }
+
+        $publisher_node = array(
+            '@type' => 'Organization',
+            'name'  => $site_name,
+            'url'   => home_url( '/' ),
+        );
+        $site_logo_url = function_exists( 'get_site_icon_url' ) ? (string) get_site_icon_url( 512 ) : '';
+        if ( '' !== $site_logo_url ) {
+            $publisher_node['logo'] = array(
+                '@type' => 'ImageObject',
+                'url'   => $site_logo_url,
+            );
+        }
+
+        $review_body_text = wp_strip_all_tags( (string) get_post_field( 'post_content', $post_id ) );
+        $review_words     = str_word_count( $review_body_text );
+
         $schema = array(
             '@context'         => 'https://schema.org',
             '@type'            => 'Review',
@@ -3217,20 +3252,17 @@ if ( ! function_exists( 'lunara_output_review_seo_meta' ) ) {
             'datePublished'    => get_the_date( DATE_W3C, $post_id ),
             'dateModified'     => get_the_modified_date( DATE_W3C, $post_id ),
             'inLanguage'       => get_bloginfo( 'language' ),
-            'author'           => array(
-                '@type' => 'Person',
-                'name'  => '' !== $author_name ? $author_name : __( 'Lunara Film', 'lunara-film' ),
-            ),
-            'publisher'        => array(
-                '@type' => 'Organization',
-                'name'  => $site_name,
-                'url'   => home_url( '/' ),
-            ),
+            'author'           => $author_node,
+            'publisher'        => $publisher_node,
             'itemReviewed'     => array(
                 '@type' => 'Movie',
                 'name'  => $movie_name,
             ),
         );
+
+        if ( $review_words > 0 ) {
+            $schema['wordCount'] = $review_words;
+        }
 
         if ( '' !== $year ) {
             $schema['itemReviewed']['dateCreated'] = $year;
@@ -3333,6 +3365,123 @@ if ( ! function_exists( 'lunara_output_review_seo_meta' ) ) {
     }
 }
 add_action( 'wp_head', 'lunara_output_review_seo_meta', 7 );
+
+if ( ! function_exists( 'lunara_output_journal_seo_meta' ) ) {
+    /**
+     * Emit consolidated NewsArticle + BreadcrumbList JSON-LD for single Journal
+     * news entries to support Google News and Google Discover eligibility.
+     */
+    function lunara_output_journal_seo_meta() {
+        if ( ! is_singular( 'journal' ) ) {
+            return;
+        }
+        $post_id = get_queried_object_id();
+        if ( $post_id <= 0 ) {
+            return;
+        }
+
+        $title       = trim( wp_strip_all_tags( get_the_title( $post_id ) ) );
+        $url         = get_permalink( $post_id );
+        $site_name   = get_bloginfo( 'name' );
+        $description = '';
+        if ( function_exists( 'lunara_get_journal_field_value' ) ) {
+            $description = trim( wp_strip_all_tags( (string) lunara_get_journal_field_value( $post_id, 'journal_seo_description', array( '_lunara_journal_seo_description', 'journal_deck' ) ) ) );
+        }
+        if ( '' === $description ) {
+            $description = trim( wp_strip_all_tags( (string) get_the_excerpt( $post_id ) ) );
+        }
+        if ( '' === $description ) {
+            $description = sprintf( __( 'Film news and reporting from %s.', 'lunara-film' ), $site_name );
+        }
+
+        $author_id     = (int) get_post_field( 'post_author', $post_id );
+        $author_name   = trim( (string) get_the_author_meta( 'display_name', $author_id ) );
+        $press_profile = function_exists( 'lunara_get_press_profile' ) ? lunara_get_press_profile( $author_id ) : array();
+        $author_node   = array(
+            '@type' => 'Person',
+            'name'  => '' !== $author_name ? $author_name : ( ! empty( $press_profile['name'] ) ? $press_profile['name'] : __( 'Lunara Film', 'lunara-film' ) ),
+        );
+        if ( ! empty( $press_profile['author_url'] ) ) {
+            $author_node['url'] = $press_profile['author_url'];
+        }
+        if ( ! empty( $press_profile['same_as'] ) ) {
+            $author_node['sameAs'] = array_values( $press_profile['same_as'] );
+        }
+
+        $publisher_node = array(
+            '@type' => 'Organization',
+            'name'  => $site_name,
+            'url'   => home_url( '/' ),
+        );
+        $site_logo_url = function_exists( 'get_site_icon_url' ) ? (string) get_site_icon_url( 512 ) : '';
+        if ( '' !== $site_logo_url ) {
+            $publisher_node['logo'] = array(
+                '@type' => 'ImageObject',
+                'url'   => $site_logo_url,
+            );
+        }
+
+        $image_url = '';
+        if ( has_post_thumbnail( $post_id ) ) {
+            $image_url = (string) get_the_post_thumbnail_url( $post_id, 'full' );
+        }
+
+        $body_words = str_word_count( wp_strip_all_tags( (string) get_post_field( 'post_content', $post_id ) ) );
+        $article    = array(
+            '@type'            => 'NewsArticle',
+            'headline'         => $title,
+            'description'      => $description,
+            'url'              => $url,
+            'mainEntityOfPage' => $url,
+            'datePublished'    => get_the_date( DATE_W3C, $post_id ),
+            'dateModified'     => get_the_modified_date( DATE_W3C, $post_id ),
+            'inLanguage'       => get_bloginfo( 'language' ),
+            'author'           => $author_node,
+            'publisher'        => $publisher_node,
+        );
+        if ( '' !== $image_url ) {
+            $article['image'] = array( $image_url );
+        }
+        if ( $body_words > 0 ) {
+            $article['wordCount'] = $body_words;
+        }
+
+        $journal_url = get_post_type_archive_link( 'journal' );
+        if ( ! $journal_url ) {
+            $journal_url = home_url( '/journal/' );
+        }
+        $breadcrumb = array(
+            '@type'           => 'BreadcrumbList',
+            'itemListElement' => array(
+                array(
+                    '@type'    => 'ListItem',
+                    'position' => 1,
+                    'name'     => __( 'Home', 'lunara-film' ),
+                    'item'     => home_url( '/' ),
+                ),
+                array(
+                    '@type'    => 'ListItem',
+                    'position' => 2,
+                    'name'     => __( 'Journal', 'lunara-film' ),
+                    'item'     => $journal_url,
+                ),
+                array(
+                    '@type'    => 'ListItem',
+                    'position' => 3,
+                    'name'     => $title,
+                    'item'     => $url,
+                ),
+            ),
+        );
+
+        $graph = array(
+            '@context' => 'https://schema.org',
+            '@graph'   => array( $article, $breadcrumb ),
+        );
+        echo '<script type="application/ld+json">' . wp_json_encode( $graph, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE ) . '</script>' . "\n";
+    }
+}
+add_action( 'wp_head', 'lunara_output_journal_seo_meta', 7 );
 
 /**
  * Suppress Blocksy's native footer via CSS so ours is the only one.

@@ -1117,18 +1117,15 @@ body.home .lunara-latest-reviews-section .lunara-review-grid {
 .lunara-about-page { display: grid; gap: clamp(40px, 6vw, 76px); width: min(100%, 1120px); margin: 0 auto; padding: clamp(18px, 3vw, 34px) clamp(16px, 3vw, 28px) clamp(48px, 6vw, 80px); }
 .lunara-about-kicker { margin: 0 0 10px; color: var(--lunara-gold, #c9a961); font-family: var(--lunara-font-label, sans-serif); font-size: 0.8125rem; letter-spacing: 0; text-transform: none; }
 .lunara-about-hero { position: relative; overflow: hidden; border: 0 !important; border-radius: 0 !important; background: transparent !important; box-shadow: none !important; }
-.lunara-about-hero-backdrop { position: absolute; inset: -4%; background-position: center 30%; background-size: cover; filter: saturate(0.9); }
+.lunara-about-hero-backdrop { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 30%; filter: saturate(0.9); }
 .lunara-about-hero-overlay { position: absolute; inset: 0; background: linear-gradient(to top, rgba(7, 15, 26, 0.94) 0%, rgba(7, 15, 26, 0.55) 55%, rgba(7, 15, 26, 0.3) 100%); }
 .lunara-about-hero-inner { position: relative; z-index: 2; padding: clamp(30px, 6vw, 64px) clamp(20px, 4vw, 48px); }
 .lunara-about-title { margin: 0 0 14px; color: var(--lunara-text, #fafbfc); font-family: var(--lunara-font-signature, serif); font-size: clamp(2.2rem, 5.4vw, 3.6rem); line-height: 1.06; }
 .lunara-about-thesis { margin: 0; max-width: 52ch; color: rgba(244, 239, 227, 0.86); font-family: var(--lunara-font-body, Georgia, serif); font-size: clamp(1.02rem, 1.4vw, 1.2rem); line-height: 1.6; text-wrap: pretty; }
-@media (prefers-reduced-motion: no-preference) {
-    .lunara-about-hero-backdrop { animation: lunara-hero-breath 18s ease-in-out infinite alternate; }
-}
 .lunara-about-pillars { display: grid; gap: 14px; }
 @media (min-width: 821px) { .lunara-about-pillars { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-.lunara-about-pillar { display: grid; align-content: start; gap: 9px; padding: clamp(18px, 2.4vw, 26px); border: 0 !important; border-radius: 0 !important; background: transparent !important; text-decoration: none; transition: border-color 0.18s ease, background 0.18s ease; box-shadow: none !important; }
-.lunara-about-pillar:hover, .lunara-about-pillar:focus-visible { border-color: rgba(201, 169, 97, 0.6); background: transparent; }
+.lunara-about-pillar { display: grid; align-content: start; gap: 9px; padding: clamp(18px, 2.4vw, 26px); border: 0 !important; border-radius: 0 !important; background: transparent !important; text-decoration: none; box-shadow: none !important; }
+.lunara-about-pillar:focus-visible { outline: 2px solid var(--lunara-gold, #c9a961); outline-offset: 2px; }
 .lunara-about-pillar-label { color: var(--lunara-gold-light, #e0c481); font-family: var(--lunara-font-label, sans-serif); font-size: 0.8125rem; letter-spacing: normal; text-transform: none; }
 .lunara-about-pillar strong { color: var(--lunara-text, #fafbfc); font-family: var(--lunara-font-display, serif); font-size: clamp(1.16rem, 1.8vw, 1.4rem); line-height: 1.2; }
 .lunara-about-pillar-copy { color: rgba(244, 239, 227, 0.72); font-family: var(--lunara-font-body, Georgia, serif); font-size: 0.94rem; line-height: 1.55; }
@@ -1142,11 +1139,48 @@ body.home .lunara-latest-reviews-section .lunara-review-grid {
 .lunara-about-method-list li strong { color: var(--lunara-gold-light, #e0c481); font-family: var(--lunara-font-label, sans-serif); font-size: 0.8125rem; letter-spacing: normal; text-transform: none; }
 .lunara-about-method-list li strong::before { content: counter(lunara-method, decimal-leading-zero) " · "; color: rgba(201, 169, 97, 0.7); }
 .lunara-about-method-list li span { color: rgba(244, 239, 227, 0.78); font-family: var(--lunara-font-body, Georgia, serif); font-size: 0.94rem; line-height: 1.55; }
-.lunara-about-latest { display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: 10px; margin-top: 22px; text-decoration: none; }
+.lunara-about-latest { display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: 10px; margin-top: 22px; min-height: 44px; text-decoration: none; }
 .lunara-about-latest em { font-style: normal; color: var(--lunara-gold, #c9a961); font-family: var(--lunara-font-label, sans-serif); font-size: 0.8125rem; letter-spacing: normal; text-transform: none; }
 .lunara-about-latest span { color: var(--lunara-text, #fafbfc); font-family: var(--lunara-font-display, serif); font-size: 1.1rem; border-bottom: 1px solid rgba(201, 169, 97, 0.45); }
 .lunara-about-latest:hover span, .lunara-about-latest:focus-visible span { color: var(--lunara-gold-light, #e0c481); }
-@media (prefers-reduced-motion: reduce) { .lunara-about-pillar { transition: none; } }
+
+/* Press Credibility Pack: Critic Dossier, Author Archive & Editorial Policy (3.2.166) */
+.lunara-author-profile-wrap { width: min(100%, 1120px); margin: 0 auto; padding: clamp(24px, 4vw, 44px) clamp(20px, 3vw, 28px) 0; }
+.lunara-press-dossier { border-top: 1px solid var(--lunara-home-rule, rgba(201, 169, 97, 0.35)); border-bottom: 1px solid var(--lunara-home-rule, rgba(201, 169, 97, 0.35)); background: var(--lunara-bg-secondary, #0f1d2e); padding: clamp(24px, 4vw, 40px) clamp(20px, 4vw, 40px); border-radius: 0; }
+.lunara-press-dossier-grid { display: grid; gap: clamp(20px, 3vw, 36px); align-items: start; }
+@media (min-width: 721px) { .lunara-press-dossier-grid { grid-template-columns: auto minmax(0, 1fr); } }
+.lunara-press-headshot { margin: 0; width: 156px; height: 156px; border: 1px solid rgba(201, 169, 97, 0.35); border-radius: 0; overflow: hidden; }
+.lunara-press-headshot img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 0; }
+.lunara-press-name { margin: 0 0 6px; color: var(--lunara-text, #fafbfc); font-family: var(--lunara-font-display, serif); font-weight: 600; font-size: clamp(1.65rem, 3vw, 2.35rem); line-height: 1.15; }
+.lunara-press-role { margin: 0 0 14px; color: var(--lunara-gold-light, #e0c481); font-family: var(--lunara-font-body, Georgia, serif); font-size: 0.95rem; }
+.lunara-press-affiliations { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; margin: 0 0 14px; padding: 0; }
+.lunara-press-affiliations li { padding: 4px 10px; border: 1px solid rgba(201, 169, 97, 0.45); border-radius: 0; color: var(--lunara-text, #fafbfc); font-size: 0.8125rem; }
+.lunara-press-bio { margin: 0 0 18px; max-width: 66ch; color: rgba(250, 251, 252, 0.9); font-family: var(--lunara-font-body, Georgia, serif); font-size: 1rem; line-height: 1.65; }
+.lunara-press-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 14px; margin: 0 0 20px; padding: 14px 0; border-top: 1px solid rgba(201, 169, 97, 0.22); border-bottom: 1px solid rgba(201, 169, 97, 0.22); }
+.lunara-press-stats dt { color: var(--lunara-text-muted, #a8a8b8); font-size: 0.8125rem; margin: 0 0 4px; }
+.lunara-press-stats dd { margin: 0; color: var(--lunara-text, #fafbfc); font-family: var(--lunara-font-display, serif); font-size: 1.35rem; font-weight: 600; }
+.lunara-press-links { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; }
+.lunara-press-link { display: inline-flex; align-items: center; min-height: 44px; padding: 6px 0; color: var(--lunara-gold-light, #e0c481); font-size: 0.9375rem; text-decoration: underline; text-underline-offset: 4px; border-radius: 0; }
+.lunara-press-link:hover, .lunara-press-link:focus-visible { color: var(--lunara-text, #fafbfc); }
+.lunara-policy-page { display: grid; gap: clamp(32px, 5vw, 56px); width: min(100%, 920px); margin: 0 auto; padding: clamp(28px, 5vw, 56px) clamp(20px, 3vw, 28px) clamp(56px, 7vw, 88px); }
+.lunara-policy-header { text-align: center; max-width: 68ch; margin: 0 auto; }
+.lunara-policy-title { margin: 0 0 14px; color: var(--lunara-text, #fafbfc); font-family: var(--lunara-font-display, serif); font-weight: 600; font-size: clamp(2rem, 4.4vw, 3.1rem); line-height: 1.14; }
+.lunara-policy-lead, .lunara-policy-copy { margin: 0 auto; max-width: 66ch; color: rgba(250, 251, 252, 0.88); font-family: var(--lunara-font-body, Georgia, serif); font-size: 1.0625rem; line-height: 1.68; }
+.lunara-policy-section { border-top: 1px solid var(--lunara-home-rule, rgba(201, 169, 97, 0.3)); padding-top: clamp(24px, 4vw, 40px); }
+.lunara-policy-heading { margin: 0 0 12px; color: var(--lunara-text, #fafbfc); font-family: var(--lunara-font-display, serif); font-weight: 600; font-size: clamp(1.45rem, 2.6vw, 2rem); line-height: 1.18; }
+.lunara-policy-prose { max-width: 68ch; margin: 0 auto; color: rgba(250, 251, 252, 0.9); font-family: var(--lunara-font-body, Georgia, serif); font-size: 1.0625rem; line-height: 1.7; }
+.lunara-rubric-table-wrap { margin-top: 22px; overflow-x: auto; border: 1px solid rgba(201, 169, 97, 0.28); border-radius: 0; background: var(--lunara-bg-secondary, #0f1d2e); }
+.lunara-rubric-table { width: 100%; border-collapse: collapse; text-align: left; font-size: 0.9375rem; }
+.lunara-rubric-table th, .lunara-rubric-table td { padding: 12px 14px; border-bottom: 1px solid rgba(201, 169, 97, 0.16); vertical-align: top; }
+.lunara-rubric-table thead th { color: var(--lunara-gold-light, #e0c481); font-size: 0.8125rem; font-weight: 600; border-bottom-color: rgba(201, 169, 97, 0.35); }
+.lunara-rubric-table tbody th { color: var(--lunara-text, #fafbfc); white-space: nowrap; font-weight: 600; }
+.lunara-rubric-stars { color: var(--lunara-gold, #c9a961); white-space: nowrap; font-weight: 600; }
+.lunara-rubric-label { color: var(--lunara-text, #fafbfc); font-weight: 600; white-space: nowrap; }
+.lunara-policy-pillars { display: grid; gap: 18px; margin: 22px 0; }
+@media (min-width: 781px) { .lunara-policy-pillars { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.lunara-policy-card { padding: 20px; border-top: 2px solid var(--lunara-gold, #c9a961); border-radius: 0; background: var(--lunara-bg-secondary, #0f1d2e); }
+.lunara-policy-card h3 { margin: 0 0 8px; color: var(--lunara-text, #fafbfc); font-family: var(--lunara-font-display, serif); font-size: 1.125rem; font-weight: 600; }
+.lunara-policy-card p { margin: 0; color: rgba(250, 251, 252, 0.86); font-family: var(--lunara-font-body, Georgia, serif); font-size: 0.95rem; line-height: 1.6; }
 
 /* Living desk: the current pillar is the lead. The other two support it.
    A freshness mark pulses only when that post moved today. Square corners,
