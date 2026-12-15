@@ -31,6 +31,7 @@ require_once $lunara_inc . 'fonts.php';         // 3.2.101: the theme is the onl
 
 // Layer 1 — Independent modules.
 require_once $lunara_inc . 'customizer.php';
+require_once $lunara_inc . 'press-profile.php'; // Press credibility, 0–5 rubric, critic dossier, and RSS discovery.
 require_once $lunara_inc . 'reviews-cpt.php';
 require_once $lunara_inc . 'oscar-taxonomy-rewrites.php';
 require_once $lunara_inc . 'journal-cpt.php';    // Journal CPT + journal_type taxonomy + per-post meta
