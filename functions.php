@@ -15965,8 +15965,13 @@ if ( ! function_exists( 'lunara_render_homepage_journal_lane' ) ) {
 		};
 		$latest_post_id     = (int) $dispatch_posts[0]->ID;
 		$latest_update      = get_the_modified_date( 'M j, g:i A', $latest_post_id );
+		$today_ymd          = function_exists( 'current_time' ) ? (string) current_time( 'Y-m-d' ) : gmdate( 'Y-m-d' );
+		$today_count        = 0;
 		$desk_types         = array();
 		foreach ( $dispatch_posts as $desk_post ) {
+			if ( (string) get_the_date( 'Y-m-d', $desk_post ) === $today_ymd ) {
+				++$today_count;
+			}
 			$type_label = $dispatch_display_type( (int) $desk_post->ID );
 			if ( '' !== trim( (string) $type_label ) ) {
 				$desk_types[] = trim( (string) $type_label );
@@ -15974,6 +15979,9 @@ if ( ! function_exists( 'lunara_render_homepage_journal_lane' ) ) {
 		}
 		$desk_types      = array_slice( array_values( array_unique( $desk_types ) ), 0, 3 );
 		$desk_type_label = implode( ' / ', $desk_types );
+		$today_label     = $today_count > 0
+			? sprintf( _n( '%d filed today', '%d filed today', $today_count, 'lunara-film' ), $today_count )
+			: __( 'Desk active', 'lunara-film' );
 
 		ob_start();
 		?>
@@ -15990,7 +15998,8 @@ if ( ! function_exists( 'lunara_render_homepage_journal_lane' ) ) {
 			</div>
 
 			<div class="lunara-journal-home-deskbar" aria-label="<?php esc_attr_e( 'Journal desk status', 'lunara-film' ); ?>">
-				<span><strong><?php esc_html_e( 'Latest file:', 'lunara-film' ); ?></strong> <?php echo esc_html( $latest_update ); ?></span>
+				<span class="lunara-pillar-desk-fresh<?php echo $today_count > 0 ? ' is-live' : ''; ?>"><span class="lunara-pillar-desk-mark" aria-hidden="true"></span><strong><?php esc_html_e( 'Latest file:', 'lunara-film' ); ?></strong> <?php echo esc_html( $latest_update ); ?></span>
+				<span><strong><?php esc_html_e( 'Today:', 'lunara-film' ); ?></strong> <?php echo esc_html( $today_label ); ?></span>
 				<span><strong><?php esc_html_e( 'On the board:', 'lunara-film' ); ?></strong> <?php echo esc_html( sprintf( _n( '%d file', '%d files', count( $dispatch_posts ), 'lunara-film' ), count( $dispatch_posts ) ) ); ?></span>
 				<?php if ( '' !== $desk_type_label ) : ?>
 					<span><strong><?php esc_html_e( 'Desk mix:', 'lunara-film' ); ?></strong> <?php echo esc_html( $desk_type_label ); ?></span>

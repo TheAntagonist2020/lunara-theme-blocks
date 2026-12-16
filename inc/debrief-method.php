@@ -423,7 +423,7 @@ if ( ! function_exists( 'lunara_debrief_method_read_pairing' ) ) {
 					return array(
 						'title' => $title,
 						'year'  => $year,
-						'tt'    => preg_match( '/^tt\d{7,8}$/', $tt ) ? $tt : '',
+						'tt'    => preg_match( '/^tt\d{6,10}$/', $tt ) ? $tt : '',
 						'href'  => (string) get_permalink( $movie_id ),
 					);
 				}
@@ -1006,10 +1006,10 @@ if ( ! function_exists( 'lunara_debrief_method_review_poster_html' ) ) {
 	 */
 	function lunara_debrief_method_review_poster_html( $review_id, $label, $sizes ) {
 		$tt = strtolower( trim( (string) get_post_meta( $review_id, '_lunara_imdb_title_id', true ) ) );
-		if ( preg_match( '#(tt\d{7,8})#', $tt, $match ) ) {
+		if ( preg_match( '#(tt\d{6,10})#', $tt, $match ) ) {
 			$tt = $match[1];
 		}
-		if ( preg_match( '/^tt\d{7,8}$/', $tt ) && function_exists( 'lunara_get_title_poster_html' ) ) {
+		if ( preg_match( '/^tt\d{6,10}$/', $tt ) && function_exists( 'lunara_get_title_poster_html' ) ) {
 			$html = (string) lunara_get_title_poster_html( $tt, 'medium', 'lunara-debrief-orbit-img', $label, 'lazy', $sizes );
 			if ( '' !== trim( $html ) ) {
 				return $html;

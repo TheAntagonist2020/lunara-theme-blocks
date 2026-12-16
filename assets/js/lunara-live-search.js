@@ -173,12 +173,15 @@
 			var chip = document.createElement('button');
 			chip.type = 'button';
 			chip.className = 'lunara-search-chip' + (i === 0 ? ' is-active' : '');
+			chip.setAttribute('aria-pressed', i === 0 ? 'true' : 'false');
 			chip.textContent = name;
 			chip.addEventListener('click', function () {
 				Array.prototype.forEach.call(bar.querySelectorAll('.lunara-search-chip'), function (c) {
 					c.classList.remove('is-active');
+					c.setAttribute('aria-pressed', 'false');
 				});
 				chip.classList.add('is-active');
+				chip.setAttribute('aria-pressed', 'true');
 				Array.prototype.forEach.call(results.querySelectorAll('.lunara-search-group'), function (section) {
 					var sectionLabel = section.getAttribute('data-lunara-group') || '';
 					section.hidden = i !== 0 && sectionLabel !== name;
@@ -300,9 +303,18 @@
 			cfg = window.LUNARA_LIVE_SEARCH || cfg;
 		});
 
-		// Keep keyboard navigation inside the current dialog, including new results.
+		// Keep keyboard navigation inside the current dialog, including new results;
+		// allow Cmd/Ctrl+K and / from non-editing contexts to open Search.
 		document.addEventListener('keydown', function (event) {
 			if (!isOpen) {
+				var target = event.target;
+				var inField = target && (target.isContentEditable || (target.tagName && /^(INPUT|TEXTAREA|SELECT)$/i.test(target.tagName)));
+				var isShortcut = ((event.metaKey || event.ctrlKey) && !event.altKey && (event.key === 'k' || event.key === 'K'))
+					|| (!inField && !event.metaKey && !event.ctrlKey && !event.altKey && event.key === '/');
+				if (isShortcut) {
+					event.preventDefault();
+					openOverlay(document.activeElement);
+				}
 				return;
 			}
 			if (event.key === 'Escape') {

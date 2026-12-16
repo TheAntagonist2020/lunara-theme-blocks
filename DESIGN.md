@@ -151,9 +151,9 @@ and links to the owning Review editor. This does not alter pairing content.
   The program masthead is Home's opener. The hero carousel is a stored
   alternative (`lunara_home_opener_style` = `cinematic`), not the default, and
   whichever opener renders, the lead story appears once: no second hero below.
-- Home runs in the program's order: the masthead, the Debrief showcase, the
-  Journal lane, the Oscar Ledger intermission, The Running Order, then the
-  Oscar lanes (Dalton, 2026-10-26: the Journal second). The saved Section
+- Home runs in the program's order: the masthead, the Journal lane, the
+  Debrief showcase, the Oscar Ledger intermission, The Running Order, then the
+  Oscar lanes (3.2.167: the Journal leads below the masthead). The saved Section
   Order (a Studio preset, or a custom order) decides that order in PHP; no
   stylesheet reorders the sections. In block mode the section blocks print
   in that order too, whatever order the Home page stores them in. Phones

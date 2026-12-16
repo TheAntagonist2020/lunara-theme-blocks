@@ -413,8 +413,6 @@ body.post-type-archive-review .lunara-review-archive-run-grid .lunara-review-gri
 .lunara-pairing-desk-section .lunara-pair-card{position:relative;transition:transform .28s ease, border-color .28s ease, box-shadow .28s ease}
 .lunara-pairing-desk-section .lunara-pair-card::after{color:rgba(224,196,129,.38);content:none !important;font-family:'Bebas Neue','Oswald',Impact,sans-serif;font-size:3.4rem;line-height:1;pointer-events:none;position:absolute;right:14px;top:10px;text-shadow:0 2px 10px rgba(4,10,18,.85),0 0 26px rgba(4,10,18,.7);z-index:3}
 .lunara-pairing-desk-section .lunara-pair-card:hover{border-color:rgba(225,197,126,.55);box-shadow:none;transform:none}
-.lunara-pairing-desk-section .lunara-pair-card .lunara-pair-card-poster img{transition:transform .7s cubic-bezier(.2,.7,.2,1)}
-.lunara-pairing-desk-section .lunara-pair-card:hover .lunara-pair-card-poster img{transform:scale(1.06)}
 @media(prefers-reduced-motion:no-preference){
     .lunara-pairing-desk-backdrop{animation:lunaraPairDrift 28s ease-in-out infinite alternate}
     @keyframes lunaraPairDrift{from{transform:scale(var(--lunara-method-zoom,1)) translateY(0)}to{transform:scale(calc(var(--lunara-method-zoom,1) * 1.07)) translateY(-1.5%)}}

@@ -377,7 +377,7 @@ function lunara_autofill_review_meta_from_content( $post_id ) {
     };
 
     // 1) IMDb title ID from header comment: <!-- "Title" (2026) — tt12345678 -->
-    if ( preg_match( '/<!--.*?(tt\d{7,8}).*?-->/', $content, $m ) ) {
+    if ( preg_match( '/<!--.*?(tt\d{6,10}).*?-->/', $content, $m ) ) {
         $fill( $post_id, '_lunara_imdb_title_id', $m[1] );
     }
 
@@ -529,8 +529,21 @@ function lunara_awards_table_name() {
  */
 function lunara_get_oscar_ledger_counts( $tt ) {
     $tt = strtolower( trim( (string) $tt ) );
-    if ( $tt === '' || ! preg_match( '/^tt\d{7,8}$/', $tt ) ) {
+    if ( $tt === '' || ! preg_match( '/^tt\d{6,10}$/', $tt ) ) {
         return array( 'noms' => 0, 'wins' => 0 );
+    }
+
+    if ( class_exists( 'AAT_Read_API' ) && method_exists( 'AAT_Read_API', 'entity_summary' ) ) {
+        $summary = AAT_Read_API::entity_summary( $tt );
+        if ( is_array( $summary ) ) {
+            if ( empty( $summary['available'] ) ) {
+                return array( 'noms' => 0, 'wins' => 0 );
+            }
+            return array(
+                'noms' => (int) ( $summary['nominations'] ?? 0 ),
+                'wins' => (int) ( $summary['wins'] ?? 0 ),
+            );
+        }
     }
 
     $cache_key = 'lunara_oscar_ledger_' . $tt;
@@ -569,7 +582,7 @@ function lunara_get_oscar_ledger_counts( $tt ) {
  */
 function lunara_render_oscar_ledger_pill( $tt, $counts = null ) {
     $tt = strtolower( trim( (string) $tt ) );
-    if ( $tt === '' || ! preg_match( '/^tt\d{7,8}$/', $tt ) ) {
+    if ( $tt === '' || ! preg_match( '/^tt\d{6,10}$/', $tt ) ) {
         return '';
     }
 
@@ -635,7 +648,7 @@ if ( ! function_exists( 'lunara_get_review_permalink_by_imdb_title_id' ) ) {
         global $wpdb;
 
         $tt = strtolower( trim( (string) $tt ) );
-        if ( ! preg_match( '/^tt\d{7,8}$/', $tt ) ) {
+        if ( ! preg_match( '/^tt\d{6,10}$/', $tt ) ) {
             return '';
         }
 
@@ -684,7 +697,7 @@ if ( ! function_exists( 'lunara_pair_review_link' ) ) {
 if ( ! function_exists( 'lunara_get_internal_title_reference_url' ) ) {
     function lunara_get_internal_title_reference_url( $tt, $exclude_post_id = 0 ) {
         $tt = strtolower( trim( (string) $tt ) );
-        if ( ! preg_match( '/^tt\d{7,8}$/', $tt ) ) {
+        if ( ! preg_match( '/^tt\d{6,10}$/', $tt ) ) {
             return '';
         }
 
@@ -793,7 +806,7 @@ if ( ! function_exists( 'lunara_get_title_poster_url_from_site' ) ) {
      */
     function lunara_get_title_poster_url_from_site( $tt ) {
         $tt = strtolower( trim( (string) $tt ) );
-        if ( ! preg_match( '/^tt\d{7,8}$/', $tt ) || ! function_exists( 'get_posts' ) ) {
+        if ( ! preg_match( '/^tt\d{6,10}$/', $tt ) || ! function_exists( 'get_posts' ) ) {
             return '';
         }
 
@@ -877,7 +890,7 @@ if ( ! function_exists( 'lunara_get_title_poster_html' ) ) {
         $loading = 'eager' === trim( (string) $loading ) ? 'eager' : 'lazy';
         $sizes   = trim( preg_replace( '/[^a-z0-9(),:.\s-]/i', '', (string) $sizes ) );
 
-        if ( ! preg_match( '/^tt\d{7,8}$/', $tt ) ) {
+        if ( ! preg_match( '/^tt\d{6,10}$/', $tt ) ) {
             return '';
         }
 
@@ -933,7 +946,7 @@ if ( ! function_exists( 'lunara_get_title_poster_html' ) ) {
                 $visual = $aat->get_title_visual_package( $tt, $size );
 
                 if ( is_array( $visual ) ) {
-                    $resolved_title = '' !== $title && ! preg_match( '/^tt\d{7,8}$/i', $title )
+                    $resolved_title = '' !== $title && ! preg_match( '/^tt\d{6,10}$/i', $title )
                         ? $title
                         : trim( (string) ( $visual['title'] ?? '' ) );
 
@@ -1198,9 +1211,9 @@ if ( ! function_exists( 'lunara_parse_pair_it_with_value' ) ) {
         }
 
         $tt = '';
-        if ( preg_match( '/\btt\d{7,8}\b/i', $raw, $m ) ) {
+        if ( preg_match( '/\btt\d{6,10}\b/i', $raw, $m ) ) {
             $tt = strtolower( $m[0] );
-        } elseif ( preg_match( '#imdb\.com/title/(tt\d{7,8})#i', $raw, $m ) ) {
+        } elseif ( preg_match( '#imdb\.com/title/(tt\d{6,10})#i', $raw, $m ) ) {
             $tt = strtolower( $m[1] );
         }
 
@@ -1589,7 +1602,7 @@ if ( ! function_exists( 'lunara_pair_relational_data' ) ) {
 
         $year = trim( (string) get_post_meta( $movie_id, 'release_year', true ) );
         $tt   = strtolower( trim( (string) get_post_meta( $movie_id, 'imdb_title_id', true ) ) );
-        if ( '' !== $tt && ! preg_match( '/^tt\d{7,8}$/', $tt ) ) {
+        if ( '' !== $tt && ! preg_match( '/^tt\d{6,10}$/', $tt ) ) {
             $tt = '';
         }
         $note = trim( (string) get_post_meta( (int) $review_id, $relation . '_note', true ) );
@@ -1813,7 +1826,7 @@ function lunara_debrief_shortcode( $atts ) {
     $counter = lunara_get_review_display_meta( $post_id, '_lunara_counter_program' );
     $craft = ( trim( lunara_get_review_display_meta( $post_id, '_lunara_career_context' ) ) ?: lunara_get_review_display_meta( $post_id, '_lunara_craft_mirror' ) );
     $review_tt = lunara_get_review_display_meta( $post_id, '_lunara_imdb_title_id' );
-    if ( is_string( $review_tt ) && preg_match( '#imdb\.com/title/(tt\d{7,8})#i', $review_tt, $mtt ) ) { $review_tt = $mtt[1]; }
+    if ( is_string( $review_tt ) && preg_match( '#imdb\.com/title/(tt\d{6,10})#i', $review_tt, $mtt ) ) { $review_tt = $mtt[1]; }
     $review_tt = strtolower( trim( (string) $review_tt ) );
 
     if ( empty( $score ) && empty( $where ) && empty( $theme_echo ) && empty( $year ) ) {
@@ -1837,9 +1850,9 @@ function lunara_debrief_shortcode( $atts ) {
     //    Older entries may also contain a Letterboxd URL; strip it from display without using it.
     $tt = '';
     $lb = '';
-    if ( preg_match( '/\btt\d{7,8}\b/i', $raw, $m ) ) {
+    if ( preg_match( '/\btt\d{6,10}\b/i', $raw, $m ) ) {
         $tt = strtolower( $m[0] );
-    } elseif ( preg_match( '#imdb\.com/title/(tt\d{7,8})#i', $raw, $m ) ) {
+    } elseif ( preg_match( '#imdb\.com/title/(tt\d{6,10})#i', $raw, $m ) ) {
         $tt = strtolower( $m[1] );
     }
 

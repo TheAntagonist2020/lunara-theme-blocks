@@ -138,7 +138,7 @@ if ( $no_reader ) {
 	$keys = lunara_test_read_keys( $builders );
 	lunara_test_assert( $literals === $keys, 'Without the plugin every key must equal its literal: ' . json_encode( $keys ) );
 
-	lunara_test_assert( 'lunara_ls_' . md5( 'cavalcade|0' ) === lunara_test_live_search_key( 'Cavalcade' ), 'Without the plugin the live-search key must be exactly the 3.2.90 key.' );
+	lunara_test_assert( 'lunara_ls_v2_' . md5( 'cavalcade|0' ) === lunara_test_live_search_key( 'Cavalcade' ), 'Without the plugin the live-search key must be exactly the 3.2.90 key.' );
 
 	// tests/site-studio-oscars-winner-cases.php:28 seeds the unstamped key.
 	foreach ( array( 4, 10, 16 ) as $count ) {
@@ -242,18 +242,18 @@ lunara_test_assert( ! in_array( 'lunara_home_oscars_snapshot_v7__abc123def456', 
 // 12 (older plugin) and 13. The live-search key.
 // ---------------------------------------------------------------------------
 $stamped_key = lunara_test_live_search_key( 'Cavalcade' );
-lunara_test_assert( 'lunara_ls_' . md5( 'cavalcade|0|abc123def456' ) === $stamped_key, 'The live-search key must carry the dataset stamp.' );
+lunara_test_assert( 'lunara_ls_v2_' . md5( 'cavalcade|0|abc123def456' ) === $stamped_key, 'The live-search key must carry the dataset stamp.' );
 $reader->stamp = 'fff000111222';
 $other_key     = lunara_test_live_search_key( 'Cavalcade' );
 lunara_test_assert( $other_key !== $stamped_key, 'The live-search key must change when the stamp changes.' );
-lunara_test_assert( 'lunara_ls_' . md5( 'cavalcade|0|fff000111222' ) === $other_key, 'The new key carries the new stamp.' );
+lunara_test_assert( 'lunara_ls_v2_' . md5( 'cavalcade|0|fff000111222' ) === $other_key, 'The new key carries the new stamp.' );
 $reader->stamp = '';
-lunara_test_assert( 'lunara_ls_' . md5( 'cavalcade|0' ) === lunara_test_live_search_key( 'Cavalcade' ), 'An empty stamp leaves the live-search key exactly as in 3.2.90.' );
+lunara_test_assert( 'lunara_ls_v2_' . md5( 'cavalcade|0' ) === lunara_test_live_search_key( 'Cavalcade' ), 'An empty stamp leaves the live-search key exactly as in 3.2.90.' );
 
 lunara_test_use_reader( new Lunara_Test_Legacy_Reader() );
 lunara_test_assert( '' === lunara_oscars_dataset_stamp(), 'An older plugin without get_dataset_stamp() gives an empty stamp.' );
 lunara_test_assert( $literals === lunara_test_read_keys( $builders ), 'With an older plugin every key equals its literal.' );
-lunara_test_assert( 'lunara_ls_' . md5( 'cavalcade|0' ) === lunara_test_live_search_key( 'Cavalcade' ), 'With an older plugin the live-search key is exactly the 3.2.90 key.' );
+lunara_test_assert( 'lunara_ls_v2_' . md5( 'cavalcade|0' ) === lunara_test_live_search_key( 'Cavalcade' ), 'With an older plugin the live-search key is exactly the 3.2.90 key.' );
 
 // ---------------------------------------------------------------------------
 // 14. The aat_ledger_swapped listener.
