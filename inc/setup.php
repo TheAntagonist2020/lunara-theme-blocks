@@ -48,6 +48,65 @@ if ( ! function_exists( 'lunara_sanitize_srcset_value' ) ) {
 /**
  * Enqueue theme styles.
  */
+/**
+ * Identify the public CSS route bucket for generated route-sliced stylesheets.
+ *
+ * Returns an empty string for admin, feed, preview, Customizer, or Site Studio
+ * preview contexts so canonical full stylesheets are always served there.
+ *
+ * @return string One of home, reviews, journal, oscars, utility, or '' (canonical fallback).
+ */
+function lunara_css_route_bucket() {
+    if (
+        is_admin()
+        || is_feed()
+        || is_preview()
+        || ( function_exists( 'is_customize_preview' ) && is_customize_preview() )
+        || ! empty( $GLOBALS['lunara_site_studio_preview_context'] )
+    ) {
+        return '';
+    }
+
+    foreach ( array_keys( $_GET ) as $key ) {
+        if ( is_string( $key ) && ( 'lunara_site_studio_instance' === $key || ( 0 === strpos( $key, 'lunara_' ) && false !== strpos( $key, 'preview' ) ) ) ) {
+            return '';
+        }
+    }
+
+    if (
+        ( function_exists( 'lunara_is_oscars_portal_route' ) && lunara_is_oscars_portal_route() )
+        || ( function_exists( 'get_query_var' ) && ( get_query_var( 'aat_entity' ) || get_query_var( 'aat_hub' ) || get_query_var( 'aat_explorer' ) ) )
+    ) {
+        return 'oscars';
+    }
+
+    if ( function_exists( 'is_front_page' ) && is_front_page() ) {
+        return 'home';
+    }
+
+    if (
+        ( function_exists( 'is_singular' ) && is_singular( 'review' ) )
+        || ( function_exists( 'is_post_type_archive' ) && is_post_type_archive( 'review' ) )
+        || ( function_exists( 'is_tax' ) && is_tax( array( 'film_genre', 'film_director', 'release_year' ) ) )
+        || ( function_exists( 'is_page_template' ) && is_page_template( array( 'page-reviews.php', 'page-debrief.php' ) ) )
+    ) {
+        return 'reviews';
+    }
+
+    if (
+        ( function_exists( 'is_singular' ) && is_singular( array( 'journal', 'post' ) ) )
+        || ( function_exists( 'is_post_type_archive' ) && is_post_type_archive( 'journal' ) )
+        || ( function_exists( 'is_page_template' ) && is_page_template( array( 'page-journal.php', 'page-journal-desk.php' ) ) )
+    ) {
+        return 'journal';
+    }
+
+    return 'utility';
+}
+
+/**
+ * Enqueue base reset and theme stylesheet (route-sliced when available).
+ */
 function lunara_enqueue_styles() {
     // Base reset (replaces Blocksy parent base styles).
     $base_css = lunara_resolve_theme_asset( 'assets/css/lunara-base.css' );
@@ -60,11 +119,22 @@ function lunara_enqueue_styles() {
         );
     }
 
+    $style_uri     = get_stylesheet_uri();
+    $style_version = filemtime( get_stylesheet_directory() . '/style.css' );
+    $route_bucket  = lunara_css_route_bucket();
+    if ( '' !== $route_bucket ) {
+        $sliced_style = lunara_resolve_theme_asset( 'assets/css/generated/style-' . $route_bucket . '.css' );
+        if ( ! empty( $sliced_style['uri'] ) && ! empty( $sliced_style['path'] ) ) {
+            $style_uri     = $sliced_style['uri'];
+            $style_version = lunara_theme_asset_version( $sliced_style['path'] );
+        }
+    }
+
     wp_enqueue_style(
         'lunara-style',
-        get_stylesheet_uri(),
+        $style_uri,
         array( 'lunara-base' ),
-        filemtime( get_stylesheet_directory() . '/style.css' )
+        $style_version
     );
 
     if ( defined( 'STACKABLE_VERSION' ) || defined( 'STACKABLE_FILE' ) ) {
@@ -163,7 +233,17 @@ function lunara_print_public_guardrail_styles() {
         return;
     }
 
-    lunara_print_cacheable_stylesheet( 'lunara-public-guardrails', 'assets/css/lunara-public-guardrails.css' );
+    $relative     = 'assets/css/lunara-public-guardrails.css';
+    $route_bucket = lunara_css_route_bucket();
+    if ( '' !== $route_bucket ) {
+        $candidate = 'assets/css/generated/guardrails-' . $route_bucket . '.css';
+        $resolved  = lunara_resolve_theme_asset( $candidate );
+        if ( ! empty( $resolved['uri'] ) ) {
+            $relative = $candidate;
+        }
+    }
+
+    lunara_print_cacheable_stylesheet( 'lunara-public-guardrails', $relative );
 }
 add_action( 'wp_head', 'lunara_print_public_guardrail_styles', 1005 );
 

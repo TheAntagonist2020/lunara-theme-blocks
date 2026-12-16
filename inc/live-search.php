@@ -167,18 +167,12 @@ if ( ! function_exists( 'lunara_live_search_rest_callback' ) ) {
 			return rest_ensure_response( array( 'q' => $q, 'groups' => array() ) );
 		}
 
-		// Hot-query cache: repeat keystrokes and popular queries return
-		// without touching SQL. Ten minutes is fresh enough for a site
-		// whose content changes a few times a day. The oscars-plugin
-		// availability is part of the key so a cached Ledger group can
-		// never outlive a deactivated plugin, and q/more_url are
-		// re-normalized on hits so response casing matches the request.
-		// The Academy dataset stamp versions the Ledger group on the data
-		// itself, so a dataset swap retires every cached Ledger group; with
-		// no stamp (no plugin, pre-ledger data) the key is exactly as before.
-		$ledger_on     = function_exists( 'aat_search_entities' );
+		// Hot-query cache (v2): bumped when query strategy and group schema
+		// changed to bounded per-pillar queries and AAT_Read_API::search_data().
+		$has_read_api  = class_exists( 'AAT_Read_API' ) && method_exists( 'AAT_Read_API', 'search_data' );
+		$ledger_on     = $has_read_api || function_exists( 'aat_search_entities' );
 		$dataset_stamp = function_exists( 'lunara_oscars_dataset_stamp' ) ? lunara_oscars_dataset_stamp() : '';
-		$cache_key     = 'lunara_ls_' . md5( mb_strtolower( $q ) . '|' . ( $ledger_on ? '1' : '0' ) . ( '' !== $dataset_stamp ? '|' . $dataset_stamp : '' ) );
+		$cache_key     = 'lunara_ls_v2_' . md5( mb_strtolower( $q ) . '|' . ( $ledger_on ? '1' : '0' ) . ( '' !== $dataset_stamp ? '|' . $dataset_stamp : '' ) );
 		$cached        = get_transient( $cache_key );
 		if ( is_array( $cached ) && isset( $cached['groups'] ) ) {
 			$cached['q']        = $q;
@@ -186,79 +180,153 @@ if ( ! function_exists( 'lunara_live_search_rest_callback' ) ) {
 			return rest_ensure_response( $cached );
 		}
 
-		$types = lunara_live_search_post_types();
-		if ( empty( $types ) ) {
-			return rest_ensure_response( array( 'q' => $q, 'groups' => array() ) );
-		}
-
-		$query = new WP_Query(
-			array(
-				's'                      => $q,
-				'post_type'              => array_keys( $types ),
-				'post_status'            => 'publish',
-				'posts_per_page'         => 30,
-				'no_found_rows'          => true,
-				'update_post_term_cache' => false,
-			)
-		);
-
+		$types         = lunara_live_search_post_types();
 		$per_group_cap = max( 1, (int) apply_filters( 'lunara_live_search_per_group', 5 ) );
 
-		foreach ( $query->posts as $post ) {
-			$type = (string) $post->post_type;
+		$append_post_group = static function ( $type ) use ( $types, $q, $per_group_cap, &$groups ) {
 			if ( ! isset( $types[ $type ] ) ) {
-				continue;
+				return;
 			}
-			if ( ! isset( $groups[ $type ] ) ) {
+			$query = new WP_Query(
+				array(
+					's'                      => $q,
+					'post_type'              => $type,
+					'post_status'            => 'publish',
+					'posts_per_page'         => $per_group_cap,
+					'no_found_rows'          => true,
+					'update_post_term_cache' => false,
+				)
+			);
+			$posts = is_array( $query->posts ?? null ) ? $query->posts : array();
+			if ( empty( $posts ) ) {
+				return;
+			}
+			$items = array();
+			foreach ( $posts as $post ) {
+				if ( count( $items ) >= $per_group_cap ) {
+					break;
+				}
+				$pid  = (int) $post->ID;
+				$meta = '';
+				if ( 'review' === $type ) {
+					$score = function_exists( 'lunara_get_review_score_label' )
+						? trim( (string) lunara_get_review_score_label( $pid ) )
+						: '';
+					if ( '' === $score ) {
+						$raw_score = trim( (string) get_post_meta( $pid, '_lunara_score', true ) );
+						if ( '' !== $raw_score && is_numeric( $raw_score ) ) {
+							$score = ( function_exists( 'lunara_format_review_score' ) ? lunara_format_review_score( $raw_score ) : rtrim( rtrim( number_format( (float) $raw_score, 1, '.', '' ), '0' ), '.' ) ) . ' / 5';
+						}
+					}
+					$year  = (string) get_the_date( 'Y', $post );
+					$parts = array_filter( array( $score, $year ) );
+					$meta  = implode( ' · ', $parts );
+				} elseif ( 'journal' === $type ) {
+					$dtype = function_exists( 'lunara_get_dispatch_type_label' )
+						? trim( (string) lunara_get_dispatch_type_label( $pid ) )
+						: '';
+					$date  = (string) get_the_date( 'M j, Y', $post );
+					$meta  = implode( ' · ', array_filter( array( $dtype, $date ) ) );
+				} elseif ( 'movie' === $type ) {
+					$meta = trim( (string) get_post_meta( $pid, 'release_year', true ) );
+				} elseif ( 'person' !== $type ) {
+					$meta = (string) get_the_date( 'Y', $post );
+				}
+
+				$items[] = array(
+					'title' => html_entity_decode( get_the_title( $post ), ENT_QUOTES, 'UTF-8' ),
+					'url'   => (string) get_permalink( $post ),
+					'meta'  => $meta,
+				);
+			}
+			if ( ! empty( $items ) ) {
 				$groups[ $type ] = array(
 					'label' => (string) $types[ $type ],
-					'items' => array(),
+					'items' => $items,
 				);
 			}
-			if ( count( $groups[ $type ]['items'] ) >= $per_group_cap ) {
-				continue;
-			}
+		};
 
-			$meta = '';
-			if ( 'movie' === $type ) {
-				$meta = trim( (string) get_post_meta( $post->ID, 'release_year', true ) );
-			} elseif ( 'person' !== $type ) {
-				$meta = (string) get_the_date( 'Y', $post );
-			}
+		// Bounded per-pillar ordering: Reviews -> Journal -> Oscar Ledger -> rest.
+		$append_post_group( 'review' );
+		$append_post_group( 'journal' );
 
-			$groups[ $type ]['items'][] = array(
-				'title' => html_entity_decode( get_the_title( $post ), ENT_QUOTES, 'UTF-8' ),
-				'url'   => (string) get_permalink( $post ),
-				'meta'  => $meta,
-			);
-		}
-
-		// The Oscar Ledger group: films and people straight from the
-		// awards database (aat_entity_stats via the oscars plugin).
 		if ( $ledger_on ) {
 			$ledger_items = array();
-			foreach ( aat_search_entities( $q, $per_group_cap ) as $row ) {
-				$bits = array();
-				if ( $row['wins'] > 0 ) {
-					/* translators: %d: win count */
-					$bits[] = sprintf( _n( '%d win', '%d wins', $row['wins'], 'lunara-film' ), $row['wins'] );
+			if ( $has_read_api ) {
+				$search_payload = AAT_Read_API::search_data( $q, 6, true );
+				$flat           = array();
+				if ( is_array( $search_payload ) && ! empty( $search_payload['groups'] ) && is_array( $search_payload['groups'] ) ) {
+					foreach ( array( 'films', 'people', 'categories', 'ceremonies', 'studios' ) as $bucket ) {
+						foreach ( (array) ( $search_payload['groups'][ $bucket ] ?? array() ) as $row ) {
+							if ( is_array( $row ) ) {
+								$flat[] = $row;
+							}
+						}
+					}
+				} elseif ( is_array( $search_payload ) && ! empty( $search_payload['results'] ) ) {
+					$flat = (array) $search_payload['results'];
 				}
-				if ( $row['nominations'] > 0 ) {
-					/* translators: %d: nomination count */
-					$bits[] = sprintf( _n( '%d nomination', '%d nominations', $row['nominations'], 'lunara-film' ), $row['nominations'] );
+				foreach ( array_slice( $flat, 0, $per_group_cap ) as $row ) {
+					$bits = array();
+					$noms = (int) ( $row['nominations'] ?? 0 );
+					$wins = (int) ( $row['wins'] ?? 0 );
+					if ( $wins > 0 ) {
+						/* translators: %d: win count */
+						$bits[] = sprintf( _n( '%d win', '%d wins', $wins, 'lunara-film' ), $wins );
+					}
+					if ( $noms > 0 ) {
+						/* translators: %d: nomination count */
+						$bits[] = sprintf( _n( '%d nomination', '%d nominations', $noms, 'lunara-film' ), $noms );
+					}
+					$ledger_items[] = array(
+						'title' => (string) ( $row['name'] ?? ( $row['label'] ?? '' ) ),
+						'url'   => (string) ( $row['url'] ?? '' ),
+						'meta'  => implode( ' · ', $bits ),
+					);
 				}
-				$ledger_items[] = array(
-					'title' => (string) $row['label'],
-					'url'   => (string) $row['url'],
-					'meta'  => implode( ' · ', $bits ),
-				);
+			} elseif ( function_exists( 'aat_search_entities' ) ) {
+				foreach ( aat_search_entities( $q, $per_group_cap ) as $row ) {
+					$bits = array();
+					if ( (int) ( $row['wins'] ?? 0 ) > 0 ) {
+						/* translators: %d: win count */
+						$bits[] = sprintf( _n( '%d win', '%d wins', (int) $row['wins'], 'lunara-film' ), (int) $row['wins'] );
+					}
+					if ( (int) ( $row['nominations'] ?? 0 ) > 0 ) {
+						/* translators: %d: nomination count */
+						$bits[] = sprintf( _n( '%d nomination', '%d nominations', (int) $row['nominations'], 'lunara-film' ), (int) $row['nominations'] );
+					}
+					$ledger_items[] = array(
+						'title' => (string) ( $row['label'] ?? '' ),
+						'url'   => (string) ( $row['url'] ?? '' ),
+						'meta'  => implode( ' · ', $bits ),
+					);
+				}
 			}
+			$ledger_items = array_values(
+				array_filter(
+					$ledger_items,
+					static function ( $item ) {
+						return '' !== trim( (string) ( $item['title'] ?? '' ) ) && '' !== trim( (string) ( $item['url'] ?? '' ) );
+					}
+				)
+			);
 			if ( $ledger_items ) {
 				$groups['aat_ledger'] = array(
 					'label' => __( 'Oscar Ledger', 'lunara-film' ),
 					'items' => $ledger_items,
 				);
 			}
+		}
+
+		foreach ( array_keys( $types ) as $type ) {
+			if ( 'review' !== $type && 'journal' !== $type ) {
+				$append_post_group( $type );
+			}
+		}
+
+		if ( empty( $groups ) && empty( $types ) && ! $ledger_on ) {
+			return rest_ensure_response( array( 'q' => $q, 'groups' => array() ) );
 		}
 
 		$payload = array(

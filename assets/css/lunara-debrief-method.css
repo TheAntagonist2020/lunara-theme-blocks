@@ -13,7 +13,7 @@
 
 /* Hero */
 .lunara-debrief-hero { position: relative; overflow: hidden; border: 0 !important; border-radius: 0 !important; background: var(--lunara-bg-primary, #0a1520); box-shadow: none !important; }
-.lunara-debrief-hero-backdrop { position: absolute; inset: -4%; background-position: center 30%; background-size: cover; filter: saturate(0.9); }
+.lunara-debrief-hero-backdrop { position: absolute; inset: -4%; width: 108%; height: 108%; max-width: none; display: block; object-fit: cover; object-position: center 30%; filter: saturate(0.9); }
 .lunara-debrief-hero-overlay { position: absolute; inset: 0; background: linear-gradient(to top, rgba(7, 15, 26, 0.94) 0%, rgba(7, 15, 26, 0.55) 55%, rgba(7, 15, 26, 0.3) 100%); }
 .lunara-debrief-hero-inner { position: relative; z-index: 2; padding: clamp(30px, 6vw, 64px) clamp(20px, 4vw, 48px); }
 .lunara-debrief-title { margin: 0 auto 14px; text-align: center; color: var(--lunara-text, #fafbfc); font-family: var(--lunara-font-signature, serif); max-width: 18ch; font-size: clamp(2.5rem, 5.4vw, 4.4rem); line-height: 1.08; text-wrap: balance; }

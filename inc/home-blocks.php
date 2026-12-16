@@ -97,9 +97,10 @@ if ( ! function_exists( 'lunara_home_composition_revision' ) ) {
 	 * or when the program order changes, so the stored blocks follow it.
 	 *   2 — 3.2.122: lunara/running-order and lunara/ledger-band (Direction D).
 	 *   3 — 3.2.138: the Journal moves up to second (Dalton, 2026-10-26).
+	 *   4 — 3.2.167: the Journal rises ahead of Stills that Rhyme.
 	 */
 	function lunara_home_composition_revision() {
-		return 3;
+		return 4;
 	}
 }
 

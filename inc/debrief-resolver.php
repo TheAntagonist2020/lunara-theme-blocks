@@ -102,14 +102,28 @@ final class Lunara_Debrief_Film_Resolver {
             }
         }
 
-        if ( $args['resolve_awards'] && '' !== $imdb_id && function_exists( 'lunara_get_oscar_ledger_counts' ) ) {
-            $counts = lunara_get_oscar_ledger_counts( $imdb_id );
-            if ( is_array( $counts ) ) {
-                $snapshot['oscar_counts'] = array(
-                    'noms' => absint( $counts['noms'] ?? 0 ),
-                    'wins' => absint( $counts['wins'] ?? 0 ),
-                );
+        if ( $args['resolve_awards'] && '' !== $imdb_id ) {
+            $counts = function_exists( 'apply_filters' )
+                ? apply_filters( 'lunara_debrief_oscars_summary', null, $imdb_id )
+                : null;
+            if ( is_array( $counts ) && ( array_key_exists( 'nominations', $counts ) || array_key_exists( 'noms', $counts ) ) ) {
+                $available = ! array_key_exists( 'available', $counts ) || ! empty( $counts['available'] );
+                $snapshot['oscar_counts'] = $available
+                    ? array(
+                        'noms' => absint( $counts['nominations'] ?? ( $counts['noms'] ?? 0 ) ),
+                        'wins' => absint( $counts['wins'] ?? 0 ),
+                    )
+                    : array( 'noms' => 0, 'wins' => 0 );
                 $snapshot['awards_resolved'] = true;
+            } elseif ( function_exists( 'lunara_get_oscar_ledger_counts' ) ) {
+                $counts = lunara_get_oscar_ledger_counts( $imdb_id );
+                if ( is_array( $counts ) ) {
+                    $snapshot['oscar_counts'] = array(
+                        'noms' => absint( $counts['noms'] ?? 0 ),
+                        'wins' => absint( $counts['wins'] ?? 0 ),
+                    );
+                    $snapshot['awards_resolved'] = true;
+                }
             }
         }
 
@@ -259,7 +273,7 @@ final class Lunara_Debrief_Film_Resolver {
         }
 
         $value = strtolower( trim( (string) $value ) );
-        return preg_match( '/\b(tt\d{6,9})\b/', $value, $matches ) ? $matches[1] : '';
+        return preg_match( '/\b(tt\d{6,10})\b/', $value, $matches ) ? $matches[1] : '';
     }
 
     /**

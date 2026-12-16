@@ -2271,6 +2271,16 @@ body.single-review .lunara-pair-card-title {
             gap: 28px !important;
         }
 
+        html body.single-review article.lunara-review-single .lunara-review-single-debrief-section .lunara-pair-cards-grid:has(.lunara-pair-card-lead) {
+            grid-template-rows: auto minmax(0, 1fr) auto !important;
+        }
+
+        html body.single-review article.lunara-review-single .lunara-review-single-debrief-section .lunara-pair-card:has(.lunara-pair-card-lead) {
+            grid-row: span 3 !important;
+            grid-template-rows: subgrid !important;
+            row-gap: 10px !important;
+        }
+
         /* With the thread drawn across the row, the head's hairline would be a
            third rule within 24px (hairline, thread, accents); the thread is the rule. */
         html body.single-review article.lunara-review-single .lunara-review-single-debrief-section .lunara-pair-cards.has-pair-thread .lunara-pair-cards-head {

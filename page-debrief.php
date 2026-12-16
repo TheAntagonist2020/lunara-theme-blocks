@@ -64,7 +64,7 @@ if ( $debrief_linked_reviews && function_exists( '_prime_post_caches' ) ) {
 
 	<section class="lunara-debrief-hero<?php echo '' !== $debrief_hero ? ' has-backdrop' : ''; ?>" data-lunara-site-studio-section="hero">
 		<?php if ( '' !== $debrief_hero ) : ?>
-			<div class="lunara-debrief-hero-backdrop" style="background-image:url('<?php echo esc_url( $debrief_hero ); ?>');" aria-hidden="true"></div>
+			<img class="lunara-debrief-hero-backdrop" src="<?php echo esc_url( $debrief_hero ); ?>" alt="" aria-hidden="true" loading="eager" decoding="async" fetchpriority="high" />
 		<?php endif; ?>
 		<div class="lunara-debrief-hero-overlay" aria-hidden="true"></div>
 		<div class="lunara-debrief-hero-inner">

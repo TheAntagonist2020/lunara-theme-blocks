@@ -420,21 +420,38 @@ if ( ! function_exists( 'lunara_debrief_render_canonical_pairing_cards' ) ) {
                 );
             }
 
+            $core_oscars = null;
+            if ( isset( $pairing['film']['oscars'] ) && is_array( $pairing['film']['oscars'] ) ) {
+                $core_oscars = $pairing['film']['oscars'];
+            } elseif ( isset( $pairing['oscars'] ) && is_array( $pairing['oscars'] ) ) {
+                $core_oscars = $pairing['oscars'];
+            } elseif ( ! empty( $film['awards_resolved'] ) && is_array( $film['oscar_counts'] ?? null ) ) {
+                $core_oscars = $film['oscar_counts'];
+            }
+            $counts = is_array( $core_oscars )
+                ? array(
+                    'noms' => absint( $core_oscars['nominations'] ?? ( $core_oscars['noms'] ?? 0 ) ),
+                    'wins' => absint( $core_oscars['wins'] ?? 0 ),
+                )
+                : array( 'noms' => 0, 'wins' => 0 );
+            $show_ledger = $counts['noms'] > 0 && ( ! is_array( $core_oscars ) || ! array_key_exists( 'available', $core_oscars ) || ! empty( $core_oscars['available'] ) );
+
             $rows[] = array(
                 'slug'  => $roles[ $role ]['slug'],
                 'label' => $roles[ $role ]['label'],
                 'data'  => array(
-                    'tt'              => (string) ( $film['imdb_title_id'] ?? '' ),
-                    'title'           => $title,
-                    'title_base'      => $title,
-                    'year'            => (string) ( $film['year'] ?? '' ),
-                    'note'            => (string) ( $pairing['editorial_reason'] ?? '' ),
-                    'title_href'      => (string) ( $film['permalink'] ?? '' ),
-                    'title_href_type' => 'entity',
-                    'imdb_href'       => (string) ( $film['imdb_url'] ?? '' ),
-                    'show_oscar_ledger' => false,
-                    'poster_html'     => $poster,
-                    'watch_html'      => '',
+                    'tt'                => (string) ( $film['imdb_title_id'] ?? '' ),
+                    'title'             => $title,
+                    'title_base'        => $title,
+                    'year'              => (string) ( $film['year'] ?? '' ),
+                    'note'              => (string) ( $pairing['editorial_reason'] ?? '' ),
+                    'title_href'        => (string) ( $film['permalink'] ?? '' ),
+                    'title_href_type'   => 'entity',
+                    'imdb_href'         => (string) ( $film['imdb_url'] ?? '' ),
+                    'counts'            => $counts,
+                    'show_oscar_ledger' => $show_ledger,
+                    'poster_html'       => $poster,
+                    'watch_html'        => '',
                 ),
             );
         }
