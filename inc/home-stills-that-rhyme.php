@@ -617,19 +617,31 @@ if ( ! function_exists( 'lunara_home_stills_that_rhyme_face_html' ) ) {
 	 * @return string
 	 */
 	function lunara_home_stills_that_rhyme_face_html( $film, $media, $title ) {
-		$title = trim( (string) $title );
+		$title   = trim( (string) $title );
+		$film_id = max( 0, (int) ( $film['id'] ?? ( $film['post_id'] ?? ( $film['movie_id'] ?? 0 ) ) ) );
 		if ( 'stills' === $media ) {
 			$still = trim( (string) ( $film['still'] ?? '' ) );
 			if ( '' !== $still ) {
-				return '<span class="lunara-home-stills-frame is-still">' . lunara_home_stills_that_rhyme_still_html( $still ) . '</span>';
+				$img = lunara_home_stills_that_rhyme_still_html( $still );
+				if ( $film_id > 0 && function_exists( 'lunara_apply_post_image_framing' ) ) {
+					$img = lunara_apply_post_image_framing( $img, $film_id, 'hero_banner' );
+				}
+				return '<span class="lunara-home-stills-frame is-still">' . $img . '</span>';
 			}
 		} else {
 			$poster = trim( (string) ( $film['poster'] ?? '' ) );
 			if ( '' !== $poster ) {
-				return '<span class="lunara-home-stills-frame is-poster"><img class="lunara-home-stills-media" src="' . esc_url( $poster ) . '" alt="" width="342" height="513" loading="lazy" decoding="async"></span>';
+				$img = '<img class="lunara-home-stills-media" src="' . esc_url( $poster ) . '" alt="" width="342" height="513" loading="lazy" decoding="async">';
+				if ( $film_id > 0 && function_exists( 'lunara_apply_post_image_framing' ) ) {
+					$img = lunara_apply_post_image_framing( $img, $film_id, 'card' );
+				}
+				return '<span class="lunara-home-stills-frame is-poster">' . $img . '</span>';
 			}
 			$poster_html = trim( (string) ( $film['poster_html'] ?? '' ) );
 			if ( '' !== $poster_html ) {
+				if ( $film_id > 0 && function_exists( 'lunara_apply_post_image_framing' ) ) {
+					$poster_html = lunara_apply_post_image_framing( $poster_html, $film_id, 'card' );
+				}
 				return '<span class="lunara-home-stills-frame is-poster">' . $poster_html . '</span>';
 			}
 		}

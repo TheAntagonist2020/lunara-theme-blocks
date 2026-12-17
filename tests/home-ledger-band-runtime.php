@@ -183,12 +183,13 @@ lunara_test_assert( 'https://image.tmdb.org/t/p/w342/ninety-seven.jpg' === $post
 lunara_test_assert( 'https://lunarafilm.files.wordpress.com/posters/ninety-four.jpg?resize=342%2C513' === $posters[3][2] && false === strpos( $posters[3][3], 'srcset=' ), 'an uploaded poster is read from poster_html and right-sized through the card helper, with no TMDB candidates' );
 
 // The payload is cached under the dataset stamp and served from the cache,
-// and the flush clears it.
-lunara_test_assert( isset( $GLOBALS['lunara_test']['transients']['lunara_home_ledger_band_v1__stamp-a'] ), 'the band caches its payload under the dataset stamp' );
+// and the flush clears it (including any retired v1 key).
+$GLOBALS['lunara_test']['transients']['lunara_home_ledger_band_v1__stamp-a'] = array( 'legacy' => 1 );
+lunara_test_assert( isset( $GLOBALS['lunara_test']['transients']['lunara_home_ledger_band_v2__stamp-a'] ), 'the band caches its payload under the bumped v2 dataset stamp' );
 $GLOBALS['lunara_test']['rollup_calls'] = array();
 lunara_test_assert( $html === lunara_render_home_ledger_band() && array() === $GLOBALS['lunara_test']['rollup_calls'], 'a second render comes from the cache without reading the plugin' );
 lunara_flush_home_ledger_band_cache();
-lunara_test_assert( array() === $GLOBALS['lunara_test']['transients'], 'the flush clears the cached payload' );
+lunara_test_assert( array() === $GLOBALS['lunara_test']['transients'], 'the flush clears the cached payload and retired v1 key' );
 
 // Without the hub accessor the record falls back to the latest ceremony's
 // own counts from the snapshot; nothing is invented for nominations.

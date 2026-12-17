@@ -1810,15 +1810,25 @@ if ( ! function_exists( 'lunara_get_review_card_image_data' ) ) {
             if ( $attachment_id > 0 ) {
                 $url  = (string) wp_get_attachment_image_url( $attachment_id, $size );
                 $html = (string) wp_get_attachment_image( $attachment_id, $size, false, $attrs );
+                if ( '' !== $html && function_exists( 'lunara_apply_post_image_framing' ) ) {
+                    $html = lunara_apply_post_image_framing( $html, $post_id, 'card', $attachment_id );
+                }
             } else {
-                return lunara_get_review_remote_image_markup( $card_url, $attrs, $profile );
+                $remote = lunara_get_review_remote_image_markup( $card_url, $attrs, $profile );
+                if ( ! empty( $remote['html'] ) && function_exists( 'lunara_apply_post_image_framing' ) ) {
+                    $remote['html'] = lunara_apply_post_image_framing( (string) $remote['html'], $post_id, 'card', 0 );
+                }
+                return $remote;
             }
         }
 
         if ( '' === $html && has_post_thumbnail( $post_id ) ) {
-            $thumbnail_id = get_post_thumbnail_id( $post_id );
-            $url  = $thumbnail_id ? (string) wp_get_attachment_image_url( $thumbnail_id, $size ) : '';
-            $html = (string) get_the_post_thumbnail( $post_id, $size, $attrs );
+            $thumbnail_id = absint( get_post_thumbnail_id( $post_id ) );
+            $url          = $thumbnail_id ? (string) wp_get_attachment_image_url( $thumbnail_id, $size ) : '';
+            $html         = (string) get_the_post_thumbnail( $post_id, $size, $attrs );
+            if ( '' !== $html && function_exists( 'lunara_apply_post_image_framing' ) ) {
+                $html = lunara_apply_post_image_framing( $html, $post_id, 'card', $thumbnail_id );
+            }
         }
 
         return array(
@@ -2210,6 +2220,10 @@ if ( ! function_exists( 'lunara_render_review_visual_slot' ) ) {
                 'hero' === $args['context'] ? ' fetchpriority="high" data-no-lazy="1" data-skip-lazy="1"' : '',
                 '' !== $srcset ? ' srcset="' . esc_attr( $srcset ) . '"' : ''
             );
+        }
+
+        if ( '' !== $image_html && function_exists( 'lunara_apply_post_image_framing' ) ) {
+            $image_html = lunara_apply_post_image_framing( $image_html, (int) $post_id, (string) $slot, $attachment_id );
         }
 
         return sprintf(
@@ -2970,10 +2984,24 @@ function lunara_render_review_grid_card( $post_id, $card_index = null, $args = a
     }
 
     $image_data      = lunara_get_review_card_image_data( $post_id, 'lunara-review-card', $thumb_attrs );
-    $thumb_url       = isset( $image_data['url'] ) ? (string) $image_data['url'] : '';
-    $has_thumb_html  = ! empty( $image_data['html'] );
-    $use_fallback_bg = '' !== $thumb_url && ! $has_thumb_html;
-    $has_media       = $has_thumb_html || $use_fallback_bg;
+    $thumb_url       = isset( $image_data['url'] ) ? trim( (string) $image_data['url'] ) : '';
+    $thumb_html      = isset( $image_data['html'] ) ? (string) $image_data['html'] : '';
+    if ( '' === $thumb_html && '' !== $thumb_url ) {
+        $fallback_alt = sprintf( __( '%s artwork', 'lunara-film' ), trim( wp_strip_all_tags( get_the_title( $post_id ) ) ) );
+        $thumb_html   = sprintf(
+            '<img class="%1$s" src="%2$s" alt="%3$s" loading="%4$s" decoding="async" sizes="%5$s">',
+            esc_attr( $thumb_attrs['class'] ),
+            esc_url( $thumb_url ),
+            esc_attr( $fallback_alt ),
+            esc_attr( $thumb_attrs['loading'] ),
+            esc_attr( $thumb_attrs['sizes'] )
+        );
+        if ( function_exists( 'lunara_apply_post_image_framing' ) ) {
+            $thumb_html = lunara_apply_post_image_framing( $thumb_html, $post_id, 'card', 0 );
+        }
+    }
+    $has_thumb_html  = '' !== $thumb_html;
+    $has_media       = $has_thumb_html;
     $has_quote       = '' !== trim( (string) $quote );
     $card_classes    = array(
         'lunara-review-grid-card',
@@ -2992,10 +3020,8 @@ function lunara_render_review_grid_card( $post_id, $card_index = null, $args = a
     <article class="<?php echo esc_attr( implode( ' ', array_filter( $card_classes ) ) ); ?>">
         <a class="lunara-review-grid-link" href="<?php echo esc_url( get_permalink( $post_id ) ); ?>">
             <?php if ( $has_media ) : ?>
-                <div class="lunara-review-grid-poster-wrap<?php echo $use_fallback_bg ? ' has-poster-bg has-fallback-bg' : ''; ?>"<?php if ( $use_fallback_bg ) : ?> style="background-image: url('<?php echo esc_url( $thumb_url ); ?>');"<?php endif; ?>>
-                    <?php if ( $has_thumb_html ) : ?>
-                        <?php echo $image_data['html']; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
-                    <?php endif; ?>
+                <div class="lunara-review-grid-poster-wrap">
+                    <?php echo $thumb_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
                     <?php if ( $score ) : ?>
                         <span class="lunara-score-badge"><?php echo wp_kses_post( lunara_render_stars( $score ) ); ?></span>
                     <?php endif; ?>

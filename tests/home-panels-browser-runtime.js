@@ -21,7 +21,7 @@ const php = (file, args = [], input) => execFileSync('php', [path.join(__dirname
 // shell, so the fixture takes that rule from header.php itself.
 const shellRule = (read('header.php').match(/body\.home \.lunara-front-page,\s*body\.home main\.lunara-front-page \{[^}]*\}/) || [''])[0];
 if (!shellRule.includes('display: flex')) throw new Error('header.php must print the Home container rule');
-const css = ['style.css', 'assets/css/lunara-shell.css', 'assets/css/lunara-home-modules.css', 'assets/css/lunara-cinematic-home.css', 'assets/css/lunara-home-carousels.css', 'assets/css/lunara-home-running-order.css', 'assets/css/lunara-home-stills-that-rhyme.css', 'assets/css/lunara-home-ledger-band.css', 'assets/css/lunara-public-guardrails.css'].map(read).join('\n') + '\n' + shellRule;
+const css = ['style.css', 'assets/css/lunara-shell.css', 'assets/css/lunara-home-modules.css', 'assets/css/lunara-cinematic-home.css', 'assets/css/lunara-home-carousels.css', 'assets/css/lunara-home-running-order.css', 'assets/css/lunara-home-stills-that-rhyme.css', 'assets/css/lunara-home-ledger-band.css', 'assets/css/lunara-public-guardrails.css', 'assets/css/lunara-editorial-cinema.css'].map(read).join('\n') + '\n' + shellRule;
 // The page ground comes from the header command's own CSS (body.lunara-header-takeover).
 const headerCss = JSON.parse(php('header-navigation-runtime.php', ['--fixture'])).css;
 // The live site's palette tokens (lunara-design-tokens-css) and its white
@@ -84,10 +84,13 @@ function decodePng(buf) {
     return (x, y) => { const i = y * stride + x * bpp; return [out[i], out[i + 1], out[i + 2]]; };
 }
 
-// The panel is the Ledger band's navy. The ground is what the page paints
-// behind the sections: #0a1520, or #07111d on phones up to 520px, where
-// lunara-shell.css paints the Home container itself.
+// 3.3.0 Magazine Tempo surfaces: Theater Black (#050b12) on masthead & Ledger
+// band, Archival Warm Ivory (#f3ede2) on Journal/Running Order/Latest Reviews,
+// surface navy (#0f1d2e) on dark panels, and ground (#0a1520 / #07111d) behind.
+const THEATER = [5, 11, 18];
+const IVORY = [243, 237, 226];
 const NAVY = [15, 29, 46];
+const IVORY_SLOTS = new Set(['dispatch', 'featured', 'latest-reviews']);
 const dist = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]);
 const rgb = c => (c.match(/[\d.]+/g) || []).map(Number);
 
@@ -118,8 +121,8 @@ const assert = (ok, message, detail) => { checks++; if (!ok) { console.error(JSO
                 assert(d.scroll <= width + 1, `${label}: no document overflow`, d.scroll);
                 assert(d.body === 'rgb(10, 21, 32)' && (d.ground === 'rgb(10, 21, 32)' || (width <= 520 && d.ground === 'rgb(7, 17, 29)')), `${label}: the page ground is #0a1520 (#07111d on phones)`, d);
                 const GROUND = rgb(d.ground);
-                // A row is a rule when its colour is far from both surfaces a seam can show.
-                const isRule = p => dist(p, GROUND) > 12 && dist(p, NAVY) > 12;
+                // A row is a rule when its colour is distinct from every section surface fill.
+                const isRule = p => dist(p, GROUND) > 12 && dist(p, NAVY) > 12 && dist(p, THEATER) > 12 && dist(p, IVORY) > 12;
                 // Three full-height strips: both viewport edges and the centre.
                 const centre = Math.round(width / 2);
                 const strips = {};
@@ -133,6 +136,10 @@ const assert = (ok, message, detail) => { checks++; if (!ok) { console.error(JSO
                 const runs = (x, from, to) => { let n = 0, inRule = false; for (let y = Math.max(0, Math.floor(from)); y <= Math.min(d.height - 1, Math.ceil(to)); y++) { const r = isRule(px(x, y)); if (r && !inRule) n++; inRule = r; } return n; };
                 const sections = d.list.slice(1);
 
+                // Masthead paints Theater Black to both viewport edges.
+                const mastMid = (d.list[0].top + d.list[0].bottom) / 2;
+                assert([px(0, mastMid), px(1, mastMid), px(width - 2, mastMid), px(width - 1, mastMid)].every(p => dist(p, THEATER) <= 2), `${label}: masthead paints Theater Black to both viewport edges`);
+
                 // The plan: panels alternate, the band is one, none touch.
                 sections.forEach((s, i) => {
                     if (s.band) assert(s.panel, `${label}: the band is a panel`, s);
@@ -143,16 +150,15 @@ const assert = (ok, message, detail) => { checks++; if (!ok) { console.error(JSO
                 for (const s of sections) {
                     const mid = (s.top + s.bottom) / 2;
                     const fill = [px(0, mid), px(1, mid), px(width - 2, mid), px(width - 1, mid)];
-                    if (s.panel) {
-                        assert(fill.every(p => dist(p, NAVY) <= 2), `${label}: the ${s.slot} panel paints the Ledger navy to both viewport edges`, { fill, s });
-                        if (!s.band) assert(s.padTop >= 40 && s.padBottom >= 40 && Math.abs(s.padTop - s.padBottom) < 1, `${label}: the ${s.slot} panel pads its top and bottom alike`, s);
-                    } else {
-                        assert(fill.every(p => dist(p, GROUND) <= 2), `${label}: the ${s.slot} section sits on the ground`, { fill, s });
-                    }
+                    const isIvory = IVORY_SLOTS.has(s.slot);
+                    const expectedRgb = s.band ? THEATER : isIvory ? IVORY : s.panel ? NAVY : GROUND;
+                    assert(fill.every(p => dist(p, expectedRgb) <= 2), `${label}: ${s.slot} paints its expected Magazine Tempo surface to both viewport edges`, { fill, expectedRgb, s });
+                    if (s.panel && !s.band) assert(s.padTop >= 40 && s.padBottom >= 40 && Math.abs(s.padTop - s.padBottom) < 1, `${label}: the ${s.slot} panel pads its top and bottom alike`, s);
+                    if (isIvory && !s.panel) assert(s.padTop >= 32 && s.padBottom >= 32 && Math.abs(s.padTop - s.padBottom) < 1, `${label}: the ${s.slot} ivory broadsheet pads its top and bottom alike`, s);
                     // A plate keeps a colour that differs from the surface under it.
-                    const surface = s.panel ? 'rgb(15, 29, 46)' : d.ground;
-                    assert(s.plates.every(c => c !== surface), `${label}: no plate in ${s.slot} takes the colour of its ${s.panel ? 'panel' : 'ground'}`, s.plates);
-                    if (s.after) assert(!s.hairline && s.padTop === 0, `${label}: ${s.slot} opens on the panel's rule, with no hairline or padding of its own`, s);
+                    const surface = s.band ? 'rgb(5, 11, 18)' : isIvory ? 'rgb(243, 237, 226)' : s.panel ? 'rgb(15, 29, 46)' : d.ground;
+                    assert(s.plates.every(c => c !== surface), `${label}: no plate in ${s.slot} takes the colour of its surface`, s.plates);
+                    if (s.after) assert(!s.hairline && (isIvory ? s.padTop >= 32 : s.padTop === 0), `${label}: ${s.slot} opens after a panel with no duplicate hairline`, s);
                 }
 
                 // One rule per seam: across the centre column every seam has

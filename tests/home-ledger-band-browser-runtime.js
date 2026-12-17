@@ -10,7 +10,7 @@ const assertSquareSurfaces = require('./tools/assert-square-surfaces.cjs');
 const root = path.resolve(__dirname, '..');
 const executablePath = process.env.LUNARA_BROWSER_EXECUTABLE || ['C:/Program Files/Google/Chrome/Application/chrome.exe', '/usr/bin/chromium', '/usr/bin/chromium-browser', '/usr/bin/google-chrome'].find(fs.existsSync);
 const band = execFileSync('php', [path.join(__dirname, 'home-ledger-band-runtime.php'), '--fixture'], { encoding: 'utf8' });
-const css = ['style.css', 'assets/css/lunara-shell.css', 'assets/css/lunara-home-modules.css', 'assets/css/lunara-home-ledger-band.css', 'assets/css/lunara-public-guardrails.css'].map(f => fs.readFileSync(path.join(root, f), 'utf8')).join('\n');
+const css = ['style.css', 'assets/css/lunara-shell.css', 'assets/css/lunara-home-modules.css', 'assets/css/lunara-home-ledger-band.css', 'assets/css/lunara-public-guardrails.css', 'assets/css/lunara-editorial-cinema.css'].map(f => fs.readFileSync(path.join(root, f), 'utf8')).join('\n');
 const poster = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="342" height="513"><rect width="342" height="513" fill="#1c2633"/></svg>');
 const fixture = band.replace(/ srcset="[^"]*"/g, '').replace(/src="https:[^"]+"/g, `src="${poster}"`);
 let checks = 0;
@@ -50,7 +50,7 @@ const assert = (ok, message, detail) => { checks++; if (!ok) { console.error(JSO
             // above or below; the band must bleed past both without overlapping.
             const clear = n => n.left > d.band.left + 8 && n.right < d.band.right - 8 && (d.band.top >= n.bottom - 1 || d.band.bottom <= n.top + 1);
             assert(clear(d.before) && clear(d.after), `${label}: the band bleeds past its neighbours without overlapping them`, d);
-            assert(d.background === 'rgb(15, 29, 46)' && d.borderTop === '1px rgb(201, 169, 97)' && d.borderBottom === '1px rgb(201, 169, 97)', `${label}: surface navy with one gold rule above and one below`, d);
+            assert(d.background === 'rgb(5, 11, 18)' && d.borderTop === '1px rgb(201, 169, 97)' && d.borderBottom === '1px rgb(201, 169, 97)', `${label}: Theater Black surface with one gold rule above and one below`, d);
             assert(d.inner.width <= 1320 + 2 * 76 + 1 && Math.abs(d.inner.left - (width - d.inner.right)) <= 1 && d.copy.left >= (width > 820 ? 40 : 20) - 0.5, `${label}: the inner content sits centered on the masthead container width with a gutter`, d);
             assert(d.posters === 5 && d.visible === (width < 760 ? 3 : 5) && d.hiddenLazy, `${label}: ${width < 760 ? 'three' : 'five'} posters show and any hidden poster stays lazy`, d);
             assert(d.frameRatios.every(ratio => Math.abs(ratio - 2 / 3) < .02) && d.posterRow && d.frameWidths.every(w => w >= 60), `${label}: posters sit in one row of 2:3 frames`, d);

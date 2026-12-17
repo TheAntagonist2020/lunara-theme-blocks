@@ -140,7 +140,7 @@ function lunara_home_running_order_poster_url( $review_id ) {
  * @param string $url Poster URL.
  * @return string
  */
-function lunara_home_running_order_poster_img( $url ) {
+function lunara_home_running_order_poster_img( $url, $post_id = 0 ) {
 	$url = trim( (string) $url );
 	if ( '' === $url ) {
 		return '';
@@ -151,11 +151,17 @@ function lunara_home_running_order_poster_img( $url ) {
 		$srcset = $url . ' 342w, ' . lunara_resize_tmdb_image_url( $url, 'w500' ) . ' 500w';
 	}
 
-	return sprintf(
+	$html = sprintf(
 		'<img class="lunara-home-running-order-poster" src="%1$s" alt="" width="342" height="513" loading="lazy" decoding="async"%2$s sizes="(max-width: 759px) 30vw, (max-width: 1199px) 22vw, 200px">',
 		esc_url( $url ),
 		'' !== $srcset ? ' srcset="' . esc_attr( $srcset ) . '"' : ''
 	);
+
+	if ( absint( $post_id ) > 0 && function_exists( 'lunara_apply_post_image_framing' ) ) {
+		$html = lunara_apply_post_image_framing( $html, absint( $post_id ), 'card' );
+	}
+
+	return $html;
 }
 
 /**
@@ -208,7 +214,7 @@ function lunara_render_home_running_order() {
 			<ul class="lunara-home-running-order-grid" role="list">
 				<?php foreach ( $reviews as $review ) : ?>
 					<?php
-					$poster = lunara_home_running_order_poster_img( lunara_home_running_order_poster_url( $review->ID ) );
+					$poster = lunara_home_running_order_poster_img( lunara_home_running_order_poster_url( $review->ID ), $review->ID );
 					$score  = get_post_meta( $review->ID, '_lunara_score', true );
 					$stars  = $score && function_exists( 'lunara_render_stars' ) ? trim( (string) lunara_render_stars( $score ) ) : '';
 					$title  = lunara_home_running_order_headline_html( get_the_title( $review ) );

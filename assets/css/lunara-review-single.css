@@ -2329,16 +2329,31 @@ body.single-review .lunara-pair-card-title {
     }
 
     html body.single-review .lunara-review-single-page .lunara-review-single-debrief-section.has-backdrop::before {
-        content: "" !important;
+        content: none !important;
+    }
+
+    html body.single-review .lunara-review-single-page .lunara-review-single-debrief-section.has-backdrop .lunara-review-debrief-backdrop {
         position: absolute !important;
         inset: -8% !important;
+        width: 116% !important;
+        height: 116% !important;
+        max-width: none !important;
         z-index: -2 !important;
         display: block !important;
-        background: var(--lunara-debrief-backdrop) center 30% / cover no-repeat !important;
+        object-fit: cover !important;
+        object-position: center 30% !important;
         filter: blur(20px) saturate(1.05) brightness(0.8) !important;
         opacity: 0.9 !important;
         transform: scale(1.04) !important;
         pointer-events: none !important;
+        border: 0 !important;
+        border-radius: 0 !important;
+    }
+
+    @media (max-width: 640px) {
+        html body.single-review .lunara-review-single-page .lunara-review-single-debrief-section.has-backdrop .lunara-review-debrief-backdrop {
+            display: none !important;
+        }
     }
 
     html body.single-review .lunara-review-single-page .lunara-review-single-debrief-section.has-backdrop::after {
@@ -2357,7 +2372,7 @@ body.single-review .lunara-pair-card-title {
     }
 
     @media (prefers-reduced-motion: no-preference) and (min-width: 1101px) {
-        html body.single-review .lunara-review-single-page .lunara-review-single-debrief-section.has-backdrop::before {
+        html body.single-review .lunara-review-single-page .lunara-review-single-debrief-section.has-backdrop .lunara-review-debrief-backdrop {
             animation: lunaraDebriefDrift 34s ease-in-out infinite alternate !important;
         }
     }

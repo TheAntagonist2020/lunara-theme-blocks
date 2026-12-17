@@ -80,11 +80,11 @@ if ( $debrief_linked_reviews && function_exists( '_prime_post_caches' ) ) {
 				<dl class="lunara-debrief-stats">
 					<div>
 						<dt><?php esc_html_e( 'Reviews debriefed', 'lunara-film' ); ?></dt>
-						<dd><?php echo esc_html( number_format_i18n( $debrief_index['reviews_debrief'] ) ); ?></dd>
+						<dd data-lunara-count-to="<?php echo esc_attr( (string) max( 0, (int) $debrief_index['reviews_debrief'] ) ); ?>"><?php echo esc_html( number_format_i18n( $debrief_index['reviews_debrief'] ) ); ?></dd>
 					</div>
 					<div>
 						<dt><?php esc_html_e( 'Films prescribed', 'lunara-film' ); ?></dt>
-						<dd><?php echo esc_html( number_format_i18n( $debrief_index['pairings_total'] ) ); ?></dd>
+						<dd data-lunara-count-to="<?php echo esc_attr( (string) max( 0, (int) $debrief_index['pairings_total'] ) ); ?>"><?php echo esc_html( number_format_i18n( $debrief_index['pairings_total'] ) ); ?></dd>
 					</div>
 				</dl>
 			<?php endif; ?>

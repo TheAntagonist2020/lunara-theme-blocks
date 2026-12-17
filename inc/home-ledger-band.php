@@ -102,13 +102,13 @@ function lunara_home_ledger_band_poster_srcset( $url ) {
  * @return string
  */
 function lunara_home_ledger_band_cache_key() {
-	$key = 'lunara_home_ledger_band_v1';
+	$key = 'lunara_home_ledger_band_v2';
 
 	return function_exists( 'lunara_oscars_dataset_cache_key' ) ? (string) lunara_oscars_dataset_cache_key( $key ) : $key;
 }
 
 /**
- * Drop the band's payload when the Ledger data changes.
+ * Drop the band's payload (and retired v1 key) when the Ledger data changes.
  */
 function lunara_flush_home_ledger_band_cache() {
 	if ( ! function_exists( 'delete_transient' ) ) {
@@ -116,20 +116,47 @@ function lunara_flush_home_ledger_band_cache() {
 	}
 
 	delete_transient( 'lunara_home_ledger_band_v1' );
+	if ( function_exists( 'lunara_oscars_dataset_cache_key' ) ) {
+		delete_transient( (string) lunara_oscars_dataset_cache_key( 'lunara_home_ledger_band_v1' ) );
+	}
+	delete_transient( 'lunara_home_ledger_band_v2' );
 	delete_transient( lunara_home_ledger_band_cache_key() );
 }
 add_action( 'aat_after_data_import', 'lunara_flush_home_ledger_band_cache' );
 add_action( 'aat_ledger_swapped', 'lunara_flush_home_ledger_band_cache' );
 
 /**
+ * Default milestone preset tiles when AAT_Read_API::homepage_showcase_data() is absent.
+ *
+ * @param string $explore_url Canonical /oscars/explore/ URL.
+ * @return array<int,array{slug:string,label:string,url:string,count:int}>
+ */
+function lunara_home_ledger_band_default_presets( $explore_url ) {
+	$base = rtrim( (string) $explore_url, '/' ) . '/';
+	$defs = array(
+		'most-wins-film'           => __( 'Most-Awarded Films', 'lunara-film' ),
+		'most-nominated-people'    => __( 'Most-Nominated People', 'lunara-film' ),
+		'big-five'                 => __( 'Big Five Winners', 'lunara-film' ),
+		'acting-sweeps'            => __( 'Acting Sweeps', 'lunara-film' ),
+		'international-milestones' => __( 'International Milestones', 'lunara-film' ),
+		'unwon'                    => __( 'Most-Nominated, Zero Wins', 'lunara-film' ),
+	);
+	$out = array();
+	foreach ( $defs as $slug => $label ) {
+		$out[] = array(
+			'slug'  => $slug,
+			'label' => $label,
+			'url'   => $base . '?preset=' . rawurlencode( $slug ),
+			'count' => 0,
+		);
+	}
+	return $out;
+}
+
+/**
  * Everything the band prints, assembled from the Oscars data layer.
  *
- * @return array{
- *     ceremonies:int,
- *     portal_url:string,
- *     record:array{scope:string,categories:int,nominations:int,winners:int},
- *     posters:array<int,array{ceremony:int,title:string,src:string,srcset:string,url:string}>
- * }|array{}
+ * @return array<string,mixed>
  */
 function lunara_get_home_ledger_band_data() {
 	if ( ! function_exists( 'lunara_get_home_oscars_snapshot' ) ) {
@@ -223,11 +250,54 @@ function lunara_get_home_ledger_band_data() {
 		$posters = array();
 	}
 
+	$explore_url = rtrim( $portal_url, '/' ) . '/explore/';
+	$presets     = lunara_home_ledger_band_default_presets( $explore_url );
+	$matchups    = array();
+	$initial_h2h = array();
+
+	if ( class_exists( 'AAT_Read_API' ) && method_exists( 'AAT_Read_API', 'homepage_showcase_data' ) ) {
+		$api_showcase = AAT_Read_API::homepage_showcase_data( 8 );
+		if ( is_array( $api_showcase ) ) {
+			if ( ! empty( $api_showcase['urls']['explore'] ) && is_scalar( $api_showcase['urls']['explore'] ) ) {
+				$explore_url = trim( (string) $api_showcase['urls']['explore'] );
+			}
+			if ( ! empty( $api_showcase['presets'] ) && is_array( $api_showcase['presets'] ) ) {
+				$clean_presets = array();
+				foreach ( $api_showcase['presets'] as $p ) {
+					if ( is_array( $p ) && ! empty( $p['label'] ) && ! empty( $p['url'] ) ) {
+						$clean_presets[] = array(
+							'slug'  => sanitize_key( (string) ( $p['slug'] ?? '' ) ),
+							'label' => trim( (string) $p['label'] ),
+							'url'   => trim( (string) $p['url'] ),
+							'count' => absint( $p['count'] ?? 0 ),
+						);
+					}
+				}
+				if ( ! empty( $clean_presets ) ) {
+					$presets = $clean_presets;
+				}
+			}
+			if ( ! empty( $api_showcase['matchups'] ) && is_array( $api_showcase['matchups'] ) ) {
+				$matchups = array_values( $api_showcase['matchups'] );
+				if ( ! empty( $matchups[0]['entities'] ) && is_array( $matchups[0]['entities'] ) && method_exists( 'AAT_Read_API', 'head_to_head_data' ) ) {
+					$h2h = AAT_Read_API::head_to_head_data( $matchups[0]['entities'] );
+					if ( is_array( $h2h ) && ! empty( $h2h['left'] ) && ! empty( $h2h['right'] ) ) {
+						$initial_h2h = $h2h;
+					}
+				}
+			}
+		}
+	}
+
 	$data = array(
-		'ceremonies' => $ceremonies,
-		'portal_url' => $portal_url,
-		'record'     => $record,
-		'posters'    => $posters,
+		'ceremonies'  => $ceremonies,
+		'portal_url'  => $portal_url,
+		'explore_url' => $explore_url,
+		'record'      => $record,
+		'posters'     => $posters,
+		'presets'     => $presets,
+		'matchups'    => $matchups,
+		'initial_h2h' => $initial_h2h,
 	);
 
 	if ( function_exists( 'set_transient' ) ) {
@@ -300,9 +370,50 @@ function lunara_render_home_ledger_band() {
 		_n( 'Walk %s ceremony through its posters.', 'Walk %s ceremonies through their posters.', $ceremonies, 'lunara-film' ),
 		number_format_i18n( $ceremonies )
 	);
-	$record  = lunara_home_ledger_band_record_line( is_array( $data['record'] ?? null ) ? $data['record'] : array() );
-	$posters = is_array( $data['posters'] ?? null ) ? $data['posters'] : array();
-	$sizes   = '(max-width: 759px) 31vw, (max-width: 999px) 19vw, 140px';
+	$record_arr   = is_array( $data['record'] ?? null ) ? $data['record'] : array();
+	$record       = lunara_home_ledger_band_record_line( $record_arr );
+	$posters      = is_array( $data['posters'] ?? null ) ? $data['posters'] : array();
+	$explore_url  = ! empty( $data['explore_url'] ) ? (string) $data['explore_url'] : rtrim( (string) $data['portal_url'], '/' ) . '/explore/';
+	$presets      = is_array( $data['presets'] ?? null ) ? $data['presets'] : array();
+	$matchups     = is_array( $data['matchups'] ?? null ) ? $data['matchups'] : array();
+	$initial_h2h  = is_array( $data['initial_h2h'] ?? null ) ? $data['initial_h2h'] : array();
+	$sizes        = '(max-width: 759px) 31vw, (max-width: 999px) 19vw, 140px';
+	$rest_search  = function_exists( 'rest_url' ) ? (string) rest_url( 'lunara-ledger/v1/search' ) : home_url( '/wp-json/lunara-ledger/v1/search' );
+	$rest_compare = function_exists( 'rest_url' ) ? (string) rest_url( 'lunara-ledger/v1/compare' ) : home_url( '/wp-json/lunara-ledger/v1/compare' );
+
+	$stat_items = array(
+		array(
+			'label' => __( 'Ceremonies', 'lunara-film' ),
+			'count' => $ceremonies,
+		),
+		array(
+			'label' => __( 'Nominations', 'lunara-film' ),
+			'count' => absint( $record_arr['nominations'] ?? 0 ),
+		),
+		array(
+			'label' => __( 'Winners', 'lunara-film' ),
+			'count' => absint( $record_arr['winners'] ?? 0 ),
+		),
+		array(
+			'label' => __( 'Categories', 'lunara-film' ),
+			'count' => absint( $record_arr['categories'] ?? 0 ),
+		),
+	);
+	$stat_items = array_values(
+		array_filter(
+			$stat_items,
+			static function ( $item ) {
+				return $item['count'] > 0;
+			}
+		)
+	);
+
+	if ( empty( $initial_h2h ) && ! empty( $matchups[0] ) && is_array( $matchups[0] ) ) {
+		$m0 = $matchups[0];
+		if ( ! empty( $m0['left'] ) && ! empty( $m0['right'] ) ) {
+			$initial_h2h = $m0;
+		}
+	}
 
 	ob_start();
 	?>
@@ -326,6 +437,89 @@ function lunara_render_home_ledger_band() {
 							<?php endif; ?>
 						</a>
 					<?php endforeach; ?>
+				</div>
+			<?php endif; ?>
+		</div>
+
+		<div class="lunara-home-ledger-showcase" data-lunara-ledger-showcase data-compare-endpoint="<?php echo esc_url( $rest_compare ); ?>">
+			<?php if ( ! empty( $stat_items ) ) : ?>
+				<div class="lunara-home-ledger-stats" aria-label="<?php esc_attr_e( 'Oscar Ledger totals', 'lunara-film' ); ?>">
+					<?php foreach ( $stat_items as $stat ) : ?>
+						<div class="lunara-home-ledger-stat">
+							<strong class="lunara-home-ledger-stat-num" data-lunara-count-to="<?php echo esc_attr( $stat['count'] ); ?>"><?php echo esc_html( number_format_i18n( $stat['count'] ) ); ?></strong>
+							<span class="lunara-home-ledger-stat-label"><?php echo esc_html( $stat['label'] ); ?></span>
+						</div>
+					<?php endforeach; ?>
+				</div>
+			<?php endif; ?>
+
+			<div class="lunara-home-ledger-controls">
+				<form class="lunara-home-ledger-search" action="<?php echo esc_url( $explore_url ); ?>" method="get" role="search" aria-label="<?php esc_attr_e( 'Search the Oscar Ledger', 'lunara-film' ); ?>" data-lunara-ledger-search data-search-endpoint="<?php echo esc_url( $rest_search ); ?>">
+					<label class="screen-reader-text lunara-screen-reader-text" for="lunara-home-ledger-q"><?php esc_html_e( 'Search films, people, ceremonies, or categories', 'lunara-film' ); ?></label>
+					<input id="lunara-home-ledger-q" class="lunara-home-ledger-search-input" type="search" name="q" placeholder="<?php esc_attr_e( 'Search films, people, ceremonies, or categories…', 'lunara-film' ); ?>" autocomplete="off">
+					<button class="lunara-home-ledger-search-btn" type="submit"><?php esc_html_e( 'Search Ledger', 'lunara-film' ); ?></button>
+					<div class="lunara-home-ledger-suggest" data-lunara-ledger-suggest hidden></div>
+				</form>
+
+				<?php if ( ! empty( $presets ) ) : ?>
+					<div class="lunara-home-ledger-presets" role="list" aria-label="<?php esc_attr_e( 'Oscar Ledger milestone presets', 'lunara-film' ); ?>">
+						<?php foreach ( $presets as $preset ) : ?>
+							<a class="lunara-home-ledger-preset" role="listitem" href="<?php echo esc_url( $preset['url'] ); ?>">
+								<span class="lunara-home-ledger-preset-label"><?php echo esc_html( $preset['label'] ); ?></span>
+								<?php if ( ! empty( $preset['count'] ) ) : ?>
+									<span class="lunara-home-ledger-preset-count"><?php echo esc_html( number_format_i18n( $preset['count'] ) ); ?></span>
+								<?php endif; ?>
+							</a>
+						<?php endforeach; ?>
+					</div>
+				<?php endif; ?>
+			</div>
+
+			<?php if ( ! empty( $matchups ) && ! empty( $initial_h2h['left'] ) && ! empty( $initial_h2h['right'] ) ) : ?>
+				<?php
+				$h_left      = $initial_h2h['left'];
+				$h_right     = $initial_h2h['right'];
+				$left_wins   = absint( $h_left['wins'] ?? 0 );
+				$right_wins  = absint( $h_right['wins'] ?? 0 );
+				$left_noms   = absint( $h_left['nominations'] ?? 0 );
+				$right_noms  = absint( $h_right['nominations'] ?? 0 );
+				$max_noms    = max( 1, $left_noms, $right_noms );
+				$h_url       = ! empty( $initial_h2h['explore_url'] ) ? (string) $initial_h2h['explore_url'] : $explore_url;
+				?>
+				<div class="lunara-home-ledger-matchup" data-lunara-ledger-matchup>
+					<div class="lunara-home-ledger-matchup-head">
+						<span class="lunara-home-ledger-matchup-kicker"><?php esc_html_e( 'Head-to-Head Oscar Matchup', 'lunara-film' ); ?></span>
+						<?php if ( count( $matchups ) > 1 ) : ?>
+							<div class="lunara-home-ledger-matchup-tabs" role="group" aria-label="<?php esc_attr_e( 'Choose an Oscar matchup', 'lunara-film' ); ?>">
+								<?php foreach ( $matchups as $m_idx => $m ) : ?>
+									<?php
+									$m_entities = is_array( $m['entities'] ?? null ) ? implode( ',', array_map( 'strval', $m['entities'] ) ) : '';
+									$m_label    = trim( (string) ( $m['label'] ?? '' ) );
+									$m_url      = trim( (string) ( $m['explore_url'] ?? $explore_url ) );
+									if ( '' === $m_entities || '' === $m_label ) {
+										continue;
+									}
+									?>
+									<a class="lunara-home-ledger-matchup-tab<?php echo 0 === $m_idx ? ' is-active' : ''; ?>" href="<?php echo esc_url( $m_url ); ?>" data-lunara-matchup-entities="<?php echo esc_attr( $m_entities ); ?>"<?php echo 0 === $m_idx ? ' aria-current="true"' : ''; ?>><?php echo esc_html( $m_label ); ?></a>
+								<?php endforeach; ?>
+							</div>
+						<?php endif; ?>
+					</div>
+					<div class="lunara-home-ledger-matchup-stage" data-lunara-matchup-stage>
+						<div class="lunara-home-ledger-contender is-left" data-contender="left">
+							<strong class="lunara-home-ledger-contender-name" data-contender-name><?php echo esc_html( (string) ( $h_left['name'] ?? '' ) ); ?></strong>
+							<span class="lunara-home-ledger-contender-stats" data-contender-stats><?php echo esc_html( sprintf( __( '%1$s wins · %2$s nominations', 'lunara-film' ), number_format_i18n( $left_wins ), number_format_i18n( $left_noms ) ) ); ?></span>
+							<span class="lunara-home-ledger-contender-track" aria-hidden="true"><span class="lunara-home-ledger-contender-bar" data-contender-bar style="transform:scaleX(<?php echo esc_attr( number_format( min( 1, $left_noms / $max_noms ), 3, '.', '' ) ); ?>);"></span></span>
+						</div>
+						<div class="lunara-home-ledger-contender is-right" data-contender="right">
+							<strong class="lunara-home-ledger-contender-name" data-contender-name><?php echo esc_html( (string) ( $h_right['name'] ?? '' ) ); ?></strong>
+							<span class="lunara-home-ledger-contender-stats" data-contender-stats><?php echo esc_html( sprintf( __( '%1$s wins · %2$s nominations', 'lunara-film' ), number_format_i18n( $right_wins ), number_format_i18n( $right_noms ) ) ); ?></span>
+							<span class="lunara-home-ledger-contender-track" aria-hidden="true"><span class="lunara-home-ledger-contender-bar" data-contender-bar style="transform:scaleX(<?php echo esc_attr( number_format( min( 1, $right_noms / $max_noms ), 3, '.', '' ) ); ?>);"></span></span>
+						</div>
+					</div>
+					<div class="lunara-home-ledger-matchup-foot">
+						<a class="lunara-home-ledger-matchup-cta" href="<?php echo esc_url( $h_url ); ?>" data-lunara-matchup-link><?php esc_html_e( 'Compare full record in Explorer', 'lunara-film' ); ?> <span aria-hidden="true">&rarr;</span></a>
+					</div>
 				</div>
 			<?php endif; ?>
 		</div>

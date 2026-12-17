@@ -199,7 +199,11 @@ if ( ! empty( $journal_archive_posts ) ) :
 			$entry_type = function_exists( 'lunara_get_dispatch_type_label' ) ? lunara_get_dispatch_type_label( $pid ) : ( function_exists( 'lunara_get_journal_kicker' ) ? lunara_get_journal_kicker( $pid ) : __( 'Dispatch', 'lunara-film' ) );
 			$entry_excerpt = has_excerpt( $pid ) ? wp_trim_words( get_the_excerpt( $pid ), 28 ) : wp_trim_words( wp_strip_all_tags( get_post_field( 'post_content', $pid ) ), 28 );
 			$updated_label = function_exists( 'lunara_get_editorial_card_updated_label' ) ? lunara_get_editorial_card_updated_label( $pid ) : '';
-			$featured_id = get_post_thumbnail_id( $pid );
+			$featured_id = absint( get_post_thumbnail_id( $pid ) );
+			if ( ! $featured_id && function_exists( 'lunara_get_journal_visual_context' ) ) {
+				$jctx        = lunara_get_journal_visual_context( $pid );
+				$featured_id = absint( $jctx['attachment_id'] ?? 0 );
+			}
 			$media_markup = '';
 			if ( $featured_id ) {
 				// The card and the single entry describe the same image with the same alt.
@@ -214,6 +218,9 @@ if ( ! empty( $journal_archive_posts ) ) :
 				$media_slot       = $editorial_edition && $journal_card_index <= 3 ? ( $is_visual_lead ? 'lead' : 'supporting' ) : ( $editorial_edition ? 'index' : 'regular' );
 				$media_attributes = lunara_journal_archive_card_image_attributes( $is_visual_lead, $media_alt, $media_slot );
 				$media_markup     = lunara_journal_archive_card_image_markup( $featured_id, $media_attributes );
+				if ( '' !== $media_markup && function_exists( 'lunara_apply_post_image_framing' ) ) {
+					$media_markup = lunara_apply_post_image_framing( $media_markup, $pid, 'card', $featured_id );
+				}
 			}
 			$has_media = '' !== trim( (string) $media_markup );
 			?>
