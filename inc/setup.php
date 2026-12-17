@@ -199,6 +199,29 @@ function lunara_enqueue_shell_styles() {
         array( 'lunara-style' ),
         lunara_theme_asset_version( $shell_css['path'] )
     );
+
+    if ( ! is_admin() && ! is_feed() ) {
+        $editorial_css = lunara_resolve_theme_asset( 'assets/css/lunara-editorial-cinema.css' );
+        if ( ! empty( $editorial_css['uri'] ) ) {
+            wp_enqueue_style(
+                'lunara-editorial-cinema',
+                $editorial_css['uri'],
+                array( 'lunara-shell' ),
+                lunara_theme_asset_version( $editorial_css['path'] )
+            );
+        }
+
+        $editorial_js = lunara_resolve_theme_asset( 'assets/js/lunara-editorial-dynamics.js' );
+        if ( ! empty( $editorial_js['uri'] ) ) {
+            wp_enqueue_script(
+                'lunara-editorial-dynamics',
+                $editorial_js['uri'],
+                array(),
+                lunara_theme_asset_version( $editorial_js['path'] ),
+                true
+            );
+        }
+    }
 }
 add_action( 'wp_enqueue_scripts', 'lunara_enqueue_shell_styles', 100 );
 

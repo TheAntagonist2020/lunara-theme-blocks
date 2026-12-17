@@ -1,0 +1,254 @@
+/* ============================================================================
+ * LUNARA FILM EDITORIAL CINEMA OVERHAUL (3.3.0)
+ *
+ * Full Magazine Tempo:
+ *   - Theater Black (#050b12) full-bleed cinema covers & Living Oscars Ledger
+ *   - Archival Warm Ivory (#f3ede2, deep navy ink #0a1520) print broadsheet
+ *     bands (Homepage Journal, Homepage Latest Criticism, Single Review Essay)
+ *   - Midnight Navy (#0a1520 + Oscar Gold #c9a961) Lunara Film Debrief
+ *     Screening Room with interactive pairing spotlighting
+ *
+ * Strictly 0px square architectural corners, >=13px type floor, >=44px targets,
+ * GPU-only motion honoring prefers-reduced-motion.
+ * ========================================================================= */
+
+:root {
+	--lunara-theater: #050b12;
+	--lunara-ivory: #f3ede2;
+	--lunara-ivory-rule: rgba(10, 21, 32, 0.22);
+	--lunara-ivory-ink: #0a1520;
+	--lunara-ivory-muted: #465362;
+	--lunara-ivory-gold: #8a6d2b;
+}
+
+/* ---------------------------------------------------------------------------
+ * 1. GPU Reading Progress Hairline (Single Review & Single Journal)
+ * ------------------------------------------------------------------------ */
+.lunara-reading-progress {
+	position: fixed;
+	top: var(--wp-admin--admin-bar--height, 0px);
+	left: 0;
+	width: 100%;
+	height: 2px;
+	z-index: 9990;
+	pointer-events: none;
+	background: linear-gradient(90deg, var(--lunara-gold, #c9a961), var(--lunara-gold-light, #e0c481));
+	transform-origin: left center;
+	transform: scaleX(0);
+	will-change: transform;
+}
+
+/* ---------------------------------------------------------------------------
+ * 2. Homepage Full Magazine Tempo
+ * ------------------------------------------------------------------------ */
+
+/* Band 1: Theater-black cinema opener */
+body.home .lunara-home-masthead {
+	background: var(--lunara-theater, #050b12);
+	border-bottom: 1px solid rgba(201, 169, 97, 0.34);
+}
+
+/* Band 2: Archival Ivory Journal Broadsheet */
+body.home .lunara-home-slot-dispatch,
+body.home .lunara-home-slot-dispatch.is-home-panel {
+	background: var(--lunara-ivory, #f3ede2) !important;
+	color: var(--lunara-ivory-ink, #0a1520) !important;
+	border-top: 2px solid var(--lunara-ivory-ink, #0a1520) !important;
+	border-bottom: 2px solid var(--lunara-ivory-ink, #0a1520) !important;
+}
+
+body.home .lunara-home-slot-dispatch .lunara-home-section-kicker,
+body.home .lunara-home-slot-dispatch .lunara-journal-home-card-kicker,
+body.home .lunara-home-slot-dispatch .lunara-dispatch-type,
+body.home .lunara-home-slot-dispatch .lunara-journal-home-deskbar strong {
+	color: var(--lunara-ivory-gold, #8a6d2b) !important;
+}
+
+body.home .lunara-home-slot-dispatch .lunara-home-section-title,
+body.home .lunara-home-slot-dispatch .lunara-journal-home-card-title,
+body.home .lunara-home-slot-dispatch .lunara-section-link {
+	color: var(--lunara-ivory-ink, #0a1520) !important;
+}
+
+body.home .lunara-home-slot-dispatch .lunara-section-link {
+	border-color: var(--lunara-ivory-ink, #0a1520) !important;
+}
+
+body.home .lunara-home-slot-dispatch .lunara-section-link:hover,
+body.home .lunara-home-slot-dispatch .lunara-section-link:focus-visible {
+	background: var(--lunara-ivory-ink, #0a1520) !important;
+	color: var(--lunara-ivory, #f3ede2) !important;
+}
+
+body.home .lunara-home-slot-dispatch .lunara-journal-home-card-excerpt,
+body.home .lunara-home-slot-dispatch .lunara-journal-home-card-meta,
+body.home .lunara-home-slot-dispatch .lunara-journal-home-deskbar,
+body.home .lunara-home-slot-dispatch .lunara-journal-home-deskbar span {
+	color: var(--lunara-ivory-muted, #465362) !important;
+}
+
+body.home .lunara-home-slot-dispatch .lunara-journal-home-deskbar {
+	border-top-color: var(--lunara-ivory-rule) !important;
+	border-bottom-color: var(--lunara-ivory-rule) !important;
+}
+
+body.home .lunara-home-slot-dispatch .lunara-journal-home-card {
+	background: transparent !important;
+	border-color: var(--lunara-ivory-rule) !important;
+	border-radius: 0 !important;
+}
+
+body.home .lunara-home-slot-dispatch .lunara-journal-home-card-cta {
+	color: var(--lunara-ivory-ink, #0a1520) !important;
+	font-weight: 700;
+}
+
+/* Band 4: Theater-Black Living Oscars Ledger */
+body.home .lunara-home-slot-ledger {
+	background: var(--lunara-theater, #050b12) !important;
+	border-top: 1px solid rgba(201, 169, 97, 0.45) !important;
+	border-bottom: 1px solid rgba(201, 169, 97, 0.45) !important;
+}
+
+/* Band 5: Archival Ivory Latest Criticism / The Running Order */
+body.home .lunara-home-slot-featured,
+body.home .lunara-home-slot-latest-reviews {
+	background: var(--lunara-ivory, #f3ede2) !important;
+	color: var(--lunara-ivory-ink, #0a1520) !important;
+	border-top: 2px solid var(--lunara-ivory-ink, #0a1520) !important;
+	border-bottom: 2px solid var(--lunara-ivory-ink, #0a1520) !important;
+}
+
+body.home .lunara-home-slot-featured .lunara-home-section-kicker,
+body.home .lunara-home-slot-latest-reviews .lunara-home-section-kicker,
+body.home .lunara-home-slot-featured .lunara-running-order-kicker {
+	color: var(--lunara-ivory-gold, #8a6d2b) !important;
+}
+
+body.home .lunara-home-slot-featured .lunara-home-section-title,
+body.home .lunara-home-slot-latest-reviews .lunara-home-section-title,
+body.home .lunara-home-slot-featured h2,
+body.home .lunara-home-slot-featured h3,
+body.home .lunara-home-slot-featured a,
+body.home .lunara-home-slot-latest-reviews h2,
+body.home .lunara-home-slot-latest-reviews h3,
+body.home .lunara-home-slot-latest-reviews a {
+	color: var(--lunara-ivory-ink, #0a1520) !important;
+}
+
+body.home .lunara-home-slot-featured p,
+body.home .lunara-home-slot-latest-reviews p {
+	color: var(--lunara-ivory-muted, #465362) !important;
+}
+
+/* ---------------------------------------------------------------------------
+ * 3. Flagship Single Review Arc:
+ *    Theater Black Cover -> Archival Ivory Print Essay -> Midnight Debrief
+ * ------------------------------------------------------------------------ */
+body.single-review .lunara-review-single-hero {
+	background: var(--lunara-theater, #050b12);
+}
+
+body.single-review .lunara-review-single-body {
+	background: var(--lunara-ivory, #f3ede2);
+	color: var(--lunara-ivory-ink, #0a1520);
+	border-top: 2px solid var(--lunara-gold, #c9a961);
+	border-bottom: 2px solid var(--lunara-gold, #c9a961);
+	padding-bottom: clamp(44px, 6vw, 72px);
+}
+
+body.single-review .lunara-review-single-content {
+	color: var(--lunara-ivory-ink, #0a1520);
+}
+
+body.single-review .lunara-review-single-content p,
+body.single-review .lunara-review-single-content li {
+	color: #162331;
+}
+
+body.single-review .lunara-review-single-content h2,
+body.single-review .lunara-review-single-content h3,
+body.single-review .lunara-review-single-content strong {
+	color: var(--lunara-ivory-ink, #0a1520);
+}
+
+body.single-review .lunara-review-single-content a {
+	color: var(--lunara-ivory-ink, #0a1520);
+	text-decoration-color: var(--lunara-ivory-gold, #8a6d2b);
+}
+
+/* Editorial Drop-Cap on First Substantial Essay Paragraph */
+body.single-review .lunara-review-single-content > p:first-of-type::first-letter {
+	float: left;
+	font-family: var(--lunara-font-display, Georgia, serif);
+	font-size: 4.1rem;
+	line-height: 0.84;
+	padding: 6px 12px 2px 0;
+	color: var(--lunara-ivory-ink, #0a1520);
+	font-weight: 700;
+}
+
+/* Architectural Print Pull-Quotes */
+body.single-review .lunara-review-single-content blockquote {
+	margin: 2.2em 0;
+	padding: 1.5em 1.25em;
+	border: 0;
+	border-top: 2px solid var(--lunara-ivory-ink, #0a1520);
+	border-bottom: 2px solid var(--lunara-ivory-ink, #0a1520);
+	border-radius: 0;
+	background: rgba(10, 21, 32, 0.04);
+	color: var(--lunara-ivory-ink, #0a1520);
+	font-family: var(--lunara-font-display, Georgia, serif);
+	font-size: clamp(1.25rem, 2vw, 1.55rem);
+	font-style: italic;
+	line-height: 1.38;
+	text-align: center;
+}
+
+body.single-review .lunara-review-single-content blockquote p {
+	color: inherit;
+	margin: 0;
+}
+
+/* ---------------------------------------------------------------------------
+ * 4. Interactive Lunara Film Debrief Screening-Room Spotlighting
+ * ------------------------------------------------------------------------ */
+.lunara-pair-cards-grid .lunara-pair-card {
+	transition: opacity 0.28s ease, border-color 0.28s ease;
+}
+
+.lunara-pair-cards-grid.is-debrief-spotlight .lunara-pair-card:not(.is-debrief-active) {
+	opacity: 0.58;
+}
+
+.lunara-pair-cards-grid.is-debrief-spotlight .lunara-pair-card.is-debrief-active {
+	opacity: 1;
+}
+
+/* ---------------------------------------------------------------------------
+ * 5. Scroll-Reveal Choreography (Progressive, GPU-Only, Honors Reduced Motion)
+ * ------------------------------------------------------------------------ */
+html.lunara-editorial-motion .lunara-cinema-reveal {
+	opacity: 0;
+	transform: translate3d(0, 18px, 0);
+	transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1), transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+html.lunara-editorial-motion .lunara-cinema-reveal.is-revealed {
+	opacity: 1;
+	transform: translate3d(0, 0, 0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.lunara-reading-progress {
+		display: none;
+	}
+	html.lunara-editorial-motion .lunara-cinema-reveal {
+		opacity: 1;
+		transform: none;
+		transition: none;
+	}
+	.lunara-pair-cards-grid .lunara-pair-card {
+		transition: none;
+	}
+}
