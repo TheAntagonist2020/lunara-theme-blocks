@@ -116,24 +116,26 @@ and links to the owning Review editor. This does not alter pairing content.
   Rhyme kicker, the summary in muted reading type, the action beneath in the
   Running Order's gold italic link. No kicker is added where the heading
   already names the lane, and no second rule runs under a head.
-- Home alternates its ground with panels (Dalton, 2026-10-26: the Ledger
-  band's colour, in alternating panels). Counting only the sections that
-  render, in the saved order, the first section after the opener sits on a
-  panel, and panels then alternate with the ground. The Oscar Ledger band is
-  always a panel. Two panels never touch, so the section before the band
-  stays on the ground. A panel is the band's surface navy
-  (`--lunara-bg-secondary`, #0f1d2e) out to both viewport edges, with the
-  program's gold rule along its top and bottom edges and equal padding
-  inside; the module inside keeps its own frame and gutters. A ground section
-  after a panel opens on that panel's rule, with no hairline of its own. The
-  last panel runs down to the footer's rule and drops its own, so the footer
-  seam keeps one rule too. A plate painted the surface colour takes the
-  ground colour inside a panel: no plate disappears into the surface under
-  it. `lunara_home_panels_enabled` turns the panels off. Both compositions
-  are marked the same way: the section blocks saved in the Home page, which
-  the live Home uses, and the Customizer registry. Panels follow the order a
-  reader sees, the saved Section Order; a block that is not a Home section
-  (an editor's paragraph) prints before the sections and takes no part.
+- Home alternates its ground with panels and Magazine Tempo spreads (Dalton,
+  2026-10-26 alternating panels; 2026-12-17 3.3.0 Magazine Tempo). The cover
+  masthead and the Living Oscar Ledger intermission sit on full-bleed Deep
+  Theater Black (`--lunara-theater`, `#050b12`); the Journal broadsheet, The
+  Running Order and Latest Reviews sit on full-bleed Archival Warm Ivory
+  (`--lunara-ivory`, `#f3ede2`, deep navy ink `#0a1520` and antique gold
+  `#6f561a` at `>= 4.5:1` contrast, with warm `#e7dfd1` card plates); and The
+  Lunara Film Debrief showcase and Oscar lanes sit on Midnight Navy ground
+  (`#0a1520`) or surface navy panels (`#0f1d2e`) out to both viewport edges.
+  Single reviews follow the same three-act arc: Theater Black hero cover and
+  widescreen still, full-bleed Archival Warm Ivory critical essay (760px
+  centered reading grid with editorial drop-cap and print pull-quotes), and
+  Midnight Navy Screening-Room Debrief finale. Counting only the sections that
+  render, in the saved order, `inc/home-panels.php` marks alternating panels
+  so two navy panels never touch, every seam carries one rule, no plate
+  disappears into the surface under it, and the last panel runs down to the
+  footer's rule and drops its own. `lunara_home_panels_enabled` turns the
+  panel alternation off. Panels follow the order a reader sees, the saved
+  Section Order; a block that is not a Home section (an editor's paragraph)
+  prints before the sections and takes no part.
 - The Home Debrief showcase (the pairing-desk slot, built as Stills that
   Rhyme) is The Lunara Film Debrief on Home, and Dalton edits it: its kicker,
   headline and supporting line come from the Lunara Film Debrief editor in

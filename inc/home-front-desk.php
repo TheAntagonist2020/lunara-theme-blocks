@@ -28,12 +28,17 @@ function lunara_home_front_door_excerpt( $text, $words = 24 ) {
 }
 
 function lunara_get_home_front_door_lead() {
+	$latest_review    = function_exists( 'lunara_get_latest_review_post' ) ? lunara_get_latest_review_post() : null;
+	$latest_review_id = ( $latest_review instanceof WP_Post ) ? absint( $latest_review->ID ) : 0;
+
 	if ( function_exists( 'lunara_get_cinematic_hero_slides' ) ) {
 		$slides = lunara_get_cinematic_hero_slides( 1 );
 		if ( ! empty( $slides[0] ) && is_array( $slides[0] ) ) {
-			$slide = $slides[0];
+			$slide   = $slides[0];
+			$post_id = absint( $slide['post_id'] ?? ( $slide['id'] ?? $latest_review_id ) );
 
 			return array(
+				'post_id' => $post_id,
 				'kicker'  => trim( (string) ( $slide['kicker'] ?? __( 'Lead Editorial', 'lunara-film' ) ) ),
 				'title'   => trim( (string) ( $slide['title'] ?? get_bloginfo( 'name' ) ) ),
 				'excerpt' => lunara_home_front_door_excerpt( $slide['excerpt'] ?? '', 30 ),
@@ -44,9 +49,9 @@ function lunara_get_home_front_door_lead() {
 		}
 	}
 
-	$latest_review = function_exists( 'lunara_get_latest_review_post' ) ? lunara_get_latest_review_post() : null;
 	if ( $latest_review instanceof WP_Post ) {
 		return array(
+			'post_id' => $latest_review_id,
 			'kicker'  => __( 'Latest Review', 'lunara-film' ),
 			'title'   => get_the_title( $latest_review ),
 			'excerpt' => lunara_home_front_door_excerpt( get_the_excerpt( $latest_review ), 30 ),
@@ -57,6 +62,7 @@ function lunara_get_home_front_door_lead() {
 	}
 
 	return array(
+		'post_id' => 0,
 		'kicker'  => __( 'Lunara Film', 'lunara-film' ),
 		'title'   => __( 'Film criticism, Journal files, and a living Oscar Ledger.', 'lunara-film' ),
 		'excerpt' => __( 'The front door follows the work moving now: reviews, desk entries, and the archive record behind them.', 'lunara-film' ),
@@ -89,15 +95,18 @@ function lunara_home_front_door_review_still_url( $review_id ) {
  *
  * @param string $image_url Image URL.
  * @param bool   $is_lead   Whether this is the lead still.
+ * @param int    $post_id   Optional owning post ID for focal-point framing.
+ * @param string $slot      Optional framing slot slug.
  * @return string
  */
-function lunara_home_front_door_still( $image_url, $is_lead ) {
+function lunara_home_front_door_still( $image_url, $is_lead, $post_id = 0, $slot = 'hero_banner' ) {
 	$image_url = trim( (string) $image_url );
 	if ( '' === $image_url ) {
 		return '';
 	}
 
-	$class = $is_lead ? 'lunara-home-front-desk-lead-media skip-lazy no-lazy' : 'lunara-home-front-desk-companion-media';
+	$post_id = absint( $post_id );
+	$class   = $is_lead ? 'lunara-home-front-desk-lead-media skip-lazy no-lazy' : 'lunara-home-front-desk-companion-media';
 	// 3.2.154: a companion is full width to 820px, 328-440px in the two-up
 	// to 1100px and 300-417px beside the lead above; it is not the lead's width.
 	$sizes = $is_lead
@@ -121,6 +130,9 @@ function lunara_home_front_door_still( $image_url, $is_lead ) {
 	if ( $attachment_id ) {
 		$image_html = wp_get_attachment_image( $attachment_id, 'lunara-hero-spotlight', false, $attrs );
 		if ( '' !== trim( (string) $image_html ) ) {
+			if ( $post_id > 0 && function_exists( 'lunara_apply_post_image_framing' ) ) {
+				$image_html = lunara_apply_post_image_framing( (string) $image_html, $post_id, $slot, $attachment_id );
+			}
 			return (string) $image_html;
 		}
 	}
@@ -133,7 +145,7 @@ function lunara_home_front_door_still( $image_url, $is_lead ) {
 		? lunara_image_cdn_crop_srcset( $image_url, 16, 9, array( 420, 640, 840, 1200, 1600 ), 1600 )
 		: array( 'src' => '', 'srcset' => '' );
 
-	return sprintf(
+	$html = sprintf(
 		'<img class="%1$s" src="%2$s" alt="" width="1920" height="1080" loading="%3$s" decoding="async"%4$s sizes="%5$s"%6$s>',
 		esc_attr( $class ),
 		esc_url( '' !== $still_set['src'] ? $still_set['src'] : $image_url ),
@@ -142,6 +154,12 @@ function lunara_home_front_door_still( $image_url, $is_lead ) {
 		esc_attr( $sizes ),
 		'' !== $still_set['srcset'] ? ' srcset="' . esc_attr( $still_set['srcset'] ) . '"' : ''
 	);
+
+	if ( $post_id > 0 && function_exists( 'lunara_apply_post_image_framing' ) ) {
+		$html = lunara_apply_post_image_framing( $html, $post_id, $slot, 0 );
+	}
+
+	return $html;
 }
 
 /**
@@ -152,15 +170,18 @@ function lunara_home_front_door_still( $image_url, $is_lead ) {
  * @param string $image_url Image URL.
  * @param int    $image_id  Attachment ID when the picture is an upload, else 0.
  * @param bool   $shared    Whether the door uses the lead still's single URL.
+ * @param int    $post_id   Optional owning post ID for focal-point framing.
+ * @param string $slot      Optional framing slot slug.
  * @return string
  */
-function lunara_home_front_door_door_still( $image_url, $image_id = 0, $shared = false ) {
+function lunara_home_front_door_door_still( $image_url, $image_id = 0, $shared = false, $post_id = 0, $slot = 'card' ) {
 	$image_url = trim( (string) $image_url );
 	if ( '' === $image_url ) {
 		return '';
 	}
 
-	$sizes = function_exists( 'lunara_image_sizes_for' )
+	$post_id = absint( $post_id );
+	$sizes   = function_exists( 'lunara_image_sizes_for' )
 		? lunara_image_sizes_for( 'front-door' )
 		: '(max-width: 640px) max(calc(100vw - 36px - max(32px, 8vw)), 365px), (max-width: 820px) 410px, clamp(409px, 37.33vw, 498px)';
 	$attrs = array(
@@ -181,6 +202,9 @@ function lunara_home_front_door_door_still( $image_url, $image_id = 0, $shared =
 			// 'full' with its sizes: WordPress lists the same-ratio renditions.
 			$image_html = wp_get_attachment_image( $image_id, 'full', false, $attrs );
 			if ( '' !== trim( (string) $image_html ) ) {
+				if ( $post_id > 0 && function_exists( 'lunara_apply_post_image_framing' ) ) {
+					$image_html = lunara_apply_post_image_framing( (string) $image_html, $post_id, $slot, $image_id );
+				}
 				return (string) $image_html;
 			}
 		}
@@ -190,13 +214,19 @@ function lunara_home_front_door_door_still( $image_url, $image_id = 0, $shared =
 		? lunara_image_cdn_width_srcset( $image_url, array( 420, 640, 840, 1200, 1600 ), 1600 )
 		: array( 'src' => '', 'srcset' => '' );
 
-	return sprintf(
+	$html = sprintf(
 		'<img class="%1$s" src="%2$s" alt="" width="1920" height="1080" loading="lazy" decoding="async" sizes="%3$s"%4$s>',
 		esc_attr( $attrs['class'] ),
 		esc_url( '' !== $still_set['src'] ? $still_set['src'] : $image_url ),
 		esc_attr( $sizes ),
 		'' !== $still_set['srcset'] ? ' srcset="' . esc_attr( $still_set['srcset'] ) . '"' : ''
 	);
+
+	if ( $post_id > 0 && function_exists( 'lunara_apply_post_image_framing' ) ) {
+		$html = lunara_apply_post_image_framing( $html, $post_id, $slot, absint( $image_id ) );
+	}
+
+	return $html;
 }
 
 /**
@@ -212,12 +242,113 @@ function lunara_home_front_door_film_name( $title ) {
 }
 
 /**
+ * Recent Journal wire headlines + timestamps for the cover's Live Journal Wire strip.
+ *
+ * Runs before lunara_get_home_front_door_journal() so the single-entry door query
+ * contract remains untouched.
+ *
+ * @param int $limit Max wire entries.
+ * @return array<int,array{post_id:int,title:string,url:string,time:string,image:string}>
+ */
+function lunara_get_home_front_door_wire_items( $limit = 3 ) {
+	$limit = max( 1, min( 4, absint( $limit ) ) );
+	$items = array();
+
+	if ( class_exists( 'Lunara_Journal_Publishing' ) && method_exists( 'Lunara_Journal_Publishing', 'status' ) ) {
+		$status = Lunara_Journal_Publishing::status();
+		$recent = is_array( $status['recent_published'] ?? null ) ? $status['recent_published'] : array();
+		foreach ( array_slice( $recent, 0, $limit ) as $entry ) {
+			if ( ! is_array( $entry ) ) {
+				continue;
+			}
+			$title = trim( wp_strip_all_tags( (string) ( $entry['title'] ?? '' ) ) );
+			$url   = trim( (string) ( $entry['url'] ?? ( $entry['permalink'] ?? '' ) ) );
+			if ( '' === $title || '' === $url ) {
+				continue;
+			}
+			$ts   = trim( (string) ( $entry['published_at'] ?? ( $entry['date'] ?? '' ) ) );
+			$time = '';
+			if ( '' !== $ts ) {
+				$unix = strtotime( $ts );
+				if ( false !== $unix ) {
+					$time = function_exists( 'wp_date' ) ? (string) wp_date( 'M j · g:i A', $unix ) : gmdate( 'M j · g:i A', $unix );
+				}
+			}
+			$items[] = array(
+				'post_id' => absint( $entry['id'] ?? ( $entry['post_id'] ?? 0 ) ),
+				'title'   => $title,
+				'url'     => $url,
+				'time'    => $time,
+				'image'   => trim( (string) ( $entry['image_url'] ?? ( $entry['thumbnail'] ?? '' ) ) ),
+			);
+		}
+		if ( ! empty( $items ) ) {
+			return $items;
+		}
+	}
+
+	if ( ! class_exists( 'WP_Query' ) ) {
+		return array();
+	}
+
+	$query = new WP_Query(
+		array(
+			'post_type'           => 'journal',
+			'post_status'         => 'publish',
+			'posts_per_page'      => $limit,
+			'no_found_rows'       => true,
+			'ignore_sticky_posts' => true,
+		)
+	);
+	if ( empty( $query->posts ) || ! is_array( $query->posts ) ) {
+		return array();
+	}
+
+	foreach ( array_slice( $query->posts, 0, $limit ) as $post ) {
+		if ( ! ( $post instanceof WP_Post ) ) {
+			continue;
+		}
+		$title = trim( wp_strip_all_tags( (string) get_the_title( $post ) ) );
+		$url   = trim( (string) get_permalink( $post ) );
+		if ( '' === $title || '' === $url ) {
+			continue;
+		}
+		$time = '';
+		if ( ! empty( $post->post_date ) ) {
+			$unix = strtotime( (string) $post->post_date );
+			if ( false !== $unix ) {
+				$time = function_exists( 'wp_date' ) ? (string) wp_date( 'M j · g:i A', $unix ) : gmdate( 'M j · g:i A', $unix );
+			}
+		} elseif ( function_exists( 'get_the_date' ) ) {
+			$time = trim( (string) get_the_date( 'M j', $post ) );
+		}
+		$img_id = function_exists( 'get_post_thumbnail_id' ) ? absint( get_post_thumbnail_id( $post->ID ) ) : 0;
+		if ( ! $img_id && function_exists( 'lunara_get_journal_visual_context' ) ) {
+			$jctx   = lunara_get_journal_visual_context( $post->ID );
+			$img_id = absint( $jctx['attachment_id'] ?? 0 );
+		}
+		$img = ( $img_id && function_exists( 'wp_get_attachment_image_url' ) ) ? trim( (string) wp_get_attachment_image_url( $img_id, 'full' ) ) : '';
+
+		$items[] = array(
+			'post_id' => absint( $post->ID ),
+			'title'   => $title,
+			'url'     => $url,
+			'time'    => $time,
+			'image'   => $img,
+		);
+	}
+
+	return $items;
+}
+
+/**
  * The newest published Journal entry, for the Journal door (3.2.161).
  *
- * @return array{title:string,url:string,image:string,image_id:int}
+ * @return array{post_id:int,title:string,url:string,image:string,image_id:int}
  */
 function lunara_get_home_front_door_journal() {
 	$empty = array(
+		'post_id'  => 0,
 		'title'    => '',
 		'url'      => '',
 		'image'    => '',
@@ -242,9 +373,14 @@ function lunara_get_home_front_door_journal() {
 	}
 
 	$image_id = function_exists( 'get_post_thumbnail_id' ) ? absint( get_post_thumbnail_id( $post->ID ) ) : 0;
-	$image    = $image_id && function_exists( 'wp_get_attachment_image_url' ) ? trim( (string) wp_get_attachment_image_url( $image_id, 'full' ) ) : '';
+	if ( ! $image_id && function_exists( 'lunara_get_journal_visual_context' ) ) {
+		$jctx     = lunara_get_journal_visual_context( $post->ID );
+		$image_id = absint( $jctx['attachment_id'] ?? 0 );
+	}
+	$image = $image_id && function_exists( 'wp_get_attachment_image_url' ) ? trim( (string) wp_get_attachment_image_url( $image_id, 'full' ) ) : '';
 
 	return array(
+		'post_id'  => absint( $post->ID ),
 		'title'    => trim( wp_strip_all_tags( (string) get_the_title( $post ) ) ),
 		'url'      => (string) get_permalink( $post ),
 		'image'    => $image,
@@ -330,7 +466,12 @@ function lunara_get_home_front_door_oscars() {
  * @return string
  */
 function lunara_home_front_door_lead_image( $lead ) {
-	return lunara_home_front_door_still( (string) ( $lead['image'] ?? '' ), true );
+	return lunara_home_front_door_still(
+		(string) ( $lead['image'] ?? '' ),
+		true,
+		absint( $lead['post_id'] ?? 0 ),
+		'hero_banner'
+	);
 }
 
 /**
@@ -395,17 +536,18 @@ function lunara_render_home_front_door() {
 		}
 	}
 
-	$reviews_url = get_post_type_archive_link( 'review' ) ?: home_url( '/reviews/' );
-	$journal_url = get_post_type_archive_link( 'journal' ) ?: home_url( '/journal/' );
-	$logo_id     = lunara_get_home_identity_logo_id();
-	$logo_html   = '';
-	$density     = lunara_home_select_setting( 'lunara_home_front_door_density', 'editorial', array( 'compact', 'editorial', 'showcase' ) );
-	$prominence  = lunara_home_select_setting( 'lunara_home_route_card_prominence', 'strong', array( 'quiet', 'standard', 'strong' ) );
-	$lead        = lunara_get_home_front_door_lead();
-	$lead_image  = lunara_home_front_door_lead_image( $lead );
-	$journal     = lunara_get_home_front_door_journal();
-	$oscars      = lunara_get_home_front_door_oscars();
-	$counts      = function_exists( 'wp_count_posts' ) ? wp_count_posts( 'review' ) : null;
+	$reviews_url  = get_post_type_archive_link( 'review' ) ?: home_url( '/reviews/' );
+	$journal_url  = get_post_type_archive_link( 'journal' ) ?: home_url( '/journal/' );
+	$logo_id      = lunara_get_home_identity_logo_id();
+	$logo_html    = '';
+	$density      = lunara_home_select_setting( 'lunara_home_front_door_density', 'editorial', array( 'compact', 'editorial', 'showcase' ) );
+	$prominence   = lunara_home_select_setting( 'lunara_home_route_card_prominence', 'strong', array( 'quiet', 'standard', 'strong' ) );
+	$lead         = lunara_get_home_front_door_lead();
+	$lead_image   = lunara_home_front_door_lead_image( $lead );
+	$wire_items   = lunara_get_home_front_door_wire_items( 3 );
+	$journal      = lunara_get_home_front_door_journal();
+	$oscars       = lunara_get_home_front_door_oscars();
+	$counts       = function_exists( 'wp_count_posts' ) ? wp_count_posts( 'review' ) : null;
 	$review_total = is_object( $counts ) && isset( $counts->publish ) ? absint( $counts->publish ) : 0;
 	$lead_film    = lunara_home_front_door_film_name( $lead['title'] );
 	// The cover (3.2.130): the header above carries no wordmark and keeps the
@@ -468,48 +610,101 @@ function lunara_render_home_front_door() {
 
 	$routes = array(
 		array(
-			'key'    => 'reviews',
-			'label'  => __( 'Reviews', 'lunara-film' ),
-			'line'   => $reviews_line,
-			'url'    => $reviews_url,
-			'image'  => $lead['image'],
-			'id'     => 0,
-			'shared' => true,
+			'key'     => 'reviews',
+			'label'   => __( 'Reviews', 'lunara-film' ),
+			'line'    => $reviews_line,
+			'url'     => $reviews_url,
+			'image'   => $lead['image'],
+			'id'      => 0,
+			'post_id' => absint( $lead['post_id'] ?? 0 ),
+			'shared'  => true,
 		),
 		array(
-			'key'    => 'journal',
-			'label'  => __( 'Journal', 'lunara-film' ),
+			'key'     => 'journal',
+			'label'   => __( 'Journal', 'lunara-film' ),
 			// The line reserves two lines on the door; a headline alone fits them.
-			'line'   => '' !== $journal['title']
+			'line'    => '' !== $journal['title']
 				? sprintf(
 					/* translators: %s: the newest Journal entry's title. */
 					__( 'Film news. Latest: %s.', 'lunara-film' ),
 					$journal['title']
 				)
 				: __( 'Film news, trailers, and quick reactions from the desk.', 'lunara-film' ),
-			'url'    => $journal_url,
-			'image'  => $journal['image'],
-			'id'     => $journal['image_id'],
-			'shared' => false,
+			'url'     => $journal_url,
+			'image'   => $journal['image'],
+			'id'      => $journal['image_id'],
+			'post_id' => absint( $journal['post_id'] ?? 0 ),
+			'shared'  => false,
 		),
 		array(
-			'key'    => 'oscars',
-			'label'  => __( 'Oscars', 'lunara-film' ),
-			'line'   => $oscars['line'],
-			'url'    => home_url( '/oscars/' ),
-			'image'  => $oscars['image'],
-			'id'     => $oscars['image_id'],
-			'shared' => false,
+			'key'     => 'oscars',
+			'label'   => __( 'Oscars', 'lunara-film' ),
+			'line'    => $oscars['line'],
+			'url'     => home_url( '/oscars/' ),
+			'image'   => $oscars['image'],
+			'id'      => $oscars['image_id'],
+			'post_id' => 0,
+			'shared'  => false,
 		),
 	);
 
-	$dateline = lunara_home_front_door_dateline_items( $review_total );
+	$cover_stories = array();
+	if ( '' !== $lead['image'] ) {
+		$lead_parts      = function_exists( 'lunara_split_review_headline' ) ? lunara_split_review_headline( $lead['title'] ) : array( (string) $lead['title'] );
+		$cover_stories[] = array(
+			'key'     => 'review',
+			'tab'     => __( 'Now Showing', 'lunara-film' ),
+			'label'   => __( 'Now Showing', 'lunara-film' ),
+			'film'    => trim( (string) ( $lead_parts[0] ?? $lead['title'] ) ),
+			'take'    => 3 === count( $lead_parts ) ? trim( (string) $lead_parts[2] ) : '',
+			'excerpt' => (string) ( $lead['excerpt'] ?? '' ),
+			'url'     => (string) $lead['url'],
+			'cta'     => (string) $lead['cta'],
+			'image'   => (string) $lead['image'],
+		);
+		if ( '' !== $journal['title'] && '' !== $journal['url'] ) {
+			$journal_cover_img = '' !== $journal['image'] ? $journal['image'] : $lead['image'];
+			if ( '' !== $journal['image'] && function_exists( 'lunara_rightsize_backdrop_url' ) ) {
+				$journal_cover_img = lunara_rightsize_backdrop_url( $journal['image'] );
+			}
+			$cover_stories[] = array(
+				'key'     => 'journal',
+				'tab'     => __( 'Journal Lead', 'lunara-film' ),
+				'label'   => __( 'Live from the Journal', 'lunara-film' ),
+				'film'    => $journal['title'],
+				'take'    => '',
+				'excerpt' => __( 'Breaking dispatches, festival coverage, and cultural reporting from the Lunara Film desk.', 'lunara-film' ),
+				'url'     => $journal['url'],
+				'cta'     => __( 'Read Journal file', 'lunara-film' ),
+				'image'   => $journal_cover_img,
+			);
+		}
+		if ( '' !== $oscars['image'] || $oscars['ceremonies'] > 0 ) {
+			$cover_stories[] = array(
+				'key'     => 'oscars',
+				'tab'     => __( 'Oscar Record', 'lunara-film' ),
+				'label'   => __( 'The Living Oscar Ledger', 'lunara-film' ),
+				'film'    => '' !== $oscars['sweep'] ? sprintf( __( 'Sweep Watch: %s', 'lunara-film' ), $oscars['sweep'] ) : __( 'Every Academy Award on Record', 'lunara-film' ),
+				'take'    => '',
+				'excerpt' => $oscars['line'],
+				'url'     => home_url( '/oscars/' ),
+				'cta'     => __( 'Explore the Oscar Ledger', 'lunara-film' ),
+				'image'   => '' !== $oscars['image'] ? $oscars['image'] : $lead['image'],
+			);
+		}
+	}
+
+	$dateline     = lunara_home_front_door_dateline_items( $review_total );
 	$pillar_fresh = array();
 	if ( function_exists( 'lunara_pillar_desk_items' ) ) {
 		foreach ( lunara_pillar_desk_items() as $pillar_item ) {
 			$pillar_fresh[ $pillar_item['key'] ] = $pillar_item;
 		}
 	}
+
+	$json_encode = static function ( $value ) {
+		return function_exists( 'wp_json_encode' ) ? (string) wp_json_encode( $value ) : (string) json_encode( $value );
+	};
 
 	ob_start();
 	?>
@@ -556,9 +751,38 @@ function lunara_render_home_front_door() {
 				</article>
 			</div>
 
+			<?php if ( count( $cover_stories ) > 1 || ! empty( $wire_items ) ) : ?>
+			<div class="lunara-home-cover-desk" data-lunara-cover-desk>
+				<?php if ( count( $cover_stories ) > 1 ) : ?>
+					<div class="lunara-home-cover-switcher" role="group" aria-label="<?php esc_attr_e( 'Cover screening room', 'lunara-film' ); ?>">
+						<?php foreach ( $cover_stories as $story_idx => $story ) : ?>
+							<a class="lunara-home-cover-tab<?php echo 0 === $story_idx ? ' is-active' : ''; ?>" href="<?php echo esc_url( $story['url'] ); ?>" data-lunara-cover-story="<?php echo esc_attr( $json_encode( $story ) ); ?>"<?php echo 0 === $story_idx ? ' aria-current="true"' : ''; ?>><?php echo esc_html( $story['tab'] ); ?></a>
+						<?php endforeach; ?>
+					</div>
+				<?php endif; ?>
+				<?php if ( ! empty( $wire_items ) ) : ?>
+					<div class="lunara-home-cover-wire" aria-label="<?php esc_attr_e( 'Live from the Journal', 'lunara-film' ); ?>">
+						<span class="lunara-home-cover-wire-kicker"><span class="lunara-home-cover-wire-dot" aria-hidden="true"></span><?php esc_html_e( 'Live from the Journal', 'lunara-film' ); ?></span>
+						<ul class="lunara-home-cover-wire-list" role="list">
+							<?php foreach ( $wire_items as $wire_item ) : ?>
+								<li class="lunara-home-cover-wire-item">
+									<a class="lunara-home-cover-wire-link" href="<?php echo esc_url( $wire_item['url'] ); ?>">
+										<?php if ( '' !== $wire_item['time'] ) : ?>
+											<span class="lunara-home-cover-wire-time"><?php echo esc_html( $wire_item['time'] ); ?></span>
+										<?php endif; ?>
+										<span class="lunara-home-cover-wire-headline"><?php echo esc_html( $wire_item['title'] ); ?></span>
+									</a>
+								</li>
+							<?php endforeach; ?>
+						</ul>
+					</div>
+				<?php endif; ?>
+			</div>
+			<?php endif; ?>
+
 			<nav class="lunara-home-masthead-routes" aria-label="<?php esc_attr_e( 'Lunara Film section doors', 'lunara-film' ); ?>">
 				<?php foreach ( $routes as $route ) : ?>
-					<?php $door_image = lunara_home_front_door_door_still( $route['image'], $route['id'], $route['shared'] ); ?>
+					<?php $door_image = lunara_home_front_door_door_still( $route['image'], $route['id'], $route['shared'], $route['post_id'], 'card' ); ?>
 					<a class="lunara-home-masthead-route lunara-home-door is-door-<?php echo esc_attr( $route['key'] ); ?><?php echo $door_image ? ' has-image' : ' has-no-image'; ?>" href="<?php echo esc_url( $route['url'] ); ?>">
 						<?php if ( $door_image ) : ?>
 							<span class="lunara-home-door-frame" aria-hidden="true"><?php echo $door_image; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></span>

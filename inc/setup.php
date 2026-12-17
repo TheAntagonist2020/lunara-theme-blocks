@@ -203,6 +203,34 @@ function lunara_enqueue_shell_styles() {
 add_action( 'wp_enqueue_scripts', 'lunara_enqueue_shell_styles', 100 );
 
 /**
+ * Enqueue Swup-safe Editorial Cinema dynamics script separately from lunara-shell.
+ */
+function lunara_enqueue_editorial_dynamics() {
+    if ( is_admin() || is_feed() ) {
+        return;
+    }
+
+    $editorial_js = lunara_resolve_theme_asset( 'assets/js/lunara-editorial-dynamics.js' );
+    if ( empty( $editorial_js['uri'] ) ) {
+        return;
+    }
+
+    $deps = array();
+    if ( function_exists( 'lunara_navigation_is_public' ) && lunara_navigation_is_public() ) {
+        $deps[] = 'lunara-page-lifecycle';
+    }
+
+    wp_enqueue_script(
+        'lunara-editorial-dynamics',
+        $editorial_js['uri'],
+        $deps,
+        lunara_theme_asset_version( $editorial_js['path'] ),
+        true
+    );
+}
+add_action( 'wp_enqueue_scripts', 'lunara_enqueue_editorial_dynamics', 120 );
+
+/**
  * Print a cacheable stylesheet at the same late cascade point previously used
  * by its inline PHP emitter.
  *
@@ -246,6 +274,20 @@ function lunara_print_public_guardrail_styles() {
     lunara_print_cacheable_stylesheet( 'lunara-public-guardrails', $relative );
 }
 add_action( 'wp_head', 'lunara_print_public_guardrail_styles', 1005 );
+
+/**
+ * Editorial Cinema Overhaul (3.3.0): Magazine Tempo & Three-Act Review rules,
+ * printed after route stylesheets and public guardrails so surface and ink
+ * tokens win cleanly without inline style overrides.
+ */
+function lunara_print_editorial_cinema_styles() {
+    if ( is_admin() || is_feed() ) {
+        return;
+    }
+
+    lunara_print_cacheable_stylesheet( 'lunara-editorial-cinema', 'assets/css/lunara-editorial-cinema.css' );
+}
+add_action( 'wp_head', 'lunara_print_editorial_cinema_styles', 1010 );
 
 /**
  * Homepage module rules that do not contain request-specific values.

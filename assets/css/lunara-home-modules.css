@@ -927,7 +927,7 @@ body.home .lunara-front-page>.lunara-home-section .lunara-home-section-head>.lun
    panel (is-home-panel-last) runs down to the footer's rule and drops its
    own bottom rule, so that seam keeps one rule. */
 body.home{--lunara-home-panel:var(--lunara-bg-secondary,#0f1d2e);--lunara-home-panel-pad:clamp(40px,5vw,64px);}
-body.home .lunara-front-page>.lunara-home-section.is-home-panel:not(.lunara-home-ledger-band){padding-top:var(--lunara-home-panel-pad)!important;padding-bottom:var(--lunara-home-panel-pad)!important;border-image-source:linear-gradient(var(--lunara-home-rule) 0 1px,var(--lunara-home-panel) 0 calc(100% - 1px),var(--lunara-home-rule) 0);border-image-slice:0 fill;border-image-width:0;border-image-outset:0 100vmax;border-image-repeat:stretch;}
+body.home .lunara-front-page>.lunara-home-section.is-home-panel:not(.lunara-home-ledger-band){padding-top:var(--lunara-home-panel-pad)!important;padding-bottom:var(--lunara-home-panel-pad)!important;border-image-source:linear-gradient(var(--lunara-home-rule) 0 1px,var(--lunara-home-panel) 0 calc(100% - 1px),var(--lunara-home-rule) 0);border-image-slice:0 fill;border-image-width:0;border-image-outset:0 100vw;border-image-repeat:stretch;}
 body.home .lunara-front-page>.lunara-home-section.is-home-panel:not(.lunara-home-ledger-band)::before{content:none!important;}
 body.home .lunara-front-page>.lunara-home-section.is-after-home-panel:not(.lunara-home-ledger-band){padding-top:0!important;}
 body.home .lunara-front-page>.lunara-home-section.is-after-home-panel:not(.lunara-home-ledger-band)::before{content:none!important;}

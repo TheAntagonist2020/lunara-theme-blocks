@@ -113,6 +113,7 @@ require_once $lunara_inc . 'hero-delivery.php';
 // bounded WordPress.com Image CDN fallback when attachment metadata has no
 // compatible responsive set.
 require_once $lunara_inc . 'journal-archive-media.php';
+require_once $lunara_inc . 'image-framing.php';
 
 // Layer 11 — Modular Essay Builder (Design Spec §12): renders the essay
 // modules stored in post meta after essay content. It calls no field plugin.

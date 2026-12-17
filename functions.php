@@ -16013,8 +16013,12 @@ if ( ! function_exists( 'lunara_render_homepage_journal_lane' ) ) {
 					$is_lead     = ( 0 === $dispatch_index );
 					$card_url    = get_permalink( $pid );
 					$thumb_size  = 'lunara-hero-spotlight';
-					$has_visual  = has_post_thumbnail( $pid );
-					$thumb_url   = $has_visual ? get_the_post_thumbnail_url( $pid, $thumb_size ) : '';
+					$featured_id = absint( get_post_thumbnail_id( $pid ) );
+					if ( ! $featured_id && function_exists( 'lunara_get_journal_visual_context' ) ) {
+						$jctx        = lunara_get_journal_visual_context( $pid );
+						$featured_id = absint( $jctx['attachment_id'] ?? 0 );
+					}
+					$has_visual  = $featured_id > 0;
 					$thumb_attrs = array(
 						'class'         => 'lunara-journal-home-card-image',
 						'loading'       => 'lazy',
@@ -16022,12 +16026,22 @@ if ( ! function_exists( 'lunara_render_homepage_journal_lane' ) ) {
 						'fetchpriority' => 'low',
 						'sizes'         => '(max-width: 640px) 92vw, (max-width: 980px) 46vw, (max-width: 1280px) 46vw, 620px',
 					);
+					$thumb_html = $has_visual && function_exists( 'wp_get_attachment_image' )
+						? (string) wp_get_attachment_image( $featured_id, $thumb_size, false, $thumb_attrs )
+						: '';
+					if ( '' === $thumb_html && has_post_thumbnail( $pid ) ) {
+						$thumb_html = (string) get_the_post_thumbnail( $pid, $thumb_size, $thumb_attrs );
+					}
+					if ( '' !== $thumb_html && function_exists( 'lunara_apply_post_image_framing' ) ) {
+						$thumb_html = lunara_apply_post_image_framing( $thumb_html, $pid, 'card', $featured_id );
+					}
+					$has_visual = '' !== trim( $thumb_html );
 					?>
 					<article class="lunara-journal-home-card<?php echo $is_lead ? ' is-lead' : ''; ?> <?php echo $has_visual ? 'has-visual' : 'has-no-visual'; ?>">
 						<a class="lunara-journal-home-card-link" href="<?php echo esc_url( $card_url ); ?>">
 							<?php if ( $has_visual ) : ?>
 								<div class="lunara-journal-home-card-media">
-									<?php echo get_the_post_thumbnail( $pid, $thumb_size, $thumb_attrs ); ?>
+									<?php echo $thumb_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 								</div>
 							<?php endif; ?>
 							<div class="lunara-journal-home-card-copy">

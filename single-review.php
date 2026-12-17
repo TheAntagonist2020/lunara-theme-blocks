@@ -438,7 +438,10 @@ if ( have_posts() ) :
                     $debrief_backdrop = lunara_image_blur_backdrop_url( $debrief_backdrop );
                 }
                 ?>
-                <section class="lunara-review-single-debrief-section lunara-review-single-debrief-shell<?php echo '' !== $debrief_backdrop ? ' has-backdrop' : ''; ?><?php echo $is_full_spoiler ? ' lunara-spoiler-protected-content lunara-spoiler-protected-content--module' : ''; ?>" data-lunara-site-studio-section="debrief"<?php echo '' !== $debrief_backdrop ? ' style="--lunara-debrief-backdrop:url(' . esc_url( $debrief_backdrop ) . ')"' : ''; ?><?php echo $is_full_spoiler ? ' data-lunara-spoiler-protected data-lunara-spoiler-post="' . esc_attr( $post_id ) . '"' : ''; ?>>
+                <section class="lunara-review-single-debrief-section lunara-review-single-debrief-shell<?php echo '' !== $debrief_backdrop ? ' has-backdrop' : ''; ?><?php echo $is_full_spoiler ? ' lunara-spoiler-protected-content lunara-spoiler-protected-content--module' : ''; ?>" data-lunara-site-studio-section="debrief"<?php echo $is_full_spoiler ? ' data-lunara-spoiler-protected data-lunara-spoiler-post="' . esc_attr( $post_id ) . '"' : ''; ?>>
+                    <?php if ( '' !== $debrief_backdrop ) : ?>
+                        <img class="lunara-review-debrief-backdrop" src="<?php echo esc_url( $debrief_backdrop ); ?>" alt="" aria-hidden="true" loading="lazy" decoding="async" width="320" height="180">
+                    <?php endif; ?>
                     <div class="lunara-review-single-debrief-wrap<?php echo ! empty( $debrief_render['media_html'] ) ? ' has-signature-media' : ''; ?>">
                         <?php if ( ! empty( $debrief_render['media_html'] ) ) : ?>
                             <?php echo $debrief_render['media_html']; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>

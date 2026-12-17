@@ -14,7 +14,7 @@ const executablePath = process.env.LUNARA_BROWSER_EXECUTABLE || ['C:/Program Fil
 const fixture = name => execFileSync('php', [path.join(__dirname, name), '--fixture'], { encoding: 'utf8' });
 const masthead = fixture('home-front-desk-runtime.php');
 const wall = fixture('home-running-order-runtime.php');
-const css = ['style.css', 'assets/css/lunara-shell.css', 'assets/css/lunara-home-modules.css', 'assets/css/lunara-home-running-order.css', 'assets/css/lunara-public-guardrails.css'].map(f => fs.readFileSync(path.join(root, f), 'utf8')).join('\n');
+const css = ['style.css', 'assets/css/lunara-shell.css', 'assets/css/lunara-home-modules.css', 'assets/css/lunara-home-running-order.css', 'assets/css/lunara-public-guardrails.css', 'assets/css/lunara-editorial-cinema.css'].map(f => fs.readFileSync(path.join(root, f), 'utf8')).join('\n');
 const svg = (w, h) => 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}"><rect width="${w}" height="${h}" fill="#1c2633"/></svg>`);
 const html = masthead.replace(/src="https:[^"]+"/g, `src="${svg(1920, 1080)}"`) + wall.replace(/ srcset="[^"]+"/g, '').replace(/src="https:[^"]+"/g, `src="${svg(342, 513)}"`);
 const columnsFor = width => (width >= 1200 ? 6 : width >= 760 ? 4 : 2);
@@ -72,11 +72,11 @@ const assert = (ok, message, detail) => { checks++; if (!ok) { console.error(JSO
             assert(Math.abs(d.inner.left - d.masthead.left) <= 1 && Math.abs(d.inner.right - d.masthead.right) <= 1, `${label}: the wall shares Now Showing's edges`, d);
             assert(d.frames.length === 12 && d.frames.every(f => Math.abs(f.ratio - 2 / 3) < .02) && d.frames.every(f => f.text ? f.hasText && !f.hasImg : f.hasImg), `${label}: every frame is 2:3, a poster or a text card, never empty`, d);
             assert(d.linksPerItem.length === 1 && d.linksPerItem[0] === 1 && d.textOutsideLink === 0, `${label}: each card is one link`, d);
-            assert(d.textFrameCentered !== null && d.textFrameCentered <= 2 && d.frameBackground === 'rgb(15, 29, 46)', `${label}: a text card centers its title on the surface color`, d);
+            assert(d.textFrameCentered !== null && d.textFrameCentered <= 2 && d.frameBackground === 'rgb(231, 223, 209)', `${label}: a text card centers its title on the warm archival plate color`, d);
             assert(d.titleFont.startsWith('"GT Sectra Display"') && d.filmFont.startsWith('"GT Sectra Display"') && d.takeFont.startsWith('"Tiempos Text"') && d.takeStyle === 'italic', `${label}: GT Sectra for the title and film, Tiempos italic for the take`, d);
-            assert(d.kickerTransform === 'uppercase' && d.kickerSpacing > 0 && d.kickerColor === 'rgb(201, 169, 97)', `${label}: the kicker is letterspaced gold capitals`, d);
+            assert(d.kickerTransform === 'uppercase' && d.kickerSpacing > 0 && d.kickerColor === 'rgb(111, 86, 26)', `${label}: the kicker is letterspaced accessible antique-gold capitals on ivory`, d);
             assert(d.takeSize >= 16 && d.starSize >= 15 && d.filmSizes.length && d.filmSizes.every(v => v >= 17) && d.all.height >= 44, `${label}: the film reads at 17px or more, the take at 16px, the stars at 15px, and the count link keeps a 44px target`, d);
-            assert(d.takeContrast >= 10, `${label}: the take reads at 10:1 or better against the page`, d.takeContrast);
+            assert(d.takeContrast >= 10, `${label}: the take reads at 10:1 or better against the archival ivory spread`, d.takeContrast);
             assert(d.posterFit === 'cover' && d.posterLoading === 'lazy', `${label}: posters cover their frame and load lazily`, d);
             if (width <= 820) assert(d.all.left <= d.head.left + 1 && d.all.top >= d.head.top, `${label}: the count link stacks under the title on phones`, d);
             else assert(d.all.right >= d.head.right - 1 && d.all.left > d.head.left + d.head.width / 2, `${label}: the count link sits right of the title`, d);

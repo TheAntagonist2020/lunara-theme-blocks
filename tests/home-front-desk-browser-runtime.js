@@ -16,7 +16,7 @@ const header = JSON.parse(execFileSync('php', [path.join(__dirname, 'header-navi
 // the cover is measured as a scripted reader meets it.
 const coverHeader = header.cover_html.replace(/<noscript>[\s\S]*?<\/noscript>/, '');
 const shellRule = (fs.readFileSync(path.join(root, 'header.php'), 'utf8').match(/body\.home \.lunara-front-page,\s*body\.home main\.lunara-front-page \{[^}]*\}/) || [''])[0];
-const css = ['style.css', 'assets/css/lunara-shell.css', 'assets/css/lunara-home-modules.css', 'assets/css/lunara-public-guardrails.css'].map(f => fs.readFileSync(path.join(root, f), 'utf8')).join('\n') + '\n' + shellRule;
+const css = ['style.css', 'assets/css/lunara-shell.css', 'assets/css/lunara-home-modules.css', 'assets/css/lunara-public-guardrails.css', 'assets/css/lunara-editorial-cinema.css'].map(f => fs.readFileSync(path.join(root, f), 'utf8')).join('\n') + '\n' + shellRule;
 // The live site's Customizer runtime CSS sets the site-wide border token to
 // white (lunara-runtime-customizer-css). Home's gold rules must hold against it.
 const liveTokens = ':root{--lunara-border:rgba(255,255,255,0.24)}';

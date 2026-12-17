@@ -87,10 +87,12 @@ function lunara_render_oscars_portal_markup() {
         array(
             'label' => 'Rows',
             'value' => number_format_i18n( intval( $database_spotlight['records_total'] ?? 0 ) ),
+            'count' => max( 0, intval( $database_spotlight['records_total'] ?? 0 ) ),
         ),
         array(
             'label' => 'Categories',
             'value' => number_format_i18n( intval( $database_spotlight['categories_total'] ?? 0 ) ),
+            'count' => max( 0, intval( $database_spotlight['categories_total'] ?? 0 ) ),
         ),
     );
 
@@ -166,7 +168,7 @@ function lunara_render_oscars_portal_markup() {
                             <?php foreach ( $portal_stats as $stat ) : ?>
                                 <div class="lunara-oscars-portal-stat">
                                     <span class="lunara-oscars-portal-stat-label"><?php echo esc_html( $stat['label'] ); ?></span>
-                                    <strong class="lunara-oscars-portal-stat-value"><?php echo esc_html( $stat['value'] ); ?></strong>
+                                    <strong class="lunara-oscars-portal-stat-value"<?php echo ! empty( $stat['count'] ) ? ' data-lunara-count-to="' . esc_attr( (string) (int) $stat['count'] ) . '"' : ''; ?>><?php echo esc_html( $stat['value'] ); ?></strong>
                                 </div>
                             <?php endforeach; ?>
                         </div>

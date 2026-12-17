@@ -11,6 +11,7 @@ const fixtures = JSON.parse(execFileSync('php', [path.join(__dirname, 'article-l
 const sharedCss = ['style.css', 'assets/css/lunara-shell.css', 'assets/css/lunara-review-components.css', 'assets/css/lunara-public-guardrails.css'].map(file => fs.readFileSync(path.join(root, file), 'utf8')).join('\n');
 const journalCss = fs.readFileSync(path.join(root, 'assets/css/lunara-journal-single.css'), 'utf8');
 const reviewCss = fs.readFileSync(path.join(root, 'assets/css/lunara-review-single.css'), 'utf8');
+const editorialCinemaCss = fs.readFileSync(path.join(root, 'assets/css/lunara-editorial-cinema.css'), 'utf8');
 const debriefCss = fs.readFileSync(path.join(root, 'assets/css/lunara-debrief-method.css'), 'utf8');
 const debriefMethod = execFileSync('php', [path.join(__dirname, 'debrief-method-runtime.php'), '--fixture'], { encoding: 'utf8' });
 const pairFixtures = JSON.parse(execFileSync('php', ['-r', `ob_start();require '${path.join(__dirname, 'fixtures/debrief-public-renderer-harness.php').replace(/\\/g, '/')}';ob_end_clean();$canonical['expected_notes']=array_column(lunara_test_record(201)['pairings'],'editorial_reason');$poster_fallback['expected_notes']=array_column(lunara_test_record(206)['pairings'],'editorial_reason');echo json_encode(array($canonical, $poster_fallback));`], { encoding: 'utf8' }));
@@ -51,7 +52,7 @@ const fullHeadingMetrics = (page, selector) => page.locator(selector).evaluateAl
                 });
                 // Blocksy supplies border-box and the outer main shell. Header
                 // behavior has its own fixture; this neutral stand-in is68px.
-                await page.setContent(`<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><style>*,*::before,*::after{box-sizing:border-box}body{margin:0}.fixture-header{height:68px;padding:20px 16px;background:#09151e;color:#dbb761;font:20px Georgia}</style><style>${sharedCss}</style>${fixture.type === 'review' ? '<style>' + reviewCss + '</style>' : ''}${fixture.authority}</head><body class="single single-${fixture.type}"><div id="main-container"><header class="fixture-header">Lunara Film</header><main id="main">${fixture.html}</main></div></body></html>`, { waitUntil: 'load' });
+                await page.setContent(`<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><style>*,*::before,*::after{box-sizing:border-box}body{margin:0}.fixture-header{height:68px;padding:20px 16px;background:#09151e;color:#dbb761;font:20px Georgia}</style><style>${sharedCss}</style>${fixture.type === 'review' ? '<style>' + reviewCss + '</style>' : ''}${fixture.authority}<style>${editorialCinemaCss}</style></head><body class="single single-${fixture.type}"><div id="main-container"><header class="fixture-header">Lunara Film</header><main id="main">${fixture.html}</main></div></body></html>`, { waitUntil: 'load' });
                 const data = await page.evaluate(() => {
                     const rect = node => { if (!node) return null; const r = node.getBoundingClientRect(); return { left: r.left, right: r.right, top: r.top, bottom: r.bottom, width: r.width, height: r.height }; };
                     const title = document.querySelector('h1'), content = document.querySelector('.lunara-review-single-content');
