@@ -62,7 +62,7 @@ body.home .lunara-home-masthead {
 	border-image-source: linear-gradient(var(--lunara-theater, #050b12) 0 100%);
 	border-image-slice: 0 fill;
 	border-image-width: 0;
-	border-image-outset: 0 100vmax;
+	border-image-outset: 0 100vw;
 	border-image-repeat: stretch;
 }
 
@@ -252,7 +252,7 @@ body.home :is(#primary, .lunara-front-page) > .lunara-home-section.lunara-home-s
 	);
 	border-image-slice: 0 fill;
 	border-image-width: 0;
-	border-image-outset: 0 100vmax;
+	border-image-outset: 0 100vw;
 	border-image-repeat: stretch;
 }
 
@@ -771,7 +771,7 @@ html body.single-review .lunara-review-single-still {
 	border-image-source: linear-gradient(var(--lunara-theater, #050b12) 0 100%);
 	border-image-slice: 0 fill;
 	border-image-width: 0;
-	border-image-outset: 0 100vmax;
+	border-image-outset: 0 100vw;
 	border-image-repeat: stretch;
 }
 
@@ -791,7 +791,7 @@ html body.single-review .lunara-review-single-body {
 	) !important;
 	border-image-slice: 0 fill !important;
 	border-image-width: 0 !important;
-	border-image-outset: 0 100vmax !important;
+	border-image-outset: 0 100vw !important;
 	border-image-repeat: stretch !important;
 }
 
