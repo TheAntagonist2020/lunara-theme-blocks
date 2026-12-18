@@ -1,16 +1,16 @@
 /**
- * The Debrief constellation (3.2.95).
+ * The Debrief constellation (3.4.1).
  *
  * Each slide is a server-rendered Debrief: the reviewed film at the centre and
- * its three pairings around it. This script measures the posters, lays a gold
- * line from the centre to each pairing and around the three of them, then runs
- * the sequence: the film arrives, the lines draw out, the pairings land, the
- * triangle closes, and after a hold the next Debrief takes over.
+ * its three pairings around it. This script measures the posters, draws luminous
+ * signature-colour beams from the centre to each pairing and closes the critical
+ * triangle around them, spotlights individual moves on hover/focus, and syncs
+ * bidirectionally with every featured Debrief row listed below on the page.
  *
  * - Without this script the first Debrief shows complete, with no lines.
- * - Reduced motion: lines drawn instantly, no autoplay; the tabs still work.
+ * - Reduced motion: lines drawn instantly, no autoplay; tabs and row projection still work.
  * - Autoplay pauses off-screen, in a hidden tab, on hover or focus, and on
- *   the Pause button (which stays paused until pressed again).
+ *   the Pause Reel button (which stays paused until pressed again).
  */
 ( function () {
 	'use strict';
@@ -52,16 +52,22 @@
 		slide.classList.add( 'is-laid-out' );
 	}
 
-	function Orbit( root, scope ) {
+	function Orbit( root, scope, pageRoot ) {
 		this.root = root;
 		this.scope = scope;
 		this.disposed = false;
+		var container = pageRoot || ( root.closest ? root.closest( '.lunara-debrief-page, main' ) : null ) || document;
 		this.slides = Array.prototype.slice.call( root.querySelectorAll( '[data-orbit-slide]' ) );
 		this.tabs = Array.prototype.slice.call( root.querySelectorAll( '[data-orbit-go]' ) );
 		this.controls = root.querySelector( '[data-orbit-controls]' );
 		this.toggle = root.querySelector( '[data-orbit-toggle]' );
-		this.section = root.closest( 'section' );
+		this.readout = root.querySelector( '[data-orbit-readout]' );
+		this.cta = root.querySelector( '[data-orbit-cta]' );
+		this.section = root.closest ? root.closest( 'section' ) : null;
 		this.caption = this.section ? this.section.querySelector( '[data-orbit-caption]' ) : null;
+		this.recentItems = Array.prototype.slice.call( container.querySelectorAll( '[data-orbit-recent]' ) );
+		this.selectBtns = Array.prototype.slice.call( container.querySelectorAll( '[data-orbit-select]' ) );
+		this.defaultReadout = root.getAttribute( 'data-orbit-default-readout' ) || ( this.readout ? this.readout.textContent : '' );
 		this.hold = parseInt( root.getAttribute( 'data-orbit-hold' ), 10 ) || 7200;
 		this.index = 0;
 		this.elapsed = 0;
@@ -71,15 +77,59 @@
 		this.hovered = false;
 		this.visible = false;
 		this.started = false;
-		var savedNodes = [ root, this.controls, this.toggle, this.caption ].concat( this.slides, this.tabs, Array.prototype.slice.call( root.querySelectorAll( '.lunara-debrief-orbit-line' ) ) ).filter( Boolean );
+		var savedNodes = [ root, this.controls, this.toggle, this.caption, this.readout, this.cta ]
+			.concat(
+				this.slides,
+				this.tabs,
+				this.recentItems,
+				this.selectBtns,
+				Array.prototype.slice.call( root.querySelectorAll( '.lunara-debrief-orbit-line' ) )
+			)
+			.filter( Boolean );
 		this.initial = savedNodes.map( function ( node ) {
 			var attributes = {};
-			[ 'class', 'style', 'hidden', 'inert', 'aria-hidden', 'aria-current', 'aria-pressed', 'href' ].forEach( function ( name ) { attributes[ name ] = node.getAttribute( name ); } );
+			[ 'class', 'style', 'hidden', 'inert', 'aria-hidden', 'aria-current', 'aria-pressed', 'href', 'data-orbit-focus' ].forEach( function ( name ) {
+				attributes[ name ] = node.getAttribute( name );
+			} );
 			return { node: node, attributes: attributes, inert: node.inert };
 		} );
 		this.initialCaption = this.caption ? this.caption.textContent : '';
+		this.initialReadout = this.readout ? this.readout.textContent : '';
 		this.init();
 	}
+
+	Orbit.prototype.syncRecent = function ( activeIndex ) {
+		this.recentItems.forEach( function ( item ) {
+			var idx = parseInt( item.getAttribute( 'data-orbit-recent' ), 10 );
+			item.classList.toggle( 'is-orbit-active', idx === activeIndex );
+		} );
+		this.selectBtns.forEach( function ( btn ) {
+			var idx = parseInt( btn.getAttribute( 'data-orbit-select' ), 10 );
+			var active = idx === activeIndex;
+			btn.setAttribute( 'aria-pressed', active ? 'true' : 'false' );
+			btn.classList.toggle( 'is-active', active );
+		} );
+	};
+
+	Orbit.prototype.setFocusRole = function ( slide, role ) {
+		if ( ! slide ) return;
+		if ( role && 'center' !== role && 'centre' !== role ) {
+			slide.setAttribute( 'data-orbit-focus', role );
+			var prompt = this.root.getAttribute( 'data-orbit-prompt-' + role );
+			if ( this.readout && prompt ) {
+				this.readout.textContent = prompt;
+				this.readout.setAttribute( 'data-orbit-role', role );
+				this.readout.classList.add( 'is-spotlit' );
+			}
+		} else {
+			slide.removeAttribute( 'data-orbit-focus' );
+			if ( this.readout ) {
+				this.readout.textContent = this.defaultReadout;
+				this.readout.removeAttribute( 'data-orbit-role' );
+				this.readout.classList.remove( 'is-spotlit' );
+			}
+		}
+	};
 
 	Orbit.prototype.init = function () {
 		var self = this;
@@ -98,6 +148,14 @@
 				slide.setAttribute( 'aria-hidden', 'true' );
 				slide.inert = true;
 			}
+			slide.querySelectorAll( '[data-orbit-node]' ).forEach( function ( node ) {
+				var role = node.getAttribute( 'data-orbit-node' );
+				if ( ! role || 'center' === role || 'centre' === role ) return;
+				self.scope.on( node, 'mouseenter', function () { self.setFocusRole( slide, role ); } );
+				self.scope.on( node, 'mouseleave', function () { self.setFocusRole( slide, '' ); } );
+				self.scope.on( node, 'focusin', function () { self.setFocusRole( slide, role ); } );
+				self.scope.on( node, 'focusout', function () { self.setFocusRole( slide, '' ); } );
+			} );
 		} );
 		layoutSlide( this.slides[ 0 ] );
 
@@ -107,6 +165,20 @@
 				this.toggle.hidden = true;
 			}
 		}
+
+		this.selectBtns.forEach( function ( btn ) {
+			var target = parseInt( btn.getAttribute( 'data-orbit-select' ), 10 );
+			if ( isNaN( target ) || ! self.slides[ target ] ) return;
+			btn.hidden = false;
+			self.scope.on( btn, 'click', function () {
+				self.go( target, true );
+				var anchor = self.section || self.root;
+				if ( anchor && anchor.getBoundingClientRect && anchor.getBoundingClientRect().top < 16 && anchor.scrollIntoView ) {
+					anchor.scrollIntoView( { behavior: reducedMotion() ? 'auto' : 'smooth', block: 'start' } );
+				}
+			} );
+		} );
+		this.syncRecent( 0 );
 
 		this.tabs.forEach( function ( tab ) {
 			self.scope.on( tab, 'click', function () {
@@ -164,7 +236,7 @@
 					self.draw( self.slides[ self.index ] );
 				}
 				self.sync();
-			}, { threshold: 0.35 } ) ).observe( this.root );
+			}, { threshold: 0.25 } ) ).observe( this.root );
 		} else {
 			this.visible = true;
 			this.started = true;
@@ -186,12 +258,20 @@
 	};
 
 	Orbit.prototype.go = function ( next, fromUser ) {
-		if ( this.disposed || next === this.index || ! this.slides[ next ] ) {
+		if ( this.disposed || ! this.slides[ next ] ) {
+			return;
+		}
+		if ( next === this.index ) {
+			if ( fromUser ) {
+				this.elapsed = 0;
+				this.last = 0;
+			}
 			return;
 		}
 		var current = this.slides[ this.index ];
 		var incoming = this.slides[ next ];
 
+		this.setFocusRole( current, '' );
 		current.classList.remove( 'is-active', 'is-drawn' );
 		current.setAttribute( 'aria-hidden', 'true' );
 		current.inert = true;
@@ -208,10 +288,15 @@
 		if ( this.tabs[ next ] ) {
 			this.tabs[ next ].setAttribute( 'aria-current', 'true' );
 		}
+		var reviewUrl = incoming.getAttribute( 'data-review-url' ) || '#';
 		if ( this.caption ) {
 			this.caption.textContent = incoming.getAttribute( 'data-review-title' ) || '';
-			this.caption.setAttribute( 'href', incoming.getAttribute( 'data-review-url' ) || '#' );
+			this.caption.setAttribute( 'href', reviewUrl );
 		}
+		if ( this.cta ) {
+			this.cta.setAttribute( 'href', reviewUrl );
+		}
+		this.syncRecent( next );
 
 		this.index = next;
 		this.elapsed = 0;
@@ -262,6 +347,10 @@
 	Orbit.prototype.destroy = function () {
 		this.disposed = true;
 		window.cancelAnimationFrame( this.frame );
+		if ( this.readout ) {
+			this.readout.removeAttribute( 'data-orbit-role' );
+			this.readout.textContent = this.initialReadout;
+		}
 		this.initial.forEach( function ( saved ) {
 			Object.keys( saved.attributes ).forEach( function ( name ) {
 				if ( saved.attributes[ name ] === null ) saved.node.removeAttribute( name );
@@ -282,7 +371,7 @@
 		if ( pageRoot.matches && pageRoot.matches( '[data-debrief-orbit]' ) ) roots.unshift( pageRoot );
 		roots.forEach( function ( root ) {
 			if ( ! root.lunaraOrbit ) {
-				root.lunaraOrbit = new Orbit( root, scope );
+				root.lunaraOrbit = new Orbit( root, scope, pageRoot );
 				var orbit = root.lunaraOrbit;
 				scope.cleanup( function () { orbit.destroy(); } );
 			}

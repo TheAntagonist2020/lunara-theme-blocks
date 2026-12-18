@@ -192,84 +192,100 @@ if ( ! function_exists( 'lunara_header_nav_markup' ) ) {
 	}
 }
 
-if ( ! function_exists( 'lunara_eclipse_ring_svg_markup' ) ) {
+if ( ! function_exists( 'lunara_theme_brand_image_uri' ) ) {
 	/**
-	 * Vector fallback of the Lunara Film brushed-gold eclipse ring when no custom_logo attachment is present.
+	 * Resolve a bundled brand asset URI under assets/images/ with a safe fallback for minimal test harnesses.
 	 *
+	 * @param string $filename Asset filename inside assets/images/.
 	 * @return string
 	 */
-	function lunara_eclipse_ring_svg_markup() {
-		return '<svg class="lunara-brand-ring-svg" viewBox="0 0 64 64" fill="none" aria-hidden="true" focusable="false">'
-			. '<defs><linearGradient id="lunara-eclipse-grad" x1="8" y1="6" x2="56" y2="58" gradientUnits="userSpaceOnUse">'
-			. '<stop offset="0%" stop-color="#f2dc9f"/><stop offset="48%" stop-color="#c9a961"/><stop offset="100%" stop-color="#8b6d29"/>'
-			. '</linearGradient></defs>'
-			. '<circle cx="32" cy="32" r="24" stroke="url(#lunara-eclipse-grad)" stroke-width="4.5" opacity="0.96"/>'
-			. '<path d="M23 9.8A24 24 0 0 0 11.5 44.5" stroke="#f6e6b8" stroke-width="2.4" stroke-linecap="square" opacity="0.85"/>'
-			. '<circle cx="33.5" cy="31.5" r="20.2" stroke="rgba(224,196,129,0.34)" stroke-width="1.2"/>'
-			. '</svg>';
+	function lunara_theme_brand_image_uri( $filename ) {
+		$clean = ltrim( (string) $filename, '/' );
+		$base  = function_exists( 'get_stylesheet_directory_uri' )
+			? rtrim( (string) get_stylesheet_directory_uri(), '/' )
+			: rtrim( (string) home_url( '/wp-content/themes/lunara-theme-blocks' ), '/' );
+		return $base . '/assets/images/' . $clean;
+	}
+}
+
+if ( ! function_exists( 'lunara_aperture_icon_img_markup' ) ) {
+	/**
+	 * Render the authentic sculpted brushed-gold 5-blade Lunara Film crescent-aperture icon (160w / 320w Retina).
+	 *
+	 * @param string $class         Primary image class (e.g. lunara-header-logo or lunara-home-masthead-logo).
+	 * @param string $sizes         Measured CSS sizes attribute matching the painted icon slot.
+	 * @param string $loading       eager or lazy.
+	 * @param string $fetchpriority high, low, or auto.
+	 * @return string
+	 */
+	function lunara_aperture_icon_img_markup( $class, $sizes, $loading = 'eager', $fetchpriority = 'auto' ) {
+		$icon_160 = lunara_theme_brand_image_uri( 'lunara-film-icon-160.png' );
+		$icon_320 = lunara_theme_brand_image_uri( 'lunara-film-icon-320.png' );
+		$priority = '' !== $fetchpriority ? ' fetchpriority="' . esc_attr( $fetchpriority ) . '"' : '';
+		return sprintf(
+			'<img class="%1$s lunara-brand-aperture-img skip-lazy no-lazy" src="%2$s" srcset="%2$s 160w, %3$s 320w" sizes="%4$s" width="160" height="160" alt="" loading="%5$s" decoding="async"%6$s data-no-lazy="1" data-skip-lazy="1">',
+			esc_attr( trim( $class ) ),
+			esc_url( $icon_160 ),
+			esc_url( $icon_320 ),
+			esc_attr( $sizes ),
+			esc_attr( $loading ),
+			$priority // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+		);
 	}
 }
 
 if ( ! function_exists( 'lunara_header_brand_markup' ) ) {
 	function lunara_header_brand_markup() {
-		$logo_id  = (int) get_theme_mod( 'custom_logo' );
-		$wordmark = '<span class="lunara-brand-wordmark"><span class="lunara-header-brand-word">LUNARA</span> <span class="lunara-header-brand-sub">FILM</span></span>';
+		$logo_id       = (int) get_theme_mod( 'custom_logo' );
+		$wordmark      = '<span class="lunara-brand-wordmark"><span class="lunara-header-brand-word">LUNARA</span> <span class="lunara-header-brand-sub">FILM</span></span>';
+		$fetchpriority = function_exists( 'lunara_custom_logo_fetch_priority' )
+			? lunara_custom_logo_fetch_priority()
+			: ( is_front_page() ? 'auto' : 'high' );
+		if ( function_exists( 'lunara_header_is_cover' ) && lunara_header_is_cover() ) {
+			$fetchpriority = 'low';
+		}
 
 		if ( $logo_id > 0 ) {
 			$source = (string) wp_get_attachment_image_url( $logo_id, 'full' );
+			$dims   = function_exists( 'wp_get_attachment_image_src' ) ? wp_get_attachment_image_src( $logo_id, 'full' ) : null;
+			$src_w  = is_array( $dims ) && ! empty( $dims[1] ) ? (int) $dims[1] : 0;
+			$src_h  = is_array( $dims ) && ! empty( $dims[2] ) ? (int) $dims[2] : 0;
+			$ratio  = ( $src_w > 0 && $src_h > 0 ) ? ( (float) $src_h / (float) $src_w ) : 0.0;
 
-			if ( '' !== $source ) {
-				// Keep the uploaded PNG's exact proportional CDN candidates (3.2.123),
-				// and when it is the wide horizontal lockup (aspect > 1.4:1, e.g. 1663x490),
-				// isolate the left-hand gold eclipse ring (0..0.92*H) beside the new wordmark.
-				$dims     = wp_get_attachment_image_src( $logo_id, 'full' );
-				$ratio    = is_array( $dims ) && ! empty( $dims[1] ) && ! empty( $dims[2] ) ? (float) $dims[2] / (float) $dims[1] : 236 / 420;
-				$ratio    = $ratio > 0 ? $ratio : 236 / 420;
-				$h420     = max( 1, (int) round( 420 * $ratio ) );
-				$h840     = max( 1, (int) round( 840 * $ratio ) );
-				$logo_420 = function_exists( 'lunara_resize_wpcom_image_url' )
-					? lunara_resize_wpcom_image_url( $source, 420, $h420 )
+			// Honor an intentional square/icon custom_logo upload (0.72..1.35 aspect) with
+			// proportional non-upscaled CDN candidates; retire legacy wide horizontal lockups
+			// (e.g. 1663x490) in favor of the bundled authentic transparent aperture master.
+			if ( '' !== $source && $ratio >= 0.72 && $ratio <= 1.35 ) {
+				$w160     = $src_w > 0 ? min( 160, $src_w ) : 160;
+				$h160     = max( 1, (int) round( $w160 * $ratio ) );
+				$logo_160 = function_exists( 'lunara_resize_wpcom_image_url' )
+					? lunara_resize_wpcom_image_url( $source, $w160, $h160 )
 					: $source;
-				$logo_840 = function_exists( 'lunara_resize_wpcom_image_url' )
-					? lunara_resize_wpcom_image_url( $source, 840, $h840 )
-					: '';
-				$alt      = trim( (string) get_post_meta( $logo_id, '_wp_attachment_image_alt', true ) );
-
-				if ( '' === $alt ) {
-					$site_name = trim( (string) get_bloginfo( 'name' ) );
-					$alt       = sprintf( __( '%s logo', 'lunara-film' ), '' !== $site_name ? $site_name : 'Lunara Film' );
-				}
-
-				$srcset = '';
-				if ( '' !== $logo_840 && $logo_840 !== $logo_420 ) {
-					$srcset = sprintf(
-						' srcset="%s 420w, %s 840w"',
-						esc_url( $logo_420 ),
-						esc_url( $logo_840 )
-					);
-				}
-				$fetchpriority = function_exists( 'lunara_custom_logo_fetch_priority' )
-					? lunara_custom_logo_fetch_priority()
-					: ( is_front_page() ? 'auto' : 'high' );
-				if ( function_exists( 'lunara_header_is_cover' ) && lunara_header_is_cover() ) {
-					$fetchpriority = 'low';
+				$srcset   = '';
+				if ( $src_w >= 320 && function_exists( 'lunara_resize_wpcom_image_url' ) ) {
+					$h320     = max( 1, (int) round( 320 * $ratio ) );
+					$logo_320 = lunara_resize_wpcom_image_url( $source, 320, $h320 );
+					if ( '' !== $logo_320 && $logo_320 !== $logo_160 ) {
+						$srcset = sprintf( ' srcset="%s %dw, %s 320w"', esc_url( $logo_160 ), $w160, esc_url( $logo_320 ) );
+					}
 				}
 
 				$img = sprintf(
-					'<img class="lunara-header-logo skip-lazy no-lazy" src="%1$s"%2$s sizes="(max-width: 720px) 134px, 248px" width="420" height="%5$d" alt="" loading="eager" decoding="async" fetchpriority="%4$s" data-no-lazy="1" data-skip-lazy="1">',
-					esc_url( $logo_420 ),
+					'<img class="lunara-header-logo lunara-brand-aperture-img skip-lazy no-lazy" src="%1$s"%2$s sizes="(max-width: 1020px) 30px, 40px" width="%3$d" height="%4$d" alt="" loading="eager" decoding="async" fetchpriority="%5$s" data-no-lazy="1" data-skip-lazy="1">',
+					esc_url( $logo_160 ),
 					$srcset, // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
-					esc_attr( $alt ),
-					esc_attr( $fetchpriority ),
-					$h420
+					$w160,
+					$h160,
+					esc_attr( $fetchpriority )
 				);
 
-				$crop_class = $ratio < 0.72 ? 'lunara-brand-ring-crop is-wide-lockup' : 'lunara-brand-ring-crop is-icon-mark';
-				return '<span class="' . esc_attr( $crop_class ) . '" aria-hidden="true">' . $img . '</span>' . $wordmark;
+				return '<span class="lunara-brand-ring-crop is-icon-mark" aria-hidden="true">' . $img . '</span>' . $wordmark;
 			}
 		}
 
-		return '<span class="lunara-brand-ring-crop is-svg-ring" aria-hidden="true">' . lunara_eclipse_ring_svg_markup() . '</span>' . $wordmark;
+		return '<span class="lunara-brand-ring-crop is-icon-mark" aria-hidden="true">'
+			. lunara_aperture_icon_img_markup( 'lunara-header-logo', '(max-width: 1020px) 30px, 40px', 'eager', $fetchpriority )
+			. '</span>' . $wordmark;
 	}
 }
 
@@ -390,7 +406,7 @@ if ( ! function_exists( 'lunara_header_command_css' ) ) {
 			margin: 0 auto; padding: 0 var(--lunara-shell-pad, 28px);
 		}
 		.lunara-header-brand {
-			--lunara-header-ring-h: 38px;
+			--lunara-header-ring-h: 40px;
 			display: inline-flex; align-items: center; gap: 11px;
 			justify-self: start; grid-column: 1; grid-row: 1; min-width: 0; max-width: 100%;
 			overflow: hidden; text-decoration: none !important;
@@ -400,19 +416,22 @@ if ( ! function_exists( 'lunara_header_command_css' ) ) {
 			max-width: clamp(180px, 15vw, 232px); object-fit: contain; object-position: left center;
 		}
 		.lunara-brand-ring-crop {
-			display: inline-flex; align-items: center; justify-content: flex-start;
-			height: var(--lunara-header-ring-h, 38px); flex: 0 0 auto; overflow: hidden; line-height: 0;
+			display: inline-flex; align-items: center; justify-content: center;
+			height: var(--lunara-header-ring-h, 40px); flex: 0 0 auto; overflow: hidden; line-height: 0;
 		}
 		.lunara-brand-ring-crop.is-wide-lockup {
-			width: calc(var(--lunara-header-ring-h, 38px) * 0.92);
+			width: calc(var(--lunara-header-ring-h, 40px) * 0.92);
 		}
 		.lunara-brand-ring-crop.is-icon-mark,
 		.lunara-brand-ring-crop.is-svg-ring {
-			width: var(--lunara-header-ring-h, 38px);
+			width: var(--lunara-header-ring-h, 40px);
 		}
 		.lunara-brand-ring-crop .lunara-header-logo {
 			height: 100% !important; width: auto !important; max-width: none !important;
 			object-fit: contain; object-position: left center;
+		}
+		.lunara-brand-ring-crop.is-icon-mark .lunara-header-logo {
+			width: 100% !important; height: 100% !important; object-position: center;
 		}
 		.lunara-brand-ring-svg {
 			display: block; width: 100%; height: 100%;
@@ -500,7 +519,7 @@ if ( ! function_exists( 'lunara_header_command_css' ) ) {
 		   the bar (assets/js/lunara-header.js sets is-brand-revealed). Desktop
 		   only: on phones the header scrolls away with the page. */
 		.lunara-header.is-cover .lunara-header-brand {
-			--lunara-header-ring-h: 32px;
+			--lunara-header-ring-h: 34px;
 			visibility: hidden; opacity: 0; transform: translateY(-4px);
 			transition: opacity .22s ease, transform .22s ease, visibility 0s linear .22s;
 		}
@@ -514,7 +533,7 @@ if ( ! function_exists( 'lunara_header_command_css' ) ) {
 			.lunara-header-nav { display: none; }
 			body.lunara-header-takeover { padding-top: 68px; }
 			.lunara-header-inner { grid-template-columns: 44px minmax(0, 1fr) 44px; height: 68px; gap: 10px; }
-			.lunara-header-brand { --lunara-header-ring-h: 28px; gap: 8px; grid-column: 2; justify-self: center; }
+			.lunara-header-brand { --lunara-header-ring-h: 30px; gap: 8px; grid-column: 2; justify-self: center; }
 			.lunara-header-brand-word { font-size: 1.24rem; letter-spacing: .15em; }
 			.lunara-header-brand-sub { font-size: .8125rem; letter-spacing: .28em; }
 			.lunara-header-actions { display: contents; }

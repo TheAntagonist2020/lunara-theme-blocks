@@ -554,20 +554,23 @@ function lunara_render_home_front_door() {
 	// search, so this masthead is the brand and prints no second Search.
 	$cover = ! function_exists( 'lunara_home_cover_is_enabled' ) || lunara_home_cover_is_enabled();
 
-	$logo_is_wide = true;
-	if ( $logo_id ) {
-		if ( function_exists( 'wp_get_attachment_image_src' ) ) {
-			$logo_dims = wp_get_attachment_image_src( $logo_id, 'full' );
-			if ( is_array( $logo_dims ) && ! empty( $logo_dims[1] ) && ! empty( $logo_dims[2] ) ) {
-				$logo_is_wide = ( (float) $logo_dims[2] / (float) $logo_dims[1] ) < 0.72;
-			}
+	$logo_is_square_icon = false;
+	if ( $logo_id && function_exists( 'wp_get_attachment_image_src' ) ) {
+		$logo_dims = wp_get_attachment_image_src( $logo_id, 'full' );
+		if ( is_array( $logo_dims ) && ! empty( $logo_dims[1] ) && ! empty( $logo_dims[2] ) ) {
+			$logo_ratio          = (float) $logo_dims[2] / (float) $logo_dims[1];
+			$logo_is_square_icon = ( $logo_ratio >= 0.72 && $logo_ratio <= 1.35 );
 		}
+	}
+
+	if ( $logo_id && $logo_is_square_icon ) {
 		$logo_html = wp_get_attachment_image(
 			$logo_id,
 			'full',
 			false,
 			array(
-				'class'         => 'lunara-home-masthead-logo skip-lazy no-lazy',
+				'class'         => 'lunara-home-masthead-logo lunara-brand-aperture-img skip-lazy no-lazy',
+				'sizes'         => '(max-width: 820px) 54px, 70px',
 				'loading'       => 'eager',
 				'decoding'      => 'async',
 				'fetchpriority' => 'auto',
@@ -578,6 +581,7 @@ function lunara_render_home_front_door() {
 		if ( is_string( $logo_html ) && '' !== $logo_html && class_exists( 'WP_HTML_Tag_Processor' ) ) {
 			$logo_processor = new WP_HTML_Tag_Processor( $logo_html );
 			if ( $logo_processor->next_tag( array( 'tag_name' => 'IMG' ) ) ) {
+				$logo_processor->set_attribute( 'sizes', '(max-width: 820px) 54px, 70px' );
 				$logo_processor->set_attribute( 'loading', 'eager' );
 				$logo_processor->set_attribute( 'fetchpriority', 'auto' );
 				$logo_html = $logo_processor->get_updated_html();
@@ -585,9 +589,22 @@ function lunara_render_home_front_door() {
 		}
 	}
 
-	$eclipse_svg = function_exists( 'lunara_eclipse_ring_svg_markup' )
-		? lunara_eclipse_ring_svg_markup()
-		: '<svg class="lunara-brand-ring-svg" viewBox="0 0 64 64" fill="none" aria-hidden="true" focusable="false"><circle cx="32" cy="32" r="24" stroke="#c9a961" stroke-width="4.5"/><path d="M23 9.8A24 24 0 0 0 11.5 44.5" stroke="#f6e6b8" stroke-width="2.4" stroke-linecap="square"/></svg>';
+	if ( '' === $logo_html ) {
+		if ( function_exists( 'lunara_aperture_icon_img_markup' ) ) {
+			$logo_html = lunara_aperture_icon_img_markup( 'lunara-home-masthead-logo', '(max-width: 820px) 54px, 70px', 'eager', 'auto' );
+		} else {
+			$masthead_theme_base = function_exists( 'get_stylesheet_directory_uri' )
+				? rtrim( (string) get_stylesheet_directory_uri(), '/' )
+				: rtrim( (string) home_url( '/wp-content/themes/lunara-theme-blocks' ), '/' );
+			$masthead_icon_160   = $masthead_theme_base . '/assets/images/lunara-film-icon-160.png';
+			$masthead_icon_320   = $masthead_theme_base . '/assets/images/lunara-film-icon-320.png';
+			$logo_html           = sprintf(
+				'<img class="lunara-home-masthead-logo lunara-brand-aperture-img skip-lazy no-lazy" src="%1$s" srcset="%1$s 160w, %2$s 320w" sizes="(max-width: 820px) 54px, 70px" width="160" height="160" alt="" loading="eager" decoding="async" fetchpriority="auto" data-no-lazy="1" data-skip-lazy="1">',
+				esc_url( $masthead_icon_160 ),
+				esc_url( $masthead_icon_320 )
+			);
+		}
+	}
 
 	// The three doors: Reviews, Journal, Oscars.
 	if ( $review_total > 0 && '' !== $lead_film ) {
@@ -746,17 +763,10 @@ function lunara_render_home_front_door() {
 				<div class="lunara-home-masthead-identity">
 					<h1 id="lunara-home-masthead-title" class="screen-reader-text lunara-screen-reader-text"><?php esc_html_e( 'Lunara Film', 'lunara-film' ); ?></h1>
 					<div class="lunara-home-masthead-logo-frame" aria-hidden="true">
-						<?php if ( $logo_html ) : ?>
-							<span class="lunara-masthead-lockup">
-								<span class="lunara-masthead-ring-crop<?php echo $logo_is_wide ? ' is-wide-lockup' : ' is-icon-mark'; ?>"><?php echo $logo_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></span>
-								<span class="lunara-masthead-wordmark"><span class="lunara-masthead-word-primary">LUNARA</span> <span class="lunara-masthead-word-secondary">FILM</span></span>
-							</span>
-						<?php else : ?>
-							<span class="lunara-home-masthead-logo-fallback lunara-masthead-lockup">
-								<span class="lunara-masthead-ring-crop is-svg-ring"><?php echo $eclipse_svg; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></span>
-								<span class="lunara-masthead-wordmark"><span class="lunara-masthead-word-primary">LUNARA</span> <span class="lunara-masthead-word-secondary">FILM</span></span>
-							</span>
-						<?php endif; ?>
+						<span class="lunara-masthead-lockup">
+							<span class="lunara-masthead-ring-crop is-icon-mark"><?php echo $logo_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></span>
+							<span class="lunara-masthead-wordmark"><span class="lunara-masthead-word-primary">LUNARA</span> <span class="lunara-masthead-word-secondary">FILM</span></span>
+						</span>
 					</div>
 					<p class="lunara-home-masthead-dek"><?php esc_html_e( 'Reviews, news, and the Oscars. One film desk in Dallas.', 'lunara-film' ); ?></p>
 				</div>

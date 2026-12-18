@@ -17,7 +17,7 @@ function lunara_site_studio_debrief_method_preview_route() { return '/debrief/';
 function lunara_site_studio_debrief_method_spec() { return lunara_debrief_method_settings_spec(); }
 
 /** Sections the preview can select, in page order. */
-function lunara_site_studio_debrief_method_sections() { return array( 'hero', 'moves', 'why', 'specimen', 'desk', 'recent', 'next' ); }
+function lunara_site_studio_debrief_method_sections() { return array( 'hero', 'specimen', 'moves', 'why', 'desk', 'recent', 'next' ); }
 
 /**
  * Available only while a published page sits at the preview route, so the
@@ -58,9 +58,9 @@ function lunara_site_studio_debrief_method_paths() {
 function lunara_site_studio_debrief_method_groups() {
 	return array(
 		'hero'     => array( __( 'Opening', 'lunara-film' ), true, array( 'hero' ) ),
+		'specimen' => array( __( 'Featured Debrief', 'lunara-film' ), false, array( 'specimen' ) ),
 		'moves'    => array( __( 'The three moves', 'lunara-film' ), false, array( 'moves' ) ),
 		'why'      => array( __( 'Why three', 'lunara-film' ), false, array( 'why' ) ),
-		'specimen' => array( __( 'Featured Debrief', 'lunara-film' ), false, array( 'specimen' ) ),
 		'desk'     => array( __( 'From the Desk', 'lunara-film' ), false, array( 'desk' ) ),
 		'canon'    => array( __( 'The Debrief Canon (private)', 'lunara-film' ), false, array() ),
 		'recent'   => array( __( 'Recent Debriefs', 'lunara-film' ), false, array( 'recent' ) ),

@@ -27,7 +27,7 @@ debrief_assert( count( $keys ) === count( array_unique( $keys ) ), 'Every Debrie
 foreach ( $keys as $key ) { debrief_assert( 0 === strpos( $key, 'lunara_debrief_' ), 'Debrief mods are namespaced: ' . $key ); }
 $foreign = array_merge( lunara_site_studio_mod_surface_keys( lunara_site_studio_utility_search_spec() ), lunara_site_studio_mod_surface_keys( lunara_site_studio_utility_404_spec() ) );
 debrief_assert( array() === array_intersect( $keys, $foreign ), 'Debrief mods never collide with Search/404 mods.' );
-debrief_assert( array( 'hero', 'moves', 'why', 'specimen', 'desk', 'canon', 'recent', 'next' ) === array_keys( $spec ), 'Spec groups follow page order.' );
+debrief_assert( array( 'hero', 'specimen', 'moves', 'why', 'desk', 'canon', 'recent', 'next' ) === array_keys( $spec ), 'Spec groups follow page order.' );
 debrief_assert( lunara_site_studio_debrief_method_state_schema() === lunara_site_studio_mod_surface_schema( $spec ), 'Client schema is the storage-key-free projection of the spec.' );
 
 // Defaults reproduce the shipped 3.2.89 copy exactly.

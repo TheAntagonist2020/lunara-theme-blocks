@@ -27,15 +27,12 @@ const assert = (ok, message, detail) => { checks++; if (!ok) { console.error(JSO
     try {
         for (const width of [320, 390, 640, 641, 820, 821, 1100, 1440]) {
             const page = await browser.newPage({ viewport: { width, height: 1000 }, javaScriptEnabled: false });
-            // Exercise the live 1663x490 horizontal custom_logo lockup inside .lunara-masthead-ring-crop.is-wide-lockup.
-            const wordmark = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="1663" height="490"><circle cx="235" cy="245" r="190" fill="none" stroke="#c9a961" stroke-width="34"/><rect x="495" y="90" width="1140" height="310" fill="#ff00aa"/></svg>');
+            // Exercise the bundled authentic 1:1 brushed-gold 5-blade crescent-aperture PNG inside .lunara-masthead-ring-crop.is-icon-mark.
+            const aperturePng = 'data:image/png;base64,' + fs.readFileSync(path.join(root, 'assets/images/lunara-film-icon-320.png')).toString('base64');
             const withLogo = masthead
-                .replace(/src="https:[^"]+"/g, `src="${still}"`)
-                .replace(/srcset="[^"]*"/g, '')
-                .replace(
-                    /<span class="lunara-masthead-ring-crop is-svg-ring">[\s\S]*?<\/svg><\/span>/,
-                    `<span class="lunara-masthead-ring-crop is-wide-lockup"><img width="1663" height="490" src="${wordmark}" class="lunara-home-masthead-logo skip-lazy no-lazy" alt=""></span>`
-                );
+                .replace(/\ssrcset="[^"]*"/g, '')
+                .replace(/<img([^>]*class="[^"]*lunara-home-masthead-logo[^"]*"[^>]*)src="[^"]*"/g, `<img$1src="${aperturePng}"`)
+                .replace(/src="https:[^"]+"/g, `src="${still}"`);
             await page.setContent(`<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><style>*,*::before,*::after{box-sizing:border-box}body{margin:0}</style><style>${css}</style><style>${liveTokens}</style>${header.css}</head><body class="home lunara-home-cover lunara-header-takeover lunara-header-cover">${coverHeader}<div id="primary" class="site-main lunara-front-page">${withLogo}<section class="lunara-home-section lunara-home-slot-dispatch"><p class="lunara-home-section-kicker">Journal</p><h2 class="lunara-home-section-title">Fresh movement from the Journal</h2><p class="lunara-home-section-summary">A summary line.</p><h3>A card title</h3></section></div></body></html>`, { waitUntil: 'load' });
             const d = await page.evaluate(() => {
                 const r = s => { const e = document.querySelector(s); if (!e) return null; const b = e.getBoundingClientRect(); return { left: b.left, right: b.right, top: b.top, bottom: b.bottom, width: b.width, height: b.height }; };
@@ -85,7 +82,8 @@ const assert = (ok, message, detail) => { checks++; if (!ok) { console.error(JSO
                     };
                 });
                 const section = document.querySelector('.lunara-home-section');
-                const ringCrop = r('.lunara-masthead-ring-crop.is-wide-lockup');
+                const ringCrop = r('.lunara-masthead-ring-crop.is-icon-mark');
+                const ringImg = document.querySelector('.lunara-masthead-ring-crop.is-icon-mark .lunara-home-masthead-logo');
                 const wordPrimary = document.querySelector('.lunara-masthead-word-primary');
                 const wordSecondary = document.querySelector('.lunara-masthead-word-secondary');
                 return {
@@ -105,6 +103,7 @@ const assert = (ok, message, detail) => { checks++; if (!ok) { console.error(JSO
                     searchBox: r('.lunara-home-program-search'),
                     emptyFrames: [...document.querySelectorAll('.lunara-home-front-desk-frame, .lunara-home-door-frame')].filter(f => !f.querySelector('img')).length,
                     ringCrop,
+                    ringNatural: ringImg ? { w: ringImg.naturalWidth, h: ringImg.naturalHeight, sizeMatch: Math.abs(sourceWidth(ringImg) - ringCrop.width) <= 16 } : null,
                     lockup: r('.lunara-masthead-lockup'),
                     wordmarkText: document.querySelector('.lunara-masthead-wordmark')?.textContent.trim().replace(/\s+/g, ' '),
                     wordPrimaryFont: wordPrimary ? getComputedStyle(wordPrimary).fontFamily : '',
@@ -143,8 +142,8 @@ const assert = (ok, message, detail) => { checks++; if (!ok) { console.error(JSO
             assert(Math.abs(d.leadFrame.width - d.leadMediaWidth) <= 2, `${label}: the lead source size (100vw) matches its full-bleed frame`, d);
             assert(d.filmFont.startsWith('"GT Sectra Display"') && d.takeStyle === 'italic' && d.takeFont.startsWith('"Tiempos Text"') && d.filmSize >= 40 && d.copySize >= 15 && d.leadCta.height >= 44, `${label}: legible headline, deck, and 44px review action`, d);
             assert(d.leadCtaColor === 'rgb(5, 11, 18)' && d.leadCtaBg === 'rgb(201, 169, 97)', `${label}: primary hero CTA pairs #050b12 dark ink with #c9a961 Oscar Gold`, d);
-            // Eclipse ring wide-logo crop & LUNARA FILM wordmark
-            assert(d.ringCrop && d.ringCrop.height >= 48 && Math.abs(d.ringCrop.width - d.ringCrop.height * 0.92) <= 1.5, `${label}: wide 1663x490 custom_logo is cropped cleanly to 0.92*H to isolate the gold eclipse ring`, d.ringCrop);
+            // Authentic 1:1 crescent-aperture icon & LUNARA FILM wordmark
+            assert(d.ringCrop && d.ringCrop.height >= 50 && Math.abs(d.ringCrop.width - d.ringCrop.height) <= 1 && d.ringNatural && d.ringNatural.w === 320 && d.ringNatural.h === 320 && d.ringNatural.sizeMatch, `${label}: bundled 320x320 authentic crescent-aperture icon renders in a 1:1 square slot matching its sizes attribute`, { ringCrop: d.ringCrop, ringNatural: d.ringNatural });
             assert(d.wordmarkText === 'LUNARA FILM' && d.wordPrimaryFont.includes('Bebas Neue') && d.wordSecondarySize >= 13, `${label}: custom-typeset Bebas Neue + 13px gold LUNARA FILM masthead wordmark`, d);
             if (narrow) assert(d.dek.top >= d.lockup.bottom - 1 && d.dekSize >= 14, `${label}: dek stacks cleanly below lockup on narrow screens`, d);
             else assert(d.dek.left >= d.lockup.right + 12 && d.dekSize >= 14, `${label}: dek balances opposite lockup on desktop widescreen stage`, d);

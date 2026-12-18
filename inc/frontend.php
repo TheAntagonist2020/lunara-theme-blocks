@@ -1191,18 +1191,36 @@ function lunara_render_custom_footer() {
             <?php if ( $show_logo || '' !== $tagline ) : ?>
             <div class="lunara-footer-brand">
                 <?php if ( $show_logo ) :
-                    $custom_logo_id = get_theme_mod( 'custom_logo' );
-                    if ( $custom_logo_id ) :
-                        echo wp_get_attachment_image( $custom_logo_id, 'full', false, array(
-                            'class'    => 'lunara-footer-logo skip-lazy no-lazy',
-                            'loading'  => 'eager',
-                            'decoding' => 'async',
-                            'alt'      => get_bloginfo( 'name' ) . ' logo',
-                        ) );
-                    else : ?>
+                    $custom_logo_id      = (int) get_theme_mod( 'custom_logo' );
+                    $custom_logo_is_icon = false;
+                    if ( $custom_logo_id > 0 && function_exists( 'wp_get_attachment_image_src' ) ) {
+                        $footer_dims = wp_get_attachment_image_src( $custom_logo_id, 'full' );
+                        if ( is_array( $footer_dims ) && ! empty( $footer_dims[1] ) && ! empty( $footer_dims[2] ) ) {
+                            $footer_ratio        = (float) $footer_dims[2] / (float) $footer_dims[1];
+                            $custom_logo_is_icon = ( $footer_ratio >= 0.72 && $footer_ratio <= 1.35 );
+                        }
+                    }
+                    $footer_theme_base = function_exists( 'get_stylesheet_directory_uri' )
+                        ? rtrim( (string) get_stylesheet_directory_uri(), '/' )
+                        : rtrim( (string) home_url( '/wp-content/themes/lunara-theme-blocks' ), '/' );
+                    $footer_icon_160   = $footer_theme_base . '/assets/images/lunara-film-icon-160.png';
+                    $footer_icon_320   = $footer_theme_base . '/assets/images/lunara-film-icon-320.png';
+                    ?>
+                    <span class="lunara-footer-lockup">
+                        <?php if ( $custom_logo_id > 0 && $custom_logo_is_icon ) :
+                            echo wp_get_attachment_image( $custom_logo_id, 'full', false, array(
+                                'class'    => 'lunara-footer-logo lunara-brand-aperture-img skip-lazy no-lazy',
+                                'sizes'    => '32px',
+                                'loading'  => 'lazy',
+                                'decoding' => 'async',
+                                'alt'      => '',
+                            ) );
+                        else : ?>
+                            <img class="lunara-footer-logo lunara-brand-aperture-img skip-lazy no-lazy" src="<?php echo esc_url( $footer_icon_160 ); ?>" srcset="<?php echo esc_url( $footer_icon_160 ); ?> 160w, <?php echo esc_url( $footer_icon_320 ); ?> 320w" sizes="32px" width="160" height="160" alt="" loading="lazy" decoding="async" data-no-lazy="1" data-skip-lazy="1">
+                        <?php endif; ?>
                         <span class="lunara-footer-wordmark"><?php bloginfo( 'name' ); ?></span>
-                    <?php endif;
-                endif; ?>
+                    </span>
+                <?php endif; ?>
                 <?php if ( '' !== $tagline ) : ?>
                     <p class="lunara-footer-tagline"><?php echo esc_html( $tagline ); ?></p>
                 <?php endif; ?>
@@ -2910,26 +2928,51 @@ if ( ! function_exists( 'lunara_filter_review_jetpack_seo_meta_tags' ) ) {
 }
 add_filter( 'jetpack_seo_meta_tags', 'lunara_filter_review_jetpack_seo_meta_tags', 20 );
 
+if ( ! function_exists( 'lunara_get_bundled_brand_asset_url' ) ) {
+    /**
+     * Resolve a bundled brand asset under assets/images/ with safe fallback when get_stylesheet_directory_uri() is unavailable.
+     *
+     * @param string $filename Asset filename under assets/images/.
+     * @return string
+     */
+    function lunara_get_bundled_brand_asset_url( $filename ) {
+        $clean = ltrim( (string) $filename, '/' );
+        $base  = function_exists( 'get_stylesheet_directory_uri' )
+            ? rtrim( (string) get_stylesheet_directory_uri(), '/' )
+            : rtrim( (string) home_url( '/wp-content/themes/lunara-theme-blocks' ), '/' );
+        return $base . '/assets/images/' . $clean;
+    }
+}
+
+if ( ! function_exists( 'lunara_output_brand_icon_fallbacks' ) ) {
+    /**
+     * Emit favicon and Apple Touch Icon links from the bundled obsidian-navy Lunara Film emblem whenever WordPress site_icon is unset.
+     */
+    function lunara_output_brand_icon_fallbacks() {
+        if ( function_exists( 'has_site_icon' ) && has_site_icon() ) {
+            return;
+        }
+        $favicon_32  = lunara_get_bundled_brand_asset_url( 'lunara-film-favicon-32.png' );
+        $icon_512    = lunara_get_bundled_brand_asset_url( 'lunara-film-social-icon-512.png' );
+        $apple_touch = lunara_get_bundled_brand_asset_url( 'lunara-film-apple-touch-180.png' );
+        echo '<link rel="icon" href="' . esc_url( $favicon_32 ) . '" sizes="32x32" type="image/png">' . "\n";
+        echo '<link rel="icon" href="' . esc_url( $icon_512 ) . '" sizes="512x512" type="image/png">' . "\n";
+        echo '<link rel="apple-touch-icon" href="' . esc_url( $apple_touch ) . '">' . "\n";
+    }
+}
+add_action( 'wp_head', 'lunara_output_brand_icon_fallbacks', 9 );
+
 if ( ! function_exists( 'lunara_get_brand_social_image_url' ) ) {
     function lunara_get_brand_social_image_url() {
-        $candidate_ids = array(
-            (int) get_option( 'site_icon' ),
-            (int) get_option( 'lunara_home_identity_logo_id' ),
-            (int) get_theme_mod( 'custom_logo' ),
-        );
-
-        foreach ( $candidate_ids as $attachment_id ) {
-            if ( $attachment_id <= 0 ) {
-                continue;
-            }
-
-            $image_url = wp_get_attachment_image_url( $attachment_id, 'full' );
-            if ( $image_url ) {
-                return (string) $image_url;
+        $site_icon_id = (int) get_option( 'site_icon' );
+        if ( $site_icon_id > 0 ) {
+            $site_icon_url = wp_get_attachment_image_url( $site_icon_id, 'full' );
+            if ( $site_icon_url ) {
+                return (string) $site_icon_url;
             }
         }
 
-        return '';
+        return lunara_get_bundled_brand_asset_url( 'lunara-film-social-icon-512.png' );
     }
 }
 
@@ -3231,6 +3274,9 @@ if ( ! function_exists( 'lunara_output_review_seo_meta' ) ) {
             'url'   => home_url( '/' ),
         );
         $site_logo_url = function_exists( 'get_site_icon_url' ) ? (string) get_site_icon_url( 512 ) : '';
+        if ( '' === $site_logo_url && function_exists( 'lunara_get_bundled_brand_asset_url' ) ) {
+            $site_logo_url = lunara_get_bundled_brand_asset_url( 'lunara-film-social-icon-512.png' );
+        }
         if ( '' !== $site_logo_url ) {
             $publisher_node['logo'] = array(
                 '@type' => 'ImageObject',
@@ -3414,6 +3460,9 @@ if ( ! function_exists( 'lunara_output_journal_seo_meta' ) ) {
             'url'   => home_url( '/' ),
         );
         $site_logo_url = function_exists( 'get_site_icon_url' ) ? (string) get_site_icon_url( 512 ) : '';
+        if ( '' === $site_logo_url && function_exists( 'lunara_get_bundled_brand_asset_url' ) ) {
+            $site_logo_url = lunara_get_bundled_brand_asset_url( 'lunara-film-social-icon-512.png' );
+        }
         if ( '' !== $site_logo_url ) {
             $publisher_node['logo'] = array(
                 '@type' => 'ImageObject',

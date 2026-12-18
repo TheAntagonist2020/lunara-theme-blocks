@@ -37,16 +37,22 @@ $debrief_content = trim( (string) apply_filters( 'the_content', get_the_content(
 $debrief_hero    = has_post_thumbnail( $debrief_page_id ) ? (string) get_the_post_thumbnail_url( $debrief_page_id, 'full' ) : '';
 $debrief_thesis  = (string) apply_filters( 'lunara_debrief_method_thesis', $debrief_settings['hero']['thesis'] );
 
-// The featured Debrief leads the constellation; the newest full trios follow.
+// The featured Debrief leads the constellation; all featured full-trio recent Debriefs follow.
 $debrief_specimen_id = 0;
 $debrief_orbit       = array();
 $debrief_orbit_html  = '';
+$debrief_orbit_limit = max( LUNARA_DEBRIEF_ORBIT_MAX_SLIDES, (int) $debrief_settings['recent']['count'] );
 if ( $debrief_settings['specimen']['show'] ) {
 	$debrief_specimen_id = lunara_debrief_method_specimen_id( $debrief_index, $debrief_settings['specimen']['review_id'] );
 	if ( $debrief_specimen_id ) {
-		$debrief_orbit      = lunara_debrief_method_orbit_entries( $debrief_index, $debrief_specimen_id );
+		$debrief_orbit      = lunara_debrief_method_orbit_entries( $debrief_index, $debrief_specimen_id, $debrief_orbit_limit );
 		$debrief_orbit_html = lunara_debrief_method_orbit_html( $debrief_orbit, $debrief_roles );
 	}
+}
+
+$debrief_orbit_map = array();
+foreach ( $debrief_orbit as $debrief_orbit_idx => $debrief_orbit_entry ) {
+	$debrief_orbit_map[ (int) $debrief_orbit_entry['review_id'] ] = (int) $debrief_orbit_idx;
 }
 
 $debrief_recent = $debrief_settings['recent']['show']
@@ -91,6 +97,21 @@ if ( $debrief_linked_reviews && function_exists( '_prime_post_caches' ) ) {
 		</div>
 	</section>
 
+	<?php if ( '' !== $debrief_orbit_html ) : ?>
+		<section class="lunara-debrief-specimen" id="lunara-debrief-constellation" aria-labelledby="lunara-debrief-specimen-title" data-lunara-site-studio-section="specimen">
+			<h2 id="lunara-debrief-specimen-title" class="lunara-debrief-section-title">
+				<?php if ( '' !== $debrief_settings['specimen']['lead'] ) : ?>
+					<?php echo esc_html( $debrief_settings['specimen']['lead'] ); ?>
+				<?php endif; ?>
+				<a data-orbit-caption href="<?php echo esc_url( (string) get_permalink( $debrief_orbit[0]['review_id'] ) ); ?>"><?php echo esc_html( wp_strip_all_tags( (string) get_the_title( $debrief_orbit[0]['review_id'] ) ) ); ?></a>
+			</h2>
+			<?php if ( '' !== $debrief_settings['specimen']['kicker'] && 'A Debrief in the Wild' !== $debrief_settings['specimen']['kicker'] ) : ?>
+				<p class="lunara-debrief-kicker"><?php echo esc_html( $debrief_settings['specimen']['kicker'] ); ?></p>
+			<?php endif; ?>
+			<?php echo $debrief_orbit_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- renderer escapes every value. ?>
+		</section>
+	<?php endif; ?>
+
 	<section class="lunara-debrief-moves" aria-labelledby="lunara-debrief-moves-title" data-lunara-site-studio-section="moves">
 		<h2 id="lunara-debrief-moves-title" class="lunara-debrief-section-title"><?php echo esc_html( '' !== $debrief_settings['moves']['title'] ? $debrief_settings['moves']['title'] : __( 'The Three Moves', 'lunara-film' ) ); ?></h2>
 		<?php if ( '' !== $debrief_settings['moves']['kicker'] && 'The Three Moves' !== $debrief_settings['moves']['kicker'] ) : ?>
@@ -129,21 +150,6 @@ if ( $debrief_linked_reviews && function_exists( '_prime_post_caches' ) ) {
 		</section>
 	<?php endif; ?>
 
-	<?php if ( '' !== $debrief_orbit_html ) : ?>
-		<section class="lunara-debrief-specimen" aria-labelledby="lunara-debrief-specimen-title" data-lunara-site-studio-section="specimen">
-			<h2 id="lunara-debrief-specimen-title" class="lunara-debrief-section-title">
-				<?php if ( '' !== $debrief_settings['specimen']['lead'] ) : ?>
-					<?php echo esc_html( $debrief_settings['specimen']['lead'] ); ?>
-				<?php endif; ?>
-				<a data-orbit-caption href="<?php echo esc_url( (string) get_permalink( $debrief_orbit[0]['review_id'] ) ); ?>"><?php echo esc_html( wp_strip_all_tags( (string) get_the_title( $debrief_orbit[0]['review_id'] ) ) ); ?></a>
-			</h2>
-			<?php if ( '' !== $debrief_settings['specimen']['kicker'] && 'A Debrief in the Wild' !== $debrief_settings['specimen']['kicker'] ) : ?>
-				<p class="lunara-debrief-kicker"><?php echo esc_html( $debrief_settings['specimen']['kicker'] ); ?></p>
-			<?php endif; ?>
-			<?php echo $debrief_orbit_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- renderer escapes every value. ?>
-		</section>
-	<?php endif; ?>
-
 	<?php if ( '' !== $debrief_content ) : ?>
 		<section class="lunara-debrief-words" data-lunara-site-studio-section="desk">
 			<?php if ( '' !== $debrief_settings['desk']['kicker'] ) : ?>
@@ -163,9 +169,21 @@ if ( $debrief_linked_reviews && function_exists( '_prime_post_caches' ) ) {
 				<p class="lunara-debrief-kicker"><?php echo esc_html( $debrief_settings['recent']['kicker'] ); ?></p>
 			<?php endif; ?>
 			<ul class="lunara-debrief-recent-list">
-				<?php foreach ( $debrief_recent as $debrief_entry ) : ?>
-					<li class="lunara-debrief-recent-item">
-						<a class="lunara-debrief-recent-review" href="<?php echo esc_url( (string) get_permalink( $debrief_entry['review_id'] ) ); ?>"><?php echo esc_html( wp_strip_all_tags( (string) get_the_title( $debrief_entry['review_id'] ) ) ); ?></a>
+				<?php foreach ( $debrief_recent as $debrief_entry ) :
+					$debrief_entry_id  = (int) $debrief_entry['review_id'];
+					$debrief_has_orbit = '' !== $debrief_orbit_html && array_key_exists( $debrief_entry_id, $debrief_orbit_map );
+					$debrief_orbit_pos = $debrief_has_orbit ? (int) $debrief_orbit_map[ $debrief_entry_id ] : -1;
+					?>
+					<li class="lunara-debrief-recent-item"<?php echo $debrief_has_orbit ? ' data-orbit-recent="' . esc_attr( (string) $debrief_orbit_pos ) . '"' : ''; ?>>
+						<div class="lunara-debrief-recent-head">
+							<a class="lunara-debrief-recent-review" href="<?php echo esc_url( (string) get_permalink( $debrief_entry_id ) ); ?>"><?php echo esc_html( wp_strip_all_tags( (string) get_the_title( $debrief_entry_id ) ) ); ?></a>
+							<?php if ( $debrief_has_orbit ) : ?>
+								<button type="button" class="lunara-debrief-recent-project" data-orbit-select="<?php echo esc_attr( (string) $debrief_orbit_pos ); ?>" hidden>
+									<span class="lunara-debrief-recent-project-idle"><?php esc_html_e( 'Project in Stage', 'lunara-film' ); ?> &uarr;</span>
+									<span class="lunara-debrief-recent-project-active"><?php esc_html_e( 'Projecting Above', 'lunara-film' ); ?></span>
+								</button>
+							<?php endif; ?>
+						</div>
 						<ul class="lunara-debrief-recent-pairs">
 							<?php foreach ( $debrief_entry['pairs'] as $debrief_pair ) : ?>
 								<?php if ( ! isset( $debrief_roles[ $debrief_pair['role'] ] ) ) { continue; } ?>
