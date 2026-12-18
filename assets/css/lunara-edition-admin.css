@@ -1,0 +1,170 @@
+/*
+ * Lunara Film: Appearance > Edition (inc/edition-admin.php).
+ *
+ * Plain wp-admin components. Square corners. Navy and gold only in the small
+ * header band. No text under 13px. Loaded on this one admin screen only.
+ */
+
+.lunara-edition-admin {
+	max-width: 960px;
+}
+
+/* The header band: the one place with the house colours. */
+.lunara-edition-admin .lunara-edition-admin__band {
+	display: flex;
+	align-items: baseline;
+	gap: 16px;
+	margin: 12px 0 16px;
+	padding: 14px 20px;
+	background: #0a1520;
+	border-bottom: 3px solid #c9a961;
+	border-radius: 0;
+}
+
+.lunara-edition-admin .lunara-edition-admin__band h1 {
+	margin: 0;
+	padding: 0;
+	color: #fafbfc;
+	font-size: 23px;
+	font-weight: 400;
+	line-height: 1.3;
+}
+
+.lunara-edition-admin .lunara-edition-admin__name {
+	color: #c9a961;
+	font-size: 13px;
+	font-weight: 600;
+	letter-spacing: 0.12em;
+}
+
+/* Square corners on every wp-admin component of this screen. */
+.lunara-edition-admin .button,
+.lunara-edition-admin .notice,
+.lunara-edition-admin .widefat,
+.lunara-edition-admin code {
+	border-radius: 0;
+}
+
+.lunara-edition-admin h2 {
+	margin: 28px 0 8px;
+	font-size: 18px;
+}
+
+.lunara-edition-admin h3 {
+	margin: 24px 0 8px;
+	font-size: 15px;
+}
+
+.lunara-edition-admin p,
+.lunara-edition-admin li,
+.lunara-edition-admin td,
+.lunara-edition-admin th {
+	font-size: 14px;
+	line-height: 1.55;
+}
+
+.lunara-edition-admin .lunara-edition-admin__live {
+	font-size: 18px;
+}
+
+.lunara-edition-admin .notice.inline {
+	margin: 12px 0;
+}
+
+/* The actions: one row on a wide screen, one column on a phone. */
+.lunara-edition-admin .lunara-edition-admin__actions {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 12px;
+	margin: 12px 0;
+}
+
+.lunara-edition-admin .lunara-edition-admin__form {
+	margin: 0;
+}
+
+.lunara-edition-admin .lunara-edition-admin__actions .button {
+	min-height: 44px;
+	padding: 0 18px;
+	font-size: 14px;
+	line-height: 42px;
+}
+
+.lunara-edition-admin .lunara-edition-admin__list,
+.lunara-edition-admin .lunara-edition-admin__steps {
+	margin: 8px 0 16px 22px;
+	max-width: 760px;
+}
+
+.lunara-edition-admin .lunara-edition-admin__list {
+	list-style: disc;
+}
+
+.lunara-edition-admin .lunara-edition-admin__steps {
+	list-style: decimal;
+}
+
+.lunara-edition-admin .lunara-edition-admin__list li,
+.lunara-edition-admin .lunara-edition-admin__steps li {
+	margin: 0 0 6px;
+}
+
+/* The readiness table. */
+.lunara-edition-admin .lunara-edition-admin__table {
+	margin: 12px 0 20px;
+}
+
+.lunara-edition-admin .lunara-edition-admin__table th,
+.lunara-edition-admin .lunara-edition-admin__table td {
+	padding: 9px 12px;
+	vertical-align: middle;
+}
+
+.lunara-edition-admin .lunara-edition-admin__group th {
+	background: #f0f0f1;
+	border-top: 1px solid #c3c4c7;
+	font-weight: 600;
+}
+
+.lunara-edition-admin .lunara-edition-admin__sheet,
+.lunara-edition-admin .lunara-edition-admin__note {
+	margin-left: 10px;
+	color: #50575e;
+	font-size: 13px;
+	font-weight: 400;
+}
+
+/* The status is a word. The weight and the mark only support the word. */
+.lunara-edition-admin .lunara-edition-admin__ready {
+	font-weight: 600;
+}
+
+.lunara-edition-admin .lunara-edition-admin__ready::before {
+	content: "\2713\00a0";
+}
+
+.lunara-edition-admin .lunara-edition-admin__classic {
+	color: #50575e;
+}
+
+.lunara-edition-admin .lunara-edition-admin__classic::before {
+	content: "\2013\00a0";
+}
+
+@media (max-width: 600px) {
+	.lunara-edition-admin .lunara-edition-admin__band {
+		display: block;
+	}
+
+	.lunara-edition-admin .lunara-edition-admin__actions {
+		display: block;
+	}
+
+	.lunara-edition-admin .lunara-edition-admin__actions .button {
+		display: block;
+		width: 100%;
+		margin: 0 0 10px;
+		text-align: center;
+	}
+}

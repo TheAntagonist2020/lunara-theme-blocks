@@ -1,4 +1,5 @@
 <?php
+if ( function_exists( 'lunara_edition_shell' ) && lunara_edition_shell( 'header' ) ) { return; } // An edition route prints its own header. Classic: no effect.
 /**
  * Blocksy-powered header shell for the Lunara child theme.
  *

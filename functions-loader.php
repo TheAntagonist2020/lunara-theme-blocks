@@ -22,6 +22,8 @@ require_once $lunara_inc . 'render-timing.php';
 
 // Layer 0 — Foundation (no dependencies).
 require_once $lunara_inc . 'setup.php';
+require_once $lunara_inc . 'edition.php'; // Switchable editions. Inert while the switch is "classic".
+require_once $lunara_inc . 'edition-admin.php'; // The owner switch: Appearance > Edition. Prints nothing on a public page.
 require_once $lunara_inc . 'helpers.php';
 require_once $lunara_inc . 'archive-urls.php'; // 3.2.143: archive sort and filter base URLs.
 require_once $lunara_inc . 'attachment-lookups.php'; // 3.2.143: attachment IDs without the slow scan.

@@ -20,11 +20,22 @@
  * The live probe intentionally sends no Cache-Control or Pragma request
  * headers: a cache-bypassing request would mask exactly the stale-cache
  * identity split this sentinel exists to detect.
+ *
+ * Editions (docs/EDITION-2027.md). The contracts above read the classic
+ * Journal markup. `--expected-edition <name>` states the edition that the page
+ * must report in its <body> class, and selects the edition profile
+ * (lunara-edition-gate-profile.js). The default is `classic`: the classic
+ * contracts, unchanged, plus one contract that fails when the page reports an
+ * edition. The gate never takes the profile from the page alone.
  */
 
 const fs = require('node:fs');
+const editionProfile = require('./lunara-edition-gate-profile.js');
 
 const CANONICAL_JOURNAL_URL = 'https://lunarafilm.com/journal/';
+const CLASSIC_EDITION = 'classic';
+const EDITION_ROUTE_SLUG = 'journal';
+const EDITION_MINIMUM_HEADLINES = 1;
 const EXPECTED_CARD_COUNT = 8;
 const EXPECTED_LEAD_COUNT = 1;
 const APPROVED_DEFAULT_LABEL_TOKEN = 'tiempos-text';
@@ -120,10 +131,17 @@ function analyzeJournalCanonicalCoherency({
 	expectedVersion,
 	expectedLabelToken = APPROVED_DEFAULT_LABEL_TOKEN,
 	expectedCardCount = EXPECTED_CARD_COUNT,
+	expectedEdition = CLASSIC_EDITION,
+	minimumHeadlineCount = EDITION_MINIMUM_HEADLINES,
 }) {
+	if (expectedEdition !== CLASSIC_EDITION) {
+		return analyzeJournalEditionCoherency({ url, finalUrl, statusCode, html, expectedVersion, expectedEdition, minimumHeadlineCount });
+	}
+
 	const contracts = {
 		'canonical-request-identity': false,
 		'canonical-response-identity': false,
+		'edition-identity': false,
 		'theme-version-binding': false,
 		'journal-modern-root-identity': false,
 		'journal-zero-legacy-roots': false,
@@ -180,6 +198,15 @@ function analyzeJournalCanonicalCoherency({
 		return finalizeVerdict(contracts, failures, detail);
 	}
 	const headHtml = document.slice(0, bodyIndex);
+
+	// This run expects the classic design. A page that reports an edition is
+	// not judged as a broken classic page: the failure names the real cause.
+	const reportedEdition = editionProfile.classicEditionIdentity(document);
+	detail.reportedEdition = reportedEdition.edition;
+	contracts['edition-identity'] = reportedEdition.ok;
+	if (!reportedEdition.ok) {
+		fail('edition-identity', reportedEdition.message);
+	}
 
 	if (typeof expectedVersion !== 'string' || expectedVersion.trim() === '') {
 		fail('theme-version-binding', 'an expected deployed theme version is required; failing closed');
@@ -319,6 +346,91 @@ function finalizeVerdict(contracts, failures, detail) {
 	return { coherent, contracts, failures, detail };
 }
 
+/**
+ * The edition profile of the same route: one captured response from the
+ * anonymous canonical `/journal/`, judged as an edition page.
+ *
+ * The request and response identity are the classic ones. The shared edition
+ * contracts hold the page identity, the version binding (the build stamp),
+ * zero classic roots, the two edition sheets before <body>, no classic route
+ * CSS, one main and one h1, and in-page links that resolve. The route
+ * contract is the headline census: every story headline in <main> (an h2, h3
+ * or h4 that holds a link) has text, and at least `minimumHeadlineCount`
+ * exist. It is the edition form of the classic blank-card census.
+ */
+function analyzeJournalEditionCoherency({
+	url,
+	finalUrl = url,
+	statusCode,
+	html,
+	expectedVersion,
+	expectedEdition,
+	minimumHeadlineCount = EDITION_MINIMUM_HEADLINES,
+}) {
+	const contracts = {
+		'canonical-request-identity': false,
+		'canonical-response-identity': false,
+	};
+	const failures = [];
+	const detail = { profile: 'edition', headlineCount: 0, blankHeadlineCount: 0, minimumHeadlineCount };
+	const fail = (contract, message) => {
+		failures.push(contract + ': ' + message);
+	};
+
+	contracts['canonical-request-identity'] = isCanonicalJournalUrl(url);
+	if (!contracts['canonical-request-identity']) {
+		fail('canonical-request-identity', 'the gate only accepts the exact anonymous no-query ' + CANONICAL_JOURNAL_URL + ' URL; got ' + String(url));
+	}
+
+	contracts['canonical-response-identity'] = statusCode === 200 && isCanonicalJournalUrl(finalUrl);
+	if (statusCode !== 200) {
+		fail('canonical-response-identity', 'expected HTTP 200, got ' + String(statusCode));
+	} else if (!isCanonicalJournalUrl(finalUrl)) {
+		fail('canonical-response-identity', 'the response settled off the canonical route: ' + String(finalUrl));
+	}
+
+	const shared = editionProfile.analyzeEditionPage({
+		html,
+		expectedEdition,
+		expectedVersion,
+		routeSlug: EDITION_ROUTE_SLUG,
+		classicRootClasses: [JOURNAL_ROOT_CLASS],
+		// The Studio variables block only holds custom properties, so it is not listed.
+		classicAssetIds: [STRUCTURAL_SEED_STYLE_ID, ROUTE_STYLESHEET_LINK_ID, LEGACY_STUDIO_STYLE_ID],
+	});
+	Object.assign(contracts, shared.contracts);
+	Object.assign(detail, shared.detail);
+	failures.push(...shared.failures);
+
+	contracts['edition-nonblank-headlines'] = false;
+	if (!Number.isInteger(minimumHeadlineCount) || minimumHeadlineCount < 1 || minimumHeadlineCount > 60) {
+		fail('edition-nonblank-headlines', 'minimumHeadlineCount must be an integer between 1 and 60; failing closed');
+		return finalizeVerdict(contracts, failures, detail);
+	}
+
+	const document = typeof html === 'string' ? html : '';
+	const main = (document.match(/<main\b[^>]*>[\s\S]*?<\/main>/i) || [''])[0];
+	const headings = main.match(/<(h[2-4])\b[^>]*>[\s\S]*?<\/\1>/gi) || [];
+	for (const heading of headings) {
+		if (!/<a\b[^>]*\bhref\s*=/i.test(heading)) {
+			continue; // A section head, not a story headline.
+		}
+		detail.headlineCount += 1;
+		if (editionProfile.visibleTextContent(heading) === '') {
+			detail.blankHeadlineCount += 1;
+		}
+	}
+	contracts['edition-nonblank-headlines'] = detail.headlineCount >= minimumHeadlineCount && detail.blankHeadlineCount === 0;
+	if (detail.headlineCount < minimumHeadlineCount) {
+		fail('edition-nonblank-headlines', 'expected at least ' + minimumHeadlineCount + ' story headline(s) in <main>, found ' + detail.headlineCount);
+	}
+	if (detail.blankHeadlineCount !== 0) {
+		fail('edition-nonblank-headlines', detail.blankHeadlineCount + ' story headline(s) have no text');
+	}
+
+	return finalizeVerdict(contracts, failures, detail);
+}
+
 async function fetchCanonicalJournal() {
 	const response = await fetch(CANONICAL_JOURNAL_URL, {
 		redirect: 'follow',
@@ -347,7 +459,12 @@ const USAGE_ERROR_EXIT = 2;
 const REPLAY_COHERENT_EXIT = 3;
 
 function parseArgs(argv) {
-	const args = { expectedLabelToken: APPROVED_DEFAULT_LABEL_TOKEN, expectedCardCount: EXPECTED_CARD_COUNT };
+	const args = {
+		expectedLabelToken: APPROVED_DEFAULT_LABEL_TOKEN,
+		expectedCardCount: EXPECTED_CARD_COUNT,
+		expectedEdition: CLASSIC_EDITION,
+		minimumHeadlineCount: EDITION_MINIMUM_HEADLINES,
+	};
 	for (let i = 0; i < argv.length; i += 1) {
 		const flag = argv[i];
 		if (flag === '--expected-version') {
@@ -356,6 +473,10 @@ function parseArgs(argv) {
 			args.expectedLabelToken = argv[++i];
 		} else if (flag === '--expected-cards') {
 			args.expectedCardCount = Number(argv[++i]);
+		} else if (flag === '--expected-edition') {
+			args.expectedEdition = argv[++i];
+		} else if (flag === '--minimum-headlines') {
+			args.minimumHeadlineCount = Number(argv[++i]);
 		} else if (flag === '--replay-html-file') {
 			args.replayHtmlFile = argv[++i];
 		} else if (flag === '--replay-final-url') {
@@ -368,6 +489,9 @@ function parseArgs(argv) {
 	}
 	if (typeof args.expectedVersion !== 'string' || args.expectedVersion.trim() === '') {
 		throw new Error('--expected-version is required: pass the deployed theme version this HTML must match.');
+	}
+	if (!editionProfile.isEditionName(args.expectedEdition)) {
+		throw new Error('--expected-edition needs an edition name: classic, or the edition that is live (for example 2027).');
 	}
 	if (args.replayHtmlFile) {
 		// Replay provenance must be stated, never fabricated: a capture's real
@@ -389,7 +513,8 @@ async function main() {
 		args = parseArgs(process.argv.slice(2));
 	} catch (error) {
 		process.stderr.write(String(error.message) + '\n');
-		process.stderr.write('Usage: node lunara-journal-canonical-coherency-gate.js --expected-version <version> [--expected-label-token <token>] [--expected-cards <1-24>] [--replay-html-file <path> --replay-status <code> --replay-final-url <url>]\n');
+		process.stderr.write('Usage: node lunara-journal-canonical-coherency-gate.js --expected-version <version> [--expected-edition <classic|name>] [--expected-label-token <token>] [--expected-cards <1-24>] [--minimum-headlines <1-60>] [--replay-html-file <path> --replay-status <code> --replay-final-url <url>]\n');
+		process.stderr.write('--expected-edition: the edition the page must report. Default classic. --expected-label-token and --expected-cards belong to the classic profile; --minimum-headlines belongs to the edition profile.\n');
 		process.stderr.write('Exit codes: 0 live coherent (the only deployment proof); 1 incoherent; 2 usage error; 3 replay coherent (diagnostic only, never proof).\n');
 		process.exitCode = USAGE_ERROR_EXIT;
 		return;
@@ -424,9 +549,11 @@ async function main() {
 		expectedVersion: args.expectedVersion,
 		expectedLabelToken: args.expectedLabelToken,
 		expectedCardCount: args.expectedCardCount,
+		expectedEdition: args.expectedEdition,
+		minimumHeadlineCount: args.minimumHeadlineCount,
 	});
 	const proof = mode === 'live' && verdict.coherent;
-	process.stdout.write(JSON.stringify({ mode, proof, ...verdict }, null, 2) + '\n');
+	process.stdout.write(JSON.stringify({ mode, proof, expectedEdition: args.expectedEdition, ...verdict }, null, 2) + '\n');
 	if (!verdict.coherent) {
 		process.exitCode = INCOHERENT_EXIT;
 	} else {
@@ -454,6 +581,10 @@ module.exports = {
 	STRUCTURAL_SEED_STYLE_ID,
 	ROUTE_STYLESHEET_LINK_ID,
 	LEGACY_STUDIO_STYLE_ID,
+	CLASSIC_EDITION,
+	EDITION_ROUTE_SLUG,
 	isCanonicalJournalUrl,
 	analyzeJournalCanonicalCoherency,
+	analyzeJournalEditionCoherency,
+	parseArgs,
 };

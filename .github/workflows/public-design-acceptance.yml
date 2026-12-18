@@ -11,6 +11,11 @@ on:
         description: Deployed companion Ledger version to verify after release
         required: true
         type: string
+      expected_edition:
+        description: Edition that every public route must report (classic, or the edition that is live, for example 2027)
+        required: false
+        default: classic
+        type: string
 
 permissions:
   contents: read
@@ -30,6 +35,7 @@ jobs:
           LUNARA_BROWSER_EXECUTABLE: /usr/bin/google-chrome
           LUNARA_EXPECTED_THEME_VERSION: ${{ inputs.expected_theme_version }}
           LUNARA_EXPECTED_LEDGER_VERSION: ${{ inputs.expected_ledger_version }}
+          LUNARA_EXPECTED_EDITION: ${{ inputs.expected_edition }}
         run: node tests/tools/lunara-public-design-watch.cjs
       - uses: actions/upload-artifact@v6
         if: always()

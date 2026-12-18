@@ -273,7 +273,7 @@ function brand_check_inline_html( $rel, $line, $html, $lines, &$mode ) {
 	}
 }
 
-$php = array_merge( glob( $root . '/*.php' ), glob( $root . '/inc/*.php' ), glob( $root . '/inc/*/*.php' ) ?: array(), glob( $root . '/template-parts/*.php' ) ?: array() );
+$php = array_merge( glob( $root . '/*.php' ), glob( $root . '/inc/*.php' ), glob( $root . '/inc/*/*.php' ) ?: array(), glob( $root . '/template-parts/*.php' ) ?: array(), glob( $root . '/edition-*/*.php' ) ?: array(), glob( $root . '/edition-*/*/*.php' ) ?: array() );
 $js  = array_filter( array_merge( glob( $root . '/assets/js/*.js' ), glob( $root . '/assets/js/*/*.js' ) ?: array() ), function ( $f ) { return ! preg_match( '/\.(min|bundle)\.js$/', $f ); } );
 $css = array_filter( array_merge( array( $root . '/style.css' ), glob( $root . '/assets/css/*.css' ) ), function ( $f ) { return ! preg_match( '/\.min\.css$/', $f ); } );
 

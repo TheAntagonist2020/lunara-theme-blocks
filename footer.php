@@ -1,4 +1,5 @@
 <?php
+if ( function_exists( 'lunara_edition_shell' ) && lunara_edition_shell( 'footer' ) ) { return; } // An edition route prints its own footer. Classic: no effect.
 /**
  * Blocksy-powered footer shell for the Lunara child theme.
  *

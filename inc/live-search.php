@@ -97,7 +97,8 @@ if ( ! function_exists( 'lunara_search_command_template_redirect' ) ) {
 
 		status_header( 200 );
 
-		$template = locate_template( 'search.php' );
+		// The filter lets an edition supply its own search template (inc/edition.php).
+		$template = apply_filters( 'lunara_search_command_template', locate_template( 'search.php' ) );
 		if ( $template ) {
 			include $template;
 			exit;
