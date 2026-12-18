@@ -25,7 +25,7 @@ const assert = (ok, message, detail) => { checks++; if (!ok) { console.error(JSO
     try {
         for (const width of [320, 390, 900, 1366, 1440]) {
             const page = await browser.newPage({ viewport: { width, height: 1000 }, javaScriptEnabled: false });
-            await page.setContent(`<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><style>*,*::before,*::after{box-sizing:border-box}body{margin:0}</style><style>${css}</style></head><body class="home"><main class="lunara-front-page">${html}</main></body></html>`, { waitUntil: 'load' });
+            await page.setContent(`<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><style>*,*::before,*::after{box-sizing:border-box}body{margin:0;background:#0a1520}</style><style>${css}</style></head><body class="home"><main class="lunara-front-page">${html}</main></body></html>`, { waitUntil: 'load' });
             const d = await page.evaluate(() => {
                 const r = s => { const e = document.querySelector(s); if (!e) return null; const b = e.getBoundingClientRect(); return { left: b.left, right: b.right, top: b.top, bottom: b.bottom, width: b.width, height: b.height }; };
                 const items = [...document.querySelectorAll('.lunara-home-running-order-item')];
@@ -69,14 +69,14 @@ const assert = (ok, message, detail) => { checks++; if (!ok) { console.error(JSO
             assert(d.scroll <= width + 1, `${label}: no document overflow`, d);
             assert(d.routes.bottom <= d.section.top + 1 && d.head.bottom <= d.grid.top, `${label}: the wall follows the masthead, head before grid`, d);
             assert(d.items === 12 && d.columns === columnsFor(width) && d.itemWidths.length <= 2 && Math.abs(d.itemWidths[0] - (d.itemWidths[1] ?? d.itemWidths[0])) <= 1, `${label}: ${columnsFor(width)} equal columns`, d);
-            assert(Math.abs(d.inner.left - d.masthead.left) <= 1 && Math.abs(d.inner.right - d.masthead.right) <= 1, `${label}: the wall shares Now Showing's edges`, d);
+            assert(Math.abs((d.inner.left + d.inner.right) / 2 - width / 2) <= 1 && d.inner.width <= 1321, `${label}: the wall sits centered on the 1320px editorial measure`, d);
             assert(d.frames.length === 12 && d.frames.every(f => Math.abs(f.ratio - 2 / 3) < .02) && d.frames.every(f => f.text ? f.hasText && !f.hasImg : f.hasImg), `${label}: every frame is 2:3, a poster or a text card, never empty`, d);
             assert(d.linksPerItem.length === 1 && d.linksPerItem[0] === 1 && d.textOutsideLink === 0, `${label}: each card is one link`, d);
-            assert(d.textFrameCentered !== null && d.textFrameCentered <= 2 && d.frameBackground === 'rgb(231, 223, 209)', `${label}: a text card centers its title on the warm archival plate color`, d);
+            assert(d.textFrameCentered !== null && d.textFrameCentered <= 2 && d.frameBackground === 'rgb(15, 29, 46)', `${label}: a text card centers its title on the screening-room slate surface`, d);
             assert(d.titleFont.startsWith('"GT Sectra Display"') && d.filmFont.startsWith('"GT Sectra Display"') && d.takeFont.startsWith('"Tiempos Text"') && d.takeStyle === 'italic', `${label}: GT Sectra for the title and film, Tiempos italic for the take`, d);
-            assert(d.kickerTransform === 'uppercase' && d.kickerSpacing > 0 && d.kickerColor === 'rgb(111, 86, 26)', `${label}: the kicker is letterspaced accessible antique-gold capitals on ivory`, d);
+            assert(d.kickerTransform === 'uppercase' && d.kickerSpacing > 0 && d.kickerColor === 'rgb(201, 169, 97)', `${label}: the kicker is letterspaced Oscar Gold capitals`, d);
             assert(d.takeSize >= 16 && d.starSize >= 15 && d.filmSizes.length && d.filmSizes.every(v => v >= 17) && d.all.height >= 44, `${label}: the film reads at 17px or more, the take at 16px, the stars at 15px, and the count link keeps a 44px target`, d);
-            assert(d.takeContrast >= 10, `${label}: the take reads at 10:1 or better against the archival ivory spread`, d.takeContrast);
+            assert(d.takeContrast >= 10, `${label}: the take reads at 10:1 or better against the midnight cinema ground`, d.takeContrast);
             assert(d.posterFit === 'cover' && d.posterLoading === 'lazy', `${label}: posters cover their frame and load lazily`, d);
             if (width <= 820) assert(d.all.left <= d.head.left + 1 && d.all.top >= d.head.top, `${label}: the count link stacks under the title on phones`, d);
             else assert(d.all.right >= d.head.right - 1 && d.all.left > d.head.left + d.head.width / 2, `${label}: the count link sits right of the title`, d);

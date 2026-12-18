@@ -148,7 +148,9 @@ check_delivery( 90 === $off_override[0]['attachment_id'] && '/tests/fixtures/hom
 configure( 'journal', array( 'mode' => 'manual', 'slides' => $manual ) );
 check_delivery( array_column( lunara_home_carousel_slides( 'journal' ), 'post_id' ) === array( 3 ), 'Manual Journal must reject review sources too.' );
 $html = lunara_render_homepage_journal_lane();
-check_delivery( str_contains( $html, 'data-lunara-journal-carousel' ) && str_contains( $html, '<time datetime=' ) && str_contains( $html, 'is-full-frame' ), 'Live Journal entrypoint must emit cards, dates and framing.' );
+check_delivery( str_contains( $html, 'is-asymmetric-newsroom' ) && str_contains( $html, '<time datetime=' ) && str_contains( $html, 'is-full-frame' ), 'Live Journal entrypoint must emit asymmetric newsroom cards, dates and framing.' );
+$carousel_journal_html = lunara_render_home_journal_carousel();
+check_delivery( str_contains( $carousel_journal_html, 'data-lunara-journal-carousel' ) && str_contains( $carousel_journal_html, '<time datetime=' ) && str_contains( $carousel_journal_html, 'is-full-frame' ), 'Splide Journal carousel helper must emit cards, dates and framing.' );
 configure( 'hero', array( 'mode' => 'manual', 'slides' => array() ) );
 check_delivery( lunara_render_cinematic_hero_carousel() === '' && lunara_resolve_home_cinematic_hero_lcp_data() === array(), 'Empty manual hero must hide and suppress stale preload/fallback.' );
 configure( 'hero', array( 'mode' => 'manual', 'slides' => array( array( 'post_id' => 1 ) ), 'autoplay' => 0 ) );
@@ -206,7 +208,17 @@ check_delivery( $legacy_html === lunara_render_homepage_latest_reviews( $legacy_
 lunara_enqueue_homepage_editor_card_assets();
 check_delivery( false === $GLOBALS['localized_block_config']['reviewsCarouselAdopted'] && str_contains( $GLOBALS['localized_block_config']['sections']['lunara/latest-reviews']['editUrl'], 'surface=homepage-structure' ), 'Restoring option absence also re-enables the old block editing owner.' );
 
-if ( in_array( '--fixture', $argv ?? array(), true ) || in_array( '--legacy-fixture', $argv ?? array(), true ) ) {
+if ( in_array( '--newsroom-fixture', $argv ?? array(), true ) ) {
+	$GLOBALS['posts'][1]->post_status = 'publish';
+	$GLOBALS['posts'][3]->post_title = 'Cannes & Venice Autumn Preview: Seven Studio Gambles Reshape the Season';
+	$GLOBALS['posts'][5]->post_title = 'IMAX 70mm Print Run Doubles Ahead of Winter Theatrical Corridor';
+	$GLOBALS['posts'][7]->post_title = 'Academy Branch Screening Schedule Signals Early International Surge';
+	$GLOBALS['posts'][9]->post_title = 'North Texas Independent Circuit Adds Three Repertory Restorations';
+	$GLOBALS['posts'][11]->post_title = 'Cinematographers Guild Roundtable Spotlights Large-Format Anamorphic Lenses';
+	$fixture = array(); foreach ( array( 3,5,7,9,11 ) as $id ) { $fixture[] = array( 'post_id' => $id, 'image_id' => 90 ); }
+	configure( 'journal', array( 'mode' => 'manual', 'slides' => $fixture, 'heading' => 'Fresh movement from the Lunara Film Journal' ) );
+	echo lunara_render_homepage_journal_lane();
+} elseif ( in_array( '--fixture', $argv ?? array(), true ) || in_array( '--legacy-fixture', $argv ?? array(), true ) ) {
 	$GLOBALS['posts'][1]->post_status = 'publish';
 	$GLOBALS['posts'][3]->post_title = 'A long headline about the current film scene that should stay readable on a small screen';
 	$fixture = array(); foreach ( array( 3,5,7,9,11,1 ) as $id ) { $fixture[] = array( 'post_id' => $id, 'image_id' => 1 === $id ? 0 : 90 ); }
@@ -217,6 +229,6 @@ if ( in_array( '--fixture', $argv ?? array(), true ) || in_array( '--legacy-fixt
 	configure( 'reviews', array( 'mode' => 'manual', 'slides' => $review_fixture, 'heading' => 'Latest Reviews' ) );
 	if ( in_array( '--legacy-fixture', $argv ?? array(), true ) ) { unset( $GLOBALS['options']['lunara_home_hero_carousel'] ); }
 	echo '<!doctype html><html><head>' . $hero_geometry_seed . '<meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/assets/vendor/splide/splide-core.min.css"><link rel="stylesheet" href="/assets/css/lunara-home-modules.css"><link rel="stylesheet" href="/assets/css/lunara-cinematic-home.css"><link rel="stylesheet" href="/assets/css/lunara-home-carousels.css"><style>body{margin:0;background:#07111b;color:#fafbfc;font-family:Georgia,serif}main{max-width:1440px;margin:auto}.lunara-home-curated-journal{margin:60px 20px;padding:30px}.lunara-home-curated-hero{height:auto;min-height:420px}</style></head><body class="home"><main>';
-	echo lunara_render_cinematic_hero_carousel() . lunara_render_homepage_latest_reviews() . lunara_render_homepage_journal_lane();
+	echo lunara_render_cinematic_hero_carousel() . lunara_render_homepage_latest_reviews() . lunara_render_home_journal_carousel();
 	echo '</main><script src="/assets/vendor/splide/splide.min.js"></script><script src="/assets/js/lunara-hero-carousel.js"></script><script src="/assets/js/lunara-home-carousels.js"></script></body></html>';
 } else { echo "Homepage carousel delivery: {$checks} checks passed.\n"; }

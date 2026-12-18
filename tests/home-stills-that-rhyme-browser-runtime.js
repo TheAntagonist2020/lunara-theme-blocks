@@ -17,7 +17,7 @@ const fixtures = {
     posters: execFileSync('php', [path.join(__dirname, 'home-stills-that-rhyme-runtime.php'), '--fixture'], { encoding: 'utf8' }),
     stills: execFileSync('php', [path.join(__dirname, 'home-stills-that-rhyme-runtime.php'), '--fixture=stills'], { encoding: 'utf8' }),
 };
-const css = ['style.css', 'assets/css/lunara-shell.css', 'assets/css/lunara-home-modules.css', 'assets/css/lunara-home-stills-that-rhyme.css', 'assets/css/lunara-public-guardrails.css'].map(f => fs.readFileSync(path.join(root, f), 'utf8')).join('\n');
+const css = ['style.css', 'assets/css/lunara-shell.css', 'assets/css/lunara-home-modules.css', 'assets/css/lunara-home-stills-that-rhyme.css', 'assets/css/lunara-public-guardrails.css', 'assets/css/lunara-editorial-cinema.css'].map(f => fs.readFileSync(path.join(root, f), 'utf8')).join('\n');
 const still = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900"><rect width="1600" height="900" fill="#1c2633"/></svg>');
 let checks = 0;
 const assert = (ok, message, detail) => { checks++; if (!ok) { console.error(JSON.stringify(detail, null, 1)); throw new Error(message); } };
@@ -69,8 +69,12 @@ const assert = (ok, message, detail) => { checks++; if (!ok) { console.error(JSO
             if (media === 'posters') assert(d.frames.filter(f => f.empty).length === 1 && d.textCard && d.textCard.titleInside && d.textCard.bg === 'rgb(15, 29, 46)' && d.textCard.titleFont.startsWith('"GT Sectra Display"'), `${label}: the film without a poster is a typographic plate on the surface colour`, d);
             else assert(d.frames.every(f => !f.empty) && !d.textCard, `${label}: every frame holds a still`, d);
             assert(d.pairings.length === 3 && d.pairings.map(p => p.role).join('|') === 'Theme Echo|Counter Program|Career Context', `${label}: three pairings, full role names, Method order`, d);
-            assert(d.three.top >= d.review.bottom - 1 && d.review.width <= (media === 'stills' ? 860 : 260) + 1 && Math.abs((d.review.left + d.review.right) / 2 - width / 2) <= 1, `${label}: the reviewed film leads, centered, at its face's width; the three follow beneath`, d);
-            assert(d.head.bottom <= d.grid.top + 1 && Math.abs((d.grid.left + d.grid.right) / 2 - width / 2) <= 1 && Math.abs((d.head.left + d.head.right) / 2 - width / 2) <= 1, `${label}: the head sits above a centered grid`, d);
+            if (media === 'posters' && width >= 960) {
+                assert(d.three.left >= d.review.right - 1 && d.review.width >= 240 && d.review.width <= 420 && d.review.top < d.three.bottom, `${label}: 4-up widescreen marquee places the reviewed dossier left of the three pairings`, d);
+            } else {
+                assert(d.three.top >= d.review.bottom - 1 && d.review.width <= (media === 'stills' ? 860 : 260) + 1 && Math.abs((d.review.left + d.review.right) / 2 - width / 2) <= 1, `${label}: the reviewed film leads, centered, at its face's width; the three follow beneath`, d);
+            }
+            assert(d.head.bottom <= d.grid.top + 1 && Math.abs((d.grid.left + d.grid.right) / 2 - width / 2) <= 1, `${label}: the head sits above a centered grid`, d);
             assert(d.titleFont.startsWith('"GT Sectra Display"') && d.titleSize >= 30, `${label}: the title line is GT Sectra`, d);
             assert(d.kickerSize >= 13 && d.roleSize >= 13 && d.roleText === 'Theme Echo', `${label}: kicker and the full role name are at least 13px`, d);
             assert(d.questionStyle === 'italic' && d.questionFont.startsWith('"Tiempos Text"'), `${label}: the Method question is reading italic`, d);

@@ -1026,10 +1026,10 @@ if ( ! function_exists( 'lunara_image_sizes_for' ) ) {
             'pair-card'            => '(max-width: 640px) 96px, 128px',
             'related-grid'         => '(max-width: 640px) 96px, 112px',
             'front-desk-companion' => '(max-width: 820px) calc(100vw - 64px), (max-width: 1100px) 440px, (max-width: 1280px) 340px, 420px',
-            'front-desk-lead'      => '(max-width: 820px) calc(100vw - 36px - max(32px, 8vw)), min(calc(93.2vw - clamp(32px, 8vw, 96px)), 1320px)',
-            // A covering still needs its frame's width or the width of its
-            // 16:9 source scaled to the frame's height, whichever is greater.
-            'front-door'           => '(max-width: 640px) max(calc(100vw - 36px - max(32px, 8vw)), 365px), (max-width: 820px) 410px, clamp(409px, 37.33vw, 498px)',
+            'front-desk-lead'      => '100vw',
+            // Edge-to-edge 3-pillar marquee strip: 100vw to 640px, 2-up to 820px, 3-up above,
+            // floored at the 16:9 cover width of the door height.
+            'front-door'           => '(max-width: 640px) 100vw, (max-width: 820px) max(calc((100vw - 1px) / 2), 392px), max(calc((100vw - 2px) / 3), 427px)',
             // 3.2.156: the Film Index and the Talent Index cards (one column
             // to 389px, then a fluid auto-fill grid of 158px minimums: 172-241px
             // two-up, 175-187px three-up, 163-194px four-up, 166-172px from
