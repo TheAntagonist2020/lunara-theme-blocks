@@ -25,6 +25,15 @@ there; `AGENTS.md` is the single canonical copy.)
 
 ---
 
+## 2026-12-18 — Theme 3.4.1: Authentic Crescent-Aperture Logo & Connected Debrief Constellation Stage (merged, pending deploy)
+
+- **Shipped:**
+  - [Theme 3.4.1](https://github.com/TheAntagonist2020/lunara-theme-blocks/pull/360) (`243706d9`, candidate `14eaf737`, all 9 PR checks green on run `50252196619`) — Bundled Dalton's official sculpted brushed-gold 5-blade crescent-aperture RGBA master (`assets/images/lunara-film-icon-160.png`, `lunara-film-icon-320.png`) and `#020611` obsidian-navy emblem (`lunara-film-social-icon-512.png`, `lunara-film-apple-touch-180.png`, `lunara-film-favicon-32.png`) across Header Command, Homepage Cinema Masthead, Footer, OpenGraph/Twitter social fallbacks, `wp_head` icon fallbacks, and Google Rich Results `Review` / `NewsArticle` `Organization` `publisher.logo` JSON-LD (retiring legacy wide `1663×490` `custom_logo` lockups automatically); promoted `/debrief/`'s Theater-Obsidian Constellation Stage (`specimen`) immediately below the Hero (syncing Site Studio `debrief-method` section markers), restored & supercharged its `0px` square double-aperture gold breathing halo, signature-color spoke beams (**Theme Echo** gold, **Counter Program** terracotta, **Career Context** projection blue) with traveling light pulses, closing critical triangle, hover/focus move spotlighting readout deck, and `#050b12`-on-gold `READ FULL REVIEW →` CTA; and connected all featured Recent Debriefs below (`LUNARA_DEBRIEF_ORBIT_MAX_SLIDES = 12`) bidirectionally via named film marquee tabs and `PROJECT IN STAGE ↑` / `PROJECTING ABOVE` controls.
+- **Live:** `3.4.0` was deployed and inspected live by Dalton on 2026-12-17/18; `lunara-theme-blocks` `3.4.1` (`243706d9`) is merged to `main` and ready for standalone Theme manual deployment on WordPress.com.
+- **Holding:** Awaiting Dalton's specific editorial/UX direction on his full-page Oscars Ceremony Dossier screenshot (`image.png`) before opening any `lunara-plugin-oscars-ledger` branch. All unrelated open PRs across every repository remain untouched.
+- **Next:** 1) Trigger manual WordPress.com deployment of `lunara-theme-blocks` `3.4.1` (`243706d9`), purge edge cache, and verify live authentic 5-blade crescent-aperture mark on `/`, sticky header, and `/debrief/`'s top Theater-Obsidian Constellation Stage + `PROJECT IN STAGE ↑` row sync. 2) Apply Dalton's confirmed Ceremony Dossier (`lunara-plugin-oscars-ledger`) changes once clarified.
+- **Found, not fixed:** None blocking.
+
 ## 2026-12-18 — Theme 3.4.0: Full-Bleed Dark Cinema Stage, Eclipse-Ring Masthead Lockup & Asymmetric Editorial Grid (merged, pending deploy)
 
 - **Shipped:**
