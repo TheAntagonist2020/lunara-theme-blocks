@@ -235,7 +235,7 @@ foreach ( $full_role_names as $role_name ) {
     dm_assert( false !== strpos( $why_text, $role_name ), 'Default Method explanation names ' . $role_name . '.' );
 }
 preg_match_all( '/data-lunara-site-studio-section="([a-z-]+)"/', $html, $markers );
-dm_assert( array( 'hero', 'moves', 'why', 'specimen', 'recent', 'next' ) === $markers[1], 'Default render shows every public section with content; the desk seat waits for page content.' );
+dm_assert( array( 'hero', 'specimen', 'moves', 'why', 'recent', 'next' ) === $markers[1], 'Default render places the Constellation Stage right after hero, followed by moves, why, recent and next.' );
 dm_assert( false !== strpos( $html, '<h1 class="lunara-debrief-title">Lunara Debrief</h1>' ), 'An empty heading setting falls back to the page title.' );
 dm_assert( 1 === preg_match( '/<li class="lunara-debrief-orbit-slide is-active is-drawn" data-orbit-slide data-review="110"/', $html ), 'The constellation opens on the newest full trio, complete without JavaScript.' );
 dm_assert( 1 === substr_count( $html, 'data-orbit-slide ' ), 'Only full trios join the constellation (one in the fixture).' );
@@ -246,6 +246,7 @@ dm_assert( false !== strpos( $html, 'sizes="(min-width: 760px) 150px, 26vw"' ), 
 dm_assert( false === strpos( $html, 'data-orbit-controls' ), 'A single Debrief needs no controls.' );
 dm_assert( false === strpos( $html, 'lunara-debrief-canon' ) && false === strpos( $html, 'Distinct titles' ), 'The canon and the distinct-title count never reach the public page.' );
 dm_assert( false !== strpos( $html, '<a data-orbit-caption href="https://example.test/review/110/">' ), 'The heading names the Debrief on show.' );
+dm_assert( false !== strpos( $html, 'data-orbit-readout' ) && false !== strpos( $html, 'data-orbit-cta href="https://example.test/review/110/"' ), 'The constellation deck exposes the live move readout and active review CTA.' );
 
 // ---- The private canon (dashboard only) -------------------------------------------------
 $canon_html = lunara_debrief_method_canon_html( $index, lunara_debrief_method_settings() );
@@ -254,7 +255,7 @@ dm_assert( false !== strpos( $canon_html, '<span class="lunara-debrief-canon-yea
 dm_assert( 1 === preg_match( '/In the Debriefs for <a href="https:\/\/example.test\/review\/110\/">Resident Evil<\/a>, <a href="https:\/\/example.test\/review\/109\/">The Dog Stars<\/a>, <a href="https:\/\/example.test\/review\/105\/">The Invite<\/a>/', $canon_html ), 'Each canon film links the reviews that prescribed it.' );
 dm_assert( false !== strpos( $canon_html, '4 reviews debriefed · 7 pairings · 4 distinct films' ), 'The private totals include the distinct-film count.' );
 dm_assert( ! empty( $GLOBALS['dm']['actions']['wp_dashboard_setup'] ), 'The canon registers on the dashboard.' );
-dm_assert( 4 === substr_count( $html, '<li class="lunara-debrief-recent-item">' ), 'Recent Debriefs list every debriefed review up to the count.' );
+dm_assert( 4 === substr_count( $html, 'class="lunara-debrief-recent-item"' ) && 1 === substr_count( $html, 'data-orbit-recent="0"' ) && 1 === substr_count( $html, 'data-orbit-select="0"' ), 'Recent Debriefs list every debriefed review and connect each constellation entry via data-orbit-recent/select.' );
 dm_assert( ! empty( $GLOBALS['dm']['primed'] ) && in_array( 105, $GLOBALS['dm']['primed'], true ), 'Linked reviews are primed in one query.' );
 dm_assert( 1 === preg_match( '/<div class="lunara-debrief-why-body">(.*?)<\/div>/s', $html, $why ) && 2 === substr_count( $why[1], '<p>' ), 'Why Three renders its two default paragraphs.' );
 
@@ -274,13 +275,13 @@ $GLOBALS['dm']['mods'] = array(
 $GLOBALS['dm']['page_content'] = '<p>The manifesto.</p>';
 $html = dm_render();
 preg_match_all( '/data-lunara-site-studio-section="([a-z-]+)"/', $html, $markers );
-dm_assert( array( 'hero', 'moves', 'specimen', 'desk', 'recent' ) === $markers[1], 'Hidden sections disappear; the desk seat appears with page content.' );
+dm_assert( array( 'hero', 'specimen', 'moves', 'desk', 'recent' ) === $markers[1], 'Hidden sections disappear; specimen leads moves and the desk seat appears with page content.' );
 dm_assert( false !== strpos( $html, '>The Debrief, Explained</h1>' ) && false === strpos( $html, 'lunara-debrief-stats' ) && false === strpos( $html, 'A Lunara Film Signature' ), 'Heading, stats and an emptied kicker follow the settings.' );
 dm_assert( false === strpos( $html, '<script>' ) && false !== strpos( $html, 'What wound does it share? alert(1)' ), 'Saved text is sanitized and escaped.' );
 dm_assert( 2 === substr_count( $html, 'lunara-debrief-move-not' ), 'An emptied "what it is not" line is omitted for that move only.' );
 dm_assert( 1 === preg_match( '/data-orbit-slide data-review="108".*data-orbit-slide data-review="110"/s', $html ), 'A pinned specimen leads the constellation, even without a full trio.' );
-dm_assert( 1 === substr_count( $html, 'data-orbit-controls hidden' ) && 2 === substr_count( $html, 'data-orbit-go=' ), 'Several Debriefs get one tab each, hidden until the script runs.' );
+dm_assert( 1 === substr_count( $html, 'data-orbit-controls hidden' ) && 2 === substr_count( $html, 'data-orbit-go=' ) && false !== strpos( $html, 'lunara-debrief-orbit-tab-name' ), 'Several Debriefs get named marquee tabs, hidden until the script runs.' );
 dm_assert( false !== strpos( $html, '>Dalton Writes</p>' ) && false !== strpos( $html, '<p>The manifesto.</p>' ), 'The desk seat uses its kicker and the page content.' );
-dm_assert( 2 === substr_count( $html, '<li class="lunara-debrief-recent-item">' ), 'The recent count setting caps the list.' );
+dm_assert( 2 === substr_count( $html, 'class="lunara-debrief-recent-item"' ), 'The recent count setting caps the list.' );
 
 echo "Debrief Method runtime passed: {$checks} checks.\n";

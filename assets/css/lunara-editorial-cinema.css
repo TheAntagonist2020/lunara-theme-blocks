@@ -271,7 +271,7 @@ body.home .lunara-home-masthead.lunara-home-doors.is-cinema-stage .lunara-home-m
 }
 
 body.home .lunara-masthead-lockup {
-	--lunara-masthead-ring: clamp(52px, 5.2vw, 68px);
+	--lunara-masthead-ring: clamp(54px, 5.4vw, 70px);
 	display: inline-flex;
 	align-items: center;
 	gap: clamp(14px, 1.6vw, 20px);
@@ -280,12 +280,12 @@ body.home .lunara-masthead-lockup {
 body.home .lunara-masthead-ring-crop {
 	display: inline-flex;
 	align-items: center;
-	justify-content: flex-start;
+	justify-content: center;
 	height: var(--lunara-masthead-ring);
 	flex: 0 0 auto;
 	overflow: hidden;
 	line-height: 0;
-	filter: drop-shadow(0 4px 18px rgba(0, 0, 0, 0.55));
+	filter: drop-shadow(0 6px 20px rgba(0, 0, 0, 0.62));
 }
 
 body.home .lunara-masthead-ring-crop.is-wide-lockup {
@@ -305,6 +305,12 @@ body.home .lunara-masthead-ring-crop .lunara-home-masthead-logo {
 	max-height: none !important;
 	object-fit: contain !important;
 	object-position: left center !important;
+}
+
+body.home .lunara-masthead-ring-crop.is-icon-mark .lunara-home-masthead-logo {
+	width: 100% !important;
+	height: 100% !important;
+	object-position: center !important;
 }
 
 body.home .lunara-masthead-ring-crop .lunara-brand-ring-svg {

@@ -17,7 +17,7 @@ function esc_attr_e($value, $domain = '') { echo esc_attr($value); }
 function esc_html_e($value, $domain = '') { echo esc_html($value); }
 function get_theme_mod($key, $fallback = false) { return $GLOBALS['mods'][$key] ?? $fallback; }
 function wp_get_attachment_image_url($id, $size = 'full') { return 'https://lunara.test/wp-content/uploads/lunara.png'; }
-function wp_get_attachment_image_src($id, $size = 'full') { return array('https://lunara.test/wp-content/uploads/lunara.png', 1663, 490); }
+function wp_get_attachment_image_src($id, $size = 'full') { return $GLOBALS['logo_dims'] ?? array('https://lunara.test/wp-content/uploads/lunara.png', 1663, 490); }
 function get_post_meta($id, $key = '', $single = false) { return ''; }
 function lunara_resize_wpcom_image_url($url, $w, $h) { return $url . '?resize=' . $w . ',' . $h; }
 function get_bloginfo($key) { return 'Lunara Film'; }
@@ -77,23 +77,37 @@ verify_header(substr_count($markup, 'data-lunara-search-open') === 1, 'Single se
 verify_header(str_contains($markup, '<a class="lunara-header-search" href="https://lunara.test/search/"'), 'Search works as a link without scripts');
 verify_header(str_contains($markup, '<noscript>'), 'Mobile navigation has a no-script presentation');
 ob_start(); lunara_header_command_css(); $css = ob_get_clean();
-// The header logo keeps the wordmark's own proportions (3.2.123): a 1663x490
-// mark is requested at 420x124 and 840x248, never as a 420x236 crop, and the
-// box the stylesheet gives it contains the image instead of covering with it.
+// Authentic Lunara Film crescent-aperture mark (3.4.1): legacy wide horizontal
+// text lockups (e.g. 1663x490) or unset custom_logo resolve to the bundled
+// 160w/320w transparent aperture PNG beside custom-typeset LUNARA FILM; an
+// intentional square icon upload (e.g. 1024x1024) requests proportional
+// 160x160 and 320x320 CDN candidates, never the old 420x236 crop.
 $GLOBALS['mods'] = array('custom_logo' => 77);
-$brand = lunara_header_brand_markup();
-$GLOBALS['mods'] = array();
+$brand_legacy_wide = lunara_header_brand_markup();
 foreach (array(
-    'resize=420,124' => 'the small logo request keeps the 1663x490 proportions',
-    'resize=840,248' => 'the retina logo request keeps the 1663x490 proportions',
-    'width="420" height="124"' => 'the img carries the proportional dimensions',
+    'lunara-film-icon-160.png' => 'legacy wide lockup resolves to the bundled 160w authentic aperture icon',
+    'lunara-film-icon-320.png 320w' => 'bundled retina 320w aperture candidate is present',
+    'width="160" height="160"' => 'bundled aperture img carries exact 1:1 intrinsic dimensions',
+    'sizes="(max-width: 1020px) 30px, 40px"' => 'header icon sizes match the 30px mobile / 40px desktop frame',
 ) as $needle => $why) {
-    if (false === strpos($brand, $needle)) { fwrite(STDERR, "FAIL: $why\n"); exit(1); }
+    if (false === strpos($brand_legacy_wide, $needle)) { fwrite(STDERR, "FAIL: $why\n"); exit(1); }
     ++$checks;
 }
-if (false !== strpos($brand, '236')) { fwrite(STDERR, "FAIL: the old 420x236 crop must not be requested\n"); exit(1); }
+$GLOBALS['logo_dims'] = array('https://lunara.test/wp-content/uploads/lunara.png', 1024, 1024);
+$brand_square_icon = lunara_header_brand_markup();
+unset($GLOBALS['logo_dims']);
+$GLOBALS['mods'] = array();
+foreach (array(
+    'resize=160,160' => 'square custom_logo icon requests proportional 160x160 candidate',
+    'resize=320,320' => 'square custom_logo icon requests proportional 320x320 retina candidate',
+    'width="160" height="160"' => 'square custom_logo img carries proportional dimensions',
+) as $needle => $why) {
+    if (false === strpos($brand_square_icon, $needle)) { fwrite(STDERR, "FAIL: $why\n"); exit(1); }
+    ++$checks;
+}
+if (false !== strpos($brand_square_icon, '236') || false !== strpos($brand_legacy_wide, '236')) { fwrite(STDERR, "FAIL: the old 420x236 crop must not be requested\n"); exit(1); }
 ++$checks;
-if (!preg_match('/\.lunara-header-logo\s*\{[^}]*object-fit:\s*contain/', $css) || preg_match('/\.lunara-header-logo\s*\{[^}]*object-fit:\s*cover/', $css)) { fwrite(STDERR, "FAIL: the header logo box contains the wordmark, it does not cover with it\n"); exit(1); }
+if (!preg_match('/\.lunara-header-logo\s*\{[^}]*object-fit:\s*contain/', $css) || preg_match('/\.lunara-header-logo\s*\{[^}]*object-fit:\s*cover/', $css)) { fwrite(STDERR, "FAIL: the header logo box contains the mark, it does not cover with it\n"); exit(1); }
 ++$checks;
 
 // The Home cover (3.2.130, reveal 3.2.131): on Home with the program

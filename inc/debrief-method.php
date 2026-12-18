@@ -171,6 +171,12 @@ if ( ! function_exists( 'lunara_debrief_method_settings_spec' ) ) {
 				'thesis'     => $text( 'lunara_debrief_hero_thesis', __( 'Every review on Lunara Film ends the same way — with three more films. Not a list of lookalikes. An argument in three moves: one that deepens the film, one that challenges it, and one that explains where it came from.', 'lunara-film' ), 600, __( 'Thesis', 'lunara-film' ), 'textarea' ),
 				'show_stats' => $toggle( 'lunara_debrief_show_stats', __( 'Show the live totals', 'lunara-film' ) ),
 			),
+			'specimen' => array(
+				'show'      => $toggle( 'lunara_debrief_show_specimen', __( 'Show this section', 'lunara-film' ) ),
+				'kicker'    => $text( 'lunara_debrief_specimen_kicker', __( 'A Debrief in the Wild', 'lunara-film' ), 120, __( 'Kicker', 'lunara-film' ) ),
+				'lead'      => $text( 'lunara_debrief_specimen_lead', __( 'From the review of', 'lunara-film' ), 120, __( 'Heading lead-in', 'lunara-film' ), 'text', __( 'Shown before the linked review title.', 'lunara-film' ) ),
+				'review_id' => $number( 'lunara_debrief_specimen_review_id', 0, 0, 999999999, __( 'Featured Review ID', 'lunara-film' ), __( '0 features the newest review with all three pairings. A Review ID pins that review while it stays published with a Debrief.', 'lunara-film' ) ),
+			),
 			'moves'    => $moves,
 			'why'      => array(
 				'show'   => $toggle( 'lunara_debrief_show_why', __( 'Show this section', 'lunara-film' ) ),
@@ -186,12 +192,6 @@ if ( ! function_exists( 'lunara_debrief_method_settings_spec' ) ) {
 					'textarea',
 					__( 'Separate paragraphs with a blank line.', 'lunara-film' )
 				),
-			),
-			'specimen' => array(
-				'show'      => $toggle( 'lunara_debrief_show_specimen', __( 'Show this section', 'lunara-film' ) ),
-				'kicker'    => $text( 'lunara_debrief_specimen_kicker', __( 'A Debrief in the Wild', 'lunara-film' ), 120, __( 'Kicker', 'lunara-film' ) ),
-				'lead'      => $text( 'lunara_debrief_specimen_lead', __( 'From the review of', 'lunara-film' ), 120, __( 'Heading lead-in', 'lunara-film' ), 'text', __( 'Shown before the linked review title.', 'lunara-film' ) ),
-				'review_id' => $number( 'lunara_debrief_specimen_review_id', 0, 0, 999999999, __( 'Featured Review ID', 'lunara-film' ), __( '0 features the newest review with all three pairings. A Review ID pins that review while it stays published with a Debrief.', 'lunara-film' ) ),
 			),
 			'desk'     => array(
 				'kicker' => $text( 'lunara_debrief_desk_kicker', __( 'From the Desk', 'lunara-film' ), 120, __( 'Kicker', 'lunara-film' ), 'text', __( 'The section shows the Debrief page\'s own editor content, and only when it has some.', 'lunara-film' ) ),
@@ -919,7 +919,7 @@ if ( ! function_exists( 'lunara_debrief_method_enqueue_styles' ) ) {
    ======================================== */
 
 if ( ! defined( 'LUNARA_DEBRIEF_ORBIT_MAX_SLIDES' ) ) {
-	define( 'LUNARA_DEBRIEF_ORBIT_MAX_SLIDES', 6 );
+	define( 'LUNARA_DEBRIEF_ORBIT_MAX_SLIDES', 12 );
 }
 
 if ( ! function_exists( 'lunara_debrief_method_orbit_entries' ) ) {
@@ -1049,7 +1049,17 @@ if ( ! function_exists( 'lunara_debrief_method_orbit_html' ) ) {
 
 		$home  = function_exists( 'home_url' ) ? (string) home_url( '/' ) : '';
 		$total = count( $entries );
-		$html  = '<div class="lunara-debrief-orbit" data-debrief-orbit data-orbit-hold="7200" aria-roledescription="' . esc_attr__( 'carousel', 'lunara-film' ) . '">';
+		$role_prompts = array();
+		foreach ( $roles as $slug => $role_info ) {
+			$role_prompts[ $slug ] = trim( $role_info['label'] . ': ' . $role_info['question'] );
+		}
+		$default_prompt = __( 'Hover or focus a paired film to spotlight its critical move — or choose any featured review below to project its constellation.', 'lunara-film' );
+		$html  = '<div class="lunara-debrief-orbit" data-debrief-orbit data-orbit-hold="7200"'
+			. ' data-orbit-default-readout="' . esc_attr( $default_prompt ) . '"'
+			. ' data-orbit-prompt-theme="' . esc_attr( $role_prompts['theme'] ?? '' ) . '"'
+			. ' data-orbit-prompt-counter="' . esc_attr( $role_prompts['counter'] ?? '' ) . '"'
+			. ' data-orbit-prompt-career="' . esc_attr( $role_prompts['career'] ?? '' ) . '"'
+			. ' aria-roledescription="' . esc_attr__( 'carousel', 'lunara-film' ) . '">';
 		$html .= '<ol class="lunara-debrief-orbit-stage">';
 
 		foreach ( $entries as $i => $entry ) {
@@ -1123,18 +1133,28 @@ if ( ! function_exists( 'lunara_debrief_method_orbit_html' ) ) {
 
 		$html .= '</ol>';
 
+		$first_url = (string) get_permalink( (int) $entries[0]['review_id'] );
+		$html     .= '<div class="lunara-debrief-orbit-deck">';
+		$html     .= '<p class="lunara-debrief-orbit-readout" data-orbit-readout>' . esc_html( $default_prompt ) . '</p>';
+		$html     .= '<a class="lunara-debrief-orbit-review-cta" data-orbit-cta href="' . esc_url( $first_url ) . '">' . esc_html__( 'Read Full Review', 'lunara-film' ) . ' <span aria-hidden="true">&rarr;</span></a>';
+		$html     .= '</div>';
+
 		// Controls stay hidden until the script takes over.
 		if ( $total > 1 ) {
 			$html .= '<div class="lunara-debrief-orbit-controls" data-orbit-controls hidden>';
 			$html .= '<button type="button" class="lunara-debrief-orbit-toggle" data-orbit-toggle aria-pressed="false">'
-				. '<span class="lunara-debrief-orbit-toggle-pause">' . esc_html__( 'Pause', 'lunara-film' ) . '</span>'
-				. '<span class="lunara-debrief-orbit-toggle-play">' . esc_html__( 'Play', 'lunara-film' ) . '</span></button>';
+				. '<span class="lunara-debrief-orbit-toggle-pause">' . esc_html__( 'Pause Reel', 'lunara-film' ) . '</span>'
+				. '<span class="lunara-debrief-orbit-toggle-play">' . esc_html__( 'Play Reel', 'lunara-film' ) . '</span></button>';
 			$html .= '<div class="lunara-debrief-orbit-tabs" role="group" aria-label="' . esc_attr__( 'Choose a Debrief', 'lunara-film' ) . '">';
 			foreach ( $entries as $i => $entry ) {
-				$html .= '<button type="button" class="lunara-debrief-orbit-tab" data-orbit-go="' . esc_attr( (string) $i ) . '"'
+				$film_label = lunara_debrief_method_review_label( (int) $entry['review_id'] );
+				$num_label  = str_pad( (string) ( $i + 1 ), 2, '0', STR_PAD_LEFT );
+				$html      .= '<button type="button" class="lunara-debrief-orbit-tab" data-orbit-go="' . esc_attr( (string) $i ) . '"'
 					. ( 0 === $i ? ' aria-current="true"' : '' )
 					/* translators: %s: film title. */
-					. ' aria-label="' . esc_attr( sprintf( __( 'Show the Debrief for %s', 'lunara-film' ), lunara_debrief_method_review_label( (int) $entry['review_id'] ) ) ) . '">'
+					. ' aria-label="' . esc_attr( sprintf( __( 'Show the Debrief for %s', 'lunara-film' ), $film_label ) ) . '">'
+					. '<span class="lunara-debrief-orbit-tab-num">' . esc_html( $num_label ) . '</span>'
+					. '<span class="lunara-debrief-orbit-tab-name">' . esc_html( $film_label ) . '</span>'
 					. '<span class="lunara-debrief-orbit-tab-fill" aria-hidden="true"></span></button>';
 			}
 			$html .= '</div></div>';

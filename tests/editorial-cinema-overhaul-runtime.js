@@ -75,9 +75,7 @@ const homeCssStack = [
 const svgData = (w, h, fill = '#223244') =>
 	'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}"><rect width="${w}" height="${h}" fill="${fill}"/></svg>`);
 
-const wideLogoSvg = 'data:image/svg+xml,' + encodeURIComponent(
-	'<svg xmlns="http://www.w3.org/2000/svg" width="1663" height="490"><circle cx="235" cy="245" r="190" fill="none" stroke="#c9a961" stroke-width="34"/><rect x="495" y="90" width="1140" height="310" fill="#ff00aa"/></svg>'
-);
+const aperturePngData = 'data:image/png;base64,' + fs.readFileSync(path.join(root, 'assets/images/lunara-film-icon-320.png')).toString('base64');
 
 function contrastEvaluatorScript() {
 	return (selectors) => {
@@ -145,10 +143,8 @@ function contrastEvaluatorScript() {
 		const articleFixtures = JSON.parse(php('article-layout-runtime.php'));
 		const reviewFixture = articleFixtures['review-with-two-rail'] || articleFixtures['review-normal'];
 		const headerHtml = headerFixture.html
-			.replace(
-				/<span class="lunara-brand-ring-crop is-svg-ring"[^>]*>[\s\S]*?<\/svg><\/span>/,
-				`<span class="lunara-brand-ring-crop is-wide-lockup" aria-hidden="true"><img width="420" height="124" src="${wideLogoSvg}" class="lunara-header-logo skip-lazy no-lazy" alt=""></span>`
-			);
+			.replace(/\ssrcset="[^"]*"/g, '')
+			.replace(/<img([^>]*class="[^"]*lunara-header-logo[^"]*"[^>]*)src="[^"]*"/g, `<img$1src="${aperturePngData}"`);
 
 		for (const width of [1440, 390]) {
 			const ctx = await browser.newContext({ viewport: { width, height: 900 }, reducedMotion: 'no-preference' });
@@ -173,22 +169,25 @@ function contrastEvaluatorScript() {
 			check(await page.locator('#lunara-reading-progress').count() === 1, `Reading progress hairline mounts@${width}`);
 
 			const surfaces = await page.evaluate(() => {
-				const headerCrop = document.querySelector('.lunara-brand-ring-crop.is-wide-lockup')?.getBoundingClientRect();
+				const headerCrop = document.querySelector('.lunara-brand-ring-crop.is-icon-mark')?.getBoundingClientRect();
+				const headerImg = document.querySelector('.lunara-brand-ring-crop.is-icon-mark .lunara-header-logo');
 				const ivoryNodes = [...document.querySelectorAll('*')].filter(el => getComputedStyle(el).backgroundColor === 'rgb(243, 237, 226)').length;
 				return {
 					heroBg: getComputedStyle(document.querySelector('.lunara-review-single-hero')).backgroundColor,
 					bodyBg: getComputedStyle(document.querySelector('.lunara-review-single-body')).backgroundColor,
 					ivoryNodes,
 					headerCrop: headerCrop ? { width: headerCrop.width, height: headerCrop.height } : null,
+					headerNatural: headerImg ? { w: headerImg.naturalWidth, h: headerImg.naturalHeight } : null,
 					headerWordmark: document.querySelector('.lunara-brand-wordmark')?.textContent.trim().replace(/\s+/g, ' '),
 					hasInlineDebriefBg: [...document.querySelectorAll('.lunara-review-single-debrief-section')].some(s => (s.getAttribute('style') || '').includes('url(')),
 					dropCapSize: parseFloat(getComputedStyle(document.querySelector('.lunara-review-single-content > p:first-of-type'), '::first-letter').fontSize),
 					scroll: document.documentElement.scrollWidth,
 				};
 			});
+			const expectedRing = width === 1440 ? 40 : 30;
 			check(surfaces.heroBg === 'rgb(5, 11, 18)', `Act 1 hero uses Theater Obsidian (#050b12)@${width}`, surfaces);
 			check(surfaces.bodyBg === 'rgb(10, 21, 32)' && surfaces.ivoryNodes === 0, `Act 2 essay uses Brand Midnight Navy (#0a1520) with zero #f3ede2 ivory nodes@${width}`, surfaces);
-			check(surfaces.headerCrop && Math.abs(surfaces.headerCrop.width - surfaces.headerCrop.height * 0.92) <= 1.5 && surfaces.headerWordmark === 'LUNARA FILM', `Header isolates gold eclipse ring (0.92*H) beside LUNARA FILM wordmark@${width}`, surfaces);
+			check(surfaces.headerCrop && Math.abs(surfaces.headerCrop.width - expectedRing) <= 1 && Math.abs(surfaces.headerCrop.height - expectedRing) <= 1 && surfaces.headerNatural?.w === 320 && surfaces.headerNatural?.h === 320 && surfaces.headerWordmark === 'LUNARA FILM', `Header renders 1:1 authentic crescent-aperture PNG (${expectedRing}px) beside LUNARA FILM wordmark@${width}`, surfaces);
 			check(!surfaces.hasInlineDebriefBg, `Act 3 Debrief emits zero inline background URL styles (Unison #2)@${width}`, surfaces);
 			check(surfaces.dropCapSize >= 48, `Act 2 opening essay paragraph renders Oscar Gold drop-cap@${width}`, surfaces);
 			check(surfaces.scroll <= width + 1, `Zero horizontal overflow@${width}`, surfaces);
@@ -214,14 +213,11 @@ function contrastEvaluatorScript() {
 			await ctx.close();
 		}
 
-		// 2. Homepage 3.4.0 Full-Bleed Cinema Stage + 60/40 Asymmetric Newsroom + 4-Up Debrief + Oscars Command Stage + Hover Contrast Audit.
+		// 2. Homepage 3.4.1 Full-Bleed Cinema Stage + Authentic Crescent-Aperture Mark + 60/40 Asymmetric Newsroom + 4-Up Debrief + Oscars Command Stage + Hover Contrast Audit.
 		const mastheadHtml = php('home-front-desk-runtime.php', ['--fixture'])
-			.replace(/src="https?:[^"]*"/g, `src="${svgData(1600, 900)}"`)
 			.replace(/\ssrcset="[^"]*"/g, '')
-			.replace(
-				/<span class="lunara-masthead-ring-crop is-svg-ring">[\s\S]*?<\/svg><\/span>/,
-				`<span class="lunara-masthead-ring-crop is-wide-lockup"><img width="1663" height="490" src="${wideLogoSvg}" class="lunara-home-masthead-logo skip-lazy no-lazy" alt=""></span>`
-			);
+			.replace(/<img([^>]*class="[^"]*lunara-home-masthead-logo[^"]*"[^>]*)src="[^"]*"/g, `<img$1src="${aperturePngData}"`)
+			.replace(/src="https?:[^"]*"/g, `src="${svgData(1600, 900)}"`);
 		const newsroomHtml = php('home-carousels-runtime.php', ['--newsroom-fixture']).replace(/src="(?:https?:|\/)[^"]*"/g, `src="${svgData(1200, 750)}"`).replace(/\ssrcset="[^"]*"/g, '');
 		const debriefHtml = php('home-stills-that-rhyme-runtime.php', ['--fixture']).replace(/src="https?:[^"]*"/g, `src="${svgData(600, 900)}"`).replace(/\ssrcset="[^"]*"/g, '');
 		const matchupBlockHtml = `
@@ -255,7 +251,9 @@ function contrastEvaluatorScript() {
 			.replace(/\ssrcset="[^"]*"/g, '')
 			.replace(/<\/div>\s*<\/section>\s*$/, `${matchupBlockHtml}</div></section>`);
 		const runningHtml = php('home-running-order-runtime.php', ['--fixture']).replace(/src="https?:[^"]*"/g, `src="${svgData(342, 513)}"`).replace(/\ssrcset="[^"]*"/g, '');
-		const coverHeaderHtml = headerFixture.cover_html.replace(/\ssrcset="[^"]*"/g, '');
+		const coverHeaderHtml = headerFixture.cover_html
+			.replace(/\ssrcset="[^"]*"/g, '')
+			.replace(/<img([^>]*class="[^"]*lunara-header-logo[^"]*"[^>]*)src="[^"]*"/g, `<img$1src="${aperturePngData}"`);
 
 		const homeCtx = await browser.newContext({ viewport: { width: 1440, height: 960 }, reducedMotion: 'no-preference' });
 		const homePage = await homeCtx.newPage();
@@ -278,20 +276,23 @@ function contrastEvaluatorScript() {
 
 		await assertSquareSurfaces(homePage, 'Homepage Cinema Stage@1440');
 
-		// Verify zero ivory slabs, zero opacity<1 section blackouts, zero list bullets, 60/40 Journal newsroom, and 4-up Debrief marquee!
+		// Verify zero ivory slabs, zero opacity<1 section blackouts, zero list bullets, 1:1 authentic masthead aperture mark, 60/40 Journal newsroom, and 4-up Debrief marquee!
 		const homeAudit = await homePage.evaluate(() => {
 			const ivoryNodes = [...document.querySelectorAll('*')].filter(el => getComputedStyle(el).backgroundColor === 'rgb(243, 237, 226)').length;
 			const dimmedSections = [...document.querySelectorAll('.lunara-home-masthead, .lunara-home-section')].filter(el => parseFloat(getComputedStyle(el).opacity) < 1 || el.classList.contains('lunara-cinema-reveal')).length;
 			const bulletLists = [...document.querySelectorAll('.lunara-front-page ul, .lunara-front-page ol, .lunara-front-page li')].filter(el => getComputedStyle(el).listStyleType !== 'none').length;
+			const mastheadRing = document.querySelector('.lunara-masthead-ring-crop.is-icon-mark')?.getBoundingClientRect();
+			const mastheadImg = document.querySelector('.lunara-masthead-ring-crop.is-icon-mark .lunara-home-masthead-logo');
 			const leadCard = document.querySelector('.lunara-journal-home-card.is-lead')?.getBoundingClientRect();
 			const wireCol = document.querySelector('.lunara-journal-wire-column')?.getBoundingClientRect();
 			const debriefReview = document.querySelector('.lunara-home-stills-item.is-review')?.getBoundingClientRect();
 			const debriefThree = document.querySelector('.lunara-home-stills-three')?.getBoundingClientRect();
-			return { ivoryNodes, dimmedSections, bulletLists, leadCard, wireCol, debriefReview, debriefThree };
+			return { ivoryNodes, dimmedSections, bulletLists, mastheadRing, mastheadNatural: mastheadImg ? { w: mastheadImg.naturalWidth, h: mastheadImg.naturalHeight } : null, leadCard, wireCol, debriefReview, debriefThree };
 		});
 		check(homeAudit.ivoryNodes === 0, 'Zero #f3ede2 ivory elements exist anywhere on Home', homeAudit);
 		check(homeAudit.dimmedSections === 0, 'Zero opacity<1 or .lunara-cinema-reveal blacked-out sections on Home', homeAudit);
 		check(homeAudit.bulletLists === 0, 'Zero list bullets leak into any Home list or wire', homeAudit);
+		check(homeAudit.mastheadRing && Math.abs(homeAudit.mastheadRing.width - 70) <= 1 && Math.abs(homeAudit.mastheadRing.height - 70) <= 1 && homeAudit.mastheadNatural?.w === 320 && homeAudit.mastheadNatural?.h === 320, 'Masthead renders 1:1 authentic 320x320 crescent-aperture PNG at 70x70px on 1440px Home', homeAudit);
 		check(homeAudit.leadCard && homeAudit.wireCol && homeAudit.leadCard.right <= homeAudit.wireCol.left + 1 && homeAudit.leadCard.width > homeAudit.wireCol.width, '60/40 Asymmetric Journal Newsroom Desk places wider Lead card left of Breaking Wire stack at 1440px', homeAudit);
 		check(homeAudit.debriefReview && homeAudit.debriefThree && homeAudit.debriefReview.right <= homeAudit.debriefThree.left + 1, 'Horizontal 4-Up Widescreen Debrief Marquee places reviewed dossier left of 3 pairings at 1440px', homeAudit);
 

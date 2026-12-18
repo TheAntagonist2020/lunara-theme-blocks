@@ -67,12 +67,14 @@ and links to the owning Review editor. This does not alter pairing content.
   Deep Theater Obsidian (`#050b12`). A top Live Wire and dateline bar pairs
   pulsing timestamped Journal dispatches on the left with the publication
   dateline (place, month, review count, and "Updated today" when moved today)
-  on the right. Inside the stage, the brand signature sits top-left — isolating
-  the brushed-gold eclipse ring (`0..0.92 * height`) from wide uploaded
-  `custom_logo` lockups (with a vector gold eclipse ring fallback when unset)
-  beside custom-typeset `'Bebas Neue'` `LUNARA` and Oscar Gold `FILM` (`>= 13px`)
-  — balanced opposite the italic editorial dek on the top-right (stacking left
-  through 820px). Now Showing spans the full-bleed backdrop (`sizes="100vw"`,
+  on the right. Inside the stage, the brand signature sits top-left — pairing
+  the bundled sculpted brushed-gold 5-blade crescent-aperture mark
+  (`assets/images/lunara-film-icon-160.png` / `320.png`, overridden only by an
+  intentional square/icon `custom_logo` upload and accompanied by the `#020611`
+  obsidian-navy `lunara-film-social-icon-512.png` social/publisher/favicon
+  emblem) beside custom-typeset `'Bebas Neue'` `LUNARA` and Oscar Gold `FILM`
+  (`>= 13px`) — balanced opposite the italic editorial dek on the top-right
+  (stacking left through 820px). Now Showing spans the full-bleed backdrop (`sizes="100vw"`,
   high priority) with asymmetric left-aligned feature typography and a
   high-contrast (`>= 10:1` dark-ink-on-gold) primary CTA, anchored above a
   docked three-slate Screening-Room Story Reel (`01 Now Showing`, `02 Journal

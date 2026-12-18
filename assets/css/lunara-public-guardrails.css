@@ -994,8 +994,14 @@ body.home .lunara-latest-reviews-section .lunara-review-grid {
     gap: 8px 20px;
     text-align: center;
 }
-.lunara-footer-logo { max-height: 28px; max-width: 100%; width: auto; }
-.lunara-footer-wordmark { font-size: 1rem; font-weight: 700; color: var(--lunara-gold-light, #e0c481); }
+.lunara-footer-lockup {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+}
+.lunara-footer-logo { width: 32px; height: 32px; max-height: 32px; max-width: 100%; object-fit: contain; flex: 0 0 auto; }
+.lunara-footer-wordmark { font-family: "Bebas Neue", var(--lunara-font-label, sans-serif); font-size: 1.25rem; font-weight: 400; letter-spacing: 0.16em; text-transform: uppercase; color: #fafbfc; }
 .lunara-footer-tagline {
     max-width: 48ch;
     margin: 0;
