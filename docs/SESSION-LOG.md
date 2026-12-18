@@ -25,6 +25,18 @@ there; `AGENTS.md` is the single canonical copy.)
 
 ---
 
+## 2026-12-18 — Shared AGENTS.md shrunk 12.5 KB → 5.8 KB, Unison checklist to docs, main-branch guard hook (merged; docs/tooling only)
+
+- **Shipped:**
+  - [Theme #362](https://github.com/TheAntagonist2020/lunara-theme-blocks/pull/362) (`a5878439`, `main` CI `50267511603`): `AGENTS.md` shortened with no rule removed. The three overlapping confirmation sections are merged into one, and merge/CI/release detail is now a pointer to `docs/AGENT-MERGE-POLICY.md`, `docs/CI.md` and `docs/REPOSITORY-ALIGNMENT.md`. The 8-point Unison checklist moved word for word to the new `docs/UNISON-CHECKLIST.md`. New Antigravity `PreToolUse` hook `.agents/hooks.json` + `.agents/hooks/guard-main.cjs` denies `git commit` on `main`, `git push` to `main` and `gh pr merge --admin` in Lunara repos and fails open on error (self-test `node --test .agents/hooks/guard-main.test.cjs`, 6/6). `.agents` added to `.deployignore`.
+  - The same `AGENTS.md` merged in [Core #56](https://github.com/TheAntagonist2020/lunara-plugin-core/pull/56), [Dispatch #33](https://github.com/TheAntagonist2020/lunara-plugin-dispatch/pull/33), [IMDb Guard #16](https://github.com/TheAntagonist2020/lunara-plugin-imdb-guard/pull/16), [Journal Foundation #47](https://github.com/TheAntagonist2020/lunara-plugin-journal-foundation/pull/47) (its copy was stale: no Unison checklist, old Tests text), [Oscars Ledger #73](https://github.com/TheAntagonist2020/lunara-plugin-oscars-ledger/pull/73) and [AI Assistant Classic #17](https://github.com/TheAntagonist2020/lunara-plugin-ai-assistant-classic/pull/17). All seven copies are byte-identical again.
+  - Why: Antigravity puts every workspace `AGENTS.md` into a 20k-token rules budget. Seven 12.5 KB copies went over it, and three repos' agreements were dropped from context.
+  - Antigravity-only skills `lunara-release` and `lunara-session-log` were saved to Dalton's account. They hold the step-by-step procedures and load only when used.
+- **Live:** Unchanged. No runtime change, no version bump, no deploy needed. `lunara-theme-blocks` `3.4.1` is still pending manual deploy (previous entry).
+- **Holding:** Nothing mid-flight. The Ceremony Dossier hold from the previous entry stands.
+- **Next:** Unchanged from the previous entry: deploy Theme `3.4.1`, then the Ceremony Dossier once Dalton clarifies.
+- **Found, not fixed:** 1) The six plugin repos have no branch protection on `main` (theme has the required `ci` check). Nothing on GitHub stops a direct push there; the new hook only covers Antigravity sessions. Adding protection is a repo-settings decision for Dalton. 2) Plugin CI runs its full lint/test job even for docs-only changes. The theme already has a docs-only route (`docs/CI.md`); plugins could adopt the same. 3) `yarrow-brook-stone-blue/AGENTS.md` (19 KB, Grok App Builder contract) also takes rules budget when that repo is in the workspace. Left untouched because Grok owns it.
+
 ## 2026-12-18 — Theme 3.4.1: Authentic Crescent-Aperture Logo & Connected Debrief Constellation Stage (merged, pending deploy)
 
 - **Shipped:**
