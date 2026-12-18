@@ -1,4 +1,6 @@
 # Repository metadata and local tooling
+.agents
+.agents/**
 .deployignore
 .gitattributes
 .github
