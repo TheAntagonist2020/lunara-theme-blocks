@@ -1,13 +1,13 @@
 /**
- * Lunara Film Editorial Cinema Dynamics (3.3.0).
+ * Lunara Film Editorial Cinema Dynamics (3.4.0).
  *
  * Swup-safe (registered via window.LunaraApp.register('editorial-dynamics', ...)),
  * GPU-only choreography strictly honoring prefers-reduced-motion:
  *   1. Gold reading-progress hairline on single-review / single-journal
  *   2. Interactive 3-film Debrief spotlighting (hover + keyboard focus + arrow keys)
- *   3. Interactive Homepage Cover Screening-Room story switcher
+ *   3. Auto-advancing & interactive Homepage Cinema Stage Story Reel (pauses on hover/focus)
  *   4. Interactive Living Oscars Ledger search typeahead & Head-to-Head matchup switcher
- *   5. Mechanical rolling tabular-numeral counters & progressive scroll reveals
+ *   5. Mechanical rolling tabular-numeral counters (never hides or dims sections at opacity:0)
  */
 (function () {
 	'use strict';
@@ -21,6 +21,7 @@
 	function createLocalScope() {
 		var fns = [];
 		var timers = [];
+		var intervals = [];
 		var frames = [];
 		var controllers = [];
 
@@ -36,6 +37,14 @@
 				var id = window.setTimeout(fn, ms);
 				timers.push(id);
 				return id;
+			},
+			interval: function (fn, ms) {
+				var id = window.setInterval(fn, ms);
+				intervals.push(id);
+				return id;
+			},
+			clearInterval: function (id) {
+				if (id) window.clearInterval(id);
 			},
 			frame: function (fn) {
 				var id = window.requestAnimationFrame(fn);
@@ -66,6 +75,9 @@
 				while (controllers.length) {
 					var c = controllers.pop();
 					try { c.abort(); } catch (e) {}
+				}
+				while (intervals.length) {
+					window.clearInterval(intervals.pop());
 				}
 				while (timers.length) {
 					window.clearTimeout(timers.pop());
@@ -188,6 +200,7 @@
 		if (!desk) return;
 
 		var masthead = desk.closest('.lunara-home-masthead') || document;
+		var stage = desk.closest('.lunara-home-cinema-stage') || masthead;
 		var tabs = desk.querySelectorAll('[data-lunara-cover-story]');
 		if (tabs.length < 2) return;
 
@@ -198,8 +211,28 @@
 		var ctaEl = masthead.querySelector('[data-lunara-cover-cta], .lunara-home-front-desk-cta');
 		var imgEl = masthead.querySelector('.lunara-home-front-desk-lead-media');
 		var frontPage = document.querySelector('.lunara-front-page');
+		var currentIndex = 0;
+		var autoTimer = 0;
+		var paused = false;
 
-		function selectStory(tab, story) {
+		function parseStory(tab) {
+			var raw = tab ? tab.getAttribute('data-lunara-cover-story') : '';
+			if (!raw) return null;
+			try {
+				var s = JSON.parse(raw);
+				return s && s.film ? s : null;
+			} catch (e) {
+				return null;
+			}
+		}
+
+		function selectStoryByIndex(idx) {
+			var nextIdx = ((idx % tabs.length) + tabs.length) % tabs.length;
+			var tab = tabs[nextIdx];
+			var story = parseStory(tab);
+			if (!tab || !story) return;
+			currentIndex = nextIdx;
+
 			Array.prototype.forEach.call(tabs, function (t) {
 				var active = t === tab;
 				t.classList.toggle('is-active', active);
@@ -248,7 +281,7 @@
 						imgEl.removeAttribute('srcset');
 						imgEl.setAttribute('src', story.image);
 						frontPage.classList.remove('lunara-front-page-lead-fading');
-					}, 90);
+					}, 110);
 				} else {
 					imgEl.removeAttribute('srcset');
 					imgEl.setAttribute('src', story.image);
@@ -256,29 +289,60 @@
 			}
 		}
 
+		function stopAuto() {
+			if (autoTimer) {
+				tracker.clearInterval(autoTimer);
+				autoTimer = 0;
+			}
+			if (document.body) document.body.classList.remove('lunara-reel-running');
+		}
+
+		function startAuto() {
+			stopAuto();
+			if (paused || reducedMotion() || document.visibilityState === 'hidden') return;
+			if (document.body) document.body.classList.add('lunara-reel-running');
+			autoTimer = tracker.interval(function () {
+				selectStoryByIndex(currentIndex + 1);
+			}, 7000);
+		}
+
 		Array.prototype.forEach.call(tabs, function (tab, idx) {
 			tracker.on(tab, 'click', function (e) {
 				if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-				var raw = tab.getAttribute('data-lunara-cover-story');
-				if (!raw) return;
-				try {
-					var story = JSON.parse(raw);
-					if (story && story.film) {
-						e.preventDefault();
-						selectStory(tab, story);
-					}
-				} catch (err) {}
+				if (parseStory(tab)) {
+					e.preventDefault();
+					selectStoryByIndex(idx);
+					startAuto();
+				}
 			});
 			tracker.on(tab, 'keydown', function (e) {
 				if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
-				var next = tabs[e.key === 'ArrowRight' ? (idx + 1) % tabs.length : (idx - 1 + tabs.length) % tabs.length];
+				var nextIdx = e.key === 'ArrowRight' ? (idx + 1) % tabs.length : (idx - 1 + tabs.length) % tabs.length;
+				var next = tabs[nextIdx];
 				if (next) {
 					e.preventDefault();
 					next.focus();
-					next.click();
+					selectStoryByIndex(nextIdx);
+					startAuto();
 				}
 			});
 		});
+
+		tracker.on(stage, 'mouseenter', function () { paused = true; stopAuto(); });
+		tracker.on(stage, 'mouseleave', function () { paused = false; startAuto(); });
+		tracker.on(stage, 'focusin', function () { paused = true; stopAuto(); });
+		tracker.on(stage, 'focusout', function (e) {
+			if (!e.relatedTarget || !stage.contains(e.relatedTarget)) {
+				paused = false;
+				startAuto();
+			}
+		});
+		tracker.on(document, 'visibilitychange', function () {
+			if (document.visibilityState === 'hidden') stopAuto();
+			else startAuto();
+		});
+		tracker.cleanup(stopAuto);
+		startAuto();
 	}
 
 	function mountOscarsLedgerShowcase(root, tracker) {
@@ -286,137 +350,172 @@
 		var showcase = scopeRoot.querySelector('[data-lunara-ledger-showcase]') || document.querySelector('[data-lunara-ledger-showcase]');
 		if (!showcase) return;
 
-		// 1. Inline live search typeahead
 		var searchForm = showcase.querySelector('[data-lunara-ledger-search]');
-		var searchInput = searchForm ? searchForm.querySelector('input[name="q"]') : null;
+		var input = searchForm ? searchForm.querySelector('input[name="q"]') : null;
 		var suggestBox = searchForm ? searchForm.querySelector('[data-lunara-ledger-suggest]') : null;
 		var searchEndpoint = searchForm ? searchForm.getAttribute('data-search-endpoint') : '';
+		var searchAbort = null;
 
-		if (searchForm && searchInput && suggestBox && searchEndpoint && typeof window.fetch === 'function') {
-			var debounceTimer = 0;
-			var currentAbort = null;
-
-			function closeSuggest() {
-				suggestBox.hidden = true;
-				while (suggestBox.firstChild) suggestBox.removeChild(suggestBox.firstChild);
-			}
-
-			function renderSuggestions(payload) {
-				while (suggestBox.firstChild) suggestBox.removeChild(suggestBox.firstChild);
-				var items = [];
-				if (payload && typeof payload === 'object') {
-					['films', 'people', 'ceremonies', 'categories', 'items', 'results'].forEach(function (group) {
-						if (Array.isArray(payload[group])) {
-							payload[group].forEach(function (entry) {
-								if (entry && entry.url && (entry.title || entry.name || entry.label)) {
-									items.push(entry);
-								}
-							});
-						}
-					});
-				}
-				if (!items.length) {
-					closeSuggest();
-					return;
-				}
-				items.slice(0, 6).forEach(function (item) {
-					var a = document.createElement('a');
-					a.className = 'lunara-home-ledger-suggest-item';
-					a.setAttribute('href', item.url);
-					var titleSpan = document.createElement('span');
-					titleSpan.textContent = item.title || item.name || item.label;
-					a.appendChild(titleSpan);
-					if (item.subtitle || item.meta || item.type) {
-						var metaSpan = document.createElement('span');
-						metaSpan.className = 'lunara-home-ledger-preset-count';
-						metaSpan.textContent = item.subtitle || item.meta || item.type;
-						a.appendChild(metaSpan);
-					}
-					suggestBox.appendChild(a);
-				});
-				suggestBox.hidden = false;
-			}
-
-			tracker.on(searchInput, 'input', function () {
-				var q = (searchInput.value || '').trim();
-				if (debounceTimer) window.clearTimeout(debounceTimer);
-				if (currentAbort) {
-					try { currentAbort.abort(); } catch (e) {}
-					currentAbort = null;
-				}
-				if (q.length < 2) {
-					closeSuggest();
-					return;
-				}
-				debounceTimer = tracker.timeout(function () {
-					var ctrl = tracker.abortable();
-					currentAbort = ctrl;
-					var sep = searchEndpoint.indexOf('?') === -1 ? '?' : '&';
-					window.fetch(searchEndpoint + sep + 'q=' + encodeURIComponent(q), ctrl ? { signal: ctrl.signal } : undefined)
-						.then(function (res) {
-							if (!res.ok) throw new Error('HTTP ' + res.status);
-							return res.json();
-						})
-						.then(renderSuggestions)
-						.catch(function () { closeSuggest(); });
-				}, 180);
-			});
-
-			tracker.on(searchInput, 'keydown', function (e) {
-				if (e.key === 'Escape') closeSuggest();
-			});
-			tracker.on(document, 'click', function (e) {
-				if (!searchForm.contains(e.target)) closeSuggest();
-			});
-			tracker.cleanup(closeSuggest);
+		function hideSuggest() {
+			if (!suggestBox) return;
+			suggestBox.hidden = true;
+			while (suggestBox.firstChild) suggestBox.removeChild(suggestBox.firstChild);
 		}
 
-		// 2. Interactive Head-to-Head Oscar Matchup switcher
-		var compareEndpoint = showcase.getAttribute('data-compare-endpoint') || '';
-		var matchupBox = showcase.querySelector('[data-lunara-ledger-matchup]');
-		var matchupTabs = matchupBox ? matchupBox.querySelectorAll('[data-lunara-matchup-entities]') : [];
-		if (matchupBox && matchupTabs.length > 1 && compareEndpoint && typeof window.fetch === 'function') {
-			var compareAbort = null;
-			var leftBox = matchupBox.querySelector('[data-contender="left"]');
-			var rightBox = matchupBox.querySelector('[data-contender="right"]');
-			var exploreLink = matchupBox.querySelector('[data-lunara-matchup-link]');
+		function renderSuggestions(payload) {
+			if (!suggestBox || !payload) return;
+			while (suggestBox.firstChild) suggestBox.removeChild(suggestBox.firstChild);
 
-			function applyMatchupData(data) {
-				if (!data || !data.left || !data.right) return;
-				var lWins = parseInt(data.left.wins, 10) || 0;
-				var rWins = parseInt(data.right.wins, 10) || 0;
-				var lNoms = parseInt(data.left.nominations, 10) || 0;
-				var rNoms = parseInt(data.right.nominations, 10) || 0;
-				var maxNoms = Math.max(1, lNoms, rNoms);
-
-				if (leftBox) {
-					var lName = leftBox.querySelector('[data-contender-name]');
-					var lStats = leftBox.querySelector('[data-contender-stats]');
-					var lBar = leftBox.querySelector('[data-contender-bar]');
-					if (lName) lName.textContent = data.left.name || '';
-					if (lStats) lStats.textContent = lWins.toLocaleString() + ' wins · ' + lNoms.toLocaleString() + ' nominations';
-					if (lBar) lBar.style.transform = 'scaleX(' + Math.min(1, lNoms / maxNoms).toFixed(3) + ')';
-				}
-				if (rightBox) {
-					var rName = rightBox.querySelector('[data-contender-name]');
-					var rStats = rightBox.querySelector('[data-contender-stats]');
-					var rBar = rightBox.querySelector('[data-contender-bar]');
-					if (rName) rName.textContent = data.right.name || '';
-					if (rStats) rStats.textContent = rWins.toLocaleString() + ' wins · ' + rNoms.toLocaleString() + ' nominations';
-					if (rBar) rBar.style.transform = 'scaleX(' + Math.min(1, rNoms / maxNoms).toFixed(3) + ')';
-				}
-				if (exploreLink && data.explore_url) {
-					exploreLink.setAttribute('href', data.explore_url);
-				}
+			var items = [];
+			if (Array.isArray(payload.results)) {
+				items = payload.results;
+			} else {
+				['films', 'people', 'ceremonies', 'categories'].forEach(function (group) {
+					if (Array.isArray(payload[group])) {
+						payload[group].forEach(function (entry) {
+							items.push(entry);
+						});
+					}
+				});
 			}
 
+			items = items.slice(0, 6);
+			if (!items.length) {
+				hideSuggest();
+				return;
+			}
+
+			items.forEach(function (item) {
+				var title = item.title || item.name || item.label || '';
+				var url = item.url || item.permalink || '';
+				if (!title || !url) return;
+				var a = document.createElement('a');
+				a.className = 'lunara-home-ledger-suggest-item';
+				a.setAttribute('href', url);
+				var nameSpan = document.createElement('span');
+				nameSpan.textContent = title;
+				a.appendChild(nameSpan);
+				var meta = item.subtitle || item.meta || item.summary || item.type || '';
+				if (meta) {
+					var metaSpan = document.createElement('span');
+					metaSpan.className = 'lunara-home-ledger-suggest-meta';
+					metaSpan.textContent = meta;
+					a.appendChild(metaSpan);
+				}
+				suggestBox.appendChild(a);
+			});
+
+			suggestBox.hidden = suggestBox.childNodes.length === 0;
+		}
+
+		if (input && suggestBox && searchEndpoint && typeof window.fetch === 'function') {
+			var debounceId = 0;
+			tracker.on(input, 'input', function () {
+				var q = (input.value || '').trim();
+				if (debounceId) window.clearTimeout(debounceId);
+				if (searchAbort) {
+					try { searchAbort.abort(); } catch (e) {}
+					searchAbort = null;
+				}
+				if (q.length < 2) {
+					hideSuggest();
+					return;
+				}
+				debounceId = tracker.timeout(function () {
+					searchAbort = tracker.abortable();
+					var sep = searchEndpoint.indexOf('?') === -1 ? '?' : '&';
+					window.fetch(searchEndpoint + sep + 'q=' + encodeURIComponent(q) + '&limit=6', {
+						credentials: 'same-origin',
+						signal: searchAbort ? searchAbort.signal : undefined
+					})
+						.then(function (r) {
+							if (!r.ok) throw new Error('HTTP ' + r.status);
+							return r.json();
+						})
+						.then(renderSuggestions)
+						.catch(function (err) {
+							if (err && err.name === 'AbortError') return;
+							hideSuggest();
+						});
+				}, 160);
+			});
+
+			tracker.on(input, 'keydown', function (e) {
+				if (e.key === 'Escape') hideSuggest();
+			});
+
+			tracker.on(document, 'click', function (e) {
+				if (searchForm && !searchForm.contains(e.target)) {
+					hideSuggest();
+				}
+			});
+		}
+
+		var matchupTabs = showcase.querySelectorAll('[data-lunara-matchup], [data-lunara-matchup-entities]');
+		var stage = showcase.querySelector('[data-lunara-matchup-stage]');
+		var exploreLink = showcase.querySelector('[data-lunara-matchup-explore], [data-lunara-matchup-link]');
+		var compareEndpoint = showcase.getAttribute('data-compare-endpoint') || '';
+		var compareAbort = null;
+
+		function renderMatchupStage(left, right, exploreUrl) {
+			if (!stage || !left || !right) return;
+			var lw = parseInt(left.wins || 0, 10) || 0;
+			var rw = parseInt(right.wins || 0, 10) || 0;
+			var ln = parseInt(left.nominations || 0, 10) || 0;
+			var rn = parseInt(right.nominations || 0, 10) || 0;
+			var maxN = Math.max(1, ln, rn);
+
+			while (stage.firstChild) stage.removeChild(stage.firstChild);
+
+			[
+				{ data: left, wins: lw, noms: ln, ratio: Math.max(0.08, ln / maxN), side: 'is-left' },
+				{ data: right, wins: rw, noms: rn, ratio: Math.max(0.08, rn / maxN), side: 'is-right' }
+			].forEach(function (entry) {
+				var col = document.createElement('div');
+				col.className = 'lunara-home-ledger-contender ' + entry.side;
+				var name = document.createElement('strong');
+				name.className = 'lunara-home-ledger-contender-name';
+				name.setAttribute('data-contender-name', '');
+				name.textContent = entry.data.title || entry.data.name || '';
+				var tally = document.createElement('span');
+				tally.className = 'lunara-home-ledger-contender-stats';
+				tally.setAttribute('data-contender-stats', '');
+				tally.textContent = entry.wins.toLocaleString() + ' wins · ' + entry.noms.toLocaleString() + ' nominations';
+				var track = document.createElement('span');
+				track.className = 'lunara-home-ledger-contender-track';
+				track.setAttribute('aria-hidden', 'true');
+				var bar = document.createElement('span');
+				bar.className = 'lunara-home-ledger-contender-bar';
+				bar.setAttribute('data-contender-bar', '');
+				bar.style.setProperty('--lunara-h2h-ratio', entry.ratio.toFixed(4));
+				bar.style.transform = 'scaleX(' + entry.ratio.toFixed(4) + ')';
+				track.appendChild(bar);
+				col.appendChild(name);
+				col.appendChild(tally);
+				col.appendChild(track);
+				stage.appendChild(col);
+			});
+
+			if (exploreLink && exploreUrl) {
+				exploreLink.setAttribute('href', exploreUrl);
+			}
+		}
+
+		if (matchupTabs.length && stage) {
 			Array.prototype.forEach.call(matchupTabs, function (tab) {
 				tracker.on(tab, 'click', function (e) {
 					if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-					var entities = tab.getAttribute('data-lunara-matchup-entities');
-					if (!entities) return;
-					e.preventDefault();
+					var raw = tab.getAttribute('data-lunara-matchup');
+					var entitiesAttr = tab.getAttribute('data-lunara-matchup-entities');
+					var parsed = null;
+					if (raw) {
+						try { parsed = JSON.parse(raw); } catch (err) {}
+					} else if (entitiesAttr) {
+						parsed = { ids: entitiesAttr.split(',').map(function (s) { return s.trim(); }).filter(Boolean) };
+					}
+					if (!parsed) return;
 
+					e.preventDefault();
 					Array.prototype.forEach.call(matchupTabs, function (t) {
 						var active = t === tab;
 						t.classList.toggle('is-active', active);
@@ -424,18 +523,37 @@
 						else t.removeAttribute('aria-current');
 					});
 
+					if (parsed.left && parsed.right && (typeof parsed.left.nominations !== 'undefined')) {
+						renderMatchupStage(parsed.left, parsed.right, parsed.url || tab.getAttribute('href'));
+						return;
+					}
+
+					var ids = parsed.ids || [];
+					if (!ids.length || !compareEndpoint || typeof window.fetch !== 'function') return;
 					if (compareAbort) {
 						try { compareAbort.abort(); } catch (err) {}
 					}
-					var ctrl = tracker.abortable();
-					compareAbort = ctrl;
+					compareAbort = tracker.abortable();
 					var sep = compareEndpoint.indexOf('?') === -1 ? '?' : '&';
-					window.fetch(compareEndpoint + sep + 'entities=' + encodeURIComponent(entities), ctrl ? { signal: ctrl.signal } : undefined)
-						.then(function (res) {
-							if (!res.ok) throw new Error('HTTP ' + res.status);
-							return res.json();
+					var joined = encodeURIComponent(ids.join(','));
+					window.fetch(compareEndpoint + sep + 'entities=' + joined + '&ids=' + joined, {
+						credentials: 'same-origin',
+						signal: compareAbort ? compareAbort.signal : undefined
+					})
+						.then(function (r) {
+							if (!r.ok) throw new Error('HTTP ' + r.status);
+							return r.json();
 						})
-						.then(applyMatchupData)
+						.then(function (data) {
+							if (data && data.left && data.right) {
+								renderMatchupStage(data.left, data.right, data.explore_url || tab.getAttribute('href'));
+								return;
+							}
+							var entities = Array.isArray(data.entities) ? data.entities : (Array.isArray(data.contenders) ? data.contenders : []);
+							if (entities.length >= 2) {
+								renderMatchupStage(entities[0], entities[1], data.explore_url || tab.getAttribute('href'));
+							}
+						})
 						.catch(function (err) {
 							if (err && err.name === 'AbortError') return;
 							var fallbackHref = tab.getAttribute('href');
@@ -483,64 +601,33 @@
 		});
 	}
 
-	function mountScrollChoreography(root, tracker) {
+	function mountCounters(root, tracker) {
 		var scopeRoot = root || document;
-		if (reducedMotion()) {
-			document.documentElement.classList.remove('lunara-editorial-motion');
-			return;
-		}
-		if (!('IntersectionObserver' in window)) return;
-
-		document.documentElement.classList.add('lunara-editorial-motion');
-		tracker.cleanup(function () {
-			var hidden = document.querySelectorAll('.lunara-cinema-reveal:not(.is-revealed)');
-			Array.prototype.forEach.call(hidden, function (el) {
-				el.classList.remove('lunara-cinema-reveal');
-			});
-		});
-
-		var targets = document.body && document.body.classList.contains('home')
-			? document.querySelectorAll('body.home .lunara-home-section:not(.lunara-home-masthead)')
-			: [];
-		if (targets.length) {
-			var revealIo = tracker.observe(new IntersectionObserver(function (entries) {
-				entries.forEach(function (entry) {
-					if (entry.isIntersecting) {
-						entry.target.classList.add('is-revealed');
-						revealIo.unobserve(entry.target);
-					}
-				});
-			}, { threshold: 0.08 }));
-
-			Array.prototype.forEach.call(targets, function (sec) {
-				var rect = sec.getBoundingClientRect();
-				if (rect.top < window.innerHeight * 0.94) {
-					sec.classList.add('is-revealed');
-				} else {
-					sec.classList.add('lunara-cinema-reveal');
-					revealIo.observe(sec);
-				}
-			});
-		}
-
 		var counters = scopeRoot.querySelectorAll('[data-lunara-count-to]');
 		if (!counters.length && scopeRoot !== document) {
 			counters = document.querySelectorAll('[data-lunara-count-to]');
 		}
-		if (counters.length) {
-			var counterIo = tracker.observe(new IntersectionObserver(function (entries) {
-				entries.forEach(function (entry) {
-					if (entry.isIntersecting) {
-						animateNumericCounter(entry.target, tracker);
-						counterIo.unobserve(entry.target);
-					}
-				});
-			}, { threshold: 0.2 }));
+		if (!counters.length) return;
 
+		if (reducedMotion() || !('IntersectionObserver' in window)) {
 			Array.prototype.forEach.call(counters, function (el) {
-				counterIo.observe(el);
+				animateNumericCounter(el, tracker);
 			});
+			return;
 		}
+
+		var counterIo = tracker.observe(new IntersectionObserver(function (entries) {
+			entries.forEach(function (entry) {
+				if (entry.isIntersecting) {
+					animateNumericCounter(entry.target, tracker);
+					counterIo.unobserve(entry.target);
+				}
+			});
+		}, { threshold: 0.15 }));
+
+		Array.prototype.forEach.call(counters, function (el) {
+			counterIo.observe(el);
+		});
 	}
 
 	function mountEditorialDynamics(root) {
@@ -554,7 +641,7 @@
 		mountSpotlightGroup(root, '.lunara-home-stills-three', '.lunara-home-stills-item', tracker);
 		mountCoverSwitcher(root, tracker);
 		mountOscarsLedgerShowcase(root, tracker);
-		mountScrollChoreography(root, tracker);
+		mountCounters(root, tracker);
 
 		var dispose = function () {
 			tracker.dispose();

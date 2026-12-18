@@ -15905,20 +15905,12 @@ if ( ! function_exists( 'lunara_render_journal_card_provenance' ) ) {
 
 if ( ! function_exists( 'lunara_render_homepage_journal_lane' ) ) {
 	function lunara_render_homepage_journal_lane() {
-		if ( function_exists( 'lunara_home_carousel_is_adopted' ) && lunara_home_carousel_is_adopted( 'journal' ) ) {
-			return lunara_render_home_journal_carousel();
-		}
-		// Pull copy from theme mods (with defaults + legacy normalization).
 		$kicker = function_exists( 'lunara_theme_mod_text' )
-			? lunara_theme_mod_text( 'lunara_home_dispatch_kicker', 'Journal' )
-			: 'Journal';
+			? lunara_theme_mod_text( 'lunara_home_dispatch_kicker', '01 · The Journal' )
+			: '01 · The Journal';
 		$heading = function_exists( 'lunara_theme_mod_text' )
 			? lunara_theme_mod_text( 'lunara_home_dispatch_heading', 'Fresh movement from the Lunara Film Journal' )
 			: 'Fresh movement from the Lunara Film Journal';
-		$copy = function_exists( 'lunara_theme_mod_text' )
-			? lunara_theme_mod_text( 'lunara_home_dispatch_copy', '' )
-			: '';
-		$copy = '';
 		$button_label = function_exists( 'lunara_theme_mod_text' )
 			? lunara_theme_mod_text( 'lunara_home_dispatch_button_label', 'Open the Journal' )
 			: 'Open the Journal';
@@ -15926,32 +15918,11 @@ if ( ! function_exists( 'lunara_render_homepage_journal_lane' ) ) {
 			? lunara_home_dispatch_archive_url()
 			: home_url( '/journal/' );
 
-		// Legacy text normalization (matches what front-page.php was doing).
-		if ( 'Dispatches & Audio' === trim( (string) $kicker ) )                                 { $kicker = 'Journal'; }
-		if ( 'News, Reactions, and the Lunara Journal' === trim( (string) $heading ) )          { $heading = 'Fresh movement from the Lunara Film Journal'; }
-
-		// Query: 4 most recent dispatches.
-		$dispatches = function_exists( 'lunara_home_dispatches_query' )
-			? lunara_home_dispatches_query( 4 )
-			: new WP_Query( array(
-				'post_type'      => array( 'journal', 'post' ),
-				'posts_per_page' => 4,
-				'post_status'    => 'publish',
-				'no_found_rows'  => true,
-			) );
-
-		if ( ! ( $dispatches instanceof WP_Query ) || ! $dispatches->have_posts() ) {
-			return '';
+		if ( 'Dispatches & Audio' === trim( (string) $kicker ) || 'Journal' === trim( (string) $kicker ) ) {
+			$kicker = 'The Journal · Breaking Wire';
 		}
-
-		$dispatch_posts = is_array( $dispatches->posts )
-			? array_filter( $dispatches->posts, static function ( $p ) { return $p instanceof WP_Post; } )
-			: array();
-		if ( count( $dispatch_posts ) > 4 ) {
-			$dispatch_posts = array_slice( $dispatch_posts, 0, 4 );
-		}
-		if ( empty( $dispatch_posts ) ) {
-			return '';
+		if ( 'News, Reactions, and the Lunara Journal' === trim( (string) $heading ) ) {
+			$heading = 'Fresh movement from the Lunara Film Journal';
 		}
 
 		$dispatch_display_type = static function ( $post_id ) {
@@ -15959,115 +15930,247 @@ if ( ! function_exists( 'lunara_render_homepage_journal_lane' ) ) {
 				? lunara_get_dispatch_type_label( $post_id )
 				: 'Dispatch';
 		};
-		$dispatch_meta_label = static function ( $post_id ) {
-			$date = get_the_date( 'M j, Y', $post_id );
-			return $date ? $date : '';
-		};
-		$latest_post_id     = (int) $dispatch_posts[0]->ID;
-		$latest_update      = get_the_modified_date( 'M j, g:i A', $latest_post_id );
-		$today_ymd          = function_exists( 'current_time' ) ? (string) current_time( 'Y-m-d' ) : gmdate( 'Y-m-d' );
-		$today_count        = 0;
-		$desk_types         = array();
-		foreach ( $dispatch_posts as $desk_post ) {
-			if ( (string) get_the_date( 'Y-m-d', $desk_post ) === $today_ymd ) {
-				++$today_count;
+
+		// Build a unified 5-story newsroom feed: honor adopted Carousel Studio
+		// slides/overrides when configured, otherwise query the 5 newest Journal entries.
+		$newsroom_items = array();
+		$adopted_slides = ( function_exists( 'lunara_home_carousel_is_adopted' ) && lunara_home_carousel_is_adopted( 'journal' ) && function_exists( 'lunara_home_carousel_slides' ) )
+			? lunara_home_carousel_slides( 'journal' )
+			: array();
+
+		if ( ! empty( $adopted_slides ) ) {
+			$carousel_settings = function_exists( 'lunara_home_carousel_settings' ) ? lunara_home_carousel_settings( 'journal' ) : array();
+			if ( ! empty( $carousel_settings['heading'] ) ) {
+				$heading = (string) $carousel_settings['heading'];
 			}
-			$type_label = $dispatch_display_type( (int) $desk_post->ID );
-			if ( '' !== trim( (string) $type_label ) ) {
-				$desk_types[] = trim( (string) $type_label );
+			foreach ( array_slice( $adopted_slides, 0, 5 ) as $idx => $slide ) {
+				$pid           = absint( $slide['post_id'] ?? 0 );
+				$attachment_id = absint( $slide['attachment_id'] ?? 0 );
+				if ( ! $attachment_id && $pid > 0 && function_exists( 'lunara_get_journal_visual_context' ) ) {
+					$jctx          = lunara_get_journal_visual_context( $pid );
+					$attachment_id = absint( $jctx['attachment_id'] ?? 0 );
+				}
+				$sizes = 0 === $idx
+					? '(max-width: 960px) 94vw, 56vw'
+					: '(max-width: 640px) 112px, 148px';
+				$img_attrs = array(
+					'class'         => 'lunara-journal-home-card-image',
+					'alt'           => '',
+					'loading'       => 'lazy',
+					'decoding'      => 'async',
+					'fetchpriority' => 'low',
+					'sizes'         => $sizes,
+				);
+				$thumb_html = '';
+				if ( $attachment_id > 0 && function_exists( 'wp_get_attachment_image' ) ) {
+					$thumb_html = (string) wp_get_attachment_image( $attachment_id, 0 === $idx ? 'lunara-hero-spotlight' : 'medium_large', false, $img_attrs );
+				}
+				if ( '' === $thumb_html && ! empty( $slide['image'] ) ) {
+					$fallback_srcset = function_exists( 'lunara_image_url_width_srcset' ) ? lunara_image_url_width_srcset( $slide['image'], true ) : '';
+					$thumb_html      = '<img class="lunara-journal-home-card-image" src="' . esc_url( $slide['image'] ) . '"' . ( '' !== $fallback_srcset ? ' srcset="' . esc_attr( $fallback_srcset ) . '" sizes="' . esc_attr( $sizes ) . '"' : '' ) . ' alt="" loading="lazy" decoding="async" fetchpriority="low">';
+				}
+				if ( '' !== $thumb_html && $pid > 0 && function_exists( 'lunara_apply_post_image_framing' ) ) {
+					$thumb_html = lunara_apply_post_image_framing( $thumb_html, $pid, 'card', $attachment_id );
+				}
+				$is_full_fit = isset( $slide['fit'] ) && 'full' === (string) $slide['fit'];
+				$has_focal   = isset( $slide['focal_x'] ) || isset( $slide['focal_y'] ) || $is_full_fit;
+				if ( '' !== $thumb_html && $has_focal && false === strpos( $thumb_html, 'data-lunara-framed=' ) ) {
+					$fx     = isset( $slide['focal_x'] ) ? max( 0, min( 100, (int) $slide['focal_x'] ) ) : 50;
+					$fy     = isset( $slide['focal_y'] ) ? max( 0, min( 100, (int) $slide['focal_y'] ) ) : 30;
+					$fit_v  = $is_full_fit ? 'contain' : 'cover';
+					$fstyle = sprintf( '--lunara-focal-x:%d%%;--lunara-focal-y:%d%%;--lunara-image-fit:%s;', $fx, $fy, $fit_v );
+					$thumb_html = preg_replace( '/<img\b/', '<img data-lunara-framed="1" style="' . esc_attr( $fstyle ) . '"', $thumb_html, 1 );
+				}
+				$newsroom_items[] = array(
+					'post_id'    => $pid,
+					'title'      => (string) ( $slide['title'] ?? '' ),
+					'url'        => (string) ( $slide['url'] ?? '' ),
+					'type'       => ( '' !== trim( (string) ( $slide['kicker'] ?? '' ) ) && 'Journal' !== trim( (string) ( $slide['kicker'] ?? '' ) ) ) ? (string) $slide['kicker'] : ( $pid > 0 ? $dispatch_display_type( $pid ) : 'Dispatch' ),
+					'excerpt'    => (string) ( $slide['excerpt'] ?? '' ),
+					'date_label' => (string) ( $slide['date_label'] ?? ( $pid > 0 ? get_the_date( 'M j, g:i A', $pid ) : '' ) ),
+					'ymd'        => $pid > 0 ? (string) get_the_date( 'Y-m-d', $pid ) : '',
+					'full_frame' => $is_full_fit,
+					'thumb_html' => $thumb_html,
+				);
+			}
+		} else {
+			$dispatches = function_exists( 'lunara_home_dispatches_query' )
+				? lunara_home_dispatches_query( 5 )
+				: new WP_Query( array(
+					'post_type'      => array( 'journal', 'post' ),
+					'posts_per_page' => 5,
+					'post_status'    => 'publish',
+					'no_found_rows'  => true,
+				) );
+
+			if ( ! ( $dispatches instanceof WP_Query ) || empty( $dispatches->posts ) ) {
+				return '';
+			}
+
+			$dispatch_posts = array_slice(
+				array_values(
+					array_filter(
+						(array) $dispatches->posts,
+						static function ( $p ) {
+							return $p instanceof WP_Post;
+						}
+					)
+				),
+				0,
+				5
+			);
+
+			foreach ( $dispatch_posts as $idx => $dispatch_post ) {
+				$pid         = (int) $dispatch_post->ID;
+				$featured_id = absint( get_post_thumbnail_id( $pid ) );
+				$fallback_u  = '';
+				if ( ! $featured_id && function_exists( 'lunara_get_journal_visual_context' ) ) {
+					$jctx        = lunara_get_journal_visual_context( $pid );
+					$featured_id = absint( $jctx['attachment_id'] ?? 0 );
+					$fallback_u  = trim( (string) ( $jctx['url'] ?? '' ) );
+				}
+				$sizes = 0 === $idx
+					? '(max-width: 960px) 94vw, 56vw'
+					: '(max-width: 640px) 112px, 148px';
+				$thumb_attrs = array(
+					'class'         => 'lunara-journal-home-card-image',
+					'loading'       => 'lazy',
+					'decoding'      => 'async',
+					'fetchpriority' => 'low',
+					'sizes'         => $sizes,
+				);
+				$thumb_html = $featured_id > 0 && function_exists( 'wp_get_attachment_image' )
+					? (string) wp_get_attachment_image( $featured_id, 0 === $idx ? 'lunara-hero-spotlight' : 'medium_large', false, $thumb_attrs )
+					: '';
+				if ( '' === $thumb_html && function_exists( 'has_post_thumbnail' ) && has_post_thumbnail( $pid ) ) {
+					$thumb_html = (string) get_the_post_thumbnail( $pid, 0 === $idx ? 'lunara-hero-spotlight' : 'medium_large', $thumb_attrs );
+				}
+				if ( '' === $thumb_html && '' !== $fallback_u ) {
+					$fallback_srcset = function_exists( 'lunara_image_url_width_srcset' ) ? lunara_image_url_width_srcset( $fallback_u, true ) : '';
+					$thumb_html      = '<img class="lunara-journal-home-card-image" src="' . esc_url( $fallback_u ) . '"' . ( '' !== $fallback_srcset ? ' srcset="' . esc_attr( $fallback_srcset ) . '" sizes="' . esc_attr( $sizes ) . '"' : '' ) . ' alt="" loading="lazy" decoding="async" fetchpriority="low">';
+				}
+				if ( '' !== $thumb_html && function_exists( 'lunara_apply_post_image_framing' ) ) {
+					$thumb_html = lunara_apply_post_image_framing( $thumb_html, $pid, 'card', $featured_id );
+				}
+				$newsroom_items[] = array(
+					'post_id'    => $pid,
+					'title'      => (string) get_the_title( $pid ),
+					'url'        => (string) get_permalink( $pid ),
+					'type'       => (string) $dispatch_display_type( $pid ),
+					'excerpt'    => (string) ( function_exists( 'lunara_card_excerpt' ) ? lunara_card_excerpt( $pid, 0 === $idx ? 34 : 18 ) : wp_trim_words( get_the_excerpt( $pid ), 0 === $idx ? 34 : 18 ) ),
+					'date_label' => (string) get_the_date( 'M j · g:i A', $pid ),
+					'ymd'        => (string) get_the_date( 'Y-m-d', $pid ),
+					'full_frame' => false,
+					'thumb_html' => $thumb_html,
+				);
 			}
 		}
-		$desk_types      = array_slice( array_values( array_unique( $desk_types ) ), 0, 3 );
-		$desk_type_label = implode( ' / ', $desk_types );
-		$today_label     = $today_count > 0
-			? sprintf( _n( '%d filed today', '%d filed today', $today_count, 'lunara-film' ), $today_count )
-			: __( 'Desk active', 'lunara-film' );
+
+		if ( empty( $newsroom_items ) ) {
+			return '';
+		}
+
+		$lead_item     = $newsroom_items[0];
+		$wire_stack    = array_slice( $newsroom_items, 1 );
+		$latest_id     = (int) $lead_item['post_id'];
+		$latest_update = ( $latest_id > 0 && function_exists( 'get_the_modified_date' ) ) ? get_the_modified_date( 'M j, g:i A', $latest_id ) : $lead_item['date_label'];
+		$today_ymd     = function_exists( 'current_time' ) ? (string) current_time( 'Y-m-d' ) : gmdate( 'Y-m-d' );
+		$today_count   = 0;
+		$desk_types    = array();
+		foreach ( $newsroom_items as $ni ) {
+			if ( '' !== $ni['ymd'] && $ni['ymd'] === $today_ymd ) {
+				++$today_count;
+			}
+			if ( '' !== trim( $ni['type'] ) ) {
+				$desk_types[] = trim( $ni['type'] );
+			}
+		}
+		$desk_type_label = implode( ' / ', array_slice( array_values( array_unique( $desk_types ) ), 0, 3 ) );
+		if ( $today_count > 0 ) {
+			$today_label = function_exists( '_n' )
+				? sprintf( _n( '%d filed today', '%d filed today', $today_count, 'lunara-film' ), $today_count )
+				: sprintf( '%d filed today', $today_count );
+		} else {
+			$today_label = __( '3x daily cadence active', 'lunara-film' );
+		}
 
 		ob_start();
 		?>
-		<section class="lunara-home-section lunara-home-slot-dispatch lunara-dispatches-section" data-lunara-site-studio-section="dispatch" aria-label="Journal">
-			<div class="lunara-home-section-head is-with-summary">
+		<section class="lunara-home-section lunara-home-slot-dispatch lunara-dispatches-section is-asymmetric-newsroom" data-lunara-site-studio-section="dispatch" aria-label="Journal">
+			<div class="lunara-home-section-head is-editorial-split">
 				<div>
 					<p class="lunara-home-section-kicker"><?php echo esc_html( $kicker ); ?></p>
 					<h2 class="lunara-home-section-title"><?php echo esc_html( $heading ); ?></h2>
-					<?php if ( ! empty( $copy ) ) : ?>
-						<p class="lunara-home-section-summary"><?php echo esc_html( $copy ); ?></p>
-					<?php endif; ?>
 				</div>
-				<a class="lunara-section-link" href="<?php echo esc_url( $button_url ); ?>"><?php echo esc_html( $button_label ); ?></a>
+				<a class="lunara-section-link" href="<?php echo esc_url( $button_url ); ?>"><?php echo esc_html( $button_label ); ?> <span aria-hidden="true">&rarr;</span></a>
 			</div>
 
 			<div class="lunara-journal-home-deskbar" aria-label="<?php esc_attr_e( 'Journal desk status', 'lunara-film' ); ?>">
 				<span class="lunara-pillar-desk-fresh<?php echo $today_count > 0 ? ' is-live' : ''; ?>"><span class="lunara-pillar-desk-mark" aria-hidden="true"></span><strong><?php esc_html_e( 'Latest file:', 'lunara-film' ); ?></strong> <?php echo esc_html( $latest_update ); ?></span>
-				<span><strong><?php esc_html_e( 'Today:', 'lunara-film' ); ?></strong> <?php echo esc_html( $today_label ); ?></span>
-				<span><strong><?php esc_html_e( 'On the board:', 'lunara-film' ); ?></strong> <?php echo esc_html( sprintf( _n( '%d file', '%d files', count( $dispatch_posts ), 'lunara-film' ), count( $dispatch_posts ) ) ); ?></span>
+				<span><strong><?php esc_html_e( 'Cadence:', 'lunara-film' ); ?></strong> <?php echo esc_html( $today_label ); ?></span>
 				<?php if ( '' !== $desk_type_label ) : ?>
 					<span><strong><?php esc_html_e( 'Desk mix:', 'lunara-film' ); ?></strong> <?php echo esc_html( $desk_type_label ); ?></span>
 				<?php endif; ?>
 			</div>
 
-			<div class="lunara-journal-home-grid" aria-label="Lunara Film Journal homepage stories">
-				<?php foreach ( $dispatch_posts as $dispatch_index => $dispatch_post ) :
-					setup_postdata( $dispatch_post );
-					$pid         = (int) $dispatch_post->ID;
-					$is_lead     = ( 0 === $dispatch_index );
-					$card_url    = get_permalink( $pid );
-					$thumb_size  = 'lunara-hero-spotlight';
-					$featured_id = absint( get_post_thumbnail_id( $pid ) );
-					if ( ! $featured_id && function_exists( 'lunara_get_journal_visual_context' ) ) {
-						$jctx        = lunara_get_journal_visual_context( $pid );
-						$featured_id = absint( $jctx['attachment_id'] ?? 0 );
-					}
-					$has_visual  = $featured_id > 0;
-					$thumb_attrs = array(
-						'class'         => 'lunara-journal-home-card-image',
-						'loading'       => 'lazy',
-						'decoding'      => 'async',
-						'fetchpriority' => 'low',
-						'sizes'         => '(max-width: 640px) 92vw, (max-width: 980px) 46vw, (max-width: 1280px) 46vw, 620px',
-					);
-					$thumb_html = $has_visual && function_exists( 'wp_get_attachment_image' )
-						? (string) wp_get_attachment_image( $featured_id, $thumb_size, false, $thumb_attrs )
-						: '';
-					if ( '' === $thumb_html && has_post_thumbnail( $pid ) ) {
-						$thumb_html = (string) get_the_post_thumbnail( $pid, $thumb_size, $thumb_attrs );
-					}
-					if ( '' !== $thumb_html && function_exists( 'lunara_apply_post_image_framing' ) ) {
-						$thumb_html = lunara_apply_post_image_framing( $thumb_html, $pid, 'card', $featured_id );
-					}
-					$has_visual = '' !== trim( $thumb_html );
-					?>
-					<article class="lunara-journal-home-card<?php echo $is_lead ? ' is-lead' : ''; ?> <?php echo $has_visual ? 'has-visual' : 'has-no-visual'; ?>">
-						<a class="lunara-journal-home-card-link" href="<?php echo esc_url( $card_url ); ?>">
-							<?php if ( $has_visual ) : ?>
-								<div class="lunara-journal-home-card-media">
-									<?php echo $thumb_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
-								</div>
-							<?php endif; ?>
-							<div class="lunara-journal-home-card-copy">
-								<p class="lunara-journal-home-card-kicker"><?php echo esc_html( $is_lead ? __( 'Lead file', 'lunara-film' ) : __( 'From the desk', 'lunara-film' ) ); ?></p>
-								<p class="lunara-dispatch-type"><?php echo esc_html( $dispatch_display_type( $pid ) ); ?></p>
-								<?php lunara_render_journal_card_provenance( $pid, 'home' ); ?>
-								<?php if ( function_exists( 'lunara_render_trailer_card_badge' ) ) : ?>
-									<?php echo lunara_render_trailer_card_badge( $pid, 'journal-card' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
-								<?php endif; ?>
-								<h3 class="lunara-journal-home-card-title"><?php echo esc_html( get_the_title( $pid ) ); ?></h3>
-								<p class="lunara-journal-home-card-excerpt"><?php
-									echo esc_html(
-										function_exists( 'lunara_card_excerpt' )
-											? lunara_card_excerpt( $pid, $is_lead ? 30 : 18 )
-											: wp_trim_words( get_the_excerpt( $pid ), $is_lead ? 30 : 18 )
-									);
-								?></p>
-								<div class="lunara-journal-home-card-meta">
-									<span><?php echo esc_html( $dispatch_meta_label( $pid ) ); ?></span>
-									<span class="lunara-journal-home-card-cta"><?php esc_html_e( 'Read file', 'lunara-film' ); ?></span>
-								</div>
+			<div class="lunara-journal-home-grid is-newsroom-split" aria-label="Lunara Film Journal homepage stories">
+				<article class="lunara-journal-home-card is-lead <?php echo '' !== trim( $lead_item['thumb_html'] ) ? 'has-visual' : 'has-no-visual'; ?>">
+					<a class="lunara-journal-home-card-link" href="<?php echo esc_url( $lead_item['url'] ); ?>">
+						<?php if ( '' !== trim( $lead_item['thumb_html'] ) ) : ?>
+							<div class="lunara-journal-home-card-media<?php echo ! empty( $lead_item['full_frame'] ) ? ' is-full-frame' : ''; ?>">
+								<?php echo $lead_item['thumb_html']; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 							</div>
-						</a>
-					</article>
-				<?php endforeach; ?>
-				<?php wp_reset_postdata(); ?>
+						<?php else : ?>
+							<div class="lunara-journal-home-card-media is-plate" aria-hidden="true"><span>LUNARA FILM</span></div>
+						<?php endif; ?>
+						<div class="lunara-journal-home-card-copy">
+							<div class="lunara-journal-card-topline">
+								<span class="lunara-journal-home-card-kicker"><?php esc_html_e( 'Lead Dispatch', 'lunara-film' ); ?></span>
+								<span class="lunara-dispatch-type"><?php echo esc_html( $lead_item['type'] ); ?></span>
+							</div>
+							<?php if ( $lead_item['post_id'] > 0 && function_exists( 'lunara_render_journal_card_provenance' ) ) : ?>
+								<?php lunara_render_journal_card_provenance( $lead_item['post_id'], 'home' ); ?>
+							<?php endif; ?>
+							<h3 class="lunara-journal-home-card-title"><?php echo esc_html( $lead_item['title'] ); ?></h3>
+							<?php if ( '' !== trim( $lead_item['excerpt'] ) ) : ?>
+								<p class="lunara-journal-home-card-excerpt"><?php echo esc_html( $lead_item['excerpt'] ); ?></p>
+							<?php endif; ?>
+							<div class="lunara-journal-home-card-meta">
+								<time datetime="<?php echo esc_attr( $lead_item['ymd'] ); ?>"><?php echo esc_html( $lead_item['date_label'] ); ?></time>
+								<span class="lunara-journal-home-card-cta"><?php esc_html_e( 'Read lead story', 'lunara-film' ); ?> <span aria-hidden="true">&rarr;</span></span>
+							</div>
+						</div>
+					</a>
+				</article>
+
+				<?php if ( ! empty( $wire_stack ) ) : ?>
+					<div class="lunara-journal-wire-column" aria-label="<?php esc_attr_e( 'Recent Journal dispatches', 'lunara-film' ); ?>">
+						<?php foreach ( $wire_stack as $wire_idx => $wire_story ) : ?>
+							<?php $wire_has_visual = '' !== trim( $wire_story['thumb_html'] ); ?>
+							<article class="lunara-journal-home-card is-wire-row <?php echo $wire_has_visual ? 'has-visual' : 'has-no-visual'; ?>">
+								<a class="lunara-journal-home-card-link" href="<?php echo esc_url( $wire_story['url'] ); ?>">
+									<div class="lunara-journal-home-card-copy">
+										<div class="lunara-journal-card-topline">
+											<span class="lunara-journal-wire-num"><?php echo esc_html( sprintf( '%02d', $wire_idx + 2 ) ); ?></span>
+											<span class="lunara-dispatch-type"><?php echo esc_html( $wire_story['type'] ); ?></span>
+											<time class="lunara-journal-wire-date" datetime="<?php echo esc_attr( $wire_story['ymd'] ); ?>"><?php echo esc_html( $wire_story['date_label'] ); ?></time>
+										</div>
+										<h3 class="lunara-journal-home-card-title"><?php echo esc_html( $wire_story['title'] ); ?></h3>
+										<?php if ( '' !== trim( $wire_story['excerpt'] ) ) : ?>
+											<p class="lunara-journal-home-card-excerpt"><?php echo esc_html( $wire_story['excerpt'] ); ?></p>
+										<?php endif; ?>
+									</div>
+									<?php if ( $wire_has_visual ) : ?>
+										<div class="lunara-journal-home-card-media is-wire-thumb<?php echo ! empty( $wire_story['full_frame'] ) ? ' is-full-frame' : ''; ?>">
+											<?php echo $wire_story['thumb_html']; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+										</div>
+									<?php endif; ?>
+								</a>
+							</article>
+						<?php endforeach; ?>
+					</div>
+				<?php endif; ?>
+				<?php if ( function_exists( 'wp_reset_postdata' ) ) { wp_reset_postdata(); } ?>
 			</div>
 		</section>
 		<?php

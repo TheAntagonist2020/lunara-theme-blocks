@@ -554,12 +554,15 @@ function lunara_render_home_front_door() {
 	// search, so this masthead is the brand and prints no second Search.
 	$cover = ! function_exists( 'lunara_home_cover_is_enabled' ) || lunara_home_cover_is_enabled();
 
+	$logo_is_wide = true;
 	if ( $logo_id ) {
-		// Timing-immune sizing: the settled dimensions ride on the element, so
-		// the wordmark never paints giant while a stylesheet is still arriving.
-		$logo_desktop_w = lunara_home_brand_number_setting( 'lunara_home_logo_desktop_max_width', 1180, 520, 1600 );
-		$logo_desktop_h = lunara_home_brand_number_setting( 'lunara_home_logo_desktop_max_height', 312, 140, 420 );
-		$logo_html      = wp_get_attachment_image(
+		if ( function_exists( 'wp_get_attachment_image_src' ) ) {
+			$logo_dims = wp_get_attachment_image_src( $logo_id, 'full' );
+			if ( is_array( $logo_dims ) && ! empty( $logo_dims[1] ) && ! empty( $logo_dims[2] ) ) {
+				$logo_is_wide = ( (float) $logo_dims[2] / (float) $logo_dims[1] ) < 0.72;
+			}
+		}
+		$logo_html = wp_get_attachment_image(
 			$logo_id,
 			'full',
 			false,
@@ -569,11 +572,6 @@ function lunara_render_home_front_door() {
 				'decoding'      => 'async',
 				'fetchpriority' => 'auto',
 				'alt'           => '',
-				'style'         => sprintf(
-					'display:block;width:var(--lunara-masthead-logo-w,min(100%%,%dpx));height:auto;max-height:var(--lunara-masthead-logo-cap,clamp(118px,22vw,%dpx));object-fit:contain;',
-					(int) $logo_desktop_w,
-					(int) $logo_desktop_h
-				),
 			)
 		);
 
@@ -587,10 +585,11 @@ function lunara_render_home_front_door() {
 		}
 	}
 
-	// The three doors: Reviews, Journal, Oscars, each with a picture
-	// with one live line under its word. The Reviews door shows the lead still
-	// from the lead, Journal shows the newest entry's picture, and Oscars
-	// shows the Sweep Watch artwork.
+	$eclipse_svg = function_exists( 'lunara_eclipse_ring_svg_markup' )
+		? lunara_eclipse_ring_svg_markup()
+		: '<svg class="lunara-brand-ring-svg" viewBox="0 0 64 64" fill="none" aria-hidden="true" focusable="false"><circle cx="32" cy="32" r="24" stroke="#c9a961" stroke-width="4.5"/><path d="M23 9.8A24 24 0 0 0 11.5 44.5" stroke="#f6e6b8" stroke-width="2.4" stroke-linecap="square"/></svg>';
+
+	// The three doors: Reviews, Journal, Oscars.
 	if ( $review_total > 0 && '' !== $lead_film ) {
 		$reviews_line = sprintf(
 			/* translators: 1: number of published reviews, 2: the newest review's film. */
@@ -610,6 +609,7 @@ function lunara_render_home_front_door() {
 
 	$routes = array(
 		array(
+			'index'   => '01',
 			'key'     => 'reviews',
 			'label'   => __( 'Reviews', 'lunara-film' ),
 			'line'    => $reviews_line,
@@ -620,9 +620,9 @@ function lunara_render_home_front_door() {
 			'shared'  => true,
 		),
 		array(
+			'index'   => '02',
 			'key'     => 'journal',
 			'label'   => __( 'Journal', 'lunara-film' ),
-			// The line reserves two lines on the door; a headline alone fits them.
 			'line'    => '' !== $journal['title']
 				? sprintf(
 					/* translators: %s: the newest Journal entry's title. */
@@ -637,6 +637,7 @@ function lunara_render_home_front_door() {
 			'shared'  => false,
 		),
 		array(
+			'index'   => '03',
 			'key'     => 'oscars',
 			'label'   => __( 'Oscars', 'lunara-film' ),
 			'line'    => $oscars['line'],
@@ -652,8 +653,10 @@ function lunara_render_home_front_door() {
 	if ( '' !== $lead['image'] ) {
 		$lead_parts      = function_exists( 'lunara_split_review_headline' ) ? lunara_split_review_headline( $lead['title'] ) : array( (string) $lead['title'] );
 		$cover_stories[] = array(
+			'index'   => '01',
 			'key'     => 'review',
 			'tab'     => __( 'Now Showing', 'lunara-film' ),
+			'sub'     => trim( (string) ( $lead_parts[0] ?? $lead['title'] ) ),
 			'label'   => __( 'Now Showing', 'lunara-film' ),
 			'film'    => trim( (string) ( $lead_parts[0] ?? $lead['title'] ) ),
 			'take'    => 3 === count( $lead_parts ) ? trim( (string) $lead_parts[2] ) : '',
@@ -668,8 +671,10 @@ function lunara_render_home_front_door() {
 				$journal_cover_img = lunara_rightsize_backdrop_url( $journal['image'] );
 			}
 			$cover_stories[] = array(
+				'index'   => '02',
 				'key'     => 'journal',
 				'tab'     => __( 'Journal Lead', 'lunara-film' ),
+				'sub'     => $journal['title'],
 				'label'   => __( 'Live from the Journal', 'lunara-film' ),
 				'film'    => $journal['title'],
 				'take'    => '',
@@ -680,11 +685,14 @@ function lunara_render_home_front_door() {
 			);
 		}
 		if ( '' !== $oscars['image'] || $oscars['ceremonies'] > 0 ) {
+			$oscar_headline  = '' !== $oscars['sweep'] ? sprintf( __( 'Sweep Watch: %s', 'lunara-film' ), $oscars['sweep'] ) : __( 'Every Academy Award on Record', 'lunara-film' );
 			$cover_stories[] = array(
+				'index'   => sprintf( '%02d', count( $cover_stories ) + 1 ),
 				'key'     => 'oscars',
 				'tab'     => __( 'Oscar Record', 'lunara-film' ),
+				'sub'     => $oscar_headline,
 				'label'   => __( 'The Living Oscar Ledger', 'lunara-film' ),
-				'film'    => '' !== $oscars['sweep'] ? sprintf( __( 'Sweep Watch: %s', 'lunara-film' ), $oscars['sweep'] ) : __( 'Every Academy Award on Record', 'lunara-film' ),
+				'film'    => $oscar_headline,
 				'take'    => '',
 				'excerpt' => $oscars['line'],
 				'url'     => home_url( '/oscars/' ),
@@ -708,61 +716,12 @@ function lunara_render_home_front_door() {
 
 	ob_start();
 	?>
-	<section class="lunara-home-masthead lunara-home-front-desk lunara-home-program lunara-home-doors<?php echo $cover ? ' is-cover' : ''; ?> is-density-<?php echo esc_attr( $density ); ?> is-route-<?php echo esc_attr( $prominence ); ?>" aria-labelledby="lunara-home-masthead-title">
+	<section class="lunara-home-masthead lunara-home-front-desk lunara-home-program lunara-home-doors<?php echo $cover ? ' is-cover' : ''; ?> is-density-<?php echo esc_attr( $density ); ?> is-route-<?php echo esc_attr( $prominence ); ?> is-cinema-stage" aria-labelledby="lunara-home-masthead-title">
 		<div class="lunara-home-masthead-panel">
-			<div class="lunara-home-program-dateline">
-				<p class="lunara-home-program-dateline-items"><?php echo implode( '', array_map( static function ( $item ) { return '<span>' . esc_html( $item ) . '</span>'; }, $dateline ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></p>
-				<?php if ( ! $cover ) : ?>
-				<button type="button" class="lunara-home-program-search" data-lunara-search-open><?php esc_html_e( 'Search', 'lunara-film' ); ?></button>
-				<?php endif; ?>
-			</div>
-
-			<div class="lunara-home-masthead-identity">
-				<h1 id="lunara-home-masthead-title" class="screen-reader-text lunara-screen-reader-text"><?php esc_html_e( 'Lunara Film', 'lunara-film' ); ?></h1>
-				<div class="lunara-home-masthead-logo-frame" aria-hidden="true">
-					<?php
-					if ( $logo_html ) {
-						echo $logo_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
-					} else {
-						?>
-						<span class="lunara-home-masthead-logo-fallback"><?php esc_html_e( 'Lunara Film', 'lunara-film' ); ?></span>
-						<?php
-					}
-					?>
-				</div>
-				<p class="lunara-home-masthead-dek"><?php esc_html_e( 'Reviews, news, and the Oscars. One film desk in Dallas.', 'lunara-film' ); ?></p>
-			</div>
-
-			<div class="lunara-home-front-desk-grid has-no-companions">
-				<article class="lunara-home-front-desk-lead<?php echo $lead_image ? ' has-image' : ' has-no-image'; ?>">
-					<a class="lunara-home-front-desk-lead-link" href="<?php echo esc_url( $lead['url'] ); ?>">
-						<?php if ( $lead_image ) : ?>
-							<span class="lunara-home-front-desk-frame"><?php echo $lead_image; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></span>
-						<?php endif; ?>
-						<div class="lunara-home-front-desk-text">
-							<span class="lunara-home-front-desk-label"><?php esc_html_e( 'Now Showing', 'lunara-film' ); ?></span>
-							<h2 class="lunara-home-front-desk-title"><?php echo lunara_home_front_door_headline_html( $lead['title'] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></h2>
-							<?php if ( ! empty( $lead['excerpt'] ) ) : ?>
-								<p class="lunara-home-front-desk-copy"><?php echo esc_html( $lead['excerpt'] ); ?></p>
-							<?php endif; ?>
-							<span class="lunara-home-front-desk-cta"><?php echo esc_html( $lead['cta'] ); ?> <span aria-hidden="true">&rarr;</span></span>
-						</div>
-					</a>
-				</article>
-			</div>
-
-			<?php if ( count( $cover_stories ) > 1 || ! empty( $wire_items ) ) : ?>
-			<div class="lunara-home-cover-desk" data-lunara-cover-desk>
-				<?php if ( count( $cover_stories ) > 1 ) : ?>
-					<div class="lunara-home-cover-switcher" role="group" aria-label="<?php esc_attr_e( 'Cover screening room', 'lunara-film' ); ?>">
-						<?php foreach ( $cover_stories as $story_idx => $story ) : ?>
-							<a class="lunara-home-cover-tab<?php echo 0 === $story_idx ? ' is-active' : ''; ?>" href="<?php echo esc_url( $story['url'] ); ?>" data-lunara-cover-story="<?php echo esc_attr( $json_encode( $story ) ); ?>"<?php echo 0 === $story_idx ? ' aria-current="true"' : ''; ?>><?php echo esc_html( $story['tab'] ); ?></a>
-						<?php endforeach; ?>
-					</div>
-				<?php endif; ?>
+			<div class="lunara-home-program-dateline lunara-home-live-wire-bar">
 				<?php if ( ! empty( $wire_items ) ) : ?>
 					<div class="lunara-home-cover-wire" aria-label="<?php esc_attr_e( 'Live from the Journal', 'lunara-film' ); ?>">
-						<span class="lunara-home-cover-wire-kicker"><span class="lunara-home-cover-wire-dot" aria-hidden="true"></span><?php esc_html_e( 'Live from the Journal', 'lunara-film' ); ?></span>
+						<span class="lunara-home-cover-wire-kicker"><span class="lunara-home-cover-wire-dot" aria-hidden="true"></span><?php esc_html_e( 'Live Wire', 'lunara-film' ); ?></span>
 						<ul class="lunara-home-cover-wire-list" role="list">
 							<?php foreach ( $wire_items as $wire_item ) : ?>
 								<li class="lunara-home-cover-wire-item">
@@ -777,8 +736,65 @@ function lunara_render_home_front_door() {
 						</ul>
 					</div>
 				<?php endif; ?>
+				<p class="lunara-home-program-dateline-items"><?php echo implode( '', array_map( static function ( $item ) { return '<span>' . esc_html( $item ) . '</span>'; }, $dateline ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></p>
+				<?php if ( ! $cover ) : ?>
+				<button type="button" class="lunara-home-program-search" data-lunara-search-open><?php esc_html_e( 'Search', 'lunara-film' ); ?></button>
+				<?php endif; ?>
 			</div>
-			<?php endif; ?>
+
+			<div class="lunara-home-cinema-stage">
+				<div class="lunara-home-masthead-identity">
+					<h1 id="lunara-home-masthead-title" class="screen-reader-text lunara-screen-reader-text"><?php esc_html_e( 'Lunara Film', 'lunara-film' ); ?></h1>
+					<div class="lunara-home-masthead-logo-frame" aria-hidden="true">
+						<?php if ( $logo_html ) : ?>
+							<span class="lunara-masthead-lockup">
+								<span class="lunara-masthead-ring-crop<?php echo $logo_is_wide ? ' is-wide-lockup' : ' is-icon-mark'; ?>"><?php echo $logo_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></span>
+								<span class="lunara-masthead-wordmark"><span class="lunara-masthead-word-primary">LUNARA</span> <span class="lunara-masthead-word-secondary">FILM</span></span>
+							</span>
+						<?php else : ?>
+							<span class="lunara-home-masthead-logo-fallback lunara-masthead-lockup">
+								<span class="lunara-masthead-ring-crop is-svg-ring"><?php echo $eclipse_svg; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></span>
+								<span class="lunara-masthead-wordmark"><span class="lunara-masthead-word-primary">LUNARA</span> <span class="lunara-masthead-word-secondary">FILM</span></span>
+							</span>
+						<?php endif; ?>
+					</div>
+					<p class="lunara-home-masthead-dek"><?php esc_html_e( 'Reviews, news, and the Oscars. One film desk in Dallas.', 'lunara-film' ); ?></p>
+				</div>
+
+				<div class="lunara-home-front-desk-grid has-no-companions">
+					<article class="lunara-home-front-desk-lead<?php echo $lead_image ? ' has-image' : ' has-no-image'; ?>">
+						<a class="lunara-home-front-desk-lead-link" href="<?php echo esc_url( $lead['url'] ); ?>">
+							<?php if ( $lead_image ) : ?>
+								<span class="lunara-home-front-desk-frame"><?php echo $lead_image; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></span>
+							<?php endif; ?>
+							<div class="lunara-home-front-desk-text">
+								<span class="lunara-home-front-desk-label"><?php esc_html_e( 'Now Showing', 'lunara-film' ); ?></span>
+								<h2 class="lunara-home-front-desk-title"><?php echo lunara_home_front_door_headline_html( $lead['title'] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></h2>
+								<?php if ( ! empty( $lead['excerpt'] ) ) : ?>
+									<p class="lunara-home-front-desk-copy"><?php echo esc_html( $lead['excerpt'] ); ?></p>
+								<?php endif; ?>
+								<span class="lunara-home-front-desk-cta"><?php echo esc_html( $lead['cta'] ); ?> <span aria-hidden="true">&rarr;</span></span>
+							</div>
+						</a>
+					</article>
+				</div>
+
+				<?php if ( count( $cover_stories ) > 1 ) : ?>
+				<div class="lunara-home-cover-desk" data-lunara-cover-desk>
+					<div class="lunara-home-cover-switcher" role="group" aria-label="<?php esc_attr_e( 'Cover screening room', 'lunara-film' ); ?>">
+						<?php foreach ( $cover_stories as $story_idx => $story ) : ?>
+							<a class="lunara-home-cover-tab<?php echo 0 === $story_idx ? ' is-active' : ''; ?>" href="<?php echo esc_url( $story['url'] ); ?>" data-lunara-cover-story="<?php echo esc_attr( $json_encode( $story ) ); ?>"<?php echo 0 === $story_idx ? ' aria-current="true"' : ''; ?>>
+								<span class="lunara-home-cover-tab-top">
+									<span class="lunara-home-cover-tab-num"><?php echo esc_html( $story['index'] ); ?></span>
+									<span class="lunara-home-cover-tab-kicker"><?php echo esc_html( $story['tab'] ); ?></span>
+								</span>
+								<span class="lunara-home-cover-tab-sub"><?php echo esc_html( $story['sub'] ); ?></span>
+							</a>
+						<?php endforeach; ?>
+					</div>
+				</div>
+				<?php endif; ?>
+			</div>
 
 			<nav class="lunara-home-masthead-routes" aria-label="<?php esc_attr_e( 'Lunara Film section doors', 'lunara-film' ); ?>">
 				<?php foreach ( $routes as $route ) : ?>

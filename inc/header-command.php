@@ -192,22 +192,41 @@ if ( ! function_exists( 'lunara_header_nav_markup' ) ) {
 	}
 }
 
+if ( ! function_exists( 'lunara_eclipse_ring_svg_markup' ) ) {
+	/**
+	 * Vector fallback of the Lunara Film brushed-gold eclipse ring when no custom_logo attachment is present.
+	 *
+	 * @return string
+	 */
+	function lunara_eclipse_ring_svg_markup() {
+		return '<svg class="lunara-brand-ring-svg" viewBox="0 0 64 64" fill="none" aria-hidden="true" focusable="false">'
+			. '<defs><linearGradient id="lunara-eclipse-grad" x1="8" y1="6" x2="56" y2="58" gradientUnits="userSpaceOnUse">'
+			. '<stop offset="0%" stop-color="#f2dc9f"/><stop offset="48%" stop-color="#c9a961"/><stop offset="100%" stop-color="#8b6d29"/>'
+			. '</linearGradient></defs>'
+			. '<circle cx="32" cy="32" r="24" stroke="url(#lunara-eclipse-grad)" stroke-width="4.5" opacity="0.96"/>'
+			. '<path d="M23 9.8A24 24 0 0 0 11.5 44.5" stroke="#f6e6b8" stroke-width="2.4" stroke-linecap="square" opacity="0.85"/>'
+			. '<circle cx="33.5" cy="31.5" r="20.2" stroke="rgba(224,196,129,0.34)" stroke-width="1.2"/>'
+			. '</svg>';
+	}
+}
+
 if ( ! function_exists( 'lunara_header_brand_markup' ) ) {
 	function lunara_header_brand_markup() {
-		$logo_id = (int) get_theme_mod( 'custom_logo' );
+		$logo_id  = (int) get_theme_mod( 'custom_logo' );
+		$wordmark = '<span class="lunara-brand-wordmark"><span class="lunara-header-brand-word">LUNARA</span> <span class="lunara-header-brand-sub">FILM</span></span>';
 
 		if ( $logo_id > 0 ) {
 			$source = (string) wp_get_attachment_image_url( $logo_id, 'full' );
 
 			if ( '' !== $source ) {
-				// The wordmark keeps its own proportions (3.2.123). A fixed 420x236
-				// request made the image CDN crop a wide logo to its middle, and the
-				// header then covered the box with it: the visitor saw "LUNA".
-				$dims  = wp_get_attachment_image_src( $logo_id, 'full' );
-				$ratio = is_array( $dims ) && ! empty( $dims[1] ) && ! empty( $dims[2] ) ? (float) $dims[2] / (float) $dims[1] : 236 / 420;
-				$ratio = $ratio > 0 ? $ratio : 236 / 420;
-				$h420  = max( 1, (int) round( 420 * $ratio ) );
-				$h840  = max( 1, (int) round( 840 * $ratio ) );
+				// Keep the uploaded PNG's exact proportional CDN candidates (3.2.123),
+				// and when it is the wide horizontal lockup (aspect > 1.4:1, e.g. 1663x490),
+				// isolate the left-hand gold eclipse ring (0..0.92*H) beside the new wordmark.
+				$dims     = wp_get_attachment_image_src( $logo_id, 'full' );
+				$ratio    = is_array( $dims ) && ! empty( $dims[1] ) && ! empty( $dims[2] ) ? (float) $dims[2] / (float) $dims[1] : 236 / 420;
+				$ratio    = $ratio > 0 ? $ratio : 236 / 420;
+				$h420     = max( 1, (int) round( 420 * $ratio ) );
+				$h840     = max( 1, (int) round( 840 * $ratio ) );
 				$logo_420 = function_exists( 'lunara_resize_wpcom_image_url' )
 					? lunara_resize_wpcom_image_url( $source, 420, $h420 )
 					: $source;
@@ -232,24 +251,25 @@ if ( ! function_exists( 'lunara_header_brand_markup' ) ) {
 				$fetchpriority = function_exists( 'lunara_custom_logo_fetch_priority' )
 					? lunara_custom_logo_fetch_priority()
 					: ( is_front_page() ? 'auto' : 'high' );
-				// On the cover the header logo is hidden at load: never let it
-				// compete with the lead still for the first bytes.
 				if ( function_exists( 'lunara_header_is_cover' ) && lunara_header_is_cover() ) {
 					$fetchpriority = 'low';
 				}
 
-				return sprintf(
-					'<img class="lunara-header-logo skip-lazy no-lazy" src="%1$s"%2$s sizes="(max-width: 720px) 134px, 248px" width="420" height="%5$d" alt="%3$s" loading="eager" decoding="async" fetchpriority="%4$s" data-no-lazy="1" data-skip-lazy="1">',
+				$img = sprintf(
+					'<img class="lunara-header-logo skip-lazy no-lazy" src="%1$s"%2$s sizes="(max-width: 720px) 134px, 248px" width="420" height="%5$d" alt="" loading="eager" decoding="async" fetchpriority="%4$s" data-no-lazy="1" data-skip-lazy="1">',
 					esc_url( $logo_420 ),
 					$srcset, // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 					esc_attr( $alt ),
 					esc_attr( $fetchpriority ),
 					$h420
 				);
+
+				$crop_class = $ratio < 0.72 ? 'lunara-brand-ring-crop is-wide-lockup' : 'lunara-brand-ring-crop is-icon-mark';
+				return '<span class="' . esc_attr( $crop_class ) . '" aria-hidden="true">' . $img . '</span>' . $wordmark;
 			}
 		}
 
-		return '<span class="lunara-header-brand-word">Lunara</span><span class="lunara-header-brand-sub">Film</span>';
+		return '<span class="lunara-brand-ring-crop is-svg-ring" aria-hidden="true">' . lunara_eclipse_ring_svg_markup() . '</span>' . $wordmark;
 	}
 }
 
@@ -370,23 +390,48 @@ if ( ! function_exists( 'lunara_header_command_css' ) ) {
 			margin: 0 auto; padding: 0 var(--lunara-shell-pad, 28px);
 		}
 		.lunara-header-brand {
-			display: inline-flex; align-items: center; gap: 7px;
+			--lunara-header-ring-h: 38px;
+			display: inline-flex; align-items: center; gap: 11px;
 			justify-self: start; grid-column: 1; grid-row: 1; min-width: 0; max-width: 100%;
-			overflow: hidden; text-decoration: none;
+			overflow: hidden; text-decoration: none !important;
 		}
 		.lunara-header-logo {
-			display: block; width: auto; height: 64px;
-			max-width: clamp(205px, 16vw, 248px); object-fit: contain; object-position: left center;
+			display: block; width: auto; height: 48px;
+			max-width: clamp(180px, 15vw, 232px); object-fit: contain; object-position: left center;
+		}
+		.lunara-brand-ring-crop {
+			display: inline-flex; align-items: center; justify-content: flex-start;
+			height: var(--lunara-header-ring-h, 38px); flex: 0 0 auto; overflow: hidden; line-height: 0;
+		}
+		.lunara-brand-ring-crop.is-wide-lockup {
+			width: calc(var(--lunara-header-ring-h, 38px) * 0.92);
+		}
+		.lunara-brand-ring-crop.is-icon-mark,
+		.lunara-brand-ring-crop.is-svg-ring {
+			width: var(--lunara-header-ring-h, 38px);
+		}
+		.lunara-brand-ring-crop .lunara-header-logo {
+			height: 100% !important; width: auto !important; max-width: none !important;
+			object-fit: contain; object-position: left center;
+		}
+		.lunara-brand-ring-svg {
+			display: block; width: 100%; height: 100%;
+		}
+		.lunara-brand-wordmark {
+			display: inline-flex; flex-direction: column; justify-content: center;
+			gap: 2px; line-height: 1; min-width: 0;
 		}
 		.lunara-header-brand-word {
-			color: var(--lunara-gold, #c9a961);
-			font-family: var(--lunara-font-display, Georgia, serif);
-			font-size: 1.32rem; letter-spacing: .04em;
+			color: #fafbfc;
+			font-family: "Bebas Neue", var(--lunara-font-label, sans-serif);
+			font-size: 1.5rem; font-weight: 400; letter-spacing: .2em; line-height: .94;
+			text-transform: uppercase; white-space: nowrap;
 		}
 		.lunara-header-brand-sub {
-			color: rgba(244,239,227,.62);
+			color: var(--lunara-gold-light, #e0c481);
 			font-family: var(--lunara-font-label, sans-serif);
-			font-size: .875rem; letter-spacing: 0; text-transform: none;
+			font-size: .8125rem; font-weight: 600; letter-spacing: .38em; line-height: 1;
+			text-transform: uppercase; white-space: nowrap;
 		}
 		.lunara-header-nav { display: flex; align-items: center; justify-content: center; gap: 22px; grid-column: 2; grid-row: 1; }
 		.lunara-header-nav ul, .lunara-header-nav li,
@@ -396,14 +441,14 @@ if ( ! function_exists( 'lunara_header_command_css' ) ) {
 		.lunara-header-nav li { display: inline-flex; }
 		.lunara-offcanvas-nav a { display: block; }
 		.lunara-header-nav a, .lunara-header-nav-link {
-			color: rgba(244,239,227,.82); text-decoration: none;
+			color: rgba(244,239,227,.86); text-decoration: none;
 			font-family: var(--lunara-font-label, sans-serif);
 			font-size: .8125rem; letter-spacing: .14em; text-transform: uppercase; /* 3.2.153: the 13px floor */
 			padding: 8px 2px; min-height: 44px; display: inline-flex; align-items: center; border-bottom: 1px solid transparent;
 			transition: color .18s ease, border-color .18s ease;
 		}
 		.lunara-header-nav a:hover, .lunara-header-nav a:focus-visible {
-			color: var(--lunara-gold-light, #e0c481); border-bottom-color: rgba(201,169,97,.55);
+			color: #fafbfc; border-bottom-color: var(--lunara-gold-light, #e0c481);
 		}
 		.lunara-header-nav a[aria-current], .lunara-offcanvas-nav a[aria-current] {
 			color: var(--lunara-gold-light, #e0c481); text-decoration: underline; text-underline-offset: .35em;
@@ -418,9 +463,9 @@ if ( ! function_exists( 'lunara_header_command_css' ) ) {
 			transition: color .18s ease, border-color .18s ease, background-color .18s ease, transform .18s ease, box-shadow .18s ease;
 		}
 		.lunara-header-search:hover {
-			color: var(--lunara-gold-light, #e0c481);
-			border-color: rgba(224,196,129,.62);
-			background: rgba(201,169,97,.1);
+			color: #fafbfc;
+			border-color: rgba(224,196,129,.72);
+			background: rgba(201,169,97,.12);
 			box-shadow: 0 8px 24px rgba(0,0,0,.2);
 			transform: translateY(-1px);
 		}
@@ -455,6 +500,7 @@ if ( ! function_exists( 'lunara_header_command_css' ) ) {
 		   the bar (assets/js/lunara-header.js sets is-brand-revealed). Desktop
 		   only: on phones the header scrolls away with the page. */
 		.lunara-header.is-cover .lunara-header-brand {
+			--lunara-header-ring-h: 32px;
 			visibility: hidden; opacity: 0; transform: translateY(-4px);
 			transition: opacity .22s ease, transform .22s ease, visibility 0s linear .22s;
 		}
@@ -462,16 +508,19 @@ if ( ! function_exists( 'lunara_header_command_css' ) ) {
 			visibility: visible; opacity: 1; transform: none;
 			transition: opacity .22s ease, transform .22s ease, visibility 0s;
 		}
-		.lunara-header.is-cover .lunara-header-logo { height: 44px; }
+		.lunara-header.is-cover .lunara-header-logo { height: 36px; }
+		.lunara-header.is-cover .lunara-header-brand-word { font-size: 1.28rem; }
 		@media (max-width: 1020px) {
 			.lunara-header-nav { display: none; }
 			body.lunara-header-takeover { padding-top: 68px; }
-			.lunara-header-inner { grid-template-columns: 44px minmax(0, 1fr) 44px; height: 68px; gap: 14px; }
-			.lunara-header-brand { grid-column: 2; justify-self: center; }
+			.lunara-header-inner { grid-template-columns: 44px minmax(0, 1fr) 44px; height: 68px; gap: 10px; }
+			.lunara-header-brand { --lunara-header-ring-h: 28px; gap: 8px; grid-column: 2; justify-self: center; }
+			.lunara-header-brand-word { font-size: 1.24rem; letter-spacing: .15em; }
+			.lunara-header-brand-sub { font-size: .8125rem; letter-spacing: .28em; }
 			.lunara-header-actions { display: contents; }
 			.lunara-header-search { grid-column: 1; grid-row: 1; }
 			.lunara-header-burger { grid-column: 3; grid-row: 1; }
-			.lunara-header-logo { width: auto; max-width: 134px; height: 48px; }
+			.lunara-header-logo { width: auto; max-width: 134px; height: 42px; }
 			body.lunara-header-cover.lunara-header-takeover { padding-top: 56px; }
 			.lunara-header.is-cover .lunara-header-inner { height: 56px; }
 			.lunara-header.is-cover.is-brand-revealed .lunara-header-brand { visibility: hidden; opacity: 0; }

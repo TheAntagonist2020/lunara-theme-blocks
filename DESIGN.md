@@ -63,17 +63,24 @@ and links to the owning Review editor. This does not alter pairing content.
   accent in its thread colour (Theme Echo gold, Counter Program terracotta,
   Career Context blue), which the role label shares, and nothing else painted.
   Neither layout uses a painted container inside another.
-- The Home masthead reads as a printed program. A dateline (place, month, and
-  review count), the mark and dek lead to Now Showing. The featured review
-  gets the full-width landscape still with the film, take, and review link.
-  The copy overlays the still at desktop widths and flows beneath it through
-  820px. Without a still, the same feature reads as a centered typographic
-  plate. The Reviews, Journal, and Oscars doors follow the feature and carry
-  their existing archival links and live lines. They share a row on desktop,
-  wrap with a centered final door on tablet, and stack on phones. The leading
-  still requests high priority. Door art loads lazily. The wordmark stays a
-  centered mark, capped at 104px on desktop and 72px on phones. The Brand
-  console can shrink the mark and the dek always follows it.
+- The Home masthead opens as a full-bleed (`100vw`) Widescreen Cinema Stage on
+  Deep Theater Obsidian (`#050b12`). A top Live Wire and dateline bar pairs
+  pulsing timestamped Journal dispatches on the left with the publication
+  dateline (place, month, review count, and "Updated today" when moved today)
+  on the right. Inside the stage, the brand signature sits top-left — isolating
+  the brushed-gold eclipse ring (`0..0.92 * height`) from wide uploaded
+  `custom_logo` lockups (with a vector gold eclipse ring fallback when unset)
+  beside custom-typeset `'Bebas Neue'` `LUNARA` and Oscar Gold `FILM` (`>= 13px`)
+  — balanced opposite the italic editorial dek on the top-right (stacking left
+  through 820px). Now Showing spans the full-bleed backdrop (`sizes="100vw"`,
+  high priority) with asymmetric left-aligned feature typography and a
+  high-contrast (`>= 10:1` dark-ink-on-gold) primary CTA, anchored above a
+  docked three-slate Screening-Room Story Reel (`01 Now Showing`, `02 Journal
+  Lead`, `03 Oscar Record`) and an edge-to-edge three-pillar cinema marquee
+  (`Reviews`, `Journal`, `Oscars` in `'Bebas Neue'`, lazy door art). Story-reel
+  slates, tabs, and filter pills never fill with solid gold over gold text:
+  active and hover states illuminate deep slate (`#132438`) with a gold top or
+  border indicator and crisp white text (`>= 7:1` contrast).
 - The Journal archive, the Reviews archive, and the Oscars portal each carry
   the same three-pillar desk under the masthead: Journal, Reviews, Oscars.
   The pillar the visitor is reading is the lead: display type at headline
@@ -86,56 +93,42 @@ and links to the owning Review editor. This does not alter pairing content.
   animation. On a phone the lead stacks first. Home keeps the three doors
   and carries the same freshness mark on each door, above the word. The
   desk adds "Updated today" to the Home dateline when the Journal or a
-  review landed today. It uses the existing type, gold rule, and surface
-  navy. It does not recolor or replace the wordmark.
-- Home is a cover: one wordmark on screen, the masthead's. The site header
-  on Home hides its brand and slims to a 64px bar (56px on phones) with
-  search and the menu, and the masthead prints no second Search. On desktop,
-  where the header stays fixed, its brand returns, at 44px, once the
-  masthead's wordmark has scrolled under the bar, and hides again when the
-  wordmark is back on screen; on phones the header scrolls away instead. The
-  masthead spends as little height as it can before the lead story: the
-  dateline on one centered line with middle dots, the mark at its cap, the
-  dek, then Now Showing. The lead still starts within 300px of the top of
-  the page on desktop and 280px on phones; the Studio paddings can tighten
-  that, never loosen it. The hero carousel opener is not a cover (the header
-  keeps its wordmark), and `lunara_home_cover_enabled` can turn the cover off.
+  review landed today.
+- Home is a cover: one wordmark on screen at initial paint, the masthead's. The
+  site header on Home hides its brand and slims to a 64px bar (56px on phones)
+  with centered desktop navigation, search and the menu, and the masthead
+  prints no second Search. On desktop, where the header stays fixed, its
+  eclipse-ring + `LUNARA FILM` lockup returns once the masthead's lockup has
+  scrolled under the bar, and hides again when the masthead lockup is back on
+  screen; on phones the header scrolls away instead. The hero carousel opener
+  is not a cover (the header keeps its wordmark), and `lunara_home_cover_enabled`
+  can turn the cover off.
 - Every Home section after the masthead opens on one gold rule with the same
   breathing room: its own one-pixel hairline, or the rule of the panel it
   sits on or follows (below). Its title is set in the signature face at
   regular weight. One rule per seam: no second border from a section's own
-  styles and none under the masthead. The Oscar Ledger band keeps its own
-  full-bleed rules. The saved Section Order decides on phones as it does on
-  desktop; the inline order rules the header prints follow the same map.
-  The program's rules (the section hairline, the Running Order and Ledger
-  band rules, the lane-head rule) are gold by their own token,
-  `--lunara-home-rule`, never the site-wide `--lunara-border` the Customizer
-  sets. Every lane head (Journal, Oscar Picks, Oscar Facts, Latest Reviews)
-  keeps the Composition rule and the shared section typography and takes the
-  program's voice: a saved kicker in the gold spaced caps of the Stills that
-  Rhyme kicker, the summary in muted reading type, the action beneath in the
-  Running Order's gold italic link. No kicker is added where the heading
-  already names the lane, and no second rule runs under a head.
-- Home alternates its ground with panels and Magazine Tempo spreads (Dalton,
-  2026-10-26 alternating panels; 2026-12-17 3.3.0 Magazine Tempo). The cover
-  masthead and the Living Oscar Ledger intermission sit on full-bleed Deep
-  Theater Black (`--lunara-theater`, `#050b12`); the Journal broadsheet, The
-  Running Order and Latest Reviews sit on full-bleed Archival Warm Ivory
-  (`--lunara-ivory`, `#f3ede2`, deep navy ink `#0a1520` and antique gold
-  `#6f561a` at `>= 4.5:1` contrast, with warm `#e7dfd1` card plates); and The
-  Lunara Film Debrief showcase and Oscar lanes sit on Midnight Navy ground
-  (`#0a1520`) or surface navy panels (`#0f1d2e`) out to both viewport edges.
-  Single reviews follow the same three-act arc: Theater Black hero cover and
-  widescreen still, full-bleed Archival Warm Ivory critical essay (760px
-  centered reading grid with editorial drop-cap and print pull-quotes), and
-  Midnight Navy Screening-Room Debrief finale. Counting only the sections that
+  styles. The Oscar Ledger band keeps its own full-bleed rules. The saved
+  Section Order decides on phones as it does on desktop; the inline order
+  rules the header prints follow the same map. The program's rules are gold
+  by their own token, `--lunara-home-rule`, never the site-wide
+  `--lunara-border` the Customizer sets.
+- Home and Single Reviews stay 100% within Lunara Film's unified dark cinema
+  palette (3.4.0 — zero warm-ivory or beige bands). The full-bleed Cinema Hero
+  Stage and the Living Oscar Ledger Command Stage sit on Deep Theater Obsidian
+  (`--lunara-theater`, `#050b12`); the 60/40 Asymmetric Journal Newsroom Desk
+  (60% `16:9` widescreen Lead Dispatch card beside a 40% stacked Breaking Wire
+  column with `16:10` thumbnails) and The Running Order sit on Midnight Navy
+  ground (`#0a1520`, `#07111d` on phones) or alternating surface-navy panels
+  (`#0f1d2e`) out to both viewport edges. Single reviews follow the cohesive
+  dark-cinema three-act arc: Theater Obsidian hero cover and widescreen still,
+  Midnight Navy critical reading room (760px centered reading grid in `#f4efe3`
+  alabaster ink with gold drop-cap and dark-slate gold-ruled pull-quotes), and
+  Midnight Screening-Room Debrief finale. Counting only the sections that
   render, in the saved order, `inc/home-panels.php` marks alternating panels
-  so two navy panels never touch, every seam carries one rule, no plate
-  disappears into the surface under it, and the last panel runs down to the
-  footer's rule and drops its own. `lunara_home_panels_enabled` turns the
-  panel alternation off. Panels follow the order a reader sees, the saved
-  Section Order; a block that is not a Home section (an editor's paragraph)
-  prints before the sections and takes no part.
+  so two panels never touch, every seam carries one rule, no plate disappears
+  into the surface under it, and the last panel runs down to the footer's rule
+  and drops its own. `lunara_home_panels_enabled` turns the panel alternation
+  off.
 - The Home Debrief showcase (the pairing-desk slot, built as Stills that
   Rhyme) is The Lunara Film Debrief on Home, and Dalton edits it: its kicker,
   headline and supporting line come from the Lunara Film Debrief editor in
@@ -161,21 +154,21 @@ and links to the owning Review editor. This does not alter pairing content.
   in that order too, whatever order the Home page stores them in. Phones
   read the same order as desktop.
 - The showcase fills the pairing-desk slot with the Debrief as the
-  Debrief is: the reviewed film and its three. The editor's kicker, headline
-  and line, the source review, then the reviewed
-  film's face centered over the three pairings' faces in one row, each under
-  its full role name — Theme Echo, Counter Program, Career Context — with
-  "Film, Year." and the Method question. Posters (2:3) are the default face,
-  three across at every width; on phones up to 480px the row spans the screen
-  less its 16px gutters with an 8px gap and the pairing captions read at
-  16px, so a long one-word title stays whole from 360px up. The three share
-  one set of rows (role, face, caption), so their faces start on one line
-  whatever their role names wrap to. Stills (16:9) are the option, taken only when
-  the reviewed film and all three pairings have one; the row then stacks on
-  phones. A film with no art is a typographic plate on the surface colour,
-  never dropped and never an empty frame. The set is never cut to one pair.
-  Without a review that carries all three, the legacy Pair It With desk
-  renders.
+  Debrief is: the reviewed film and its three. From 960px up in poster mode,
+  the header splits left-to-right (kicker and headline left, Dalton's thesis
+  and source review link right) above a horizontal 4-up widescreen marquee:
+  the reviewed film's framed dossier poster on the left beside the three
+  pairings (`Theme Echo`, `Counter Program`, `Career Context`) across the
+  right, each with `"Film, Year."` and its italic Method question. Below
+  960px, the reviewed film leads centered above the three posters in one row
+  (spanning the screen less 16px gutters with an 8px gap up to 480px so a long
+  one-word title stays whole from 360px up). The three share one set of rows
+  (role, face, caption), so their faces start on one line whatever their role
+  names wrap to. Stills (16:9) are the option, taken only when the reviewed
+  film and all three pairings have one; the row then stacks on phones. A film
+  with no art is a typographic plate on the surface colour, never dropped and
+  never an empty frame. The set is never cut to one pair. Without a review
+  that carries all three, the legacy Pair It With desk renders.
 - A film's poster comes from what the site already holds first (a Lunara Film
   review of the film, the movie entity), then the Oscars Ledger, then TMDB. A
   failed lookup is never remembered as "no poster".

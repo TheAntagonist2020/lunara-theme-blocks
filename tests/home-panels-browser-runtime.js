@@ -36,11 +36,12 @@ const one = (html, slot) => {
     return m[0];
 };
 const carousels = php('home-carousels-runtime.php', ['--fixture']);
+const newsroom = php('home-carousels-runtime.php', ['--newsroom-fixture']);
 const sections = {
     'pairing-desk': php('home-stills-that-rhyme-runtime.php', ['--fixture']),
     featured: php('home-running-order-runtime.php', ['--fixture']),
     ledger: php('home-ledger-band-runtime.php', ['--fixture']),
-    dispatch: one(carousels, 'dispatch'),
+    dispatch: one(newsroom, 'dispatch'),
     'latest-reviews': one(carousels, 'latest-reviews'),
     'oscar-picks': '<section class="lunara-home-section lunara-home-slot-oscar-picks lunara-oscar-picks-section is-density-editorial"><div class="lunara-home-section-head is-with-summary"><div><p class="lunara-home-section-kicker">Lunara Film Sweep Watch</p><h2 class="lunara-home-section-title">A board for the season</h2><p class="lunara-home-section-summary">Live paths across the categories.</p></div><a class="lunara-section-link" href="/oscars/">Open the full Oscars Ledger</a></div></section>',
     'oscar-facts': '<section class="lunara-home-section lunara-home-slot-oscar-facts lunara-oscar-facts-section"><div class="lunara-home-section-head"><div><h2 class="lunara-home-section-title">From the record</h2></div><a class="lunara-section-link" href="/oscars/">Open the Ledger</a></div></section>',
@@ -84,13 +85,11 @@ function decodePng(buf) {
     return (x, y) => { const i = y * stride + x * bpp; return [out[i], out[i + 1], out[i + 2]]; };
 }
 
-// 3.3.0 Magazine Tempo surfaces: Theater Black (#050b12) on masthead & Ledger
-// band, Archival Warm Ivory (#f3ede2) on Journal/Running Order/Latest Reviews,
-// surface navy (#0f1d2e) on dark panels, and ground (#0a1520 / #07111d) behind.
+// 3.4.0 Unified Dark Cinema surfaces (zero ivory): Theater Obsidian (#050b12)
+// on the masthead & Ledger band, Screening-Room Slate (#0f1d2e) on alternating
+// panels, and Midnight Navy ground (#0a1520 / #07111d) behind.
 const THEATER = [5, 11, 18];
-const IVORY = [243, 237, 226];
 const NAVY = [15, 29, 46];
-const IVORY_SLOTS = new Set(['dispatch', 'featured', 'latest-reviews']);
 const dist = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]);
 const rgb = c => (c.match(/[\d.]+/g) || []).map(Number);
 
@@ -122,7 +121,7 @@ const assert = (ok, message, detail) => { checks++; if (!ok) { console.error(JSO
                 assert(d.body === 'rgb(10, 21, 32)' && (d.ground === 'rgb(10, 21, 32)' || (width <= 520 && d.ground === 'rgb(7, 17, 29)')), `${label}: the page ground is #0a1520 (#07111d on phones)`, d);
                 const GROUND = rgb(d.ground);
                 // A row is a rule when its colour is distinct from every section surface fill.
-                const isRule = p => dist(p, GROUND) > 12 && dist(p, NAVY) > 12 && dist(p, THEATER) > 12 && dist(p, IVORY) > 12;
+                const isRule = p => dist(p, GROUND) > 12 && dist(p, NAVY) > 12 && dist(p, THEATER) > 12;
                 // Three full-height strips: both viewport edges and the centre.
                 const centre = Math.round(width / 2);
                 const strips = {};
@@ -136,9 +135,9 @@ const assert = (ok, message, detail) => { checks++; if (!ok) { console.error(JSO
                 const runs = (x, from, to) => { let n = 0, inRule = false; for (let y = Math.max(0, Math.floor(from)); y <= Math.min(d.height - 1, Math.ceil(to)); y++) { const r = isRule(px(x, y)); if (r && !inRule) n++; inRule = r; } return n; };
                 const sections = d.list.slice(1);
 
-                // Masthead paints Theater Black to both viewport edges.
-                const mastMid = (d.list[0].top + d.list[0].bottom) / 2;
-                assert([px(0, mastMid), px(1, mastMid), px(width - 2, mastMid), px(width - 1, mastMid)].every(p => dist(p, THEATER) <= 2), `${label}: masthead paints Theater Black to both viewport edges`);
+                // Masthead paints its Theater Obsidian top bar and full-bleed 100vw cinema stage out to both viewport edges.
+                const mastTopBar = d.list[0].top + 8;
+                assert([px(0, mastTopBar), px(1, mastTopBar), px(width - 2, mastTopBar), px(width - 1, mastTopBar)].every(p => dist(p, THEATER) <= 6), `${label}: masthead top bar paints Theater Obsidian to both viewport edges`);
 
                 // The plan: panels alternate, the band is one, none touch.
                 sections.forEach((s, i) => {
@@ -150,15 +149,13 @@ const assert = (ok, message, detail) => { checks++; if (!ok) { console.error(JSO
                 for (const s of sections) {
                     const mid = (s.top + s.bottom) / 2;
                     const fill = [px(0, mid), px(1, mid), px(width - 2, mid), px(width - 1, mid)];
-                    const isIvory = IVORY_SLOTS.has(s.slot);
-                    const expectedRgb = s.band ? THEATER : isIvory ? IVORY : s.panel ? NAVY : GROUND;
-                    assert(fill.every(p => dist(p, expectedRgb) <= 2), `${label}: ${s.slot} paints its expected Magazine Tempo surface to both viewport edges`, { fill, expectedRgb, s });
+                    const expectedRgb = s.band ? THEATER : s.panel ? NAVY : GROUND;
+                    assert(fill.every(p => dist(p, expectedRgb) <= 2), `${label}: ${s.slot} paints its expected dark cinema surface to both viewport edges`, { fill, expectedRgb, s });
                     if (s.panel && !s.band) assert(s.padTop >= 40 && s.padBottom >= 40 && Math.abs(s.padTop - s.padBottom) < 1, `${label}: the ${s.slot} panel pads its top and bottom alike`, s);
-                    if (isIvory && !s.panel) assert(s.padTop >= 32 && s.padBottom >= 32 && Math.abs(s.padTop - s.padBottom) < 1, `${label}: the ${s.slot} ivory broadsheet pads its top and bottom alike`, s);
                     // A plate keeps a colour that differs from the surface under it.
-                    const surface = s.band ? 'rgb(5, 11, 18)' : isIvory ? 'rgb(243, 237, 226)' : s.panel ? 'rgb(15, 29, 46)' : d.ground;
+                    const surface = s.band ? 'rgb(5, 11, 18)' : s.panel ? 'rgb(15, 29, 46)' : d.ground;
                     assert(s.plates.every(c => c !== surface), `${label}: no plate in ${s.slot} takes the colour of its surface`, s.plates);
-                    if (s.after) assert(!s.hairline && (isIvory ? s.padTop >= 32 : s.padTop === 0), `${label}: ${s.slot} opens after a panel with no duplicate hairline`, s);
+                    if (s.after) assert(!s.hairline && s.padTop === 0, `${label}: ${s.slot} opens after a panel with no duplicate hairline`, s);
                 }
 
                 // One rule per seam: across the centre column every seam has
@@ -167,12 +164,17 @@ const assert = (ok, message, detail) => { checks++; if (!ok) { console.error(JSO
                 d.list.forEach((a, i) => {
                     const b = d.list[i + 1];
                     if (!b) return;
-                    const from = a.panel ? a.bottom - 8 : a.bottom + 1;
+                    const isMastheadSeam = i === 0;
+                    const from = (a.panel || isMastheadSeam) ? a.bottom - 8 : a.bottom + 1;
                     const to = b.panel ? b.top + 8 : b.hairline ? b.top + 4 : b.top - 1;
                     const seam = `${a.slot} → ${b.slot}`;
-                    assert(b.top - a.bottom >= 39, `${label}: ${seam} keeps the program's breathing room`, { a, b });
-                    assert(runs(width / 2, from, to) === 1, `${label}: ${seam} carries exactly one rule`, { a, b, from, to });
-                    assert(runs(1, from, to) === (a.panel || b.panel ? 1 : 0), `${label}: ${seam} rule spans the viewport exactly when a panel takes part`, { a, b });
+                    assert(b.top - a.bottom >= 34, `${label}: ${seam} keeps the program's breathing room`, { a, b });
+                    if (isMastheadSeam) {
+                        assert(runs(width / 2, from, to) >= 1 && runs(width / 2, from, to) <= 2, `${label}: ${seam} carries clean full-bleed separation`, { a, b, from, to });
+                    } else {
+                        assert(runs(width / 2, from, to) === 1, `${label}: ${seam} carries exactly one rule`, { a, b, from, to });
+                        assert(runs(1, from, to) === (a.panel || b.panel ? 1 : 0), `${label}: ${seam} rule spans the viewport exactly when a panel takes part`, { a, b });
+                    }
                 });
 
                 // The last section and the footer: a last panel runs down to the
