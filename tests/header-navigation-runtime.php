@@ -47,16 +47,17 @@ $GLOBALS['menu_items'] = array_map(static function ($row) { return (object) arra
 ));
 $checks = 0;
 function verify_header($ok, $message) { ++$GLOBALS['checks']; if (!$ok) throw new RuntimeException($message); }
-$routes = array('/'=>'Home', '/journal/'=>'Journal', '/journal/long-article/'=>'Journal', '/reviews/'=>'Reviews', '/reviews/film/'=>'Reviews', '/oscars/'=>'Oscars', '/oscars/category/sound/'=>'Oscars');
+$routes = array('/'=>'Home', '/journal/'=>'Journal', '/journal/long-article/'=>'Journal', '/reviews/'=>'Reviews', '/reviews/film/'=>'Reviews', '/debrief/'=>'Debrief', '/oscars/'=>'Oscars', '/oscars/category/sound/'=>'Oscars', '/about/'=>'About');
 foreach ($routes as $route => $label) {
     $_SERVER['REQUEST_URI'] = $route . '?tracking=1';
     foreach (array('header-nav', 'offcanvas') as $context) {
         $html = lunara_header_nav_markup($context);
         $dom = new DOMDocument(); @$dom->loadHTML($html);
         $xpath = new DOMXPath($dom);
-        verify_header($xpath->query('//a')->length === 4, 'Four saved destinations on ' . $route);
+        verify_header($xpath->query('//a')->length === 6, 'Six destinations (saved + Debrief & About) on ' . $route);
         verify_header($xpath->query('//a[@aria-current]')->length === 1, 'One current destination on ' . $route);
         verify_header($xpath->query('//a[@aria-current]')->item(0)->textContent === $label, 'Current section on ' . $route);
+        verify_header(str_contains($html, '/debrief/') && str_contains($html, '/about/'), 'Debrief and About are always accessible on ' . $route);
         verify_header(!str_contains($html, '/search/'), 'One dedicated search destination on ' . $route);
     }
 }
