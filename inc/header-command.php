@@ -56,6 +56,7 @@ if ( ! function_exists( 'lunara_header_nav_links' ) ) {
 			array( 'label' => __( 'Home', 'lunara-film' ), 'url' => home_url( '/' ) ),
 			array( 'label' => __( 'Reviews', 'lunara-film' ), 'url' => home_url( '/reviews/' ) ),
 			array( 'label' => __( 'Journal', 'lunara-film' ), 'url' => home_url( '/journal/' ) ),
+			array( 'label' => __( 'Debrief', 'lunara-film' ), 'url' => home_url( '/debrief/' ) ),
 			array( 'label' => __( 'Oscars', 'lunara-film' ), 'url' => home_url( '/oscars/' ) ),
 		);
 
@@ -65,6 +66,8 @@ if ( ! function_exists( 'lunara_header_nav_links' ) ) {
 		if ( post_type_exists( 'person' ) ) {
 			$links[] = array( 'label' => __( 'Talent', 'lunara-film' ), 'url' => home_url( '/talent/' ) );
 		}
+
+		$links[] = array( 'label' => __( 'About', 'lunara-film' ), 'url' => home_url( '/about/' ) );
 
 		return (array) apply_filters( 'lunara_header_nav_links', $links );
 	}
@@ -163,7 +166,7 @@ if ( ! function_exists( 'lunara_header_menu_link_attributes' ) ) {
 if ( ! function_exists( 'lunara_header_nav_markup' ) ) {
 	function lunara_header_nav_markup( $context ) {
 		if ( has_nav_menu( 'lunara-header' ) ) {
-			return (string) wp_nav_menu(
+			$menu_html = (string) wp_nav_menu(
 				array(
 					'theme_location' => 'lunara-header',
 					'container'      => false,
@@ -173,6 +176,27 @@ if ( ! function_exists( 'lunara_header_nav_markup' ) ) {
 					'fallback_cb'    => false,
 				)
 			);
+
+			$always_accessible = array(
+				'/debrief/' => __( 'Debrief', 'lunara-film' ),
+				'/about/'   => __( 'About', 'lunara-film' ),
+			);
+			$extra             = '';
+			foreach ( $always_accessible as $path => $label ) {
+				if ( stripos( $menu_html, $path ) !== false ) {
+					continue;
+				}
+				$url    = home_url( $path );
+				$extra .= sprintf(
+					'<a class="lunara-%s-link" href="%s"%s>%s</a>',
+					esc_attr( $context ),
+					esc_url( $url ),
+					lunara_header_link_current( $url ) ? ' aria-current="' . esc_attr( lunara_header_link_current( $url ) ) . '"' : '',
+					esc_html( $label )
+				);
+			}
+
+			return $menu_html . $extra;
 		}
 
 		$out = '';

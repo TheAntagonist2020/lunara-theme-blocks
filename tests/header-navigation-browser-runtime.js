@@ -44,7 +44,7 @@ const fixture = JSON.parse(execFileSync('php', [path.join(__dirname, 'header-nav
                 await opener.focus(); await page.keyboard.press('Enter');
                 await page.locator('#lunara-offcanvas').waitFor({state:'visible'});
                 assert.equal(await opener.getAttribute('aria-expanded'),'true'); ++checks;
-                assert.equal(await page.locator('.lunara-offcanvas-nav a').count(),4); ++checks;
+                assert.equal(await page.locator('.lunara-offcanvas-nav a').count(),6); ++checks;
                 await assertSquareSurfaces(page, `Open menu ${width}`);
                 const closer=page.locator('.lunara-offcanvas-close');
                 for(const control of [opener,closer]) {const target=await control.boundingBox();assert.ok(target.width>=44&&target.height>=44,'Navigation touch target');++checks;}

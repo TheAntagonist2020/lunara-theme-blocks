@@ -1724,3 +1724,46 @@ html body.single-review .lunara-review-single-content .wp-block-pullquote {
 		transform: none !important;
 	}
 }
+
+/* ---------------------------------------------------------------------------
+ * 10. Theme 3.4.2 — Less-is-More Homepage Tightening & Zone Distinction
+ *     Sharper Live Wire bar, tighter section header rhythm, crisp door hover
+ *     states, and clean 1-click navigation (0px corners, >=13px, >=44px).
+ *     Respects panel padding symmetry and single-hairline gold rules owned
+ *     by inc/home-panels.php and the Ledger band.
+ * ------------------------------------------------------------------------ */
+body.home :is(#primary, .lunara-front-page) > .lunara-home-section .lunara-home-section-head,
+body.home :is(#primary, .lunara-front-page) > .lunara-home-section .lunara-home-lane-head {
+	margin-bottom: clamp(14px, 1.8vw, 22px) !important;
+}
+
+body.home .lunara-home-masthead.is-cinema-stage .lunara-home-program-dateline.lunara-home-live-wire-bar {
+	padding-block: 7px !important;
+	border-bottom: 1px solid rgba(201, 169, 97, 0.28) !important;
+	background: #040910 !important;
+}
+
+body.home .lunara-home-masthead.is-cinema-stage .lunara-home-door {
+	border-radius: 0 !important;
+	transition: background-color 140ms ease, border-color 140ms ease !important;
+}
+
+body.home .lunara-home-masthead.is-cinema-stage .lunara-home-door:is(:hover, :focus-visible) {
+	background-color: #0d1a29 !important;
+	border-top-color: #e0c481 !important;
+}
+
+.lunara-header-nav a,
+.lunara-header-nav-link {
+	white-space: nowrap;
+	min-height: 44px;
+	display: inline-flex;
+	align-items: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	body.home .lunara-home-masthead.is-cinema-stage .lunara-home-door {
+		transition: none !important;
+	}
+}
+
