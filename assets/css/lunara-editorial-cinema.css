@@ -1727,14 +1727,11 @@ html body.single-review .lunara-review-single-content .wp-block-pullquote {
 
 /* ---------------------------------------------------------------------------
  * 10. Theme 3.4.2 — Less-is-More Homepage Tightening & Zone Distinction
- *     Sharper Live Wire bar, tighter section rhythm, distinct dark-cinema
- *     surface transitions, and clean 1-click navigation (0px corners, >=13px).
+ *     Sharper Live Wire bar, tighter section header rhythm, crisp door hover
+ *     states, and clean 1-click navigation (0px corners, >=13px, >=44px).
+ *     Respects panel padding symmetry and single-hairline gold rules owned
+ *     by inc/home-panels.php and the Ledger band.
  * ------------------------------------------------------------------------ */
-body.home :is(#primary, .lunara-front-page) > .lunara-home-section {
-	padding-block: clamp(28px, 3.6vw, 46px) !important;
-	border-top: 1px solid rgba(201, 169, 97, 0.16) !important;
-}
-
 body.home :is(#primary, .lunara-front-page) > .lunara-home-section .lunara-home-section-head,
 body.home :is(#primary, .lunara-front-page) > .lunara-home-section .lunara-home-lane-head {
 	margin-bottom: clamp(14px, 1.8vw, 22px) !important;
