@@ -1,0 +1,145 @@
+/* Lunara Film Studio — Granular Customizer Token Layer (4.4.0)
+ * Loads ONLY when a Customizer override is saved or inside Customize preview.
+ * Structural corners stay locked at 0px square.
+ */
+
+body.lunara-has-granular-tokens .lunara-site-header,
+body.lunara-has-granular-tokens .lunara-header-inner,
+body.lunara-has-granular-tokens .site-header {
+	min-height: var(--lf-header-height, 74px);
+}
+
+body.lunara-has-granular-tokens .lunara-brand-mark,
+body.lunara-has-granular-tokens .lunara-brand-logo img,
+body.lunara-has-granular-tokens .custom-logo {
+	height: var(--lf-logo-size, 38px);
+	width: auto;
+}
+
+body.lunara-has-granular-tokens .lunara-primary-nav,
+body.lunara-has-granular-tokens .lunara-primary-nav ul {
+	gap: var(--lf-nav-gap, 22px);
+}
+
+body.lunara-has-granular-tokens .lunara-primary-nav a {
+	font-size: var(--lf-nav-font-size, 13px);
+	letter-spacing: var(--lf-ui-ls, 0.08em);
+}
+
+body.lunara-has-granular-tokens :is(h1, .entry-title, .lunara-hero-title, .lunara-home-section-title) {
+	font-size: var(--lf-headline-size, 44px);
+	line-height: var(--lf-headline-lh, 1.1);
+	letter-spacing: var(--lf-headline-ls, -0.015em);
+}
+
+body.lunara-has-granular-tokens :is(.entry-content p, .lunara-review-prose p, .lunara-journal-body p) {
+	font-size: var(--lf-body-size, 18px);
+	line-height: var(--lf-body-lh, 1.7);
+}
+
+body.lunara-has-granular-tokens :is(.lunara-section-kicker, .lunara-home-running-order-kicker, .lunara-eyebrow, .lunara-meta) {
+	font-size: var(--lf-ui-size, 13px);
+	letter-spacing: var(--lf-ui-ls, 0.08em);
+}
+
+body.lunara-has-granular-tokens :is(.lunara-social-links, .lunara-footer-social) {
+	font-family: var(--lf-social-font, "Inter", sans-serif);
+	font-size: var(--lf-social-size, 13px);
+	gap: var(--lf-social-icon-gap, 14px);
+}
+
+body.lunara-has-granular-tokens :is(.lunara-social-links a, .lunara-footer-social a) {
+	color: var(--lf-social-color, #cbd5e1);
+}
+
+body.lunara-has-granular-tokens :is(.lunara-social-links a:hover, .lunara-footer-social a:hover) {
+	color: var(--lf-social-hover-color, #e0c481);
+}
+
+body.lunara-has-granular-tokens :is(.lunara-social-links svg, .lunara-footer-social svg) {
+	width: var(--lf-social-icon-size, 20px);
+	height: var(--lf-social-icon-size, 20px);
+}
+
+body.lunara-has-granular-tokens :is(.lunara-home-section-inner, .lunara-container, .entry-content > *) {
+	max-width: var(--lf-content-max-width, 1180px);
+}
+
+body.lunara-has-granular-tokens .lunara-home-section {
+	padding-block: var(--lf-vertical-spacing, 64px);
+}
+
+body.lunara-has-granular-tokens :is(.lunara-cinematic-hero, .lunara-home-slot-hero) {
+	min-height: var(--lf-hero-height, 520px);
+}
+
+body.lunara-has-granular-tokens :is(.lunara-card, .lunara-journal-lead, .lunara-debrief-card) {
+	padding: var(--lf-card-padding, 24px);
+	border-width: var(--lf-border-width, 1px);
+	border-color: var(--lf-border-color, #c9a961);
+	border-radius: 0;
+}
+
+body.lunara-has-granular-tokens :is(.lunara-poster img, .lunara-card img, .lunara-review-card img) {
+	object-position: var(--lf-image-focal, 50% 20%);
+}
+
+/* Page structure presets */
+body.lunara-has-granular-tokens[data-lf-structure="narrow"] :is(.lunara-home-section-inner, .entry-content > *) {
+	max-width: min(var(--lf-content-max-width, 760px), 760px);
+}
+
+body.lunara-has-granular-tokens[data-lf-structure="boxed"] main {
+	max-width: var(--lf-content-max-width, 1180px);
+	margin-inline: auto;
+	border-inline: var(--lf-border-width, 1px) solid var(--lf-border-color, #c9a961);
+}
+
+/* Live spatial measurement guides (Customizer preview only) */
+.lunara-spatial-guide-overlay {
+	position: fixed;
+	inset: 0;
+	pointer-events: none;
+	z-index: 99999;
+	opacity: 0;
+	transition: opacity 0.2s ease;
+}
+
+.lunara-spatial-guide-overlay.is-active {
+	opacity: 1;
+}
+
+.lunara-spatial-guide-overlay::before,
+.lunara-spatial-guide-overlay::after {
+	content: "";
+	position: absolute;
+	top: 0;
+	bottom: 0;
+	width: 0;
+	border-left: 1.5px dashed #f6c85f;
+	box-shadow: 0 0 10px rgba(246, 200, 95, 0.45);
+}
+
+.lunara-spatial-guide-overlay::before {
+	left: calc(50% - (min(var(--lf-content-max-width, 1180px), 100vw) / 2));
+}
+
+.lunara-spatial-guide-overlay::after {
+	left: calc(50% + (min(var(--lf-content-max-width, 1180px), 100vw) / 2));
+}
+
+.lunara-spatial-guide-badge {
+	position: fixed;
+	top: 14px;
+	left: 50%;
+	transform: translateX(-50%);
+	padding: 6px 12px;
+	background: #060d14;
+	border: 1px solid #f6c85f;
+	color: #f6c85f;
+	font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+	font-size: 13px;
+	font-weight: 600;
+	letter-spacing: 0.04em;
+	border-radius: 0;
+}
