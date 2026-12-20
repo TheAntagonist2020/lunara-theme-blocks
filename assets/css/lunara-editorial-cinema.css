@@ -1819,15 +1819,16 @@ body.home :is(#primary, .lunara-front-page) > :is(.lunara-home-slot-dispatch, .l
 	color: var(--lunara-ivory-ink) !important;
 }
 
-body.home :is(#primary, .lunara-front-page) > :is(.lunara-home-slot-dispatch, .lunara-home-slot-latest-reviews, .lunara-home-slot-featured) :is(h2, h3, h4, .lunara-home-section-title, .lunara-journal-lead-title, .lunara-journal-wire-title, .lunara-home-running-order-title) {
+body.home :is(#primary, .lunara-front-page) > :is(.lunara-home-slot-dispatch, .lunara-home-slot-latest-reviews, .lunara-home-slot-featured) :is(h2, h3, h4, .lunara-home-section-title, .lunara-journal-lead-title, .lunara-journal-wire-title, .lunara-home-running-order-title, .lunara-home-running-order-film) {
 	color: var(--lunara-ivory-ink) !important;
+	font-family: var(--lunara-font-display, "Tiempos Headline", Georgia, serif) !important;
 }
 
-body.home :is(#primary, .lunara-front-page) > :is(.lunara-home-slot-dispatch, .lunara-home-slot-latest-reviews, .lunara-home-slot-featured) :is(p, .lunara-home-section-summary, .lunara-journal-lead-excerpt, .lunara-journal-wire-meta) {
-	color: var(--lunara-ivory-muted) !important;
+body.home :is(#primary, .lunara-front-page) > :is(.lunara-home-slot-dispatch, .lunara-home-slot-latest-reviews, .lunara-home-slot-featured) :is(p:not(.lunara-home-section-kicker):not(.lunara-home-running-order-kicker), .lunara-home-section-summary, .lunara-journal-lead-excerpt, .lunara-journal-wire-meta, .lunara-home-running-order-take) {
+	color: #1f2937 !important;
 }
 
-body.home :is(#primary, .lunara-front-page) > :is(.lunara-home-slot-dispatch, .lunara-home-slot-latest-reviews, .lunara-home-slot-featured) :is(.lunara-home-section-kicker, .lunara-journal-wire-num, .lunara-journal-lead-kicker) {
+body.home :is(#primary, .lunara-front-page) > :is(.lunara-home-slot-dispatch, .lunara-home-slot-latest-reviews, .lunara-home-slot-featured) :is(p.lunara-home-section-kicker, p.lunara-home-running-order-kicker, .lunara-home-section-kicker, .lunara-home-running-order-kicker, .lunara-journal-wire-num, .lunara-journal-lead-kicker, .lunara-home-running-order-stars) {
 	color: var(--lunara-ivory-gold) !important;
 }
 

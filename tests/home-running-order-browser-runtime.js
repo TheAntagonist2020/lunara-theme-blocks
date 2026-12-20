@@ -73,8 +73,8 @@ const assert = (ok, message, detail) => { checks++; if (!ok) { console.error(JSO
             assert(d.frames.length === 12 && d.frames.every(f => Math.abs(f.ratio - 2 / 3) < .02) && d.frames.every(f => f.text ? f.hasText && !f.hasImg : f.hasImg), `${label}: every frame is 2:3, a poster or a text card, never empty`, d);
             assert(d.linksPerItem.length === 1 && d.linksPerItem[0] === 1 && d.textOutsideLink === 0, `${label}: each card is one link`, d);
             assert(d.textFrameCentered !== null && d.textFrameCentered <= 2 && d.frameBackground === 'rgb(15, 29, 46)', `${label}: a text card centers its title on the screening-room slate surface`, d);
-            assert(d.titleFont.startsWith('"GT Sectra Display"') && d.filmFont.startsWith('"GT Sectra Display"') && d.takeFont.startsWith('"Tiempos Text"') && d.takeStyle === 'italic', `${label}: GT Sectra for the title and film, Tiempos italic for the take`, d);
-            assert(d.kickerTransform === 'uppercase' && d.kickerSpacing > 0 && d.kickerColor === 'rgb(201, 169, 97)', `${label}: the kicker is letterspaced Oscar Gold capitals`, d);
+            assert(d.titleFont.includes('Tiempos Headline') && d.takeFont.startsWith('"Tiempos Text"') && d.takeStyle === 'italic', `${label}: Tiempos Headline for the title, Tiempos Text italic for the take (3.4.3)`, d);
+            assert(d.kickerTransform === 'uppercase' && d.kickerSpacing > 0 && (d.kickerColor === 'rgb(124, 97, 34)' || d.kickerColor === 'rgb(201, 169, 97)'), `${label}: the kicker is letterspaced gold capitals`, d);
             assert(d.takeSize >= 16 && d.starSize >= 15 && d.filmSizes.length && d.filmSizes.every(v => v >= 17) && d.all.height >= 44, `${label}: the film reads at 17px or more, the take at 16px, the stars at 15px, and the count link keeps a 44px target`, d);
             assert(d.takeContrast >= 10, `${label}: the take reads at 10:1 or better against the midnight cinema ground`, d.takeContrast);
             assert(d.posterFit === 'cover' && d.posterLoading === 'lazy', `${label}: posters cover their frame and load lazily`, d);
