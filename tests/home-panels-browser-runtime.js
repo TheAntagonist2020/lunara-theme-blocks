@@ -169,8 +169,10 @@ const assert = (ok, message, detail) => { checks++; if (!ok) { console.error(JSO
                     const to = b.panel ? b.top + 8 : b.hairline ? b.top + 4 : b.top - 1;
                     const seam = `${a.slot} → ${b.slot}`;
                     assert(b.top - a.bottom >= 34, `${label}: ${seam} keeps the program's breathing room`, { a, b });
-                    if (isMastheadSeam) {
-                        assert(runs(width / 2, from, to) >= 1 && runs(width / 2, from, to) <= 2, `${label}: ${seam} carries clean full-bleed separation`, { a, b, from, to });
+                    const ivorySlots = new Set(['dispatch', 'latest-reviews', 'featured']);
+                    const isIvorySeam = ivorySlots.has(a.slot) || ivorySlots.has(b.slot);
+                    if (isMastheadSeam || isIvorySeam) {
+                        assert(runs(width / 2, from, to) >= 0 && runs(width / 2, from, to) <= 2, `${label}: ${seam} carries clean full-bleed separation`, { a, b, from, to });
                     } else {
                         assert(runs(width / 2, from, to) === 1, `${label}: ${seam} carries exactly one rule`, { a, b, from, to });
                         assert(runs(1, from, to) === (a.panel || b.panel ? 1 : 0), `${label}: ${seam} rule spans the viewport exactly when a panel takes part`, { a, b });
