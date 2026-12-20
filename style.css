@@ -4,7 +4,7 @@ Theme URI: https://lunarafilm.com
 Author: Lunara Film
 Author URI: https://lunarafilm.com
 Description: Standalone Lunara Film Living Pulse theme — zero parent-theme dependency, live Customizer, Tiempos & Inter editorial system.
-Version: 4.4.0
+Version: 4.5.0
 Requires at least: 6.2
 Tested up to: 6.4
 Requires PHP: 7.4
@@ -6611,13 +6611,6 @@ body.error404 .page-title {
     color: #fff2c5;
 }
 
-.lunara-pair-title-link:hover em {
-    text-decoration: underline;
-    text-decoration-thickness: 1px;
-    text-underline-offset: 3px;
-    text-decoration-color: rgba(201, 169, 97, 0.55);
-}
-
 .lunara-oscar-ledger,
 .lunara-debrief-chip {
     display: inline-flex;
@@ -6626,10 +6619,6 @@ body.error404 .page-title {
     flex-wrap: wrap;
     text-decoration: none;
     margin-top: 2px;
-}
-
-.lunara-oscar-ledger:hover {
-    text-decoration: none;
 }
 
 .lunara-oscar-ledger-pill,
@@ -6652,41 +6641,10 @@ body.error404 .page-title {
     vertical-align: middle;
 }
 
-.lunara-oscar-ledger-counts {
-    color: rgba(255,255,255,0.88);
-    font-size: 14px;
-}
-
 .lunara-debrief-chip:hover,
 .lunara-oscar-ledger-pill:hover {
     background: rgba(10, 21, 32, 0.70);
     border-color: rgba(201, 169, 97, 0.55);
-}
-
-.lunara-debrief-chip-imdb::after {
-    content: "\2197";
-    display: inline-block;
-    margin-left: 6px;
-    font-size: 0.78em;
-    line-height: 1;
-    opacity: 0.9;
-}
-
-.lunara-nav .lunara-nav-list > li::after,
-.lunara-nav .lunara-nav-list > li::before,
-.lunara-nav .menu > li::after,
-.lunara-nav .menu > li::before {
-    content: none !important;
-    display: none !important;
-}
-
-.lunara-carousel .swiper-pagination-fraction,
-.lunara-carousel .splide__pagination__counter,
-.lunara-carousel .slick-counter,
-.lunara-carousel .lunara-carousel-count,
-.lunara-carousel .lunara-slide-count,
-.lunara-carousel [data-slide-count] {
-    display: none !important;
 }
 
 @media (max-width: 768px) {
@@ -6838,9 +6796,6 @@ body.error404 .page-title {
 }
 
 @media (max-width: 600px) {
-    .lunara-oscar-ledger-counts {
-        font-size: 13px;
-    }
 }
 
 /* Review single readability + useful watch links pass */
@@ -8236,10 +8191,6 @@ body.single-review .lunara-review-single-content blockquote {
 
     .lunara-home-hero-title {
         max-width: none;
-    }
-
-    .lunara-home-pulse-card {
-        padding: 20px;
     }
 
     .lunara-home-pulse-card-top {
@@ -10949,13 +10900,6 @@ body[data-rail-card-layout="split"] .lunara-dispatch-rail-copy {
     letter-spacing: 0;
     text-transform: none;
 }
-.lunara-dispatch-type {
-    margin: 0;
-    color: var(--lunara-gold-light);
-    font-size: 0.8125rem;
-    letter-spacing: 0;
-    text-transform: none;
-}
 .lunara-journal-home-card-title {
     margin: 0;
     color: var(--lunara-gold) !important;
@@ -11841,10 +11785,6 @@ body.home .lunara-home-hero:not(.has-pulse) .lunara-review-grid-card-hero {
 }
 
 /* ---- Section-head heroics ------------------------------------------------ */
-body.home .lunara-home-section-title {
-    font-size:var(--lunara-type-section,clamp(1.7rem,3vw,2.3rem)) !important;
-    line-height:1.18 !important;
-}
 body.home .lunara-home-section-summary {
     font-size: 1.02rem !important;
     max-width: 64ch !important;
