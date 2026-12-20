@@ -1126,14 +1126,7 @@ if ( ! function_exists( 'lunara_normalize_visual_package_image_sizes' ) ) {
 /**
  * Optional escape hatch for forcing the legacy Lunara shell.
  *
- * By default we now allow Blocksy to render its native header builder again so
- * the parent theme regains control over the shell UI. A filter remains in place
- * in case we need to temporarily restore the old child-theme header path during
- * follow-up work.
- */
-if ( apply_filters( 'lunara_disable_blocksy_header', false ) ) {
-    add_filter( 'blocksy_has_header', '__return_false' );
-}
+// Standalone theme (4.0.0): Lunara Film owns its header directly via inc/header-command.php.
 
 /**
  * Resolve a child-theme asset across the canonical assets tree and older flat-file layouts.

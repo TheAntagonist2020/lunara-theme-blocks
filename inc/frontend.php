@@ -1260,8 +1260,6 @@ function lunara_render_custom_footer() {
 
 if ( apply_filters( 'lunara_use_custom_footer', true ) ) {
     add_action( 'wp_footer', 'lunara_render_custom_footer', 1 );
-    add_filter( 'blocksy:footer:has-widgets', '__return_false' );
-    add_filter( 'blocksy:builder:footer:enabled', '__return_false' );
 }
 
 /* Footer menu fallbacks */
