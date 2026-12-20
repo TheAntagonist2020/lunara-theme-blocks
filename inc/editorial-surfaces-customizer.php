@@ -273,3 +273,5 @@ if ( ! function_exists( 'lunara_output_editorial_surface_css' ) ) {
 	}
 	add_action( 'customize_preview_init', 'lunara_enqueue_editorial_surface_preview' );
 }
+
+require_once __DIR__ . '/granular-customizer.php';

@@ -79,4 +79,116 @@
 			});
 		});
 	});
+
+	/* ── Lunara Film Studio: granular live sliders & spatial guides (4.4.0) ── */
+	var guideTimer = null;
+	var guidesEnabled = true;
+
+	function getGuideOverlay() {
+		var el = document.getElementById('lunara-spatial-guide-overlay');
+		if (!el) {
+			el = document.createElement('div');
+			el.id = 'lunara-spatial-guide-overlay';
+			el.className = 'lunara-spatial-guide-overlay';
+			var badge = document.createElement('div');
+			badge.id = 'lunara-spatial-guide-badge';
+			badge.className = 'lunara-spatial-guide-badge';
+			el.appendChild(badge);
+			document.body.appendChild(el);
+		}
+		return el;
+	}
+
+	function flashGuide(label) {
+		if (!guidesEnabled || !label) {
+			return;
+		}
+		var overlay = getGuideOverlay();
+		var badge = document.getElementById('lunara-spatial-guide-badge');
+		if (badge) {
+			badge.textContent = label;
+		}
+		overlay.classList.add('is-active');
+		if (guideTimer) {
+			clearTimeout(guideTimer);
+		}
+		guideTimer = setTimeout(function () {
+			overlay.classList.remove('is-active');
+		}, 1200);
+	}
+
+	function bindUnitVar(settingId, cssVar, unit, guideLabel) {
+		wp.customize(settingId, function (value) {
+			value.bind(function (next) {
+				document.body.classList.add('lunara-has-granular-tokens');
+				var formatted = String(next) + (unit || '');
+				root.style.setProperty(cssVar, formatted);
+				if (guideLabel) {
+					flashGuide(guideLabel + ': ' + formatted);
+				}
+			});
+		});
+	}
+
+	bindUnitVar('lunara_header_height', '--lf-header-height', 'px', 'Header Height');
+	bindUnitVar('lunara_logo_size', '--lf-logo-size', 'px', 'Logo Height');
+	bindUnitVar('lunara_nav_font_size', '--lf-nav-font-size', 'px', 'Nav Font');
+	bindUnitVar('lunara_nav_gap', '--lf-nav-gap', 'px', 'Nav Gap');
+
+	bindUnitVar('lunara_headline_size', '--lf-headline-size', 'px', 'Headline');
+	bindUnitVar('lunara_headline_line_height', '--lf-headline-lh', '', 'Headline LH');
+	bindUnitVar('lunara_headline_letter_spacing', '--lf-headline-ls', 'em', 'Headline Tracking');
+	bindUnitVar('lunara_body_size', '--lf-body-size', 'px', 'Body Size');
+	bindUnitVar('lunara_body_line_height', '--lf-body-lh', '', 'Body LH');
+	bindUnitVar('lunara_ui_font_size', '--lf-ui-size', 'px', 'UI Label');
+	bindUnitVar('lunara_ui_letter_spacing', '--lf-ui-ls', 'em', 'UI Tracking');
+
+	bindUnitVar('lunara_social_font_size', '--lf-social-size', 'px', 'Social Font');
+	bindUnitVar('lunara_social_icon_size', '--lf-social-icon-size', 'px', 'Social Icon');
+	bindUnitVar('lunara_social_icon_gap', '--lf-social-icon-gap', 'px', 'Social Gap');
+
+	bindUnitVar('lunara_content_max_width', '--lf-content-max-width', 'px', 'Content Width');
+	bindUnitVar('lunara_vertical_spacing', '--lf-vertical-spacing', 'px', 'Section Spacing');
+	bindUnitVar('lunara_hero_min_height', '--lf-hero-height', 'px', 'Hero Min-Height');
+	bindUnitVar('lunara_card_padding', '--lf-card-padding', 'px', 'Card Padding');
+	bindUnitVar('lunara_border_width', '--lf-border-width', 'px', 'Hairline');
+
+	bindVar('lunara_border_hairline_color', '--lf-border-color');
+	bindVar('lunara_social_icon_color', '--lf-social-color');
+	bindVar('lunara_social_icon_hover_color', '--lf-social-hover-color');
+
+	wp.customize('lunara_social_font_family', function (value) {
+		value.bind(function (next) {
+			document.body.classList.add('lunara-has-granular-tokens');
+			root.style.setProperty('--lf-social-font', uiStacks[next] || uiStacks.inter);
+		});
+	});
+
+	var focalMap = { 'face-safe': '50% 20%', 'center': '50% 50%', 'top': '50% 10%' };
+	wp.customize('lunara_image_focal_preset', function (value) {
+		value.bind(function (next) {
+			document.body.classList.add('lunara-has-granular-tokens');
+			root.style.setProperty('--lf-image-focal', focalMap[next] || focalMap['face-safe']);
+		});
+	});
+
+	wp.customize('lunara_page_structure', function (value) {
+		value.bind(function (next) {
+			document.body.classList.add('lunara-has-granular-tokens');
+			document.body.setAttribute('data-lf-structure', next || 'standard');
+			flashGuide('Structure: ' + (next || 'standard'));
+		});
+	});
+
+	wp.customize('lunara_show_spatial_guides', function (value) {
+		value.bind(function (next) {
+			guidesEnabled = Boolean(next);
+			if (!guidesEnabled) {
+				var overlay = document.getElementById('lunara-spatial-guide-overlay');
+				if (overlay) {
+					overlay.classList.remove('is-active');
+				}
+			}
+		});
+	});
 })(window.wp, window.jQuery);
