@@ -179,6 +179,7 @@ require_once $lunara_inc . 'site-studio-home-oscars.php';
 require_once $lunara_inc . 'site-studio-rest.php';
 require_once $lunara_inc . 'site-studio-archive-media.php';
 require_once $lunara_inc . 'site-studio-preview.php';
+require_once $lunara_inc . 'editorial-surfaces-customizer.php';
 if ( is_admin() ) {
     require_once $lunara_inc . 'site-studio.php';
 }
