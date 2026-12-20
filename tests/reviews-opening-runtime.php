@@ -29,7 +29,7 @@ $opening_checks = 0;
 $opening_assert = static function ( $condition, $message ) use ( &$opening_checks ) { ++$opening_checks; lunara_test_assert( $condition, $message ); };
 $assert_archive_landmark = static function ( $html, $label ) use ( $opening_assert ) {
 	$source = file_get_contents( dirname( __DIR__ ) . '/header.php' );
-	$opening_assert( 1 === preg_match( '/<main <\?php.*?\?>>/s', $source, $match ), 'Use the actual shared header landmark.' );
+	$opening_assert( 1 === preg_match( '/<main\b[^>]*>/s', $source, $match ), 'Use the actual shared header landmark.' );
 	ob_start(); eval( '?>' . $match[0] ); $opening = ob_get_clean();
 	$closing = file_get_contents( dirname( __DIR__ ) . '/footer.php' );
 	$opening_assert( 1 === preg_match( '/<\/main>/', $closing, $end ), 'Use the actual shared footer landmark.' );
