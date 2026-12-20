@@ -1849,3 +1849,49 @@ body.home :is(#primary, .lunara-front-page) > .lunara-home-slot-dispatch .lunara
 	border-color: var(--lunara-ivory-rule) !important;
 	background: transparent !important;
 }
+
+/* ---------------------------------------------------------------------------
+ * 12. Theme 4.0.0 — Standalone Base Reset (zero Blocksy) + Mobile CLS Fix
+ * ------------------------------------------------------------------------ */
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
+}
+
+body {
+	margin: 0;
+}
+
+img {
+	max-width: 100%;
+	height: auto;
+}
+
+.skip-link:focus {
+	position: fixed;
+	top: 8px;
+	left: 8px;
+	z-index: 100000;
+	padding: 12px 18px;
+	background: #c9a961;
+	color: #050b12;
+	font-family: var(--lunara-font-ui, "Inter", sans-serif);
+	font-size: 0.875rem;
+	font-weight: 700;
+	text-decoration: none;
+	clip: auto !important;
+	clip-path: none !important;
+	width: auto;
+	height: auto;
+}
+
+@media (max-width: 640px) {
+	body.home .lunara-home-program-dateline.lunara-home-live-wire-bar {
+		min-height: 74px;
+	}
+	body.home .lunara-home-cinema-stage {
+		min-height: 620px;
+	}
+}
+

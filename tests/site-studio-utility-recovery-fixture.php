@@ -35,7 +35,7 @@ function esc_html_e($text){echo esc_html($text);}
 function esc_attr_e($text){echo esc_attr($text);}
 function sanitize_html_class($text){return preg_replace('/[^a-zA-Z0-9_-]/','',(string)$text);}
 function number_format_i18n($number){return number_format($number);}
-function get_header(){echo '<!doctype html><html><head><meta charset="utf-8"></head><body>';if(!preg_match('/<main <\?php.*?\?>>/s',file_get_contents(dirname(__DIR__).'/header.php'),$match)){throw new RuntimeException('Actual header main shell missing');}eval('?>'.$match[0]);}
+function get_header(){echo '<!doctype html><html><head><meta charset="utf-8"></head><body>';if(!preg_match('/<main\b[^>]*>/s',file_get_contents(dirname(__DIR__).'/header.php'),$match)){throw new RuntimeException('Actual header main shell missing');}eval('?>'.$match[0]);}
 function get_footer(){if(!preg_match('/<\/main>/',file_get_contents(dirname(__DIR__).'/footer.php'),$match)){throw new RuntimeException('Actual footer main close missing');}echo $match[0].'</body></html>';}
 function get_search_query(){return $_GET['s']??'';}
 function the_posts_pagination(){}
