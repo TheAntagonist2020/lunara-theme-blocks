@@ -9,6 +9,8 @@ if ( ! defined( 'ABSPATH' ) ) {
     exit;
 }
 
+require_once __DIR__ . '/block-canvas.php';
+
 function lunara_register_block_category( $categories ) {
     array_unshift(
         $categories,

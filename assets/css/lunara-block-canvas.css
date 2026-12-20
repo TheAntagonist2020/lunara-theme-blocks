@@ -1,0 +1,151 @@
+/* Lunara Film Interactive Block Canvas — activates ONLY on customized blocks. */
+.lunara-canvas-block {
+	display: block;
+	width: 100%;
+	border-radius: 0;
+}
+
+.lunara-canvas-block[data-lunara-canvas-surface] > section,
+.lunara-canvas-block[data-lunara-canvas-surface] > div,
+.lunara-canvas-block[data-lunara-canvas-surface] .lunara-home-section,
+.lunara-canvas-block[data-lunara-canvas-surface] .lunara-home-section.is-home-panel {
+	background-color: var(--lunara-canvas-bg) !important;
+	background-image: none !important;
+	border-image: none !important;
+	color: var(--lunara-canvas-body);
+}
+
+.lunara-canvas-block[data-lunara-canvas-surface] h1,
+.lunara-canvas-block[data-lunara-canvas-surface] h2,
+.lunara-canvas-block[data-lunara-canvas-surface] h3,
+.lunara-canvas-block[data-lunara-canvas-surface] h4,
+.lunara-canvas-block[data-lunara-canvas-surface] .lunara-home-section-title,
+.lunara-canvas-block[data-lunara-canvas-surface] .lunara-home-running-order-title,
+.lunara-canvas-block[data-lunara-canvas-surface] .lunara-home-news-lead-title,
+.lunara-canvas-block[data-lunara-canvas-surface] .lunara-home-news-row-title,
+.lunara-canvas-block[data-lunara-canvas-surface] .lunara-home-ledger-title {
+	color: var(--lunara-canvas-heading) !important;
+}
+
+.lunara-canvas-block[data-lunara-canvas-surface] p,
+.lunara-canvas-block[data-lunara-canvas-surface] li,
+.lunara-canvas-block[data-lunara-canvas-surface] .lunara-home-news-lead-excerpt,
+.lunara-canvas-block[data-lunara-canvas-surface] .lunara-home-news-row-meta,
+.lunara-canvas-block[data-lunara-canvas-surface] .lunara-home-running-order-meta,
+.lunara-canvas-block[data-lunara-canvas-surface] .lunara-home-ledger-stat {
+	color: var(--lunara-canvas-body) !important;
+}
+
+.lunara-canvas-block[data-lunara-canvas-surface] .lunara-section-kicker,
+.lunara-canvas-block[data-lunara-canvas-surface] .lunara-home-running-order-kicker,
+.lunara-canvas-block[data-lunara-canvas-surface] .lunara-home-news-lead-kicker,
+.lunara-canvas-block[data-lunara-canvas-surface] .lunara-home-ledger-kicker,
+.lunara-canvas-block[data-lunara-canvas-surface] .lunara-section-link,
+.lunara-canvas-block[data-lunara-canvas-surface] .lunara-home-running-order-all {
+	color: var(--lunara-canvas-accent) !important;
+}
+
+.lunara-canvas-block[data-lunara-canvas-padding="compact"] > section,
+.lunara-canvas-block[data-lunara-canvas-padding="compact"] .lunara-home-section {
+	padding-block: clamp(1.75rem, 3.2vw, 2.75rem) !important;
+}
+
+.lunara-canvas-block[data-lunara-canvas-padding="spacious"] > section,
+.lunara-canvas-block[data-lunara-canvas-padding="spacious"] .lunara-home-section {
+	padding-block: clamp(4rem, 7vw, 6.25rem) !important;
+}
+
+/* Editor-only live canvas shell */
+.lunara-canvas-editor-shell {
+	border: 1px solid rgba(201, 169, 97, 0.45);
+	border-radius: 0;
+	background: #0a1520;
+	overflow: hidden;
+}
+
+.lunara-canvas-editor-bar {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+	padding: 8px 12px;
+	background: #060d14;
+	border-bottom: 1px solid rgba(201, 169, 97, 0.35);
+	color: #fafbfc;
+	font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+	font-size: 13px;
+}
+
+.lunara-canvas-editor-bar__title {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	font-weight: 600;
+	letter-spacing: 0.04em;
+}
+
+.lunara-canvas-editor-bar__tag {
+	padding: 2px 6px;
+	background: rgba(201, 169, 97, 0.16);
+	border: 1px solid rgba(201, 169, 97, 0.5);
+	color: #e0c481;
+	font-size: 11px;
+	text-transform: uppercase;
+	letter-spacing: 0.08em;
+}
+
+.lunara-canvas-editor-bar__actions {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+}
+
+.lunara-canvas-contrast-badge {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	padding: 4px 8px;
+	border: 1px solid rgba(255, 255, 255, 0.2);
+	font-size: 12px;
+	font-weight: 600;
+}
+
+.lunara-canvas-contrast-badge.is-pass {
+	border-color: rgba(74, 222, 128, 0.6);
+	color: #86efac;
+}
+
+.lunara-canvas-contrast-badge.is-warn {
+	border-color: rgba(248, 113, 113, 0.75);
+	color: #fca5a5;
+}
+
+.lunara-canvas-presets {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 6px;
+	margin-bottom: 12px;
+}
+
+.lunara-canvas-color-row {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	margin-bottom: 10px;
+}
+
+.lunara-canvas-color-row input[type="color"] {
+	width: 36px;
+	height: 36px;
+	padding: 0;
+	border: 1px solid #cbd5e1;
+	background: transparent;
+	cursor: pointer;
+	flex: 0 0 auto;
+}
+
+.lunara-canvas-color-row .components-base-control {
+	flex: 1 1 auto;
+	margin-bottom: 0;
+}

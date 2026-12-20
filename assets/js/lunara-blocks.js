@@ -14,11 +14,228 @@
     var ServerSideRender = serverSideRender;
     homepageEditor = homepageEditor || {};
 
+    var CANVAS_PRESETS = {
+        dark: { label: 'Dark Navy', bg: '#0a1520', heading: '#fafbfc', body: '#cbd5e1', accent: '#c9a961' },
+        ivory: { label: 'Warm Ivory', bg: '#f3ede2', heading: '#111827', body: '#1f2937', accent: '#7c5d23' }
+    };
+
+    var CANVAS_ATTRS = {
+        canvasSurface: { type: 'string', default: 'default' },
+        canvasBg: { type: 'string', default: '' },
+        canvasHeading: { type: 'string', default: '' },
+        canvasBody: { type: 'string', default: '' },
+        canvasAccent: { type: 'string', default: '' },
+        canvasPadding: { type: 'string', default: 'default' },
+        canvasPreviewMode: { type: 'string', default: 'live' }
+    };
+
+    function parseHex( hex ) {
+        if ( typeof hex !== 'string' ) { return null; }
+        var clean = hex.trim().replace( /^#/, '' );
+        if ( /^[a-f0-9]{3}$/i.test( clean ) ) {
+            clean = clean.split( '' ).map( function ( c ) { return c + c; } ).join( '' );
+        }
+        if ( ! /^[a-f0-9]{6}$/i.test( clean ) ) { return null; }
+        return [
+            parseInt( clean.slice( 0, 2 ), 16 ),
+            parseInt( clean.slice( 2, 4 ), 16 ),
+            parseInt( clean.slice( 4, 6 ), 16 )
+        ];
+    }
+
+    function luminance( rgb ) {
+        var vals = rgb.map( function ( v ) {
+            var s = v / 255;
+            return s <= 0.03928 ? s / 12.92 : Math.pow( ( s + 0.055 ) / 1.055, 2.4 );
+        } );
+        return 0.2126 * vals[ 0 ] + 0.7152 * vals[ 1 ] + 0.0722 * vals[ 2 ];
+    }
+
+    function contrastRatio( bgHex, fgHex ) {
+        var bg = parseHex( bgHex );
+        var fg = parseHex( fgHex );
+        if ( ! bg || ! fg ) { return null; }
+        var l1 = luminance( bg );
+        var l2 = luminance( fg );
+        return ( Math.max( l1, l2 ) + 0.05 ) / ( Math.min( l1, l2 ) + 0.05 );
+    }
+
+    function resolveCanvasColors( attrs ) {
+        var surface = attrs.canvasSurface || 'default';
+        var base = CANVAS_PRESETS[ surface ] || CANVAS_PRESETS.dark;
+        return {
+            bg: parseHex( attrs.canvasBg ) ? attrs.canvasBg : base.bg,
+            heading: parseHex( attrs.canvasHeading ) ? attrs.canvasHeading : base.heading,
+            body: parseHex( attrs.canvasBody ) ? attrs.canvasBody : base.body,
+            accent: parseHex( attrs.canvasAccent ) ? attrs.canvasAccent : base.accent
+        };
+    }
+
+    function contrastBadge( attrs ) {
+        var colors = resolveCanvasColors( attrs || {} );
+        var ratio = contrastRatio( colors.bg, colors.body );
+        if ( ! ratio ) { return null; }
+        var pass = ratio >= 4.5;
+        var tier = ratio >= 7 ? 'AAA' : ( pass ? 'AA' : 'LOW' );
+        return el( 'span', {
+            className: 'lunara-canvas-contrast-badge ' + ( pass ? 'is-pass' : 'is-warn' ),
+            title: __( 'Body text vs background contrast', 'lunara-film' )
+        }, ratio.toFixed( 1 ) + ':1 · ' + tier );
+    }
+
+    function canvasColorRow( label, value, fallback, onChange ) {
+        var swatchVal = parseHex( value ) ? value : fallback;
+        return el( 'div', { className: 'lunara-canvas-color-row' },
+            el( 'input', {
+                type: 'color',
+                'aria-label': label,
+                value: swatchVal,
+                onChange: function ( e ) { onChange( e && e.target ? e.target.value : '' ); }
+            } ),
+            el( 'div', { style: { flex: '1 1 auto' } },
+                el( 'label', { style: { display: 'block', fontSize: '12px', fontWeight: 600, marginBottom: '2px' } }, label ),
+                el( 'input', {
+                    type: 'text',
+                    className: 'components-text-control__input',
+                    value: value || '',
+                    placeholder: fallback,
+                    onChange: function ( e ) { onChange( e && e.target ? e.target.value : '' ); }
+                } )
+            )
+        );
+    }
+
+    function canvasInspectorPanel( props ) {
+        var attrs = props.attributes || {};
+        var surface = attrs.canvasSurface || 'default';
+        var padding = attrs.canvasPadding || 'default';
+        var colors = resolveCanvasColors( attrs );
+        var set = function ( next ) {
+            if ( typeof props.setAttributes === 'function' ) {
+                props.setAttributes( next );
+            }
+        };
+
+        return el( PanelBody, { title: __( 'Surface & Colors', 'lunara-film' ), initialOpen: false },
+            el( 'div', { className: 'lunara-canvas-presets' },
+                [
+                    { id: 'default', label: __( 'Theme Default', 'lunara-film' ) },
+                    { id: 'dark', label: __( 'Dark Navy', 'lunara-film' ) },
+                    { id: 'ivory', label: __( 'Warm Ivory', 'lunara-film' ) },
+                    { id: 'custom', label: __( 'Custom', 'lunara-film' ) }
+                ].map( function ( preset ) {
+                    return el( Button, {
+                        key: preset.id,
+                        variant: surface === preset.id ? 'primary' : 'secondary',
+                        onClick: function () {
+                            if ( preset.id === 'default' ) {
+                                set( { canvasSurface: 'default', canvasBg: '', canvasHeading: '', canvasBody: '', canvasAccent: '' } );
+                            } else if ( CANVAS_PRESETS[ preset.id ] ) {
+                                set( {
+                                    canvasSurface: preset.id,
+                                    canvasBg: CANVAS_PRESETS[ preset.id ].bg,
+                                    canvasHeading: CANVAS_PRESETS[ preset.id ].heading,
+                                    canvasBody: CANVAS_PRESETS[ preset.id ].body,
+                                    canvasAccent: CANVAS_PRESETS[ preset.id ].accent
+                                } );
+                            } else {
+                                set( { canvasSurface: 'custom' } );
+                            }
+                        }
+                    }, preset.label );
+                } )
+            ),
+            canvasColorRow( __( 'Background', 'lunara-film' ), attrs.canvasBg, colors.bg, function ( v ) { set( { canvasSurface: 'custom', canvasBg: v } ); } ),
+            canvasColorRow( __( 'Heading / Ink', 'lunara-film' ), attrs.canvasHeading, colors.heading, function ( v ) { set( { canvasSurface: 'custom', canvasHeading: v } ); } ),
+            canvasColorRow( __( 'Body Text', 'lunara-film' ), attrs.canvasBody, colors.body, function ( v ) { set( { canvasSurface: 'custom', canvasBody: v } ); } ),
+            canvasColorRow( __( 'Accent / Gold', 'lunara-film' ), attrs.canvasAccent, colors.accent, function ( v ) { set( { canvasSurface: 'custom', canvasAccent: v } ); } ),
+            el( 'div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: '8px', marginBottom: '12px' } },
+                el( 'span', { style: { fontSize: '12px', fontWeight: 600 } }, __( 'Contrast', 'lunara-film' ) ),
+                contrastBadge( attrs )
+            ),
+            el( 'p', { style: { fontSize: '12px', fontWeight: 600, margin: '8px 0 6px' } }, __( 'Vertical Spacing', 'lunara-film' ) ),
+            el( 'div', { style: { display: 'flex', gap: '6px', marginBottom: '12px' } },
+                [
+                    { id: 'default', label: __( 'Default', 'lunara-film' ) },
+                    { id: 'compact', label: __( 'Compact', 'lunara-film' ) },
+                    { id: 'spacious', label: __( 'Spacious', 'lunara-film' ) }
+                ].map( function ( opt ) {
+                    return el( Button, {
+                        key: opt.id,
+                        variant: padding === opt.id ? 'primary' : 'secondary',
+                        onClick: function () { set( { canvasPadding: opt.id } ); }
+                    }, opt.label );
+                } )
+            ),
+            el( Button, {
+                variant: 'tertiary',
+                onClick: function () {
+                    set( {
+                        canvasSurface: 'default',
+                        canvasBg: '',
+                        canvasHeading: '',
+                        canvasBody: '',
+                        canvasAccent: '',
+                        canvasPadding: 'default'
+                    } );
+                }
+            }, __( 'Reset to theme default', 'lunara-film' ) )
+        );
+    }
+
+    function canvasSurfaceShell( name, title, description, props ) {
+        var attrs = ( props && props.attributes ) ? props.attributes : {};
+        var mode = attrs.canvasPreviewMode === 'card' ? 'card' : 'live';
+        var canLive = Boolean( ServerSideRender );
+        var showLive = canLive && mode === 'live';
+
+        return el( 'div', { className: 'lunara-canvas-editor-shell', 'data-lunara-canvas-block': name },
+            el( 'div', { className: 'lunara-canvas-editor-bar' },
+                el( 'span', { className: 'lunara-canvas-editor-bar__title' },
+                    el( 'span', { className: 'lunara-canvas-editor-bar__tag' }, __( 'Lunara Film', 'lunara-film' ) ),
+                    title
+                ),
+                el( 'div', { className: 'lunara-canvas-editor-bar__actions' },
+                    contrastBadge( attrs ),
+                    canLive && props && typeof props.setAttributes === 'function' ? el( Button, {
+                        variant: 'secondary',
+                        onClick: function () {
+                            props.setAttributes( { canvasPreviewMode: showLive ? 'card' : 'live' } );
+                        }
+                    }, showLive ? __( 'Compact card', 'lunara-film' ) : __( 'Live canvas', 'lunara-film' ) ) : null
+                )
+            ),
+            showLive ? preview( name, props ) : homepageSectionCard( name, title, description )
+        );
+    }
+
     function preview( name, props ) {
-        return el( 'div', { className: 'lunara-block-preview' },
+        var attrs = ( props && props.attributes ) ? props.attributes : {};
+        var styleVars = {};
+        if ( attrs.canvasSurface === 'dark' || attrs.canvasSurface === 'ivory' ) {
+            var preset = CANVAS_PRESETS[ attrs.canvasSurface ];
+            styleVars[ '--lunara-canvas-bg' ] = preset.bg;
+            styleVars[ '--lunara-canvas-heading' ] = preset.heading;
+            styleVars[ '--lunara-canvas-body' ] = preset.body;
+            styleVars[ '--lunara-canvas-accent' ] = preset.accent;
+        }
+        if ( parseHex( attrs.canvasBg ) ) { styleVars[ '--lunara-canvas-bg' ] = attrs.canvasBg; }
+        if ( parseHex( attrs.canvasHeading ) ) { styleVars[ '--lunara-canvas-heading' ] = attrs.canvasHeading; }
+        if ( parseHex( attrs.canvasBody ) ) { styleVars[ '--lunara-canvas-body' ] = attrs.canvasBody; }
+        if ( parseHex( attrs.canvasAccent ) ) { styleVars[ '--lunara-canvas-accent' ] = attrs.canvasAccent; }
+        var hasCustom = attrs.canvasSurface && attrs.canvasSurface !== 'default' || Object.keys( styleVars ).length > 0;
+        var wrapperProps = { className: 'lunara-block-preview' + ( hasCustom ? ' lunara-canvas-block' : '' ) };
+        if ( hasCustom ) {
+            wrapperProps[ 'data-lunara-canvas-surface' ] = attrs.canvasSurface && attrs.canvasSurface !== 'default' ? attrs.canvasSurface : 'custom';
+            wrapperProps.style = styleVars;
+        }
+        if ( attrs.canvasPadding && attrs.canvasPadding !== 'default' ) {
+            wrapperProps[ 'data-lunara-canvas-padding' ] = attrs.canvasPadding;
+        }
+        return el( 'div', wrapperProps,
             el( ServerSideRender, {
                 block: name,
-                attributes: props.attributes
+                attributes: attrs
             } )
         );
     }
@@ -318,9 +535,13 @@
             icon: icon,
             category: 'lunara',
             description: description,
+            attributes: Object.assign( {}, CANVAS_ATTRS ),
             supports: { html: false, reusable: false, multiple: false },
-            edit: function () {
-                return homepageSectionCard( name, title, description );
+            edit: function ( props ) {
+                return [
+                    el( InspectorControls, {}, canvasInspectorPanel( props ) ),
+                    canvasSurfaceShell( name, title, description, props )
+                ];
             },
             save: function () {
                 return null;
@@ -333,14 +554,14 @@
         icon: 'cover-image',
         category: 'lunara',
         description: __( 'The rotating cinematic hero. Slides are curated in Control Desk → Hero Command; the fields below shape the single-slide fallback.', 'lunara-film' ),
-        attributes: {
+        attributes: Object.assign( {
             overrideImageId: { type: 'number', default: 0 },
             overrideKicker: { type: 'string', default: '' },
             overrideTitle: { type: 'string', default: '' },
             overrideExcerpt: { type: 'string', default: '' },
             overrideUrl: { type: 'string', default: '' },
             overrideCta: { type: 'string', default: '' }
-        },
+        }, CANVAS_ATTRS ),
         supports: { html: false, reusable: false, multiple: false },
         edit: function ( props ) {
             function text( label, key ) {
@@ -389,12 +610,14 @@
                         textarea( __( 'Fallback excerpt', 'lunara-film' ), 'overrideExcerpt' ),
                         text( __( 'Fallback link URL', 'lunara-film' ), 'overrideUrl' ),
                         text( __( 'Fallback CTA label', 'lunara-film' ), 'overrideCta' )
-                    )
+                    ),
+                    canvasInspectorPanel( props )
                 ),
-                homepageSectionCard(
+                canvasSurfaceShell(
                     'lunara/cinematic-hero',
                     __( 'Homepage: Cinematic Hero', 'lunara-film' ),
-                    __( 'The rotating cinematic lead. Use Hero Command while the front-door mode is active.', 'lunara-film' )
+                    __( 'The rotating cinematic lead. Use Hero Command while the front-door mode is active.', 'lunara-film' ),
+                    props
                 )
             ];
         },
@@ -408,14 +631,14 @@
         icon: 'star-filled',
         category: 'lunara',
         description: __( 'A curated or newest-first Reviews grid with per-instance heading and CTA overrides.', 'lunara-film' ),
-        attributes: {
+        attributes: Object.assign( {
             source: { type: 'string', default: 'curated' },
             count: { type: 'number', default: 8 },
             heading: { type: 'string', default: '' },
             kicker: { type: 'string', default: '' },
             ctaLabel: { type: 'string', default: '' },
             ctaUrl: { type: 'string', default: '' }
-        },
+        }, CANVAS_ATTRS ),
         supports: { html: false, reusable: false, multiple: false },
         edit: function ( props ) {
             if ( homepageEditor.reviewsCarouselAdopted === true ) {
@@ -424,9 +647,10 @@
                         el( PanelBody, { title: __( 'Latest Reviews', 'lunara-film' ) },
                             el( 'p', {}, __( 'Stories, images, order and rotation are managed in Site Studio. Your earlier block settings are retained.', 'lunara-film' ) ),
                             homepageEditor.reviewsCarouselUrl ? el( 'a', { href: homepageEditor.reviewsCarouselUrl, className: 'button button-primary' }, __( 'Edit Latest Reviews', 'lunara-film' ) ) : el( 'p', {}, __( 'Ask a site administrator to update this carousel.', 'lunara-film' ) )
-                        )
+                        ),
+                        canvasInspectorPanel( props )
                     ),
-                    homepageSectionCard( 'lunara/latest-reviews', __( 'Homepage: Latest Reviews', 'lunara-film' ), __( 'The portrait Reviews carousel, managed in Site Studio.', 'lunara-film' ) )
+                    canvasSurfaceShell( 'lunara/latest-reviews', __( 'Homepage: Latest Reviews', 'lunara-film' ), __( 'The portrait Reviews carousel, managed in Site Studio.', 'lunara-film' ), props )
                 ];
             }
             return [
@@ -452,12 +676,14 @@
                         el( TextControl, { label: __( 'Kicker override', 'lunara-film' ), value: props.attributes.kicker || '', onChange: function ( value ) { props.setAttributes( { kicker: value || '' } ); } } ),
                         el( TextControl, { label: __( 'CTA label override', 'lunara-film' ), value: props.attributes.ctaLabel || '', onChange: function ( value ) { props.setAttributes( { ctaLabel: value || '' } ); } } ),
                         el( TextControl, { label: __( 'CTA URL override', 'lunara-film' ), value: props.attributes.ctaUrl || '', onChange: function ( value ) { props.setAttributes( { ctaUrl: value || '' } ); } } )
-                    )
+                    ),
+                    canvasInspectorPanel( props )
                 ),
-                homepageSectionCard(
+                canvasSurfaceShell(
                     'lunara/latest-reviews',
                     __( 'Homepage: Latest Reviews', 'lunara-film' ),
-                    __( 'The curated Reviews shelf, with newest Reviews as its safe fallback.', 'lunara-film' )
+                    __( 'The curated Reviews shelf, with newest Reviews as its safe fallback.', 'lunara-film' ),
+                    props
                 )
             ];
         },

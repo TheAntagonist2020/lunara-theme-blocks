@@ -12,11 +12,14 @@
 			"palette": [
 				{ "slug": "ground", "name": "Ground — Deep Navy", "color": "#0a1520" },
 				{ "slug": "surface", "name": "Surface — Card Navy", "color": "#0f1d2e" },
+				{ "slug": "ivory", "name": "Paper — Warm Ivory", "color": "#f3ede2" },
+				{ "slug": "ivory-ink", "name": "Ink — Ivory Headline", "color": "#111827" },
+				{ "slug": "ivory-body", "name": "Ink — Ivory Body", "color": "#1f2937" },
 				{ "slug": "gold", "name": "Lunara Film Gold", "color": "#c9a961" },
 				{ "slug": "gold-light", "name": "Gold — Light", "color": "#e0c481" },
-				{ "slug": "gold-deep", "name": "Gold — Deep", "color": "#997a44" },
-				{ "slug": "text", "name": "Text", "color": "#fafbfc" },
-				{ "slug": "text-muted", "name": "Text — Muted", "color": "#a8a8b8" }
+				{ "slug": "gold-deep", "name": "Gold — Deep", "color": "#7c5d23" },
+				{ "slug": "text", "name": "Dark Stage — Primary Text", "color": "#fafbfc" },
+				{ "slug": "text-muted", "name": "Dark Stage — Body Text", "color": "#cbd5e1" }
 			],
 			"gradients": [
 				{ "slug": "cinema-depth", "name": "Cinema Depth", "gradient": "linear-gradient(180deg, #0a1520 0%, #0f1d2e 100%)" },
@@ -38,19 +41,9 @@
 					"fontFamily": "\"Tiempos Headline\", \"Tiempos Text\", Georgia, \"Times New Roman\", \"Iowan Old Style\", serif"
 				},
 				{
-					"slug": "signature",
-					"name": "Signature — GT Sectra",
-					"fontFamily": "\"GT Sectra Display\", \"Tiempos Headline\", Georgia, \"Times New Roman\", serif"
-				},
-				{
-					"slug": "glamour",
-					"name": "Glamour — Canela Deck",
-					"fontFamily": "\"Canela Deck\", \"Tiempos Headline\", Georgia, \"Times New Roman\", serif"
-				},
-				{
 					"slug": "label",
-					"name": "Label — Tiempos",
-					"fontFamily": "\"Tiempos Text\", \"Segoe UI\", Arial, sans-serif"
+					"name": "UI & Labels — Inter",
+					"fontFamily": "\"Inter\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Arial, sans-serif"
 				}
 			],
 			"fontSizes": [
