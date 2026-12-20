@@ -1781,9 +1781,11 @@ body.home .lunara-home-masthead.is-cinema-stage .lunara-home-door:is(:hover, :fo
 :root {
 	--lunara-ivory-paper: #f3ede2;
 	--lunara-ivory-ink: #111827;
-	--lunara-ivory-muted: #4b5563;
+	--lunara-ivory-muted: #1f2937;
 	--lunara-ivory-gold: #7c6122;
 	--lunara-ivory-rule: rgba(17, 24, 39, 0.14);
+	--lunara-dark-text: #fafbfc;
+	--lunara-dark-muted: #cbd5e1;
 	--lunara-font-ui: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
 
@@ -1814,40 +1816,60 @@ body.home .lunara-home-masthead-route-line {
 }
 
 /* Warm Ivory (#f3ede2) paper bands: calm, spacious, unmistakably editorial */
-body.home :is(#primary, .lunara-front-page) > :is(.lunara-home-slot-dispatch, .lunara-home-slot-latest-reviews, .lunara-home-slot-featured) {
-	background-color: var(--lunara-ivory-paper) !important;
-	color: var(--lunara-ivory-ink) !important;
+html body.home :is(#primary, #main, .lunara-front-page) > :is(.lunara-home-slot-dispatch, .lunara-home-slot-latest-reviews, .lunara-home-slot-featured),
+html body.home :is(#primary, #main, .lunara-front-page) > :is(.lunara-home-slot-dispatch, .lunara-home-slot-latest-reviews, .lunara-home-slot-featured).is-home-panel {
+	background: var(--lunara-ivory-paper, #f3ede2) !important;
+	background-color: var(--lunara-ivory-paper, #f3ede2) !important;
+	border-image: none !important;
+	box-shadow: 0 0 0 100vmax var(--lunara-ivory-paper, #f3ede2);
+	clip-path: inset(0 -100vmax);
+	color: var(--lunara-ivory-ink, #111827) !important;
 }
 
-body.home :is(#primary, .lunara-front-page) > :is(.lunara-home-slot-dispatch, .lunara-home-slot-latest-reviews, .lunara-home-slot-featured) :is(h2, h3, h4, .lunara-home-section-title, .lunara-journal-lead-title, .lunara-journal-wire-title, .lunara-home-running-order-title, .lunara-home-running-order-film) {
-	color: var(--lunara-ivory-ink) !important;
+body.home :is(#primary, .lunara-front-page) > :is(.lunara-home-slot-dispatch, .lunara-home-slot-latest-reviews, .lunara-home-slot-featured) :is(h2, h3, h4, .lunara-home-section-title, .lunara-journal-lead-title, .lunara-journal-wire-title, .lunara-home-running-order-title, .lunara-home-running-order-film, .lunara-journal-home-card-title) {
+	color: var(--lunara-ivory-ink, #111827) !important;
 	font-family: var(--lunara-font-display, "Tiempos Headline", Georgia, serif) !important;
 }
 
-body.home :is(#primary, .lunara-front-page) > :is(.lunara-home-slot-dispatch, .lunara-home-slot-latest-reviews, .lunara-home-slot-featured) :is(p:not(.lunara-home-section-kicker):not(.lunara-home-running-order-kicker), .lunara-home-section-summary, .lunara-journal-lead-excerpt, .lunara-journal-wire-meta, .lunara-home-running-order-take) {
-	color: #1f2937 !important;
+body.home :is(#primary, .lunara-front-page) > :is(.lunara-home-slot-dispatch, .lunara-home-slot-latest-reviews, .lunara-home-slot-featured) :is(p:not(.lunara-home-section-kicker):not(.lunara-home-running-order-kicker):not(.lunara-journal-home-card-kicker), .lunara-home-section-summary, .lunara-journal-lead-excerpt, .lunara-journal-wire-meta, .lunara-home-running-order-take, .lunara-journal-home-card-excerpt, .lunara-journal-home-card-meta, .lunara-journal-home-deskbar) {
+	color: var(--lunara-ivory-muted, #1f2937) !important;
 }
 
-body.home :is(#primary, .lunara-front-page) > :is(.lunara-home-slot-dispatch, .lunara-home-slot-latest-reviews, .lunara-home-slot-featured) :is(p.lunara-home-section-kicker, p.lunara-home-running-order-kicker, .lunara-home-section-kicker, .lunara-home-running-order-kicker, .lunara-journal-wire-num, .lunara-journal-lead-kicker, .lunara-home-running-order-stars) {
-	color: var(--lunara-ivory-gold) !important;
+body.home :is(#primary, .lunara-front-page) > :is(.lunara-home-slot-dispatch, .lunara-home-slot-latest-reviews, .lunara-home-slot-featured) :is(p.lunara-home-section-kicker, p.lunara-home-running-order-kicker, .lunara-home-section-kicker, .lunara-home-running-order-kicker, .lunara-journal-wire-num, .lunara-journal-lead-kicker, .lunara-journal-home-card-kicker, .lunara-home-running-order-stars, .lunara-dispatch-type) {
+	color: var(--lunara-ivory-gold, #7c6122) !important;
 }
 
-html body.home :is(#primary, #main, .lunara-front-page) > :is(.lunara-home-slot-dispatch, .lunara-home-slot-latest-reviews, .lunara-home-slot-featured) :is(.lunara-home-section-head.is-editorial-split > .lunara-section-link, .lunara-home-section-head > .lunara-section-link, a.lunara-section-link, .lunara-journal-lead-link, .lunara-journal-wire-link, .lunara-home-running-order-all) {
-	color: var(--lunara-ivory-ink) !important;
+html body.home :is(#primary, #main, .lunara-front-page) > :is(.lunara-home-slot-dispatch, .lunara-home-slot-latest-reviews, .lunara-home-slot-featured) :is(.lunara-home-section-head.is-editorial-split > .lunara-section-link, .lunara-home-section-head > .lunara-section-link, a.lunara-section-link, .lunara-journal-lead-link, .lunara-journal-wire-link, .lunara-home-running-order-all, .lunara-journal-home-card-cta) {
+	color: var(--lunara-ivory-ink, #111827) !important;
 	background: transparent !important;
-	border-color: var(--lunara-ivory-ink) !important;
-	text-decoration-color: var(--lunara-ivory-gold) !important;
+	border-color: var(--lunara-ivory-ink, #111827) !important;
+	text-decoration-color: var(--lunara-ivory-gold, #7c6122) !important;
 }
 
-html body.home :is(#primary, #main, .lunara-front-page) > :is(.lunara-home-slot-dispatch, .lunara-home-slot-latest-reviews, .lunara-home-slot-featured) :is(.lunara-home-section-head.is-editorial-split > .lunara-section-link, .lunara-home-section-head > .lunara-section-link, a.lunara-section-link, .lunara-journal-lead-link, .lunara-journal-wire-link, .lunara-home-running-order-all):is(:hover, :focus-visible) {
+html body.home :is(#primary, #main, .lunara-front-page) > :is(.lunara-home-slot-dispatch, .lunara-home-slot-latest-reviews, .lunara-home-slot-featured) :is(.lunara-home-section-head.is-editorial-split > .lunara-section-link, .lunara-home-section-head > .lunara-section-link, a.lunara-section-link, .lunara-journal-lead-link, .lunara-journal-wire-link, .lunara-home-running-order-all, .lunara-journal-home-card-cta):is(:hover, :focus-visible) {
 	color: #050b12 !important;
 	background: rgba(124, 97, 34, 0.14) !important;
-	border-color: var(--lunara-ivory-gold) !important;
+	border-color: var(--lunara-ivory-gold, #7c6122) !important;
 }
 
-body.home :is(#primary, .lunara-front-page) > .lunara-home-slot-dispatch .lunara-journal-wire-item {
-	border-color: var(--lunara-ivory-rule) !important;
+body.home :is(#primary, .lunara-front-page) > .lunara-home-slot-dispatch :is(.lunara-journal-home-deskbar, .lunara-journal-home-card.is-lead, .lunara-journal-wire-column, .lunara-journal-home-card.is-wire-row, .lunara-journal-wire-item) {
 	background: transparent !important;
+	background-color: transparent !important;
+	border-color: var(--lunara-ivory-rule, rgba(17, 24, 39, 0.14)) !important;
+}
+
+body.home :is(#primary, .lunara-front-page) > .lunara-home-slot-dispatch .lunara-journal-home-card.is-lead .lunara-journal-home-card-copy {
+	background: transparent !important;
+}
+
+body.home :is(#primary, .lunara-front-page) > .lunara-home-slot-dispatch .lunara-pillar-desk-fresh {
+	color: var(--lunara-ivory-ink, #111827) !important;
+}
+
+body.home :is(#primary, .lunara-front-page) > .lunara-home-slot-dispatch .lunara-journal-home-card-kicker,
+body.home :is(#primary, .lunara-front-page) > .lunara-home-slot-dispatch .lunara-dispatch-type {
+	background: rgba(124, 97, 34, 0.1) !important;
+	border-color: rgba(124, 97, 34, 0.35) !important;
 }
 
 /* ---------------------------------------------------------------------------

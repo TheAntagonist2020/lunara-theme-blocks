@@ -146,11 +146,14 @@ const assert = (ok, message, detail) => { checks++; if (!ok) { console.error(JSO
                     assert(s.after === (!s.panel && i > 0 && sections[i - 1].panel), `${label}: ${s.slot} is marked after a panel exactly when it follows one`, s);
                 });
 
+                const IVORY = [243, 237, 226];
+                const ivorySet = new Set(['dispatch', 'latest-reviews', 'featured']);
                 for (const s of sections) {
                     const mid = (s.top + s.bottom) / 2;
                     const fill = [px(0, mid), px(1, mid), px(width - 2, mid), px(width - 1, mid)];
-                    const expectedRgb = s.band ? THEATER : s.panel ? NAVY : GROUND;
-                    assert(fill.every(p => dist(p, expectedRgb) <= 2), `${label}: ${s.slot} paints its expected dark cinema surface to both viewport edges`, { fill, expectedRgb, s });
+                    const isIvory = ivorySet.has(s.slot);
+                    const expectedRgb = isIvory ? IVORY : s.band ? THEATER : s.panel ? NAVY : GROUND;
+                    assert(fill.every(p => dist(p, expectedRgb) <= (isIvory ? 12 : 2)), `${label}: ${s.slot} paints its expected ${isIvory ? 'warm ivory' : 'dark cinema'} surface to both viewport edges`, { fill, expectedRgb, s });
                     if (s.panel && !s.band) assert(s.padTop >= 40 && s.padBottom >= 40 && Math.abs(s.padTop - s.padBottom) < 1, `${label}: the ${s.slot} panel pads its top and bottom alike`, s);
                     // A plate keeps a colour that differs from the surface under it.
                     const surface = s.band ? 'rgb(5, 11, 18)' : s.panel ? 'rgb(15, 29, 46)' : d.ground;

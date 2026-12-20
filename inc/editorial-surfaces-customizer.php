@@ -87,12 +87,24 @@ if ( ! function_exists( 'lunara_register_editorial_surface_customizer' ) ) {
 				'default' => '#f3ede2',
 			),
 			'lunara_ivory_ink_color'   => array(
-				'label'   => __( 'Ivory Primary Ink', 'lunara-film' ),
+				'label'   => __( 'Ivory Primary Text / Headlines', 'lunara-film' ),
 				'default' => '#111827',
+			),
+			'lunara_ivory_muted_color' => array(
+				'label'   => __( 'Ivory Body / Secondary Text', 'lunara-film' ),
+				'default' => '#1f2937',
 			),
 			'lunara_ivory_gold_color'  => array(
 				'label'   => __( 'Ivory Accent Gold', 'lunara-film' ),
 				'default' => '#7c6122',
+			),
+			'lunara_dark_text_color'   => array(
+				'label'   => __( 'Dark Stage Primary Text / Headlines', 'lunara-film' ),
+				'default' => '#fafbfc',
+			),
+			'lunara_dark_muted_color'  => array(
+				'label'   => __( 'Dark Stage Body / Secondary Text', 'lunara-film' ),
+				'default' => '#cbd5e1',
 			),
 		);
 
@@ -191,16 +203,22 @@ if ( ! function_exists( 'lunara_output_editorial_surface_css' ) ) {
 	function lunara_build_editorial_surface_css() {
 		$paper        = sanitize_hex_color( (string) get_theme_mod( 'lunara_ivory_paper_color', '#f3ede2' ) ) ?: '#f3ede2';
 		$ink          = sanitize_hex_color( (string) get_theme_mod( 'lunara_ivory_ink_color', '#111827' ) ) ?: '#111827';
+		$muted        = sanitize_hex_color( (string) get_theme_mod( 'lunara_ivory_muted_color', '#1f2937' ) ) ?: '#1f2937';
 		$gold         = sanitize_hex_color( (string) get_theme_mod( 'lunara_ivory_gold_color', '#7c6122' ) ) ?: '#7c6122';
+		$dark_text    = sanitize_hex_color( (string) get_theme_mod( 'lunara_dark_text_color', '#fafbfc' ) ) ?: '#fafbfc';
+		$dark_muted   = sanitize_hex_color( (string) get_theme_mod( 'lunara_dark_muted_color', '#cbd5e1' ) ) ?: '#cbd5e1';
 		$font_choices = lunara_editorial_ui_font_choices();
 		$font_key     = lunara_sanitize_editorial_ui_font( get_theme_mod( 'lunara_ui_font_family', 'inter' ) );
 		$ui_stack     = $font_choices[ $font_key ]['stack'];
 
 		$css = sprintf(
-			':root{--lunara-ivory-paper:%1$s;--lunara-ivory-ink:%2$s;--lunara-ivory-gold:%3$s;--lunara-font-ui:%4$s;}',
+			':root{--lunara-ivory-paper:%1$s;--lunara-ivory-ink:%2$s;--lunara-ivory-muted:%3$s;--lunara-ivory-gold:%4$s;--lunara-dark-text:%5$s;--lunara-dark-muted:%6$s;--lunara-font-ui:%7$s;}',
 			$paper,
 			$ink,
+			$muted,
 			$gold,
+			$dark_text,
+			$dark_muted,
 			$ui_stack
 		);
 
@@ -212,17 +230,17 @@ if ( ! function_exists( 'lunara_output_editorial_surface_css' ) ) {
 			}
 			if ( 'dark' === $tone ) {
 				$css .= sprintf(
-					'html body.home :is(#primary,#main,.lunara-front-page)>.lunara-home-slot-%1$s{background-color:#0a1520!important;color:#fafbfc!important;}'
-					. 'html body.home :is(#primary,#main,.lunara-front-page)>.lunara-home-slot-%1$s :is(h2,h3,h4,.lunara-home-section-title,.lunara-journal-lead-title,.lunara-journal-wire-title,.lunara-home-running-order-title,.lunara-home-running-order-film){color:#fafbfc!important;}'
-					. 'html body.home :is(#primary,#main,.lunara-front-page)>.lunara-home-slot-%1$s :is(p:not(.lunara-home-section-kicker):not(.lunara-home-running-order-kicker),.lunara-home-section-summary,.lunara-journal-lead-excerpt,.lunara-journal-wire-meta,.lunara-home-running-order-take){color:#cbd5e1!important;}'
-					. 'html body.home :is(#primary,#main,.lunara-front-page)>.lunara-home-slot-%1$s :is(.lunara-home-section-kicker,.lunara-home-running-order-kicker,.lunara-journal-wire-num,.lunara-journal-lead-kicker,.lunara-home-running-order-stars,.lunara-section-link,.lunara-home-running-order-all){color:#e0c481!important;}',
+					'html body.home :is(#primary,#main,.lunara-front-page)>.lunara-home-slot-%1$s,html body.home :is(#primary,#main,.lunara-front-page)>.lunara-home-slot-%1$s.is-home-panel{background:#0a1520!important;background-color:#0a1520!important;border-image:none!important;box-shadow:none!important;color:var(--lunara-dark-text)!important;}'
+					. 'html body.home :is(#primary,#main,.lunara-front-page)>.lunara-home-slot-%1$s :is(h2,h3,h4,.lunara-home-section-title,.lunara-journal-lead-title,.lunara-journal-wire-title,.lunara-home-running-order-title,.lunara-home-running-order-film,.lunara-journal-home-card-title){color:var(--lunara-dark-text)!important;}'
+					. 'html body.home :is(#primary,#main,.lunara-front-page)>.lunara-home-slot-%1$s :is(p:not(.lunara-home-section-kicker):not(.lunara-home-running-order-kicker):not(.lunara-journal-home-card-kicker),.lunara-home-section-summary,.lunara-journal-lead-excerpt,.lunara-journal-wire-meta,.lunara-home-running-order-take,.lunara-journal-home-card-excerpt,.lunara-journal-home-card-meta){color:var(--lunara-dark-muted)!important;}'
+					. 'html body.home :is(#primary,#main,.lunara-front-page)>.lunara-home-slot-%1$s :is(.lunara-home-section-kicker,.lunara-home-running-order-kicker,.lunara-journal-wire-num,.lunara-journal-lead-kicker,.lunara-journal-home-card-kicker,.lunara-home-running-order-stars,.lunara-section-link,.lunara-home-running-order-all,.lunara-journal-home-card-cta){color:#e0c481!important;}',
 					$slug
 				);
 			} else {
 				$css .= sprintf(
-					'html body.home :is(#primary,#main,.lunara-front-page)>.lunara-home-slot-%1$s{background-color:var(--lunara-ivory-paper)!important;color:var(--lunara-ivory-ink)!important;}'
-					. 'html body.home :is(#primary,#main,.lunara-front-page)>.lunara-home-slot-%1$s :is(h2,h3,h4,.lunara-home-section-title){color:var(--lunara-ivory-ink)!important;}'
-					. 'html body.home :is(#primary,#main,.lunara-front-page)>.lunara-home-slot-%1$s :is(p:not(.lunara-home-section-kicker),.lunara-home-section-summary){color:#1f2937!important;}'
+					'html body.home :is(#primary,#main,.lunara-front-page)>.lunara-home-slot-%1$s,html body.home :is(#primary,#main,.lunara-front-page)>.lunara-home-slot-%1$s.is-home-panel{background:var(--lunara-ivory-paper)!important;background-color:var(--lunara-ivory-paper)!important;border-image:none!important;color:var(--lunara-ivory-ink)!important;}'
+					. 'html body.home :is(#primary,#main,.lunara-front-page)>.lunara-home-slot-%1$s :is(h2,h3,h4,.lunara-home-section-title,.lunara-journal-home-card-title){color:var(--lunara-ivory-ink)!important;}'
+					. 'html body.home :is(#primary,#main,.lunara-front-page)>.lunara-home-slot-%1$s :is(p:not(.lunara-home-section-kicker),.lunara-home-section-summary,.lunara-journal-home-card-excerpt){color:var(--lunara-ivory-muted)!important;}'
 					. 'html body.home :is(#primary,#main,.lunara-front-page)>.lunara-home-slot-%1$s :is(.lunara-home-section-kicker,a.lunara-section-link){color:var(--lunara-ivory-gold)!important;}',
 					$slug
 				);

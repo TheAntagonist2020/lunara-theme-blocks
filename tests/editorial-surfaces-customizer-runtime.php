@@ -78,8 +78,11 @@ ok( str_contains( $custom_css, '--lunara-ivory-paper:#ebe4d6' ), 'Custom ivory p
 ok( str_contains( $custom_css, '--lunara-ivory-ink:#101418' ), 'Custom ivory ink variable applied' );
 ok( str_contains( $custom_css, '--lunara-ivory-gold:#6e561e' ), 'Custom ivory gold variable applied' );
 ok( str_contains( $custom_css, '-apple-system' ), 'System Sans UI font stack applied' );
-ok( str_contains( $custom_css, '.lunara-home-slot-dispatch{background-color:#0a1520' ), 'Dispatch switches to dark when toggled' );
-ok( str_contains( $custom_css, '.lunara-home-slot-ledger{background-color:var(--lunara-ivory-paper)' ), 'Ledger switches to ivory when toggled' );
+ok( str_contains( $custom_css, '.lunara-home-slot-dispatch.is-home-panel{background:#0a1520' ), 'Dispatch switches to dark and clears border-image when toggled' );
+ok( str_contains( $custom_css, '.lunara-home-slot-ledger.is-home-panel{background:var(--lunara-ivory-paper)' ), 'Ledger switches to ivory and clears border-image when toggled' );
+ok( isset( $customizer->settings['lunara_ivory_muted_color'] ), 'Ivory muted text picker registered' );
+ok( isset( $customizer->settings['lunara_dark_text_color'] ), 'Dark primary text picker registered' );
+ok( isset( $customizer->settings['lunara_dark_muted_color'] ), 'Dark muted text picker registered' );
 
 $classes = lunara_editorial_surface_body_classes( array() );
 ok( in_array( 'lunara-lane-dispatch-dark', $classes, true ), 'Body class reflects dark dispatch lane' );
