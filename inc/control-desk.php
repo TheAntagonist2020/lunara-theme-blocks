@@ -3813,9 +3813,9 @@ function lunara_control_desk_get_system_status() {
         ),
         array(
             'label' => __( 'Parent theme', 'lunara-film' ),
-            'value' => $parent ? $parent_slug . ' / ' . $parent->get( 'Name' ) : $parent_slug,
-            'state' => 'blocksy' === $parent_slug ? 'ready' : 'weak',
-            'note'  => __( 'Blocksy should remain the parent only.', 'lunara-film' ),
+            'value' => $parent ? $parent_slug . ' / ' . $parent->get( 'Name' ) : __( 'Standalone (none)', 'lunara-film' ),
+            'state' => ! $parent ? 'ready' : 'weak',
+            'note'  => __( 'Lunara Film 4.x runs standalone with no parent theme dependency.', 'lunara-film' ),
         ),
         array(
             'label' => __( 'AI Classic plugin', 'lunara-film' ),
