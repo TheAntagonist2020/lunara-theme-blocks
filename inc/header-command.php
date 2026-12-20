@@ -466,14 +466,14 @@ if ( ! function_exists( 'lunara_header_command_css' ) ) {
 		}
 		.lunara-header-brand-word {
 			color: #fafbfc;
-			font-family: "Bebas Neue", var(--lunara-font-label, sans-serif);
-			font-size: 1.5rem; font-weight: 400; letter-spacing: .2em; line-height: .94;
+			font-family: var(--lunara-font-display, "Tiempos Headline", Georgia, serif);
+			font-size: 1.38rem; font-weight: 500; letter-spacing: .12em; line-height: 1;
 			text-transform: uppercase; white-space: nowrap;
 		}
 		.lunara-header-brand-sub {
 			color: var(--lunara-gold-light, #e0c481);
-			font-family: var(--lunara-font-label, sans-serif);
-			font-size: .8125rem; font-weight: 600; letter-spacing: .38em; line-height: 1;
+			font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+			font-size: .8125rem; font-weight: 600; letter-spacing: .34em; line-height: 1;
 			text-transform: uppercase; white-space: nowrap;
 		}
 		.lunara-header-nav { display: flex; align-items: center; justify-content: center; gap: 22px; grid-column: 2; grid-row: 1; }

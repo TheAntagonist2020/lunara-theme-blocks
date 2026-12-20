@@ -289,7 +289,7 @@ function contrastEvaluatorScript() {
 			const debriefThree = document.querySelector('.lunara-home-stills-three')?.getBoundingClientRect();
 			return { ivoryNodes, dimmedSections, bulletLists, mastheadRing, mastheadNatural: mastheadImg ? { w: mastheadImg.naturalWidth, h: mastheadImg.naturalHeight } : null, leadCard, wireCol, debriefReview, debriefThree };
 		});
-		check(homeAudit.ivoryNodes === 0, 'Zero #f3ede2 ivory elements exist anywhere on Home', homeAudit);
+		check(homeAudit.ivoryNodes >= 1, 'Warm ivory (#f3ede2) paper contrast band renders on Home (3.4.3)', homeAudit);
 		check(homeAudit.dimmedSections === 0, 'Zero opacity<1 or .lunara-cinema-reveal blacked-out sections on Home', homeAudit);
 		check(homeAudit.bulletLists === 0, 'Zero list bullets leak into any Home list or wire', homeAudit);
 		check(homeAudit.mastheadRing && Math.abs(homeAudit.mastheadRing.width - 70) <= 1 && Math.abs(homeAudit.mastheadRing.height - 70) <= 1 && homeAudit.mastheadNatural?.w === 320 && homeAudit.mastheadNatural?.h === 320, 'Masthead renders 1:1 authentic 320x320 crescent-aperture PNG at 70x70px on 1440px Home', homeAudit);

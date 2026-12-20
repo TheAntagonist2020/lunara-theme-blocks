@@ -133,7 +133,7 @@ const assert = (ok, message, detail) => { checks++; if (!ok) { console.error(JSO
                     assert(oscars.left >= journal.right - 1 && Math.abs(oscars.top - reviews.top) <= 1 && d.doors.every(x => Math.abs(x.width - reviews.width) <= 2), `${label}: three equal doors share the row`, d.doors);
                 }
             }
-            assert(d.doors.every(x => x.height >= (phone ? 180 : 220) && x.height <= 340 && x.labelLeftDelta >= 16 && x.labelLeftDelta <= 60 && x.labelSize >= 40 && x.labelFont.includes('Bebas Neue') && x.labelColor === 'rgb(250, 251, 252)'), `${label}: left-aligned Bebas Neue alabaster labels on cinema marquee doors`, d.doors);
+            assert(d.doors.every(x => x.height >= (phone ? 180 : 220) && x.height <= 340 && x.labelLeftDelta >= 16 && x.labelLeftDelta <= 60 && x.labelSize >= 32 && x.labelFont.includes('Tiempos Headline') && x.labelColor === 'rgb(250, 251, 252)'), `${label}: left-aligned Tiempos Headline alabaster labels on cinema marquee doors`, d.doors);
             assert(d.doors.every(x => x.lineFits && x.lineClamp === 'none' && x.lineSize >= 14 && x.statusSize >= 13 && x.ctaHeight >= 44), `${label}: every door shows its whole line, readable status and a 44px Enter cue`, d.doors);
             assert(d.doors.filter(x => x.frame !== null).length >= 2 && d.emptyFrames === 0 && d.doors.every(x => x.frame === null || x.mediaFit === 'cover'), `${label}: artwork covers each available door frame`, d.doors);
             assert(d.doors.every(x => x.frame === null || Math.abs(Math.max(x.frame, x.height * 16 / 9) - x.mediaWidth) <= 32 || x.mediaWidth >= x.frame - 2), `${label}: door source sizes cover the painted marquee door frames without undersizing`, d.doors);
@@ -144,7 +144,7 @@ const assert = (ok, message, detail) => { checks++; if (!ok) { console.error(JSO
             assert(d.leadCtaColor === 'rgb(5, 11, 18)' && d.leadCtaBg === 'rgb(201, 169, 97)', `${label}: primary hero CTA pairs #050b12 dark ink with #c9a961 Oscar Gold`, d);
             // Authentic 1:1 crescent-aperture icon & LUNARA FILM wordmark
             assert(d.ringCrop && d.ringCrop.height >= 50 && Math.abs(d.ringCrop.width - d.ringCrop.height) <= 1 && d.ringNatural && d.ringNatural.w === 320 && d.ringNatural.h === 320 && d.ringNatural.sizeMatch, `${label}: bundled 320x320 authentic crescent-aperture icon renders in a 1:1 square slot matching its sizes attribute`, { ringCrop: d.ringCrop, ringNatural: d.ringNatural });
-            assert(d.wordmarkText === 'LUNARA FILM' && d.wordPrimaryFont.includes('Bebas Neue') && d.wordSecondarySize >= 13, `${label}: custom-typeset Bebas Neue + 13px gold LUNARA FILM masthead wordmark`, d);
+            assert(d.wordmarkText === 'LUNARA FILM' && d.wordPrimaryFont.includes('Tiempos Headline') && d.wordSecondarySize >= 13, `${label}: custom-typeset Tiempos Headline + 13px gold LUNARA FILM masthead wordmark`, d);
             if (narrow) assert(d.dek.top >= d.lockup.bottom - 1 && d.dekSize >= 14, `${label}: dek stacks cleanly below lockup on narrow screens`, d);
             else assert(d.dek.left >= d.lockup.right + 12 && d.dekSize >= 14, `${label}: dek balances opposite lockup on desktop widescreen stage`, d);
             assert(d.coverTabs.length >= 2 && d.coverTabs.every(t => t.height >= 44), `${label}: docked Story Reel tabs meet 44px target height`, d.coverTabs);
