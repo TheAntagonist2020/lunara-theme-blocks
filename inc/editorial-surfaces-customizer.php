@@ -102,7 +102,7 @@ if ( ! function_exists( 'lunara_register_editorial_surface_customizer' ) ) {
 				array(
 					'default'           => $meta['default'],
 					'sanitize_callback' => 'sanitize_hex_color',
-					'transport'         => 'postMessage',
+					'transport'         => 'refresh',
 				)
 			);
 			$wp_customize->add_control(
@@ -127,7 +127,7 @@ if ( ! function_exists( 'lunara_register_editorial_surface_customizer' ) ) {
 			array(
 				'default'           => 'inter',
 				'sanitize_callback' => 'lunara_sanitize_editorial_ui_font',
-				'transport'         => 'postMessage',
+				'transport'         => 'refresh',
 			)
 		);
 		$wp_customize->add_control(
@@ -147,7 +147,7 @@ if ( ! function_exists( 'lunara_register_editorial_surface_customizer' ) ) {
 				array(
 					'default'           => $meta['default'],
 					'sanitize_callback' => 'lunara_sanitize_editorial_surface',
-					'transport'         => 'postMessage',
+					'transport'         => 'refresh',
 				)
 			);
 			$wp_customize->add_control(
@@ -239,19 +239,4 @@ if ( ! function_exists( 'lunara_output_editorial_surface_css' ) ) {
 		echo "\n<style id=\"lunara-editorial-surface-customizer\">" . lunara_build_editorial_surface_css() . "</style>\n"; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- sanitized hex/allowlisted values only.
 	}
 	add_action( 'wp_head', 'lunara_output_editorial_surface_css', 99 );
-
-	function lunara_enqueue_editorial_surface_preview() {
-		$path = get_stylesheet_directory() . '/assets/js/lunara-customizer-preview.js';
-		if ( ! file_exists( $path ) ) {
-			return;
-		}
-		wp_enqueue_script(
-			'lunara-customizer-preview',
-			get_stylesheet_directory_uri() . '/assets/js/lunara-customizer-preview.js',
-			array( 'customize-preview', 'jquery' ),
-			(string) filemtime( $path ),
-			true
-		);
-	}
-	add_action( 'customize_preview_init', 'lunara_enqueue_editorial_surface_preview' );
 }

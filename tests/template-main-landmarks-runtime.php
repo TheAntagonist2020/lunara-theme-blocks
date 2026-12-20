@@ -29,7 +29,7 @@ function lunara_entity_render_person_card( $id ) { return '<article class="fixtu
 
 $header_source = file_get_contents( $root . '/header.php' );
 $footer_source = file_get_contents( $root . '/footer.php' );
-if ( ! preg_match( '/<main\b[^>]*>/s', $header_source, $opening ) || ! preg_match( '/<\/main>/', $footer_source, $closing ) ) {
+if ( ! preg_match( '/<main <\?php.*?\?>>/s', $header_source, $opening ) || ! preg_match( '/<\/main>/', $footer_source, $closing ) ) {
     throw new RuntimeException( 'The actual shared landmark boundaries are required.' );
 }
 // Execute the real opener without loading unrelated navigation services.

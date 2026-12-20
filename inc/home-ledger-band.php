@@ -377,7 +377,7 @@ function lunara_render_home_ledger_band() {
 	$presets      = is_array( $data['presets'] ?? null ) ? $data['presets'] : array();
 	$matchups     = is_array( $data['matchups'] ?? null ) ? $data['matchups'] : array();
 	$initial_h2h  = is_array( $data['initial_h2h'] ?? null ) ? $data['initial_h2h'] : array();
-	$sizes        = '(max-width: 759px) 112px, 120px';
+	$sizes        = '(max-width: 759px) 31vw, (max-width: 999px) 19vw, 140px';
 	$rest_search  = function_exists( 'rest_url' ) ? (string) rest_url( 'lunara-ledger/v1/search' ) : home_url( '/wp-json/lunara-ledger/v1/search' );
 	$rest_compare = function_exists( 'rest_url' ) ? (string) rest_url( 'lunara-ledger/v1/compare' ) : home_url( '/wp-json/lunara-ledger/v1/compare' );
 

@@ -27,7 +27,7 @@ if ( ! function_exists( 'lunara_header_takeover_enabled' ) ) {
 		if ( ! wp_get_theme()->parent() ) {
 			return true;
 		}
-		return (bool) apply_filters( 'lunara_header_takeover_enabled', (bool) get_option( 'lunara_header_takeover', true ) );
+		return (bool) apply_filters( 'lunara_header_takeover_enabled', (bool) get_option( 'lunara_header_takeover', false ) );
 	}
 }
 

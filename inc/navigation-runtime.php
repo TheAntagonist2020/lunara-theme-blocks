@@ -74,9 +74,8 @@ function lunara_navigation_enqueue() {
     if ( ! lunara_navigation_is_public() ) { return; }
     $lifecycle = lunara_resolve_theme_asset( 'assets/js/lunara-page-lifecycle.js' );
     if ( empty( $lifecycle['path'] ) ) { return; }
-    // Defer in document order so the registry executes before deferred component scripts without blocking initial paint.
+    // The registry exists before classic/deferred component scripts execute.
     wp_enqueue_script( 'lunara-page-lifecycle', $lifecycle['uri'], array(), lunara_theme_asset_version( $lifecycle['path'] ), false );
-    wp_script_add_data( 'lunara-page-lifecycle', 'strategy', 'defer' );
     if ( ! lunara_navigation_enabled() ) { return; }
     $navigation = lunara_resolve_theme_asset( 'assets/js/lunara-navigation.bundle.js' );
     if ( empty( $navigation['path'] ) ) { return; }

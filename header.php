@@ -9,8 +9,9 @@
  */
 
 ?><!doctype html>
-<html <?php language_attributes(); ?>>
+<html <?php language_attributes(); ?><?php echo function_exists( 'blocksy_html_attr' ) ? blocksy_html_attr() : ''; ?>>
 <head>
+    <?php do_action( 'blocksy:head:start' ); ?>
 
     <meta charset="<?php bloginfo( 'charset' ); ?>">
     <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5, viewport-fit=cover">
@@ -199,10 +200,29 @@
             <?php endforeach; ?>
         }
     </style>
+    <?php do_action( 'blocksy:head:end' ); ?>
 </head>
 
-<body <?php body_class(); ?>>
-<a class="skip-link screen-reader-text" href="#main"><?php esc_html_e( 'Skip to content', 'lunara-film' ); ?></a>
+<?php
+// Each header owner renders its saved navigation unchanged across routes.
+// Search for the Lunara header is owned by Header Command.
+ob_start();
+if ( function_exists( 'blocksy_output_header' ) ) {
+    blocksy_output_header();
+}
+$global_header = ob_get_clean();
+
+if (
+    function_exists( 'lunara_header_takeover_enabled' )
+    && ! lunara_header_takeover_enabled()
+    && '' === trim( $global_header )
+) {
+    // Fail open: a public page should never render with no header at all.
+    add_filter( 'lunara_header_takeover_enabled', '__return_true', 99 );
+}
+?>
+
+<body <?php body_class(); ?> <?php echo function_exists( 'blocksy_body_attr' ) ? blocksy_body_attr() : ''; ?>>
 
 <?php
 if ( function_exists( 'wp_body_open' ) ) {
@@ -211,4 +231,27 @@ if ( function_exists( 'wp_body_open' ) ) {
 ?>
 
 <div id="main-container">
-    <main id="main" class="site-main">
+    <?php
+    do_action( 'blocksy:header:before' );
+
+    /*
+     * Under the Lunara header takeover the Blocksy header markup is not
+     * printed at all — hiding it with CSS proved fragile once WP Rocket's
+     * unused-CSS pass stripped the hide rule (the "floating header" seen
+     * on Edge). Standalone builds have no Blocksy header to print anyway.
+     */
+    if ( ! function_exists( 'lunara_header_takeover_enabled' ) || ! lunara_header_takeover_enabled() ) {
+        echo $global_header;
+    }
+
+    do_action( 'blocksy:header:after' );
+    do_action( 'blocksy:content:before' );
+    ?>
+
+    <main <?php echo function_exists( 'blocksy_main_attr' ) ? blocksy_main_attr() : 'id="main" class="site-main"'; ?>>
+        <?php
+        do_action( 'blocksy:content:top' );
+        if ( function_exists( 'blocksy_before_current_template' ) ) {
+            blocksy_before_current_template();
+        }
+        ?>

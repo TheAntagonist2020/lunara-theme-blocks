@@ -178,7 +178,7 @@ lunara_test_assert( array( 97, 96, 95, 94, 93 ) === $GLOBALS['lunara_test']['rol
 foreach ( $posters as $poster ) {
 	lunara_test_assert( false !== strpos( $poster[3], ' alt="" width="342" height="513" loading="lazy" decoding="async"' ), "poster {$poster[4]} is lazy, dimensioned and decorative" );
 }
-lunara_test_assert( 'https://image.tmdb.org/t/p/w342/latest.jpg' === $posters[0][2] && false !== strpos( $posters[0][3], 'srcset="https://image.tmdb.org/t/p/w185/latest.jpg 185w, https://image.tmdb.org/t/p/w342/latest.jpg 342w, https://image.tmdb.org/t/p/w500/latest.jpg 500w"' ) && false !== strpos( $posters[0][3], 'sizes="(max-width: 759px) 112px, 120px"' ), 'a TMDB original is served at w342 with candidates for the strip widths' );
+lunara_test_assert( 'https://image.tmdb.org/t/p/w342/latest.jpg' === $posters[0][2] && false !== strpos( $posters[0][3], 'srcset="https://image.tmdb.org/t/p/w185/latest.jpg 185w, https://image.tmdb.org/t/p/w342/latest.jpg 342w, https://image.tmdb.org/t/p/w500/latest.jpg 500w"' ) && false !== strpos( $posters[0][3], 'sizes="(max-width: 759px) 31vw, (max-width: 999px) 19vw, 140px"' ), 'a TMDB original is served at w342 with candidates for the strip widths' );
 lunara_test_assert( 'https://image.tmdb.org/t/p/w342/ninety-seven.jpg' === $posters[1][2], 'a TMDB w500 poster is served at w342' );
 lunara_test_assert( 'https://lunarafilm.files.wordpress.com/posters/ninety-four.jpg?resize=342%2C513' === $posters[3][2] && false === strpos( $posters[3][3], 'srcset=' ), 'an uploaded poster is read from poster_html and right-sized through the card helper, with no TMDB candidates' );
 
