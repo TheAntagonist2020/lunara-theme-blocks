@@ -3531,14 +3531,6 @@ if ( ! function_exists( 'lunara_output_journal_seo_meta' ) ) {
 add_action( 'wp_head', 'lunara_output_journal_seo_meta', 7 );
 
 /**
- * Suppress Blocksy's native footer via CSS so ours is the only one.
- */
-function lunara_hide_blocksy_footer_css() {
-    // Compatibility callback. The cacheable public guardrails own footer CSS.
-}
-// Phase 1C: behavior moved to cacheable route assets.
-
-/**
  * Journal article geometry remains synchronous at its established head position.
  * Static rules are cacheable; only validated per-request presentation variables
  * remain inline, so private previews never enter the shared stylesheet.
