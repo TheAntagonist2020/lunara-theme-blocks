@@ -25,7 +25,9 @@ if ( ! function_exists( 'lunara_granular_customizer_schema' ) ) {
 	 */
 	function lunara_granular_customizer_schema() {
 		return array(
-			// Header & Logo
+			// Header & Logo (global across every page)
+			'lunara_header_logo_mode'       => array( 'type' => 'enum', 'choices' => array( 'aperture', 'uploaded' ), 'default' => 'aperture', 'var' => '', 'unit' => '' ),
+			'lunara_header_show_logo_on_home' => array( 'type' => 'bool', 'default' => false, 'var' => '', 'unit' => '' ),
 			'lunara_header_height'          => array( 'type' => 'int', 'min' => 56, 'max' => 112, 'default' => 74, 'var' => '--lf-header-height', 'unit' => 'px' ),
 			'lunara_logo_size'              => array( 'type' => 'int', 'min' => 24, 'max' => 72, 'default' => 38, 'var' => '--lf-logo-size', 'unit' => 'px' ),
 			'lunara_nav_font_size'          => array( 'type' => 'int', 'min' => 13, 'max' => 18, 'default' => 13, 'var' => '--lf-nav-font-size', 'unit' => 'px' ),
@@ -229,7 +231,48 @@ if ( ! function_exists( 'lunara_register_granular_customizer' ) ) {
 			);
 		};
 
-		// Header & Logo
+		// Header & Logo (global across every page)
+		$wp_customize->add_setting(
+			'lunara_header_logo_mode',
+			array(
+				'default'           => 'aperture',
+				'transport'         => 'refresh',
+				'sanitize_callback' => static function ( $value ) {
+					return lunara_granular_sanitize_setting( 'lunara_header_logo_mode', $value );
+				},
+			)
+		);
+		$wp_customize->add_control(
+			'lunara_header_logo_mode',
+			array(
+				'type'        => 'select',
+				'section'     => 'lunara_studio_header',
+				'label'       => __( 'Global header logo mode', 'lunara-film' ),
+				'description' => __( 'Choose "Uploaded Site Identity logo" to display ANY logo uploaded in Site Identity (square OR wide horizontal wordmark) in the header on every page.', 'lunara-film' ),
+				'choices'     => array(
+					'aperture' => __( 'Aperture icon + LUNARA FILM wordmark', 'lunara-film' ),
+					'uploaded' => __( 'Uploaded Site Identity logo (any shape)', 'lunara-film' ),
+				),
+			)
+		);
+		$wp_customize->add_setting(
+			'lunara_header_show_logo_on_home',
+			array(
+				'default'           => false,
+				'transport'         => 'postMessage',
+				'sanitize_callback' => static function ( $value ) {
+					return lunara_granular_sanitize_setting( 'lunara_header_show_logo_on_home', $value );
+				},
+			)
+		);
+		$wp_customize->add_control(
+			'lunara_header_show_logo_on_home',
+			array(
+				'type'    => 'checkbox',
+				'section' => 'lunara_studio_header',
+				'label'   => __( 'Show header logo at top of Homepage too (not just after scroll)', 'lunara-film' ),
+			)
+		);
 		$add_range( 'lunara_header_height', 'lunara_studio_header', __( 'Header height (px)', 'lunara-film' ), 2 );
 		$add_range( 'lunara_logo_size', 'lunara_studio_header', __( 'Logo height (px)', 'lunara-film' ), 2 );
 		$add_range( 'lunara_nav_font_size', 'lunara_studio_header', __( 'Navigation font size (px)', 'lunara-film' ), 1 );

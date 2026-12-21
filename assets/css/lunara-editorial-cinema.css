@@ -119,7 +119,7 @@ body.home .lunara-home-masthead.is-cinema-stage .lunara-home-program-dateline.lu
 	display: flex !important;
 	flex-wrap: wrap;
 	align-items: center;
-	justify-content: space-between !important;
+	justify-content: space-between;
 	gap: 8px 24px;
 	width: 100%;
 	padding: 6px clamp(18px, 4vw, 52px) !important;
@@ -226,7 +226,7 @@ body.home .lunara-home-cover-wire-link:focus-visible .lunara-home-cover-wire-hea
 
 body.home .lunara-home-masthead.is-cinema-stage .lunara-home-program-dateline-items {
 	margin: 0 !important;
-	justify-content: flex-end !important;
+	justify-content: flex-end;
 	color: rgba(232, 238, 246, 0.72);
 	font-size: 0.8125rem;
 	letter-spacing: 0.12em;
@@ -251,8 +251,8 @@ body.home .lunara-home-masthead.lunara-home-doors.is-cinema-stage .lunara-home-c
 	display: flex !important;
 	flex-direction: row;
 	flex-wrap: wrap;
-	align-items: center !important;
-	justify-content: space-between !important;
+	align-items: center;
+	justify-content: space-between;
 	gap: 12px 28px !important;
 	width: min(100%, 1440px);
 	margin: 0 auto !important;
@@ -263,7 +263,7 @@ body.home .lunara-home-masthead.lunara-home-doors.is-cinema-stage .lunara-home-c
 
 body.home .lunara-home-masthead.lunara-home-doors.is-cinema-stage .lunara-home-masthead-logo-frame {
 	display: inline-flex !important;
-	justify-content: flex-start !important;
+	justify-content: flex-start;
 	width: auto !important;
 	max-width: none !important;
 	margin: 0 !important;
@@ -368,7 +368,7 @@ body.home .lunara-home-masthead.lunara-home-doors.is-cinema-stage .lunara-home-c
 body.home .lunara-home-cinema-stage .lunara-home-front-desk-grid {
 	position: static !important;
 	display: flex !important;
-	align-items: flex-end !important;
+	align-items: flex-end;
 	width: 100% !important;
 	max-width: none !important;
 	margin: 0 !important;
@@ -441,8 +441,8 @@ body.home .lunara-home-cinema-stage .lunara-home-front-desk-text {
 	z-index: 4 !important;
 	display: flex !important;
 	flex-direction: column !important;
-	align-items: flex-start !important;
-	justify-content: flex-end !important;
+	align-items: flex-start;
+	justify-content: flex-end;
 	gap: 14px !important;
 	width: min(100%, 1440px) !important;
 	max-width: 1440px !important;
@@ -475,7 +475,7 @@ body.home .lunara-home-cinema-stage .lunara-home-front-desk-title {
 	text-align: left !important;
 	display: flex !important;
 	flex-direction: column !important;
-	align-items: flex-start !important;
+	align-items: flex-start;
 	gap: 8px !important;
 }
 
@@ -512,10 +512,10 @@ body.home .lunara-home-cinema-stage .lunara-home-front-desk-copy {
 /* Primary Hero CTA: Solid Oscar Gold with guaranteed #050b12 dark ink (10.4:1 contrast) */
 html body.home :is(#primary, #main, .lunara-front-page) .lunara-home-cinema-stage .lunara-home-front-desk-cta {
 	display: inline-flex !important;
-	align-items: center !important;
-	justify-content: center !important;
+	align-items: center;
+	justify-content: center;
 	gap: 10px !important;
-	min-height: 46px !important;
+	min-height: 46px;
 	margin-top: 4px !important;
 	padding: 11px 24px !important;
 	background: var(--lunara-gold, #c9a961) !important;
@@ -661,13 +661,13 @@ body.home .lunara-home-masthead.is-cinema-stage .lunara-home-masthead-routes {
 }
 
 html body.home :is(#primary, #main, .lunara-front-page) .lunara-home-masthead.is-cinema-stage .lunara-home-door {
-	min-height: 224px !important;
+	min-height: 224px;
 	padding: 24px clamp(22px, 2.8vw, 40px) !important;
 	border: 0 !important;
 	border-radius: 0 !important;
 	background: #07111c !important;
 	justify-items: start !important;
-	align-items: flex-start !important;
+	align-items: flex-start;
 	align-content: space-between !important;
 	text-align: left !important;
 	transition: background-color 0.24s ease !important;
@@ -701,9 +701,9 @@ body.home .lunara-home-masthead.is-cinema-stage .lunara-home-masthead-route-labe
 
 body.home .lunara-home-masthead.is-cinema-stage .lunara-home-door-cta {
 	display: inline-flex !important;
-	align-items: center !important;
+	align-items: center;
 	gap: 6px;
-	min-height: 44px !important;
+	min-height: 44px;
 	justify-self: start !important;
 	color: var(--lunara-gold-light, #e0c481) !important;
 	transition: transform 0.2s ease, color 0.2s ease !important;
@@ -721,7 +721,7 @@ body.home .lunara-home-masthead.is-cinema-stage .lunara-home-door:focus-visible 
 	}
 	body.home .lunara-home-masthead.lunara-home-doors.is-cinema-stage .lunara-home-cinema-stage .lunara-home-masthead-identity {
 		flex-direction: column !important;
-		align-items: flex-start !important;
+		align-items: flex-start;
 	}
 	body.home .lunara-home-masthead.lunara-home-doors.is-cinema-stage .lunara-home-cinema-stage .lunara-home-masthead-dek {
 		text-align: left !important;
@@ -739,7 +739,7 @@ body.home .lunara-home-masthead.is-cinema-stage .lunara-home-door:focus-visible 
 		grid-template-columns: minmax(0, 1fr) !important;
 	}
 	body.home .lunara-home-masthead.is-cinema-stage .lunara-home-door {
-		min-height: 184px !important;
+		min-height: 184px;
 	}
 	body.home .lunara-home-cover-switcher {
 		grid-template-columns: minmax(0, 1fr);
@@ -753,8 +753,8 @@ body.home .lunara-front-page > .lunara-home-section .lunara-home-section-head.is
 	display: flex !important;
 	flex-direction: row !important;
 	flex-wrap: wrap !important;
-	align-items: flex-end !important;
-	justify-content: space-between !important;
+	align-items: flex-end;
+	justify-content: space-between;
 	gap: 14px 28px !important;
 	width: 100% !important;
 	max-width: 1360px !important;
@@ -781,9 +781,9 @@ body.home .lunara-front-page > .lunara-home-section .lunara-home-section-head.is
 html body.home :is(#primary, #main, .lunara-front-page) > .lunara-home-section .lunara-home-section-head.is-editorial-split > .lunara-section-link {
 	display: inline-flex !important;
 	flex: 0 0 auto !important;
-	align-items: center !important;
+	align-items: center;
 	gap: 8px !important;
-	min-height: 44px !important;
+	min-height: 44px;
 	margin: 0 !important;
 	padding: 8px 18px !important;
 	border: 1px solid rgba(201, 169, 97, 0.38) !important;
@@ -851,7 +851,7 @@ body.home .lunara-dispatches-section .lunara-journal-home-grid.is-newsroom-split
 	display: grid !important;
 	grid-template-columns: minmax(0, 1.42fr) minmax(0, 1fr) !important;
 	gap: clamp(22px, 2.6vw, 36px) !important;
-	align-items: stretch !important;
+	align-items: stretch;
 	width: 100% !important;
 	max-width: 1360px !important;
 	margin: 0 auto !important;
@@ -861,7 +861,7 @@ body.home .lunara-dispatches-section .lunara-journal-home-grid.is-newsroom-split
 body.home .lunara-dispatches-section .lunara-journal-home-grid.is-newsroom-split .lunara-journal-home-card:nth-child(n) {
 	grid-column: auto !important;
 	grid-row: auto !important;
-	min-height: 0 !important;
+	min-height: 0;
 	height: auto !important;
 	border-radius: 0 !important;
 	margin: 0 !important;
@@ -936,7 +936,7 @@ body.home .lunara-dispatches-section .lunara-journal-card-topline {
 	display: flex !important;
 	flex-direction: row !important;
 	flex-wrap: wrap !important;
-	align-items: center !important;
+	align-items: center;
 	gap: 6px 10px !important;
 	width: 100%;
 }
@@ -991,8 +991,8 @@ body.home .lunara-dispatches-section .lunara-journal-home-grid.is-newsroom-split
 
 body.home .lunara-dispatches-section .lunara-journal-home-grid.is-newsroom-split .lunara-journal-home-card-meta {
 	display: flex !important;
-	align-items: center !important;
-	justify-content: space-between !important;
+	align-items: center;
+	justify-content: space-between;
 	gap: 12px !important;
 	margin-top: auto;
 	padding-top: 14px;
@@ -1039,7 +1039,7 @@ html body.home :is(#primary, #main, .lunara-front-page) .lunara-dispatches-secti
 	display: grid !important;
 	grid-template-columns: minmax(0, 1fr) 136px !important;
 	grid-template-rows: auto !important;
-	align-items: center !important;
+	align-items: center;
 	gap: 16px !important;
 	padding: 18px 20px !important;
 	color: #fafbfc !important;
@@ -1131,7 +1131,7 @@ body.home .lunara-dispatches-section .lunara-journal-home-grid.is-newsroom-split
 	body.home .lunara-home-stills-that-rhyme .lunara-home-stills-head {
 		display: grid !important;
 		grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) !important;
-		align-items: end !important;
+		align-items: end;
 		gap: 12px 36px !important;
 		max-width: none !important;
 		margin: 0 0 32px !important;
@@ -1163,7 +1163,7 @@ body.home .lunara-dispatches-section .lunara-journal-home-grid.is-newsroom-split
 		display: grid !important;
 		grid-template-columns: minmax(256px, 1.08fr) minmax(0, 2.92fr) !important;
 		gap: clamp(24px, 3vw, 42px) !important;
-		align-items: stretch !important;
+		align-items: stretch;
 		max-width: none !important;
 	}
 

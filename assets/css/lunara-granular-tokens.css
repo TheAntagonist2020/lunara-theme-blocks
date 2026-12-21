@@ -3,25 +3,41 @@
  * Structural corners stay locked at 0px square.
  */
 
-body.lunara-has-granular-tokens .lunara-site-header,
-body.lunara-has-granular-tokens .lunara-header-inner,
-body.lunara-has-granular-tokens .site-header {
-	min-height: var(--lf-header-height, 74px);
+body.lunara-has-granular-tokens.lunara-header-takeover {
+	padding-top: var(--lf-header-height, 88px);
 }
 
-body.lunara-has-granular-tokens .lunara-brand-mark,
-body.lunara-has-granular-tokens .lunara-brand-logo img,
-body.lunara-has-granular-tokens .custom-logo {
-	height: var(--lf-logo-size, 38px);
+body.lunara-has-granular-tokens .lunara-header .lunara-header-inner,
+body.lunara-has-granular-tokens .lunara-header.is-cover .lunara-header-inner {
+	height: var(--lf-header-height, 88px);
+}
+
+body.lunara-has-granular-tokens .lunara-header .lunara-header-brand {
+	--lunara-header-ring-h: var(--lf-logo-size, 40px);
+}
+
+body.lunara-has-granular-tokens .lunara-header .lunara-header-logo,
+body.lunara-has-granular-tokens .lunara-header .lunara-header-logo-uploaded,
+body.lunara-has-granular-tokens .lunara-header.is-cover .lunara-header-logo {
+	height: var(--lf-logo-size, 40px);
 	width: auto;
+	max-width: 260px;
 }
 
-body.lunara-has-granular-tokens .lunara-primary-nav,
-body.lunara-has-granular-tokens .lunara-primary-nav ul {
+body.lunara-header-always-show-logo .lunara-header.is-cover .lunara-header-brand,
+.lunara-header.is-cover .lunara-header-brand.is-always-visible {
+	visibility: visible;
+	opacity: 1;
+	transform: none;
+}
+
+body.lunara-has-granular-tokens .lunara-header-nav,
+body.lunara-has-granular-tokens .lunara-header-nav ul {
 	gap: var(--lf-nav-gap, 22px);
 }
 
-body.lunara-has-granular-tokens .lunara-primary-nav a {
+body.lunara-has-granular-tokens .lunara-header-nav a,
+body.lunara-has-granular-tokens .lunara-header-nav-link {
 	font-size: var(--lf-nav-font-size, 13px);
 	letter-spacing: var(--lf-ui-ls, 0.08em);
 }
