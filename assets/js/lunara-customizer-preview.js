@@ -195,6 +195,21 @@
 		});
 	});
 
+	wp.customize('lunara_show_reading_progress', function (value) {
+		value.bind(function (next) {
+			document.body.classList.toggle('lunara-hide-reading-progress', !Boolean(next));
+		});
+	});
+
+	wp.customize('lunara_article_column_align', function (value) {
+		value.bind(function (next) {
+			var align = ['left', 'center', 'right'].indexOf(next) !== -1 ? next : 'left';
+			document.body.classList.remove('lunara-article-align-left', 'lunara-article-align-center', 'lunara-article-align-right');
+			document.body.classList.add('lunara-article-align-' + align);
+			flashGuide('Column Align: ' + align);
+		});
+	});
+
 	wp.customize('lunara_show_spatial_guides', function (value) {
 		value.bind(function (next) {
 			guidesEnabled = Boolean(next);

@@ -115,6 +115,29 @@ body.lunara-hide-pillar-desk .lunara-pillar-desk {
 	display: none;
 }
 
+body.lunara-hide-reading-progress #lunara-reading-progress,
+body.lunara-hide-reading-progress .lunara-reading-progress {
+	display: none !important;
+}
+
+body.lunara-article-align-center.single-review .lunara-review-single-content > :is(p, ul, ol, blockquote, h2, h3),
+body.lunara-article-align-center.single-journal .lunara-journal-body > * {
+	margin-left: auto !important;
+	margin-right: auto !important;
+}
+
+body.lunara-article-align-right.single-review .lunara-review-single-content > :is(p, ul, ol, blockquote, h2, h3),
+body.lunara-article-align-right.single-journal .lunara-journal-body > * {
+	margin-left: auto !important;
+	margin-right: 0 !important;
+}
+
+body.lunara-article-align-left.single-review .lunara-review-single-content > :is(p, ul, ol, blockquote, h2, h3),
+body.lunara-article-align-left.single-journal .lunara-journal-body > * {
+	margin-left: 0 !important;
+	margin-right: auto !important;
+}
+
 /* Live spatial measurement guides (Customizer preview only) */
 .lunara-spatial-guide-overlay {
 	position: fixed;
