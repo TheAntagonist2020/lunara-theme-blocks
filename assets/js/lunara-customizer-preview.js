@@ -189,6 +189,12 @@
 		});
 	});
 
+	wp.customize('lunara_show_pillar_desk', function (value) {
+		value.bind(function (next) {
+			document.body.classList.toggle('lunara-hide-pillar-desk', !Boolean(next));
+		});
+	});
+
 	wp.customize('lunara_show_spatial_guides', function (value) {
 		value.bind(function (next) {
 			guidesEnabled = Boolean(next);

@@ -61,6 +61,7 @@ if ( ! function_exists( 'lunara_granular_customizer_schema' ) ) {
 			'lunara_card_padding'           => array( 'type' => 'int', 'min' => 12, 'max' => 48, 'default' => 24, 'var' => '--lf-card-padding', 'unit' => 'px' ),
 			'lunara_border_width'           => array( 'type' => 'int', 'min' => 0, 'max' => 3, 'default' => 1, 'var' => '--lf-border-width', 'unit' => 'px' ),
 			'lunara_image_focal_preset'     => array( 'type' => 'enum', 'choices' => array( 'face-safe', 'center', 'top' ), 'default' => 'face-safe', 'var' => '--lf-image-focal', 'unit' => '' ),
+			'lunara_show_pillar_desk'       => array( 'type' => 'bool', 'default' => true, 'var' => '', 'unit' => '' ),
 			'lunara_show_spatial_guides'    => array( 'type' => 'bool', 'default' => true, 'var' => '', 'unit' => '' ),
 		);
 	}
@@ -391,6 +392,25 @@ if ( ! function_exists( 'lunara_register_granular_customizer' ) ) {
 		);
 
 		$wp_customize->add_setting(
+			'lunara_show_pillar_desk',
+			array(
+				'default'           => true,
+				'transport'         => 'postMessage',
+				'sanitize_callback' => static function ( $value ) {
+					return lunara_granular_sanitize_setting( 'lunara_show_pillar_desk', $value );
+				},
+			)
+		);
+		$wp_customize->add_control(
+			'lunara_show_pillar_desk',
+			array(
+				'type'    => 'checkbox',
+				'section' => 'lunara_studio_layout',
+				'label'   => __( 'Show Pillar Desk banner (Reviews, Journal & Oscars)', 'lunara-film' ),
+			)
+		);
+
+		$wp_customize->add_setting(
 			'lunara_show_spatial_guides',
 			array(
 				'default'           => true,
@@ -416,6 +436,9 @@ if ( ! function_exists( 'lunara_granular_body_classes' ) ) {
 	function lunara_granular_body_classes( $classes ) {
 		if ( is_customize_preview() || lunara_granular_has_overrides() ) {
 			$classes[] = 'lunara-has-granular-tokens';
+		}
+		if ( ! get_theme_mod( 'lunara_show_pillar_desk', true ) ) {
+			$classes[] = 'lunara-hide-pillar-desk';
 		}
 		return $classes;
 	}

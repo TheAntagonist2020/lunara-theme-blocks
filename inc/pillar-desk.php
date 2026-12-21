@@ -184,6 +184,9 @@ function lunara_pillar_desk_dateline_freshness() {
  * @return string
  */
 function lunara_render_pillar_desk( $current ) {
+	if ( function_exists( 'get_theme_mod' ) && ! get_theme_mod( 'lunara_show_pillar_desk', true ) && ( ! function_exists( 'is_customize_preview' ) || ! is_customize_preview() ) ) {
+		return '';
+	}
 	$current = function_exists( 'sanitize_key' ) ? sanitize_key( (string) $current ) : strtolower( (string) $current );
 	$items   = lunara_pillar_desk_items();
 
