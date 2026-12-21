@@ -21,10 +21,12 @@ if ( ! function_exists( 'lunara_trailer_supported_post_types' ) ) {
 if ( ! function_exists( 'lunara_trailer_placement_options' ) ) {
 	function lunara_trailer_placement_options() {
 		return array(
+			'end'                    => __( 'End of article (default)', 'lunara-film' ),
+			'replace_hero'           => __( 'In hero slot (replaces featured image)', 'lunara-film' ),
 			'after_first_paragraph'  => __( 'After first paragraph', 'lunara-film' ),
 			'after_second_paragraph' => __( 'After second paragraph', 'lunara-film' ),
 			'after_hero'             => __( 'After hero image', 'lunara-film' ),
-			'end'                    => __( 'End of article', 'lunara-film' ),
+			'manual'                 => __( 'Manual only (use [lunara_trailer] shortcode)', 'lunara-film' ),
 		);
 	}
 }
@@ -34,7 +36,7 @@ if ( ! function_exists( 'lunara_sanitize_trailer_placement' ) ) {
 		$value = sanitize_key( (string) $value );
 		$options = lunara_trailer_placement_options();
 
-		return isset( $options[ $value ] ) ? $value : 'after_first_paragraph';
+		return isset( $options[ $value ] ) ? $value : 'end';
 	}
 }
 
@@ -42,7 +44,7 @@ if ( ! function_exists( 'lunara_get_trailer_placement' ) ) {
 	function lunara_get_trailer_placement( $post_id ) {
 		$value = get_post_meta( (int) $post_id, '_lunara_trailer_placement', true );
 
-		return lunara_sanitize_trailer_placement( '' !== trim( (string) $value ) ? $value : 'after_first_paragraph' );
+		return lunara_sanitize_trailer_placement( '' !== trim( (string) $value ) ? $value : 'end' );
 	}
 }
 
@@ -254,7 +256,7 @@ if ( ! function_exists( 'lunara_trailer_meta_box_render' ) ) {
 					</option>
 				<?php endforeach; ?>
 			</select>
-			<p class="description"><?php esc_html_e( 'Default trade rhythm: intro paragraph, trailer, then analysis continues.', 'lunara-film' ); ?></p>
+			<p class="description"><?php esc_html_e( 'Choose where the trailer renders. Default is End of article so it does not double up with the hero image. Use "In hero slot" to replace the hero still with the player, or "Manual only" with [lunara_trailer].', 'lunara-film' ); ?></p>
 		</div>
 
 		<div class="lunara-trailer-meta-field">
@@ -307,7 +309,7 @@ if ( ! function_exists( 'lunara_trailer_meta_box_save' ) ) {
 
 			// A post with no trailer gets no empty rows from an untouched save.
 			$value = call_user_func( $sanitize_callback, wp_unslash( $_POST[ $field ] ) );
-			lunara_update_post_meta_unless_default( $post_id, '_' . $field, $value, 'lunara_trailer_placement' === $field ? 'after_first_paragraph' : '' );
+			lunara_update_post_meta_unless_default( $post_id, '_' . $field, $value, 'lunara_trailer_placement' === $field ? 'end' : '' );
 		}
 	}
 }
@@ -558,7 +560,7 @@ if ( ! function_exists( 'lunara_insert_trailer_into_content_html' ) ) {
 		}
 
 		$placement = lunara_get_trailer_placement( $post_id );
-		if ( 'after_hero' === $placement ) {
+		if ( in_array( $placement, array( 'after_hero', 'replace_hero', 'manual' ), true ) ) {
 			return $html;
 		}
 

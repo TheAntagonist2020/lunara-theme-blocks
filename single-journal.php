@@ -464,7 +464,22 @@ if ( have_posts() ) :
 					</div>
 				</div>
 
-				<?php if ( $has_thumb ) : ?>
+				<?php
+				$journal_raw_content = get_the_content();
+				$journal_replace_hero_trailer = (
+					function_exists( 'lunara_render_trailer_module' ) &&
+					function_exists( 'lunara_get_trailer_placement' ) &&
+					function_exists( 'lunara_post_has_trailer' ) &&
+					'replace_hero' === lunara_get_trailer_placement( $post_id ) &&
+					lunara_post_has_trailer( $post_id ) &&
+					! has_shortcode( $journal_raw_content, 'lunara_trailer' )
+				);
+				?>
+				<?php if ( $journal_replace_hero_trailer ) : ?>
+					<div class="lunara-journal-cinematic-hero-frame is-trailer-hero">
+						<?php echo lunara_render_trailer_module( $post_id ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+					</div>
+				<?php elseif ( $has_thumb ) : ?>
 					<div class="lunara-journal-cinematic-hero-frame">
 						<figure class="lunara-journal-cinematic-hero-media">
 							<?php
@@ -488,7 +503,6 @@ if ( have_posts() ) :
 			</section>
 
 			<?php
-			$journal_raw_content = get_the_content();
 			if ( ! has_shortcode( $journal_raw_content, 'lunara_journal_carousel' ) ) {
 				echo lunara_render_journal_image_carousel( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 					$post_id,
