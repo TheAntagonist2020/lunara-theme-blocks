@@ -27,9 +27,7 @@ function lunara_featured_image_guard_filename_patterns() {
 function lunara_featured_image_guard_blocked_source_patterns() {
     return apply_filters(
         'lunara_featured_image_guard_blocked_source_patterns',
-        array(
-            'World of Reel' => '/(?:worldofreel\.com|\bworld\s+of\s+reel\b)/i',
-        )
+        array()
     );
 }
 
