@@ -61,4 +61,10 @@ assert_gc( false !== strpos( $visitor_css, '--lf-social-color:#e0c481' ), 'Chang
 assert_gc( false !== strpos( $visitor_css, '--lf-social-font:"Tiempos Text", Georgia, serif' ), 'Changed social font emitted.' );
 assert_gc( false === strpos( $visitor_css, '--lf-hero-height:' ), 'Unchanged hero height omitted for visitors.' );
 
+// 5. Global header logo mode & always-show toggle sanitize cleanly.
+assert_gc( 'uploaded' === lunara_granular_sanitize_setting( 'lunara_header_logo_mode', 'uploaded' ), 'Uploaded logo mode accepted.' );
+assert_gc( 'aperture' === lunara_granular_sanitize_setting( 'lunara_header_logo_mode', 'invalid-mode' ), 'Invalid logo mode falls back to aperture.' );
+assert_gc( true === lunara_granular_sanitize_setting( 'lunara_header_show_logo_on_home', 1 ), 'Always-show logo casts to bool true.' );
+assert_gc( false === lunara_granular_sanitize_setting( 'lunara_header_show_logo_on_home', 0 ), 'Always-show logo casts to bool false.' );
+
 echo "PASS: granular-customizer-runtime (all checks passed)\n";

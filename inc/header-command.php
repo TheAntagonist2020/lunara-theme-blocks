@@ -270,11 +270,25 @@ if ( ! function_exists( 'lunara_header_brand_markup' ) ) {
 		}
 
 		if ( $logo_id > 0 ) {
-			$source = (string) wp_get_attachment_image_url( $logo_id, 'full' );
-			$dims   = function_exists( 'wp_get_attachment_image_src' ) ? wp_get_attachment_image_src( $logo_id, 'full' ) : null;
-			$src_w  = is_array( $dims ) && ! empty( $dims[1] ) ? (int) $dims[1] : 0;
-			$src_h  = is_array( $dims ) && ! empty( $dims[2] ) ? (int) $dims[2] : 0;
-			$ratio  = ( $src_w > 0 && $src_h > 0 ) ? ( (float) $src_h / (float) $src_w ) : 0.0;
+			$source    = (string) wp_get_attachment_image_url( $logo_id, 'full' );
+			$dims      = function_exists( 'wp_get_attachment_image_src' ) ? wp_get_attachment_image_src( $logo_id, 'full' ) : null;
+			$src_w     = is_array( $dims ) && ! empty( $dims[1] ) ? (int) $dims[1] : 0;
+			$src_h     = is_array( $dims ) && ! empty( $dims[2] ) ? (int) $dims[2] : 0;
+			$ratio     = ( $src_w > 0 && $src_h > 0 ) ? ( (float) $src_h / (float) $src_w ) : 0.0;
+			$logo_mode = function_exists( 'get_theme_mod' ) ? (string) get_theme_mod( 'lunara_header_logo_mode', 'aperture' ) : 'aperture';
+
+			// When the owner explicitly selects "Uploaded Site Identity logo", honor
+			// any shape (square icon OR wide horizontal wordmark) across every page.
+			if ( 'uploaded' === $logo_mode && '' !== $source ) {
+				return sprintf(
+					'<img class="lunara-header-logo lunara-header-logo-uploaded skip-lazy no-lazy" src="%1$s" width="%2$d" height="%3$d" alt="%4$s" loading="eager" decoding="async" fetchpriority="%5$s" data-no-lazy="1" data-skip-lazy="1">',
+					esc_url( $source ),
+					$src_w > 0 ? $src_w : 240,
+					$src_h > 0 ? $src_h : 64,
+					esc_attr( get_bloginfo( 'name' ) ),
+					esc_attr( $fetchpriority )
+				);
+			}
 
 			// Honor an intentional square/icon custom_logo upload (0.72..1.35 aspect) with
 			// proportional non-upscaled CDN candidates; retire legacy wide horizontal lockups
@@ -318,12 +332,13 @@ if ( ! function_exists( 'lunara_render_header_command' ) ) {
 		if ( ! lunara_header_takeover_enabled() || is_admin() ) {
 			return;
 		}
-		$cover = lunara_header_is_cover();
+		$cover            = lunara_header_is_cover();
+		$always_show_logo = function_exists( 'get_theme_mod' ) && (bool) get_theme_mod( 'lunara_header_show_logo_on_home', false );
 		?>
 		<header class="lunara-header<?php echo $cover ? ' is-cover' : ''; ?>" data-lunara-header>
 			<div class="lunara-header-inner">
-				<?php // On the cover the brand waits, hidden, until the masthead's wordmark scrolls under the bar (3.2.131). ?>
-				<a class="lunara-header-brand<?php echo $cover ? ' is-cover-brand' : ''; ?>" href="<?php echo esc_url( home_url( '/' ) ); ?>" aria-label="<?php echo esc_attr( get_bloginfo( 'name' ) ); ?>">
+				<?php // On the cover the brand waits, hidden, until the masthead's wordmark scrolls under the bar unless always-show is enabled. ?>
+				<a class="lunara-header-brand<?php echo $cover ? ' is-cover-brand' : ''; ?><?php echo $always_show_logo ? ' is-always-visible' : ''; ?>" href="<?php echo esc_url( home_url( '/' ) ); ?>" aria-label="<?php echo esc_attr( get_bloginfo( 'name' ) ); ?>">
 					<?php echo lunara_header_brand_markup(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 				</a>
 				<nav class="lunara-header-nav" aria-label="<?php esc_attr_e( 'Primary', 'lunara-film' ); ?>">

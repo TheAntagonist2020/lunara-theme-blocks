@@ -10,9 +10,9 @@ body .lunara-journal-home-deskbar {
 				display: flex !important;
 				flex-wrap: wrap !important;
 				align-items: center !important;
-				gap: 10px 18px !important;
-				margin: 18px 0 22px !important;
-				padding: 12px 14px !important;
+				gap: 10px 18px;
+				margin: 18px 0 22px;
+				padding: 12px 14px;
 				border: 1px solid rgba(224,196,129,.16) !important;
 				border-radius: 0 !important;
 				background: rgba(9,20,34,.72) !important;
@@ -22,17 +22,17 @@ body .lunara-journal-home-deskbar {
 			body .lunara-journal-home-deskbar span {
 				display: inline-flex !important;
 				align-items: baseline !important;
-				gap: 7px !important;
+				gap: 7px;
 				min-width: 0 !important;
-				font-size: .88rem !important;
-				line-height: 1.35 !important;
+				font-size: .88rem;
+				line-height: 1.35;
 			}
 
 			body .lunara-journal-home-deskbar strong {
 				color: rgba(224,196,129,.95) !important;
-				font-size: 0.8125rem !important;
-				letter-spacing: 0 !important;
-				text-transform: uppercase !important;
+				font-size: 0.8125rem;
+				letter-spacing: 0;
+				text-transform: uppercase;
 			}
 
 			body .lunara-journal-home-deskbar strong::after {
@@ -42,7 +42,7 @@ body .lunara-journal-home-deskbar {
 			body .lunara-archive-sort {
 				display: flex !important;
 				flex-wrap: wrap !important;
-				gap: 10px !important;
+				gap: 10px;
 				align-items: center !important;
 			}
 
@@ -52,18 +52,18 @@ body .lunara-journal-home-deskbar {
 				display: inline-flex !important;
 				align-items: center !important;
 				justify-content: center !important;
-				gap: 7px !important;
+				gap: 7px;
 				min-height: 38px !important;
-				padding: 9px 14px !important;
+				padding: 9px 14px;
 				border: 1px solid rgba(224,196,129,.24) !important;
 				border-radius: 0 !important;
 				background: rgba(12,27,45,.84) !important;
 				color: rgba(233,240,247,.88) !important;
-				font-size: 0.8125rem !important;
-				font-weight: 700 !important;
-				line-height: 1.15 !important;
-				letter-spacing: 0 !important;
-				text-decoration: none !important;
+				font-size: 0.8125rem;
+				font-weight: 700;
+				line-height: 1.15;
+				letter-spacing: 0;
+				text-decoration: none;
 			}
 
 			body .lunara-archive-sort-link:hover,
@@ -71,15 +71,15 @@ body .lunara-journal-home-deskbar {
 				border-color: rgba(224,196,129,.64) !important;
 				background: rgba(201,169,97,.14) !important;
 				color: rgba(255,245,216,.98) !important;
-				text-decoration: none !important;
+				text-decoration: none;
 			}
 
 			body .lunara-journal-card-provenance {
 				display: flex !important;
 				flex-wrap: wrap !important;
 				align-items: center !important;
-				gap: 6px !important;
-				margin: 8px 0 0 !important;
+				gap: 6px;
+				margin: 8px 0 0;
 				max-width: 100% !important;
 			}
 
@@ -89,16 +89,16 @@ body .lunara-journal-home-deskbar {
 				min-width: 0 !important;
 				max-width: 100% !important;
 				min-height: 0 !important;
-				padding: 0 !important;
+				padding: 0;
 				border: 0 !important;
 				border-radius: 0 !important;
 				background: transparent !important;
 				color: rgba(236,242,248,.84) !important;
-				font-size: 0.8125rem !important;
-				font-weight: 400 !important;
-				line-height: 1.4 !important;
-				letter-spacing: 0 !important;
-				text-transform: none !important;
+				font-size: 0.8125rem;
+				font-weight: 400;
+				line-height: 1.4;
+				letter-spacing: 0;
+				text-transform: none;
 				overflow-wrap: anywhere !important;
 			}
 
@@ -114,7 +114,7 @@ body .lunara-journal-home-deskbar {
 			@media (max-width: 720px) {
 				body .lunara-journal-home-deskbar {
 					align-items: stretch !important;
-					gap: 8px !important;
+					gap: 8px;
 				}
 
 				body .lunara-journal-home-deskbar span {
@@ -294,8 +294,8 @@ body.home main.lunara-front-page > .lunara-home-section,
         .aat-container,
         .aat-entity-page,
         .aat-hub-page {
-            margin-left: auto !important;
-            margin-right: auto !important;
+            margin-left: auto;
+            margin-right: auto;
             max-width: calc(100vw - 20px) !important;
             width: calc(100vw - 20px) !important;
         }
@@ -377,13 +377,13 @@ body.home .lunara-journal-home-grid,
         .lunara-home-section-title,
 .lunara-archive-hero-title,
 .lunara-oscars-portal h1 {
-            font-size: clamp(2rem, 10.8vw, 3rem) !important;
-            line-height: 1.06 !important;
+            font-size: clamp(2rem, 10.8vw, 3rem);
+            line-height: 1.06;
         }
 
         .lunara-oscars-portal h2 {
-            font-size: clamp(1.45rem, 7.4vw, 2.1rem) !important;
-            line-height: 1.12 !important;
+            font-size: clamp(1.45rem, 7.4vw, 2.1rem);
+            line-height: 1.12;
         }
 
         .lunara-btn {
@@ -460,7 +460,7 @@ body.home .lunara-journal-home-grid,
             align-items: stretch !important;
             display: flex !important;
             flex-wrap: wrap !important;
-            gap: 8px !important;
+            gap: 8px;
             justify-content: flex-start !important;
             max-width: 100% !important;
             overflow: visible !important;
@@ -492,10 +492,10 @@ body.home .lunara-journal-home-grid,
         }
 
         .aat-decade-pill {
-            gap: 8px !important;
+            gap: 8px;
             justify-content: space-between !important;
             min-width: 92px !important;
-            padding: 8px 11px !important;
+            padding: 8px 11px;
         }
 
         .aat-decade-pill-label,
@@ -508,9 +508,9 @@ body.home .lunara-journal-home-grid,
         .aat-decade-pill-count {
             align-items: center !important;
             justify-content: center !important;
-            margin-left: 2px !important;
+            margin-left: 2px;
             min-width: 24px !important;
-            padding: 3px 7px !important;
+            padding: 3px 7px;
         }
 
         .aat-hub-metric-card,
@@ -565,7 +565,7 @@ body.home .lunara-journal-home-grid,
 
         .aat-hub-spotlight-card {
             align-items: center !important;
-            gap: 14px !important;
+            gap: 14px;
             grid-template-columns: minmax(82px, 112px) minmax(0, 1fr) !important;
         }
 
@@ -582,22 +582,22 @@ body.home .lunara-journal-home-grid,
         }
 
         .aat-crossroads-grid {
-            gap: 14px !important;
+            gap: 14px;
         }
 
         .aat-crossroads-list {
-            gap: 8px !important;
+            gap: 8px;
         }
 
         .aat-crossroad-pill {
             align-items: start !important;
             display: grid !important;
-            gap: 3px !important;
+            gap: 3px;
             grid-template-columns: minmax(0, 1fr) !important;
             min-height: 44px !important;
             min-width: 0 !important;
-            padding: 10px 12px !important;
-            text-decoration: none !important;
+            padding: 10px 12px;
+            text-decoration: none;
             white-space: normal !important;
         }
 
@@ -648,11 +648,11 @@ body.home .lunara-journal-home-grid,
         }
 
         .aat-nominee-trail {
-            margin-top: 16px !important;
+            margin-top: 16px;
         }
 
         .aat-nominee-trail-summary {
-            padding: 8px 12px !important;
+            padding: 8px 12px;
             width: fit-content !important;
         }
     }
@@ -710,9 +710,9 @@ body.single-review .lunara-full-spoiler-warning {
         display: grid !important;
         grid-template-columns: minmax(0, 1fr) auto !important;
         align-items: center !important;
-        gap: clamp(16px, 2.5vw, 30px) !important;
-        margin: 0 0 clamp(22px, 3vw, 34px) !important;
-        padding: clamp(18px, 2.8vw, 30px) !important;
+        gap: clamp(16px, 2.5vw, 30px);
+        margin: 0 0 clamp(22px, 3vw, 34px);
+        padding: clamp(18px, 2.8vw, 30px);
         border: 1px solid rgba(224, 196, 129, 0.48) !important;
         border-radius: 0 !important;
         background:
@@ -724,36 +724,36 @@ body.single-review .lunara-full-spoiler-warning {
 
     body.single-review .lunara-full-spoiler-warning-copy {
         display: grid !important;
-        gap: 8px !important;
+        gap: 8px;
         min-width: 0 !important;
     }
 
     body.single-review .lunara-full-spoiler-warning-kicker {
-        margin: 0 !important;
+        margin: 0;
         color: rgba(244, 216, 143, 0.98) !important;
-        font-family: var(--lunara-body-font, inherit) !important;
-        font-size: 0.8125rem !important;
-        font-weight: 900 !important;
-        letter-spacing: 0 !important;
-        line-height: 1.4 !important;
-        text-transform: none !important;
+        font-family: var(--lunara-body-font, inherit);
+        font-size: 0.8125rem;
+        font-weight: 900;
+        letter-spacing: 0;
+        line-height: 1.4;
+        text-transform: none;
     }
 
     body.single-review .lunara-full-spoiler-warning-title {
-        margin: 0 !important;
+        margin: 0;
         color: rgba(255, 250, 236, 0.98) !important;
-        font-family: var(--lunara-heading-font, inherit) !important;
-        font-size: clamp(1.25rem, 2.4vw, 1.78rem) !important;
-        line-height: 1.08 !important;
+        font-family: var(--lunara-heading-font, inherit);
+        font-size: clamp(1.25rem, 2.4vw, 1.78rem);
+        line-height: 1.08;
         text-wrap: balance !important;
     }
 
     body.single-review .lunara-full-spoiler-warning-text {
         max-width: 70ch !important;
-        margin: 0 !important;
+        margin: 0;
         color: rgba(244, 239, 227, 0.76) !important;
-        font-size: clamp(0.95rem, 1.15vw, 1.04rem) !important;
-        line-height: 1.5 !important;
+        font-size: clamp(0.95rem, 1.15vw, 1.04rem);
+        line-height: 1.5;
         text-wrap: pretty !important;
     }
 
@@ -763,19 +763,19 @@ body.single-review .lunara-full-spoiler-warning {
         justify-content: center !important;
         min-height: 44px !important;
         max-width: 100% !important;
-        padding: 11px 18px !important;
+        padding: 11px 18px;
         border: 1px solid rgba(224, 196, 129, 0.58) !important;
         border-radius: 0 !important;
         background: rgba(224, 196, 129, 0.12) !important;
         color: rgba(244, 216, 143, 0.98) !important;
-        font-family: var(--lunara-body-font, inherit) !important;
-        font-size: 0.8125rem !important;
-        font-weight: 900 !important;
-        letter-spacing: 0.1em !important;
-        line-height: 1.1 !important;
+        font-family: var(--lunara-body-font, inherit);
+        font-size: 0.8125rem;
+        font-weight: 900;
+        letter-spacing: 0.1em;
+        line-height: 1.1;
         text-align: center !important;
-        text-decoration: none !important;
-        text-transform: uppercase !important;
+        text-decoration: none;
+        text-transform: uppercase;
         white-space: normal !important;
     }
 
@@ -788,7 +788,7 @@ body.single-review .lunara-full-spoiler-warning {
 
     body.single-review .lunara-full-spoiler-shield-actions {
         display: grid !important;
-        gap: 10px !important;
+        gap: 10px;
         justify-items: stretch !important;
         min-width: min(285px, 100%) !important;
     }
@@ -800,19 +800,19 @@ body.single-review .lunara-full-spoiler-warning {
         min-height: 48px !important;
         width: 100% !important;
         max-width: 100% !important;
-        padding: 12px 18px !important;
+        padding: 12px 18px;
         border: 1px solid rgba(244, 216, 143, 0.82) !important;
         border-radius: 0 !important;
         background: linear-gradient(135deg, rgba(244, 216, 143, 0.98), rgba(171, 126, 47, 0.96)) !important;
         color: rgba(8, 17, 29, 0.98) !important;
         cursor: pointer !important;
-        font-family: var(--lunara-body-font, inherit) !important;
-        font-size: 0.8125rem !important;
-        font-weight: 950 !important;
-        letter-spacing: 0.08em !important;
-        line-height: 1.12 !important;
+        font-family: var(--lunara-body-font, inherit);
+        font-size: 0.8125rem;
+        font-weight: 950;
+        letter-spacing: 0.08em;
+        line-height: 1.12;
         text-align: center !important;
-        text-transform: uppercase !important;
+        text-transform: uppercase;
         white-space: normal !important;
         box-shadow:
             inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 16px 32px rgba(0, 0, 0, 0.24) !important;
@@ -871,17 +871,17 @@ body.single-review .lunara-full-spoiler-warning {
         bottom: 12px !important;
         z-index: 4 !important;
         max-width: calc(100% - 24px) !important;
-        padding: 5px 9px !important;
+        padding: 5px 9px;
         border: 1px solid rgba(244, 216, 143, 0.58) !important;
         border-radius: 0 !important;
         background: rgba(5, 14, 25, 0.84) !important;
         color: rgba(244, 216, 143, 0.98) !important;
-        font-family: var(--lunara-body-font, inherit) !important;
-        font-size: 0.8125rem !important;
-        font-weight: 900 !important;
-        letter-spacing: 0.1em !important;
-        line-height: 1 !important;
-        text-transform: uppercase !important;
+        font-family: var(--lunara-body-font, inherit);
+        font-size: 0.8125rem;
+        font-weight: 900;
+        letter-spacing: 0.1em;
+        line-height: 1;
+        text-transform: uppercase;
         box-shadow: 0 10px 22px rgba(0, 0, 0, 0.24) !important;
     }
 
@@ -889,7 +889,7 @@ body.single-review .lunara-full-spoiler-warning {
         body.single-review .lunara-full-spoiler-warning {
             grid-template-columns: minmax(0, 1fr) !important;
             align-items: stretch !important;
-            padding: 16px !important;
+            padding: 16px;
             border-radius: 0 !important;
         }
 
@@ -905,7 +905,7 @@ body.single-review .lunara-full-spoiler-warning {
 /* lunara-home-journal-sizing-polish */
 body.home .lunara-latest-reviews-section .lunara-review-grid {
             grid-template-columns: repeat(3, minmax(320px, 1fr)) !important;
-            gap: clamp(20px, 2.4vw, 30px) !important;
+            gap: clamp(20px, 2.4vw, 30px);
         }
 
         body.home .lunara-latest-reviews-section .lunara-review-grid-card,
@@ -916,7 +916,7 @@ body.home .lunara-latest-reviews-section .lunara-review-grid {
 
         body.home .lunara-journal-home-grid {
             grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr) !important;
-            gap: clamp(22px, 2.6vw, 34px) !important;
+            gap: clamp(22px, 2.6vw, 34px);
         }
 
         body.home .lunara-journal-home-card-media {
@@ -1093,26 +1093,26 @@ body.home .lunara-latest-reviews-section .lunara-review-grid {
 				justify-content: center !important;
 				width: fit-content !important;
 				max-width: 100% !important;
-				margin: 0 0 8px !important;
-				padding: 0 !important;
+				margin: 0 0 8px;
+				padding: 0;
 				border: 0 !important;
 				border-radius: 0 !important;
 				background: transparent !important;
 				color: var(--lunara-gold-light, #e0c481) !important;
-				font-size: 0.8125rem !important;
-				font-weight: 400 !important;
-				letter-spacing: 0 !important;
-				line-height: 1.4 !important;
-				text-transform: none !important;
+				font-size: 0.8125rem;
+				font-weight: 400;
+				letter-spacing: 0;
+				line-height: 1.4;
+				text-transform: none;
 				white-space: normal !important;
 			}
 			.lunara-journal-card-provenance + .lunara-trailer-card-badge,
 			.lunara-dispatch-type + .lunara-trailer-card-badge {
-				margin-top: 2px !important;
+				margin-top: 2px;
 			}
 			.lunara-review-grid-footer .lunara-trailer-card-badge,
 			.lunara-journal-home-card-meta .lunara-trailer-card-badge {
-				margin: 0 !important;
+				margin: 0;
 			}
 
 /* ============================================================
@@ -1345,9 +1345,9 @@ body #primary:is(.lunara-review-archive-page, .lunara-journal-archive-page, .lun
   text-underline-offset: .15em;
 }
 body #primary.lunara-review-archive-page .lunara-review-archive-run-head .lunara-section-title {
-  font-size: clamp(1.75rem, 3.25vw, 3.15rem) !important;
-  font-weight: 400 !important;
-  letter-spacing: -.025em !important;
+  font-size: clamp(1.75rem, 3.25vw, 3.15rem);
+  font-weight: 400;
+  letter-spacing: -.025em;
   text-wrap: balance;
 }
 #primary.lunara-oscars-portal .lunara-oscars-portal-stat-grid {

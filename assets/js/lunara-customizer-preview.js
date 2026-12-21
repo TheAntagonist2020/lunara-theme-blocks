@@ -135,6 +135,15 @@
 	bindUnitVar('lunara_nav_font_size', '--lf-nav-font-size', 'px', 'Nav Font');
 	bindUnitVar('lunara_nav_gap', '--lf-nav-gap', 'px', 'Nav Gap');
 
+	wp.customize('lunara_header_show_logo_on_home', function (value) {
+		value.bind(function (next) {
+			document.body.classList.toggle('lunara-header-always-show-logo', Boolean(next));
+			document.querySelectorAll('.lunara-header-brand').forEach(function (el) {
+				el.classList.toggle('is-always-visible', Boolean(next));
+			});
+		});
+	});
+
 	bindUnitVar('lunara_headline_size', '--lf-headline-size', 'px', 'Headline');
 	bindUnitVar('lunara_headline_line_height', '--lf-headline-lh', '', 'Headline LH');
 	bindUnitVar('lunara_headline_letter_spacing', '--lf-headline-ls', 'em', 'Headline Tracking');
