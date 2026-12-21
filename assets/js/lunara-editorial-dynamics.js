@@ -102,44 +102,9 @@
 		});
 	}
 
-	function mountReadingProgress(tracker) {
+	function mountReadingProgress() {
+		// Reading-progress runner line permanently removed per owner direction (4.8.3).
 		removeOrphanProgressBars();
-		if (reducedMotion()) return;
-		if (!document.body) return;
-
-		var isArticle = document.body.classList.contains('single-review') || document.body.classList.contains('single-journal');
-		if (!isArticle) return;
-
-		var bar = document.createElement('div');
-		bar.id = 'lunara-reading-progress';
-		bar.className = 'lunara-reading-progress';
-		bar.setAttribute('aria-hidden', 'true');
-		document.body.appendChild(bar);
-
-		var rafId = 0;
-		var disposed = false;
-		function update() {
-			rafId = 0;
-			if (disposed) return;
-			var total = document.documentElement.scrollHeight - window.innerHeight;
-			var ratio = total > 0 ? Math.min(1, Math.max(0, window.scrollY / total)) : 0;
-			bar.style.transform = 'scaleX(' + ratio.toFixed(4) + ')';
-		}
-		function onScroll() {
-			if (!disposed && !rafId) {
-				rafId = tracker.frame(update);
-			}
-		}
-
-		tracker.on(window, 'scroll', onScroll, { passive: true });
-		tracker.on(window, 'resize', onScroll, { passive: true });
-		update();
-
-		tracker.cleanup(function () {
-			disposed = true;
-			if (rafId) tracker.cancelFrame(rafId);
-			removeOrphanProgressBars();
-		});
 	}
 
 	function mountSpotlightGroup(root, gridSelector, cardSelector, tracker) {

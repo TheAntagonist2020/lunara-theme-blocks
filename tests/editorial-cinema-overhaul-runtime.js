@@ -166,7 +166,7 @@ function contrastEvaluatorScript() {
 
 			await assertSquareSurfaces(page, `Single Review Dark Cinema@${width}`);
 			check(await page.evaluate(() => window.LunaraApp && window.LunaraApp.has('editorial-dynamics')), `LunaraApp registers editorial-dynamics@${width}`);
-			check(await page.locator('#lunara-reading-progress').count() === 1, `Reading progress hairline mounts@${width}`);
+			check(await page.locator('#lunara-reading-progress').count() === 0, `Reading progress hairline permanently removed@${width}`);
 
 			const surfaces = await page.evaluate(() => {
 				const headerCrop = document.querySelector('.lunara-brand-ring-crop.is-icon-mark')?.getBoundingClientRect();
@@ -206,9 +206,9 @@ function contrastEvaluatorScript() {
 				await window.LunaraApp.mount(document.querySelector('#main'));
 				await window.LunaraApp.destroy('swup-nav-2');
 			});
-			check(await page.locator('#lunara-reading-progress').count() === 0, `LunaraApp.destroy removes reading progress cleanly@${width}`);
+			check(await page.locator('#lunara-reading-progress').count() === 0, `LunaraApp.destroy leaves no reading progress@${width}`);
 			await page.evaluate(() => window.LunaraApp.mount(document.querySelector('#main')));
-			check(await page.locator('#lunara-reading-progress').count() === 1, `LunaraApp.mount restores reading progress cleanly@${width}`);
+			check(await page.locator('#lunara-reading-progress').count() === 0, `LunaraApp.mount keeps reading progress removed@${width}`);
 			check(errors.length === 0, `Zero pageerrors on Single Review@${width}`, errors);
 			await ctx.close();
 		}

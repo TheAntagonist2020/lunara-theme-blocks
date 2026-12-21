@@ -195,12 +195,6 @@
 		});
 	});
 
-	wp.customize('lunara_show_reading_progress', function (value) {
-		value.bind(function (next) {
-			document.body.classList.toggle('lunara-hide-reading-progress', !Boolean(next));
-		});
-	});
-
 	wp.customize('lunara_article_column_align', function (value) {
 		value.bind(function (next) {
 			var align = ['left', 'center', 'right'].indexOf(next) !== -1 ? next : 'left';

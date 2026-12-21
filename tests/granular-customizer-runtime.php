@@ -68,8 +68,6 @@ assert_gc( true === lunara_granular_sanitize_setting( 'lunara_header_show_logo_o
 assert_gc( false === lunara_granular_sanitize_setting( 'lunara_header_show_logo_on_home', 0 ), 'Always-show logo casts to bool false.' );
 assert_gc( true === lunara_granular_sanitize_setting( 'lunara_show_pillar_desk', 1 ), 'Pillar Desk toggle casts to bool true.' );
 assert_gc( false === lunara_granular_sanitize_setting( 'lunara_show_pillar_desk', 0 ), 'Pillar Desk toggle casts to bool false.' );
-assert_gc( false === lunara_granular_sanitize_setting( 'lunara_show_reading_progress', 0 ), 'Reading progress toggle casts to bool false.' );
-assert_gc( true === lunara_granular_sanitize_setting( 'lunara_show_reading_progress', 1 ), 'Reading progress toggle casts to bool true.' );
 assert_gc( 'center' === lunara_granular_sanitize_setting( 'lunara_article_column_align', 'center' ), 'Center alignment accepted.' );
 assert_gc( 'right' === lunara_granular_sanitize_setting( 'lunara_article_column_align', 'right' ), 'Right alignment accepted.' );
 assert_gc( 'left' === lunara_granular_sanitize_setting( 'lunara_article_column_align', 'diagonal' ), 'Invalid alignment falls back to left.' );

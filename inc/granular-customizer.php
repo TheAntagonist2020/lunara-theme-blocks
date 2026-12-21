@@ -62,7 +62,6 @@ if ( ! function_exists( 'lunara_granular_customizer_schema' ) ) {
 			'lunara_border_width'           => array( 'type' => 'int', 'min' => 0, 'max' => 3, 'default' => 1, 'var' => '--lf-border-width', 'unit' => 'px' ),
 			'lunara_image_focal_preset'     => array( 'type' => 'enum', 'choices' => array( 'face-safe', 'center', 'top' ), 'default' => 'face-safe', 'var' => '--lf-image-focal', 'unit' => '' ),
 			'lunara_show_pillar_desk'       => array( 'type' => 'bool', 'default' => true, 'var' => '', 'unit' => '' ),
-			'lunara_show_reading_progress'  => array( 'type' => 'bool', 'default' => true, 'var' => '', 'unit' => '' ),
 			'lunara_article_column_align'   => array( 'type' => 'enum', 'choices' => array( 'left', 'center', 'right' ), 'default' => 'left', 'var' => '', 'unit' => '' ),
 			'lunara_show_spatial_guides'    => array( 'type' => 'bool', 'default' => true, 'var' => '', 'unit' => '' ),
 		);
@@ -413,25 +412,6 @@ if ( ! function_exists( 'lunara_register_granular_customizer' ) ) {
 		);
 
 		$wp_customize->add_setting(
-			'lunara_show_reading_progress',
-			array(
-				'default'           => true,
-				'transport'         => 'postMessage',
-				'sanitize_callback' => static function ( $value ) {
-					return lunara_granular_sanitize_setting( 'lunara_show_reading_progress', $value );
-				},
-			)
-		);
-		$wp_customize->add_control(
-			'lunara_show_reading_progress',
-			array(
-				'type'    => 'checkbox',
-				'section' => 'lunara_studio_layout',
-				'label'   => __( 'Show gold scroll reading-progress line', 'lunara-film' ),
-			)
-		);
-
-		$wp_customize->add_setting(
 			'lunara_article_column_align',
 			array(
 				'default'           => 'left',
@@ -484,9 +464,6 @@ if ( ! function_exists( 'lunara_granular_body_classes' ) ) {
 		}
 		if ( ! get_theme_mod( 'lunara_show_pillar_desk', true ) ) {
 			$classes[] = 'lunara-hide-pillar-desk';
-		}
-		if ( ! get_theme_mod( 'lunara_show_reading_progress', true ) ) {
-			$classes[] = 'lunara-hide-reading-progress';
 		}
 		$align = lunara_granular_sanitize_setting( 'lunara_article_column_align', get_theme_mod( 'lunara_article_column_align', 'left' ) );
 		if ( 'left' !== $align ) {
