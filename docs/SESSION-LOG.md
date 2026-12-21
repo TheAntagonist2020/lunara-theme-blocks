@@ -25,6 +25,28 @@ there; `AGENTS.md` is the single canonical copy.)
 
 ---
 
+## 2026-12-21 — Theme 4.0.2→4.6.0, Core 0.12.1, Ledger 2.10.2, freeze lifted across 7 repos, dead Blocksy hooks removed (4.7.0)
+
+- **Shipped:**
+  - `lunara-theme-blocks`:
+    - `4.0.2` (PR #370, `b95f113`): fixed dark-on-dark `01 · THE JOURNAL` band (cleared `border-image-source` on `.is-home-panel`), added `Ivory Body Text`, `Dark Stage Primary Text`, and `Dark Stage Body Text` live `postMessage` color pickers, added direct live colors link in Site Studio.
+    - `4.1.0` (PR #371, `b66643e`): **Interactive Block Suite** (`inc/block-canvas.php`, `assets/css/lunara-block-canvas.css`, `assets/js/lunara-blocks.js`) with live `ServerSideRender` canvas, per-block Dark/Ivory/Custom color pickers, WCAG contrast badges, spacing controls, and synced `theme.json`.
+    - Docs (PR #372, `aae3544`): lifted the 2026-10-10 feature freeze and removed `docs/PARKING.md`.
+    - `4.2.0` (PR #373, `b34cffb`): AST-safe PostCSS minification & empty at-rule pruning for all 10 generated route CSS bundles (**-123 KB raw / -31 KB gzipped** per page; 80,827 lines removed).
+    - `4.3.0` (PR #374, `4018eb8`): deleted dead `inc/blocksy-integration.php`, fixed Control Desk standalone health check (`Ready`), minified `lunara-shell-non-portal.css` (**-16.2 KB raw / -68%** vs canonical shell).
+    - `4.4.0` (PR #375, `fab31c9`): **Lunara Film Studio** granular live Customizer (`inc/granular-customizer.php`, `assets/css/lunara-granular-tokens.css`, expanded `lunara-customizer-preview.js`) with 22 zero-`!important` `postMessage` controls (header/logo, typography every level, social font/icons, colors, page structure/sizing, image framing) and preview-only dashed gold spatial measurement guides; `0px` square corners locked.
+    - `4.5.0` (PR #376, `9b5e8bb`): stripped 69 Chromium-verified unnecessary `!important` declarations from `lunara-home-modules.css` and removed 10 exact duplicate rules from `style.css`.
+    - `4.6.0` (PR #377, `3f27e0c`): turned mobile Live Wire (`≤760px`) into a tight `52px` single-row, horizontally swipeable rail with ellipsized headlines and 44px tap targets; removed duplicate `.lunara-home-live-wire-bar` rule.
+    - `4.7.0` (this PR): removed remaining dead Blocksy footer filters and empty `lunara_hide_blocksy_footer_css()` stubs from `functions.php` and `inc/frontend.php`.
+  - `lunara-plugin-core`: `0.12.1` (PR #57, `353bf7f`) — updated Guardian doc comment for standalone `4.x`, updated Review Workspace fallback font stack to `Tiempos Headline/Text`, synced lifted freeze.
+  - `lunara-plugin-oscars-ledger` (PR #76), `lunara-plugin-journal-foundation` (PR #49), `lunara-plugin-dispatch` (PR #35), `lunara-plugin-imdb-guard` (PR #18), `lunara-plugin-ai-assistant-classic` (PR #19): synced identical `AGENTS.md` with lifted freeze.
+- **Live:** Read-only probe confirmed `oscars-ledger` `2.10.2` and `lunara-theme-blocks` `4.6.0` are live (`/` `/reviews/` `/journal/` `/debrief/` `/oscars/` `/about/` all HTTP 200; minified `style-home.css` `280,738` B, `lunara-shell-non-portal.css` `55,927` B, `lunara-block-canvas.css` loaded, mobile `760px` Live Wire rule live). `4.7.0` is not deployed yet.
+- **Holding:** None.
+- **Next:** Deploy `4.7.0` whenever convenient; continue pruning dead `function_exists()` duplicates in `functions.php` and Phase 2 `!important` cleanup in `lunara-editorial-cinema.css` / `lunara-shell.css`.
+- **Found, not fixed:** Non-fatal pre-existing PHP log noise noted earlier (`rest-api.php:2377`, `jetpack_sync_full_cron`, `isonwp/site-info` deprecated meta key, unauthenticated MCP hits); `oscars-ledger` `academy-awards-table.php:2463` retains one harmless Blocksy boost exclusion string.
+
+---
+
 ## 2026-12-18 — Shared AGENTS.md shrunk 12.5 KB → 5.8 KB, Unison checklist to docs, main-branch guard hook (merged; docs/tooling only)
 
 - **Shipped:**

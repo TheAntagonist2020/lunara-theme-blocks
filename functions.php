@@ -8704,20 +8704,6 @@ function lunara_render_custom_footer() {
 }
 if ( apply_filters( 'lunara_use_custom_footer', false ) ) {
 add_action( 'wp_footer', 'lunara_render_custom_footer', 1 );
-
-/* Suppress Blocksy's native footer only when the legacy Lunara footer is active. */
-add_filter( 'blocksy:footer:has-widgets', '__return_false' );
-add_filter( 'blocksy:builder:footer:enabled', '__return_false' );
-}
-
-if ( ! function_exists( 'lunara_hide_blocksy_footer_css' ) ) {
-function lunara_hide_blocksy_footer_css() {
-}
-}
-if ( apply_filters( 'lunara_use_custom_footer', false ) ) {
-if ( ! has_action( 'wp_head', 'lunara_hide_blocksy_footer_css' ) ) {
-    // Phase 1C: behavior moved to cacheable route assets.
-}
 }
 
 /* Footer menu fallbacks */
