@@ -66,5 +66,7 @@ assert_gc( 'uploaded' === lunara_granular_sanitize_setting( 'lunara_header_logo_
 assert_gc( 'aperture' === lunara_granular_sanitize_setting( 'lunara_header_logo_mode', 'invalid-mode' ), 'Invalid logo mode falls back to aperture.' );
 assert_gc( true === lunara_granular_sanitize_setting( 'lunara_header_show_logo_on_home', 1 ), 'Always-show logo casts to bool true.' );
 assert_gc( false === lunara_granular_sanitize_setting( 'lunara_header_show_logo_on_home', 0 ), 'Always-show logo casts to bool false.' );
+assert_gc( true === lunara_granular_sanitize_setting( 'lunara_show_pillar_desk', 1 ), 'Pillar Desk toggle casts to bool true.' );
+assert_gc( false === lunara_granular_sanitize_setting( 'lunara_show_pillar_desk', 0 ), 'Pillar Desk toggle casts to bool false.' );
 
 echo "PASS: granular-customizer-runtime (all checks passed)\n";

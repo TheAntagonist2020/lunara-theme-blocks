@@ -111,6 +111,10 @@ body.lunara-has-granular-tokens[data-lf-structure="boxed"] main {
 	border-inline: var(--lf-border-width, 1px) solid var(--lf-border-color, #c9a961);
 }
 
+body.lunara-hide-pillar-desk .lunara-pillar-desk {
+	display: none;
+}
+
 /* Live spatial measurement guides (Customizer preview only) */
 .lunara-spatial-guide-overlay {
 	position: fixed;
