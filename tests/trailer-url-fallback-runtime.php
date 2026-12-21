@@ -104,5 +104,17 @@ $box                         = trailer_box_html( 7 );
 fpf_check( false === strpos( $box, '<script>x</script>' ) && false !== strpos( $box, '&lt;script&gt;x&lt;/script&gt;' ), 'The address in the note is escaped.' );
 fpf_check( false !== strpos( trailer_box_fallback_note( $box ), 'CANON00007' ), 'After the editor saves an empty URL, the note still shows where the trailer comes from.' );
 
+// Trailer placement defaults to end and skips auto-injection for replace_hero / manual.
+fpf_check( 'end' === lunara_get_trailer_placement( 1 ), 'Unset trailer placement defaults to end of article.' );
+$GLOBALS['fpf_meta'][8]      = array( '_lunara_trailer_url' => 'https://youtu.be/PLACE00008', '_lunara_trailer_placement' => 'replace_hero' );
+$GLOBALS['trailer_types'][8] = 'journal';
+fpf_check( '<p>Intro.</p><p>Body.</p>' === lunara_insert_trailer_into_content_html( '<p>Intro.</p><p>Body.</p>', 8 ), 'replace_hero does not duplicate the trailer inside article content.' );
+$GLOBALS['fpf_meta'][9]      = array( '_lunara_trailer_url' => 'https://youtu.be/PLACE00009', '_lunara_trailer_placement' => 'manual' );
+$GLOBALS['trailer_types'][9] = 'journal';
+fpf_check( '<p>Intro.</p><p>Body.</p>' === lunara_insert_trailer_into_content_html( '<p>Intro.</p><p>Body.</p>', 9 ), 'manual placement does not auto-inject the trailer.' );
+$GLOBALS['fpf_meta'][10]      = array( '_lunara_trailer_url' => 'https://youtu.be/PLACE00010', '_lunara_trailer_placement' => 'invalid-placement' );
+$GLOBALS['trailer_types'][10] = 'journal';
+fpf_check( 'end' === lunara_get_trailer_placement( 10 ), 'Invalid placement falls back to end.' );
+
 fpf_summary( 'Trailer address fallback' );
 fpf_rerun_with_traps( __FILE__ );

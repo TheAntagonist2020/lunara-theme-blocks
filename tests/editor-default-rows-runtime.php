@@ -43,7 +43,7 @@ function default_rows_save( $post_id, $fields = array() ) {
 		'lunara_trailer_meta_nonce' => 'nonce-ok',
 		'lunara_home_feature_order' => '0',
 		'lunara_trailer_url'        => '',
-		'lunara_trailer_placement'  => 'after_first_paragraph',
+		'lunara_trailer_placement'  => 'end',
 		'lunara_trailer_label'      => '',
 		'lunara_trailer_credit'     => '',
 		'lunara_trailer_note'       => '',
@@ -65,26 +65,26 @@ $stored = array( 'journal_dek' => 'A stored dek.' );
 $GLOBALS['fpf_meta'][1] = $stored;
 default_rows_save( 1 );
 fpf_check( $stored === default_rows( 1 ), 'An untouched save adds no row to the entry.' );
-fpf_check( 'after_first_paragraph' === lunara_get_trailer_placement( 1 ) && '' === lunara_get_trailer_url( 1 ) && ! lunara_post_has_trailer( 1 ), 'The trailer readers give the defaults for the missing rows.' );
+fpf_check( 'end' === lunara_get_trailer_placement( 1 ) && '' === lunara_get_trailer_url( 1 ) && ! lunara_post_has_trailer( 1 ), 'The trailer readers give the defaults for the missing rows.' );
 default_rows_save( 4 );
 fpf_check( array() === default_rows( 4 ), 'An untouched save adds no trailer row to a Review.' );
 
 // 2. An edit is stored, and a later clear is stored too.
-default_rows_save( 1, array( 'lunara_home_featured' => '1', 'lunara_home_feature_order' => '3', 'lunara_trailer_url' => 'https://www.youtube.com/watch?v=EDITOR0001', 'lunara_trailer_placement' => 'end', 'lunara_trailer_label' => 'Teaser' ) );
+default_rows_save( 1, array( 'lunara_home_featured' => '1', 'lunara_home_feature_order' => '3', 'lunara_trailer_url' => 'https://www.youtube.com/watch?v=EDITOR0001', 'lunara_trailer_placement' => 'replace_hero', 'lunara_trailer_label' => 'Teaser' ) );
 $rows = default_rows( 1 );
 fpf_check( '1' === $rows['_lunara_home_featured'] && '3' === $rows['_lunara_home_feature_order'], 'A pin and its order are stored.' );
-fpf_check( 'https://www.youtube.com/watch?v=EDITOR0001' === $rows['_lunara_trailer_url'] && 'end' === $rows['_lunara_trailer_placement'] && 'Teaser' === $rows['_lunara_trailer_label'], 'A trailer, its placement and its label are stored.' );
+fpf_check( 'https://www.youtube.com/watch?v=EDITOR0001' === $rows['_lunara_trailer_url'] && 'replace_hero' === $rows['_lunara_trailer_placement'] && 'Teaser' === $rows['_lunara_trailer_label'], 'A trailer, its placement and its label are stored.' );
 fpf_check( ! isset( $rows['_lunara_trailer_credit'] ) && ! isset( $rows['_lunara_trailer_note'] ), 'The controls left at their default still have no row.' );
-fpf_check( 'end' === lunara_get_trailer_placement( 1 ) && lunara_post_has_trailer( 1 ), 'The readers follow the stored values.' );
+fpf_check( 'replace_hero' === lunara_get_trailer_placement( 1 ) && lunara_post_has_trailer( 1 ), 'The readers follow the stored values.' );
 
 default_rows_save( 1 );
 $rows = default_rows( 1 );
 fpf_check( '0' === $rows['_lunara_home_featured'] && '0' === $rows['_lunara_home_feature_order'], 'Removing the pin is stored over the existing rows.' );
-fpf_check( '' === $rows['_lunara_trailer_url'] && 'after_first_paragraph' === $rows['_lunara_trailer_placement'] && '' === $rows['_lunara_trailer_label'], 'Clearing the trailer is stored over the existing rows.' );
-fpf_check( ! lunara_post_has_trailer( 1 ) && 'after_first_paragraph' === lunara_get_trailer_placement( 1 ), 'The readers follow the clear.' );
+fpf_check( '' === $rows['_lunara_trailer_url'] && 'end' === $rows['_lunara_trailer_placement'] && '' === $rows['_lunara_trailer_label'], 'Clearing the trailer is stored over the existing rows.' );
+fpf_check( ! lunara_post_has_trailer( 1 ) && 'end' === lunara_get_trailer_placement( 1 ), 'The readers follow the clear.' );
 
 // 3. Rows an older save already wrote stay as they are.
-$older = array( '_lunara_home_featured' => '0', '_lunara_home_feature_order' => '0', '_lunara_trailer_url' => '', '_lunara_trailer_label' => '', '_lunara_trailer_credit' => '', '_lunara_trailer_note' => '', '_lunara_trailer_placement' => 'after_first_paragraph' );
+$older = array( '_lunara_home_featured' => '0', '_lunara_home_feature_order' => '0', '_lunara_trailer_url' => '', '_lunara_trailer_label' => '', '_lunara_trailer_credit' => '', '_lunara_trailer_note' => '', '_lunara_trailer_placement' => 'end' );
 $GLOBALS['fpf_meta'][2] = $older;
 default_rows_save( 2 );
 fpf_check( $older === default_rows( 2 ), 'An entry that already holds default rows keeps them unchanged.' );
@@ -93,6 +93,6 @@ fpf_check( $older === default_rows( 2 ), 'An entry that already holds default ro
 default_rows_save( 3, array( 'lunara_trailer_placement' => 'after_hero' ) );
 fpf_check( array( '_lunara_trailer_placement' => 'after_hero' ) === default_rows( 3 ), 'A changed placement writes its row and no other.' );
 default_rows_save( 3, array( 'lunara_trailer_placement' => 'not-an-option' ) );
-fpf_check( array( '_lunara_trailer_placement' => 'after_first_paragraph' ) === default_rows( 3 ), 'An unknown placement is stored as the default over the existing row.' );
+fpf_check( array( '_lunara_trailer_placement' => 'end' ) === default_rows( 3 ), 'An unknown placement is stored as the default over the existing row.' );
 
 fpf_summary( 'Editor default rows' );
