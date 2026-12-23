@@ -618,6 +618,21 @@ function lunara_enqueue_oscars_portal_styles() {
         lunara_theme_asset_version( $asset['path'] ),
         'all'
     );
+
+    $portal_js = lunara_resolve_theme_asset( 'assets/js/lunara-oscars-portal-live.js' );
+    if ( ! empty( $portal_js['uri'] ) ) {
+        $js_deps = array();
+        if ( function_exists( 'lunara_navigation_is_public' ) && lunara_navigation_is_public() ) {
+            $js_deps[] = 'lunara-page-lifecycle';
+        }
+        wp_enqueue_script(
+            'lunara-oscars-portal-live',
+            $portal_js['uri'],
+            $js_deps,
+            lunara_theme_asset_version( $portal_js['path'] ),
+            true
+        );
+    }
 }
 add_action( 'wp_enqueue_scripts', 'lunara_enqueue_oscars_portal_styles', 111 );
 

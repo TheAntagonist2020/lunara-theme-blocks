@@ -595,6 +595,257 @@
 		});
 	}
 
+	function makeEl(tag, className, text) {
+		var node = document.createElement(tag);
+		if (className) node.className = className;
+		if (text !== undefined && text !== null) node.textContent = String(text);
+		return node;
+	}
+
+	function parseCardStars(card) {
+		var starEl = card.querySelector('.lunara-review-grid-stars, .lunara-stars, [aria-label*="out of 5"]');
+		var raw = starEl ? ((starEl.getAttribute('aria-label') || '') + ' ' + starEl.textContent) : card.textContent;
+		var numMatch = raw.match(/([0-5](?:\.[05])?)\s*(?:\/\s*5|out of 5)/i);
+		if (numMatch) return parseFloat(numMatch[1]);
+		var full = (raw.match(/★/g) || []).length;
+		var half = /½/.test(raw) ? 0.5 : 0;
+		return full + half;
+	}
+
+	function mountReviewsCommandBar(root, tracker) {
+		var scopeRoot = root || document;
+		var archive = scopeRoot.querySelector('.lunara-review-archive-page') || document.querySelector('.lunara-review-archive-page');
+		if (!archive || archive.querySelector('.lunara-archive-command-bar')) return;
+		var grid = archive.querySelector('.lunara-review-grid');
+		if (!grid) return;
+		var cards = Array.prototype.slice.call(grid.querySelectorAll('.lunara-review-grid-card'));
+		if (cards.length < 2) return;
+
+		var bar = makeEl('div', 'lunara-archive-command-bar');
+		bar.setAttribute('aria-label', 'Filter reviews');
+		var pills = makeEl('div', 'lunara-archive-command-pills');
+		pills.setAttribute('role', 'group');
+
+		var tiers = [
+			{ id: 'all', label: 'All Ratings', min: 0 },
+			{ id: '5', label: '5★ Masterworks', min: 5 },
+			{ id: '4', label: '4★ & Up', min: 4 },
+			{ id: '3', label: '3★ & Up', min: 3 }
+		];
+		var activeMin = 0;
+		var right = makeEl('div', 'lunara-archive-command-right');
+		var search = makeEl('input', 'lunara-archive-search');
+		search.type = 'search';
+		search.placeholder = 'Filter reviews on this page…';
+		search.setAttribute('aria-label', 'Filter reviews by title or take');
+		var viewBtn = makeEl('button', 'lunara-archive-pill', 'List View');
+		viewBtn.type = 'button';
+		viewBtn.setAttribute('aria-pressed', 'false');
+		var countEl = makeEl('span', 'lunara-archive-count', cards.length + ' reviews');
+
+		var cardData = cards.map(function (c) {
+			return { el: c, stars: parseCardStars(c), text: c.textContent.toLowerCase() };
+		});
+
+		function apply() {
+			var q = search.value.trim().toLowerCase();
+			var vis = 0;
+			cardData.forEach(function (item) {
+				var okStars = activeMin <= 0 || item.stars >= activeMin;
+				var okQuery = !q || item.text.indexOf(q) !== -1;
+				item.el.hidden = !(okStars && okQuery);
+				if (!item.el.hidden) vis++;
+			});
+			countEl.textContent = vis + ' / ' + cards.length + ' reviews';
+		}
+
+		var tierBtns = [];
+		tiers.forEach(function (t, i) {
+			var btn = makeEl('button', 'lunara-archive-pill' + (i === 0 ? ' is-active' : ''), t.label);
+			btn.type = 'button';
+			btn.setAttribute('aria-pressed', i === 0 ? 'true' : 'false');
+			tracker.on(btn, 'click', function () {
+				activeMin = t.min;
+				tierBtns.forEach(function (b) {
+					var on = b === btn;
+					b.classList.toggle('is-active', on);
+					b.setAttribute('aria-pressed', on ? 'true' : 'false');
+				});
+				apply();
+			});
+			tierBtns.push(btn);
+			pills.appendChild(btn);
+		});
+
+		tracker.on(search, 'input', apply);
+		tracker.on(search, 'keydown', function (e) {
+			if (e.key === 'Escape') {
+				search.value = '';
+				apply();
+			}
+		});
+		tracker.on(viewBtn, 'click', function () {
+			var listOn = grid.classList.toggle('is-list-view');
+			viewBtn.classList.toggle('is-active', listOn);
+			viewBtn.setAttribute('aria-pressed', listOn ? 'true' : 'false');
+			viewBtn.textContent = listOn ? 'Grid View' : 'List View';
+		});
+
+		right.appendChild(search);
+		right.appendChild(viewBtn);
+		right.appendChild(countEl);
+		bar.appendChild(pills);
+		bar.appendChild(right);
+		grid.parentNode.insertBefore(bar, grid);
+
+		tracker.cleanup(function () {
+			grid.classList.remove('is-list-view');
+			cards.forEach(function (c) { c.hidden = false; });
+			if (bar.parentNode) bar.parentNode.removeChild(bar);
+		});
+	}
+
+	function mountJournalFilterBar(root, tracker) {
+		var scopeRoot = root || document;
+		var archive = scopeRoot.querySelector('.lunara-journal-archive-page') || document.querySelector('.lunara-journal-archive-page');
+		if (!archive || archive.querySelector('.lunara-archive-command-bar')) return;
+		var cards = Array.prototype.slice.call(archive.querySelectorAll('.lunara-journal-archive-card'));
+		if (cards.length < 2) return;
+		var grid = cards[0].parentNode;
+		if (!grid) return;
+
+		var bar = makeEl('div', 'lunara-archive-command-bar');
+		bar.setAttribute('aria-label', 'Filter Journal dispatches');
+		var pills = makeEl('div', 'lunara-archive-command-pills');
+		pills.setAttribute('role', 'group');
+
+		var sections = ['All'];
+		cards.forEach(function (c) {
+			var typeEl = c.querySelector('.lunara-journal-archive-card-type, .lunara-dispatch-type');
+			var label = typeEl ? typeEl.textContent.trim() : '';
+			if (label && sections.indexOf(label) === -1) sections.push(label);
+		});
+
+		var activeSection = 'All';
+		var right = makeEl('div', 'lunara-archive-command-right');
+		var search = makeEl('input', 'lunara-archive-search');
+		search.type = 'search';
+		search.placeholder = 'Filter dispatches by headline…';
+		search.setAttribute('aria-label', 'Filter Journal dispatches');
+		var countEl = makeEl('span', 'lunara-archive-count', cards.length + ' dispatches');
+
+		function apply() {
+			var q = search.value.trim().toLowerCase();
+			var vis = 0;
+			cards.forEach(function (c) {
+				var typeEl = c.querySelector('.lunara-journal-archive-card-type, .lunara-dispatch-type');
+				var label = typeEl ? typeEl.textContent.trim() : '';
+				var okSec = activeSection === 'All' || label === activeSection;
+				var okQ = !q || c.textContent.toLowerCase().indexOf(q) !== -1;
+				c.hidden = !(okSec && okQ);
+				if (!c.hidden) vis++;
+			});
+			countEl.textContent = vis + ' / ' + cards.length + ' dispatches';
+		}
+
+		var secBtns = [];
+		sections.slice(0, 6).forEach(function (sec, i) {
+			var btn = makeEl('button', 'lunara-archive-pill' + (i === 0 ? ' is-active' : ''), sec);
+			btn.type = 'button';
+			btn.setAttribute('aria-pressed', i === 0 ? 'true' : 'false');
+			tracker.on(btn, 'click', function () {
+				activeSection = sec;
+				secBtns.forEach(function (b) {
+					var on = b === btn;
+					b.classList.toggle('is-active', on);
+					b.setAttribute('aria-pressed', on ? 'true' : 'false');
+				});
+				apply();
+			});
+			secBtns.push(btn);
+			pills.appendChild(btn);
+		});
+
+		tracker.on(search, 'input', apply);
+		tracker.on(search, 'keydown', function (e) {
+			if (e.key === 'Escape') {
+				search.value = '';
+				apply();
+			}
+		});
+
+		right.appendChild(search);
+		right.appendChild(countEl);
+		bar.appendChild(pills);
+		bar.appendChild(right);
+		grid.parentNode.insertBefore(bar, grid);
+
+		tracker.cleanup(function () {
+			cards.forEach(function (c) { c.hidden = false; });
+			if (bar.parentNode) bar.parentNode.removeChild(bar);
+		});
+	}
+
+	function mountCinemaReadingMode(root, tracker) {
+		var scopeRoot = root || document;
+		var article = scopeRoot.querySelector('article.lunara-review-single, article.lunara-journal-single')
+			|| document.querySelector('article.lunara-review-single, article.lunara-journal-single');
+		if (!article) return;
+		var meta = article.querySelector('.lunara-review-single-meta');
+		if (!meta || meta.querySelector('.lunara-cinema-mode-btn')) return;
+
+		var btn = makeEl('button', 'lunara-cinema-mode-btn', 'Dim Lights');
+		btn.type = 'button';
+		btn.setAttribute('aria-pressed', 'false');
+
+		function setMode(on) {
+			document.body.classList.toggle('lunara-cinema-reading-mode', !!on);
+			btn.classList.toggle('is-active', !!on);
+			btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+			btn.textContent = on ? 'Lights Up' : 'Dim Lights';
+		}
+
+		tracker.on(btn, 'click', function () {
+			setMode(!document.body.classList.contains('lunara-cinema-reading-mode'));
+		});
+		tracker.on(document, 'keydown', function (e) {
+			if (e.key === 'Escape' && document.body.classList.contains('lunara-cinema-reading-mode')) {
+				setMode(false);
+			}
+		});
+
+		meta.appendChild(btn);
+		tracker.cleanup(function () {
+			document.body.classList.remove('lunara-cinema-reading-mode');
+			if (btn.parentNode) btn.parentNode.removeChild(btn);
+		});
+	}
+
+	function mountApertureHoverGlow(root, tracker) {
+		if (reducedMotion()) return;
+		if (!window.matchMedia || !window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+		var scopeRoot = root || document;
+		var cards = scopeRoot.querySelectorAll('.lunara-review-grid-card, .lunara-journal-archive-card, .lunara-home-running-order-card, .lunara-pair-card');
+		if (!cards.length) return;
+
+		Array.prototype.forEach.call(cards, function (card) {
+			tracker.on(card, 'pointermove', function (e) {
+				var rect = card.getBoundingClientRect();
+				card.style.setProperty('--lunara-glow-x', (e.clientX - rect.left) + 'px');
+				card.style.setProperty('--lunara-glow-y', (e.clientY - rect.top) + 'px');
+				card.classList.add('is-glow-active');
+			}, { passive: true });
+			tracker.on(card, 'pointerleave', function () {
+				card.classList.remove('is-glow-active');
+			}, { passive: true });
+			tracker.cleanup(function () {
+				card.classList.remove('is-glow-active');
+				card.style.removeProperty('--lunara-glow-x');
+				card.style.removeProperty('--lunara-glow-y');
+			});
+		});
+	}
+
 	function mountEditorialDynamics(root) {
 		if (activeDisposer) {
 			activeDisposer();
@@ -607,6 +858,10 @@
 		mountCoverSwitcher(root, tracker);
 		mountOscarsLedgerShowcase(root, tracker);
 		mountCounters(root, tracker);
+		mountReviewsCommandBar(root, tracker);
+		mountJournalFilterBar(root, tracker);
+		mountCinemaReadingMode(root, tracker);
+		mountApertureHoverGlow(root, tracker);
 
 		var dispose = function () {
 			tracker.dispose();

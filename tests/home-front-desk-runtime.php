@@ -177,12 +177,26 @@ foreach ( $split_cases as $input => $expected ) {
 	}
 }
 
-$html = lunara_render_home_front_door();
+$default_html = lunara_render_home_front_door();
 
 if ( in_array( '--fixture', $argv ?? array(), true ) ) {
-	echo $html;
+	echo $default_html;
 	exit( 0 );
 }
+
+// 4.9.0 Streamlined Default: single-line Live Wire + uncluttered Hero (no duplicate logo, switcher, or doors wall by default).
+lunara_test_assert( 1 === substr_count( $default_html, 'is-streamlined-stage' ) && false !== strpos( $default_html, 'has-no-doors' ) && false !== strpos( $default_html, 'has-no-hero-logo' ), 'default Homepage renders the streamlined hero without duplicate masthead logo or section doors' );
+lunara_test_assert( false !== strpos( $default_html, 'lunara-home-cover-wire' ) && false === strpos( $default_html, 'lunara-home-masthead-identity' ) && false === strpos( $default_html, 'lunara-home-cover-desk' ) && false === strpos( $default_html, 'lunara-home-masthead-routes' ), 'default Homepage keeps the Live Wire and omits redundant hero logo, story switcher, and 3-photo doors wall' );
+lunara_test_assert( false !== strpos( $default_html, '<h1 id="lunara-home-masthead-title" class="screen-reader-text lunara-screen-reader-text">Lunara Film</h1>' ), 'default streamlined hero preserves semantic screen-reader H1' );
+
+// Opt-in Customizer mode: enabling all three masthead bands renders dateline, identity, Now Showing, switcher, and the three doors cleanly.
+$GLOBALS['lunara_test']['mods'] = array(
+	'lunara_home_show_live_wire'      => true,
+	'lunara_home_show_hero_logo'      => true,
+	'lunara_home_show_cover_switcher' => true,
+	'lunara_home_show_section_doors'  => true,
+);
+$html = lunara_render_home_front_door();
 
 // The cover opens with the dateline and mark, then the lead story and doors.
 lunara_test_assert( 1 === substr_count( $html, 'class="lunara-home-masthead lunara-home-front-desk lunara-home-program lunara-home-doors is-cover' ), 'one program masthead section, the three-doors masthead, and on Home it is the cover' );
@@ -259,7 +273,7 @@ lunara_test_assert( false !== strpos( $no_counts, '<span class="lunara-home-door
 // Without hero slides the lead falls back to the newest review with its right-sized still.
 $GLOBALS['lunara_test']['slides'] = false;
 $fallback = lunara_render_home_front_door();
-lunara_test_assert( false !== strpos( $fallback, 'src="https://image.tmdb.org/t/p/w1280/reckoning.jpg"' ) && false !== strpos( $fallback, '>Now Showing<' ), 'the newest review leads when no hero slide is saved' );
+lunara_test_assert( false !== strpos( $fallback, 'src="https://image.tmdb.org/t/p/w1280/reckoning.jpg"' ) && false !== strpos( $fallback, '>Latest Review<' ), 'the newest review leads with its Latest Review kicker when no hero slide is saved' );
 
 // No Journal entry yet, no lead still: typographic doors, no empty frame.
 $GLOBALS['lunara_test']['journal'] = array();

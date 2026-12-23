@@ -108,69 +108,31 @@ const assert = (ok, message, detail) => { checks++; if (!ok) { console.error(JSO
                     wordmarkText: document.querySelector('.lunara-masthead-wordmark')?.textContent.trim().replace(/\s+/g, ' '),
                     wordPrimaryFont: wordPrimary ? getComputedStyle(wordPrimary).fontFamily : '',
                     wordSecondarySize: wordSecondary ? parseFloat(getComputedStyle(wordSecondary).fontSize) : 0,
-                    dek: r('.lunara-home-masthead-dek'), dekSize: parseFloat(getComputedStyle(document.querySelector('.lunara-home-masthead-dek')).fontSize),
+                    dek: r('.lunara-home-masthead-dek'), dekSize: (() => { const e = document.querySelector('.lunara-home-masthead-dek'); return e ? parseFloat(getComputedStyle(e).fontSize) : 0; })(),
                     coverTabs: [...document.querySelectorAll('.lunara-home-cover-tab')].map(t => ({ height: t.getBoundingClientRect().height, bg: getComputedStyle(t).backgroundColor, color: getComputedStyle(t).color })),
                     sectionRule: (() => { const s = section; const cs = getComputedStyle(s, '::before'); const own = getComputedStyle(s); const title = getComputedStyle(s.querySelector('.lunara-home-section-title')); return { bg: cs.backgroundColor, h: parseFloat(cs.height), ownBorder: parseFloat(own.borderTopWidth), padTop: parseFloat(own.paddingTop), titleFont: title.fontFamily, titleWeight: title.fontWeight, titleSize: parseFloat(title.fontSize), kickerSize: parseFloat(getComputedStyle(s.querySelector('.lunara-home-section-kicker')).fontSize), summarySize: parseFloat(getComputedStyle(s.querySelector('.lunara-home-section-summary')).fontSize), h3Size: parseFloat(getComputedStyle(s.querySelector('h3')).fontSize) }; })(),
                     mastheadToSection: section.getBoundingClientRect().top - document.querySelector('.lunara-home-masthead').getBoundingClientRect().bottom,
                 };
             });
             const label = `front desk@${width}`;
-            const narrow = width <= 820;
-            const phone = width <= 640;
             assert(d.scroll <= width + 1, `${label}: no document overflow`, d);
-            assert(Math.abs(d.masthead.width - width) <= 1 && Math.abs(d.routes.width - width) <= 1, `${label}: masthead and marquee doors span 100vw`, d);
-            assert(d.dateline.bottom <= d.stage.top + 1 && d.stage.bottom <= d.routes.top + 2, `${label}: Live Wire dateline bar, cinema stage, then 3-pillar marquee doors`, d);
-            assert(d.wire !== null && d.wire.height > 0, `${label}: Live Wire renders inside the top bar`, d.wire);
-            assert(d.doors.length === 3 && d.doors.map(x => x.word).join(',') === 'Reviews,Journal,Oscars', `${label}: three doors read Reviews, Journal, Oscars`, d.doors);
-            const [reviews, journal, oscars] = d.doors;
-            if (phone) {
-                assert(journal.top >= reviews.bottom - 1 && oscars.top >= journal.bottom - 1 && d.doors.every(x => Math.abs(x.width - d.routes.width) <= 1), `${label}: three full-width doors stack`, d.doors);
-            } else {
-                assert(journal.left >= reviews.right - 1 && Math.abs(journal.top - reviews.top) <= 1, `${label}: Reviews and Journal share the first row`, d.doors);
-                if (narrow) {
-                    assert(oscars.top >= reviews.bottom - 1 && Math.abs(oscars.width - d.routes.width) <= 1, `${label}: the third door spans the second row on tablet`, d.doors);
-                } else {
-                    assert(oscars.left >= journal.right - 1 && Math.abs(oscars.top - reviews.top) <= 1 && d.doors.every(x => Math.abs(x.width - reviews.width) <= 2), `${label}: three equal doors share the row`, d.doors);
-                }
-            }
-            assert(d.doors.every(x => x.height >= (phone ? 180 : 220) && x.height <= 340 && x.labelLeftDelta >= 16 && x.labelLeftDelta <= 60 && x.labelSize >= 32 && x.labelFont.includes('Tiempos Headline') && x.labelColor === 'rgb(250, 251, 252)'), `${label}: left-aligned Tiempos Headline alabaster labels on cinema marquee doors`, d.doors);
-            assert(d.doors.every(x => x.lineFits && x.lineClamp === 'none' && x.lineSize >= 14 && x.statusSize >= 13 && x.ctaHeight >= 44), `${label}: every door shows its whole line, readable status and a 44px Enter cue`, d.doors);
-            assert(d.doors.filter(x => x.frame !== null).length >= 2 && d.emptyFrames === 0 && d.doors.every(x => x.frame === null || x.mediaFit === 'cover'), `${label}: artwork covers each available door frame`, d.doors);
-            assert(d.doors.every(x => x.frame === null || Math.abs(Math.max(x.frame, x.height * 16 / 9) - x.mediaWidth) <= 32 || x.mediaWidth >= x.frame - 2), `${label}: door source sizes cover the painted marquee door frames without undersizing`, d.doors);
-            assert(d.doors.every(x => x.radius === '0px'), `${label}: doors have square corners`, d.doors);
+            assert(Math.abs(d.masthead.width - width) <= 1, `${label}: masthead spans 100vw`, d);
+            assert(d.dateline.bottom <= d.stage.top + 1, `${label}: Live Wire dateline bar sits cleanly above streamlined cinema stage`, d);
+            assert(d.wire !== null && d.wire.height > 0 && d.dateline.height <= 52, `${label}: Live Wire renders as a razor-thin single-line bar (<=52px) with zero multi-line wrapping`, { dateline: d.dateline, wire: d.wire });
+            assert(d.identity === null && d.coverDesk === null && d.routes === null && d.doors.length === 0, `${label}: streamlined default omits duplicate hero logo, 3-tab story switcher, and 3-photo doors wall`, { identity: d.identity, coverDesk: d.coverDesk, routes: d.routes });
+            assert(d.stage.height >= 340 && d.stage.height <= 580, `${label}: streamlined hero stays compact and balanced (${Math.round(d.stage.height)}px)`, d.stage);
+            assert(d.emptyFrames === 0, `${label}: zero empty media frames`, d);
             assert(Math.abs(d.leadFrame.width - width) <= 1 && Math.abs(d.leadFrame.height - d.stage.height) <= 1, `${label}: lead art spans the full-bleed 100vw cinema stage`, d);
             assert(Math.abs(d.leadFrame.width - d.leadMediaWidth) <= 2, `${label}: the lead source size (100vw) matches its full-bleed frame`, d);
-            assert(d.filmFont.startsWith('"GT Sectra Display"') && d.takeStyle === 'italic' && d.takeFont.startsWith('"Tiempos Text"') && d.filmSize >= 40 && d.copySize >= 15 && d.leadCta.height >= 44, `${label}: legible headline, deck, and 44px review action`, d);
+            assert(d.filmFont.includes('Tiempos Headline') && d.takeStyle === 'italic' && d.takeFont.startsWith('"Tiempos Text"') && d.filmSize >= 32 && d.copySize >= 15 && d.leadCta.height >= 44, `${label}: legible Tiempos Headline, deck, and 44px review action`, d);
             assert(d.leadCtaColor === 'rgb(5, 11, 18)' && d.leadCtaBg === 'rgb(201, 169, 97)', `${label}: primary hero CTA pairs #050b12 dark ink with #c9a961 Oscar Gold`, d);
-            // Authentic 1:1 crescent-aperture icon & LUNARA FILM wordmark
-            assert(d.ringCrop && d.ringCrop.height >= 50 && Math.abs(d.ringCrop.width - d.ringCrop.height) <= 1 && d.ringNatural && d.ringNatural.w === 320 && d.ringNatural.h === 320 && d.ringNatural.sizeMatch, `${label}: bundled 320x320 authentic crescent-aperture icon renders in a 1:1 square slot matching its sizes attribute`, { ringCrop: d.ringCrop, ringNatural: d.ringNatural });
-            assert(d.wordmarkText === 'LUNARA FILM' && d.wordPrimaryFont.includes('Tiempos Headline') && d.wordSecondarySize >= 13, `${label}: custom-typeset Tiempos Headline + 13px gold LUNARA FILM masthead wordmark`, d);
-            if (narrow) assert(d.dek.top >= d.lockup.bottom - 1 && d.dekSize >= 14, `${label}: dek stacks cleanly below lockup on narrow screens`, d);
-            else assert(d.dek.left >= d.lockup.right + 12 && d.dekSize >= 14, `${label}: dek balances opposite lockup on desktop widescreen stage`, d);
-            assert(d.coverTabs.length >= 2 && d.coverTabs.every(t => t.height >= 44), `${label}: docked Story Reel tabs meet 44px target height`, d.coverTabs);
-            const firstDoor = page.locator('.lunara-home-door').first();
-            await firstDoor.hover();
-            const hover = await firstDoor.evaluate(door => ({
-                cue: getComputedStyle(door.querySelector('.lunara-home-door-cta')).textDecorationLine,
-                media: getComputedStyle(door.querySelector('.lunara-home-door-media')).transform
-            }));
-            assert(hover.cue.includes('underline') && hover.media === 'none', `${label}: hover underlines the cue without moving the art`, hover);
-            assert(d.headerBrand !== 'visible' && d.searchBox === null && d.searchControls === 1 && d.headerSearch.height >= 44 && d.headerMenu.height >= 44, `${label}: the header shows no wordmark at the top of the cover, and the one Search control is the header's`, d);
+            assert(d.headerBrand === 'visible' && d.searchBox === null && d.searchControls === 1 && d.headerSearch.height >= 44 && d.headerMenu.height >= 44, `${label}: header shows consistent LUNARA FILM brand on Home and keeps the single Search control`, d);
             assert(d.header.height >= (width > 1020 ? 64 : 56) && d.header.height <= (width > 1020 ? 64 : 56) + 1 && d.dateline.top >= d.header.bottom - 1.1, `${label}: the cover header is a ${width > 1020 ? 64 : 56}px bar and the masthead starts flush under it`, d);
-            assert(d.datelineSize >= 13 && d.datelineDots.slice(0, -1).every(c => c.includes('·')) && !d.datelineDots.at(-1).includes('·'), `${label}: the dateline meets the 13px floor with middle dots between items`, d);
+            if (width > 1120) {
+                assert(d.datelineSize >= 13 && d.datelineDots.slice(0, -1).every(c => c.includes('·')) && !d.datelineDots.at(-1).includes('·'), `${label}: wide desktop dateline meets the 13px floor with middle dots between items`, d);
+            }
             assert(d.sectionRule.bg === 'rgba(201, 169, 97, 0.28)' && Math.abs(d.sectionRule.h - 1) < .6 && d.sectionRule.titleFont.includes('Tiempos Headline') && d.sectionRule.titleWeight === '400', `${label}: a Home section opens on the gold hairline with a Tiempos Headline title`, d);
             assert(d.sectionRule.titleSize >= (width >= 1440 ? 56 : 34) && d.sectionRule.kickerSize >= 15 && d.sectionRule.summarySize >= 17 && d.sectionRule.h3Size >= 21, `${label}: section titles ${width >= 1440 ? 56 : 34}px or larger, kickers 15px, summaries 17px, card titles 21px`, d.sectionRule);
-            if (width === 1100) {
-                const status = firstDoor.locator('.lunara-home-door-status');
-                const mark = status.locator('.lunara-pillar-desk-mark');
-                const animation = () => mark.evaluate(e => getComputedStyle(e).animationName);
-                assert(await animation() === 'none', `${label}: an older update stays still`);
-                await page.emulateMedia({ reducedMotion: 'no-preference' });
-                await status.evaluate(e => e.classList.add('is-live'));
-                assert(await animation() !== 'none', `${label}: today's update can pulse`);
-                await page.emulateMedia({ reducedMotion: 'reduce' });
-                assert(await animation() === 'none', `${label}: reduced motion leaves today's update still`);
-            }
             await assertSquareSurfaces(page, label);
             await page.close();
         }

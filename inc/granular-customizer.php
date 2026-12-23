@@ -27,7 +27,7 @@ if ( ! function_exists( 'lunara_granular_customizer_schema' ) ) {
 		return array(
 			// Header & Logo (global across every page)
 			'lunara_header_logo_mode'       => array( 'type' => 'enum', 'choices' => array( 'aperture', 'uploaded' ), 'default' => 'aperture', 'var' => '', 'unit' => '' ),
-			'lunara_header_show_logo_on_home' => array( 'type' => 'bool', 'default' => false, 'var' => '', 'unit' => '' ),
+			'lunara_header_show_logo_on_home' => array( 'type' => 'bool', 'default' => true, 'var' => '', 'unit' => '' ),
 			'lunara_header_height'          => array( 'type' => 'int', 'min' => 56, 'max' => 112, 'default' => 74, 'var' => '--lf-header-height', 'unit' => 'px' ),
 			'lunara_logo_size'              => array( 'type' => 'int', 'min' => 24, 'max' => 72, 'default' => 38, 'var' => '--lf-logo-size', 'unit' => 'px' ),
 			'lunara_nav_font_size'          => array( 'type' => 'int', 'min' => 13, 'max' => 18, 'default' => 13, 'var' => '--lf-nav-font-size', 'unit' => 'px' ),
@@ -57,11 +57,15 @@ if ( ! function_exists( 'lunara_granular_customizer_schema' ) ) {
 			'lunara_page_structure'         => array( 'type' => 'enum', 'choices' => array( 'standard', 'narrow', 'boxed', 'sidebar' ), 'default' => 'standard', 'var' => '', 'unit' => '' ),
 			'lunara_content_max_width'      => array( 'type' => 'int', 'min' => 680, 'max' => 1360, 'default' => 1180, 'var' => '--lf-content-max-width', 'unit' => 'px' ),
 			'lunara_vertical_spacing'       => array( 'type' => 'int', 'min' => 24, 'max' => 112, 'default' => 64, 'var' => '--lf-vertical-spacing', 'unit' => 'px' ),
-			'lunara_hero_min_height'        => array( 'type' => 'int', 'min' => 280, 'max' => 760, 'default' => 520, 'var' => '--lf-hero-height', 'unit' => 'px' ),
+			'lunara_hero_min_height'        => array( 'type' => 'int', 'min' => 280, 'max' => 760, 'default' => 460, 'var' => '--lf-hero-height', 'unit' => 'px' ),
 			'lunara_card_padding'           => array( 'type' => 'int', 'min' => 12, 'max' => 48, 'default' => 24, 'var' => '--lf-card-padding', 'unit' => 'px' ),
 			'lunara_border_width'           => array( 'type' => 'int', 'min' => 0, 'max' => 3, 'default' => 1, 'var' => '--lf-border-width', 'unit' => 'px' ),
 			'lunara_image_focal_preset'     => array( 'type' => 'enum', 'choices' => array( 'face-safe', 'center', 'top' ), 'default' => 'face-safe', 'var' => '--lf-image-focal', 'unit' => '' ),
 			'lunara_show_pillar_desk'       => array( 'type' => 'bool', 'default' => true, 'var' => '', 'unit' => '' ),
+			'lunara_home_show_live_wire'    => array( 'type' => 'bool', 'default' => true, 'var' => '', 'unit' => '' ),
+			'lunara_home_show_hero_logo'    => array( 'type' => 'bool', 'default' => false, 'var' => '', 'unit' => '' ),
+			'lunara_home_show_cover_switcher' => array( 'type' => 'bool', 'default' => false, 'var' => '', 'unit' => '' ),
+			'lunara_home_show_section_doors'  => array( 'type' => 'bool', 'default' => false, 'var' => '', 'unit' => '' ),
 			'lunara_article_column_align'   => array( 'type' => 'enum', 'choices' => array( 'left', 'center', 'right' ), 'default' => 'left', 'var' => '', 'unit' => '' ),
 			'lunara_show_spatial_guides'    => array( 'type' => 'bool', 'default' => true, 'var' => '', 'unit' => '' ),
 		);
@@ -137,8 +141,15 @@ if ( ! function_exists( 'lunara_granular_has_overrides' ) ) {
 	 */
 	function lunara_granular_has_overrides() {
 		$schema = lunara_granular_customizer_schema();
+		$non_css_keys = array(
+			'lunara_show_spatial_guides',
+			'lunara_home_show_live_wire',
+			'lunara_home_show_hero_logo',
+			'lunara_home_show_cover_switcher',
+			'lunara_home_show_section_doors',
+		);
 		foreach ( $schema as $id => $meta ) {
-			if ( 'lunara_show_spatial_guides' === $id ) {
+			if ( in_array( $id, $non_css_keys, true ) ) {
 				continue;
 			}
 			$raw   = function_exists( 'get_theme_mod' ) ? get_theme_mod( $id, $meta['default'] ) : $meta['default'];
@@ -260,7 +271,7 @@ if ( ! function_exists( 'lunara_register_granular_customizer' ) ) {
 		$wp_customize->add_setting(
 			'lunara_header_show_logo_on_home',
 			array(
-				'default'           => false,
+				'default'           => true,
 				'transport'         => 'postMessage',
 				'sanitize_callback' => static function ( $value ) {
 					return lunara_granular_sanitize_setting( 'lunara_header_show_logo_on_home', $value );
@@ -410,6 +421,45 @@ if ( ! function_exists( 'lunara_register_granular_customizer' ) ) {
 				'label'   => __( 'Show Pillar Desk banner (Reviews, Journal & Oscars)', 'lunara-film' ),
 			)
 		);
+
+		$home_masthead_toggles = array(
+			'lunara_home_show_live_wire'      => array(
+				'default' => true,
+				'label'   => __( 'Show single-line Live Wire bar at top of Homepage', 'lunara-film' ),
+			),
+			'lunara_home_show_hero_logo'      => array(
+				'default' => false,
+				'label'   => __( 'Show secondary LUNARA FILM logo inside Homepage Hero', 'lunara-film' ),
+			),
+			'lunara_home_show_cover_switcher' => array(
+				'default' => false,
+				'label'   => __( 'Show 3-tab Hero Story Switcher (01 / 02 / 03)', 'lunara-film' ),
+			),
+			'lunara_home_show_section_doors'  => array(
+				'default' => false,
+				'label'   => __( 'Show 3-panel Section Doors banner under Homepage Hero', 'lunara-film' ),
+			),
+		);
+		foreach ( $home_masthead_toggles as $toggle_id => $toggle_meta ) {
+			$wp_customize->add_setting(
+				$toggle_id,
+				array(
+					'default'           => $toggle_meta['default'],
+					'transport'         => 'refresh',
+					'sanitize_callback' => static function ( $value ) use ( $toggle_id ) {
+						return lunara_granular_sanitize_setting( $toggle_id, $value );
+					},
+				)
+			);
+			$wp_customize->add_control(
+				$toggle_id,
+				array(
+					'type'    => 'checkbox',
+					'section' => 'lunara_studio_layout',
+					'label'   => $toggle_meta['label'],
+				)
+			);
+		}
 
 		$wp_customize->add_setting(
 			'lunara_article_column_align',

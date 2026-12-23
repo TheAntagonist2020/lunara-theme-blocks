@@ -67,7 +67,8 @@ const assert = (ok, message, detail) => { checks++; if (!ok) { console.error(JSO
             });
             const label = `running order@${width}`;
             assert(d.scroll <= width + 1, `${label}: no document overflow`, d);
-            assert(d.routes.bottom <= d.section.top + 1 && d.head.bottom <= d.grid.top, `${label}: the wall follows the masthead, head before grid`, d);
+            const mastheadBottom = d.routes ? d.routes.bottom : d.masthead.bottom;
+            assert(mastheadBottom <= d.section.top + 1 && d.head.bottom <= d.grid.top, `${label}: the wall follows the masthead, head before grid`, d);
             assert(d.items === 12 && d.columns === columnsFor(width) && d.itemWidths.length <= 2 && Math.abs(d.itemWidths[0] - (d.itemWidths[1] ?? d.itemWidths[0])) <= 1, `${label}: ${columnsFor(width)} equal columns`, d);
             assert(Math.abs((d.inner.left + d.inner.right) / 2 - width / 2) <= 1 && d.inner.width <= 1321, `${label}: the wall sits centered on the 1320px editorial measure`, d);
             assert(d.frames.length === 12 && d.frames.every(f => Math.abs(f.ratio - 2 / 3) < .02) && d.frames.every(f => f.text ? f.hasText && !f.hasImg : f.hasImg), `${label}: every frame is 2:3, a poster or a text card, never empty`, d);
