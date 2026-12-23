@@ -190,6 +190,44 @@ if ( ! function_exists( 'lunara_register_trailer_meta' ) ) {
 }
 add_action( 'init', 'lunara_register_trailer_meta' );
 
+if ( ! function_exists( 'lunara_trailer_retired_placement_guard' ) ) {
+	/**
+	 * Store "end" when a program writes the retired default placement.
+	 *
+	 * "after_first_paragraph" was the default until 2026-11. Tools that file
+	 * drafts over REST or MCP still send it, which overrides the current
+	 * default. Two writes keep the value: the Trailer box on the edit screen,
+	 * where Dalton chooses it, and an entry that already holds it.
+	 *
+	 * @param mixed  $check      Null, or the result of an earlier filter.
+	 * @param int    $post_id    Post ID.
+	 * @param string $meta_key   Meta key.
+	 * @param mixed  $meta_value Value to store.
+	 * @return mixed Null to continue, true when "end" was stored instead.
+	 */
+	function lunara_trailer_retired_placement_guard( $check, $post_id, $meta_key, $meta_value ) {
+		if ( null !== $check || '_lunara_trailer_placement' !== $meta_key || 'after_first_paragraph' !== $meta_value ) {
+			return $check;
+		}
+
+		if ( ! empty( $GLOBALS['lunara_trailer_box_is_saving'] ) || ! in_array( get_post_type( $post_id ), lunara_trailer_supported_post_types(), true ) ) {
+			return $check;
+		}
+
+		if ( 'after_first_paragraph' === get_post_meta( $post_id, $meta_key, true ) ) {
+			return $check;
+		}
+
+		// An unchanged row makes this return false. The REST API reads false as
+		// a failed write, so the guard always reports success.
+		update_post_meta( $post_id, $meta_key, 'end' );
+
+		return true;
+	}
+}
+add_filter( 'update_post_metadata', 'lunara_trailer_retired_placement_guard', 10, 4 );
+add_filter( 'add_post_metadata', 'lunara_trailer_retired_placement_guard', 10, 4 );
+
 if ( ! function_exists( 'lunara_trailer_add_meta_box' ) ) {
 	function lunara_trailer_add_meta_box() {
 		foreach ( lunara_trailer_supported_post_types() as $post_type ) {
@@ -309,7 +347,9 @@ if ( ! function_exists( 'lunara_trailer_meta_box_save' ) ) {
 
 			// A post with no trailer gets no empty rows from an untouched save.
 			$value = call_user_func( $sanitize_callback, wp_unslash( $_POST[ $field ] ) );
+			$GLOBALS['lunara_trailer_box_is_saving'] = true;
 			lunara_update_post_meta_unless_default( $post_id, '_' . $field, $value, 'lunara_trailer_placement' === $field ? 'end' : '' );
+			$GLOBALS['lunara_trailer_box_is_saving'] = false;
 		}
 	}
 }

@@ -25,6 +25,15 @@ there; `AGENTS.md` is the single canonical copy.)
 
 ---
 
+## 2026-12-23 — Trailers go at the end of an article
+
+- **Shipped:** A guard in `inc/trailers.php`. When a program files a Journal or Review entry with the retired default `after_first_paragraph`, the Theme stores `end`. The Trailer box on the edit screen still stores every placement that Dalton chooses. No version bump: it goes out with the next Theme release. `PUBLISHING-PLAYBOOK.md` in LUNARA-HUB now says `end` too.
+- **Live:** The Werwulf article and 9 Journal drafts now hold `end` (post meta only). The guard is not deployed.
+- **Next:** Deploy the guard with the next Theme release on Dalton's word.
+- **Found, not fixed:** Older drafts can still hold the retired value; about 830 were not checked. The program that sends it was not identified: the site log shows REST writes under Dalton's own login.
+
+---
+
 ## 2026-12-23 — The Site Editor: header, footer and every template (Theme 5.1.0)
 
 - **Shipped:** Theme 5.1.0 (`inc/site-editor.php`, `inc/html-slices.php`, `templates/`, `parts/`). Appearance, Editor changes the header, the footer, and the layout of Home, pages, reviews, Journal articles, archives, Search and 404 by drag and drop. While no template is saved, a visitor gets the same HTML as before. A saved template moves the sections that the PHP template prints; "Reset" in the Site Editor brings the shipped layout back. `/oscars/*` keeps its layout and shares the header and footer.
