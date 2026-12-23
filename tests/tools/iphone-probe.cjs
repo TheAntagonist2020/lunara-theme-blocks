@@ -17,10 +17,11 @@ const picture = (name, width = 420) => {
     const all = JSON.parse(simctl('list', 'devices', 'available', '-j')).devices;
     const phones = Object.entries(all).filter(([r]) => /iOS/.test(r)).flatMap(([r, d]) => d.filter(x => /^iPhone/.test(x.name)).map(x => `${x.name} ${r.split('.').pop()}`));
     say('phones', phones);
-    const device = Object.entries(all).filter(([r]) => /iOS/.test(r)).flatMap(([, d]) => d).filter(d => /^iPhone 17 Pro$/.test(d.name)).pop(); udid = device.udid;
+    const device = Object.entries(all).filter(([r]) => /iOS-26-5/.test(r)).flatMap(([, d]) => d).find(d => d.name === 'iPhone 17 Pro'); udid = device.udid;
     simctl('boot', udid); simctl('bootstatus', udid, '-b'); say('booted', at());
+    simctl('openurl', udid, 'https://lunarafilm.com/oscars/play/'); await wait(25000); picture('plain-play', 700); say('Safari is open', at());
     const driver = spawn('safaridriver', ['-p', '4445'], { stdio: 'inherit' });
-    const call = async (method, where, body) => { const r = await fetch('http://localhost:4445' + where, { method, headers: { 'content-type': 'application/json' }, body: body && JSON.stringify(body) }); const { value } = await r.json(); if (!r.ok) throw new Error(`${where}: ${value.error} ${value.message}`); return value; };
+    const call = async (method, where, body) => { const r = await fetch('http://localhost:4445' + where, { method, headers: { 'content-type': 'application/json' }, body: body && JSON.stringify(body), signal: AbortSignal.timeout(where === '/session' ? 150000 : 30000) }); const { value } = await r.json(); if (!r.ok) throw new Error(`${where}: ${value.error} ${value.message}`); return value; };
     for (let i = 0; i < 20 && !(await call('GET', '/status').catch(() => null)); i++) await wait(500);
     const { sessionId, capabilities } = await call('POST', '/session', { capabilities: { alwaysMatch: { browserName: 'Safari', platformName: 'iOS', 'safari:useSimulator': true, 'safari:deviceUDID': udid } } });
     say('session', [at(), capabilities]);
