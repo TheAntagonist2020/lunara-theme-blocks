@@ -39,6 +39,7 @@ function lunara_register_dynamic_blocks() {
     }
 
     $common = array(
+        'api_version'   => 3, // 5.0.0: the editor canvas is an iframe only when every block says 3.
         'category'      => 'lunara',
         'editor_script' => 'lunara-blocks',
         'supports'      => array(
