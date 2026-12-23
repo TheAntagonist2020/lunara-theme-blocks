@@ -29,6 +29,7 @@ there; `AGENTS.md` is the single canonical copy.)
 
 - **Shipped:** Theme 5.1.0 (`inc/site-editor.php`, `inc/html-slices.php`, `templates/`, `parts/`). Appearance, Editor changes the header, the footer, and the layout of Home, pages, reviews, Journal articles, archives, Search and 404 by drag and drop. While no template is saved, a visitor gets the same HTML as before. A saved template moves the sections that the PHP template prints; "Reset" in the Site Editor brings the shipped layout back. `/oscars/*` keeps its layout and shares the header and footer.
 - **Live:** Theme 5.0.0 (`d346ff3`) since 2026-12-23 17:32 UTC. The content of 8 public routes matched 4.9.0 after the edge cache purge. 5.1.0 is not deployed.
+  - Correction, same day: 5.1.0 (`31a31d4`, run 338486) is live since 17:47 UTC.
 - **Holding:** PR 387 (5.0.1) and this change both edit `style.css`. The second one to merge takes `main` first; the version never goes down.
 - **Next:** Deploy 5.1.0 on Dalton's word, purge the edge cache last. Then Dalton opens Appearance, Editor and moves one section.
 - **Found, not fixed:** Dalton has not confirmed the page editor in the live wp-admin yet; all editor checks ran on a test copy.
@@ -39,9 +40,20 @@ there; `AGENTS.md` is the single canonical copy.)
 
 - **Shipped:** Theme 5.0.0, the page canvas (`inc/page-canvas.php`, `inc/page-blocks.php`, `inc/page-sections.php`). Home, About, Debrief, Editorial Policy, plain pages, and the Reviews and Journal archives edit in the block editor. A page changes only after "Load this page into blocks" and Save. The switch off, or a Revision, brings the fixed layout back. `/oscars/*`, `/awards-tracker/` and `/search/` take no part.
 - **Live:** Not deployed. This entry was written while 4.9.0 was on its way to the site.
+  - Correction, same day: 5.0.0 (`d346ff3`, run 338463) went live at 17:32 UTC. See the entry above.
 - **Holding:** Do not merge 5.0.0 before the 4.9.0 deployment is complete; a deployment takes the newest `main`.
 - **Next:** Deploy 5.0.0 on Dalton's word, purge the edge cache last. Then Dalton opens Pages, Home, Edit and loads the layout. Option B (the Site Editor) follows on the same blocks.
 - **Found, not fixed:** On the fixed Home layout, an ivory section that follows a panel has no space above its heading; the canvas layout does.
+
+---
+
+## 2026-12-23 — Oscars Ledger 2.11.0 and Theme 4.9.0 deployed live
+
+- **Shipped:** This entry and Theme `5.1.1` in the same PR (item 3 below). Dalton approved the deployment of `4.9.0` and `2.11.0` only.
+- **Live:** `lunara-plugin-oscars-ledger` `2.11.0` (`1bbb85f`, deployment run 338437) and then `lunara-theme-blocks` `4.9.0` (`be5daca`, run 338438). Both runs succeeded. The edge cache was purged once, last. `lunara-plugin-journal-foundation` `2.4.1` (`5144b90`) was already live from 2026-12-21, with Theme `4.8.5`; the "Live: Unchanged" line in the entry below was out of date. Checks after the deployment: `/`, `/oscars/`, `/oscars/explore/`, `/reviews/`, `/journal/` and one article returned 200 with no page script errors; the Live Wire bar is 45px on desktop and 52px on mobile; the 3 tabs and 3 section doors are gone; the ledger `/timeline` and `/duels` endpoints answer; no PHP fatals or warnings and no 5xx responses in the 15 minutes to 17:19 UTC. Photos were not checked, because the image hosts were blocked in the checking environment.
+- **Holding:** Nothing mid-flight.
+- **Next:** Deploy Oscars Ledger `2.11.1` (items 1 and 2) and Theme `5.1.1` (item 3) after Dalton approves them; neither is live. Item 4 waits for Dalton. Rollback, if needed: revert the merged PR, then deploy.
+- **Found on the live site:** 1) `/oscars/explore/` "Filter Explorer" button prints `rgb(224,196,129)` text on `rgb(201,169,97)`, almost unreadable. 2) "Random Iconic Duel" beside it is 26px tall, below the 44px floor, and lacks the style of its neighbours. 3) On the ivory Journal band on `/`, the "Latest file", "Cadence" and "Desk mix" labels are pale gold on ivory. 4) Some Journal posts store `_lunara_trailer_placement = after_first_paragraph`, which overrides the `end` default from 4.8.5; `PUBLISHING-PLAYBOOK.md` in `LUNARA-HUB` still recommends that value.
 
 ---
 
