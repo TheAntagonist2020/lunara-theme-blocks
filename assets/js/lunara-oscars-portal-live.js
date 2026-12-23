@@ -6,6 +6,11 @@
  *   2. Interactive 98-Ceremony Era Timeline Strip (/wp-json/lunara-ledger/v1/timeline)
  *   3. Interactive "Pick Anyone & Duel" Arena + Random Iconic Duel (/duels & /compare)
  *   4. Live Prediction Board Filter Bar inside #oscars-board
+ *   5. The arrows of the poster rows (5.2.0)
+ *   6. The closed sections: an address that names one opens it (5.2.0)
+ *
+ * 1 to 3 are for a plugin before Oscars Ledger 2.12.0. Its Wall and its previews
+ * take their place.
  *
  * Swup-safe via window.LunaraApp.register('oscars-portal-live', ...).
  * Strictly zero innerHTML, 0px corners, >=44px targets, prefers-reduced-motion aware.
@@ -132,7 +137,7 @@
 				{ key: 'people', title: 'People' },
 				{ key: 'ceremonies', title: 'Ceremonies' },
 				{ key: 'categories', title: 'Categories' },
-				{ key: 'companies', title: 'Studios & Companies' }
+				{ key: 'studios', title: 'Studios & Companies' }
 			];
 			var total = 0;
 			var buckets = data.groups || data;
@@ -212,10 +217,10 @@
 	}
 
 	/* ----------------------------------------------------------------------
-	 * 2. Interactive 98-Ceremony Era Timeline + Pick Anyone & Duel Arena
+	 * 2 and 3. Interactive 98-Ceremony Era Timeline + Pick Anyone & Duel Arena
 	 * ------------------------------------------------------------------- */
 	function mountInteractiveConsole(portal, scope) {
-		if (portal.querySelector('.lunara-op-console')) return;
+		if (portal.querySelector('.lunara-op-console, .lunara-oscars-live, .lunara-oscars-folds')) return;
 
 		var section = el('section', 'lunara-home-section lunara-op-console');
 		section.setAttribute('aria-label', 'Interactive Oscar Timeline and Duel Arena');
@@ -466,7 +471,7 @@
 	}
 
 	/* ----------------------------------------------------------------------
-	 * 3. Live Prediction Board Filter Bar inside #oscars-board
+	 * 4. Live Prediction Board Filter Bar inside #oscars-board
 	 * ------------------------------------------------------------------- */
 	function mountBoardFilter(portal, scope) {
 		var board = portal.querySelector('#oscars-board');
@@ -504,6 +509,7 @@
 				row.hidden = !(okStatus && okQuery);
 				if (!row.hidden) vis++;
 			});
+			if (rows[0].parentNode.scrollTo) rows[0].parentNode.scrollTo({ left: 0 });
 			countEl.textContent = vis + ' / ' + rows.length + ' races';
 		}
 
@@ -550,6 +556,75 @@
 		});
 	}
 
+	/* ----------------------------------------------------------------------
+	 * 5. The arrows of a poster row
+	 * ------------------------------------------------------------------- */
+	var RAILS = '.lunara-oscars-board.is-rail .lunara-oscars-board-list, .lunara-oscars-fold .lunara-oscars-portal-spotlight-grid, '
+		+ '.lunara-oscars-fold .lunara-oscars-portal-title-grid, .lunara-oscars-fold .lunara-ceremony-winners-grid';
+
+	function mountRail(rail, scope) {
+		var still = window.matchMedia('(prefers-reduced-motion: reduce)');
+		var nav = el('div', 'lunara-oscars-rail-nav');
+		var heading = (rail.closest('.lunara-oscars-fold') || rail.closest('.lunara-home-section')).querySelector('h2');
+		var frame = 0;
+		nav.setAttribute('role', 'group');
+		if (heading) nav.setAttribute('aria-label', heading.textContent.trim());
+		var buttons = [['Show the previous ones', '←', -1], ['Show the next ones', '→', 1]].map(function (part) {
+			var button = el('button', 'lunara-oscars-rail-button', part[1]);
+			button.type = 'button';
+			button.setAttribute('aria-label', part[0]);
+			scope.on(button, 'click', function () {
+				rail.scrollBy({ left: part[2] * rail.clientWidth * 0.9, behavior: still.matches ? 'auto' : 'smooth' });
+			});
+			nav.appendChild(button);
+			return button;
+		});
+
+		function read() {
+			frame = 0;
+			var end = rail.scrollWidth - rail.clientWidth;
+			nav.hidden = end < 2;
+			buttons[0].setAttribute('aria-disabled', rail.scrollLeft < 2 ? 'true' : 'false');
+			buttons[1].setAttribute('aria-disabled', rail.scrollLeft > end - 2 ? 'true' : 'false');
+		}
+		function soon() {
+			if (!frame) frame = window.requestAnimationFrame(read);
+		}
+
+		var bar = rail.parentNode.querySelector('.lunara-op-board-filter') || rail.parentNode.querySelector('.lunara-section-link');
+		bar = bar && bar.matches('a') ? bar.parentNode : bar;
+		if (bar) bar.appendChild(nav);
+		else rail.parentNode.insertBefore(nav, rail);
+		scope.on(rail, 'scroll', soon, { passive: true });
+		// A filter, a turned phone and an opened section all change what fits.
+		var sizes = typeof ResizeObserver === 'function' ? new ResizeObserver(soon) : null;
+		var rows = typeof MutationObserver === 'function' ? new MutationObserver(soon) : null;
+		if (sizes) sizes.observe(rail);
+		if (rows) rows.observe(rail, { subtree: true, attributes: true, attributeFilter: ['hidden'] });
+		scope.cleanup(function () {
+			if (sizes) sizes.disconnect();
+			if (rows) rows.disconnect();
+			if (frame) window.cancelAnimationFrame(frame);
+			if (nav.parentNode) nav.parentNode.removeChild(nav);
+		});
+		read();
+	}
+
+	/* ----------------------------------------------------------------------
+	 * 6. The closed sections
+	 * ------------------------------------------------------------------- */
+	function mountFolds(portal, scope) {
+		function reveal() {
+			var target = window.location.hash.length > 1 ? document.getElementById(window.location.hash.slice(1)) : null;
+			var fold = target ? target.closest('.lunara-oscars-fold') : null;
+			if (!fold) return;
+			fold.open = true;
+			fold.scrollIntoView();
+		}
+		scope.on(window, 'hashchange', reveal);
+		reveal();
+	}
+
 	function mountPortal(root) {
 		if (activeDisposer) {
 			activeDisposer();
@@ -563,6 +638,8 @@
 		mountHeroSearch(portal, scope);
 		mountInteractiveConsole(portal, scope);
 		mountBoardFilter(portal, scope);
+		Array.prototype.forEach.call(portal.querySelectorAll(RAILS), function (rail) { mountRail(rail, scope); });
+		mountFolds(portal, scope);
 
 		var dispose = function () {
 			scope.dispose();

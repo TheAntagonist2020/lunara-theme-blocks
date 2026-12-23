@@ -1021,6 +1021,8 @@ if ( ! function_exists( 'lunara_image_sizes_for' ) ) {
         $sizes = array(
             'oscars-grid'          => '(max-width: 600px) 96px, (max-width: 640px) 275px, (max-width: 820px) 340px, (max-width: 1200px) 320px, 256px',
             'oscars-board'         => '(max-width: 600px) 96px, (max-width: 640px) 275px, (max-width: 820px) 340px, (max-width: 1200px) 320px, 256px',
+            // 5.2.0: a rail on the live Oscars page. 96px to 600px, then 200-258px.
+            'oscars-rail'          => '(max-width: 600px) 96px, 240px',
             'oscars-hero'          => '120px',
             'debrief-poster'       => '(max-width: 420px) 88px, (max-width: 640px) 104px, (max-width: 900px) 128px, 220px',
             'pair-card'            => '(max-width: 640px) 96px, 128px',

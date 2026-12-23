@@ -25,6 +25,18 @@ there; `AGENTS.md` is the single canonical copy.)
 
 ---
 
+## 2026-12-23 — The live Oscars database (Oscars Ledger 2.12.0 and Theme 5.2.0)
+
+- **Shipped:** Two changes for Dalton's "DYNAMIC DYNAMIC DYNAMIC".
+  - [Oscars Ledger 2.12.0](https://github.com/TheAntagonist2020/lunara-plugin-oscars-ledger/pull/79): `/oscars/wall/` shows all 12,138 nominations as squares, `/oscars/connect/` finds the shortest chain between two nominees, `/oscars/race/` plays the standings from 1929 to today, and `/oscars/play/` lets a visitor beat the Academy. All four read one file of the ledger in the browser. It also corrects the ceremony pages (buttons over names, winners in envelope mode, a wrong envelope count).
+  - Theme 5.2.0 (`inc/oscars-portal-live.php`, this change): `/oscars/` opens on the Wall with the saved title, three live previews follow, the prediction board is one row, and six long sections are closed lines. The page is 4,551px tall at 1440px (before: 15,040px) and 5,806px at 390px (before: 18,970px). With an older plugin or an empty ledger the page stays as in 5.1.1. The Studio still owns order, visibility and copy.
+- **Live:** Nothing from this entry. It was written before the deployment.
+- **Holding:** Both wait for Dalton's word. The plugin merges and deploys first, then the theme, then one edge cache purge.
+- **Next:** Deploy, then look at `/oscars/`, the four new pages and one ceremony page with real posters. The build environment cannot load pictures.
+- **Found, not fixed:** The timeline and the duels in `assets/js/lunara-oscars-portal-live.js` serve only a plugin before 2.12.0. They can go after 2.12.0 is live. The research section prints the same four links twice.
+
+---
+
 ## 2026-12-23 — The Site Editor: header, footer and every template (Theme 5.1.0)
 
 - **Shipped:** Theme 5.1.0 (`inc/site-editor.php`, `inc/html-slices.php`, `templates/`, `parts/`). Appearance, Editor changes the header, the footer, and the layout of Home, pages, reviews, Journal articles, archives, Search and 404 by drag and drop. While no template is saved, a visitor gets the same HTML as before. A saved template moves the sections that the PHP template prints; "Reset" in the Site Editor brings the shipped layout back. `/oscars/*` keeps its layout and shares the header and footer.
