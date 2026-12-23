@@ -25,6 +25,23 @@ there; `AGENTS.md` is the single canonical copy.)
 
 ---
 
+## 2026-12-23 — Homepage masthead de-bloat, publish unblock, Oscars Ledger 2.11.0 & Theme 4.9.0 supercharge (merged, pending deploy)
+
+- **Shipped:**
+  - [Journal Foundation 2.4.1](https://github.com/TheAntagonist2020/lunara-plugin-journal-foundation/pull/53) (`5144b90`, CI `50887572027`) — removed the blocking `"At least one source URL is required."` validation rule so Desk posts save and publish without a source URL.
+  - [Oscars Ledger 2.11.0](https://github.com/TheAntagonist2020/lunara-plugin-oscars-ledger/pull/77) (`1bbb85f`, CI `51337789263`) — added read-only cached SQL REST endpoints (`/timeline`, `/connections/{id}`, `/duels`), bumped `AAT_Read_API::RESPONSE_SCHEMA` (`3` → `4`) and `AAT_Explorer_Store::SCHEMA` (`1` → `2`), removed the legacy Blocksy WP-Optimize exclusion, and shipped the 98-Ceremony Interactive Timeline Scrubber, Tale-of-the-Tape Duel Bars, Career Overlap Axis, Quick-Peek Dossier Drawer, Ceremony Film Spotlight + Spoiler-Free Envelope Reveal Mode, and Entity Rivals & Collaborators Matrix (`tests/ledger-supercharge-runtime.php`, 31 checks, all 6 Chromium suites green).
+  - [Theme 4.9.0](https://github.com/TheAntagonist2020/lunara-theme-blocks/pull/385) (`e76fada`, PR CI `51340785661`, `main` CI `51341341139`) — streamlined Homepage masthead per Dalton's visual review (single-line `44px–48px` Live Wire bar on desktop and mobile, always-visible header brand across all routes, Hero Logo / 3-tab Cover Switcher / 3-photo Section Doors OFF by default with live Customizer checkboxes, Reviews door decoupled from Journal lead, ivory Journal wire contrast/hover/clipping and Running Order dark fallback text fixed); demoted `inc/publish-guards.php` subject-mismatch from draft blocker to dismissible admin warning; added Swup-safe `/oscars/` Portal Live Console (`assets/js/lunara-oscars-portal-live.js`), Reviews/Journal live command bars, Single Article Cinema Reading Mode, and fine-pointer Gold Aperture hover glow; rebuilt generated route CSS and verified all PHP tests + all 6 browser CI shards.
+- **Live:** Unchanged (manual WordPress.com deploy required; VM has no WP.com deploy access). `lunara-plugin-journal-foundation` `2.4.1`, `lunara-plugin-oscars-ledger` `2.11.0`, and `lunara-theme-blocks` `4.9.0` are merged on GitHub and pending deploy.
+- **Holding:** Nothing mid-flight.
+- **Next:** Manual WordPress.com deploy in plugin-first order (keep auto-deploy OFF):
+  1. `lunara-plugin-journal-foundation` `2.4.1` (`5144b90`)
+  2. `lunara-plugin-oscars-ledger` `2.11.0` (`1bbb85f`)
+  3. `lunara-theme-blocks` `4.9.0` (`e76fada`)
+  4. Purge WordPress.com Global Edge Cache once as the final deploy step, then run read-only live checks on `/`, `/oscars/`, `/oscars/explore/`, `/reviews/`, `/journal/`, and a single article.
+- **Found, not fixed:** Remaining Phase 2 `!important` cleanup in `assets/css/lunara-editorial-cinema.css` and `assets/css/lunara-shell.css`, plus dead `function_exists()` duplicates in `functions.php`.
+
+---
+
 ## 2026-12-21 — Theme 4.0.2→4.6.0, Core 0.12.1, Ledger 2.10.2, freeze lifted across 7 repos, dead Blocksy hooks removed (4.7.0)
 
 - **Shipped:**
