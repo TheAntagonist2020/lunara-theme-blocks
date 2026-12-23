@@ -30,10 +30,32 @@ there; `AGENTS.md` is the single canonical copy.)
 - **Shipped:** Two changes for Dalton's "DYNAMIC DYNAMIC DYNAMIC".
   - [Oscars Ledger 2.12.0](https://github.com/TheAntagonist2020/lunara-plugin-oscars-ledger/pull/79): `/oscars/wall/` shows all 12,138 nominations as squares, `/oscars/connect/` finds the shortest chain between two nominees, `/oscars/race/` plays the standings from 1929 to today, and `/oscars/play/` lets a visitor beat the Academy. All four read one file of the ledger in the browser. It also corrects the ceremony pages (buttons over names, winners in envelope mode, a wrong envelope count).
   - Theme 5.2.0 (`inc/oscars-portal-live.php`, this change): `/oscars/` opens on the Wall with the saved title, three live previews follow, the prediction board is one row, and six long sections are closed lines. The page is 4,581px tall at 1440px (before: 15,040px) and 5,708px at 390px (before: 18,970px). With an older plugin or an empty ledger the page stays as in 5.1.1. The Studio still owns order, visibility and copy.
+  - On a phone: a choice in the search closes the keyboard, "Done" leaves the matches there to tap, a finger that slides along the Wall reads the years, the slider and the rows of The Race are large enough for a thumb, and a phone on its side shows the name and the whole Wall in one screen. CI of both repositories now runs these pages in WebKit, the engine of every browser on an iPhone. It found one fault that Chrome does not show: a tap on a match did nothing.
 - **Live:** Nothing from this entry. It was written before the deployment.
-- **Holding:** Both wait for Dalton's word. The plugin merges and deploys first, then the theme, then one edge cache purge.
+- **Holding:** Dalton approved both on 2026-12-23 and asked for a phone check first. The plugin merges and deploys first, then the theme, then one edge cache purge.
 - **Next:** Deploy, then look at `/oscars/`, the four new pages and one ceremony page with real posters. The posters were checked here from the site's own files; portraits from TMDB were not.
 - **Found, not fixed:** The timeline and the duels in `assets/js/lunara-oscars-portal-live.js` serve only a plugin before 2.12.0. They can go after 2.12.0 is live. The research section prints the same four links twice, and its poster of Train Dreams is the Ukrainian one (media library).
+
+---
+
+## 2026-12-23 — Lunara Film MCP 2.0.0: one MCP server for the complete site (deployed)
+
+- **Shipped:** [Lunara Film MCP 2.0.0](https://github.com/TheAntagonist2020/lunara-film-mcp/pull/4) (`e31ffd3`, `main` CI `51437403422`, 4 of 4 jobs).
+  - One endpoint, `https://lunarafilm.com/wp-json/lunara-mcp/v1/mcp`, gives ChatGPT, Codex, Claude, Claude Code, Gemini, and Grok the same 44 tools. Version 1.2.0 had 20 tools.
+  - New areas: options, Customizer, fields, site search, database tables, source code, REST API routes, abilities, revisions, terms, and a change log with undo.
+  - Each connection has an access level: **Full access**, **Content**, or **Read only**. No connection can change accounts, write code, or add JavaScript. Stored credentials are hidden; the known limits are in the pull request.
+  - It corrects 2 defects of 1.2.0. A future date on a draft published the draft at once. Parallel requests could end a valid connection.
+  - 3 groups of reviewers attacked the first commit and then the corrections. The later commits correct the confirmed findings and add tests for them.
+  - Tests: 97 + 33 scenarios on WordPress 6.5.15, 6.8.3, and 7.2, with PHP 7.4 and 8.x, and 3 browser scenarios. The update from 1.2.0 and the return to it keep the connections.
+- **Live:** Lunara Film MCP 2.0.0 and Lunara Journal Desk MCP 2.0.0 since 2026-12-23 21:06 UTC (deployment run 338785). Read-only checks after the deployment: both plugins are active, and 3 files on the server are identical to the merged commit. The sign-in addresses of both endpoints did not change, and a request without a token gets 401. `/`, `/journal/`, `/reviews/`, and `/oscars/` returned 200. In the minutes after the deployment, the logs show no PHP fatals or warnings, no 5xx responses, and nothing from this plugin. Not checked: a tool call with a signed-in app, because this session had no connection to the new endpoint.
+- **Holding:** Nothing mid-flight.
+- **Next:**
+  1. Decide which connections keep full access, in Users, Profile, Lunara MCP Connections. All connections from before the update have **Full access** now.
+  2. Refresh the tool list in each AI app, and add the endpoint in Claude. The steps are in `docs/CLIENT-SETUP.md` of that repository.
+  3. Do one read and one change with undo from a signed-in app.
+  4. Then disconnect the older endpoint of IsOnWP MCP Abilities (`/wp-json/mcp/lunarafilm`), and correct its description in `LUNARA-HUB/CLAUDE.md`.
+  - Rollback, if needed: disconnect the connections and revoke the tokens with the level **Read only** or **Content** first, because 1.2.0 gives them full access. Then revert the merged PR and deploy.
+- **Found, not fixed:** The older endpoint takes its token from the URL, so the token can stay in server logs.
 
 ---
 
