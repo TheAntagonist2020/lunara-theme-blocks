@@ -312,6 +312,8 @@ function contrastEvaluatorScript() {
 		for (const c of restContrasts) {
 			check(!c.missing && c.ratio >= 7, `Rest/active contrast >=7:1 (zero gold-on-gold) on ${c.sel} (got ${c.ratio})`, c);
 		}
+		const [deskLabel] = await homePage.evaluate(contrastEvaluatorScript(), ['.lunara-home-slot-dispatch .lunara-journal-home-deskbar strong']);
+		check(!deskLabel.missing && deskLabel.ratio >= 4.5, `Journal desk bar labels read on ivory >=4.5:1 (got ${deskLabel.ratio})`, deskLabel);
 		for (const sel of interactiveTargets) {
 			await homePage.locator(sel).first().hover();
 			const [hovered] = await homePage.evaluate(contrastEvaluatorScript(), [sel]);
