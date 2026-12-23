@@ -1,0 +1,44 @@
+name: iPhone Safari
+
+# Opens public pages of the live site in the real Safari of a simulated iPhone and keeps the
+# pictures. Read only. Start it by hand after a release (docs/CI.md).
+on:
+  workflow_dispatch:
+    inputs:
+      paths:
+        description: Pages to open, with a space between them
+        default: /oscars/ /oscars/wall/ /oscars/connect/ /oscars/race/ /oscars/play/
+        type: string
+  pull_request:
+    paths:
+      - .github/workflows/iphone-safari.yml
+      - tests/tools/lunara-iphone-safari.cjs
+
+permissions:
+  contents: read
+
+concurrency:
+  group: iphone-safari-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  iphone:
+    runs-on: macos-26
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+      - name: Open the pages in Safari on an iPhone
+        env:
+          LUNARA_PATHS: ${{ inputs.paths }}
+        run: |
+          sudo safaridriver --enable
+          node tests/tools/lunara-iphone-safari.cjs
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: iphone-safari
+          path: test-results/iphone
+          retention-days: 14

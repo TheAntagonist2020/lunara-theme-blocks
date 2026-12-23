@@ -41,6 +41,17 @@ the old and new paths are considered: moving runtime code into `docs/` still
 requires full CI. Deleting or renaming documentation within the allowed scope
 remains documentation-only.
 
+## The live site on an iPhone
+
+After a release, start **iPhone Safari** by hand (Actions, iPhone Safari, Run
+workflow). It starts a simulated iPhone on a Mac of GitHub, opens the given
+public pages in its real Safari, and uses the live Oscars pages with a finger:
+it types a name, taps a match, slides along the Wall and plays a race. The
+pictures, a film and `report.json` are in the artifact `iphone-safari`. It only
+reads the site. It cannot show how smooth the motion is or how the real
+keyboard feels; for that, take a phone. If the site asks the browser to confirm
+that a person is there, the check stops and says so.
+
 ## Main push after a tested pull request
 
 A pull request runs full CI on GitHub's merge of the branch with current
