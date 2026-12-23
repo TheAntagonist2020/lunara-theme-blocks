@@ -582,8 +582,8 @@ function lunara_control_desk_homepage_order_preset_specs() {
         'editorial-default' => array(
             'label'   => __( 'Editorial default', 'lunara-film' ),
             // 3.2.167: the Journal rises to lead the program below the masthead,
-            // followed by Stills that Rhyme, the Oscar Ledger intermission, and The Running Order.
-            'copy'    => __( 'The program: Now Showing, the Journal, Stills that Rhyme, the Oscar Ledger intermission, then The Running Order and the Oscar lanes. Phones read the same order.', 'lunara-film' ),
+            // followed by Stills that Rhyme, the Oscar Ledger intermission, and the Review Wall.
+            'copy'    => __( 'The program: Now Showing, the Journal, Stills that Rhyme, the Oscar Ledger intermission, then the Review Wall and the Oscar lanes. Phones read the same order.', 'lunara-film' ),
             'desktop_order' => array( 'hero', 'dispatch', 'pairing-desk', 'ledger', 'featured', 'latest-reviews', 'oscar-picks', 'oscar-facts', 'oscar-spotlight', 'database', 'deep-cuts' ),
             'mobile_order'  => array( 'hero', 'dispatch', 'pairing-desk', 'ledger', 'featured', 'latest-reviews', 'oscar-picks', 'oscar-facts', 'oscar-spotlight', 'database', 'deep-cuts' ),
             'desktop' => array(
@@ -591,7 +591,7 @@ function lunara_control_desk_homepage_order_preset_specs() {
                 __( 'Journal lane', 'lunara-film' ),
                 __( 'Stills that Rhyme', 'lunara-film' ),
                 __( 'The Oscar Ledger', 'lunara-film' ),
-                __( 'The Running Order', 'lunara-film' ),
+                __( 'The Review Wall', 'lunara-film' ),
                 __( 'Oscar Picks', 'lunara-film' ),
             ),
             'mobile'  => array(
@@ -599,7 +599,7 @@ function lunara_control_desk_homepage_order_preset_specs() {
                 __( 'Journal lane', 'lunara-film' ),
                 __( 'Stills that Rhyme', 'lunara-film' ),
                 __( 'The Oscar Ledger', 'lunara-film' ),
-                __( 'The Running Order', 'lunara-film' ),
+                __( 'The Review Wall', 'lunara-film' ),
                 __( 'Oscar Picks', 'lunara-film' ),
             ),
         ),

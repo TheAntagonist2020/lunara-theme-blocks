@@ -25,6 +25,22 @@ there; `AGENTS.md` is the single canonical copy.)
 
 ---
 
+## 2026-12-23 — The Review Wall (Theme 5.3.0)
+
+- **Shipped:** Theme 5.3.0, the first of six ideas for a dynamic site. Dalton answered the list with "Keep it going".
+  - Every published review stands on one screen as a small poster: in columns by score, in columns by year, or newest first. A finger, a mouse or the arrow keys pick a film, one card shows its score and its line, and a second tap opens the review. A reader can search for a film, a director or a year, and can mark films as seen. The marks stay in the reader's browser.
+  - On Home it takes the place of the poster rows of The Running Order. On the Reviews page it takes the place of the two filter bars, on page 1 in the usual order; a sorted list keeps the sort bar. It is also a block, "The Review Wall", for every page except Home and Oscars.
+  - A scheduled event writes two files to `uploads/lunara-wall/`: the list of the reviews (42 KB, 17 KB compressed) and one sheet with all small posters (217 KB). It runs after a review changes. No visitor waits for it. Until the first build, both pages look as they did.
+  - The Customizer setting "The Running Order surface" is now "The Review Wall surface". It is dark by default; a saved choice stays.
+  - Measured on copies of the live pages of 2026-12-23. Home: 3,539px tall at 390px (5.2.2: 4,557px) and 2,909px at 1440px (5.2.2: 2,700px). Reviews: 7,672px at 390px (before: 7,251px) and 5,979px at 1440px (before: 5,309px); the Wall fits on the first screen of a phone.
+  - It carries 5.2.2, which was not deployed by itself.
+- **Live:** Not deployed. Written before the merge.
+- **Holding:** Dalton's go-ahead for the deployment.
+- **Next:** Deploy, one edge cache purge, then confirm that the first build ran: the page source of Home and `/reviews/` holds `data-lunara-review-wall`. Look at both pages on a phone. Then idea two, Connect two films.
+- **Found, not fixed:** Five reviews have no year (Superman, 28 Years Later, The Life of Chuck, Mission: Impossible - The Final Reckoning, Final Destination: Bloodlines) and one has no score (Once Upon a Time in Hollywood), so each is absent from one order of the Wall. The saved Customizer colours for text on a dark surface are the dark navy of the ground, so a Home section that is switched to "dark" there would show dark text on dark; the Wall does not use them.
+
+---
+
 ## 2026-12-23 — A shorter Home: no Live Wire, no desk bar (Theme 5.2.2)
 
 - **Shipped:** Theme 5.2.2, for Dalton's "it just takes up way too much space" about the Live Wire and the cadence box.

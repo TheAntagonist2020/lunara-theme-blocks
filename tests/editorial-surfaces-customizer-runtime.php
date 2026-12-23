@@ -92,4 +92,17 @@ ok( in_array( 'lunara-lane-ledger-ivory', $classes, true ), 'Body class reflects
 ok( lunara_sanitize_editorial_surface( 'purple' ) === 'dark', 'Invalid surface falls back safely' );
 ok( lunara_sanitize_editorial_ui_font( 'comic-sans' ) === 'inter', 'Invalid font falls back to inter' );
 
+// The posters of The Running Order stand on paper; the Review Wall that replaces them is dark until paper is chosen for it.
+$GLOBALS['mock_mods'] = array();
+$featured             = 'html body.home :is(#primary,#main,.lunara-front-page)>.lunara-home-slot-featured';
+ok( 'ivory' === lunara_editorial_surface_lanes()['featured']['default'], 'Without the Wall, the posters stand on paper' );
+eval( 'function lunara_review_wall_state() { return array( "count" => 269 ); }' );
+ok( in_array( 'lunara-lane-featured-dark', lunara_editorial_surface_body_classes( array() ), true ), 'With the Wall, its lane is dark' );
+ok( ! str_contains( lunara_build_editorial_surface_css(), $featured ), 'The Wall needs no rule to be dark' );
+$GLOBALS['mock_mods']['lunara_home_surface_featured'] = 'ivory';
+preg_match( '/' . preg_quote( $featured, '/' ) . '\.is-home-panel\{([^}]+)\}/', lunara_build_editorial_surface_css(), $paper );
+foreach ( array( 'bg' => 'paper', 'heading' => 'ink', 'body' => 'muted', 'accent' => 'gold' ) as $canvas => $ivory ) {
+	ok( str_contains( $paper[1] ?? '', "--lunara-canvas-{$canvas}:var(--lunara-ivory-{$ivory})" ), "On paper, the Wall takes its {$canvas} colour from the ivory settings" );
+}
+
 echo "Editorial surfaces customizer runtime passed: {$checks} checks.\n";

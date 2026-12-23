@@ -73,8 +73,8 @@
             icon: spec.icon,
             category: 'lunara',
             attributes: attributes,
-            // A section belongs to one page; the inserter offers it there only.
-            supports: { html: false, reusable: false, multiple: false, inserter: spec.group === canvas.kind || ( spec.group === 'page' && !! canvas.kind && canvas.kind !== 'home' ) },
+            // A section belongs to one page, and the inserter offers it there only, unless it is for any page.
+            supports: { html: false, reusable: false, multiple: false, inserter: spec.group === canvas.kind || ( canvas.kind !== 'home' && ( spec.group === 'any' || ( spec.group === 'page' && !! canvas.kind ) ) ) },
             edit: function ( props ) {
                 return [
                     el( wp.blockEditor.InspectorControls, { key: 'inspector' },
@@ -254,7 +254,8 @@
 
     /** The page as it looks now, as a list of blocks. */
     function currentLayout( saved ) {
-        var own = Object.keys( config.blocks );
+        // A block for any page has no place of its own in the layout; it stays with the words.
+        var own = Object.keys( config.blocks ).filter( function ( name ) { return config.blocks[ name ].group !== 'any'; } );
         // Blocks this page already placed keep their place in the list and their settings.
         var placed = {};
         var rest = [];

@@ -89,6 +89,7 @@ require_once $lunara_inc . 'home-front-desk.php'; // The Home masthead as a prin
 // Direction D Home sections (3.2.120): each owns one homepage slot, its own
 // renderer and its own stylesheet. front-page.php wires slot => renderer.
 require_once $lunara_inc . 'home-running-order.php';
+require_once $lunara_inc . 'review-wall.php'; // 5.3.0: every review as a poster, by score, by year or newest first.
 require_once $lunara_inc . 'home-stills-that-rhyme.php';
 require_once $lunara_inc . 'home-ledger-band.php';
 require_once $lunara_inc . 'home-panels.php'; // 3.2.136: which sections sit on the Ledger navy.

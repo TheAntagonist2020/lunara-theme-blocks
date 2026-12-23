@@ -63,7 +63,9 @@
 
 				var node = getStyleNode('lunara-live-lane-' + slug);
 				var sel = 'html body.home :is(#primary,#main,.lunara-front-page)>.lunara-home-slot-' + slug;
-				if (tone === 'dark') {
+				if (tone === 'dark' && document.querySelector('.lunara-review-wall.lunara-home-slot-' + slug)) {
+					node.textContent = ''; // The Review Wall is dark by itself.
+				} else if (tone === 'dark') {
 					node.textContent =
 						sel + ',' + sel + '.is-home-panel{background:#0a1520!important;background-color:#0a1520!important;border-image:none!important;box-shadow:none!important;color:var(--lunara-dark-text,#fafbfc)!important;}' +
 						sel + ' :is(h2,h3,h4,.lunara-home-section-title,.lunara-journal-lead-title,.lunara-journal-wire-title,.lunara-home-running-order-title,.lunara-home-running-order-film,.lunara-journal-home-card-title){color:var(--lunara-dark-text,#fafbfc)!important;}' +
@@ -71,7 +73,7 @@
 						sel + ' :is(.lunara-home-section-kicker,.lunara-home-running-order-kicker,.lunara-journal-wire-num,.lunara-journal-lead-kicker,.lunara-journal-home-card-kicker,.lunara-home-running-order-stars,.lunara-section-link,.lunara-home-running-order-all,.lunara-journal-home-card-cta){color:#e0c481!important;}';
 				} else {
 					node.textContent =
-						sel + ',' + sel + '.is-home-panel{background:var(--lunara-ivory-paper,#f3ede2)!important;background-color:var(--lunara-ivory-paper,#f3ede2)!important;border-image:none!important;color:var(--lunara-ivory-ink,#111827)!important;}' +
+						sel + ',' + sel + '.is-home-panel{background:var(--lunara-ivory-paper,#f3ede2)!important;background-color:var(--lunara-ivory-paper,#f3ede2)!important;border-image:none!important;color:var(--lunara-ivory-ink,#111827)!important;--lunara-canvas-bg:var(--lunara-ivory-paper,#f3ede2);--lunara-canvas-heading:var(--lunara-ivory-ink,#111827);--lunara-canvas-body:var(--lunara-ivory-muted,#1f2937);--lunara-canvas-accent:var(--lunara-ivory-gold,#7c6122);}' +
 						sel + ' :is(h2,h3,h4,.lunara-home-section-title,.lunara-journal-lead-title,.lunara-journal-wire-title,.lunara-home-running-order-title,.lunara-home-running-order-film,.lunara-journal-home-card-title){color:var(--lunara-ivory-ink,#111827)!important;}' +
 						sel + ' :is(p:not(.lunara-home-section-kicker):not(.lunara-home-running-order-kicker):not(.lunara-journal-home-card-kicker),.lunara-home-section-summary,.lunara-journal-lead-excerpt,.lunara-journal-wire-meta,.lunara-home-running-order-take,.lunara-journal-home-card-excerpt,.lunara-journal-home-card-meta){color:var(--lunara-ivory-muted,#1f2937)!important;}' +
 						sel + ' :is(.lunara-home-section-kicker,.lunara-home-running-order-kicker,.lunara-journal-wire-num,.lunara-journal-lead-kicker,.lunara-journal-home-card-kicker,.lunara-home-running-order-stars,.lunara-section-link,.lunara-home-running-order-all,.lunara-journal-home-card-cta){color:var(--lunara-ivory-gold,#7c6122)!important;}';

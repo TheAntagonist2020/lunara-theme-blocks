@@ -3720,6 +3720,10 @@ if ( ! function_exists( 'lunara_render_review_archive_shell' ) ) {
         $show_grid      = $is_director_archive || ( function_exists( 'lunara_reviews_archive_section_is_enabled' )
             ? lunara_reviews_archive_section_is_enabled( 'grid' )
             : true );
+        // 5.3.0: the Wall opens the page and has its own sorting and search, so
+        // the first review is no longer the first picture on the screen.
+        $wall_markup    = ! $is_director_archive && function_exists( 'lunara_render_archive_review_wall' ) ? lunara_render_archive_review_wall( (int) $lane_orders['utility'] ) : '';
+        $lead_is_first  = ! $show_hero && '' === $wall_markup;
         $show_pagination = $is_director_archive || ( function_exists( 'lunara_reviews_archive_section_is_enabled' )
             ? lunara_reviews_archive_section_is_enabled( 'pagination' )
             : true );
@@ -3844,6 +3848,8 @@ if ( ! function_exists( 'lunara_render_review_archive_shell' ) ) {
             </section>
             <?php endif; ?>
 
+            <?php echo $wall_markup; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- lunara_render_review_wall() escapes. ?>
+
             <?php if ( $show_grid && ! empty( $sort_options ) ) : ?>
             <section class="lunara-home-section lunara-review-archive-utility lunara-review-archive-slot-utility" data-lunara-section="utility" data-lunara-site-studio-section="grid" style="order:<?php echo esc_attr( (string) $lane_orders['utility'] ); ?> !important;">
                 <div class="lunara-review-archive-toolbar">
@@ -3899,8 +3905,8 @@ if ( ! function_exists( 'lunara_render_review_archive_shell' ) ) {
                             array(
                                 'variant'       => 'lead',
                                 'excerpt_words' => 44,
-                                'loading'       => $show_hero ? 'lazy' : 'eager',
-                                'fetchpriority' => $show_hero ? '' : 'high',
+                                'loading'       => $lead_is_first ? 'eager' : 'lazy',
+                                'fetchpriority' => $lead_is_first ? 'high' : '',
                             )
                         );
                         ?>
