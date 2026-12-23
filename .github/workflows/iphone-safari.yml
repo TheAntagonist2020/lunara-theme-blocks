@@ -1,11 +1,11 @@
 name: iPhone Safari
 
-# Temporary: compares the live Oscars pages with a branch of the plugin, with a finger on a simulated iPhone.
+# Temporary: measures what Safari on a simulated iPhone does with a finger, on the live pages and on a plugin branch.
 on:
   pull_request:
     paths:
       - .github/workflows/iphone-safari.yml
-      - tests/tools/lunara-iphone.cjs
+      - tests/tools/lab.cjs
 
 permissions:
   contents: read
@@ -18,24 +18,15 @@ jobs:
   iphone:
     name: iphone (${{ matrix.what }})
     runs-on: macos-26
-    timeout-minutes: 25
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
         include:
           - what: branch
-            paths: ''
-            run: node tests/tools/lunara-iphone.cjs plugin
+            run: node tests/tools/lab.cjs plugin
           - what: live
-            paths: /oscars/race/ /oscars/wall/
-            run: node tests/tools/lunara-iphone.cjs
-          - what: driver
-            paths: /oscars/race/
-            run: |
-              nohup node tests/tools/lunara-branch-preview.cjs plugin 8080 > preview.log 2>&1 &
-              sleep 3
-              sudo safaridriver --enable
-              node tests/tools/lunara-iphone-safari.cjs
+            run: node tests/tools/lab.cjs
     steps:
       - uses: actions/checkout@v5
       - uses: actions/checkout@v5
@@ -50,6 +41,5 @@ jobs:
       - name: Use the pages with a finger
         env:
           LUNARA_PRINT: true
-          LUNARA_PATHS: ${{ matrix.paths }}
-          LUNARA_WATCH_ORIGIN: http://localhost:8080
+          LUNARA_TAPS: 24
         run: ${{ matrix.run }}

@@ -20,7 +20,7 @@ const simctl = (...args) => mac('xcrun', 'simctl', ...args);
 function hand(run, glass) {
     const until = async (what, script, ...args) => {
         let problem = '';
-        for (let turn = 0; turn < 32; turn++) {
+        for (const end = Date.now() + 12000; Date.now() < end;) {
             const value = await run(script, ...args).catch(error => { problem = ` (${error.message})`; });
             if (value) return value;
             await wait(250);
@@ -28,10 +28,12 @@ function hand(run, glass) {
         throw new Error('It did not come: ' + what + problem);
     };
     const element = target => typeof target === 'string' ? until(target, 'return Array.from(document.querySelectorAll(arguments[0])).find(node => node.checkVisibility())', target) : target;
-    const place = node => run('const box = arguments[0].getBoundingClientRect(), eye = visualViewport; return { x: Math.round(box.left + box.width / 2 - eye.offsetLeft), y: Math.round(box.top + box.height / 2 - eye.offsetTop) }', node);
+    // With the keyboard open, a page has two answers to "how far below the top?". This is the one for the glass.
+    const place = node => run('const box = arguments[0].getBoundingClientRect(), page = document.documentElement.getBoundingClientRect(), eye = visualViewport; return { x: Math.round(box.left + box.width / 2 - page.left - eye.pageLeft), y: Math.round(box.top + box.height / 2 - page.top - eye.pageTop) }', node);
     /** Brings an element well inside the screen, and waits until it stands still. */
     const rest = async node => {
-        await run('const box = arguments[0].getBoundingClientRect(), y = box.top + box.height / 2 - visualViewport.offsetTop; if (y < 60 || y > visualViewport.height - 60) arguments[0].scrollIntoView({ block: "center", behavior: "instant" })', node);
+        const { y } = await place(node);
+        await run('if (arguments[1] < 24 || arguments[1] > visualViewport.height - 24) arguments[0].scrollIntoView({ block: "center", behavior: "instant" })', node, y);
         let last = '';
         for (let turn = 0; turn < 12; turn++) {
             const now = JSON.stringify(await place(node));
@@ -49,28 +51,45 @@ function hand(run, glass) {
         await touch(spot);
         glass.top += spot.y - (await until('the finger on the page', 'return window.lunaraLevel')).y;
     };
-    /** Taps an element. The answer says if the page got a click: Safari can take the finger and give no click. */
+    /**
+     * Taps an element, and keeps a tape of what the page got: Safari can take the finger and give no click.
+     * `clicked` says if the click came, and `tape` what came at which millisecond.
+     */
     const press = async target => {
         const node = await element(target);
         const spot = await rest(node);
-        await run(`const seen = window.lunaraTouches = { on: arguments[0] };
-            for (const name of ["pointerdown", "pointercancel", "click"]) addEventListener(name, event => { seen[name] = seen[name] || { x: Math.round(event.clientX), y: Math.round(event.clientY - visualViewport.offsetTop), hit: seen.on.contains(event.target) }; }, { capture: true, once: true });`, node);
+        await run(`const seen = window.lunaraTape = { on: arguments[0], start: performance.now(), list: [] };
+            if (!window.lunaraTapes) {
+                window.lunaraTapes = true;
+                for (const name of ["pointerdown", "pointerup", "pointercancel", "mousemove", "mousedown", "click"]) addEventListener(name, event => {
+                    const now = window.lunaraTape;
+                    now.list.push({ name, at: Math.round(performance.now() - now.start), x: Math.round(event.clientX), y: Math.round(event.clientY), hit: now.on.contains(event.target) });
+                }, { capture: true, passive: true });
+            }`, node);
         await touch(spot);
-        const answer = () => run('const seen = window.lunaraTouches || {}; return { down: seen.pointerdown, click: seen.click, cancel: seen.pointercancel }');
-        for (let turn = 0; turn < 10; turn++) { const now = await answer(); if (now.click) return true; await wait(100); }
-        const { down } = await answer();
+        const tape = () => run('return window.lunaraTape ? window.lunaraTape.list : []');
+        let list = [];
+        for (let turn = 0; turn < 15 && !list.some(event => event.name === 'click'); turn++) { await wait(100); list = await tape(); }
+        const down = list.find(event => event.name === 'pointerdown'), click = list.find(event => event.name === 'click');
         if (!down) throw new Error(`The finger did not reach the page at ${spot.x}, ${spot.y}.`);
-        if (!down.hit) throw new Error(`The finger missed: it aimed at ${spot.x}, ${spot.y} and came down at ${down.x}, ${down.y}.`);
-        return false;
+        if (!down.hit || (click && !click.hit)) throw new Error(`The finger missed: it aimed at ${spot.x}, ${spot.y}. The page got ${JSON.stringify(list)}`);
+        return { clicked: Boolean(click), tape: list.map(event => `${event.name} ${event.at}`).join(', ') };
     };
-    const tap = async target => { if (!await press(target)) throw new Error(`Safari gave up a tap on "${await run('return (arguments[0].innerText || arguments[0].id || arguments[0].className).slice(0, 40)', await element(target))}": the finger came, the click did not. Did a link come into view at that moment?`); };
+    const tap = async target => {
+        const { clicked, tape } = await press(target);
+        if (!clicked) throw new Error(`Safari gave up a tap on ${typeof target === 'string' ? target : 'an element'}: the finger came, the click did not (${tape}). Did a link come into view at that moment?`);
+    };
     /** Slides a finger over the glass, and lets it rest there for some seconds before it goes up. */
+    const key = spot => glass.order(`tap ${spot.x} ${spot.y}`);
     const slide = (from, to, seconds = 0.1) => glass.order(`slide ${from.x} ${from.y + glass.top} ${to.x} ${to.y + glass.top} ${seconds}`);
-    return { run, until, element, rest, touch, level, press, tap, slide };
+    return { run, until, element, place, rest, touch, key, level, press, tap, slide };
 }
 
 const words = 'const node = Array.from(document.querySelectorAll(arguments[0])).find(node => node.checkVisibility()); const text = node ? node.innerText.replace(/\\s+/g, " ").trim() : ""; return new RegExp(arguments[1]).test(text) ? text.slice(0, 160) : "";';
 const keyboard = 'return visualViewport.height < innerHeight - 120';
+
+/** The keys of the keyboard on the glass of a phone that is 402 wide. */
+const keys = Object.fromEntries([['qwertyuiop', 23, 612], ['asdfghjkl', 42, 666], ['zxcvbnm', 82, 719]].flatMap(([row, x, y]) => Array.from(row, (key, n) => [key, { x: Math.round(x + n * 39.4), y }])));
 
 /** A visitor types a name and takes a match, with the keyboard of the phone on the screen. */
 async function choose(phone, field, typed, name) {
@@ -79,13 +98,20 @@ async function choose(phone, field, typed, name) {
     let open = false;
     for (let turn = 0; turn < 12 && !open; turn++) { await wait(250); open = await phone.run(keyboard); }
     if (!open) phone.fault('the keyboard did not open');
-    await phone.run('const field = document.querySelector(arguments[0]); field.value = arguments[1]; field.dispatchEvent(new Event("input", { bubbles: true }))', field, typed);
+    if (open && await phone.run('return innerWidth') === 402) {
+        for (const letter of typed) await phone.key(keys[letter]);
+        const got = await phone.run('return document.querySelector(arguments[0]).value', field);
+        if (got !== typed) phone.fault(`the keys "${typed}" gave "${got}"`);
+    } else {
+        await phone.run('const field = document.querySelector(arguments[0]); field.value = arguments[1]; field.dispatchEvent(new Event("input", { bubbles: true }))', field, typed);
+    }
     const match = await phone.until(`the match "${name}"`, 'return Array.from(document.querySelectorAll("[role=option]")).find(node => node.checkVisibility() && node.innerText.includes(arguments[0]))', name);
     await wait(900);
-    const room = await phone.run(`const eye = visualViewport, list = arguments[0].closest("[role=listbox]"), frame = list.getBoundingClientRect();
+    const room = await phone.run(`const eye = visualViewport, start = document.documentElement.getBoundingClientRect().top + eye.pageTop;
+        const list = arguments[0].closest("[role=listbox]"), frame = list.getBoundingClientRect();
         const all = Array.from(list.querySelectorAll("[role=option]")).filter(node => node.checkVisibility()).map(node => node.getBoundingClientRect());
-        const low = Math.min(frame.bottom, eye.offsetTop + eye.height) + 1, high = Math.max(frame.top, eye.offsetTop) - 1;
-        return { all: all.length, seen: all.filter(box => box.top >= high && box.bottom <= low).length, field: Math.round(document.activeElement.getBoundingClientRect().top - eye.offsetTop), free: Math.round(eye.height), scrolls: list.scrollHeight > list.clientHeight + 1 };`, match);
+        const low = Math.min(frame.bottom, start + eye.height) + 1, high = Math.max(frame.top, start) - 1;
+        return { all: all.length, seen: all.filter(box => box.top >= high && box.bottom <= low).length, field: Math.round(document.activeElement.getBoundingClientRect().top - start), free: Math.round(eye.height), scrolls: list.scrollHeight > list.clientHeight + 1 };`, match);
     await phone.picture(`${phone.id(field)}-matches`);
     phone.say(`"${typed}": ${room.seen} of ${room.all} matches stand above the keyboard (the field is ${room.field} below the top, ${room.free} are free${room.scrolls ? ', the list scrolls' : ''})`);
     if (room.seen < Math.min(4, room.all)) phone.fault('the keyboard covers the matches');
@@ -93,6 +119,8 @@ async function choose(phone, field, typed, name) {
     await phone.until('a closed list of matches', 'return !Array.from(document.querySelectorAll("[role=option]")).some(node => node.checkVisibility())');
     for (let turn = 0; turn < 12 && open; turn++) { await wait(250); open = await phone.run(keyboard); }
     if (open) phone.fault('the keyboard stays over the answer');
+    const taken = await phone.run('return document.querySelector(arguments[0]).value', field);
+    if (taken !== name) phone.fault(`a tap on "${name}" leaves "${taken}" in the field`);
 }
 
 async function wall(phone, typed, name) {
@@ -142,10 +170,10 @@ const tours = {
             await wait(200 + 70 * turn);
             if (await phone.run(word) !== 'Pause') continue; // The race came to its end.
             const from = await phone.run(year);
-            const clicked = await phone.press('[data-llv-play]');
+            const { clicked, tape } = await phone.press('[data-llv-play]');
             if (!clicked && await phone.run(word) !== 'Pause') continue; // It came to its end under the finger.
             taps++;
-            if (!clicked) { lost++; phone.say(`tap ${taps} on Pause got lost after ${from}`); }
+            if (!clicked) { lost++; phone.say(`tap ${taps} on Pause got lost after ${from} (${tape})`); }
         }
         await phone.picture('stopped');
         if (lost) phone.fault(`${lost} of ${taps} taps on Pause did nothing`);
@@ -164,7 +192,7 @@ const tours = {
     },
     '/oscars/wall/': phone => wall(phone, 'mer', 'Meryl Streep'),
     '/oscars/connect/': async phone => {
-        for (const [field, typed, name] of [['from', 'sidney', 'Sidney Poitier'], ['to', 'emma', 'Emma Stone']]) {
+        for (const [field, typed, name] of [['from', 'sidn', 'Sidney Poitier'], ['to', 'emma', 'Emma Stone']]) {
             await phone.run('document.getElementById("llv-connect-" + arguments[0]).value = ""', field);
             await choose(phone, '#llv-connect-' + field, typed, name);
         }
@@ -181,7 +209,7 @@ const tours = {
         await phone.picture('answer');
     },
     '/oscars/': async phone => {
-        await wall(phone, 'parasite', 'Parasite');
+        await wall(phone, 'parasi', 'Parasite');
         const closed = 'return document.querySelectorAll(".lunara-oscars-folds details:not([open])").length';
         const before = await phone.run(closed);
         await phone.tap('.lunara-oscars-folds details:not([open]) > summary');
@@ -223,7 +251,9 @@ async function visit(device, server, paths) {
         try {
             const visitor = String(Date.now());
             await device.show(`${server.url}${route}?v=${visitor}`);
-            await phone.until(route, 'return document.readyState === "complete" && location.search.includes(arguments[0])', visitor);
+            let ready = false;
+            for (let turn = 0; turn < 5 && !ready; turn++) ready = await phone.until(route, 'return document.readyState === "complete" && location.search.includes(arguments[0])', visitor).catch(() => false);
+            if (!ready) throw new Error('The page did not load in one minute.');
             await phone.run('window.lunaraErrors = []; addEventListener("error", event => window.lunaraErrors.push(event.message))');
             await wait(3000);
             const { sideways, brokenPictures, fieldsThatZoom, ...rest } = await phone.run(layout);
@@ -354,11 +384,8 @@ async function startFinger(udid, work) {
     };
 }
 
-async function main() {
-    const plugin = process.argv[2];
-    const out = path.resolve(process.env.LUNARA_OUT || 'test-results/iphone');
-    const work = path.join(os.tmpdir(), 'lunara-finger');
-    const paths = (process.env.LUNARA_PATHS || Object.keys(tours).join(' ')).split(/\s+/).filter(Boolean);
+/** Starts a phone with a finger, and a server with the live pages (and the files of a plugin branch). */
+async function openPhone({ plugin, out }) {
     fs.mkdirSync(out, { recursive: true });
     const { name, runtime, state, udid } = findPhone(process.env.LUNARA_IPHONE);
     console.log(`${name}, ${runtime}, ${plugin ? 'the live content with the files of ' + plugin : 'the live site'}`);
@@ -366,7 +393,7 @@ async function main() {
     spawnSync('defaults', ['write', 'com.apple.iphonesimulator', 'ConnectHardwareKeyboard', '-bool', 'false']);
     if (state !== 'Booted') simctl('boot', udid);
     const server = await preview(plugin, 8080);
-    const finger = await startFinger(udid, work);
+    const finger = await startFinger(udid, path.join(os.tmpdir(), 'lunara-finger'));
     simctl('bootstatus', udid, '-b');
     const show = url => patient('Open ' + url, async () => simctl('openurl', udid, url));
     const picture = async what => {
@@ -377,19 +404,26 @@ async function main() {
         // A program that cannot download the artifact can still read the picture in the log.
         if (process.env.LUNARA_PRINT === 'true') console.log(`::group::${what}.jpg as text\n${fs.readFileSync(file + '.jpg').toString('base64')}\n::endgroup::`);
     };
+    // A phone that has just started works on many other things, and Safari shows a tip the first time.
+    await show(server.url + '/oscars/race/?v=1');
+    for (let turn = 0; turn < 20 && (turn < 3 || os.loadavg()[0] > os.cpus().length * 1.5); turn++) await wait(10000);
+    console.log('The phone is ready. Load: ' + os.loadavg().map(value => value.toFixed(1)).join(', '));
+    return { name, runtime, server, device: { show, picture, order: finger.order, top: 62 }, close: async () => { await finger.stop(); server.close(); } };
+}
+
+async function main() {
+    const out = path.resolve(process.env.LUNARA_OUT || 'test-results/iphone');
+    const paths = (process.env.LUNARA_PATHS || Object.keys(tours).join(' ')).split(/\s+/).filter(Boolean);
+    const phone = await openPhone({ plugin: process.argv[2], out });
     let report = [];
     try {
-        // The first start of Safari is slow and shows a tip, so the first page opens twice.
-        await show(server.url + paths[0]);
-        await wait(25000);
-        report = await visit({ show, picture, order: finger.order, top: 62 }, server, paths);
+        report = await visit(phone.device, phone.server, paths);
     } finally {
-        await finger.stop();
-        server.close();
-        fs.writeFileSync(path.join(out, 'report.json'), JSON.stringify({ phone: name, system: runtime, pages: report }, null, 2));
+        await phone.close();
+        fs.writeFileSync(path.join(out, 'report.json'), JSON.stringify({ phone: phone.name, system: phone.runtime, pages: report }, null, 2));
     }
     if (!report.length || report.some(page => page.faults.length)) process.exitCode = 1;
 }
 
-module.exports = { tours, visit };
+module.exports = { hand, openPhone, tours, visit };
 if (require.main === module) main().then(() => process.exit(), error => { console.error(error); process.exit(1); });

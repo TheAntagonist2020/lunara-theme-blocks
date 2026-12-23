@@ -26,7 +26,7 @@ final class Finger: XCTestCase {
             case "slide":
                 let from = glass.withOffset(CGVector(dx: numbers[0], dy: numbers[1]))
                 let to = glass.withOffset(CGVector(dx: numbers[2], dy: numbers[3]))
-                from.press(forDuration: 0.05, thenDragTo: to, withVelocity: XCUIGestureVelocity(rawValue: 220), thenHoldForDuration: numbers[4])
+                from.press(forDuration: numbers.count > 5 ? numbers[5] : 0.05, thenDragTo: to, withVelocity: XCUIGestureVelocity(rawValue: 220), thenHoldForDuration: numbers[4])
             case "side":
                 XCUIDevice.shared.orientation = .landscapeLeft
             case "upright":
