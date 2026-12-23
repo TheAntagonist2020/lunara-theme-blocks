@@ -9,11 +9,14 @@ on:
         description: Pages to open, with a space between them
         default: /oscars/ /oscars/wall/ /oscars/connect/ /oscars/race/ /oscars/play/
         type: string
+      print:
+        description: Print the pictures as text in the log
+        default: false
+        type: boolean
   pull_request:
     paths:
       - .github/workflows/iphone-safari.yml
       - tests/tools/lunara-iphone-safari.cjs
-      - tests/tools/iphone-probe.cjs
 
 permissions:
   contents: read
@@ -34,9 +37,10 @@ jobs:
       - name: Open the pages in Safari on an iPhone
         env:
           LUNARA_PATHS: ${{ inputs.paths }}
+          LUNARA_PRINT: ${{ inputs.print || github.event_name == 'pull_request' }}
         run: |
           sudo safaridriver --enable
-          node tests/tools/iphone-probe.cjs
+          node tests/tools/lunara-iphone-safari.cjs
       - uses: actions/upload-artifact@v6
         if: always()
         with:

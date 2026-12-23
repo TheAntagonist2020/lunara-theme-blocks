@@ -46,11 +46,13 @@ remains documentation-only.
 After a release, start **iPhone Safari** by hand (Actions, iPhone Safari, Run
 workflow). It starts a simulated iPhone on a Mac of GitHub, opens the given
 public pages in its real Safari, and uses the live Oscars pages with a finger:
-it types a name, taps a match, slides along the Wall and plays a race. The
-pictures, a film and `report.json` are in the artifact `iphone-safari`. It only
-reads the site. It cannot show how smooth the motion is or how the real
-keyboard feels; for that, take a phone. If the site asks the browser to confirm
-that a person is there, the check stops and says so.
+it takes a match in the search, slides along the Wall, moves the slider of The
+Race and opens an envelope. The pictures and `report.json` are in the artifact
+`iphone-safari`. A run takes about 8 minutes and only reads the site. It cannot
+show how smooth the motion is or how the keyboard feels; for that, take a
+phone. If the site asks the browser to confirm that a person is there, the
+check stops and says so. New live pages get their own tour in
+`tests/tools/lunara-iphone-safari.cjs`.
 
 ## Main push after a tested pull request
 
