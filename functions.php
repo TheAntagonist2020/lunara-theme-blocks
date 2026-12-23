@@ -14210,7 +14210,7 @@ if ( ! function_exists( 'lunara_wikipedia_pageimage' ) ) {
 
 		$resp = wp_remote_get( $url, array(
 			'timeout'    => 8,
-			'user-agent' => 'LunaraFilm/1.0 (https://lunarafilm.com; daltino1@gmail.com)',
+			'user-agent' => 'LunaraFilm/1.0 (https://lunarafilm.com)',
 		) );
 		if ( is_wp_error( $resp ) || 200 !== (int) wp_remote_retrieve_response_code( $resp ) ) {
 			return '';

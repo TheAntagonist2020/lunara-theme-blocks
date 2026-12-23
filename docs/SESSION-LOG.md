@@ -30,6 +30,7 @@ there; `AGENTS.md` is the single canonical copy.)
 - **Shipped:** Theme 5.2.2, for Dalton's "it just takes up way too much space" about the Live Wire and the cadence box.
   - The Live Wire bar and the "Latest file / Cadence / Desk mix" box are gone from Home, with their styles, the Live Wire query and its Customizer switch. The place, month and review count that shared the bar on a desktop left with it.
   - The automatic Journal list on Home skips the story that the masthead already shows, so the page shows it once. A list arranged by hand stays as arranged.
+  - The Wikipedia picture lookup identifies itself with the site address only.
   - Measured on a copy of the live Home of 2026-12-23: 4,557px tall at 390px (before: 4,758px) and 2,700px at 1440px (before: 2,808px). The first Journal story starts 200px higher on a phone.
 - **Live:** Not deployed. Written before the merge.
 - **Holding:** Dalton's go-ahead for the deployment.
