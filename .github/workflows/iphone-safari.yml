@@ -13,6 +13,7 @@ on:
     paths:
       - .github/workflows/iphone-safari.yml
       - tests/tools/lunara-iphone-safari.cjs
+      - tests/tools/iphone-probe.cjs
 
 permissions:
   contents: read
@@ -35,7 +36,7 @@ jobs:
           LUNARA_PATHS: ${{ inputs.paths }}
         run: |
           sudo safaridriver --enable
-          node tests/tools/lunara-iphone-safari.cjs
+          node tests/tools/iphone-probe.cjs
       - uses: actions/upload-artifact@v6
         if: always()
         with:

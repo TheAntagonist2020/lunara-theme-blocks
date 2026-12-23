@@ -1,0 +1,66 @@
+'use strict';
+// TEMPORARY: finds out how WebDriver taps and types on the simulated iPhone. Not for main.
+const { execFileSync, spawn } = require('node:child_process');
+const fs = require('node:fs');
+const wait = ms => new Promise(done => setTimeout(done, ms));
+const quiet = { encoding: 'utf8', maxBuffer: 1 << 28, stdio: ['ignore', 'pipe', 'ignore'] };
+const simctl = (...args) => execFileSync('xcrun', ['simctl', ...args], quiet);
+const say = (what, value) => console.log(`## ${what}: ${JSON.stringify(value)}`);
+let udid;
+const picture = (name, width = 420) => {
+    simctl('io', udid, 'screenshot', `/tmp/${name}.png`);
+    execFileSync('sips', ['--resampleWidth', String(width), '-s', 'format', 'jpeg', '-s', 'formatOptions', '60', `/tmp/${name}.png`, '--out', `/tmp/${name}.jpg`], quiet);
+    console.log(`PICTURE ${name} ${fs.readFileSync(`/tmp/${name}.jpg`).toString('base64')}`);
+};
+(async () => {
+    const t0 = Date.now(); const at = () => Math.round((Date.now() - t0) / 1000) + 's';
+    const all = JSON.parse(simctl('list', 'devices', 'available', '-j')).devices;
+    const phones = Object.entries(all).filter(([r]) => /iOS/.test(r)).flatMap(([r, d]) => d.filter(x => /^iPhone/.test(x.name)).map(x => `${x.name} ${r.split('.').pop()}`));
+    say('phones', phones);
+    const device = Object.entries(all).filter(([r]) => /iOS/.test(r)).flatMap(([, d]) => d).filter(d => /^iPhone 17 Pro$/.test(d.name)).pop(); udid = device.udid;
+    simctl('boot', udid); simctl('bootstatus', udid, '-b'); say('booted', at());
+    const driver = spawn('safaridriver', ['-p', '4445'], { stdio: 'inherit' });
+    const call = async (method, where, body) => { const r = await fetch('http://localhost:4445' + where, { method, headers: { 'content-type': 'application/json' }, body: body && JSON.stringify(body) }); const { value } = await r.json(); if (!r.ok) throw new Error(`${where}: ${value.error} ${value.message}`); return value; };
+    for (let i = 0; i < 20 && !(await call('GET', '/status').catch(() => null)); i++) await wait(500);
+    const { sessionId, capabilities } = await call('POST', '/session', { capabilities: { alwaysMatch: { browserName: 'Safari', platformName: 'iOS', 'safari:useSimulator': true, 'safari:deviceUDID': udid } } });
+    say('session', [at(), capabilities]);
+    const s = (method, where, body) => call(method, `/session/${sessionId}${where}`, body);
+    const run = (script, ...args) => s('POST', '/execute/sync', { script, args });
+    const find = css => s('POST', '/element', { using: 'css selector', value: css });
+    const id = e => Object.values(e)[0];
+    const finger = steps => s('POST', '/actions', { actions: [{ type: 'pointer', id: 'finger', parameters: { pointerType: 'touch' }, actions: steps }] });
+    const listen = 'window.seen = []; ["touchstart","touchmove","touchend","pointerdown","pointermove","pointerup","pointercancel","mousedown","click","focusin","focusout","input","scroll"].forEach(t => document.addEventListener(t, e => { const p = e.touches && e.touches[0] || e; window.seen.push(t + " " + (e.target.tagName || "doc") + "." + String(e.target.className || "").slice(0, 22) + " " + Math.round(p.clientX || 0) + "," + Math.round(p.clientY || 0)); }, true)); return 1';
+    const events = async () => { const list = await run('const a = window.seen; window.seen = []; return a'); return list.length > 24 ? list.slice(0, 12).concat(`... ${list.length} ...`, list.slice(-8)) : list; };
+    const box = 'const b = arguments[0].getBoundingClientRect(); return { left: Math.round(b.left), top: Math.round(b.top), width: Math.round(b.width), height: Math.round(b.height), inner: innerHeight, view: visualViewport && [Math.round(visualViewport.offsetTop), Math.round(visualViewport.height), visualViewport.scale], screen: screen.height, y: Math.round(scrollY) }';
+    const step = async (name, job) => { try { say(name, await job()); } catch (e) { say(name + ' FAILED', e.message); } };
+    const tapSteps = e => [{ type: 'pointerMove', duration: 0, origin: e, x: 0, y: 0 }, { type: 'pointerDown', button: 0 }, { type: 'pause', duration: 70 }, { type: 'pointerUp', button: 0 }];
+    const verdict = 'const v = document.querySelector(".llv-verdict"); return [document.querySelector(".llv-nominees") && document.querySelector(".llv-nominees").className, v && v.innerText]';
+
+    await s('POST', '/url', { url: 'https://lunarafilm.com/oscars/play/' }); await wait(4000); await run(listen); say('play open', at());
+    let e = await find('.llv-nominee'); await run('arguments[0].scrollIntoView({ block: "center", behavior: "instant" })', e); await wait(500); await events();
+    await step('nominee box', () => run(box, e));
+    await step('nominee, finger', async () => { await finger(tapSteps(e)); await wait(1500); return { events: await events(), verdict: await run(verdict) }; });
+    picture('play-finger');
+    await step('nominee, element click', async () => { await s('POST', `/element/${id(e)}/click`, {}); await wait(2500); return { events: await events(), verdict: await run(verdict) }; });
+    picture('play-click');
+
+    await s('POST', '/url', { url: 'https://lunarafilm.com/oscars/wall/' }); await wait(4000); await run(listen); say('wall open', at()); picture('wall-open');
+    e = await find('#llv-wall-find'); const field = 'const i = document.querySelector("#llv-wall-find"), o = Array.from(document.querySelectorAll("[role=option]")); return { value: i.value, expanded: i.getAttribute("aria-expanded"), focus: document.activeElement.tagName + "#" + document.activeElement.id, options: o.length, visible: o.filter(n => n.checkVisibility()).map(n => n.innerText.replace(/\\s+/g, " ")).slice(0, 3) }';
+    await step('field box', () => run(box, e));
+    await step('field, finger', async () => { await finger(tapSteps(e)); await wait(1200); return { events: await events(), field: await run(field) }; });
+    picture('wall-finger');
+    await step('field, element click', async () => { await s('POST', `/element/${id(e)}/click`, {}); await wait(1200); return { events: await events(), field: await run(field) }; });
+    await step('field, send keys', async () => { await s('POST', `/element/${id(e)}/value`, { text: 'parasite' }); await wait(2500); return { events: await events(), field: await run(field) }; });
+    picture('wall-typed');
+    await step('atlas', () => run('return performance.getEntriesByType("resource").filter(r => /atlas/.test(r.name)).map(r => [r.name.slice(-30), Math.round(r.startTime), Math.round(r.duration), r.responseStatus, r.decodedBodySize])'));
+    await step('field, by script', async () => { await run('const i = document.querySelector("#llv-wall-find"); i.focus(); i.value = "parasite"; i.dispatchEvent(new Event("input", { bubbles: true })); return 1'); await wait(2000); return { events: await events(), field: await run(field) }; });
+    picture('wall-script');
+    await step('match, element click', async () => { const o = await run('return Array.from(document.querySelectorAll("[role=option]")).find(n => n.checkVisibility()) || null'); if (!o) return 'no match'; say('match box', await run(box, o)); await s('POST', `/element/${id(o)}/click`, {}); await wait(2000); return { events: await events(), field: await run(field), story: await run('return document.querySelector(".llv-story").innerText') }; });
+    picture('wall-chosen');
+    e = await find('.llv-wall__canvas'); await run('arguments[0].scrollIntoView({ block: "center", behavior: "instant" })', e); await wait(500); await events();
+    await step('canvas box', () => run(box, e));
+    await step('slide', async () => { await finger([{ type: 'pointerMove', duration: 0, origin: e, x: -110, y: 40 }, { type: 'pointerDown', button: 0 }, { type: 'pointerMove', duration: 900, origin: e, x: 70, y: 44 }]); await wait(300); return { events: await events(), tip: await run('const t = document.querySelector(".llv-tip"); return [t.hidden, t.innerText]') }; });
+    picture('wall-slide');
+    await step('let go', async () => { await finger([{ type: 'pointerUp', button: 0 }]); await wait(300); return events(); });
+    say('end', at()); await s('DELETE', ''); driver.kill();
+})().catch(e => { console.error(e); process.exitCode = 1; });

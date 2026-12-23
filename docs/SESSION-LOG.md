@@ -29,6 +29,7 @@ there; `AGENTS.md` is the single canonical copy.)
 
 - **Shipped:** Theme 5.2.1, a guard in `inc/trailers.php`. When a program files a Journal or Review entry with the retired default `after_first_paragraph`, the Theme stores `end`. The Trailer box on the edit screen still stores every placement that Dalton chooses. `PUBLISHING-PLAYBOOK.md` in LUNARA-HUB now says `end` too.
 - **Live:** The Werwulf article and 9 Journal drafts now hold `end` (post meta only). The guard is not deployed.
+  - Correction, same day: 5.2.1 (`d5525e3`, run 338829) is live since 21:39 UTC.
 - **Next:** Merge, then deploy after Theme 5.2.0 is live. Dalton approved both steps on 2026-12-23.
 - **Found, not fixed:** Older drafts can still hold the retired value; about 830 were not checked. The program that sends it was not identified: the site log shows REST writes under Dalton's own login.
 
@@ -41,6 +42,7 @@ there; `AGENTS.md` is the single canonical copy.)
   - Theme 5.2.0 (`inc/oscars-portal-live.php`, this change): `/oscars/` opens on the Wall with the saved title, three live previews follow, the prediction board is one row, and six long sections are closed lines. The page is 4,581px tall at 1440px (before: 15,040px) and 5,708px at 390px (before: 18,970px). With an older plugin or an empty ledger the page stays as in 5.1.1. The Studio still owns order, visibility and copy.
   - On a phone: a choice in the search closes the keyboard, "Done" leaves the matches there to tap, a finger that slides along the Wall reads the years, the slider and the rows of The Race are large enough for a thumb, and a phone on its side shows the name and the whole Wall in one screen. CI of both repositories now runs these pages in WebKit, the engine of every browser on an iPhone. It found one fault that Chrome does not show: a tap on a match did nothing.
 - **Live:** Nothing from this entry. It was written before the deployment.
+  - Correction, same day: Oscars Ledger 2.12.0 (`cd40e37`, run 338816) is live since 21:27 UTC, and Theme 5.2.0 (`2bc2caa`, run 338818) since 21:30 UTC, with one edge cache purge after it. Seven Oscars pages were checked on the live site at 320, 390, 844 and 1024px with their real portraits and posters: no script error, no broken picture, and no page scrolls sideways.
 - **Holding:** Dalton approved both on 2026-12-23 and asked for a phone check first. The plugin merges and deploys first, then the theme, then one edge cache purge.
 - **Next:** Deploy, then look at `/oscars/`, the four new pages and one ceremony page with real posters. The posters were checked here from the site's own files; portraits from TMDB were not.
 - **Found, not fixed:** The timeline and the duels in `assets/js/lunara-oscars-portal-live.js` serve only a plugin before 2.12.0. They can go after 2.12.0 is live. The research section prints the same four links twice, and its poster of Train Dreams is the Ukrainian one (media library).
