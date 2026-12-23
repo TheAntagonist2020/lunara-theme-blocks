@@ -2033,7 +2033,7 @@ body.lunara-oscars-portal-page :is(.lunara-ceremony-winner-copy, .lunara-oscars-
     border-radius: 0;
     background: #050b12;
     color: #fafbfc;
-    font-size: 0.9375rem;
+    font-size: 1rem; /* An iPhone zooms into a field with smaller letters. */
 }
 
 .lunara-op-board-count {
@@ -2061,6 +2061,11 @@ body.lunara-oscars-portal-page :is(.lunara-ceremony-winner-copy, .lunara-oscars-
     width: 100% !important;
     max-width: 1360px !important;
     margin-inline: auto !important;
+}
+
+/* Two quick taps on a control press twice; they do not zoom the page. */
+#primary.lunara-oscars-portal :is(button, summary, input, .lunara-oscars-portal-actions a) {
+    touch-action: manipulation;
 }
 
 /* The page already has its gutter and its rhythm. */

@@ -7,7 +7,8 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { execFileSync } = require('node:child_process');
-const { chromium } = require('playwright-core');
+// LUNARA_BROWSER_ENGINE=webkit runs the same checks in the engine of Safari, which every browser on an iPhone uses.
+const engine = require('playwright-core')[process.env.LUNARA_BROWSER_ENGINE || 'chromium'];
 
 const root = path.resolve(__dirname, '..');
 const read = file => fs.readFileSync(path.join(root, file), 'utf8');
@@ -55,7 +56,8 @@ const row = (page, selector) => page.$eval(selector, rail => {
 const settle = page => page.evaluate(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done))));
 
 (async () => {
-    browser = await chromium.launch({ headless: true, executablePath: process.env.LUNARA_BROWSER_EXECUTABLE || ['C:/Program Files/Google/Chrome/Application/chrome.exe', '/usr/bin/google-chrome'].find(fs.existsSync) });
+    const chrome = process.env.LUNARA_BROWSER_EXECUTABLE || ['C:/Program Files/Google/Chrome/Application/chrome.exe', '/usr/bin/google-chrome'].find(fs.existsSync);
+    browser = await engine.launch({ headless: true, ...(engine.name() === 'chromium' ? { executablePath: chrome } : {}) });
     try {
         // 1. The rows on a desktop.
         let { page, done } = await open();
@@ -130,6 +132,7 @@ const settle = page => page.evaluate(() => new Promise(done => requestAnimationF
                     if (parseFloat(style.fontSize) < 13) found.push(`${name(node)} is set in ${style.fontSize}`);
                     if (parseFloat(style.borderRadius)) found.push(`${name(node)} has round corners`);
                 });
+                document.querySelectorAll('#primary input').forEach(node => { if (parseFloat(getComputedStyle(node).fontSize) < 16) found.push(`${node.className} makes an iPhone zoom in`); });
                 return found;
             });
             same(faults, [], `${width}px`);
