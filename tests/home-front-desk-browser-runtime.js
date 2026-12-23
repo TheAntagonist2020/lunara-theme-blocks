@@ -1,6 +1,6 @@
 'use strict';
 // The Home Full-Bleed Widescreen Cinema Stage (3.4.0) in the real public
-// cascade with JavaScript off. Checks the Live Wire & Dateline bar, the Gold
+// cascade with JavaScript off. Checks the lead story under the header, the Gold
 // Eclipse Ring + custom-typeset LUNARA FILM lockup, the 100vw Now Showing lead
 // frame & Unison sizes="100vw", the docked Story Reel slates (zero gold-on-gold
 // hover/active!), and the edge-to-edge 3-pillar cinema marquee doors.
@@ -91,15 +91,13 @@ const assert = (ok, message, detail) => { checks++; if (!ok) { console.error(JSO
                     masthead: r('.lunara-home-masthead'),
                     stage: r('.lunara-home-cinema-stage'),
                     header: r('.lunara-header'), headerBrand: (() => { const e = document.querySelector('.lunara-header-brand'); return e ? getComputedStyle(e).visibility : null; })(), headerSearch: r('.lunara-header-search'), headerMenu: r('.lunara-header-burger'), searchControls: document.querySelectorAll('[data-lunara-search-open]').length,
-                    dateline: r('.lunara-home-program-dateline'), wire: r('.lunara-home-cover-wire'), identity: r('.lunara-home-masthead-identity'), lead, coverDesk: r('.lunara-home-cover-desk'), routes: r('.lunara-home-masthead-routes'), doors,
+                    dateline: r('.lunara-home-program-dateline'), identity: r('.lunara-home-masthead-identity'), lead, coverDesk: r('.lunara-home-cover-desk'), routes: r('.lunara-home-masthead-routes'), doors,
                     leadMediaWidth: sourceWidth(document.querySelector('.lunara-home-front-desk-lead-media')),
                     leadFrame: r('.lunara-home-front-desk-lead .lunara-home-front-desk-frame'), leadText: r('.lunara-home-front-desk-text'), leadCta: r('.lunara-home-front-desk-cta'),
                     leadCtaColor: getComputedStyle(document.querySelector('.lunara-home-front-desk-cta')).color,
                     leadCtaBg: getComputedStyle(document.querySelector('.lunara-home-front-desk-cta')).backgroundColor,
                     filmFont: getComputedStyle(film).fontFamily, filmSize: parseFloat(getComputedStyle(film).fontSize), takeStyle: getComputedStyle(take).fontStyle, takeFont: getComputedStyle(take).fontFamily,
                     copySize: parseFloat(getComputedStyle(document.querySelector('.lunara-home-front-desk-copy')).fontSize),
-                    datelineSize: Math.min(...[...document.querySelectorAll('.lunara-home-program-dateline-items span')].map(e => parseFloat(getComputedStyle(e).fontSize))),
-                    datelineDots: [...document.querySelectorAll('.lunara-home-program-dateline-items span')].map(e => getComputedStyle(e, '::after').content),
                     searchBox: r('.lunara-home-program-search'),
                     emptyFrames: [...document.querySelectorAll('.lunara-home-front-desk-frame, .lunara-home-door-frame')].filter(f => !f.querySelector('img')).length,
                     ringCrop,
@@ -117,8 +115,7 @@ const assert = (ok, message, detail) => { checks++; if (!ok) { console.error(JSO
             const label = `front desk@${width}`;
             assert(d.scroll <= width + 1, `${label}: no document overflow`, d);
             assert(Math.abs(d.masthead.width - width) <= 1, `${label}: masthead spans 100vw`, d);
-            assert(d.dateline.bottom <= d.stage.top + 1, `${label}: Live Wire dateline bar sits cleanly above streamlined cinema stage`, d);
-            assert(d.wire !== null && d.wire.height > 0 && d.dateline.height <= 52, `${label}: Live Wire renders as a razor-thin single-line bar (<=52px) with zero multi-line wrapping`, { dateline: d.dateline, wire: d.wire });
+            assert(d.dateline === null && Math.abs(d.stage.top - d.header.bottom) <= 1.1, `${label}: the lead story starts directly under the header, with no bar between them`, { stage: d.stage, header: d.header, dateline: d.dateline });
             assert(d.identity === null && d.coverDesk === null && d.routes === null && d.doors.length === 0, `${label}: streamlined default omits duplicate hero logo, 3-tab story switcher, and 3-photo doors wall`, { identity: d.identity, coverDesk: d.coverDesk, routes: d.routes });
             assert(d.stage.height >= 340 && d.stage.height <= 580, `${label}: streamlined hero stays compact and balanced (${Math.round(d.stage.height)}px)`, d.stage);
             assert(d.emptyFrames === 0, `${label}: zero empty media frames`, d);
@@ -127,10 +124,7 @@ const assert = (ok, message, detail) => { checks++; if (!ok) { console.error(JSO
             assert(d.filmFont.includes('Tiempos Headline') && d.takeStyle === 'italic' && d.takeFont.startsWith('"Tiempos Text"') && d.filmSize >= 32 && d.copySize >= 15 && d.leadCta.height >= 44, `${label}: legible Tiempos Headline, deck, and 44px review action`, d);
             assert(d.leadCtaColor === 'rgb(5, 11, 18)' && d.leadCtaBg === 'rgb(201, 169, 97)', `${label}: primary hero CTA pairs #050b12 dark ink with #c9a961 Oscar Gold`, d);
             assert(d.headerBrand === 'visible' && d.searchBox === null && d.searchControls === 1 && d.headerSearch.height >= 44 && d.headerMenu.height >= 44, `${label}: header shows consistent LUNARA FILM brand on Home and keeps the single Search control`, d);
-            assert(d.header.height >= (width > 1020 ? 64 : 56) && d.header.height <= (width > 1020 ? 64 : 56) + 1 && d.dateline.top >= d.header.bottom - 1.1, `${label}: the cover header is a ${width > 1020 ? 64 : 56}px bar and the masthead starts flush under it`, d);
-            if (width > 1120) {
-                assert(d.datelineSize >= 13 && d.datelineDots.slice(0, -1).every(c => c.includes('·')) && !d.datelineDots.at(-1).includes('·'), `${label}: wide desktop dateline meets the 13px floor with middle dots between items`, d);
-            }
+            assert(d.header.height >= (width > 1020 ? 64 : 56) && d.header.height <= (width > 1020 ? 64 : 56) + 1 && d.masthead.top >= d.header.bottom - 1.1, `${label}: the cover header is a ${width > 1020 ? 64 : 56}px bar and the masthead starts flush under it`, d);
             assert(d.sectionRule.bg === 'rgba(201, 169, 97, 0.28)' && Math.abs(d.sectionRule.h - 1) < .6 && d.sectionRule.titleFont.includes('Tiempos Headline') && d.sectionRule.titleWeight === '400', `${label}: a Home section opens on the gold hairline with a Tiempos Headline title`, d);
             assert(d.sectionRule.titleSize >= (width >= 1440 ? 56 : 34) && d.sectionRule.kickerSize >= 15 && d.sectionRule.summarySize >= 17 && d.sectionRule.h3Size >= 21, `${label}: section titles ${width >= 1440 ? 56 : 34}px or larger, kickers 15px, summaries 17px, card titles 21px`, d.sectionRule);
             await assertSquareSurfaces(page, label);

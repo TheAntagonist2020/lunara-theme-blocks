@@ -43,7 +43,7 @@
 		{
 			label: __( 'Homepage sections', 'lunara-film' ),
 			items: [
-				{ name: 'lunara/home-masthead', label: __( 'Masthead', 'lunara-film' ), desc: __( 'The top of Home: the live wire and the lead story.', 'lunara-film' ), icon: 'cover-image' },
+				{ name: 'lunara/home-masthead', label: __( 'Masthead', 'lunara-film' ), desc: __( 'The top of Home: the lead story.', 'lunara-film' ), icon: 'cover-image' },
 				{ name: 'lunara/cinematic-hero', label: __( 'Cinematic Hero', 'lunara-film' ), desc: __( 'The rotating cinematic lead section.', 'lunara-film' ), icon: 'cover-image' },
 				{ name: 'lunara/latest-reviews', label: __( 'Latest Reviews', 'lunara-film' ), desc: __( 'The curated or newest-first homepage Reviews shelf.', 'lunara-film' ), icon: 'star-filled' },
 				{ name: 'lunara/journal-lane', label: __( 'Journal Lane', 'lunara-film' ), desc: __( 'The homepage Journal lead and supporting cards.', 'lunara-film' ), icon: 'editor-ul' },

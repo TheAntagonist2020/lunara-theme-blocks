@@ -43,7 +43,7 @@ function lunara_page_block_specs() {
 	return array(
 		'lunara/home-masthead'          => array(
 			'title'       => __( 'Home: Masthead', 'lunara-film' ),
-			'description' => __( 'The top of the Home page: the live wire and the lead story.', 'lunara-film' ),
+			'description' => __( 'The top of the Home page: the lead story.', 'lunara-film' ),
 			'icon'        => 'cover-image',
 			'render'      => 'lunara_section_home_masthead',
 			'group'       => 'home',

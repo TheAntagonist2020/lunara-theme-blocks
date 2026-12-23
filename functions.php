@@ -16056,29 +16056,8 @@ if ( ! function_exists( 'lunara_render_homepage_journal_lane' ) ) {
 			return '';
 		}
 
-		$lead_item     = $newsroom_items[0];
-		$wire_stack    = array_slice( $newsroom_items, 1 );
-		$latest_id     = (int) $lead_item['post_id'];
-		$latest_update = ( $latest_id > 0 && function_exists( 'get_the_modified_date' ) ) ? get_the_modified_date( 'M j, g:i A', $latest_id ) : $lead_item['date_label'];
-		$today_ymd     = function_exists( 'current_time' ) ? (string) current_time( 'Y-m-d' ) : gmdate( 'Y-m-d' );
-		$today_count   = 0;
-		$desk_types    = array();
-		foreach ( $newsroom_items as $ni ) {
-			if ( '' !== $ni['ymd'] && $ni['ymd'] === $today_ymd ) {
-				++$today_count;
-			}
-			if ( '' !== trim( $ni['type'] ) ) {
-				$desk_types[] = trim( $ni['type'] );
-			}
-		}
-		$desk_type_label = implode( ' / ', array_slice( array_values( array_unique( $desk_types ) ), 0, 3 ) );
-		if ( $today_count > 0 ) {
-			$today_label = function_exists( '_n' )
-				? sprintf( _n( '%d filed today', '%d filed today', $today_count, 'lunara-film' ), $today_count )
-				: sprintf( '%d filed today', $today_count );
-		} else {
-			$today_label = __( '3x daily cadence active', 'lunara-film' );
-		}
+		$lead_item  = $newsroom_items[0];
+		$wire_stack = array_slice( $newsroom_items, 1 );
 
 		ob_start();
 		?>
@@ -16089,14 +16068,6 @@ if ( ! function_exists( 'lunara_render_homepage_journal_lane' ) ) {
 					<h2 class="lunara-home-section-title"><?php echo esc_html( $heading ); ?></h2>
 				</div>
 				<a class="lunara-section-link" href="<?php echo esc_url( $button_url ); ?>"><?php echo esc_html( $button_label ); ?> <span aria-hidden="true">&rarr;</span></a>
-			</div>
-
-			<div class="lunara-journal-home-deskbar" aria-label="<?php esc_attr_e( 'Journal desk status', 'lunara-film' ); ?>">
-				<span class="lunara-pillar-desk-fresh<?php echo $today_count > 0 ? ' is-live' : ''; ?>"><span class="lunara-pillar-desk-mark" aria-hidden="true"></span><strong><?php esc_html_e( 'Latest file:', 'lunara-film' ); ?></strong> <?php echo esc_html( $latest_update ); ?></span>
-				<span><strong><?php esc_html_e( 'Cadence:', 'lunara-film' ); ?></strong> <?php echo esc_html( $today_label ); ?></span>
-				<?php if ( '' !== $desk_type_label ) : ?>
-					<span><strong><?php esc_html_e( 'Desk mix:', 'lunara-film' ); ?></strong> <?php echo esc_html( $desk_type_label ); ?></span>
-				<?php endif; ?>
 			</div>
 
 			<div class="lunara-journal-home-grid is-newsroom-split" aria-label="Lunara Film Journal homepage stories">

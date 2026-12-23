@@ -6,40 +6,7 @@
  */
 
 /* lunara-journal-desk-polish */
-body .lunara-journal-home-deskbar {
-				display: flex !important;
-				flex-wrap: wrap !important;
-				align-items: center;
-				gap: 10px 18px;
-				margin: 18px 0 22px;
-				padding: 12px 14px;
-				border: 1px solid rgba(224,196,129,.16) !important;
-				border-radius: 0 !important;
-				background: rgba(9,20,34,.72) !important;
-				color: rgba(233,240,247,.86) !important;
-			}
-
-			body .lunara-journal-home-deskbar span {
-				display: inline-flex !important;
-				align-items: baseline;
-				gap: 7px;
-				min-width: 0 !important;
-				font-size: .88rem;
-				line-height: 1.35;
-			}
-
-			body .lunara-journal-home-deskbar strong {
-				color: rgba(224,196,129,.95) !important;
-				font-size: 0.8125rem;
-				letter-spacing: 0;
-				text-transform: uppercase;
-			}
-
-			body .lunara-journal-home-deskbar strong::after {
-				content: none !important;
-			}
-
-			body .lunara-archive-sort {
+body .lunara-archive-sort {
 				display: flex !important;
 				flex-wrap: wrap !important;
 				gap: 10px;
@@ -109,18 +76,6 @@ body .lunara-journal-home-deskbar {
 			body .lunara-journal-card-provenance-pill.is-carousel {
 				background: transparent !important;
 				color: rgba(255,247,224,.96) !important;
-			}
-
-			@media (max-width: 720px) {
-				body .lunara-journal-home-deskbar {
-					align-items: stretch;
-					gap: 8px;
-				}
-
-				body .lunara-journal-home-deskbar span {
-					width: 100% !important;
-					justify-content: space-between;
-				}
 			}
 
 /* lunara-os-responsive-guardrails */

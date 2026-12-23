@@ -56,8 +56,8 @@ test('sliced route CSS preserves computed styles and geometry across viewports',
             {
                 bucket: 'home',
                 bodyClass: 'home page-template-front-page',
-                html: '<main><section class="lunara-home-section lunara-home-slot-dispatch"><div class="lunara-journal-home-deskbar"><span class="lunara-pillar-desk-fresh is-live"><span class="lunara-pillar-desk-mark"></span><strong>Latest file:</strong> Today</span></div></section></main>',
-                selector: '.lunara-journal-home-deskbar',
+                html: '<main><section class="lunara-home-section lunara-home-slot-dispatch"><article class="lunara-journal-home-card is-lead"><h3 class="lunara-journal-home-card-title">A Journal story</h3></article></section></main>',
+                selector: '.lunara-journal-home-card-title',
             },
             {
                 bucket: 'reviews',

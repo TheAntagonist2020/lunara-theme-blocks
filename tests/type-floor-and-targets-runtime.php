@@ -36,7 +36,7 @@ $header = floor_read( 'inc/header-command.php' );
 floor_assert( floor_declared( floor_block( $header, preg_quote( '.lunara-header-nav a, .lunara-header-nav-link', '/' ), 'font-size' ), 'font-size' ) >= 13, 'The header navigation links are at least 13px (were 12.8px).' );
 
 $home_modules = floor_read( 'assets/css/lunara-home-modules.css' );
-floor_assert( floor_declared( floor_block( $home_modules, preg_quote( 'body.home .lunara-home-program.is-cover .lunara-home-program-dateline-items', '/' ), 'font-size' ), 'font-size' ) >= 13, 'The Home cover dateline is at least 13px (was 12px).' );
+floor_assert( floor_declared( floor_block( $home_modules, preg_quote( 'body.home .lunara-home-program-dateline-items', '/' ), 'font-size' ), 'font-size' ) >= 13, 'The Home dateline is at least 13px.' );
 
 $review_single = floor_read( 'assets/css/lunara-review-single.css' );
 foreach ( array( 'body.single-review .lunara-review-single-debrief .lunara-debrief-list--signature li strong', 'html body.single-review .lunara-review-single-page .lunara-review-single-debrief .lunara-debrief-list--signature li strong' ) as $selector ) {

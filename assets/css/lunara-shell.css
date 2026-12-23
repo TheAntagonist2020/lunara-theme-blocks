@@ -3765,35 +3765,6 @@ body.lunara-oscars-portal-page .lunara-oscars-rotating-winners-section .lunara-c
         opacity: 0.34 !important;
     }
 
-    body.home .lunara-journal-home-deskbar {
-        display: grid !important;
-        grid-template-columns: 1fr !important;
-        gap: 8px !important;
-        width: calc(100vw - 32px) !important;
-        max-width: calc(100vw - 32px) !important;
-        margin-inline: auto !important;
-        overflow: visible !important;
-        box-sizing: border-box !important;
-    }
-
-    body.home .lunara-journal-home-deskbar span {
-        display: grid !important;
-        grid-template-columns: minmax(0, auto) minmax(0, 1fr) !important;
-        gap: 10px !important;
-        align-items: baseline !important;
-        width: 100% !important;
-        min-width: 0 !important;
-        max-width: 100% !important;
-        overflow: visible !important;
-        text-align: left !important;
-    }
-
-    body.home .lunara-journal-home-deskbar span > :last-child,
-    body.home .lunara-journal-home-deskbar span {
-        overflow-wrap: anywhere !important;
-        white-space: normal !important;
-    }
-
     body.home .lunara-latest-reviews-section .lunara-review-grid,
     body.home .lunara-journal-home-grid,
     body.home .lunara-oscar-facts-track {

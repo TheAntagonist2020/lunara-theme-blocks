@@ -64,10 +64,11 @@ and links to the owning Review editor. This does not alter pairing content.
   Career Context blue), which the role label shares, and nothing else painted.
   Neither layout uses a painted container inside another.
 - The Home masthead opens as a full-bleed (`100vw`) Widescreen Cinema Stage on
-  Deep Theater Obsidian (`#050b12`). A top Live Wire and dateline bar pairs
-  pulsing timestamped Journal dispatches on the left with the publication
-  dateline (place, month, review count, and "Updated today" when moved today)
-  on the right. Inside the stage, the brand signature sits top-left — pairing
+  Deep Theater Obsidian (`#050b12`). The lead story starts directly under the
+  header. Do not put a news ticker, a dateline bar or a status box above it or
+  above the Journal stories: the Live Wire and the Journal desk bar were
+  retired in 5.2.2 because they repeated the stories next to them. Inside the
+  stage, the brand signature sits top-left — pairing
   the bundled sculpted brushed-gold 5-blade crescent-aperture mark
   (`assets/images/lunara-film-icon-160.png` / `320.png`, overridden only by an
   intentional square/icon `custom_logo` upload and accompanied by the `#020611`

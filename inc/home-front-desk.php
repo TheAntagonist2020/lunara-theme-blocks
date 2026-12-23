@@ -2,13 +2,14 @@
 /**
  * Home front desk (3.2.119): the masthead as a printed program.
  *
- * The dateline and wordmark introduce Now Showing. Its lead review and
- * landscape still sit above the Reviews, Journal, and Oscars doors. Review
- * headlines split into the film and the take, as on the Review page.
+ * The lead story and its landscape still open the page, above the Reviews,
+ * Journal, and Oscars doors. Review headlines split into the film and the
+ * take, as on the Review page.
  * Site Studio and Customizer settings keep their meaning:
  * logo sizes, masthead padding and gap, density and route-door prominence and
- * height. The former live signal bar and the Journal/Ledger signal cards are
- * retired; Journal and the Ledger keep their doors and their own sections.
+ * height. The former live signal bar, the Journal/Ledger signal cards and the
+ * Live Wire (5.2.2) are retired: each one repeated the lead story. The dateline
+ * prints only when the cover is off, beside that masthead's Search.
  *
  * @package Lunara_Film
  */
@@ -242,106 +243,6 @@ function lunara_home_front_door_film_name( $title ) {
 }
 
 /**
- * Recent Journal wire headlines + timestamps for the cover's Live Journal Wire strip.
- *
- * Runs before lunara_get_home_front_door_journal() so the single-entry door query
- * contract remains untouched.
- *
- * @param int $limit Max wire entries.
- * @return array<int,array{post_id:int,title:string,url:string,time:string,image:string}>
- */
-function lunara_get_home_front_door_wire_items( $limit = 3 ) {
-	$limit = max( 1, min( 4, absint( $limit ) ) );
-	$items = array();
-
-	if ( class_exists( 'Lunara_Journal_Publishing' ) && method_exists( 'Lunara_Journal_Publishing', 'status' ) ) {
-		$status = Lunara_Journal_Publishing::status();
-		$recent = is_array( $status['recent_published'] ?? null ) ? $status['recent_published'] : array();
-		foreach ( array_slice( $recent, 0, $limit ) as $entry ) {
-			if ( ! is_array( $entry ) ) {
-				continue;
-			}
-			$title = trim( wp_strip_all_tags( (string) ( $entry['title'] ?? '' ) ) );
-			$url   = trim( (string) ( $entry['url'] ?? ( $entry['permalink'] ?? '' ) ) );
-			if ( '' === $title || '' === $url ) {
-				continue;
-			}
-			$ts   = trim( (string) ( $entry['published_at'] ?? ( $entry['date'] ?? '' ) ) );
-			$time = '';
-			if ( '' !== $ts ) {
-				$unix = strtotime( $ts );
-				if ( false !== $unix ) {
-					$time = function_exists( 'wp_date' ) ? (string) wp_date( 'M j · g:i A', $unix ) : gmdate( 'M j · g:i A', $unix );
-				}
-			}
-			$items[] = array(
-				'post_id' => absint( $entry['id'] ?? ( $entry['post_id'] ?? 0 ) ),
-				'title'   => $title,
-				'url'     => $url,
-				'time'    => $time,
-				'image'   => trim( (string) ( $entry['image_url'] ?? ( $entry['thumbnail'] ?? '' ) ) ),
-			);
-		}
-		if ( ! empty( $items ) ) {
-			return $items;
-		}
-	}
-
-	if ( ! class_exists( 'WP_Query' ) ) {
-		return array();
-	}
-
-	$query = new WP_Query(
-		array(
-			'post_type'           => 'journal',
-			'post_status'         => 'publish',
-			'posts_per_page'      => $limit,
-			'no_found_rows'       => true,
-			'ignore_sticky_posts' => true,
-		)
-	);
-	if ( empty( $query->posts ) || ! is_array( $query->posts ) ) {
-		return array();
-	}
-
-	foreach ( array_slice( $query->posts, 0, $limit ) as $post ) {
-		if ( ! ( $post instanceof WP_Post ) ) {
-			continue;
-		}
-		$title = trim( wp_strip_all_tags( (string) get_the_title( $post ) ) );
-		$url   = trim( (string) get_permalink( $post ) );
-		if ( '' === $title || '' === $url ) {
-			continue;
-		}
-		$time = '';
-		if ( ! empty( $post->post_date ) ) {
-			$unix = strtotime( (string) $post->post_date );
-			if ( false !== $unix ) {
-				$time = function_exists( 'wp_date' ) ? (string) wp_date( 'M j · g:i A', $unix ) : gmdate( 'M j · g:i A', $unix );
-			}
-		} elseif ( function_exists( 'get_the_date' ) ) {
-			$time = trim( (string) get_the_date( 'M j', $post ) );
-		}
-		$img_id = function_exists( 'get_post_thumbnail_id' ) ? absint( get_post_thumbnail_id( $post->ID ) ) : 0;
-		if ( ! $img_id && function_exists( 'lunara_get_journal_visual_context' ) ) {
-			$jctx   = lunara_get_journal_visual_context( $post->ID );
-			$img_id = absint( $jctx['attachment_id'] ?? 0 );
-		}
-		$img = ( $img_id && function_exists( 'wp_get_attachment_image_url' ) ) ? trim( (string) wp_get_attachment_image_url( $img_id, 'full' ) ) : '';
-
-		$items[] = array(
-			'post_id' => absint( $post->ID ),
-			'title'   => $title,
-			'url'     => $url,
-			'time'    => $time,
-			'image'   => $img,
-		);
-	}
-
-	return $items;
-}
-
-/**
  * The newest published Journal entry, for the Journal door (3.2.161).
  *
  * @return array{post_id:int,title:string,url:string,image:string,image_id:int}
@@ -544,7 +445,6 @@ function lunara_render_home_front_door() {
 	$prominence   = lunara_home_select_setting( 'lunara_home_route_card_prominence', 'strong', array( 'quiet', 'standard', 'strong' ) );
 	$lead         = lunara_get_home_front_door_lead();
 	$lead_image   = lunara_home_front_door_lead_image( $lead );
-	$wire_items   = lunara_get_home_front_door_wire_items( 3 );
 	$journal      = lunara_get_home_front_door_journal();
 	$oscars       = lunara_get_home_front_door_oscars();
 	$counts       = function_exists( 'wp_count_posts' ) ? wp_count_posts( 'review' ) : null;
@@ -565,7 +465,6 @@ function lunara_render_home_front_door() {
 
 	// Visibility toggles (4.9.0): keep Homepage lean and uncluttered by default,
 	// while giving Dalton one-click Customizer checkboxes for every masthead band.
-	$show_live_wire      = function_exists( 'get_theme_mod' ) ? (bool) get_theme_mod( 'lunara_home_show_live_wire', true ) : true;
 	$show_hero_logo      = function_exists( 'get_theme_mod' ) ? (bool) get_theme_mod( 'lunara_home_show_hero_logo', false ) : false;
 	$show_cover_switcher = function_exists( 'get_theme_mod' ) ? (bool) get_theme_mod( 'lunara_home_show_cover_switcher', false ) : false;
 	$show_section_doors  = function_exists( 'get_theme_mod' ) ? (bool) get_theme_mod( 'lunara_home_show_section_doors', false ) : false;
@@ -789,29 +688,10 @@ function lunara_render_home_front_door() {
 	?>
 	<section class="<?php echo $section_classes; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>" aria-labelledby="lunara-home-masthead-title">
 		<div class="lunara-home-masthead-panel">
-			<?php if ( $show_live_wire ) : ?>
-			<div class="lunara-home-program-dateline lunara-home-live-wire-bar">
-				<?php if ( ! empty( $wire_items ) ) : ?>
-					<div class="lunara-home-cover-wire" aria-label="<?php esc_attr_e( 'Live from the Journal', 'lunara-film' ); ?>">
-						<span class="lunara-home-cover-wire-kicker"><span class="lunara-home-cover-wire-dot" aria-hidden="true"></span><?php esc_html_e( 'Live Wire', 'lunara-film' ); ?></span>
-						<ul class="lunara-home-cover-wire-list" role="list">
-							<?php foreach ( $wire_items as $wire_item ) : ?>
-								<li class="lunara-home-cover-wire-item">
-									<a class="lunara-home-cover-wire-link" href="<?php echo esc_url( $wire_item['url'] ); ?>">
-										<?php if ( '' !== $wire_item['time'] ) : ?>
-											<span class="lunara-home-cover-wire-time"><?php echo esc_html( $wire_item['time'] ); ?></span>
-										<?php endif; ?>
-										<span class="lunara-home-cover-wire-headline"><?php echo esc_html( $wire_item['title'] ); ?></span>
-									</a>
-								</li>
-							<?php endforeach; ?>
-						</ul>
-					</div>
-				<?php endif; ?>
+			<?php if ( ! $cover ) : ?>
+			<div class="lunara-home-program-dateline">
 				<p class="lunara-home-program-dateline-items"><?php echo implode( '', array_map( static function ( $item ) { return '<span>' . esc_html( $item ) . '</span>'; }, $dateline ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></p>
-				<?php if ( ! $cover ) : ?>
 				<button type="button" class="lunara-home-program-search" data-lunara-search-open><?php esc_html_e( 'Search', 'lunara-film' ); ?></button>
-				<?php endif; ?>
 			</div>
 			<?php endif; ?>
 
