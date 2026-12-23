@@ -194,7 +194,7 @@ if ( ! function_exists( 'lunara_trailer_retired_placement_guard' ) ) {
 	/**
 	 * Store "end" when a program writes the retired default placement.
 	 *
-	 * "after_first_paragraph" was the default until 2026-11. Tools that file
+	 * "after_first_paragraph" was the default until 4.8.5 (2026-12-21). Tools that file
 	 * drafts over REST or MCP still send it, which overrides the current
 	 * default. Two writes keep the value: the Trailer box on the edit screen,
 	 * where Dalton chooses it, and an entry that already holds it.
