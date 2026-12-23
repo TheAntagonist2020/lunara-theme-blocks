@@ -63,6 +63,7 @@ function wall_reviews(): array {
 	$reviews[134]['imdb']   = $reviews[104]['imdb'];
 	$reviews[133]['imdb']   = '';
 	$reviews[132]['poster'] = 'https://example.test/wp-content/uploads/2026/10/still-132.jpg';
+	$reviews[131]['director'] = 'Director 131 | Writer: Someone Else (from a novel)';
 	return $reviews;
 }
 
@@ -268,6 +269,7 @@ same( array( wall_row( 136 )[4], wall_row( 135 )[2] ), array( 0, 0 ), 'No score 
 same( wall_row( 134 )[6], wall_row( 104 )[6], 'Two reviews of one film are one film' );
 same( wall_row( 133 )[6], 'r133', 'A review without a film number has its own' );
 yes( false !== strpos( wall_row( 132 )[7], '/still-132.jpg?resize=342%2C513' ), 'An upload is cropped to the shape of a poster' );
+same( wall_row( 131 )[3], 'Director 131', 'A writer who is named beside the director is left out' );
 same( lunara_review_wall_state()['names'], array( array( 'Coal', 'Coal' ), array( 'de la Cruz', 'de la Cruz' ), array( 'Iris Vale', 'Iris Vale' ), array( 'North', 'North' ) ), 'The four directors with the most reviews, and the newest review wins a tie. Two people who always work together are one name; a name that two people have is full' );
 
 $drawn = function_exists( 'imagecreatetruecolor' );

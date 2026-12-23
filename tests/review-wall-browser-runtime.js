@@ -123,11 +123,11 @@ async function touch(page, points) {
         for (const [x, y] of points.slice(1)) await send('touchMove', [{ x, y }]);
         await send('touchEnd', []);
     } else {
-        await page.evaluate(list => {
+        await page.evaluate(async list => {
             const canvas = document.querySelector('.lunara-review-wall-canvas');
             const send = (type, [clientX, clientY], Kind = PointerEvent) => canvas.dispatchEvent(new Kind(type, { bubbles: true, cancelable: true, clientX, clientY, pointerType: 'touch', isPrimary: true }));
             send('pointerdown', list[0]);
-            list.slice(1).forEach(point => send('pointermove', point));
+            for (const point of list.slice(1)) { send('pointermove', point); await new Promise(requestAnimationFrame); }
             send('pointerup', list[list.length - 1]);
             if (list.length === 1) send('click', list[0], MouseEvent);
         }, points);

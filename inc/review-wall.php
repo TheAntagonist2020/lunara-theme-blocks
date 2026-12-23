@@ -143,7 +143,8 @@ function lunara_review_wall_row( $post ) {
 		'film'     => trim( $headline[0] ),
 		'take'     => isset( $headline[2] ) ? $headline[2] : '',
 		'year'     => $year > 1880 && $year < 2100 ? $year : 0,
-		'director' => trim( wp_strip_all_tags( html_entity_decode( lunara_get_review_display_meta( $id, '_lunara_director' ), ENT_QUOTES | ENT_HTML5, 'UTF-8' ) ) ),
+		// Some reviews name the writer too: "Director | Writer: …".
+		'director' => trim( explode( '|', wp_strip_all_tags( html_entity_decode( lunara_get_review_display_meta( $id, '_lunara_director' ), ENT_QUOTES | ENT_HTML5, 'UTF-8' ) ) )[0] ),
 		'score'    => is_numeric( $score ) ? round( max( 0, min( 5, (float) $score ) ) * 2 ) / 2 : 0,
 		'url'      => wp_make_link_relative( get_permalink( $post ) ),
 		// Two reviews of one film are one film to a reader who has seen it.
