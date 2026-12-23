@@ -1178,6 +1178,12 @@ if ( ! function_exists( 'lunara_render_footer_link_list' ) ) {
  * The active Lunara footer shell and its canonical shared-editor link lists.
  */
 function lunara_render_custom_footer() {
+    // 5.1.0: the Site Editor may hold its own footer (inc/site-editor.php).
+    $site_editor_footer = function_exists( 'lunara_site_editor_part' ) ? lunara_site_editor_part( 'footer' ) : null;
+    if ( null !== $site_editor_footer ) {
+        echo $site_editor_footer; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- rendered blocks.
+        return;
+    }
     $state      = lunara_site_studio_footer_read_state();
     // Links-only edits preserve existing raw copy, including long legacy text.
     // Use the same defaults as Studio without rewriting or truncating saved mods.

@@ -25,6 +25,16 @@ there; `AGENTS.md` is the single canonical copy.)
 
 ---
 
+## 2026-12-23 — The Site Editor: header, footer and every template (Theme 5.1.0)
+
+- **Shipped:** Theme 5.1.0 (`inc/site-editor.php`, `inc/html-slices.php`, `templates/`, `parts/`). Appearance, Editor changes the header, the footer, and the layout of Home, pages, reviews, Journal articles, archives, Search and 404 by drag and drop. While no template is saved, a visitor gets the same HTML as before. A saved template moves the sections that the PHP template prints; "Reset" in the Site Editor brings the shipped layout back. `/oscars/*` keeps its layout and shares the header and footer.
+- **Live:** Theme 5.0.0 (`d346ff3`) since 2026-12-23 17:32 UTC. The content of 8 public routes matched 4.9.0 after the edge cache purge. 5.1.0 is not deployed.
+- **Holding:** PR 387 (5.0.1) and this change both edit `style.css`. The second one to merge takes `main` first; the version never goes down.
+- **Next:** Deploy 5.1.0 on Dalton's word, purge the edge cache last. Then Dalton opens Appearance, Editor and moves one section.
+- **Found, not fixed:** Dalton has not confirmed the page editor in the live wp-admin yet; all editor checks ran on a test copy.
+
+---
+
 ## 2026-12-23 — Every page edits by drag and drop (Theme 5.0.0)
 
 - **Shipped:** Theme 5.0.0, the page canvas (`inc/page-canvas.php`, `inc/page-blocks.php`, `inc/page-sections.php`). Home, About, Debrief, Editorial Policy, plain pages, and the Reviews and Journal archives edit in the block editor. A page changes only after "Load this page into blocks" and Save. The switch off, or a Revision, brings the fixed layout back. `/oscars/*`, `/awards-tracker/` and `/search/` take no part.

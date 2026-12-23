@@ -90,6 +90,146 @@
         } );
     } );
 
+    /* ------------------------------------------------- The page's styles ---- */
+
+    var publicPages = {};
+
+    /** The visitor's version of a page: its document, its stylesheets in order, and its body classes. */
+    function readPublicPage( url ) {
+        publicPages[ url ] = publicPages[ url ] || fetch( url, { credentials: 'omit' } ).then( function ( response ) {
+            return response.text();
+        } ).then( function ( html ) {
+            var page = new DOMParser().parseFromString( html, 'text/html' );
+            // A visitor with JavaScript never sees what is inside <noscript>.
+            page.querySelectorAll( 'noscript' ).forEach( function ( node ) { node.remove(); } );
+            var sheets = Array.prototype.map.call( page.querySelectorAll( 'link[rel="stylesheet"][href], style' ), function ( node ) {
+                return node.tagName === 'LINK'
+                    ? { href: new URL( node.getAttribute( 'href' ), url ).href, media: node.getAttribute( 'media' ) || '' }
+                    : { css: node.textContent };
+            } );
+            return {
+                url: url,
+                page: page,
+                sheets: sheets,
+                classes: String( page.body.className ).split( /\s+/ ).filter( function ( name ) {
+                    return name && [ 'logged-in', 'admin-bar', 'customize-support' ].indexOf( name ) === -1;
+                } )
+            };
+        } ).catch( function () { return null; } );
+        return publicPages[ url ];
+    }
+
+    function keepClasses( node, classes ) {
+        var add = function () {
+            var missing = classes.filter( function ( name ) { return ! node.classList.contains( name ); } );
+            if ( missing.length ) { node.classList.add.apply( node.classList, missing ); }
+        };
+        var key = classes.join( ' ' );
+        if ( node.lunaraClassKey === key ) { return; }
+        if ( node.lunaraClasses ) {
+            // The Site Editor moved to another template: the last page's classes go.
+            node.lunaraClasses.disconnect();
+            node.classList.remove.apply( node.classList, node.lunaraClassKey.split( ' ' ) );
+        }
+        node.lunaraClassKey = key;
+        add();
+        node.lunaraClasses = new MutationObserver( add );
+        node.lunaraClasses.observe( node, { attributes: true, attributeFilter: [ 'class' ] } );
+    }
+
+    /*
+     * On the page a Home section is a child of the layout; here WordPress puts
+     * its block wrappers between them. "A > section" becomes "A section".
+     */
+    var LAYOUT_CHILD = /(\.lunara-front-page|:is\([^()]*\.lunara-front-page[^()]*\))\s*>\s*(?=[.:])/g;
+
+    function reachThroughWrappers( rules ) {
+        Array.prototype.forEach.call( rules, function ( rule ) {
+            if ( rule.selectorText && rule.selectorText.indexOf( '.lunara-front-page' ) !== -1 ) {
+                var wider = rule.selectorText.replace( LAYOUT_CHILD, '$1 ' );
+                if ( wider !== rule.selectorText ) { rule.selectorText = wider; }
+            }
+            if ( rule.cssRules && rule.cssRules.length ) { reachThroughWrappers( rule.cssRules ); }
+        } );
+    }
+
+    /** In an iframe the styles can go in untouched; there is no admin page to protect. */
+    function styleFrame( doc, publicPage ) {
+        if ( doc.documentElement.lunaraStyles === publicPage.url ) { return; }
+        doc.documentElement.lunaraStyles = publicPage.url;
+        doc.querySelectorAll( '[data-lunara-public]' ).forEach( function ( node ) { node.remove(); } );
+        publicPage.sheets.forEach( function ( sheet ) {
+            var node = doc.createElement( sheet.href ? 'link' : 'style' );
+            if ( sheet.href ) {
+                node.rel = 'stylesheet';
+                node.href = sheet.href;
+                if ( sheet.media ) { node.media = sheet.media; }
+                node.addEventListener( 'load', function () {
+                    try { reachThroughWrappers( node.sheet.cssRules ); } catch ( error ) { /* A stylesheet from another host stays as it is. */ }
+                } );
+            } else {
+                node.textContent = sheet.css;
+            }
+            node.setAttribute( 'data-lunara-public', '' );
+            doc.head.appendChild( node );
+            if ( ! sheet.href && node.sheet ) { reachThroughWrappers( node.sheet.cssRules ); }
+        } );
+        // The canvas rules answer last.
+        var own = doc.querySelector( 'link[href*="lunara-page-canvas.css"]' );
+        if ( own ) { doc.head.appendChild( own ); }
+    }
+
+    /** Without an iframe WordPress scopes the styles to the editor canvas for us. */
+    function styleWrapper( publicPage ) {
+        var holder = document.getElementById( 'lunara-public-styles' );
+        if ( ! wp.blockEditor.transformStyles || ( holder && holder.lunaraStyles === publicPage.url ) ) { return; }
+        if ( ! holder ) {
+            holder = document.createElement( 'style' );
+            holder.id = 'lunara-public-styles';
+            document.head.appendChild( holder );
+        }
+        holder.lunaraStyles = publicPage.url;
+        Promise.all( publicPage.sheets.map( function ( sheet ) {
+            return sheet.href
+                ? fetch( sheet.href ).then( function ( response ) { return response.text(); } ).then( function ( css ) { return { css: css, baseURL: sheet.href }; } ).catch( function () { return { css: '' }; } )
+                : { css: sheet.css };
+        } ) ).then( function ( styles ) {
+            styles = styles.map( function ( style ) {
+                // The wrapper stands in for <body>, with the body's classes.
+                return Object.assign( {}, style, { css: style.css.replace( /(^|[\s,{}(])(?:html\s+)?body(?=[.:[#\s,>{])/g, '$1.editor-styles-wrapper' ).replace( LAYOUT_CHILD, '$1 ' ) } );
+            } );
+            holder.textContent = wp.blockEditor.transformStyles( styles, '.editor-styles-wrapper' ).filter( Boolean ).join( '\n' );
+        } );
+    }
+
+    /**
+     * Dress the canvas as a public page.
+     *
+     * @param {Object}   publicPage  From readPublicPage().
+     * @param {string[]} rootClasses The page's own layout classes.
+     * @param {boolean}  printsTitle Whether the page prints its own title.
+     */
+    function dressCanvas( publicPage, rootClasses, printsTitle ) {
+        if ( ! publicPage ) { return; }
+        var frame = document.querySelector( 'iframe[name="editor-canvas"]' );
+        var doc = frame ? frame.contentDocument : document;
+        var root = doc && doc.querySelector( '.is-root-container' );
+        if ( ! root || ! doc.head ) { return; }
+
+        var body = frame ? doc.body : root.closest( '.editor-styles-wrapper' );
+        if ( frame ) { styleFrame( doc, publicPage ); } else { styleWrapper( publicPage ); }
+        if ( body ) {
+            keepClasses( body, publicPage.classes );
+            // A second title field above the page's own title would show it twice.
+            body.classList.toggle( 'lunara-prints-title', printsTitle );
+        }
+        keepClasses( root, [ 'lunara-page-canvas' ].concat( rootClasses ) );
+        if ( ! root.id ) { root.id = 'primary'; }
+    }
+
+    // The Site Editor (lunara-site-editor.js) dresses its canvas the same way.
+    window.LunaraPublicPage = { read: readPublicPage, dress: dressCanvas };
+
     if ( ! canvas.kind ) { return; }
 
     /* ------------------------------------------------- Layout to blocks ---- */
@@ -208,131 +348,16 @@
         wp.plugins.registerPlugin( 'lunara-page-canvas', { render: CanvasPanel } );
     }
 
-    /* ------------------------------------------------- The page's styles ---- */
-
-    var publicPage = null;
-
-    /** The visitor's version of the page: its stylesheets, in order, and its body classes. */
-    function readPublicPage() {
-        return fetch( canvas.viewUrl, { credentials: 'omit' } ).then( function ( response ) {
-            return response.text();
-        } ).then( function ( html ) {
-            var page = new DOMParser().parseFromString( html, 'text/html' );
-            var sheets = Array.prototype.map.call( page.querySelectorAll( 'link[rel="stylesheet"][href], style' ), function ( node ) {
-                return node.tagName === 'LINK'
-                    ? { href: new URL( node.getAttribute( 'href' ), canvas.viewUrl ).href, media: node.getAttribute( 'media' ) || '' }
-                    : { css: node.textContent };
-            } );
-            publicPage = {
-                sheets: sheets,
-                classes: String( page.body.className ).split( /\s+/ ).filter( function ( name ) {
-                    return name && [ 'logged-in', 'admin-bar', 'customize-support' ].indexOf( name ) === -1;
-                } )
-            };
-        } ).catch( function () { publicPage = null; } );
-    }
-
-    function keepClasses( node, classes ) {
-        var add = function () {
-            var missing = classes.filter( function ( name ) { return ! node.classList.contains( name ); } );
-            if ( missing.length ) { node.classList.add.apply( node.classList, missing ); }
-        };
-        add();
-        if ( ! node.lunaraClasses ) {
-            node.lunaraClasses = new MutationObserver( add );
-            node.lunaraClasses.observe( node, { attributes: true, attributeFilter: [ 'class' ] } );
-        }
-    }
-
-    /*
-     * On the page a Home section is a child of the layout; here WordPress puts
-     * its block wrappers between them. "A > section" becomes "A section".
-     */
-    var LAYOUT_CHILD = /(\.lunara-front-page|:is\([^()]*\.lunara-front-page[^()]*\))\s*>\s*(?=[.:])/g;
-
-    function reachThroughWrappers( rules ) {
-        Array.prototype.forEach.call( rules, function ( rule ) {
-            if ( rule.selectorText && rule.selectorText.indexOf( '.lunara-front-page' ) !== -1 ) {
-                var wider = rule.selectorText.replace( LAYOUT_CHILD, '$1 ' );
-                if ( wider !== rule.selectorText ) { rule.selectorText = wider; }
-            }
-            if ( rule.cssRules && rule.cssRules.length ) { reachThroughWrappers( rule.cssRules ); }
-        } );
-    }
-
-    /** In an iframe the styles can go in untouched; there is no admin page to protect. */
-    function styleFrame( doc ) {
-        if ( doc.getElementById( 'lunara-public-styles' ) ) { return; }
-        var first = true;
-        publicPage.sheets.forEach( function ( sheet ) {
-            var node = doc.createElement( sheet.href ? 'link' : 'style' );
-            if ( sheet.href ) {
-                node.rel = 'stylesheet';
-                node.href = sheet.href;
-                if ( sheet.media ) { node.media = sheet.media; }
-                node.addEventListener( 'load', function () {
-                    try { reachThroughWrappers( node.sheet.cssRules ); } catch ( error ) { /* A stylesheet from another host stays as it is. */ }
-                } );
-            } else {
-                node.textContent = sheet.css;
-            }
-            if ( first ) { node.id = 'lunara-public-styles'; first = false; }
-            doc.head.appendChild( node );
-            if ( ! sheet.href && node.sheet ) { reachThroughWrappers( node.sheet.cssRules ); }
-        } );
-        // The canvas rules answer last.
-        var own = doc.querySelector( 'link[href*="lunara-page-canvas.css"]' );
-        if ( own ) { doc.head.appendChild( own ); }
-    }
-
-    /** Without an iframe WordPress scopes the styles to the editor canvas for us. */
-    function styleWrapper() {
-        if ( document.getElementById( 'lunara-public-styles' ) || ! wp.blockEditor.transformStyles ) { return; }
-        var holder = document.createElement( 'style' );
-        holder.id = 'lunara-public-styles';
-        document.head.appendChild( holder );
-        Promise.all( publicPage.sheets.map( function ( sheet ) {
-            return sheet.href
-                ? fetch( sheet.href ).then( function ( response ) { return response.text(); } ).then( function ( css ) { return { css: css, baseURL: sheet.href }; } ).catch( function () { return { css: '' }; } )
-                : { css: sheet.css };
-        } ) ).then( function ( styles ) {
-            styles = styles.map( function ( style ) {
-                // The wrapper stands in for <body>, with the body's classes.
-                return Object.assign( {}, style, { css: style.css.replace( /(^|[\s,{}(])(?:html\s+)?body(?=[.:[#\s,>{])/g, '$1.editor-styles-wrapper' ).replace( LAYOUT_CHILD, '$1 ' ) } );
-            } );
-            holder.textContent = wp.blockEditor.transformStyles( styles, '.editor-styles-wrapper' ).filter( Boolean ).join( '\n' );
-        } );
-    }
-
-    function dressCanvas() {
-        if ( ! publicPage ) { return; }
-        var frame = document.querySelector( 'iframe[name="editor-canvas"]' );
-        var doc = frame ? frame.contentDocument : document;
-        var root = doc && doc.querySelector( '.is-root-container' );
-        if ( ! root || ! doc.head ) { return; }
-
-        if ( frame ) {
-            styleFrame( doc );
-            keepClasses( doc.body, publicPage.classes );
-        } else {
-            styleWrapper();
-            var wrapper = root.closest( '.editor-styles-wrapper' );
-            if ( wrapper ) { keepClasses( wrapper, publicPage.classes ); }
-        }
-        keepClasses( root, [ 'lunara-page-canvas' ].concat( String( canvas.rootClass || '' ).split( ' ' ).filter( Boolean ) ) );
-        if ( ! root.id ) { root.id = 'primary'; }
-
-        // The page prints its own title, so WordPress's title field would show it
-        // twice. A plain page needs the field until its blocks are the page.
-        var body = frame ? doc.body : root.closest( '.editor-styles-wrapper' );
-        if ( body ) { body.classList.toggle( 'lunara-prints-title', canvas.kind !== 'page' || canvasIsOn( data.select ) ); }
-    }
-
     wp.domReady( function () {
-        readPublicPage().then( function () {
-            dressCanvas();
+        readPublicPage( canvas.viewUrl ).then( function ( publicPage ) {
+            var rootClasses = String( canvas.rootClass || '' ).split( ' ' ).filter( Boolean );
+            var dress = function () {
+                // A plain page needs WordPress's title field until its blocks are the page.
+                dressCanvas( publicPage, rootClasses, canvas.kind !== 'page' || canvasIsOn( data.select ) );
+            };
+            dress();
             // The canvas is rebuilt when the device preview changes.
-            window.setInterval( dressCanvas, 800 );
+            window.setInterval( dress, 800 );
         } );
 
         if ( isArchive || canvas.kind === 'page' ) { return; }

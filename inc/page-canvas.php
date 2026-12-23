@@ -637,15 +637,19 @@ function lunara_page_canvas_enqueue_styles() {
 		|| ( is_front_page() && lunara_home_canvas_is_active() )
 		|| ( is_post_type_archive( 'review' ) && lunara_archive_canvas_post( 'review' ) )
 		|| ( is_post_type_archive( 'journal' ) && lunara_archive_canvas_post( 'journal' ) );
-	if ( ! $active ) {
-		return;
+	if ( $active ) {
+		lunara_page_canvas_enqueue_stylesheet();
 	}
+}
+add_action( 'wp_enqueue_scripts', 'lunara_page_canvas_enqueue_styles', 115 );
+
+/** Print the stylesheet after the theme's own. */
+function lunara_page_canvas_enqueue_stylesheet() {
 	$asset = lunara_resolve_theme_asset( 'assets/css/lunara-page-canvas.css' );
 	if ( ! empty( $asset['uri'] ) ) {
 		wp_enqueue_style( 'lunara-page-canvas', $asset['uri'], array( 'lunara-style' ), lunara_theme_asset_version( $asset['path'] ) );
 	}
 }
-add_action( 'wp_enqueue_scripts', 'lunara_page_canvas_enqueue_styles', 115 );
 
 /** The same rules in the editor canvas. */
 function lunara_page_canvas_enqueue_editor_style() {
