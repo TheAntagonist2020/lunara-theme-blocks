@@ -14,6 +14,26 @@
     var ServerSideRender = serverSideRender;
     homepageEditor = homepageEditor || {};
 
+    /*
+     * 5.0.0: every Lunara block uses block API version 3 and hands the editor
+     * its own wrapper. The server registered some of these blocks as version 3
+     * while their edit() printed no wrapper, so the editor had nothing to
+     * select, drag or place a toolbar on.
+     */
+    function registerLunaraBlock( name, settings ) {
+        var edit = settings.edit;
+        var useBlockProps = blockEditor.useBlockProps;
+        if ( ! useBlockProps ) {
+            return blocks.registerBlockType( name, settings );
+        }
+        return blocks.registerBlockType( name, Object.assign( {}, settings, {
+            apiVersion: 3,
+            edit: function ( props ) {
+                return el.apply( null, [ 'div', useBlockProps( { className: 'lunara-editor-block' } ) ].concat( edit( props ) ) );
+            }
+        } ) );
+    }
+
     var CANVAS_PRESETS = {
         dark: { label: 'Dark Navy', bg: '#0a1520', heading: '#fafbfc', body: '#cbd5e1', accent: '#c9a961' },
         ivory: { label: 'Warm Ivory', bg: '#f3ede2', heading: '#111827', body: '#1f2937', accent: '#7c5d23' }
@@ -189,8 +209,11 @@
         var canLive = Boolean( ServerSideRender );
         var showLive = canLive && mode === 'live';
 
-        return el( 'div', { className: 'lunara-canvas-editor-shell', 'data-lunara-canvas-block': name },
-            el( 'div', { className: 'lunara-canvas-editor-bar' },
+        // The bar shows on the selected block only, so the canvas reads as the page.
+        var showBar = ! showLive || ! props || props.isSelected !== false;
+
+        return el( 'div', { className: 'lunara-canvas-editor-shell' + ( showLive ? ' is-live' : '' ), 'data-lunara-canvas-block': name },
+            ! showBar ? null : el( 'div', { className: 'lunara-canvas-editor-bar' },
                 el( 'span', { className: 'lunara-canvas-editor-bar__title' },
                     el( 'span', { className: 'lunara-canvas-editor-bar__tag' }, __( 'Lunara Film', 'lunara-film' ) ),
                     title
@@ -207,6 +230,14 @@
             ),
             showLive ? preview( name, props ) : homepageSectionCard( name, title, description )
         );
+    }
+
+    /** The page a preview belongs to, for blocks that read its title, author or image. */
+    function currentPostArgs() {
+        var data = window.wp && window.wp.data;
+        var editor = data && data.select ? data.select( 'core/editor' ) : null;
+        var id = editor && editor.getCurrentPostId ? Number( editor.getCurrentPostId() ) : 0;
+        return id > 0 ? { post_id: id } : {};
     }
 
     function preview( name, props ) {
@@ -235,7 +266,8 @@
         return el( 'div', wrapperProps,
             el( ServerSideRender, {
                 block: name,
-                attributes: attrs
+                attributes: attrs,
+                urlQueryArgs: currentPostArgs()
             } )
         );
     }
@@ -280,7 +312,7 @@
         );
     }
 
-    blocks.registerBlockType( 'lunara/home', {
+    registerLunaraBlock( 'lunara/home', {
         title: __( 'Lunara Film Home', 'lunara-film' ),
         icon: 'admin-home',
         category: 'lunara',
@@ -293,7 +325,7 @@
         }
     } );
 
-    blocks.registerBlockType( 'lunara/reviews', {
+    registerLunaraBlock( 'lunara/reviews', {
         title: __( 'Lunara Film Reviews Grid', 'lunara-film' ),
         icon: 'format-gallery',
         category: 'lunara',
@@ -318,7 +350,7 @@
         }
     } );
 
-    blocks.registerBlockType( 'lunara/posts', {
+    registerLunaraBlock( 'lunara/posts', {
         title: __( 'Lunara Film Posts Grid', 'lunara-film' ),
         icon: 'grid-view',
         category: 'lunara',
@@ -351,7 +383,7 @@
         }
     } );
 
-    blocks.registerBlockType( 'lunara/carousel', {
+    registerLunaraBlock( 'lunara/carousel', {
         title: __( 'Lunara Film Carousel', 'lunara-film' ),
         icon: 'images-alt2',
         category: 'lunara',
@@ -389,7 +421,7 @@
         }
     } );
 
-    blocks.registerBlockType( 'lunara/still', {
+    registerLunaraBlock( 'lunara/still', {
         title: __( 'Lunara Film Still', 'lunara-film' ),
         icon: 'format-image',
         category: 'lunara',
@@ -460,7 +492,7 @@
         }
     } );
 
-    blocks.registerBlockType( 'lunara/debrief', {
+    registerLunaraBlock( 'lunara/debrief', {
         title: __( 'Lunara Film Debrief', 'lunara-film' ),
         icon: 'editor-ul',
         category: 'lunara',
@@ -473,7 +505,7 @@
         }
     } );
 
-    blocks.registerBlockType( 'lunara/pair-it-with', {
+    registerLunaraBlock( 'lunara/pair-it-with', {
         title: __( 'Lunara Film Pair It With', 'lunara-film' ),
         icon: 'editor-insertmore',
         category: 'lunara',
@@ -486,7 +518,7 @@
         }
     } );
 
-    blocks.registerBlockType( 'lunara/where-to-watch', {
+    registerLunaraBlock( 'lunara/where-to-watch', {
         title: __( 'Lunara Film Where To Watch', 'lunara-film' ),
         icon: 'visibility',
         category: 'lunara',
@@ -530,7 +562,7 @@
        block editor from downloading and laying out the entire live site. */
 
     function sectionBlock( name, title, icon, description ) {
-        blocks.registerBlockType( name, {
+        registerLunaraBlock( name, {
             title: title,
             icon: icon,
             category: 'lunara',
@@ -549,7 +581,7 @@
         } );
     }
 
-    blocks.registerBlockType( 'lunara/cinematic-hero', {
+    registerLunaraBlock( 'lunara/cinematic-hero', {
         title: __( 'Homepage: Cinematic Hero', 'lunara-film' ),
         icon: 'cover-image',
         category: 'lunara',
@@ -626,7 +658,7 @@
         }
     } );
 
-    blocks.registerBlockType( 'lunara/latest-reviews', {
+    registerLunaraBlock( 'lunara/latest-reviews', {
         title: __( 'Homepage: Latest Reviews', 'lunara-film' ),
         icon: 'star-filled',
         category: 'lunara',
@@ -733,6 +765,14 @@
         'awards',
         __( 'The intermission band: live ceremony count, Ledger totals, the door to the portal, five Best Picture posters.', 'lunara-film' )
     );
+
+    // The page blocks (lunara-page-blocks.js) share these parts.
+    window.LunaraBlockKit = {
+        attributes: CANVAS_ATTRS,
+        inspector: canvasInspectorPanel,
+        register: registerLunaraBlock,
+        shell: canvasSurfaceShell
+    };
 
     /* ── End homepage section kit ─────────────────────────────────────── */
 } )(

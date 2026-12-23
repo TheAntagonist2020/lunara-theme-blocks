@@ -176,7 +176,7 @@ $assert( 180 === ( $news_node['wordCount'] ?? 0 ), 'journal NewsArticle reports 
 $assert( 'BreadcrumbList' === ( $journal_graph['@graph'][1]['@type'] ?? '' ), 'journal emits BreadcrumbList' );
 
 // 7. Page About template avoids inline background-image and uses full Debrief role names.
-$about_src = (string) file_get_contents( dirname( __DIR__ ) . '/page-about.php' );
+$about_src = (string) file_get_contents( dirname( __DIR__ ) . '/page-about.php' ) . file_get_contents( dirname( __DIR__ ) . '/inc/page-sections.php' );
 $assert( false === strpos( $about_src, 'background-image:' ), 'page-about.php has no inline background-image' );
 $assert( false !== strpos( $about_src, 'Theme Echo, Counter Program, and Career Context' ), 'page-about.php uses full Debrief role names' );
 

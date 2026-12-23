@@ -186,6 +186,10 @@
 
         <?php
         $lunara_home_sections     = function_exists( 'lunara_get_home_section_slugs' ) ? lunara_get_home_section_slugs() : array();
+        // 5.0.0: a Home page canvas shows its blocks in page order, on every screen.
+        if ( function_exists( 'lunara_home_canvas_is_active' ) && lunara_home_canvas_is_active() ) {
+            $lunara_home_sections = array();
+        }
         $lunara_home_order_map    = function_exists( 'lunara_get_home_section_order_map' ) ? lunara_get_home_section_order_map() : array();
         $lunara_home_mobile_order = function_exists( 'lunara_get_home_section_mobile_order_map' ) ? lunara_get_home_section_mobile_order_map() : $lunara_home_order_map;
         ?>

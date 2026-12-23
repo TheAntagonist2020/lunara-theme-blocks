@@ -9,7 +9,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-get_header();
+// 5.0.0: the Journal Archive block prints this body alone in the editor.
+$archive_body_only = ! empty( $GLOBALS['lunara_archive_body_only'] ) ? $GLOBALS['lunara_archive_body_only'] : null;
+if ( ! $archive_body_only ) {
+	get_header();
+}
 
 global $wp_query, $post;
 
@@ -281,9 +285,23 @@ $journal_section_visibility = $journal_config['section_visibility'];
 $journal_label_font_class   = function_exists( 'lunara_journal_archive_uses_tiempos_label_face' ) && lunara_journal_archive_uses_tiempos_label_face()
 	? ' is-label-font-tiempos'
 	: '';
-?>
-<div id="primary" class="lunara-archive-page lunara-journal-archive-page<?php echo esc_attr( $journal_label_font_class ); ?>" data-lunara-theme-version="<?php echo esc_attr( (string) wp_get_theme()->get( 'Version' ) ); ?>">
-	<?php echo lunara_journal_archive_studio_render_sections( $journal_section_markup, $journal_section_order, $journal_section_visibility ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
-</div>
-<?php
+
+$archive_render = static function ( $attrs ) use ( $journal_section_markup, $journal_section_order, $journal_section_visibility, $journal_label_font_class ) {
+	if ( isset( $attrs['showHeader'] ) && ! $attrs['showHeader'] ) {
+		$journal_section_visibility['hero'] = false;
+	}
+	return '<div id="primary" class="lunara-archive-page lunara-journal-archive-page' . esc_attr( $journal_label_font_class ) . '" data-lunara-theme-version="' . esc_attr( (string) wp_get_theme()->get( 'Version' ) ) . '">'
+		. lunara_journal_archive_studio_render_sections( $journal_section_markup, $journal_section_order, $journal_section_visibility )
+		. '</div>';
+};
+
+if ( $archive_body_only ) {
+	echo $archive_render( $archive_body_only['attrs'] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped above.
+	return;
+}
+
+echo function_exists( 'lunara_render_archive_canvas' ) // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped above.
+	? lunara_render_archive_canvas( 'journal', $archive_render )
+	: $archive_render( array() );
+
 get_footer();

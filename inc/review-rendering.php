@@ -3708,6 +3708,10 @@ if ( ! function_exists( 'lunara_render_review_archive_shell' ) ) {
         $show_hero      = $is_director_archive || ( function_exists( 'lunara_reviews_archive_section_is_enabled' )
             ? lunara_reviews_archive_section_is_enabled( 'hero' )
             : true );
+        // 5.0.0: the Reviews Archive block can leave the introduction to other blocks.
+        if ( isset( $args['show_hero'] ) && ! $args['show_hero'] && ! $is_director_archive ) {
+            $show_hero = false;
+        }
         $show_grid      = $is_director_archive || ( function_exists( 'lunara_reviews_archive_section_is_enabled' )
             ? lunara_reviews_archive_section_is_enabled( 'grid' )
             : true );

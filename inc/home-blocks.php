@@ -168,6 +168,11 @@ if ( ! function_exists( 'lunara_home_uses_block_composition' ) ) {
 			return false;
 		}
 
+		// 5.0.0: a Home page canvas is blocks, whichever blocks it holds.
+		if ( function_exists( 'lunara_home_canvas_is_active' ) && lunara_home_canvas_is_active() ) {
+			return true;
+		}
+
 		$content = lunara_home_front_page_content( $page_id );
 		if ( '' === trim( $content ) ) {
 			return false;
@@ -408,6 +413,11 @@ if ( ! function_exists( 'lunara_sync_home_section_blocks_from_settings' ) ) {
 	 */
 	function lunara_sync_home_section_blocks_from_settings() {
 		if ( ! lunara_home_uses_block_composition() ) {
+			return false;
+		}
+
+		// 5.0.0: the order of a Home page canvas belongs to the block editor.
+		if ( function_exists( 'lunara_home_canvas_is_active' ) && lunara_home_canvas_is_active() ) {
 			return false;
 		}
 

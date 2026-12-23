@@ -25,12 +25,22 @@ there; `AGENTS.md` is the single canonical copy.)
 
 ---
 
+## 2026-12-23 — Every page edits by drag and drop (Theme 5.0.0)
+
+- **Shipped:** Theme 5.0.0, the page canvas (`inc/page-canvas.php`, `inc/page-blocks.php`, `inc/page-sections.php`). Home, About, Debrief, Editorial Policy, plain pages, and the Reviews and Journal archives edit in the block editor. A page changes only after "Load this page into blocks" and Save. The switch off, or a Revision, brings the fixed layout back. `/oscars/*`, `/awards-tracker/` and `/search/` take no part.
+- **Live:** Not deployed. This entry was written while 4.9.0 was on its way to the site.
+- **Holding:** Do not merge 5.0.0 before the 4.9.0 deployment is complete; a deployment takes the newest `main`.
+- **Next:** Deploy 5.0.0 on Dalton's word, purge the edge cache last. Then Dalton opens Pages, Home, Edit and loads the layout. Option B (the Site Editor) follows on the same blocks.
+- **Found, not fixed:** On the fixed Home layout, an ivory section that follows a panel has no space above its heading; the canvas layout does.
+
+---
+
 ## 2026-12-23 — Oscars Ledger 2.11.0 and Theme 4.9.0 deployed live
 
-- **Shipped:** This entry and Theme `4.9.1` in the same PR (item 3 below). Dalton approved the deployment of `4.9.0` and `2.11.0` only.
+- **Shipped:** This entry and Theme `5.0.1` in the same PR (item 3 below). Dalton approved the deployment of `4.9.0` and `2.11.0` only.
 - **Live:** `lunara-plugin-oscars-ledger` `2.11.0` (`1bbb85f`, deployment run 338437) and then `lunara-theme-blocks` `4.9.0` (`be5daca`, run 338438). Both runs succeeded. The edge cache was purged once, last. `lunara-plugin-journal-foundation` `2.4.1` (`5144b90`) was already live from 2026-12-21, with Theme `4.8.5`; the "Live: Unchanged" line in the entry below was out of date. Checks after the deployment: `/`, `/oscars/`, `/oscars/explore/`, `/reviews/`, `/journal/` and one article returned 200 with no page script errors; the Live Wire bar is 45px on desktop and 52px on mobile; the 3 tabs and 3 section doors are gone; the ledger `/timeline` and `/duels` endpoints answer; no PHP fatals or warnings and no 5xx responses in the 15 minutes to 17:19 UTC. Photos were not checked, because the image hosts were blocked in the checking environment.
 - **Holding:** Nothing mid-flight.
-- **Next:** Deploy Oscars Ledger `2.11.1` (items 1 and 2) and Theme `4.9.1` (item 3) after Dalton approves them; neither is live. Item 4 waits for Dalton. Rollback, if needed: revert the merged PR, then deploy.
+- **Next:** Deploy Oscars Ledger `2.11.1` (items 1 and 2) and Theme `5.0.1` (item 3) after Dalton approves them; neither is live. Item 4 waits for Dalton. Rollback, if needed: revert the merged PR, then deploy.
 - **Found on the live site:** 1) `/oscars/explore/` "Filter Explorer" button prints `rgb(224,196,129)` text on `rgb(201,169,97)`, almost unreadable. 2) "Random Iconic Duel" beside it is 26px tall, below the 44px floor, and lacks the style of its neighbours. 3) On the ivory Journal band on `/`, the "Latest file", "Cadence" and "Desk mix" labels are pale gold on ivory. 4) Some Journal posts store `_lunara_trailer_placement = after_first_paragraph`, which overrides the `end` default from 4.8.5; `PUBLISHING-PLAYBOOK.md` in `LUNARA-HUB` still recommends that value.
 
 ---

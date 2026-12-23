@@ -3,7 +3,11 @@
  * Review archive template.
  */
 
-get_header();
+// 5.0.0: the Reviews Archive block prints this body alone in the editor.
+$archive_body_only = ! empty( $GLOBALS['lunara_archive_body_only'] ) ? $GLOBALS['lunara_archive_body_only'] : null;
+if ( ! $archive_body_only ) {
+    get_header();
+}
 
 $review_sort = function_exists( 'lunara_get_review_archive_sort' )
     ? lunara_get_review_archive_sort()
@@ -52,24 +56,35 @@ $pagination_next = isset( $reviews_studio_labels['pagination_next'] ) && '' !== 
     ? (string) $reviews_studio_labels['pagination_next']
     : __( 'Next &raquo;', 'lunara-film' );
 
-echo lunara_render_review_archive_shell(
-    array(
-        'classes'     => 'lunara-review-archive-page',
-        'kicker'      => $archive_kicker,
-        'title'       => $archive_title,
-        'copy'        => $archive_copy,
-        'posts'       => lunara_get_loop_posts(),
-        'current_sort' => $review_sort,
-        'empty_title' => get_theme_mod( 'lunara_archive_review_empty_text', __( 'No reviews have been filed yet...', 'lunara-film' ) ),
-        'empty_copy'  => '',
-        'pagination'  => paginate_links(
-            array(
-                'add_args'  => empty( $pagination_args ) ? false : $pagination_args,
-                'prev_text' => $pagination_prev,
-                'next_text' => $pagination_next,
-            )
-        ),
-    )
+$archive_args = array(
+    'classes'     => 'lunara-review-archive-page',
+    'kicker'      => $archive_kicker,
+    'title'       => $archive_title,
+    'copy'        => $archive_copy,
+    'posts'       => lunara_get_loop_posts(),
+    'current_sort' => $review_sort,
+    'empty_title' => get_theme_mod( 'lunara_archive_review_empty_text', __( 'No reviews have been filed yet...', 'lunara-film' ) ),
+    'empty_copy'  => '',
+    'pagination'  => paginate_links(
+        array(
+            'add_args'  => empty( $pagination_args ) ? false : $pagination_args,
+            'prev_text' => $pagination_prev,
+            'next_text' => $pagination_next,
+        )
+    ),
 );
+$archive_render = static function ( $attrs ) use ( $archive_args ) {
+    $archive_args['show_hero'] = ! isset( $attrs['showHeader'] ) || $attrs['showHeader'];
+    return lunara_render_review_archive_shell( $archive_args );
+};
+
+if ( $archive_body_only ) {
+    echo $archive_render( $archive_body_only['attrs'] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in the shell.
+    return;
+}
+
+echo function_exists( 'lunara_render_archive_canvas' ) // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in the shell.
+    ? lunara_render_archive_canvas( 'review', $archive_render )
+    : $archive_render( array() );
 
 get_footer();

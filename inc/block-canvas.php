@@ -21,7 +21,7 @@ if ( ! function_exists( 'lunara_canvas_blocks' ) ) {
 	 * @return string[]
 	 */
 	function lunara_canvas_blocks() {
-		return array(
+		$blocks = array(
 			'lunara/cinematic-hero',
 			'lunara/journal-lane',
 			'lunara/latest-reviews',
@@ -35,6 +35,9 @@ if ( ! function_exists( 'lunara_canvas_blocks' ) ) {
 			'lunara/reviews',
 			'lunara/posts',
 		);
+
+		// 5.0.0: inc/page-blocks.php adds the page blocks.
+		return function_exists( 'apply_filters' ) ? (array) apply_filters( 'lunara_canvas_blocks', $blocks ) : $blocks;
 	}
 }
 
