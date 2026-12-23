@@ -25,6 +25,15 @@ there; `AGENTS.md` is the single canonical copy.)
 
 ---
 
+## 2026-12-23 — Trailers go at the end of an article (Theme 5.2.1)
+
+- **Shipped:** Theme 5.2.1, a guard in `inc/trailers.php`. When a program files a Journal or Review entry with the retired default `after_first_paragraph`, the Theme stores `end`. The Trailer box on the edit screen still stores every placement that Dalton chooses. `PUBLISHING-PLAYBOOK.md` in LUNARA-HUB now says `end` too.
+- **Live:** The Werwulf article and 9 Journal drafts now hold `end` (post meta only). The guard is not deployed.
+- **Next:** Merge, then deploy after Theme 5.2.0 is live. Dalton approved both steps on 2026-12-23.
+- **Found, not fixed:** Older drafts can still hold the retired value; about 830 were not checked. The program that sends it was not identified: the site log shows REST writes under Dalton's own login.
+
+---
+
 ## 2026-12-23 — The live Oscars database (Oscars Ledger 2.12.0 and Theme 5.2.0)
 
 - **Shipped:** Two changes for Dalton's "DYNAMIC DYNAMIC DYNAMIC".
@@ -85,6 +94,7 @@ there; `AGENTS.md` is the single canonical copy.)
 
 - **Shipped:** This entry and Theme `5.1.1` in the same PR (item 3 below). Dalton approved the deployment of `4.9.0` and `2.11.0` only.
 - **Live:** `lunara-plugin-oscars-ledger` `2.11.0` (`1bbb85f`, deployment run 338437) and then `lunara-theme-blocks` `4.9.0` (`be5daca`, run 338438). Both runs succeeded. The edge cache was purged once, last. `lunara-plugin-journal-foundation` `2.4.1` (`5144b90`) was already live from 2026-12-21, with Theme `4.8.5`; the "Live: Unchanged" line in the entry below was out of date. Checks after the deployment: `/`, `/oscars/`, `/oscars/explore/`, `/reviews/`, `/journal/` and one article returned 200 with no page script errors; the Live Wire bar is 45px on desktop and 52px on mobile; the 3 tabs and 3 section doors are gone; the ledger `/timeline` and `/duels` endpoints answer; no PHP fatals or warnings and no 5xx responses in the 15 minutes to 17:19 UTC. Photos were not checked, because the image hosts were blocked in the checking environment.
+  - Later the same day, Dalton approved the fixes for items 1 to 3. Oscars Ledger `2.11.1` (`103d415`, run 338501) is live since 17:58 UTC and Theme `5.1.1` (`39eb864`, run 338504) since 17:59 UTC, with one edge cache purge last. Measured live: "Filter Explorer" text contrast 8.67:1, "Random Iconic Duel" 44px, desk labels `#7c6122`. Seven public routes returned 200 with no page script errors, and the PHP log had no fatals or warnings. Item 4 is still open.
 - **Holding:** Nothing mid-flight.
 - **Next:** Deploy Oscars Ledger `2.11.1` (items 1 and 2) and Theme `5.1.1` (item 3) after Dalton approves them; neither is live. Item 4 waits for Dalton. Rollback, if needed: revert the merged PR, then deploy.
 - **Found on the live site:** 1) `/oscars/explore/` "Filter Explorer" button prints `rgb(224,196,129)` text on `rgb(201,169,97)`, almost unreadable. 2) "Random Iconic Duel" beside it is 26px tall, below the 44px floor, and lacks the style of its neighbours. 3) On the ivory Journal band on `/`, the "Latest file", "Cadence" and "Desk mix" labels are pale gold on ivory. 4) Some Journal posts store `_lunara_trailer_placement = after_first_paragraph`, which overrides the `end` default from 4.8.5; `PUBLISHING-PLAYBOOK.md` in `LUNARA-HUB` still recommends that value.
