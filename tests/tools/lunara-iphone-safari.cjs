@@ -46,36 +46,35 @@ async function openSafari(udid) {
     await patient('Start the driver', () => call('GET', '/status'));
     const { sessionId } = await patient('Take over Safari', () => call('POST', '/session', { capabilities: { alwaysMatch: { browserName: 'Safari', platformName: 'iOS', 'safari:useSimulator': true, 'safari:deviceUDID': udid } } }));
     const session = (method, where, body) => call(method, `/session/${sessionId}${where}`, body);
-    const run = (script, ...args) => session('POST', '/execute/sync', { script, args });
-    const find = css => session('POST', '/element', { using: 'css selector', value: css });
-    const finger = steps => session('POST', '/actions', { actions: [{ type: 'pointer', id: 'finger', parameters: { pointerType: 'touch' }, actions: steps }] });
-    // The finger stays on the glass until this call: a "pointerUp" in the list above is not enough.
-    const letGo = () => session('DELETE', '/actions');
+    return {
+        ...hand({
+            run: (script, ...args) => session('POST', '/execute/sync', { script, args }),
+            finger: steps => session('POST', '/actions', { actions: [{ type: 'pointer', id: 'finger', parameters: { pointerType: 'touch' }, actions: steps }] }),
+            // The finger stays on the glass until this call: a "pointerUp" in the list above is not enough.
+            letGo: () => session('DELETE', '/actions')
+        }),
+        go: url => session('POST', '/url', { url }),
+        close: async () => { await session('DELETE', '').catch(() => {}); driver.kill(); }
+    };
+}
+
+/** What a finger can do on the page. `run`, `finger` and `letGo` are the ways to reach the browser. */
+function hand({ run, finger, letGo }) {
     const until = async (what, script, ...args) => {
         for (let turn = 0; turn < 40; turn++) { const value = await run(script, ...args); if (value) return value; await wait(250); }
         throw new Error('It did not come: ' + what);
     };
-    // On a scrolled page the driver of iOS 26 aims too high by the scroll position. The page says where a touch arrived.
-    let drift = 0;
-    const middle = 'const box = arguments[0].getBoundingClientRect(); return { x: Math.round(box.left + box.width / 2), y: Math.round(box.top + box.height / 2), scrolled: Math.round(scrollY) }';
-    const touch = async (element, by = { x: 0, y: 0 }) => {
-        for (let turn = 0; turn < 2; turn++) {
-            const spot = await run(middle, element);
-            const y = spot.y + by.y;
-            await run('window.lunaraTouch = null; addEventListener("pointerdown", event => { window.lunaraTouch = { y: Math.round(event.clientY), hit: arguments[0].contains(event.target) }; }, { capture: true, once: true });', element);
-            await finger([{ type: 'pointerMove', duration: 0, origin: 'viewport', x: spot.x + by.x, y: y + drift * spot.scrolled }, { type: 'pointerDown', button: 0 }]);
-            const landed = await run('return window.lunaraTouch');
-            if (landed && landed.hit) return { x: spot.x, y: spot.y + drift * spot.scrolled };
-            await letGo();
-            if (!landed || !spot.scrolled || Math.abs(landed.y - y + spot.scrolled) > 2) throw new Error(`The finger missed: it aimed at ${y} and landed at ${landed && landed.y}, with the page at ${spot.scrolled}`);
-            drift = 1;
-            await wait(500);
-        }
-        throw new Error('The finger missed twice.');
-    };
-    /** Brings an element to the middle of the screen, and waits until the page below it stands still. */
+    const find = css => until(css, 'return document.querySelector(arguments[0])', css);
+    const middle = 'const box = arguments[0].getBoundingClientRect(); return { x: Math.round(box.left + box.width / 2), y: Math.round(box.top + box.height / 2) }';
+    /**
+     * Brings an element to the middle of the screen, and waits until the page stands still. The driver
+     * of iOS 26 aims too high on a scrolled page, so the page moves up with a margin and does not scroll.
+     */
     const rest = async element => {
-        await run('arguments[0].scrollIntoView({ block: "center", behavior: "instant" })', element);
+        await run(`scrollTo({ top: 0, behavior: 'instant' });
+            document.body.style.removeProperty('margin-top');
+            const box = arguments[0].getBoundingClientRect();
+            document.body.style.setProperty('margin-top', Math.min(0, Math.round(innerHeight / 2 - box.top - box.height / 2)) + 'px', 'important');`, element);
         for (let turn = 0, last = ''; turn < 12; turn++) {
             await wait(300);
             const now = JSON.stringify(await run(middle, element));
@@ -83,18 +82,27 @@ async function openSafari(udid) {
             last = now;
         }
     };
-    return {
-        run, find, finger, letGo, until, touch, rest,
-        go: url => session('POST', '/url', { url }),
-        tap: async target => {
-            const element = typeof target === 'string' ? await find(target) : target;
-            await rest(element);
-            await touch(element);
-            await letGo();
-        },
-        type: async (css, words) => session('POST', `/element/${Object.values(await find(css))[0]}/value`, { text: words }),
-        close: async () => { await session('DELETE', '').catch(() => {}); driver.kill(); }
+    const watch = `window.lunaraTouch = null;
+        addEventListener('pointerdown', event => { window.lunaraTouch = { y: Math.round(event.clientY), hit: arguments[0].contains(event.target) }; }, { capture: true, once: true });
+        addEventListener('click', () => { if (window.lunaraTouch) window.lunaraTouch.click = true; }, { capture: true, once: true });`;
+    /** Puts the finger on an element. `quick` takes it off again at once, as a tap does. */
+    const touch = async (element, by = { x: 0, y: 0 }, quick = false) => {
+        const spot = await run(middle, element);
+        await run(watch, element);
+        await finger([{ type: 'pointerMove', duration: 0, origin: 'viewport', x: spot.x + by.x, y: spot.y + by.y }, { type: 'pointerDown', button: 0 }]);
+        if (quick) await letGo();
+        const landed = await until('a finger on the page', 'return window.lunaraTouch');
+        if (!landed.hit) throw new Error(`The finger missed: it aimed at ${spot.y + by.y} and landed at ${landed.y}`);
+        return spot;
     };
+    const tap = async target => {
+        const element = typeof target === 'string' ? await find(target) : target;
+        await rest(element);
+        await touch(element, undefined, true);
+        for (let turn = 0; turn < 8; turn++) { if (await run('return window.lunaraTouch.click')) return; await wait(250); }
+        throw new Error('Safari gave up the tap: the finger came, the click did not. Did a link come into view at that moment?');
+    };
+    return { run, finger, letGo, until, find, rest, touch, tap };
 }
 
 /** What a visitor does on each live page. Every step ends with something the page must show. */
@@ -102,14 +110,13 @@ const words = 'const node = document.querySelector(arguments[0]); const text = n
 const choose = async (phone, field, typed, name) => {
     await phone.tap(field);
     await phone.until('the focus in the field', 'return document.activeElement === document.querySelector(arguments[0])', field);
-    await phone.type(field, typed);
-    // The simulated iPhone has no keyboard while a program drives it, so the letters can stay away.
-    const how = await phone.run('const field = document.querySelector(arguments[0]); if (field.value) return "typed"; field.value = arguments[1]; field.dispatchEvent(new Event("input", { bubbles: true })); return "letters set by the test";', field, typed);
+    // The simulated iPhone has no keyboard while a program drives it, so the test sets the letters.
+    await phone.run('const field = document.querySelector(arguments[0]); field.value = arguments[1]; field.dispatchEvent(new Event("input", { bubbles: true }))', field, typed);
     await phone.tap(await phone.until(`the match "${name}"`, 'return Array.from(document.querySelectorAll("[role=option]")).find(node => node.checkVisibility() && node.innerText.includes(arguments[0])) || ""', name));
     await phone.until('a closed list of matches', 'return !Array.from(document.querySelectorAll("[role=option]")).some(node => node.checkVisibility())');
     await wait(300);
     if (await phone.run('return document.activeElement.tagName === "INPUT"')) throw new Error('The field keeps the focus, so the keyboard stays over the answer.');
-    return `${name}: ${how}, a tap takes the match, the field lets go of the keyboard`;
+    return `${name}: a tap takes the match, and the field lets go of the keyboard`;
 };
 const wall = (typed, name) => async (phone, picture) => {
     await phone.until('the Wall', 'const canvas = document.querySelector(".llv-wall__canvas"); return canvas && canvas.clientHeight > 100');
@@ -152,19 +159,36 @@ const tours = {
     },
     '/oscars/race/': async (phone, picture) => {
         const year = 'return document.querySelector("[data-llv-year]").innerText.trim()';
+        const word = 'return document.querySelector("[data-llv-play]").innerText.trim()';
         const first = await phone.until('a year', year);
         await wait(2500);
         const second = await phone.run(year);
         if (first === second) throw new Error('The years do not play: ' + first);
-        await phone.tap('[data-llv-play]');
-        const third = await phone.until('a pause', 'return document.querySelector("[data-llv-play]").innerText.trim() !== "Pause" && document.querySelector("[data-llv-year]").innerText.trim()');
+        // Films at 4x bring a new row in every third step. Each tap on Pause has to work all the same.
+        await phone.tap('[data-llv-who="films"]');
+        await phone.tap('[data-llv-speed]');
+        await phone.tap('[data-llv-speed]');
+        let taps = 0;
+        for (let turn = 1; turn <= 16 && taps < 8; turn++) {
+            if (await phone.run(word) !== 'Pause') await phone.tap('[data-llv-play]');
+            await wait(300 + 70 * turn);
+            if (await phone.run(word) !== 'Pause') continue; // The race came to its end.
+            taps++;
+            await phone.tap('[data-llv-play]').catch(error => { throw new Error(`tap ${taps} on Pause: ${error.message}`); });
+            if (await phone.run(word) === 'Pause') throw new Error(`tap ${taps} on Pause did not stop the race`);
+        }
+        await phone.run('const slider = document.querySelector("[data-llv-range]"); slider.value = 49; slider.dispatchEvent(new Event("input"))');
         const slider = await phone.find('[data-llv-range]');
+        const from = await phone.run(year);
+        await phone.rest(slider);
         const spot = await phone.touch(slider);
-        await phone.finger([{ type: 'pointerMove', duration: 500, origin: 'viewport', x: spot.x + 50, y: spot.y }]);
+        await phone.finger([{ type: 'pointerMove', duration: 500, origin: 'viewport', x: spot.x + 60, y: spot.y }]);
         await phone.letGo();
         await wait(700);
+        const to = await phone.run(year);
+        if (from === to) throw new Error('A finger does not move the slider: ' + from);
         await picture('slider');
-        return [`the years play: ${first}, ${second}`, `a tap stops them: ${third}`, 'a finger on the slider: ' + await phone.run(year)];
+        return [`the years play: ${first}, ${second}`, `${taps} taps on Pause at 4x all stop it`, `a finger moves the slider: ${from}, ${to}`];
     },
     '/oscars/play/': async (phone, picture) => {
         await phone.until('the nominees', 'return document.querySelectorAll(".llv-nominee").length > 1');
@@ -239,5 +263,5 @@ async function main() {
     if (report.pages.some(page => !page.passed)) process.exitCode = 1;
 }
 
-module.exports = { tours, layout };
+module.exports = { findPhone, hand, layout, patient, simctl, tours };
 if (require.main === module) main().catch(error => { console.error(error); process.exitCode = 1; });

@@ -1,18 +1,7 @@
 name: iPhone Safari
 
-# Opens public pages of the live site in the real Safari of a simulated iPhone and keeps the
-# pictures. Read only. Start it by hand after a release (docs/CI.md).
+# Temporary: compares the live site with a branch of the Oscars plugin, with real taps and the keyboard.
 on:
-  workflow_dispatch:
-    inputs:
-      paths:
-        description: Pages to open, with a space between them
-        default: /oscars/ /oscars/wall/ /oscars/connect/ /oscars/race/ /oscars/play/
-        type: string
-      print:
-        description: Print the pictures as text in the log
-        default: false
-        type: boolean
   pull_request:
     paths:
       - .github/workflows/iphone-safari.yml
@@ -28,22 +17,48 @@ concurrency:
 jobs:
   iphone:
     runs-on: macos-26
-    timeout-minutes: 25
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v5
+      - uses: actions/checkout@v5
+        with:
+          repository: TheAntagonist2020/lunara-plugin-oscars-ledger
+          ref: claude/phone-taps-17980658632158
+          path: plugin
+          persist-credentials: false
       - uses: actions/setup-node@v5
         with:
           node-version: '22'
-      - name: Open the pages in Safari on an iPhone
+      - name: Show the branch of the plugin on the live content
+        run: |
+          nohup node tests/tools/lunara-branch-preview.cjs plugin 8080 > preview.log 2>&1 &
+          sleep 3
+          curl -s -o race.html -w "preview: %{http_code}, %{size_download} bytes\n" 'http://localhost:8080/oscars/race/'
+          curl -s http://localhost:8080/wp-content/plugins/academy-awards-table-optimized/assets/js/ledger-race.js | grep -c "RISE_MS"
+      - name: Real taps and the real keyboard
+        continue-on-error: true
+        timeout-minutes: 20
         env:
-          LUNARA_PATHS: ${{ inputs.paths }}
-          LUNARA_PRINT: ${{ inputs.print || github.event_name == 'pull_request' }}
+          LUNARA_PRINT: true
+          LUNARA_SITES: live=https://lunarafilm.com branch=http://localhost:8080
+        run: node tests/tools/lunara-iphone-finger.cjs
+      - name: The tours
+        if: always()
+        timeout-minutes: 18
+        env:
+          LUNARA_PRINT: true
+          LUNARA_WATCH_ORIGIN: http://localhost:8080
         run: |
           sudo safaridriver --enable
           node tests/tools/lunara-iphone-safari.cjs
-      - uses: actions/upload-artifact@v6
+      - name: The race of the live site, before the change
         if: always()
-        with:
-          name: iphone-safari
-          path: test-results/iphone
-          retention-days: 14
+        continue-on-error: true
+        timeout-minutes: 8
+        env:
+          LUNARA_PATHS: /oscars/race/
+          LUNARA_WATCH_OUT: test-results/before
+        run: node tests/tools/lunara-iphone-safari.cjs
+      - name: What the preview said
+        if: always()
+        run: cat preview.log
