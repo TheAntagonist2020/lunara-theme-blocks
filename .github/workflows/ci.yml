@@ -98,6 +98,13 @@ jobs:
             php "$t"
           done
 
+      # Every browser on an iPhone uses the engine of Safari, so the live Oscars front page runs in it too.
+      - name: Oscars front page in the engine of Safari
+        run: |
+          npm ci
+          npx playwright-core install --with-deps webkit
+          LUNARA_BROWSER_ENGINE=webkit node --test tests/oscars-portal-live-browser.js
+
   browser:
     name: Browser tests (${{ matrix.shard }}/6)
     needs: scope

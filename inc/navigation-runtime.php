@@ -38,6 +38,13 @@ function lunara_navigation_asset_contract() {
         'aat-ledger-explorer' => 'page',
         'aat-ledger-motion' => 'page',
         'aat-ceremony-dossier' => 'page',
+        'aat-ledger-atlas' => 'library',
+        'aat-ledger-engine' => 'library',
+        'aat-ledger-wall' => 'page',
+        'aat-ledger-connect' => 'page',
+        'aat-ledger-race' => 'page',
+        'aat-ledger-play' => 'page',
+        'aat-ledger-doors' => 'page',
         'jquery' => 'library',
         'jquery-core' => 'library',
         'jquery-migrate' => 'library',
@@ -67,6 +74,11 @@ function lunara_navigation_components() {
         'aat-ledger-explorer' => 'ledger-explorer',
         'aat-ledger-motion' => 'ledger-motion',
         'aat-ceremony-dossier' => 'ceremony-dossier',
+        'aat-ledger-wall' => 'ledger-wall',
+        'aat-ledger-connect' => 'ledger-connect',
+        'aat-ledger-race' => 'ledger-race',
+        'aat-ledger-play' => 'ledger-play',
+        'aat-ledger-doors' => 'ledger-doors',
     ) );
 }
 
