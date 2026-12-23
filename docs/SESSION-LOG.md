@@ -25,6 +25,27 @@ there; `AGENTS.md` is the single canonical copy.)
 
 ---
 
+## 2026-12-23 — Lunara Film MCP 2.0.0: one MCP server for the complete site (deployed)
+
+- **Shipped:** [Lunara Film MCP 2.0.0](https://github.com/TheAntagonist2020/lunara-film-mcp/pull/4) (`e31ffd3`, `main` CI `51437403422`, 4 of 4 jobs).
+  - One endpoint, `https://lunarafilm.com/wp-json/lunara-mcp/v1/mcp`, gives ChatGPT, Codex, Claude, Claude Code, Gemini, and Grok the same 44 tools. Version 1.2.0 had 20 tools.
+  - New areas: options, Customizer, fields, site search, database tables, source code, REST API routes, abilities, revisions, terms, and a change log with undo.
+  - Each connection has an access level: **Full access**, **Content**, or **Read only**. No connection can change accounts, write code, or add JavaScript. Stored credentials are hidden; the known limits are in the pull request.
+  - It corrects 2 defects of 1.2.0. A future date on a draft published the draft at once. Parallel requests could end a valid connection.
+  - 3 groups of reviewers attacked the first commit and then the corrections. The later commits correct the confirmed findings and add tests for them.
+  - Tests: 97 + 33 scenarios on WordPress 6.5.15, 6.8.3, and 7.2, with PHP 7.4 and 8.x, and 3 browser scenarios. The update from 1.2.0 and the return to it keep the connections.
+- **Live:** Lunara Film MCP 2.0.0 and Lunara Journal Desk MCP 2.0.0 since 2026-12-23 21:06 UTC (deployment run 338785). Read-only checks after the deployment: both plugins are active, and 3 files on the server are identical to the merged commit. The sign-in addresses of both endpoints did not change, and a request without a token gets 401. `/`, `/journal/`, `/reviews/`, and `/oscars/` returned 200. In the minutes after the deployment, the logs show no PHP fatals or warnings, no 5xx responses, and nothing from this plugin. Not checked: a tool call with a signed-in app, because this session had no connection to the new endpoint.
+- **Holding:** Nothing mid-flight.
+- **Next:**
+  1. Decide which connections keep full access, in Users, Profile, Lunara MCP Connections. All connections from before the update have **Full access** now.
+  2. Refresh the tool list in each AI app, and add the endpoint in Claude. The steps are in `docs/CLIENT-SETUP.md` of that repository.
+  3. Do one read and one change with undo from a signed-in app.
+  4. Then disconnect the older endpoint of IsOnWP MCP Abilities (`/wp-json/mcp/lunarafilm`), and correct its description in `LUNARA-HUB/CLAUDE.md`.
+  - Rollback, if needed: disconnect the connections and revoke the tokens with the level **Read only** or **Content** first, because 1.2.0 gives them full access. Then revert the merged PR and deploy.
+- **Found, not fixed:** The older endpoint takes its token from the URL, so the token can stay in server logs.
+
+---
+
 ## 2026-12-23 — The Site Editor: header, footer and every template (Theme 5.1.0)
 
 - **Shipped:** Theme 5.1.0 (`inc/site-editor.php`, `inc/html-slices.php`, `templates/`, `parts/`). Appearance, Editor changes the header, the footer, and the layout of Home, pages, reviews, Journal articles, archives, Search and 404 by drag and drop. While no template is saved, a visitor gets the same HTML as before. A saved template moves the sections that the PHP template prints; "Reset" in the Site Editor brings the shipped layout back. `/oscars/*` keeps its layout and shares the header and footer.
