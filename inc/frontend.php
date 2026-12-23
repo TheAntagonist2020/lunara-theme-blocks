@@ -712,26 +712,26 @@ function lunara_enqueue_oscars_ledger_styles() {
 add_action( 'wp_enqueue_scripts', 'lunara_enqueue_oscars_ledger_styles', 112 );
 
 /**
- * Keep the Oscars ledger overlay out of Boost's deferred aggregate.
+ * Keep the Oscars ledger overlay and the plugin's live views (5.2.0) out of Boost's deferred aggregate.
  *
  * @param bool   $do_concat Current concatenation decision.
  * @param string $handle    WordPress stylesheet handle.
  * @return bool
  */
 function lunara_keep_oscars_ledger_css_unaggregated( $do_concat, $handle ) {
-    return 'lunara-oscars-ledger' === (string) $handle ? false : $do_concat;
+    return in_array( (string) $handle, array( 'lunara-oscars-ledger', 'aat-ledger-live' ), true ) ? false : $do_concat;
 }
 add_filter( 'css_do_concat', 'lunara_keep_oscars_ledger_css_unaggregated', 10, 2 );
 
 /**
- * Keep the Oscars ledger overlay stylesheet render-blocking.
+ * Keep the Oscars ledger overlay and the live views' stylesheet render-blocking.
  *
  * @param bool   $async  Current asynchronous-loading decision.
  * @param string $handle WordPress stylesheet handle.
  * @return bool
  */
 function lunara_keep_oscars_ledger_css_synchronous( $async, $handle ) {
-    return 'lunara-oscars-ledger' === (string) $handle ? false : $async;
+    return in_array( (string) $handle, array( 'lunara-oscars-ledger', 'aat-ledger-live' ), true ) ? false : $async;
 }
 add_filter( 'jetpack_boost_async_style', 'lunara_keep_oscars_ledger_css_synchronous', 10, 2 );
 

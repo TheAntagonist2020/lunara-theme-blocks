@@ -58,7 +58,8 @@ function lunara_oscars_hero_backdrop_preload() {
 	$is_portal = function_exists( 'lunara_is_oscars_portal_route' )
 		? lunara_is_oscars_portal_route()
 		: ( is_page( 'oscars' ) || is_page_template( 'page-oscars.php' ) );
-	if ( ! $is_portal ) {
+	// 5.2.0: the Wall stands where the backdrop was.
+	if ( ! $is_portal || ( function_exists( 'lunara_oscars_portal_live_ready' ) && lunara_oscars_portal_live_ready() ) ) {
 		return;
 	}
 	$url = lunara_oscars_hero_backdrop_url();

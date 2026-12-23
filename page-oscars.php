@@ -872,6 +872,31 @@ $command_cards = array(
         <?php endif; ?>
 <?php
 $oscars_slot_markup['rotating-winners'] = ob_get_clean();
+// 5.2.0: with the live ledger the Wall leads and the long sections close to one line (inc/oscars-portal-live.php).
+if ( function_exists( 'lunara_oscars_portal_live_compose' ) ) {
+    $oscars_slot_markup = lunara_oscars_portal_live_compose(
+        $oscars_slot_markup,
+        array(
+            'order'   => $oscars_portal_order,
+            'kicker'  => $hero_kicker,
+            'title'   => $hero_title,
+            'open'    => $table_view_requested ? 'research' : '',
+            'preview' => ! empty( $oscars_studio_config['_preview'] ),
+            'lines'   => array(
+                'spotlights'       => $ceremony_label,
+                /* translators: %s: number of films. */
+                'titles'           => sprintf( _n( '%s film', '%s films', count( $title_cards ), 'lunara-film' ), number_format_i18n( count( $title_cards ) ) ),
+                /* translators: %s: number of nominations. */
+                'research'         => sprintf( __( '%s nominations', 'lunara-film' ), number_format_i18n( intval( $database_spotlight['records_total'] ?? 0 ) ) ),
+                /* translators: %s: number of winners. */
+                'winners'          => sprintf( _n( '%s winner', '%s winners', count( $winner_cards ), 'lunara-film' ), number_format_i18n( count( $winner_cards ) ) ),
+                /* translators: %s: number of records. */
+                'deep-cuts'        => sprintf( _n( '%s record', '%s records', count( $deep_cuts ), 'lunara-film' ), number_format_i18n( count( $deep_cuts ) ) ),
+                'rotating-winners' => implode( ' / ', array_filter( array( trim( (string) ( $rotating_showcase['ceremony_label'] ?? '' ) ), trim( (string) ( $rotating_showcase['year_label'] ?? '' ) ) ) ) ),
+            ),
+        )
+    );
+}
 /*
  * Chunk-level visibility is intentionally all-true: every captured chunk is
  * already gated by its own $show_* boolean (the same theme-mod owners the

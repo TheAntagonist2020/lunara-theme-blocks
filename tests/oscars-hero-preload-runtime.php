@@ -41,6 +41,7 @@ function esc_url( $url ) { return str_replace( '&', '&#038;', (string) $url ); }
 function esc_attr( $v ) { return htmlspecialchars( (string) $v, ENT_QUOTES, 'UTF-8' ); }
 function lunara_is_oscars_portal_route() { return $GLOBALS['t']['portal']; }
 function lunara_get_home_oscars_snapshot() { return $GLOBALS['t']['snapshot']; }
+function lunara_oscars_portal_live_ready() { return ! empty( $GLOBALS['t']['wall'] ); }
 function lunara_normalize_visual_package_image_sizes( $visual, $poster_size = 'w500', $backdrop_size = 'w780' ) {
 	if ( ! empty( $visual['backdrop_url'] ) ) {
 		$visual['backdrop_url'] = preg_replace( '#/t/p/[^/]+/#', '/t/p/' . $backdrop_size . '/', $visual['backdrop_url'] );
@@ -94,6 +95,11 @@ lunara_oscars_hero_backdrop_preload(); echo "[end]";' );
 $out = shell_exec( 'php ' . escapeshellarg( $probe ) );
 unlink( $probe );
 lunara_test_assert( '[end]' === trim( (string) $out ), 'With no backdrop, nothing is preloaded (got "' . trim( (string) $out ) . '").' );
+
+// 5.2.0: with the live ledger the Wall stands there, and nothing paints the backdrop.
+$GLOBALS['t']['wall'] = true;
+ob_start(); lunara_oscars_hero_backdrop_preload(); $wall = ob_get_clean();
+lunara_test_assert( '' === $wall, 'A page that opens on the Wall does not fetch the old backdrop.' );
 
 // 2. The template uses the resolver.
 $template = (string) file_get_contents( ABSPATH . 'page-oscars.php' );

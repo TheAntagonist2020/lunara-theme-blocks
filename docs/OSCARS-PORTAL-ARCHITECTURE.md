@@ -10,12 +10,30 @@ it live and what depends on it*.
 | Layer | File(s) | Owns |
 | --- | --- | --- |
 | Presentation | `page-oscars.php` | The page's markup and slot order. Reads the Studio config, then renders eleven slots (`hero`, `navigator`, `board`, `doors`, `spotlights`, `titles`, `research`, `linked-reviews`, `winners`, `deep-cuts`, `rotating-winners`) through `lunara_oscars_portal_render_sections()`. |
+| Live composition | `inc/oscars-portal-live.php` (new in 5.2.0) | How the eleven captured slots stand on the page when Oscars Ledger 2.12.0 or later is active: the Wall leads, the previews follow, the board is a row, the long sections are closed lines. It also loads the plugin's live files on this route. |
 | Portal services | `inc/oscars-portal.php` | The Prediction Board renderer, board artwork resolution and its daily warmer, the door-backdrop map, route body classes, and the landing-section filter. |
 | Portal editor | `inc/oscars-portal-studio.php`, `inc/oscars-portal-critical.php` | Site Studio state (identity copy, visibility, order, geometry, winners), the private preview, and the route's first-paint CSS variables. |
 | Oscars data | `inc/oscars-data.php` (new in 3.2.90) | Everything read from the Academy database for the portal *and* the homepage: the ceremony snapshot and winner map, winner cards and media links, the rotating ceremony showcase, the database spotlight, ledger story cards, deep cuts, and the import-time cache flush. |
 | Prediction data | `inc/oscar-picks.php` (new in 3.2.90) | The `lunara_oscar_pick` post type, its category taxonomy, the ceremony-year helpers, the editor meta box and `lunara_get_oscar_picks()`, which feeds both the board and the homepage rail. |
 | Plugin boundary | `inc/oscars-family.php` | `lunara_oscars_reader()`, the one sanctioned door into the Oscars Ledger plugin, plus the route-family detectors. |
-| Route assets | `assets/css/lunara-oscars-portal.css` | The portal's cacheable route sheet (56 KB budget). Enqueued by `inc/frontend.php` only on the portal route. |
+| Route assets | `assets/css/lunara-oscars-portal.css` | The portal's cacheable route sheet (84 KB, 14 KB compressed at 5.2.0). Enqueued by `inc/frontend.php` only on the portal route. |
+| Route script | `assets/js/lunara-oscars-portal-live.js` | The board filter, the arrows of the rows, the section that an address names, and the older console for a plugin before 2.12.0. |
+
+### What changed in 5.2.0
+
+- **The page opens on the Wall.** The plugin owns the live blocks
+  (`AAT_Ledger_Live::wall()` and `::doors()`) and their data; the theme owns
+  where they stand. `page-oscars.php` still captures every slot as before.
+  `lunara_oscars_portal_live_compose()` then rearranges the captured markup, so
+  the Studio stays the owner of order, visibility and copy.
+- **Seven slots are closed lines** (`<details>`): `spotlights`, `titles`,
+  `research`, `linked-reviews`, `winners`, `deep-cuts`, `rotating-winners`. The
+  first one that shows is open, `?view=table` opens `research`, and a private
+  preview opens all of them, because the Studio's preview script stops clicks.
+- **An older plugin or an empty ledger gets the page of 5.1.1.** The hero, the
+  navigator and their styles stay for that case.
+- **What left the live page:** the Best Picture card, the four numbers and the
+  command rail of the old hero. The Wall and the previews say the same.
 
 ### What changed in 3.2.90
 
@@ -85,7 +103,10 @@ means bumping its version (the 3.2.48 / 3.2.53 rule in `AGENTS.md`).
 
 ## Tests that cover the portal
 
-Runtime (PHP): `oscars-portal-studio-runtime`, `oscars-winner-map-runtime`,
+Browser: `oscars-portal-live-browser` (the real template through
+`tests/fixtures/oscars-front-page.php`), `portal-composition-browser`,
+`oscars-hero-phone-browser-runtime`.
+Runtime (PHP): `oscars-portal-live-runtime`, `oscars-portal-studio-runtime`, `oscars-winner-map-runtime`,
 `site-studio-oscars-runtime`, `oscar-taxonomy-rewrites-runtime`,
 `site-studio-home-oscars-runtime`.
 Contracts (PowerShell): `oscars-portal-studio-contract`,
