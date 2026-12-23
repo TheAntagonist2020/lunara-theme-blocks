@@ -25,6 +25,29 @@ there; `AGENTS.md` is the single canonical copy.)
 
 ---
 
+## 2026-12-23 — Lunara Film MCP 2.0.0: one MCP server for the complete site (draft, not merged, not deployed)
+
+- **Shipped:** Nothing is merged. [Lunara Film MCP 2.0.0](https://github.com/TheAntagonist2020/lunara-film-mcp/pull/4) is an open draft.
+  - One endpoint, `https://lunarafilm.com/wp-json/lunara-mcp/v1/mcp`, gives ChatGPT, Codex, Claude, Claude Code, Gemini, and Grok the same 44 tools. Version 1.2.0 has 20 tools.
+  - New areas: options, Customizer, fields, site search, database tables, source code, REST API routes, abilities, revisions, terms, and a change log with undo.
+  - Each connection has an access level: **Full access**, **Content**, or **Read only**. No connection can read credentials, change accounts, write code, or add JavaScript.
+  - 5 reviewers attacked the first commit. The later commits correct their confirmed findings and add tests for them.
+  - Tests: 91 + 29 scenarios on WordPress 6.5.15, 6.8.3, and 7.2, with PHP 7.4 and 8.x, and 3 browser scenarios. The update from 1.2.0 and the return to it keep the connections.
+- **Live:** Unchanged. The site runs Lunara Film MCP 1.2.0. This session made read-only calls to the site and changed nothing.
+- **Holding:** The draft waits for Dalton's confirmation of the merge and the deployment.
+- **Next:**
+  1. Decide which connections keep full access. All connections that exist now get **Full access** with the update. Disconnect the others, or lower their level directly after the deployment.
+  2. Merge the draft, and start the manual WordPress.com deployment of `lunara-film-mcp`.
+  3. Check the live version, one OAuth sign-in, and one change with undo.
+  4. Refresh the tool list in each AI app, and add the endpoint in Claude. The steps are in `docs/CLIENT-SETUP.md` of that repository.
+  5. Then disconnect the older endpoint of IsOnWP MCP Abilities (`/wp-json/mcp/lunarafilm`), and correct its description in `LUNARA-HUB/CLAUDE.md`.
+- **Found, not fixed:**
+  - Until the deployment, the live version 1.2.0 publishes a draft at once when a client sets a future date on it. Version 2.0.0 corrects this.
+  - In a local test with an object cache, parallel requests ended a valid connection of version 1.2.0. The live host has such a cache. Version 2.0.0 corrects this.
+  - The older endpoint takes its token from the URL, so the token can stay in server logs.
+
+---
+
 ## 2026-12-23 — Homepage masthead de-bloat, publish unblock, Oscars Ledger 2.11.0 & Theme 4.9.0 supercharge (merged, pending deploy)
 
 - **Shipped:**
