@@ -1,0 +1,169 @@
+/* Page canvas (5.0.0): the WordPress blocks between the Lunara sections, on the
+   page and in the editor. The Lunara sections keep their own stylesheets. */
+
+.lunara-canvas-copy.lunara-canvas-copy.entry-content {
+	box-sizing: border-box;
+	width: min(100%, 1120px);
+	margin-inline: auto;
+}
+
+.lunara-canvas-copy > * {
+	margin-block: 0;
+}
+
+.lunara-canvas-copy > * + * {
+	margin-block-start: 1.25em;
+}
+
+/* Text keeps a readable measure; pictures, columns and groups use the column. */
+.lunara-canvas-copy.lunara-canvas-copy.entry-content > :is(p, h1, h2, h3, h4, h5, h6, ul, ol, blockquote, pre, details),
+.is-root-container.lunara-page-canvas > .wp-block:is(p, h1, h2, h3, h4, h5, h6, ul, ol, blockquote, pre, details) {
+	max-width: 760px;
+	margin-inline: auto;
+}
+
+.lunara-canvas-copy > :is(h1, h2, h3),
+.is-root-container.lunara-page-canvas > .wp-block:is(h1, h2, h3) {
+	font-family: var(--lunara-font-display, "Tiempos Headline", Georgia, serif);
+	font-weight: 400;
+	letter-spacing: -0.015em;
+	line-height: 1.15;
+	text-wrap: balance;
+}
+
+.lunara-canvas-copy > h1:not([class*="font-size"]),
+.is-root-container.lunara-page-canvas > h1.wp-block:not([class*="font-size"]) {
+	font-size: clamp(34px, 4.4vw, 56px);
+}
+
+.lunara-canvas-copy > h2:not([class*="font-size"]),
+.is-root-container.lunara-page-canvas > h2.wp-block:not([class*="font-size"]) {
+	font-size: clamp(28px, 3.2vw, 42px);
+}
+
+.lunara-canvas-copy > h3:not([class*="font-size"]),
+.is-root-container.lunara-page-canvas > h3.wp-block:not([class*="font-size"]) {
+	font-size: clamp(22px, 2.2vw, 28px);
+}
+
+/* The ivory Home sections can stand in any order here, so each one keeps its
+   own space above and below, whatever comes before it. */
+.is-root-container.lunara-front-page.lunara-page-canvas .lunara-home-section.lunara-home-section:is(.lunara-home-slot-dispatch, .lunara-home-slot-latest-reviews, .lunara-home-slot-featured),
+html body.home .lunara-front-page.lunara-page-canvas > .lunara-home-section:is(.lunara-home-slot-dispatch, .lunara-home-slot-latest-reviews, .lunara-home-slot-featured) {
+	padding-block: var(--lunara-home-panel-pad, clamp(40px, 5vw, 64px)) !important;
+}
+
+.lunara-page-canvas > .alignfull {
+	width: 100vw;
+	max-width: 100vw;
+	margin-inline: calc(50% - 50vw);
+}
+
+.lunara-page-canvas--archive > .lunara-canvas-copy {
+	padding: clamp(20px, 3vw, 40px) clamp(16px, 3vw, 28px);
+}
+
+/* Editor only: the block wrappers the public page does not have. */
+.is-root-container.lunara-page-canvas > .wp-block {
+	width: 100%;
+	max-width: 1120px;
+	margin-inline: auto;
+}
+
+.is-root-container.lunara-page-canvas > .lunara-editor-block,
+.is-root-container.lunara-page-canvas > .alignfull {
+	max-width: none;
+}
+
+.lunara-editor-block .lunara-block-preview {
+	pointer-events: none; /* A click selects the block; it never follows a link. */
+}
+
+.lunara-editor-block .lunara-canvas-editor-shell.is-live {
+	border: 0;
+	background: transparent;
+	overflow: visible;
+}
+
+.lunara-prints-title .edit-post-visual-editor__post-title-wrapper,
+.lunara-prints-title .editor-visual-editor__post-title-wrapper {
+	display: none;
+}
+
+/* Beside the sidebar, the full width of the window is wider than the canvas. */
+:is(#primary, .is-root-container).is-root-container.lunara-page-canvas .lunara-home-masthead.lunara-home-masthead.lunara-home-masthead.lunara-home-masthead {
+	width: 100% !important;
+	max-width: none !important;
+	margin-inline: 0 !important;
+}
+
+/* The Site Editor (5.1.0). A header whose pieces were moved keeps their order. */
+@media (min-width: 1021px) {
+	.lunara-header.is-arranged .lunara-header-inner {
+		display: flex;
+		justify-content: space-between;
+	}
+}
+
+@media (max-width: 1020px) {
+	/* A phone header has room for the logo, search and menu only. */
+	.lunara-header.is-arranged .lunara-header-inner > .lunara-canvas-copy {
+		display: none;
+	}
+}
+
+.lunara-header.is-arranged .lunara-header-inner > .lunara-canvas-copy.entry-content {
+	width: auto;
+	margin: 0;
+}
+
+/* The header stands in the canvas instead of over it. */
+.is-root-container.lunara-site-canvas {
+	padding: 0 !important;
+}
+
+body:has(> .is-root-container.lunara-site-canvas),
+.editor-styles-wrapper:has(.is-root-container.lunara-site-canvas) {
+	padding-top: 0 !important;
+}
+
+.is-root-container .lunara-header.wp-block {
+	position: relative !important;
+	top: auto !important;
+	max-width: none;
+}
+
+.is-root-container .lunara-site-footer.wp-block {
+	max-width: none;
+}
+
+.is-root-container.lunara-site-canvas .lunara-shell-piece,
+.is-root-container.lunara-site-canvas .lunara-shell-piece > .lunara-block-preview {
+	display: contents;
+}
+
+.is-root-container.lunara-site-canvas .lunara-header-inner > .lunara-shell-piece {
+	display: block;
+}
+
+.lunara-nav-edit:not([hidden]) {
+	display: flex !important;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px 22px;
+}
+
+.lunara-nav-link-edit {
+	cursor: text;
+}
+
+/* Copies of the parents around one section; their own space would repeat. */
+.lunara-preview-shell {
+	min-height: 0 !important;
+	margin-block: 0 !important;
+	padding-block: 0 !important;
+}
+
+.lunara-nav-edit .block-list-appender.block-list-appender {
+	position: static;
+}

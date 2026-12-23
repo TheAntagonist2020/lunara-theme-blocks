@@ -1,0 +1,73 @@
+// "Load this page into blocks" (assets/js/lunara-page-blocks.js), run against a
+// small copy of the block editor's store.
+const assert = require('assert'), fs = require('fs'), path = require('path'), vm = require('vm');
+const source = fs.readFileSync(path.join(__dirname, '../assets/js/lunara-page-blocks.js'), 'utf8');
+
+const spec = (group) => ({ title: 't', description: 'd', icon: 'i', group, fields: {} });
+const BLOCKS = {
+  'lunara/home-masthead': spec('home'), 'lunara/about-hero': spec('about'), 'lunara/about-method': spec('about'), 'lunara/page-title': spec('page'),
+};
+
+function editor(canvas, saved) {
+  let next = 0;
+  const createBlock = (name, attributes = {}, innerBlocks = []) => ({ clientId: `b${++next}`, name, attributes, innerBlocks });
+  const cloneBlock = (b) => createBlock(b.name, { ...b.attributes }, b.innerBlocks.map(cloneBlock));
+  const state = { blocks: saved.map(([name, attributes, inner]) => createBlock(name, attributes, inner)), meta: {}, notices: [], registered: {} };
+  const start = state.blocks.map((b) => b.clientId);
+  const stores = {
+    'core/block-editor': { getBlocks: () => state.blocks, getBlockOrder: () => state.blocks.map((b) => b.clientId) },
+    'core/editor': { getCurrentPostId: () => 1, getEditedPostAttribute: () => state.meta },
+  };
+  const actions = {
+    'core/block-editor': { replaceBlocks: (ids, blocks) => { state.blocks = blocks; }, insertBlocks: (blocks) => { state.blocks = blocks; } },
+    'core/editor': { editPost: ({ meta }) => { state.meta = { ...state.meta, ...meta }; } },
+    'core/notices': { createInfoNotice: (text, o) => state.notices.push(o), createSuccessNotice: () => {} },
+  };
+  const wp = {
+    element: { createElement: () => ({}) }, i18n: { __: (s) => s }, components: {}, plugins: null, blockEditor: {},
+    hooks: { addFilter: (hook, ns, fn) => { state.filter = fn; } },
+    data: { select: (s) => stores[s], dispatch: (s) => actions[s], subscribe: (fn) => { queueMicrotask(fn); return () => {}; }, useSelect: () => false },
+    blocks: { createBlock, cloneBlock }, domReady: (fn) => fn(),
+  };
+  const kit = { attributes: {}, inspector: () => null, shell: () => null, register: (name, settings) => { state.registered[name] = settings; } };
+  const window = { wp, LunaraPageBlocks: { blocks: BLOCKS, canvas: { meta: '_c', viewUrl: 'https://example.test/', before: [], after: [], words: null, ...canvas } }, LunaraBlockKit: kit, setInterval: () => {} };
+  vm.runInNewContext(source, { window, document: {}, fetch: () => Promise.reject(new Error('offline')), DOMParser: null, MutationObserver: null, URL, Object, Promise });
+  return new Promise((resolve) => setTimeout(() => resolve({ state, start }), 5));
+}
+const names = (blocks) => blocks.map((b) => b.name);
+const ids = (blocks) => blocks.flatMap((b) => [b.clientId, ...ids(b.innerBlocks)]);
+
+(async () => {
+  const home = { kind: 'home', before: ['lunara/home-masthead'], order: ['lunara/a', 'lunara/b'], replaced: ['lunara/cinematic-hero'], sections: ['lunara/b'] };
+
+  let { state } = await editor(home, [['lunara/b'], ['lunara/cinematic-hero'], ['core/quote', { value: 'kept' }], ['lunara/a', { surface: 'ivory' }]]);
+  assert.equal(state.notices.length, 1, 'A fixed-layout page offers the button.');
+  assert.deepEqual(state.meta, {}, 'Opening the page changes nothing.');
+  state.notices[0].actions[0].onClick();
+  assert.deepEqual(names(state.blocks), ['lunara/home-masthead', 'core/quote', 'lunara/a', 'lunara/b'], 'Home loads in its visible order, without the hero the masthead replaced.');
+  assert.equal(state.blocks[2].attributes.surface, 'ivory', 'A section keeps its settings.');
+  assert.deepEqual(state.meta, { _c: true }, 'The canvas turns on with the same save.');
+
+  ({ state } = await editor(home, []));
+  state.notices[0].actions[0].onClick();
+  assert.deepEqual(names(state.blocks), ['lunara/home-masthead', 'lunara/b'], 'A Home page without blocks loads the sections that are switched on.');
+
+  const about = { kind: 'about', before: ['lunara/about-hero'], after: ['lunara/about-method'], words: { section: 'words', kickerClass: 'k', kicker: 'In Their Words', body: 'body' } };
+  let start;
+  ({ state, start } = await editor(about, [['core/paragraph', { content: 'Mine' }], ['core/paragraph', { content: '' }]]));
+  state.notices[0].actions[0].onClick();
+  assert.deepEqual(names(state.blocks), ['lunara/about-hero', 'core/group', 'lunara/about-method']);
+  const [kicker, body] = state.blocks[1].innerBlocks;
+  assert.equal(kicker.attributes.content, 'In Their Words');
+  assert.deepEqual(body.innerBlocks.map((b) => b.attributes.content), ['Mine'], 'The page’s words move into their seat; an empty paragraph does not.');
+  assert(!ids(state.blocks).some((id) => start.includes(id)), 'No replaced block sits inside its own replacement; that freezes the editor.');
+
+  const offered = Object.entries(state.registered).filter(([, s]) => s.supports.inserter).map(([n]) => n);
+  assert.deepEqual(offered, ['lunara/about-hero', 'lunara/about-method', 'lunara/page-title'], 'The inserter offers a page its own sections.');
+
+  const lifted = state.filter({ edit: () => null }, 'academy-awards/leaders');
+  assert.equal(lifted.apiVersion, 3, 'A plugin block joins the iframe canvas.');
+  const other = { edit: () => null };
+  assert.equal(state.filter(other, 'gutenkit/heading'), other, 'Another vendor’s block is untouched.');
+  console.log('Page canvas editor runtime passed.');
+})().catch((error) => { console.error(error); process.exit(1); });

@@ -42,7 +42,7 @@ const fixture = JSON.parse(execFileSync('php', [path.join(__dirname, 'header-nav
             if (scripts && width<1020) {
                 const opener=page.locator('[data-lunara-nav-open]');
                 await opener.focus(); await page.keyboard.press('Enter');
-                await page.locator('#lunara-offcanvas').waitFor({state:'visible'});
+                await page.locator('#lunara-offcanvas.is-open').waitFor({state:'visible'});
                 assert.equal(await opener.getAttribute('aria-expanded'),'true'); ++checks;
                 assert.equal(await page.locator('.lunara-offcanvas-nav a').count(),6); ++checks;
                 await assertSquareSurfaces(page, `Open menu ${width}`);

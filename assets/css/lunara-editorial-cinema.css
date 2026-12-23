@@ -1916,6 +1916,10 @@ body.home :is(#primary, .lunara-front-page) > .lunara-home-slot-dispatch .lunara
 	color: var(--lunara-ivory-ink, #111827) !important;
 }
 
+body.home :is(#primary, .lunara-front-page) > .lunara-home-slot-dispatch .lunara-journal-home-deskbar strong {
+	color: var(--lunara-ivory-gold, #7c6122) !important;
+}
+
 body.home :is(#primary, .lunara-front-page) > .lunara-home-slot-dispatch .lunara-journal-home-card-kicker,
 body.home :is(#primary, .lunara-front-page) > .lunara-home-slot-dispatch .lunara-dispatch-type {
 	background: rgba(124, 97, 34, 0.1) !important;

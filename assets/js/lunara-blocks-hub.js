@@ -43,6 +43,7 @@
 		{
 			label: __( 'Homepage sections', 'lunara-film' ),
 			items: [
+				{ name: 'lunara/home-masthead', label: __( 'Masthead', 'lunara-film' ), desc: __( 'The top of Home: the live wire and the lead story.', 'lunara-film' ), icon: 'cover-image' },
 				{ name: 'lunara/cinematic-hero', label: __( 'Cinematic Hero', 'lunara-film' ), desc: __( 'The rotating cinematic lead section.', 'lunara-film' ), icon: 'cover-image' },
 				{ name: 'lunara/latest-reviews', label: __( 'Latest Reviews', 'lunara-film' ), desc: __( 'The curated or newest-first homepage Reviews shelf.', 'lunara-film' ), icon: 'star-filled' },
 				{ name: 'lunara/journal-lane', label: __( 'Journal Lane', 'lunara-film' ), desc: __( 'The homepage Journal lead and supporting cards.', 'lunara-film' ), icon: 'editor-ul' },
@@ -105,11 +106,10 @@
 			'div',
 			{ className: 'lunara-studio-site-callout', key: 'site-studio' },
 			el( 'strong', {}, __( 'Editing the Lunara Film homepage?', 'lunara-film' ) ),
-			el( 'p', {}, __( 'Use the focused Site Studio for section structure and Lunara Film Debrief copy without loading the full public page in this canvas.', 'lunara-film' ) ),
+			el( 'p', {}, __( 'Drag, add or delete sections here. If the page still uses its fixed layout, open Page layout in the Page tab and load the page into blocks first.', 'lunara-film' ) ),
 			el(
 				'div',
 				{ className: 'lunara-studio-site-callout__actions' },
-				siteStudio.siteStudioUrl ? el( Button, { variant: 'primary', href: siteStudio.siteStudioUrl }, __( 'Open Site Studio', 'lunara-film' ) ) : null,
 				siteStudio.methodUrl ? el( Button, { variant: 'secondary', href: siteStudio.methodUrl }, __( 'Edit Lunara Film Debrief', 'lunara-film' ) ) : null,
 				siteStudio.homepageUrl ? el( Button, { variant: 'tertiary', href: siteStudio.homepageUrl, target: '_blank', rel: 'noopener noreferrer' }, __( 'View Homepage', 'lunara-film' ) ) : null
 			)

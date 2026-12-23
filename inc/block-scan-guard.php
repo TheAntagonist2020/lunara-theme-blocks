@@ -57,7 +57,11 @@ if ( ! function_exists( 'lunara_skip_block_render_for_asset_scan' ) ) {
 			return $pre_render;
 		}
 		$name = isset( $parsed_block['blockName'] ) ? (string) $parsed_block['blockName'] : '';
-		if ( '' === $name || ! in_array( $name, lunara_home_section_block_map(), true ) ) {
+		$owned = array_values( lunara_home_section_block_map() );
+		if ( function_exists( 'lunara_page_block_names' ) ) {
+			$owned = array_merge( $owned, lunara_page_block_names() ); // 5.0.0: the page blocks enqueue nothing either.
+		}
+		if ( '' === $name || ! in_array( $name, $owned, true ) ) {
 			return $pre_render;
 		}
 		return lunara_block_render_is_asset_scan() ? '' : $pre_render;

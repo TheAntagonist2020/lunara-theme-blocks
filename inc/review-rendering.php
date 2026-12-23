@@ -1314,6 +1314,11 @@ if ( ! function_exists( 'lunara_get_review_archive_lane_order' ) ) {
      * and retain their source order (toolbar, then cards).
      */
     function lunara_get_review_archive_lane_order( $section_order, $slot ) {
+        // 5.1.0: a page arranged in the Site Editor prints its sections in order.
+        if ( isset( $GLOBALS['lunara_site_editor_page'] ) ) {
+            return 0;
+        }
+
         $section_order = is_array( $section_order ) ? $section_order : array();
         $slot          = sanitize_key( (string) $slot );
         $lane          = 'utility' === $slot ? 'grid' : $slot;
@@ -3708,6 +3713,10 @@ if ( ! function_exists( 'lunara_render_review_archive_shell' ) ) {
         $show_hero      = $is_director_archive || ( function_exists( 'lunara_reviews_archive_section_is_enabled' )
             ? lunara_reviews_archive_section_is_enabled( 'hero' )
             : true );
+        // 5.0.0: the Reviews Archive block can leave the introduction to other blocks.
+        if ( isset( $args['show_hero'] ) && ! $args['show_hero'] && ! $is_director_archive ) {
+            $show_hero = false;
+        }
         $show_grid      = $is_director_archive || ( function_exists( 'lunara_reviews_archive_section_is_enabled' )
             ? lunara_reviews_archive_section_is_enabled( 'grid' )
             : true );

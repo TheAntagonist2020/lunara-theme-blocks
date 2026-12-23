@@ -2953,7 +2953,9 @@ function lunara_output_runtime_customizer_css() {
     $css .= '.lunara-front-page,.lunara-editorial-single-page,.lunara-oscars-portal{gap:var(--lunara-home-gap);}';
     $css .= '.lunara-home-hero.is-minimal,.lunara-archive-hero,.lunara-journal-single-hero,.lunara-oscars-portal-hero{padding-top:var(--lunara-home-hero-top);}';
 
-    foreach ( lunara_get_home_section_slugs() as $slug ) {
+    // 5.0.0: a Home page canvas shows its blocks in page order.
+    $home_canvas = function_exists( 'lunara_home_canvas_is_active' ) && lunara_home_canvas_is_active();
+    foreach ( $home_canvas ? array() : lunara_get_home_section_slugs() as $slug ) {
         $order = isset( $section_order[ $slug ] ) ? intval( $section_order[ $slug ] ) : 99;
         $css  .= '.lunara-front-page > .lunara-home-slot-' . $slug . '{order:' . $order . ';}';
     }
