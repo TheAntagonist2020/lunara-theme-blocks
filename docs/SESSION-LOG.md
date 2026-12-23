@@ -25,6 +25,16 @@ there; `AGENTS.md` is the single canonical copy.)
 
 ---
 
+## 2026-12-23 — Oscars Ledger 2.11.0 and Theme 4.9.0 deployed live
+
+- **Shipped:** Docs only (this entry). Dalton approved the deployment.
+- **Live:** `lunara-plugin-oscars-ledger` `2.11.0` (`1bbb85f`, deployment run 338437) and then `lunara-theme-blocks` `4.9.0` (`be5daca`, run 338438). Both runs succeeded. The edge cache was purged once, last. `lunara-plugin-journal-foundation` `2.4.1` (`5144b90`) was already live from 2026-12-21, with Theme `4.8.5`; the "Live: Unchanged" line in the entry below was out of date. Checks after the deployment: `/`, `/oscars/`, `/oscars/explore/`, `/reviews/`, `/journal/` and one article returned 200 with no page script errors; the Live Wire bar is 45px on desktop and 52px on mobile; the 3 tabs and 3 section doors are gone; the ledger `/timeline` and `/duels` endpoints answer; no PHP fatals or warnings and no 5xx responses in the 15 minutes to 17:19 UTC. Photos were not checked, because the image hosts were blocked in the checking environment.
+- **Holding:** Nothing mid-flight.
+- **Next:** Fix the items below. Rollback, if needed: revert the merged PR, then deploy.
+- **Found, not fixed:** 1) `/oscars/explore/` "Filter Explorer" button prints `rgb(224,196,129)` text on `rgb(201,169,97)`, almost unreadable. 2) "Random Iconic Duel" beside it is 26px tall, below the 44px floor, and lacks the style of its neighbours. 3) On the ivory Journal band on `/`, the "Latest file", "Cadence" and "Desk mix" labels are pale gold on ivory. 4) Some Journal posts store `_lunara_trailer_placement = after_first_paragraph`, which overrides the `end` default from 4.8.5; `PUBLISHING-PLAYBOOK.md` in `LUNARA-HUB` still recommends that value.
+
+---
+
 ## 2026-12-23 — Homepage masthead de-bloat, publish unblock, Oscars Ledger 2.11.0 & Theme 4.9.0 supercharge (merged, pending deploy)
 
 - **Shipped:**
