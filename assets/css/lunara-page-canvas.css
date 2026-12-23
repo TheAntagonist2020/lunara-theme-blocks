@@ -1,7 +1,7 @@
 /* Page canvas (5.0.0): the WordPress blocks between the Lunara sections, on the
    page and in the editor. The Lunara sections keep their own stylesheets. */
 
-.lunara-canvas-copy {
+.lunara-canvas-copy.lunara-canvas-copy.entry-content {
 	box-sizing: border-box;
 	width: min(100%, 1120px);
 	margin-inline: auto;
@@ -16,7 +16,7 @@
 }
 
 /* Text keeps a readable measure; pictures, columns and groups use the column. */
-.lunara-canvas-copy > :is(p, h1, h2, h3, h4, h5, h6, ul, ol, blockquote, pre, details),
+.lunara-canvas-copy.lunara-canvas-copy.entry-content > :is(p, h1, h2, h3, h4, h5, h6, ul, ol, blockquote, pre, details),
 .is-root-container.lunara-page-canvas > .wp-block:is(p, h1, h2, h3, h4, h5, h6, ul, ol, blockquote, pre, details) {
 	max-width: 760px;
 	margin-inline: auto;
@@ -95,4 +95,75 @@ html body.home .lunara-front-page.lunara-page-canvas > .lunara-home-section:is(.
 	width: 100% !important;
 	max-width: none !important;
 	margin-inline: 0 !important;
+}
+
+/* The Site Editor (5.1.0). A header whose pieces were moved keeps their order. */
+@media (min-width: 1021px) {
+	.lunara-header.is-arranged .lunara-header-inner {
+		display: flex;
+		justify-content: space-between;
+	}
+}
+
+@media (max-width: 1020px) {
+	/* A phone header has room for the logo, search and menu only. */
+	.lunara-header.is-arranged .lunara-header-inner > .lunara-canvas-copy {
+		display: none;
+	}
+}
+
+.lunara-header.is-arranged .lunara-header-inner > .lunara-canvas-copy.entry-content {
+	width: auto;
+	margin: 0;
+}
+
+/* The header stands in the canvas instead of over it. */
+.is-root-container.lunara-site-canvas {
+	padding: 0 !important;
+}
+
+body:has(> .is-root-container.lunara-site-canvas),
+.editor-styles-wrapper:has(.is-root-container.lunara-site-canvas) {
+	padding-top: 0 !important;
+}
+
+.is-root-container .lunara-header.wp-block {
+	position: relative !important;
+	top: auto !important;
+	max-width: none;
+}
+
+.is-root-container .lunara-site-footer.wp-block {
+	max-width: none;
+}
+
+.is-root-container.lunara-site-canvas .lunara-shell-piece,
+.is-root-container.lunara-site-canvas .lunara-shell-piece > .lunara-block-preview {
+	display: contents;
+}
+
+.is-root-container.lunara-site-canvas .lunara-header-inner > .lunara-shell-piece {
+	display: block;
+}
+
+.lunara-nav-edit:not([hidden]) {
+	display: flex !important;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px 22px;
+}
+
+.lunara-nav-link-edit {
+	cursor: text;
+}
+
+/* Copies of the parents around one section; their own space would repeat. */
+.lunara-preview-shell {
+	min-height: 0 !important;
+	margin-block: 0 !important;
+	padding-block: 0 !important;
+}
+
+.lunara-nav-edit .block-list-appender.block-list-appender {
+	position: static;
 }
