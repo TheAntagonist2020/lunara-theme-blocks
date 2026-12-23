@@ -19,11 +19,12 @@ const picture = (name, width = 420) => {
     say('phones', phones);
     const device = Object.entries(all).filter(([r]) => /iOS-26-5/.test(r)).flatMap(([, d]) => d).find(d => d.name === 'iPhone 17 Pro'); udid = device.udid;
     simctl('boot', udid); simctl('bootstatus', udid, '-b'); say('booted', at());
-    simctl('openurl', udid, 'https://lunarafilm.com/oscars/play/'); await wait(25000); picture('plain-play', 700); say('Safari is open', at());
+    const patient = async (name, job) => { for (let i = 1; ; i++) { try { return await job(); } catch (e) { say(`${name}, try ${i}, ${at()}`, String(e.stderr || e.message).slice(0, 300)); if (i === 6) throw e; await wait(12000); } } };
+    await patient('open Safari', async () => execFileSync('xcrun', ['simctl', 'openurl', udid, 'https://lunarafilm.com/oscars/play/'], { encoding: 'utf8', timeout: 60000 })); say('address given', at()); await wait(25000); picture('plain-play', 700); say('Safari is open', at());
     const driver = spawn('safaridriver', ['-p', '4445'], { stdio: 'inherit' });
     const call = async (method, where, body) => { const r = await fetch('http://localhost:4445' + where, { method, headers: { 'content-type': 'application/json' }, body: body && JSON.stringify(body), signal: AbortSignal.timeout(where === '/session' ? 150000 : 30000) }); const { value } = await r.json(); if (!r.ok) throw new Error(`${where}: ${value.error} ${value.message}`); return value; };
     for (let i = 0; i < 20 && !(await call('GET', '/status').catch(() => null)); i++) await wait(500);
-    const { sessionId, capabilities } = await call('POST', '/session', { capabilities: { alwaysMatch: { browserName: 'Safari', platformName: 'iOS', 'safari:useSimulator': true, 'safari:deviceUDID': udid } } });
+    const { sessionId, capabilities } = await patient('session', () => call('POST', '/session', { capabilities: { alwaysMatch: { browserName: 'Safari', platformName: 'iOS', 'safari:useSimulator': true, 'safari:deviceUDID': udid } } }));
     say('session', [at(), capabilities]);
     const s = (method, where, body) => call(method, `/session/${sessionId}${where}`, body);
     const run = (script, ...args) => s('POST', '/execute/sync', { script, args });
