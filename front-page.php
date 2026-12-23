@@ -31,12 +31,17 @@ $lunara_time = function_exists( 'lunara_render_timing_span' ) ? 'lunara_render_t
 $lunara_time( 'header', 'begin' );
 get_header();
 $lunara_time( 'header', 'end' );
+
+// 5.0.0: once the Home page's layout is in blocks (inc/page-canvas.php), the
+// blocks are the whole page: the masthead is one of them, their order is
+// the page order, and no saved Section Order applies.
+$lunara_home_canvas = function_exists( 'lunara_home_canvas_is_active' ) && lunara_home_canvas_is_active();
 ?>
 
-<div id="primary" class="site-main lunara-front-page">
+<div id="primary" class="site-main lunara-front-page<?php echo $lunara_home_canvas ? ' lunara-page-canvas' : ''; ?>">
 	<?php
 	$lunara_front_door = '';
-	if ( function_exists( 'lunara_render_home_front_door' ) ) {
+	if ( ! $lunara_home_canvas && function_exists( 'lunara_render_home_front_door' ) ) {
 		$lunara_time( 'front-door', 'begin' );
 		$lunara_front_door = (string) lunara_render_home_front_door();
 		$lunara_time( 'front-door', 'end' );
@@ -51,7 +56,12 @@ $lunara_time( 'header', 'end' );
 	// The blocks render once, one at a time (3.2.137), so the alternating
 	// panels can be marked on them below; joined, they are the composition.
 	$lunara_block_sections = array();
-	if ( $lunara_uses_block_composition && function_exists( 'lunara_home_block_composition_sections' ) ) {
+	if ( $lunara_home_canvas ) {
+		$lunara_time( 'sections', 'begin' );
+		$lunara_block_sections = lunara_page_canvas_sections( lunara_page_canvas_content( lunara_home_front_page_id() ) );
+		$lunara_time( 'sections', 'end' );
+		$lunara_block_composition = implode( '', array_column( $lunara_block_sections, 'html' ) );
+	} elseif ( $lunara_uses_block_composition && function_exists( 'lunara_home_block_composition_sections' ) ) {
 		$lunara_time( 'sections', 'begin' );
 		$lunara_block_sections = lunara_home_block_composition_sections( $lunara_block_excluded );
 		$lunara_time( 'sections', 'end' );

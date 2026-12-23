@@ -88,6 +88,8 @@ foreach ( array( 'lunara_normalize_title_key', 'lunara_parse_pair_it_with_value'
 function lunara_get_career_context_meta( $post_id ) { $value = get_post_meta( $post_id, '_lunara_career_context', true ); return '' !== trim( (string) $value ) ? $value : get_post_meta( $post_id, '_lunara_craft_mirror', true ); }
 dm_reset();
 require dirname( __DIR__ ) . '/inc/debrief-method.php';
+require dirname( __DIR__ ) . '/inc/page-sections.php';
+function lunara_page_canvas_is_active( $post_id ) { return false; }
 
 // ---- Fixtures --------------------------------------------------------------
 function dm_review( $id, $title, $meta = array(), $status = 'publish' ) { $GLOBALS['dm']['posts'][ $id ] = new WP_Post( $id, 'review', $status, $title ); $GLOBALS['dm']['meta'][ $id ] = $meta; }

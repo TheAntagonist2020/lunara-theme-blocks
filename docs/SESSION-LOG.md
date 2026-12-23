@@ -25,6 +25,16 @@ there; `AGENTS.md` is the single canonical copy.)
 
 ---
 
+## 2026-12-23 — Every page edits by drag and drop (Theme 5.0.0)
+
+- **Shipped:** Theme 5.0.0, the page canvas (`inc/page-canvas.php`, `inc/page-blocks.php`, `inc/page-sections.php`). Home, About, Debrief, Editorial Policy, plain pages, and the Reviews and Journal archives edit in the block editor. A page changes only after "Load this page into blocks" and Save. The switch off, or a Revision, brings the fixed layout back. `/oscars/*`, `/awards-tracker/` and `/search/` take no part.
+- **Live:** Not deployed. This entry was written while 4.9.0 was on its way to the site.
+- **Holding:** Do not merge 5.0.0 before the 4.9.0 deployment is complete; a deployment takes the newest `main`.
+- **Next:** Deploy 5.0.0 on Dalton's word, purge the edge cache last. Then Dalton opens Pages, Home, Edit and loads the layout. Option B (the Site Editor) follows on the same blocks.
+- **Found, not fixed:** On the fixed Home layout, an ivory section that follows a panel has no space above its heading; the canvas layout does.
+
+---
+
 ## 2026-12-23 — Homepage masthead de-bloat, publish unblock, Oscars Ledger 2.11.0 & Theme 4.9.0 supercharge (merged, pending deploy)
 
 - **Shipped:**

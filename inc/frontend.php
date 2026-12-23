@@ -940,6 +940,7 @@ function lunara_home_can_trim_block_styles() {
         return false;
     }
     $owned = array_values( lunara_home_section_block_map() );
+    $owned[] = 'lunara/home-masthead';
     $blocks = parse_blocks( lunara_home_front_page_content( lunara_home_front_page_id() ) );
     foreach ( $blocks as $block ) {
         if ( empty( $block['blockName'] ) && '' === trim( isset( $block['innerHTML'] ) ? $block['innerHTML'] : '' ) ) {
