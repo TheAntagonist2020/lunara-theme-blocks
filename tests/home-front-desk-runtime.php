@@ -184,6 +184,7 @@ if ( in_array( '--fixture', $argv ?? array(), true ) ) {
 	exit( 0 );
 }
 
+lunara_test_assert( 11 === lunara_home_masthead_story_id(), 'the masthead records the story it prints, so the Journal section can skip it' );
 // 5.2.2 default: the page opens on the lead story (no dateline bar, duplicate logo, switcher, or doors wall).
 lunara_test_assert( 1 === substr_count( $default_html, 'is-streamlined-stage' ) && false !== strpos( $default_html, 'has-no-doors' ) && false !== strpos( $default_html, 'has-no-hero-logo' ), 'default Homepage renders the streamlined hero without duplicate masthead logo or section doors' );
 lunara_test_assert( false === strpos( $default_html, 'lunara-home-program-dateline' ) && false === strpos( $default_html, 'lunara-home-masthead-identity' ) && false === strpos( $default_html, 'lunara-home-cover-desk' ) && false === strpos( $default_html, 'lunara-home-masthead-routes' ), 'default Homepage opens on the lead story and omits the dateline bar, hero logo, story switcher, and 3-photo doors wall' );

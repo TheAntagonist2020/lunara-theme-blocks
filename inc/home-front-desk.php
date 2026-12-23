@@ -231,6 +231,23 @@ function lunara_home_front_door_door_still( $image_url, $image_id = 0, $shared =
 }
 
 /**
+ * The story the masthead printed on this page, or 0 while it has printed none.
+ *
+ * The Journal section reads it so one page does not show the same story twice.
+ *
+ * @param int|null $story_id Post ID to record, or null to read.
+ * @return int
+ */
+function lunara_home_masthead_story_id( $story_id = null ) {
+	static $printed = 0;
+	if ( null !== $story_id ) {
+		$printed = absint( $story_id );
+	}
+
+	return $printed;
+}
+
+/**
  * The film name alone from a review headline ("Film – Take" gives "Film").
  *
  * @param string $title Plain-text headline.
@@ -444,6 +461,7 @@ function lunara_render_home_front_door() {
 	$density      = lunara_home_select_setting( 'lunara_home_front_door_density', 'editorial', array( 'compact', 'editorial', 'showcase' ) );
 	$prominence   = lunara_home_select_setting( 'lunara_home_route_card_prominence', 'strong', array( 'quiet', 'standard', 'strong' ) );
 	$lead         = lunara_get_home_front_door_lead();
+	lunara_home_masthead_story_id( $lead['post_id'] );
 	$lead_image   = lunara_home_front_door_lead_image( $lead );
 	$journal      = lunara_get_home_front_door_journal();
 	$oscars       = lunara_get_home_front_door_oscars();

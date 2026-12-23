@@ -25,6 +25,19 @@ there; `AGENTS.md` is the single canonical copy.)
 
 ---
 
+## 2026-12-23 — A shorter Home: no Live Wire, no desk bar (Theme 5.2.2)
+
+- **Shipped:** Theme 5.2.2, for Dalton's "it just takes up way too much space" about the Live Wire and the cadence box.
+  - The Live Wire bar and the "Latest file / Cadence / Desk mix" box are gone from Home, with their styles, the Live Wire query and its Customizer switch. The place, month and review count that shared the bar on a desktop left with it.
+  - The automatic Journal list on Home skips the story that the masthead already shows, so the page shows it once. A list arranged by hand stays as arranged.
+  - Measured on a copy of the live Home of 2026-12-23: 4,557px tall at 390px (before: 4,758px) and 2,700px at 1440px (before: 2,808px). The first Journal story starts 200px higher on a phone.
+- **Live:** Not deployed. Written before the merge.
+- **Holding:** Dalton's go-ahead for the deployment.
+- **Next:** Merge, deploy after Theme 5.2.1, one edge cache purge, then look at Home at phone size.
+- **Found, not fixed:** The masthead image starts 11px under the header on a phone (the header is 67px tall, the masthead starts at 56px). It was so before this change, and the picture hides it.
+
+---
+
 ## 2026-12-23 — Trailers go at the end of an article (Theme 5.2.1)
 
 - **Shipped:** Theme 5.2.1, a guard in `inc/trailers.php`. When a program files a Journal or Review entry with the retired default `after_first_paragraph`, the Theme stores `end`. The Trailer box on the edit screen still stores every placement that Dalton chooses. `PUBLISHING-PLAYBOOK.md` in LUNARA-HUB now says `end` too.

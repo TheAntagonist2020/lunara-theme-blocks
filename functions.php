@@ -15929,6 +15929,19 @@ if ( ! function_exists( 'lunara_render_homepage_journal_lane' ) ) {
 			if ( ! empty( $carousel_settings['heading'] ) ) {
 				$heading = (string) $carousel_settings['heading'];
 			}
+			// The masthead above already shows its story, so the automatic list
+			// starts with the next one. A list arranged by hand stays as arranged.
+			$masthead_id = function_exists( 'lunara_home_masthead_story_id' ) ? lunara_home_masthead_story_id() : 0;
+			if ( $masthead_id > 0 && count( $adopted_slides ) > 1 && 'manual' !== ( $carousel_settings['mode'] ?? 'auto' ) ) {
+				$adopted_slides = array_values(
+					array_filter(
+						$adopted_slides,
+						static function ( $slide ) use ( $masthead_id ) {
+							return absint( $slide['post_id'] ?? 0 ) !== $masthead_id;
+						}
+					)
+				);
+			}
 			foreach ( array_slice( $adopted_slides, 0, 5 ) as $idx => $slide ) {
 				$pid           = absint( $slide['post_id'] ?? 0 );
 				$attachment_id = absint( $slide['attachment_id'] ?? 0 );
