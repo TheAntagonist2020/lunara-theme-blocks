@@ -1633,3 +1633,413 @@ body.lunara-oscars-portal-page .lunara-oscars-portal-hero .lunara-oscars-portal-
 body.lunara-oscars-portal-page :is(.lunara-ceremony-winner-copy, .lunara-oscars-spotlight-card-copy) a.lunara-oscars-text-link {
     padding-block: 4px;
 }
+
+/* ---------------------------------------------------------------------------
+ * 4.9.0 Oscars Portal Live Console: Hero Search, 98-Ceremony Timeline,
+ * Iconic Duels Arena & Prediction Board Filter Bar (strictly 0px square)
+ * ------------------------------------------------------------------------ */
+.lunara-op-search {
+    position: relative;
+    margin: 16px 0 18px;
+    max-width: 680px;
+}
+
+.lunara-op-search__row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.lunara-op-search__input {
+    flex: 1 1 280px;
+    min-height: 46px;
+    padding: 0 14px;
+    border: 1px solid rgba(201, 169, 97, 0.56);
+    border-radius: 0;
+    background: rgba(5, 11, 18, 0.94);
+    color: #fafbfc;
+    font-family: var(--lunara-font-ui, "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif);
+    font-size: 0.9375rem;
+}
+
+.lunara-op-search__input::placeholder {
+    color: rgba(244, 239, 227, 0.64);
+}
+
+.lunara-op-search__input:focus-visible {
+    border-color: #e0c481;
+    outline: 1px solid #e0c481;
+    outline-offset: 0;
+}
+
+.lunara-op-search__go,
+.lunara-op-btn {
+    appearance: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 0 16px;
+    border: 1px solid rgba(201, 169, 97, 0.56);
+    border-radius: 0;
+    background: #0b1826;
+    color: #e0c481;
+    font-family: var(--lunara-font-ui, "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif);
+    font-size: 0.8125rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    text-decoration: none;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.lunara-op-search__go:is(:hover, :focus-visible),
+.lunara-op-btn:is(:hover, :focus-visible) {
+    background: #14253a;
+    border-color: #e0c481;
+    color: #ffffff;
+    outline: none;
+}
+
+.lunara-op-btn.is-gold {
+    background: #c9a961;
+    border-color: #c9a961;
+    color: #050b12;
+}
+
+.lunara-op-btn.is-gold:is(:hover, :focus-visible) {
+    background: #e0c481;
+    border-color: #e0c481;
+    color: #050b12;
+}
+
+.lunara-op-search__results {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: calc(100% + 4px);
+    z-index: 40;
+    max-height: 380px;
+    overflow-y: auto;
+    border: 1px solid rgba(201, 169, 97, 0.58);
+    border-radius: 0;
+    background: #060e18;
+    padding: 8px;
+}
+
+.lunara-op-search__results[hidden] {
+    display: none;
+}
+
+.lunara-op-search__group-label {
+    padding: 6px 10px 4px;
+    color: #c9a961;
+    font-size: 0.8125rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+}
+
+.lunara-op-search__item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 44px;
+    padding: 6px 10px;
+    color: #fafbfc;
+    text-decoration: none;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.lunara-op-search__item:is(:hover, :focus-visible) {
+    background: #14253a;
+    color: #e0c481;
+    outline: none;
+}
+
+.lunara-op-search__item-meta {
+    color: rgba(230, 238, 247, 0.72);
+    font-size: 0.8125rem;
+    white-space: nowrap;
+}
+
+.lunara-op-search__empty {
+    margin: 0;
+    padding: 12px 10px;
+    color: rgba(230, 238, 247, 0.8);
+    font-size: 0.875rem;
+}
+
+.lunara-op-console {
+    display: grid;
+    gap: 24px;
+}
+
+.lunara-op-console[hidden] {
+    display: none;
+}
+
+.lunara-op-panel {
+    display: grid;
+    gap: 16px;
+    padding: clamp(18px, 2.6vw, 28px);
+    border: 1px solid rgba(201, 169, 97, 0.34);
+    border-top: 2px solid #c9a961;
+    border-radius: 0;
+    background: linear-gradient(180deg, rgba(14, 27, 43, 0.9) 0%, rgba(7, 15, 25, 0.96) 100%);
+}
+
+.lunara-op-panel__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 12px 20px;
+}
+
+.lunara-op-kicker {
+    margin: 0 0 4px;
+    color: #c9a961;
+    font-family: var(--lunara-font-ui, "Inter", sans-serif);
+    font-size: 0.8125rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+}
+
+.lunara-op-title {
+    margin: 0;
+    color: #fafbfc;
+    font-family: var(--lunara-font-display, "Tiempos Headline", Georgia, serif);
+    font-size: clamp(1.4rem, 2.4vw, 2rem);
+    line-height: 1.12;
+}
+
+.lunara-op-decades,
+.lunara-op-duel-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.lunara-op-decade-btn,
+.lunara-op-duel-tab,
+.lunara-op-board-pill {
+    appearance: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 0 12px;
+    border: 1px solid rgba(201, 169, 97, 0.38);
+    border-radius: 0;
+    background: #091524;
+    color: #fafbfc;
+    font-family: var(--lunara-font-ui, "Inter", sans-serif);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.lunara-op-decade-btn.is-active,
+.lunara-op-duel-tab.is-active,
+.lunara-op-board-pill.is-active {
+    background: #c9a961;
+    border-color: #c9a961;
+    color: #050b12;
+}
+
+.lunara-op-bars {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(8px, 1fr);
+    align-items: end;
+    gap: 2px;
+    height: 112px;
+    padding: 8px 4px 0;
+    border-bottom: 1px solid rgba(201, 169, 97, 0.36);
+    overflow-x: auto;
+}
+
+.lunara-op-bar-btn {
+    appearance: none;
+    display: flex;
+    align-items: flex-end;
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    cursor: pointer;
+}
+
+.lunara-op-bar-fill {
+    display: block;
+    width: 100%;
+    background: rgba(201, 169, 97, 0.38);
+    transition: background-color 120ms ease;
+}
+
+.lunara-op-bar-btn:hover .lunara-op-bar-fill,
+.lunara-op-bar-btn.is-active .lunara-op-bar-fill {
+    background: #e0c481;
+}
+
+.lunara-op-readout {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px 20px;
+    padding: 14px 16px;
+    border: 1px solid rgba(201, 169, 97, 0.24);
+    border-radius: 0;
+    background: rgba(5, 11, 18, 0.82);
+}
+
+.lunara-op-readout__main {
+    display: grid;
+    gap: 4px;
+}
+
+.lunara-op-readout__cer {
+    color: #fafbfc;
+    font-family: var(--lunara-font-display, "Tiempos Headline", Georgia, serif);
+    font-size: 1.2rem;
+}
+
+.lunara-op-readout__stats,
+.lunara-op-readout__facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 18px;
+    color: rgba(230, 238, 247, 0.82);
+    font-size: 0.875rem;
+}
+
+.lunara-op-readout__fact a {
+    color: #e0c481;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.lunara-op-readout__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.lunara-op-duel-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 16px;
+}
+
+.lunara-op-duel-card {
+    display: grid;
+    gap: 8px;
+    padding: 16px;
+    border: 1px solid rgba(201, 169, 97, 0.3);
+    border-radius: 0;
+    background: rgba(5, 11, 18, 0.82);
+}
+
+.lunara-op-duel-name {
+    margin: 0;
+    font-family: var(--lunara-font-display, "Tiempos Headline", Georgia, serif);
+    font-size: 1.3rem;
+}
+
+.lunara-op-duel-name a {
+    color: #fafbfc;
+    text-decoration: none;
+}
+
+.lunara-op-duel-name a:hover {
+    color: #e0c481;
+}
+
+.lunara-op-duel-tally {
+    margin: 0;
+    color: #e0c481;
+    font-size: 0.875rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+
+.lunara-op-meter {
+    position: relative;
+    height: 12px;
+    background: rgba(255, 255, 255, 0.08);
+    overflow: hidden;
+}
+
+.lunara-op-meter__noms,
+.lunara-op-meter__wins {
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+}
+
+.lunara-op-meter__noms {
+    background: rgba(230, 238, 247, 0.28);
+}
+
+.lunara-op-meter__wins {
+    background: #c9a961;
+}
+
+.lunara-op-duel-foot {
+    margin-top: 12px;
+}
+
+.lunara-op-board-filter {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px 14px;
+    margin: 0 0 18px;
+    padding: 10px 12px;
+    border: 1px solid rgba(201, 169, 97, 0.32);
+    border-radius: 0;
+    background: rgba(7, 15, 25, 0.9);
+}
+
+.lunara-op-board-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.lunara-op-board-search {
+    flex: 1 1 200px;
+    max-width: 300px;
+    min-height: 44px;
+    padding: 0 12px;
+    border: 1px solid rgba(201, 169, 97, 0.44);
+    border-radius: 0;
+    background: #050b12;
+    color: #fafbfc;
+    font-size: 0.9375rem;
+}
+
+.lunara-op-board-count {
+    color: #e0c481;
+    font-size: 0.8125rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .lunara-op-bar-fill {
+        transition: none !important;
+    }
+}
+

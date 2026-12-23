@@ -349,10 +349,6 @@ function lunara_featured_image_guard_filter_post_data( $data, $postarr ) {
 
     $reason = lunara_featured_image_guard_block_reason( $thumbnail_id );
     if ( '' === $reason ) {
-        $post_id = isset( $postarr['ID'] ) ? absint( $postarr['ID'] ) : 0;
-        $reason  = $post_id ? lunara_featured_image_guard_subject_mismatch_reason( $post_id, $thumbnail_id ) : '';
-    }
-    if ( '' === $reason ) {
         return $data;
     }
 
@@ -428,23 +424,40 @@ function lunara_featured_image_guard_admin_notice() {
     }
 
     $thumbnail_id = get_post_thumbnail_id( $post_id );
-    $reason       = $thumbnail_id ? lunara_featured_image_guard_block_reason( $thumbnail_id ) : '';
-    if ( '' === $reason && $thumbnail_id ) {
-        $reason = lunara_featured_image_guard_subject_mismatch_reason( $post_id, $thumbnail_id );
+    $block_reason = $thumbnail_id ? lunara_featured_image_guard_block_reason( $thumbnail_id ) : '';
+    if ( '' !== $block_reason ) {
+        ?>
+        <div class="notice notice-error">
+            <p>
+                <strong><?php esc_html_e( 'Blocked featured image.', 'lunara-film' ); ?></strong>
+                <?php
+                printf(
+                    /* translators: 1: attachment ID, 2: block reason. */
+                    esc_html__( 'Attachment #%1$d cannot be published on Lunara Film. Replace it before publishing. %2$s', 'lunara-film' ),
+                    absint( $thumbnail_id ),
+                    esc_html( $block_reason )
+                );
+                ?>
+            </p>
+        </div>
+        <?php
+        return;
     }
-    if ( '' === $reason ) {
+
+    $mismatch_reason = $thumbnail_id ? lunara_featured_image_guard_subject_mismatch_reason( $post_id, $thumbnail_id ) : '';
+    if ( '' === $mismatch_reason ) {
         return;
     }
     ?>
-    <div class="notice notice-error">
+    <div class="notice notice-warning is-dismissible">
         <p>
-            <strong><?php esc_html_e( 'Blocked featured image.', 'lunara-film' ); ?></strong>
+            <strong><?php esc_html_e( 'Featured image check:', 'lunara-film' ); ?></strong>
             <?php
             printf(
-                /* translators: 1: attachment ID, 2: block reason. */
-                esc_html__( 'Attachment #%1$d cannot be published on Lunara Film. Replace it before publishing. %2$s', 'lunara-film' ),
+                /* translators: 1: attachment ID, 2: advisory reason. */
+                esc_html__( 'Attachment #%1$d may not match this story title (%2$s). Publishing is still allowed if this still is intentional.', 'lunara-film' ),
                 absint( $thumbnail_id ),
-                esc_html( $reason )
+                esc_html( $mismatch_reason )
             );
             ?>
         </p>

@@ -122,13 +122,16 @@ verify_header(str_contains($markup, '<a class="lunara-header-brand" href="https:
 verify_header(lunara_header_body_class(array()) === array('lunara-header-takeover'), 'An inner page body is not marked as a cover');
 $GLOBALS['front_page'] = true;
 ob_start(); lunara_render_header_command(); $cover_markup = ob_get_clean();
-verify_header(str_contains($cover_markup, '<header class="lunara-header is-cover" data-lunara-header>') && 1 === substr_count($cover_markup, '<a class="lunara-header-brand is-cover-brand" href="https://lunara.test/"'), 'The Home cover header names itself is-cover and carries the brand marked for the scroll reveal');
+verify_header(str_contains($cover_markup, '<header class="lunara-header is-cover" data-lunara-header>') && 1 === substr_count($cover_markup, '<a class="lunara-header-brand is-cover-brand is-always-visible" href="https://lunara.test/"'), 'The Home cover header names itself is-cover and keeps the header brand visible by default (4.9.0)');
 verify_header(substr_count($cover_markup, 'data-lunara-search-open') === 1 && str_contains($cover_markup, 'data-lunara-nav-open'), 'The cover header keeps search and the menu');
 verify_header(lunara_header_body_class(array()) === array('lunara-header-takeover', 'lunara-header-cover'), 'The Home cover body carries lunara-header-cover');
+$GLOBALS['mods'] = array('lunara_header_show_logo_on_home' => false);
+ob_start(); lunara_render_header_command(); $cover_hidden_markup = ob_get_clean();
+verify_header(1 === substr_count($cover_hidden_markup, '<a class="lunara-header-brand is-cover-brand" href="https://lunara.test/"'), 'Toggling lunara_header_show_logo_on_home off restores scroll-reveal cover brand');
 $GLOBALS['mods'] = array('custom_logo' => 77);
 $cover_logo = lunara_header_brand_markup();
 $GLOBALS['mods'] = array();
-verify_header(str_contains($cover_logo, 'fetchpriority="low"'), 'On the cover the hidden header logo is fetched at low priority, behind the lead still');
+verify_header(str_contains($cover_logo, 'fetchpriority="low"'), 'On the cover the header logo is fetched at low priority, behind the lead still');
 $GLOBALS['cover'] = false;
 ob_start(); lunara_render_header_command(); $uncovered = ob_get_clean();
 verify_header(str_contains($uncovered, '<a class="lunara-header-brand" href="https://lunara.test/"') && !str_contains($uncovered, 'is-cover') && lunara_header_body_class(array()) === array('lunara-header-takeover'), 'With the cover filtered off, Home gets the plain brand link back');

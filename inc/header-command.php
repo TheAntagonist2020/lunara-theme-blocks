@@ -333,12 +333,12 @@ if ( ! function_exists( 'lunara_render_header_command' ) ) {
 			return;
 		}
 		$cover            = lunara_header_is_cover();
-		$always_show_logo = function_exists( 'get_theme_mod' ) && (bool) get_theme_mod( 'lunara_header_show_logo_on_home', false );
+		$always_show_logo = function_exists( 'get_theme_mod' ) ? (bool) get_theme_mod( 'lunara_header_show_logo_on_home', true ) : true;
 		?>
 		<header class="lunara-header<?php echo $cover ? ' is-cover' : ''; ?>" data-lunara-header>
 			<div class="lunara-header-inner">
 				<?php // On the cover the brand waits, hidden, until the masthead's wordmark scrolls under the bar unless always-show is enabled. ?>
-				<a class="lunara-header-brand<?php echo $cover ? ' is-cover-brand' : ''; ?><?php echo $always_show_logo ? ' is-always-visible' : ''; ?>" href="<?php echo esc_url( home_url( '/' ) ); ?>" aria-label="<?php echo esc_attr( get_bloginfo( 'name' ) ); ?>">
+				<a class="lunara-header-brand<?php echo $cover ? ' is-cover-brand' : ''; ?><?php echo ( $cover && $always_show_logo ) ? ' is-always-visible' : ''; ?>" href="<?php echo esc_url( home_url( '/' ) ); ?>" aria-label="<?php echo esc_attr( get_bloginfo( 'name' ) ); ?>">
 					<?php echo lunara_header_brand_markup(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 				</a>
 				<nav class="lunara-header-nav" aria-label="<?php esc_attr_e( 'Primary', 'lunara-film' ); ?>">
@@ -562,7 +562,8 @@ if ( ! function_exists( 'lunara_header_command_css' ) ) {
 			visibility: hidden; opacity: 0; transform: translateY(-4px);
 			transition: opacity .22s ease, transform .22s ease, visibility 0s linear .22s;
 		}
-		.lunara-header.is-cover.is-brand-revealed .lunara-header-brand {
+		.lunara-header.is-cover.is-brand-revealed .lunara-header-brand,
+		.lunara-header.is-cover .lunara-header-brand.is-always-visible {
 			visibility: visible; opacity: 1; transform: none;
 			transition: opacity .22s ease, transform .22s ease, visibility 0s;
 		}
@@ -581,7 +582,7 @@ if ( ! function_exists( 'lunara_header_command_css' ) ) {
 			.lunara-header-logo { width: auto; max-width: 134px; height: 42px; }
 			body.lunara-header-cover.lunara-header-takeover { padding-top: 56px; }
 			.lunara-header.is-cover .lunara-header-inner { height: 56px; }
-			.lunara-header.is-cover.is-brand-revealed .lunara-header-brand { visibility: hidden; opacity: 0; }
+			.lunara-header.is-cover.is-brand-revealed .lunara-header-brand:not(.is-always-visible) { visibility: hidden; opacity: 0; }
 
 			/* --- Mobile fix (2026-10): plain header + no colour bleed ------
 			   1. HEADER. On phones the header was position:fixed with an
