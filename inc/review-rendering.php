@@ -1314,6 +1314,11 @@ if ( ! function_exists( 'lunara_get_review_archive_lane_order' ) ) {
      * and retain their source order (toolbar, then cards).
      */
     function lunara_get_review_archive_lane_order( $section_order, $slot ) {
+        // 5.1.0: a page arranged in the Site Editor prints its sections in order.
+        if ( isset( $GLOBALS['lunara_site_editor_page'] ) ) {
+            return 0;
+        }
+
         $section_order = is_array( $section_order ) ? $section_order : array();
         $slot          = sanitize_key( (string) $slot );
         $lane          = 'utility' === $slot ? 'grid' : $slot;

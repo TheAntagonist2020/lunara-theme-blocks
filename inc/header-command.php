@@ -165,7 +165,9 @@ if ( ! function_exists( 'lunara_header_menu_link_attributes' ) ) {
 
 if ( ! function_exists( 'lunara_header_nav_markup' ) ) {
 	function lunara_header_nav_markup( $context ) {
-		if ( has_nav_menu( 'lunara-header' ) ) {
+		// 5.1.0: links set in the Site Editor answer first, in the header and the phone menu.
+		$site_editor_links = function_exists( 'lunara_site_editor_header_links' ) ? lunara_site_editor_header_links() : array();
+		if ( ! $site_editor_links && has_nav_menu( 'lunara-header' ) ) {
 			$menu_html = (string) wp_nav_menu(
 				array(
 					'theme_location' => 'lunara-header',
@@ -200,7 +202,7 @@ if ( ! function_exists( 'lunara_header_nav_markup' ) ) {
 		}
 
 		$out = '';
-		foreach ( lunara_header_nav_links() as $link ) {
+		foreach ( $site_editor_links ? $site_editor_links : lunara_header_nav_links() as $link ) {
 			if ( empty( $link['label'] ) || empty( $link['url'] ) || lunara_header_is_search_link( $link['url'] ) ) {
 				continue;
 			}
@@ -330,6 +332,12 @@ if ( ! function_exists( 'lunara_header_brand_markup' ) ) {
 if ( ! function_exists( 'lunara_render_header_command' ) ) {
 	function lunara_render_header_command() {
 		if ( ! lunara_header_takeover_enabled() || is_admin() ) {
+			return;
+		}
+		// 5.1.0: the Site Editor may hold its own header (inc/site-editor.php).
+		$site_editor_header = function_exists( 'lunara_site_editor_part' ) ? lunara_site_editor_part( 'header' ) : null;
+		if ( null !== $site_editor_header ) {
+			echo $site_editor_header; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- rendered blocks.
 			return;
 		}
 		$cover            = lunara_header_is_cover();
