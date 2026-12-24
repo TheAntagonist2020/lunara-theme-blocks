@@ -35,7 +35,7 @@ there; `AGENTS.md` is the single canonical copy.)
   - Faults of the old Debrief that this corrects: "Theatrical [GKIDS, Toho]" was split at the comma, the Fandango link searched for `&#8211;`, notes repeated the title, the year and the IMDb number, and one nomination read "1 nominations".
 - **Live:** Not deployed. Written before the merge. Live now: Theme 5.10.0 (#404, `a33d7c7`, run 340192, since 17:41 UTC).
 - **Version:** 5.11.0 belongs to #403 (the homepage stories beside their block), which waits for its own yes. If this release goes first, #403 takes the next number.
-- **Tested:** 114 checks of the PHP part (tests/debrief-stage-runtime.php) and 268 in Chrome (tests/debrief-stage-browser-runtime.js): 13 screen sizes from 320px to 3840px, scroll, tap, swipe, stars, keyboard, a late picture, less movement, no JavaScript, and the stage in a narrow column. CI runs the browser checks in WebKit, too.
+- **Tested:** 117 checks of the PHP part (tests/debrief-stage-runtime.php) and 268 in Chrome (tests/debrief-stage-browser-runtime.js): 13 screen sizes from 320px to 3840px, scroll, tap, swipe, stars, keyboard, a late picture, less movement, no JavaScript, and the stage in a narrow column. CI runs the browser checks in WebKit, too.
 - **Not tested:** real answers of TMDB. The cloud container cannot reach its API; the answers in the tests have the documented form.
 - **Holding:** Dalton's go-ahead for the deployment.
 - **Next:** Deploy, then one edge cache purge. The first rounds of questions to TMDB take 20 to 30 minutes. Then look at real answers on the live site (`lunara_film_facts`, a new film, an old film, a film without a U.S. service), and purge once more. After that the pages of the Oscar predictions get their pictures (Theme 5.13.0).

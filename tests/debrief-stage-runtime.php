@@ -390,6 +390,15 @@ same( array( find( $html, '//script' ), find( $html, '//h2' ), find( $html, part
 /* A tall upload is a poster, not a still. */
 $tall = $site + array( 'sizes' => array( 'echo-wide.jpg' => array( 'width' => 600, 'height' => 900 ) ) );
 same( files( ask( $tall, 'lunara_render_debrief_stage', 20 ), part( 'debrief-stage-part', '[contains(@class, "is-theme")]//figure//img/@src' ) ), array( 'echo.jpg' ), 'A tall picture is no still' );
+/* A small picture cannot fill a screen: a still gives way to the next one, and a poster gives its colors. */
+$small = $site + array( 'sizes' => array( 'echo-wide.jpg' => array( 'width' => 640, 'height' => 360 ) ) );
+same( files( ask( $small, 'lunara_render_debrief_stage', 20 ), part( 'debrief-stage-part', '[contains(@class, "is-theme")]//figure//img/@src' ) ), array( 'echo.jpg' ), 'A small still gives way' );
+$small                         = $site + array( 'sizes' => array( 'web-series.webp' => array( 'width' => 300, 'height' => 214 ) ) );
+$small['posters']['tt1000004'] = 'https://example.test/wp-content/uploads/web-series.webp';
+$small                         = ask( $small, 'lunara_render_debrief_stage', 20 );
+same( array( files( $small, part( 'debrief-stage-picture', '[contains(@class, "is-soft")]/img/@src' ) ), find( $small, part( 'debrief-stage-picture', '[contains(@class, "is-soft")]/img/@alt' ) ), files( $small, part( 'debrief-stage-strip', '/li[last()]//img/@src' ) ) ), array( array( 'web-series.webp' ), array( '' ), array( 'web-series.webp' ) ), 'A small poster gives its colors to the stage, and stands complete on the strip' );
+$poster = find( $stage, part( 'debrief-stage-picture', '[contains(@class, "is-poster")]/img/@srcset' ) )[0];
+same( array( substr_count( $poster, 'original/first.jpg' ), strpos( $poster, '1920w' ) !== false, find( $stage, part( 'debrief-stage-picture', '[contains(@class, "is-soft")]' ) ) ), array( 4, true, array() ), 'A poster comes in the size that the screen needs' );
 $larger = find( $stage, part( 'debrief-stage-part', '[contains(@class, "is-own")]//img/@srcset' ) )[0];
 same( array( strpos( $larger, 'original/low-wide.jpg' ) !== false, strpos( $larger, '2560w' ) !== false ), array( true, true ), 'A large screen gets a larger copy of a still' );
 

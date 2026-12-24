@@ -39,8 +39,12 @@ const STEPS = 3.4; // The way through a stage of four films: a step for each one
 
 let browser;
 let checks = 0;
-const same = (actual, expected, message) => { assert.deepEqual(actual, expected, message); checks++; };
-const yes = (value, message) => { assert.ok(value, message); checks++; };
+const wrong = []; // A run names everything that is wrong, because a run in the engine of Safari needs GitHub.
+const same = (actual, expected, message) => {
+    checks++;
+    try { assert.deepEqual(actual, expected); } catch { wrong.push(`${message}\n  is      ${JSON.stringify(actual)}\n  must be ${JSON.stringify(expected)}`); }
+};
+const yes = (value, message) => same(Boolean(value), true, message);
 
 /** `slow` names pictures that come when the test calls `come`, `kept` is what this browser holds from an earlier visit. */
 async function open(address, { width = 1440, height = 900, phone = width < 900, calm = false, javaScriptEnabled = true, slow = /^$/, missing = /^$/, kept } = {}) {
@@ -87,6 +91,8 @@ async function settle(page, all = true) {
         last = now;
     }
 }
+/** Parts that stand one below the other bring each picture when the reader comes near. */
+const fetched = page => page.evaluate(() => Promise.all([...document.querySelectorAll('.lunara-debrief-stage img')].map(image => { image.loading = 'eager'; return image.decode().catch(() => {}); })));
 /** Bring the page to a place on the stage, as a reader who scrolls: 0 is the first film, and 1.5 stands between two films. */
 async function to(page, film, all = true) {
     await page.evaluate(async ([film, steps]) => {
@@ -167,7 +173,7 @@ const parts = {
             const live = await page.locator('.lunara-debrief-stage.is-live').count();
             if (address === '/review/' && height >= 600) yes(live, `The Debrief stands on one screen at ${width}x${height}`);
             for (const film of live ? [0, 1, 2, 3] : [0]) {
-                if (live) await to(page, film);
+                await (live ? to(page, film) : fetched(page));
                 same(await page.evaluate(look), [], `${address} ${FILMS[film]} at ${width}x${height}${live ? '' : ', one below the other'}`);
             }
             await done();
@@ -222,6 +228,7 @@ const parts = {
         await page.setViewportSize({ width: 844, height: 390 });
         await settle(page, false);
         same(await page.evaluate(() => [document.querySelector('.lunara-debrief-stage').matches('.is-live'), [...document.querySelectorAll('.lunara-debrief-stage-words > *, .lunara-debrief-stage-picture')].every(one => getComputedStyle(one).visibility === 'visible' && getComputedStyle(one).opacity === '1'), document.documentElement.scrollWidth <= innerWidth]), [false, true, true], 'A phone on its side has no room for the stage: its parts stand one below the other');
+        await fetched(page);
         same(await page.evaluate(look), [], 'The parts on a phone on its side');
         await page.setViewportSize({ width: 390, height: 844 });
         await page.waitForSelector('.lunara-debrief-stage.is-live');
@@ -342,8 +349,7 @@ const parts = {
             for (const [width, height] of [[320, 568], [390, 844], [1440, 900]]) {
                 const { page, done } = await open('/long/', { width, height, ...options });
                 const size = `with ${name} at ${width}x${height}`;
-                if (!options.calm) await page.evaluate(() => document.querySelectorAll('.lunara-debrief-stage img').forEach(image => { image.loading = 'eager'; }));
-                await page.evaluate(async () => { for (const image of document.querySelectorAll('.lunara-debrief-stage-picture img')) { image.loading = 'eager'; await image.decode(); } });
+                await fetched(page);
                 same(await page.evaluate(look), [], `The parts one below the other ${size}`);
                 same(await page.evaluate(() => {
                     const boxes = [...document.querySelectorAll('.lunara-debrief-stage-part')].map(part => part.getBoundingClientRect());
@@ -401,7 +407,8 @@ const parts = {
     const chrome = process.env.LUNARA_BROWSER_EXECUTABLE || ['C:/Program Files/Google/Chrome/Application/chrome.exe', '/usr/bin/google-chrome'].find(fs.existsSync);
     browser = await engine.launch({ headless: true, ...(engine.name() === 'chromium' ? { executablePath: chrome } : {}) });
     try {
-        for (const name of process.argv.length > 2 ? process.argv.slice(2) : Object.keys(parts)) await parts[name]();
+        for (const name of process.argv.length > 2 ? process.argv.slice(2) : Object.keys(parts)) await parts[name]().catch(error => wrong.push(`${name} stopped: ${error.stack}`));
+        if (wrong.length) throw new Error(`${wrong.length} of ${checks} checks in ${engine.name()} found something wrong:\n${wrong.join('\n')}`);
         console.log(`The Debrief stage in ${engine.name()}: ${checks} checks passed.`);
     } finally {
         await browser.close();

@@ -108,6 +108,12 @@ html body.single-review .lunara-review-single-page.lunara-review-single-page {
 	object-position: 50% 5%;
 }
 
+/* A small one gives its colors. */
+.lunara-debrief-stage-picture.is-soft img {
+	filter: blur(clamp(18px, 2.4vw, 48px));
+	transform: scale(1.12);
+}
+
 .lunara-debrief-stage-words {
 	padding: 22px var(--stage-gutter) 40px;
 }

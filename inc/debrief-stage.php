@@ -53,8 +53,8 @@ function lunara_debrief_stage_still( $tt, $review_id ) {
 			return array( 'src' => 'https://image.tmdb.org/t/p/w1280' . $tmdb[1], 'width' => 1280, 'height' => 720 );
 		}
 		$size = lunara_image_upload_size( $url );
-		// A tall picture is a poster, and the stage has its own place for one.
-		if ( ! $size || $size['width'] > $size['height'] ) {
+		// A tall picture is a poster, and the stage has its own place for one. A small one cannot fill a screen.
+		if ( ! $size || ( $size['width'] > $size['height'] && $size['width'] >= 900 ) ) {
 			return array( 'src' => $url ) + $size;
 		}
 	}
@@ -182,8 +182,15 @@ function lunara_debrief_stage_picture( $film ) {
 		if ( '' === $film['poster'] ) {
 			return '<figure class="lunara-debrief-stage-picture is-empty"></figure>';
 		}
-		$large = 0 === strpos( $film['poster'], 'https://image.tmdb.org/' ) ? lunara_resize_tmdb_image_url( $film['poster'], 'w780' ) : $film['poster'];
-		return '<figure class="lunara-debrief-stage-picture is-poster"><img src="' . esc_url( $large ) . '" alt="' . $alt . '" loading="lazy" decoding="async"></figure>';
+		$size = lunara_image_upload_size( $film['poster'] );
+		if ( $size && min( $size ) < 480 ) { // Too small for a screen: it gives its colors, and the strip shows the poster itself.
+			return '<figure class="lunara-debrief-stage-picture is-poster is-soft"><img src="' . esc_url( $film['poster'] ) . '" alt="" loading="lazy" decoding="async"></figure>';
+		}
+		$tmdb  = 0 === strpos( $film['poster'], 'https://image.tmdb.org/' );
+		$large = $tmdb ? lunara_image_cdn_width_srcset( lunara_resize_tmdb_image_url( $film['poster'], 'original' ), array( 480, 780, 1280, 1920 ), 780, array( 'width' => 2000, 'height' => 3000 ) ) : array( 'src' => '', 'srcset' => '' );
+		return '<figure class="lunara-debrief-stage-picture is-poster"><img src="' . esc_url( '' !== $large['src'] ? $large['src'] : $film['poster'] ) . '"'
+			. ( '' !== $large['srcset'] ? ' srcset="' . esc_attr( $large['srcset'] ) . '" sizes="(max-width: 759px) 100vw, 80vw"' : '' )
+			. ' alt="' . $alt . '" loading="lazy" decoding="async"></figure>';
 	}
 
 	$phone = lunara_image_cdn_crop_srcset( $still['src'], 1, 1, array( 480, 720, 960 ), 720, $still );

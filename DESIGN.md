@@ -353,7 +353,9 @@ and links to the owning Review editor. This does not alter pairing content.
   verdict, the score and the places where the film plays now. Then each companion
   dissolves into it from the right with a soft edge, for all three in the same way:
   every film is in conversation with the others (Dalton, 2026-12-24). Nothing else
-  moves, gold is the only color, and nothing has a frame or a card.
+  moves, gold is the only color, and nothing has a frame or a card. A still from
+  900px on fills the frame, and then a poster from 480px on. A smaller poster gives
+  only its colors: it is blurred, and the strip shows it complete.
   The strip under the picture holds the four posters and the thread between them. A
   tap on a poster, a swipe to the side and a keyboard go to a film, too. A reader who
   stops between two films gets the nearer one, never half of both.
