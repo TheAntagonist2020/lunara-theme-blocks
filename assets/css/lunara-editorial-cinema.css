@@ -953,6 +953,13 @@ body.home .lunara-journal-wire-date {
 	font-size: 0.8125rem;
 }
 
+/* lunara-shell.css centres everything in a card on a phone. The number, the kind and the date follow each other from the left. */
+@media (max-width: 760px) {
+	body.home .lunara-dispatches-section .is-wire-row .lunara-journal-card-topline > * {
+		margin-inline: 0 !important;
+	}
+}
+
 body.home .lunara-front-page .lunara-dispatches-section .lunara-journal-home-grid.is-newsroom-split .lunara-journal-home-card.is-wire-row .lunara-journal-home-card-title {
 	margin: 0 !important;
 	min-height: 0 !important;
