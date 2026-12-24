@@ -297,6 +297,15 @@ const parts = {
         await settle(page);
         mine[3] = 1.5;
         same([await stands(page), await rate(page)], [mine, '1½ stars'], 'The stars on the card give half stars too');
+        now = await chart(page);
+        const mark = await page.evaluate(async ([touches, [x, y]]) => {
+            const canvas = document.querySelector('.lunara-draw-line-canvas'), at = canvas.getBoundingClientRect(), ratio = canvas.width / at.width;
+            touches.forEach(([clientX, clientY], i) => ['pointerdown', 'pointerup'].forEach(type => canvas.dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, clientX, clientY, pointerId: 20 + i, pointerType: 'touch', isPrimary: true }))));
+            await new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)));
+            return canvas.getContext('2d').getImageData((x - at.left) * ratio, (y - at.top) * ratio, 1, 1).data[3];
+        }, [[now.at(1, 1.5), now.at(3, 1.5)], now.at(2, 1.5)]);
+        mine[1] = 1.5;
+        same([await stands(page), mark], [mine, 0], 'Two quick taps set two scores, and leave no mark between them');
 
         // The keyboard.
         const range = part(page, 'range');

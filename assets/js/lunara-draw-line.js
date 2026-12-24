@@ -486,6 +486,7 @@
             const point = spot(event), one = phase === 'draw' ? posterAt(point) : -1;
             hand = { id: event.pointerId, x: point.x, y: point.y, startX: point.x, startY: point.y, at: -1, one: one, lift: one < 0 ? 0 : level(mine[one]) - point.y, foot: point.y, from: point.y, draws: false, timer: 0 };
             hover = -1;
+            ink = []; // A quick second touch leaves no mark from where the first one ended.
             // A finger on a poster, or where the first line begins, means the chart. In other places it can also move the page.
             if (phase === 'done') pick(column(point.x));
             else if (event.pointerType === 'mouse' || one >= 0 || (point.x < Math.max(56, width * 0.1) && !mine.some(Boolean))) begin();
