@@ -277,6 +277,41 @@ html body.single-review .lunara-review-single-page.lunara-review-single-page {
 	margin-top: 0;
 }
 
+/* ---- On the page that explains the Debrief: what a part is not, and the film that stands for it here ---- */
+
+.lunara-debrief-stage:not(#lunara) .lunara-debrief-stage-not {
+	margin-top: 14px;
+	color: var(--stage-muted) !important;
+	font: italic 400 var(--stage-text)/1.5 var(--stage-serif) !important;
+	text-wrap: pretty;
+}
+
+.lunara-debrief-stage:not(#lunara) .lunara-debrief-stage-here {
+	margin-top: 10px;
+	color: var(--stage-muted) !important;
+	font: 500 var(--stage-small)/1.4 var(--stage-ui) !important;
+}
+
+.lunara-debrief-stage:not(#lunara) .lunara-debrief-stage-here :is(b, a) {
+	font: inherit !important;
+}
+
+.lunara-debrief-stage:not(#lunara) .lunara-debrief-stage-here a {
+	display: inline-flex;
+	align-items: center;
+	min-height: 44px;
+	border: 0;
+	background: none;
+	color: var(--stage-gold) !important;
+	font-weight: 600 !important;
+	text-decoration: underline 1px color-mix(in srgb, currentColor 45%, transparent) !important;
+	text-underline-offset: .34em;
+}
+
+.lunara-debrief-stage:not(#lunara) .lunara-debrief-stage-here .lunara-debrief-stage-year {
+	font-size: 1em;
+}
+
 /* ---- The verdict: the score of Lunara Film, and the score of the reader ---- */
 
 .lunara-debrief-stage-verdict {
@@ -489,6 +524,54 @@ html body.single-review .lunara-review-single-page .lunara-debrief-stage-after a
 	margin: 0;
 	color: var(--lunara-canvas-body, #bcc5cf) !important;
 	font: 400 .8125rem/1.45 var(--lunara-font-ui, "Inter", sans-serif) !important;
+}
+
+/* ---- On another page: a heading above the stage ---- */
+
+/* The reviews page has its own rules for this section, all with !important. It cuts what is wider than its column, and the stage goes on to the sides of the screen. */
+html body .lunara-pairing-desk-section.has-stage:not(#lunara) {
+	overflow: visible !important;
+}
+
+.lunara-debrief-desk-head,
+.lunara-pairing-desk-section.has-stage:not(#lunara) .lunara-pairing-desk-head,
+:is(.lunara-debrief-desk, .lunara-pairing-desk-section.has-stage) .lunara-debrief-stage-after {
+	margin-inline: calc((100% - 100vw) / 2);
+	padding-inline: max(16px, 4vw, env(safe-area-inset-left), env(safe-area-inset-right));
+}
+
+.lunara-debrief-desk-head,
+.lunara-pairing-desk-section.has-stage:not(#lunara) .lunara-pairing-desk-head {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: 6px !important;
+	justify-items: start !important;
+	margin-bottom: clamp(16px, 1.7vw, 36px) !important;
+	text-align: left !important;
+}
+
+:is(.lunara-debrief-desk, .lunara-pairing-desk-section.has-stage):not(#lunara) :is(.lunara-debrief-desk-head, .lunara-pairing-desk-head) :is(h2, p) {
+	max-width: 78ch !important;
+	margin: 0 !important;
+	color: var(--lunara-canvas-body, #bcc5cf);
+	font: 400 clamp(1rem, .95rem + .2vw, 1.75rem)/1.45 var(--lunara-font-body, Georgia, serif) !important;
+	letter-spacing: 0;
+	text-align: left;
+	text-transform: none;
+	text-wrap: pretty;
+}
+
+:is(.lunara-debrief-desk, .lunara-pairing-desk-section.has-stage):not(#lunara) :is(.lunara-debrief-desk-head, .lunara-pairing-desk-head) h2 {
+	max-width: none !important;
+	color: var(--lunara-canvas-heading, #f4efe3);
+	font: 500 clamp(1.75rem, 1.35rem + 1.8vw, 5rem)/1.08 var(--lunara-font-display, Georgia, serif) !important;
+	text-wrap: balance;
+}
+
+.lunara-pairing-desk-section.has-stage:not(#lunara) .lunara-pairing-desk-intro {
+	max-width: none !important;
+	margin: 0 !important;
+	padding: 0 !important;
 }
 
 /* ---- One screen that stays: the script turned it on ---- */
