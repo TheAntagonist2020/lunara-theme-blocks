@@ -52,19 +52,20 @@ function lunara_ballot_decide( $race, $keys ) {
 
 	$names = lunara_ballot_races()[ $race ]['names'];
 	foreach ( lunara_ballot_calls()[ $race ] as $call ) {
-		$before = (string) get_post_meta( $call['id'], '_lunara_pick_status_before', true );
-		$at     = lunara_ballot_place( $call, $names );
+		$id   = $call['id'];
+		$kept = metadata_exists( 'post', $id, '_lunara_pick_status_before' ); // It can be empty: a call does not need a state.
 		if ( ! $keys ) {
-			if ( '' !== $before ) {
-				update_post_meta( $call['id'], '_lunara_pick_status', $before );
-				delete_post_meta( $call['id'], '_lunara_pick_status_before' );
+			if ( $kept ) {
+				update_post_meta( $id, '_lunara_pick_status', get_post_meta( $id, '_lunara_pick_status_before', true ) );
+				delete_post_meta( $id, '_lunara_pick_status_before' );
 			}
 			continue;
 		}
-		if ( '' === $before ) {
-			add_post_meta( $call['id'], '_lunara_pick_status_before', (string) get_post_meta( $call['id'], '_lunara_pick_status', true ), true );
+		if ( ! $kept ) {
+			add_post_meta( $id, '_lunara_pick_status_before', (string) get_post_meta( $id, '_lunara_pick_status', true ), true );
 		}
-		update_post_meta( $call['id'], '_lunara_pick_status', $at >= 0 && in_array( $names[ $at ]['key'], $keys, true ) ? 'won' : 'lost' );
+		$at = lunara_ballot_place( $call, $names );
+		update_post_meta( $id, '_lunara_pick_status', $at >= 0 && in_array( $names[ $at ]['key'], $keys, true ) ? 'won' : 'lost' );
 	}
 }
 

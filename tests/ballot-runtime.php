@@ -37,8 +37,10 @@ if ( '--request' === ( $argv[1] ?? '' ) ) {
 	}
 	/** The calls of a year leave newest first, which is the highest ID here. */
 	class WP_Query {
+		public static $asked = 0;
 		public $posts;
 		public function __construct( array $args ) {
+			++self::$asked;
 			$picks = $GLOBALS['site']['picks'];
 			krsort( $picks );
 			foreach ( $args['meta_query'] as $rule ) {
@@ -84,7 +86,8 @@ if ( '--request' === ( $argv[1] ?? '' ) ) {
 	function wp_schedule_single_event( $time, $event ) { $GLOBALS['site']['planned'][ $event ] = $time - time(); }
 	function get_post_meta( $id, $key, $single = false ) { return $GLOBALS['site']['picks'][ $id ]['meta'][ $key ] ?? ''; }
 	function update_post_meta( $id, $key, $value ) { $GLOBALS['site']['picks'][ $id ]['meta'][ $key ] = $value; }
-	function add_post_meta( $id, $key, $value, $unique ) { update_post_meta( $id, $key, $value ); }
+	function metadata_exists( $type, $id, $key ) { return isset( $GLOBALS['site']['picks'][ $id ]['meta'][ $key ] ); }
+	function add_post_meta( $id, $key, $value, $unique ) { return ! ( $unique && metadata_exists( 'post', $id, $key ) ) && update_post_meta( $id, $key, $value ); }
 	function delete_post_meta( $id, $key ) { unset( $GLOBALS['site']['picks'][ $id ]['meta'][ $key ] ); }
 	function get_the_terms( $id, $taxonomy ) {
 		$race = $GLOBALS['site']['picks'][ $id ]['race'];
@@ -194,6 +197,10 @@ if ( '--request' === ( $argv[1] ?? '' ) ) {
 		'head'   => static function () {
 			lunara_ballot_head();
 			return $GLOBALS['assets'];
+		},
+		'cost'   => static function () {
+			lunara_ballot_head();
+			return WP_Query::$asked;
 		},
 		'share'  => static fn( $tags ) => lunara_ballot_share_tags( $tags ),
 		'visit'  => static function () {
@@ -529,6 +536,7 @@ foreach ( array(
 ) as $name => list( $changes, $expected ) ) {
 	same( array( '' !== ask_with( $changes, 'home' ), array( 'lunara-ballot in the head' ) === ask_with( $changes, 'head' ) ), $expected, "{$name}: the section by itself, and the stylesheet in the head" );
 }
+same( array( ask_with( array( 'page' => array( 'Hello' ) ), 'cost' ), ask_with( array( 'page' => 'home' ), 'cost' ) ), array( 0, 1 ), 'A page without the ballot does not ask for the calls' );
 $home = ask_with( array( 'page' => 'home' ), 'home' );
 same( array( find( $home, '//section/@style' ), 1 === substr_count( $home, ' data-home' ) ), array( array( '--ballot-order:2;--ballot-order-phone:4' ), true ), 'On Home it takes the place of the Wall, on a computer and on a phone' );
 
@@ -585,6 +593,12 @@ ask( 'rest', 'POST', $won( 'best-picture', 'tt1000001' ) );
 same( $told( 11, 12, 13 ), array( 'won', 'lost', 'lost' ), 'Another name replaces a winner' );
 same( ask( 'rest', 'POST', $won( 'best-picture' ) )['winners'], array( 'best-director' => array( 'tt1000003:iris-vale-and-omar-reed', 'tt1000001:ada-coal' ) ), 'No name takes the winner back' );
 same( array( $told( 11, 12, 13 ), $GLOBALS['site']['picks'][12]['meta']['_lunara_pick_status_before'] ?? '' ), array( array( 'contender', 'front_runner', 'contender' ), '' ), 'And each call is what it was' );
+$GLOBALS['site']['picks'][13]['meta']['_lunara_pick_status'] = '';
+ask( 'rest', 'POST', $won( 'best-picture', 'tt1000001' ) );
+ask( 'rest', 'POST', $won( 'best-picture', 'tt1000002' ) );
+same( $told( 11, 12, 13 ), array( 'lost', 'won', 'lost' ), 'A call without a state is right or wrong too' );
+ask( 'rest', 'POST', $won( 'best-picture' ) );
+same( $told( 11, 12, 13 ), array( 'contender', 'front_runner', '' ), 'And it has none again when the winner is taken back' );
 ask( 'rest', 'POST', $won( 'best-sound', 'low-candle:nora-bell' ) );
 same( array( $told( 16 ), json_decode( find( ask( 'render' )[0], '//section/@data-lunara-ballot' )[0], true )['winners']['best-sound'] ), array( array( 'won' ), array( 'low-candle:nora-bell' ) ), 'A page tells the winners to the script' );
 same( ask_with( array( 'options' => array( 'lunara_ballot_winners' => array( 'year' => 2026, 'races' => array( 'best-picture' => array( 'tt1000002' ) ) ) ) ), 'rest', 'GET' )['winners'], array(), 'The winners of another year are not those of this one' );

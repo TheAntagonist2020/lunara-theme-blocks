@@ -437,16 +437,14 @@ function lunara_render_home_ballot() {
 
 /** @return bool Whether the page that starts now shows the section. */
 function lunara_ballot_is_on_page() {
-	if ( ! lunara_ballot_is_open() ) {
-		return false;
-	}
 	$post = is_singular() ? get_queried_object() : null;
 	foreach ( array( 'review', 'journal' ) as $type ) {
 		if ( is_post_type_archive( $type ) ) {
 			$post = lunara_archive_canvas_post( $type );
 		}
 	}
-	return ( $post instanceof WP_Post && has_block( LUNARA_BALLOT_BLOCK, $post ) ) || lunara_ballot_is_on_home() || lunara_ballot_is_on_oscars();
+	$here = ( $post instanceof WP_Post && has_block( LUNARA_BALLOT_BLOCK, $post ) ) || lunara_ballot_is_on_home() || lunara_ballot_is_on_oscars();
+	return $here && lunara_ballot_is_open(); // The calls come last: a page without the section does not ask for them.
 }
 
 /** @return bool Whether this is the front page of the Oscars, with the live views of the plugin. */
