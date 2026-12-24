@@ -38,7 +38,10 @@ const kinds = {
     'no visibility': { js: code => code.replace(/film\.picture\.style\.visibility = k &&[^;]+;/, '') },
     'the clock of the browser': { free: true }
 };
+const { execSync } = require('node:child_process');
+const memory = () => { try { return Math.round(Math.max(...execSync("ps -eo rss,args | grep -i '[W]ebKitWebProcess\\|[W]PEWebProcess' | awk '{print $1}'", { encoding: 'utf8' }).trim().split('\n').map(Number)) / 1024); } catch { return 0; } };
 async function run(browser, kind, more, [width, height]) {
+    const began = Date.now(), steps = [];
     const phone = width < 900;
     let context, at = 'the start', crashed = false;
     try {
@@ -72,24 +75,25 @@ async function run(browser, kind, more, [width, height]) {
                 if (Math.abs(scrollY - place) < 1) return;
                 await new Promise(done => { addEventListener('scroll', done, { once: true }); setTimeout(done, 1000); scrollTo(0, place); });
             }, film);
-            for (let turn = 0; turn < 5; turn++) {
+            for (let turn = 0; turn < 3; turn++) {
+                const from = Date.now();
                 await page.evaluate(() => new Promise(done => frame(() => frame(done))));
+                const drawn = Date.now();
                 await (more.free ? page.waitForTimeout(700) : page.clock.runFor(700));
+                steps.push(`${film}:${drawn - from}+${Date.now() - drawn}ms/${memory()}MB`);
+                if (Date.now() - began > 25000) throw new Error('too slow');
             }
         }
-        return `ok      ${JSON.stringify(live)} ${errors.join(' | ').slice(0, 200)}`;
+        return `ok      ${JSON.stringify(live)} ${errors.join(' | ').slice(0, 200)} ${steps.join(' ')}`;
     } catch (error) {
-        return `STOPPED at ${at}${crashed ? ' (crash)' : ''}: ${error.message.split('\n')[0].slice(0, 160)}`;
+        return `STOPPED at ${at} after ${Date.now() - began}ms${crashed ? ' (crash)' : ''}: ${error.message.split('\n')[0].slice(0, 160)} ${steps.join(' ')}`;
     } finally { await context?.close().catch(() => {}); }
 }
 (async () => {
-    const only = process.argv.slice(2), jobs = Object.entries(kinds).filter(([kind]) => !only.length || only.includes(kind)).flatMap(([kind, more]) => [[390, 844], [1440, 900]].map(size => ({ kind, more, size }))), found = [];
-    await Promise.all([0, 1, 2].map(async () => {
-        while (jobs.length) {
-            const job = jobs.shift(), browser = await engine.launch({ headless: true });
-            found.push(`${job.kind.padEnd(34)} ${job.size.join('x').padEnd(9)} ${await run(browser, job.kind, job.more, job.size)}`);
-            await browser.close().catch(() => {});
-        }
-    }));
-    console.log(found.sort().join('\n'));
+    const [part, parts] = (process.env.PART || '0/1').split('/').map(Number), names = Object.keys(kinds).filter((_, n) => n % parts === part);
+    for (const kind of names) for (const size of [[390, 844], [1440, 900]]) {
+        const browser = await engine.launch({ headless: true });
+        console.log(`>> ${kind.padEnd(34)} ${size.join('x').padEnd(9)} ${await run(browser, kind, kinds[kind], size)}`);
+        await browser.close().catch(() => {});
+    }
 })();
