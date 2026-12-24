@@ -250,6 +250,57 @@ const tours = {
     }
 };
 
+const state = `const stage = document.querySelector('.lunara-debrief-stage'), parts = Array.from(stage.querySelectorAll('.lunara-debrief-stage-part')), box = stage.firstElementChild.getBoundingClientRect();
+return { live: stage.matches('.is-live'), on: parts.findIndex(part => part.matches('.is-on')), words: parts.map(part => Number(getComputedStyle(part.querySelector('.lunara-debrief-stage-words').firstElementChild).opacity).toFixed(2)).join(' '), pictures: parts.map(part => { const image = part.querySelector('.lunara-debrief-stage-picture img'); return image && image.complete && image.naturalWidth ? 1 : 0; }).join(''), top: Math.round(box.top), bottom: Math.round(box.bottom), high: innerHeight, sideways: document.documentElement.scrollWidth - document.documentElement.clientWidth, y: Math.round(scrollY), born: Math.round(performance.timeOrigin) };`;
+/** The Debrief on one stage: a finger goes through the films and back, taps a poster, swipes, and gives stars. */
+async function debrief(phone) {
+    const now = async what => { const at = await phone.run(state); phone.say(what + ': ' + JSON.stringify(at)); return at; };
+    await phone.run('const at = document.querySelector(".lunara-debrief-stage").getBoundingClientRect(); scrollTo({ top: scrollY + at.top - 260, behavior: "instant" })');
+    await wait(3500);
+    const first = await now('before the stage');
+    if (!first.live) phone.fault('the stage is not live');
+    await phone.picture('0-before');
+    let at = first; const seen = [];
+    for (let turn = 0; turn < 12 && !(at.on === 3 && at.bottom < at.high - 60); turn++) {
+        await phone.slide({ x: 200, y: 560 }, { x: 200, y: 300 }, 0.05);
+        await wait(1500);
+        at = await now('slide ' + (turn + 1));
+        if (seen[seen.length - 1] !== at.on) { seen.push(at.on); await phone.picture('film-' + at.on); }
+    }
+    if (seen.join() !== '0,1,2,3') phone.fault('the finger met the films in this order: ' + seen.join());
+    for (let turn = 0; turn < 12 && at.on > 0; turn++) { await phone.slide({ x: 200, y: 300 }, { x: 200, y: 560 }, 0.05); await wait(1300); at = await now('back ' + (turn + 1)); }
+    if (at.on !== 0) phone.fault('the way back ends on film ' + at.on);
+    await phone.run('const stage = document.querySelector(".lunara-debrief-stage"); scrollTo({ top: scrollY + stage.getBoundingClientRect().top + 2, behavior: "instant" })');
+    await wait(1200);
+    const posters = await phone.run('return document.querySelectorAll(".lunara-debrief-stage-strip button").length');
+    for (const n of [2, 1, 3, 0].filter(n => n < posters)) {
+        const spot = await phone.place(await phone.run('return document.querySelectorAll(".lunara-debrief-stage-strip button")[arguments[0]]', n));
+        await phone.touch(spot);
+        await wait(2600);
+        at = await now('tap on poster ' + n);
+        if (at.on !== n) phone.fault(`a tap on poster ${n} shows film ${at.on}`);
+        if (n === 1) await phone.picture('tap-1');
+    }
+    await phone.slide({ x: 330, y: 240 }, { x: 60, y: 240 }, 0);
+    await wait(2600);
+    at = await now('a swipe to the left');
+    if (at.on !== 1) phone.fault('a swipe to the left shows film ' + at.on);
+    await phone.slide({ x: 60, y: 240 }, { x: 330, y: 240 }, 0);
+    await wait(2600);
+    at = await now('a swipe to the right');
+    if (at.on !== 0) phone.fault('a swipe to the right shows film ' + at.on);
+    const own = await phone.run('const row = document.querySelector(".lunara-debrief-stage-slide"); if (!row) return null; const box = row.getBoundingClientRect(); return { left: Math.round(box.left), right: Math.round(box.right), y: Math.round(box.top + box.height / 2) }');
+    if (own) {
+        await phone.slide({ x: own.left + 20, y: own.y }, { x: Math.round(own.left + (own.right - own.left) * .7), y: own.y }, 0.4);
+        await wait(900);
+        phone.say('the stars of the reader: ' + await phone.run('return document.querySelector(".lunara-debrief-stage-own").innerText.replace(/\\s+/g, " ")'));
+        await phone.picture('stars');
+    }
+    const last = await now('the end');
+    if (last.born !== first.born) phone.fault('Safari loaded the page again: it stopped once');
+}
+for (const route of ['/reviews/men-one-face-every-man/', '/reviews/', '/debrief/']) tours[route] = debrief;
+
 const layout = `const root = document.documentElement;
 return {
     title: document.title,
@@ -304,7 +355,18 @@ async function visit(device, server, paths) {
         });
     }
     await device.order('side');
-    for (const route of paths.slice(0, 2)) await look(route, phone => phone.picture('side'));
+    for (const route of paths.slice(0, 1)) await look(route, async phone => {
+        await phone.run('document.querySelector(".lunara-debrief-stage").scrollIntoView({ block: "start", behavior: "instant" })');
+        await wait(2500);
+        phone.say('on its side: ' + JSON.stringify(await phone.run(state)));
+        await phone.picture('side');
+        await device.order('upright');
+        await wait(2500);
+        const at = await phone.run(state);
+        phone.say('upright again: ' + JSON.stringify(at));
+        if (!at.live) phone.fault('the stage does not come back');
+        await phone.picture('upright');
+    });
     await device.order('upright');
     return report;
 }
@@ -431,7 +493,7 @@ async function openPhone({ plugin, out }) {
         if (process.env.LUNARA_PRINT === 'true') console.log(`::group::${what}.jpg as text\n${fs.readFileSync(file + '.jpg').toString('base64')}\n::endgroup::`);
     };
     // A phone that has just started works on many other things, and Safari shows a tip the first time.
-    await show(server.url + '/oscars/race/?v=1');
+    await show(server.url + '/debrief/?v=1');
     for (let turn = 0; turn < 20 && (turn < 3 || os.loadavg()[0] > os.cpus().length * 1.5); turn++) await wait(10000);
     console.log('The phone is ready. Load: ' + os.loadavg().map(value => value.toFixed(1)).join(', '));
     return { name, runtime, server, device: { show, picture, order: finger.order, top: 62 }, close: async () => { await finger.stop(); server.close(); } };

@@ -1,55 +1,36 @@
-name: iPhone Safari
+# Temporary: the new Debrief in the real Safari of a simulated iPhone. This branch is only for the test.
+name: iPhone Safari, the new Debrief
 
-# Uses the Oscars pages in the real Safari of a simulated iPhone and keeps the pictures. Read only.
-# Start it by hand: before a release with the branch of the plugin, or without one for the live
-# site (docs/CI.md).
 on:
-  workflow_dispatch:
-    inputs:
-      plugin_branch:
-        description: Branch of the Oscars Ledger to show on the live content (empty for the live site)
-        default: ''
-        type: string
-      paths:
-        description: Pages to use, with a space between them
-        default: /oscars/race/ /oscars/wall/ /oscars/connect/ /oscars/play/ /oscars/
-        type: string
-      print:
-        description: Print the pictures as text in the log
-        default: false
-        type: boolean
+  push:
+    branches: [claude/project-thread-rwn5lb]
 
 permissions:
   contents: read
 
 concurrency:
-  group: iphone-safari-${{ github.ref }}
+  group: iphone-debrief
   cancel-in-progress: true
 
 jobs:
   iphone:
+    name: iPhone ${{ matrix.name }}
     runs-on: macos-26
-    timeout-minutes: 40
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: review, paths: /reviews/men-one-face-every-man/ }
+          - { name: reviews page, paths: /reviews/ }
+          - { name: Debrief page, paths: /debrief/ }
     steps:
       - uses: actions/checkout@v5
-      - uses: actions/checkout@v5
-        if: inputs.plugin_branch != ''
-        with:
-          repository: TheAntagonist2020/lunara-plugin-oscars-ledger
-          ref: ${{ inputs.plugin_branch }}
-          path: plugin
-          persist-credentials: false
       - uses: actions/setup-node@v5
         with:
           node-version: '22'
-      - name: Use the pages with a finger
+      - name: Use the stage with a finger
         env:
-          LUNARA_PATHS: ${{ inputs.paths }}
-          LUNARA_PRINT: ${{ inputs.print }}
-        run: node tests/tools/lunara-iphone.cjs ${{ inputs.plugin_branch != '' && 'plugin' || '' }}
-      - uses: actions/upload-artifact@v6
-        if: always()
-        with:
-          name: iphone-safari
-          path: test-results/iphone
-          retention-days: 14
+          LUNARA_PATHS: ${{ matrix.paths }}
+          LUNARA_PRINT: 'true'
+        run: node tests/tools/lunara-iphone.cjs
