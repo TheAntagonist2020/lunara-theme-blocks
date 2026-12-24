@@ -207,7 +207,7 @@ body .lunara-home-section.lunara-ballot[data-lunara-ballot] {
 	margin: 0;
 	color: var(--ballot-muted);
 	font: 500 clamp(.8125rem, 3.9cqw, var(--ballot-small))/1.2 var(--ballot-ui);
-	white-space: nowrap;
+	white-space: nowrap !important; /* On a phone the front page of the Oscars lets every line break and shows all that is cut. */
 }
 
 .lunara-ballot-days b {
@@ -727,7 +727,7 @@ body .lunara-home-section.lunara-ballot[data-lunara-ballot] {
 	color: var(--ballot-gold);
 	font: 500 1.125rem/1 var(--ballot-display);
 	font-variant-numeric: lining-nums;
-	white-space: nowrap;
+	white-space: nowrap !important;
 }
 
 .lunara-ballot-score b {
@@ -835,27 +835,27 @@ body .lunara-home-section.lunara-ballot[data-lunara-ballot] {
 	margin: 0;
 	border-radius: 0;
 	object-fit: cover;
-	opacity: .82;
+	opacity: .82 !important; /* The front page of the Oscars gives all light to every picture. */
 }
 
 .lunara-ballot .lunara-ballot-tile.is-same img {
-	opacity: 1;
+	opacity: 1 !important;
 }
 
 /* A race that the reader left out, or that waits for its winner. */
 .lunara-ballot .lunara-ballot-tile:is(.is-blank, .is-waiting) img {
-	opacity: .3;
+	opacity: .3 !important;
 	filter: saturate(.5);
 }
 
 /* A winner that the reader did not call. On the large tile it is news, and has all its light. */
 .lunara-ballot .lunara-ballot-tile.is-lost:not(.is-large) img {
-	opacity: .62;
+	opacity: .62 !important;
 	filter: saturate(.6);
 }
 
 .lunara-ballot .lunara-ballot-tile.is-large.is-won img {
-	opacity: 1;
+	opacity: 1 !important;
 }
 
 /* The words stand on the lower part of the picture. */
@@ -885,7 +885,7 @@ body .lunara-home-section.lunara-ballot[data-lunara-ballot] {
 	display: -webkit-box;
 	margin-bottom: -.08em;
 	padding-bottom: .08em;
-	overflow: hidden;
+	overflow: hidden !important;
 	font: 500 var(--ballot-tile)/1.15 var(--ballot-display);
 	text-wrap: balance;
 	-webkit-box-orient: vertical;
@@ -905,9 +905,9 @@ body .lunara-home-section.lunara-ballot[data-lunara-ballot] {
 }
 
 .lunara-ballot .lunara-ballot-tile :is(.lunara-ballot-tile-film, .lunara-ballot-tile-house) {
-	overflow: hidden;
+	overflow: hidden !important;
 	text-overflow: ellipsis;
-	white-space: nowrap;
+	white-space: nowrap !important;
 }
 
 .lunara-ballot .lunara-ballot-tile .lunara-ballot-tile-note {
@@ -1012,7 +1012,7 @@ body .lunara-home-section.lunara-ballot[data-lunara-ballot] {
 	}
 
 	.lunara-ballot .lunara-ballot-tile:hover img {
-		opacity: 1;
+		opacity: 1 !important;
 		transform: scale(1.05);
 	}
 }
@@ -1226,9 +1226,9 @@ body .lunara-home-section.lunara-ballot[data-lunara-ballot] {
 	}
 
 	.lunara-ballot :is(.lunara-ballot-you, .lunara-ballot-mate) {
-		overflow: hidden;
+		overflow: hidden !important;
 		text-overflow: ellipsis;
-		white-space: nowrap;
+		white-space: nowrap !important;
 	}
 
 	.lunara-ballot-foot {

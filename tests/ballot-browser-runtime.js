@@ -33,6 +33,8 @@ const pages = {
     '/record/': () => `<div id="primary" class="site-main">${around(made.record)}</div>`,
     '/column/': () => `<div id="primary" class="site-main"><div class="wp-block-group" style="max-width:560px;margin:0 auto">${around(made.page)}</div></div>`
 };
+// Many rules of the theme look at the class of the body, as on the live pages.
+const bodies = { '/': 'home page', '/oscars/': 'page lunara-oscars-family lunara-oscars-portal-page', '/nominees/': 'page lunara-oscars-family lunara-oscars-portal-page', '/all/': 'page lunara-oscars-family lunara-oscars-portal-page' };
 const admin = `<style>body{margin:0;font:13px/1.4 sans-serif}#wpcontent{margin-left:160px;padding-left:20px}#wpbody-content{padding-bottom:65px}.wrap{margin:10px 20px 0 2px}.wrap h1{margin:0;padding:9px 0 4px;font-size:23px}p{margin:1em 0;font-size:13px}@media(max-width:782px){#wpcontent{margin-left:0;padding-left:10px}}${read('assets/css/lunara-oscar-night.css')}</style>`;
 
 let browser;
@@ -75,7 +77,7 @@ async function open(address, { width = 1440, height = 900, dense = 1, phone = fa
         }
         if (!pages[url.pathname]) return route.abort();
         const body = pages[url.pathname]().replace(/data-lunara-ballot="([^"]*)"/, (all, json) => `data-lunara-ballot="${JSON.stringify({ ...JSON.parse(json.replaceAll('&quot;', '"')), opens: SHOW / 1000, ...facts }).replaceAll('"', '&quot;')}"`);
-        return route.fulfill({ contentType: 'text/html; charset=utf-8', body: `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Ballot</title><style>${styles}${fonts}</style></head><body class="home"><header class="lunara-header" style="height:66px"></header><main id="main">${body}</main>${scripts}</body></html>` });
+        return route.fulfill({ contentType: 'text/html; charset=utf-8', body: `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Ballot</title><style>${styles}${fonts}</style></head><body class="${bodies[url.pathname] || 'page'}"><header class="lunara-header" style="height:66px"></header><main id="main">${body}</main>${scripts}</body></html>` });
     });
     await page.goto(site + address.replace(/^\//, ''));
     return { page, night, done: async () => { same(errors, [], `${address} has no script errors`); await context.close(); } };
@@ -120,6 +122,8 @@ const tiles = page => page.evaluate(() => [...document.querySelectorAll('.lunara
 /** The races on the sheet in their order, and the size of each place. */
 const order = page => page.evaluate(() => [...document.querySelectorAll('.lunara-ballot-tile')].map(tile => tile.dataset.race));
 const places = page => page.evaluate(() => [...document.querySelectorAll('.lunara-ballot-tile')].map(tile => [...tile.classList].filter(one => /^is-(large|wide)/.test(one)).join(' ')));
+/** How much light the picture of each tile has. */
+const light = page => page.evaluate(() => [...document.querySelectorAll('.lunara-ballot-tile')].map(tile => tile.querySelector('img:not([hidden])')).map(image => image ? Number(getComputedStyle(image).opacity) : null));
 const door = (page, slug) => page.locator(`.lunara-ballot-tile[data-race="${slug}"] button`);
 
 const LETTERS = '0123456789abcdefghijklmnopqrstuvwxyz';
@@ -410,6 +414,7 @@ const parts = {
         same((await tiles(page))[1], 'Director / Omar Reed / Lantern Story / You and Lunara Film [waiting]', 'And who called it');
         const first = night.asked, sizes = await places(page), board = await order(page);
         yes(first >= 1, 'The page asked at once');
+        same([...new Set((await light(page)).filter(Boolean))], [0.3], 'The sheet is dark');
 
         night.winners = { 'best-picture': ['tt1000002'] };
         await page.clock.runFor(20500);
@@ -436,6 +441,8 @@ const parts = {
         same(await page.evaluate(() => document.activeElement.closest('.lunara-ballot-tile')?.dataset.race), 'best-sound', 'A tile that moves keeps the focus');
         const box = await page.locator('.lunara-ballot-tile').evaluateAll(all => all.slice(0, 2).map(tile => tile.offsetWidth));
         yes(box[0] > 380 && box[1] < 200, 'On a phone it is as wide as the screen');
+        const lights = await light(page);
+        same([lights[0], lights[2], [...new Set(lights.slice(3).filter(Boolean))]], [1, 0.62, [0.3]], 'The newest winner has all its light, a winner that the reader missed less, and the others wait in the dark');
         same([await text(page, 'score'), await text(page, 'verdict')], ['1 of 3', 'You and Lunara Film are even.'], 'One of 2 winners is enough');
 
         // One race: the winner is first, and then each ballot.
