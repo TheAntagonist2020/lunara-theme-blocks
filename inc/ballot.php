@@ -390,11 +390,14 @@ function lunara_render_ballot( $args = array() ) {
 			</ol>
 			<p class="lunara-ballot-source">
 				<?php
-				echo esc_html(
-					$file['nominees']
-						? sprintf( /* translators: %s: "99th" */ __( 'The nominees of the %s Academy Awards.', 'lunara-film' ), $ordinal )
-						: sprintf( /* translators: %s: "January 21" */ __( 'Until the nominations on %s: names from the Critics Choice Awards, the Golden Globes and Lunara Film.', 'lunara-film' ), wp_date( 'F j', strtotime( $file['named'] . ' 18:00 UTC' ) ) )
-				);
+				if ( $file['nominees'] ) {
+					$source = sprintf( /* translators: %s: "99th" */ __( 'The nominees of the %s Academy Awards.', 'lunara-film' ), $ordinal );
+				} elseif ( gmdate( 'Y-m-d' ) <= $file['named'] ) {
+					$source = sprintf( /* translators: %s: "January 21" */ __( 'Until the nominations on %s: names from the Critics Choice Awards, the Golden Globes and Lunara Film.', 'lunara-film' ), wp_date( 'F j', strtotime( $file['named'] . ' 18:00 UTC' ) ) );
+				} else { // The day is past, and the file does not hold the nominees yet.
+					$source = __( 'Names from the Critics Choice Awards, the Golden Globes and Lunara Film.', 'lunara-film' );
+				}
+				echo esc_html( $source );
 				?>
 				<a href="<?php echo esc_url( home_url( '/oscar-picks/' ) ); ?>"><?php esc_html_e( 'All calls', 'lunara-film' ); ?></a>
 				<?php if ( current_user_can( LUNARA_BALLOT_CAN ) ) : ?>

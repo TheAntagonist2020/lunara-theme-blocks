@@ -67,11 +67,14 @@ if ( '--request' === ( $argv[1] ?? '' ) ) {
 		ksort( $callbacks );
 		array_map( 'call_user_func', array_merge( ...$callbacks ) );
 	}
-	/** The names of the year: those of the site here, and a show that begins so many seconds from now. */
+	/** The names of the year: those of the site here, and nominations and a show that are so many seconds from now. */
 	function apply_filters( $hook, $value ) {
 		$own = 'lunara_ballot_file' === $hook ? $GLOBALS['site']['file'] : array();
 		if ( isset( $own['opens'] ) ) {
 			$own['opens'] = gmdate( 'Y-m-d H:i:s', time() + $own['opens'] );
+		}
+		if ( isset( $own['named'] ) ) {
+			$own['named'] = gmdate( 'Y-m-d', time() + $own['named'] );
 		}
 		return $own ? $own + $value : $value;
 	}
@@ -243,6 +246,7 @@ function pick( string $race, string $film, string $person = '', string $status =
 $GLOBALS['site'] = array(
 	'file'     => array(
 		'opens'    => 80 * DAY_IN_SECONDS,
+		'named'    => 28 * DAY_IN_SECONDS,
 		'nominees' => false,
 		'films'    => array(
 			'harbor'  => array( 'Amber Harbor', 'tt1000001' ),
@@ -482,7 +486,13 @@ same( array( count( find( $html, '//li[contains(@class,"tile")]' ) ), find( $htm
 same( find( $html, '//li[@data-race="best-director"]/p' ), array( 'Director', 'Omar Reed', 'Lantern Story', 'Lantern Story is the call of the desk – today.' ), 'A tile has the race, the call, the film and the words' );
 same( array( find( $html, '//li/img/@alt' ), array_unique( find( $html, '//li/img/@loading' ) ), find( $html, '//li/img/@class' ) ), array( array( '', '' ), array( 'lazy' ), array( 'is-tall' ) ), 'Two calls have a picture, and one of them is taller than wide' );
 yes( false !== strpos( find( $html, '//li/img/@srcset' )[0], '420w' ) && false !== strpos( find( $html, '//li/img/@srcset' )[0], '2400w' ) && false !== strpos( find( $html, '//li/img/@sizes' )[0], '34vw' ), 'The picture has sizes for a phone and for a large screen' );
-yes( 0 === strpos( find( $html, '//*[@class="lunara-ballot-source"]' )[0], 'Until the nominations on January 21: names from the Critics Choice Awards, the Golden Globes and Lunara Film.' ), 'It says where the names come from' );
+$source = static function ( array $facts ) {
+	return find( ask_with( file_with( $facts ), 'render' )[0], '//*[@class="lunara-ballot-source"]/text()[1]' )[0];
+};
+$from = 'names from the Critics Choice Awards, the Golden Globes and Lunara Film.';
+same( $source( array() ), 'Until the nominations on ' . gmdate( 'F j', time() + 28 * DAY_IN_SECONDS ) . ': ' . $from, 'It says where the names come from' );
+same( $source( array( 'named' => 0 ) ), 'Until the nominations on ' . gmdate( 'F j' ) . ': ' . $from, 'Also on the day of the nominations' );
+same( $source( array( 'named' => -DAY_IN_SECONDS ) ), ucfirst( $from ), 'Without the nominees it names no day that is past' );
 same( find( $html, '//*[@class="lunara-ballot-source"]/a/@href' ), array( 'https://example.test/oscar-picks/' ), 'A reader finds all calls' );
 same( array( false === strpos( $html, 'data-home' ), false === strpos( $html, '--ballot-order' ), find( $html, '//section/span/@id' ) ), array( true, true, array() ), 'It has no place in an order, and no second name' );
 same( $assets, array( 'lunara-ballot style', 'lunara-ballot script after lunara-page-lifecycle' ), 'It brings its stylesheet and its script' );
