@@ -246,7 +246,7 @@ body:has(.lunara-calls) .lunara-footer {
 	position: absolute;
 	z-index: 1;
 	inset: 0;
-	background: linear-gradient(to top, rgb(4 9 15 / .94) 0, rgb(4 9 15 / .74) 26%, rgb(4 9 15 / .3) 54%, transparent 80%);
+	background: linear-gradient(to top, rgb(4 9 15 / .92) 0, rgb(4 9 15 / .56) 26%, rgb(4 9 15 / .2) 54%, transparent 80%);
 }
 
 /* More shade behind the sentence, when it comes. */
@@ -266,13 +266,17 @@ body:has(.lunara-calls) .lunara-footer {
 	inset: auto 0 0;
 	display: grid;
 	justify-items: start;
-	padding: clamp(12px, 4.4cqw, 44px);
+	--pad: clamp(12px, 4.4cqw, 44px);
+	--fade: clamp(36px, 16cqh, 120px);
+	padding: var(--fade) var(--pad) var(--pad);
+	background: linear-gradient(to bottom, transparent, rgb(4 9 15 / .68) var(--fade)); /* The shade goes with the words, also with a long name. */
 	color: var(--calls-ink);
 	transition: transform .7s var(--calls-soft);
 }
 
 .lunara-calls .lunara-calls-race {
 	color: var(--calls-gold);
+	text-shadow: 0 0 .6em rgb(4 9 15 / .6);
 	font: 600 clamp(.8125rem, 1.4cqw + .55rem, 1.5rem)/1.25 var(--calls-ui);
 }
 
@@ -420,13 +424,16 @@ body:has(.lunara-calls) .lunara-footer {
 }
 
 .lunara-calls .lunara-call-picture {
-	opacity: 1 !important;
+	opacity: calc(1 - var(--far, 0) * .85) !important;
+	transition: opacity .45s ease;
 }
 
 .lunara-call-shade {
 	position: absolute;
 	inset: 0;
+	--top: radial-gradient(ellipse 30rem 9rem at 0 0, rgb(4 9 15 / .66) 45%, transparent); /* Behind the way back. */
 	background:
+		var(--top),
 		linear-gradient(to bottom, rgb(4 9 15 / .55), transparent 18%),
 		linear-gradient(to bottom, transparent calc(var(--shade) - 46%), rgb(5 11 18 / .3) calc(var(--shade) - 30%), rgb(5 11 18 / .84) calc(var(--shade) - 12%), var(--calls-ground) calc(var(--shade) - .5%));
 }
@@ -461,6 +468,17 @@ body:has(.lunara-calls) .lunara-footer {
 
 .lunara-call-words {
 	display: contents;
+	text-shadow: 0 0 1.2rem rgb(4 9 15 / .6), 0 1px 3px rgb(4 9 15 / .4); /* A dress can be as white as the words. */
+}
+
+/* A soft shade goes with the words, however many there are. */
+.lunara-call-words::before {
+	content: "";
+	z-index: -1;
+	grid-area: 2 / 1 / -1 / -1;
+	margin: -64px calc(-1 * var(--calls-gutter)) 0;
+	background: linear-gradient(to bottom, transparent, rgb(4 9 15 / .62) 84px);
+	pointer-events: none;
 }
 
 .lunara-calls a.lunara-call-all:not(#lunara) {
@@ -493,6 +511,7 @@ body:has(.lunara-calls) .lunara-footer {
 .lunara-calls .lunara-call-race {
 	display: block;
 	color: var(--calls-gold);
+	text-shadow: 0 0 .3em rgb(4 9 15 / .7), 0 0 1em rgb(4 9 15 / .7);
 	font: 600 clamp(1.0625rem, min(1.5vw, 2.6vh), 2.25rem)/1.25 var(--calls-ui);
 }
 
@@ -711,9 +730,10 @@ body:has(.lunara-calls) .lunara-footer {
 
 	.lunara-call-shade {
 		background:
+			var(--top),
 			linear-gradient(to bottom, rgb(4 9 15 / .5), transparent 16%),
-			radial-gradient(ellipse 78% 86% at 0 100%, rgb(4 9 15 / .86) 20%, rgb(4 9 15 / .5) 58%, transparent),
-			linear-gradient(to top, rgb(4 9 15 / .95) 0, rgb(4 9 15 / .78) 14%, rgb(4 9 15 / .3) 44%, transparent 66%);
+			radial-gradient(ellipse 78% 86% at 0 100%, rgb(4 9 15 / .86) 20%, rgb(4 9 15 / .56) 60%, transparent),
+			linear-gradient(to top, rgb(4 9 15 / .95) 0, rgb(4 9 15 / .8) 14%, rgb(4 9 15 / .46) 42%, rgb(4 9 15 / .12) 62%, transparent 78%);
 	}
 
 	/* No picture is large enough: its colors fill the page, and it stands beside the words. */
@@ -731,7 +751,19 @@ body:has(.lunara-calls) .lunara-footer {
 
 	.lunara-call-words {
 		grid-area: words;
+		position: relative;
 		display: block;
+		justify-self: start;
+		min-width: 0;
+		max-width: 100%;
+	}
+
+	.lunara-call-words::before {
+		position: absolute;
+		inset: -8px -28px -14px;
+		margin: 0;
+		background: rgb(4 9 15 / .44);
+		filter: blur(30px);
 	}
 
 	.lunara-calls .lunara-call-name {
@@ -819,16 +851,14 @@ body:has(.lunara-calls) .lunara-header {
 
 /* ---- The movement of a page ---- */
 
-/* The words follow the finger, and the picture a little less. */
+/* The words follow the finger, and the picture loses its light on the way. */
 .lunara-call-screen picture {
 	position: absolute;
 	inset: 0;
 	display: block;
-	translate: calc(var(--held, 0px) * .3) 0;
-	transition: translate .45s var(--calls-soft);
 }
 
-.lunara-call.is-held :is(.lunara-call-front, .lunara-call-screen picture) {
+.lunara-call.is-held :is(.lunara-call-front, .lunara-call-picture) {
 	transition: none;
 }
 
@@ -882,11 +912,11 @@ body:has(.lunara-calls) .lunara-header {
 	}
 
 	::view-transition-old(lunara-call-front) {
-		animation: lunara-call-go .3s ease-in both;
+		animation: lunara-call-go .25s ease-in both;
 	}
 
 	::view-transition-new(lunara-call-front) {
-		animation: lunara-call-come .55s .12s ease-out both;
+		animation: lunara-call-come .5s .2s ease-out both;
 	}
 
 	html:active-view-transition-type(lunara-next) {

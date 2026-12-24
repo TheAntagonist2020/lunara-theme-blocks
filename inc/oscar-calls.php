@@ -263,11 +263,12 @@ function lunara_call_pictures( $call ) {
 	}
 	$own    = lunara_calls_upload( get_post_thumbnail_id( $call['id'] ) );
 	$film   = lunara_calls_film_art( lunara_calls_film( $call ) );
+	$own    = $own && $own['ratio'] >= 2.4 && $own['height'] < LUNARA_CALLS_HIGH && $film['still'] ? array() : $own; // A narrow strip says less than the wide picture of the film.
 	$is_big = $own && $own['ratio'] >= 1.2 && $own['width'] >= LUNARA_CALLS_WIDE && $own['height'] >= LUNARA_CALLS_HIGH;
 	$poster = $own && abs( $own['ratio'] - .667 ) < .035 && $call['name'] === $call['film']; // The call for a film has its poster.
 
 	$screen = $is_big ? $own : ( $film['still'] ? $film['still'] : ( $own ? $own : $film['poster'] ) );
-	$photo  = $own && ! $poster && ! $is_big && ( ! $film['still'] || $own['ratio'] < 2.4 ); // A narrow strip says less than the wide picture of the film.
+	$photo  = $own && ! $poster && ! $is_big;
 	$kept[ $call['id'] ] = array(
 		'tile'   => $own && ! $poster ? $own : $screen,
 		'screen' => $screen,

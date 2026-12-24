@@ -417,7 +417,7 @@ same( $of( 12 ), array( 'tile' => 'harbor-wide.jpg', 'screen' => 'harbor-wide.jp
 same( $of( 11 ), array( 'tile' => 'orchard-still.jpg', 'screen' => 'orchard-still.jpg', 'photo' => '', 'poster' => 'orchard-tall.jpg' ), 'A film whose call has its poster shows that poster, and the wide picture of the film' );
 same( $of( 13 ), array( 'tile' => 'lena-small.jpg', 'screen' => 'orchard-still.jpg', 'photo' => 'lena-small.jpg', 'poster' => 'orchard-poster.jpg' ), 'A small picture never fills a screen: it stands on the picture of its film' );
 same( $of( 14 ), array( 'tile' => 'harbor-film.jpg', 'screen' => 'harbor-film.jpg', 'photo' => '', 'poster' => 'harbor-own.jpg' ), 'A call without a picture has the one of its film. An upload wins over TMDB' );
-same( $of( 15 ), array( 'tile' => 'paul-strip.jpg', 'screen' => 'harbor-film.jpg', 'photo' => '', 'poster' => 'harbor-own.jpg' ), 'A narrow strip does not stand beside the words' );
+same( $of( 15 ), array( 'tile' => 'harbor-film.jpg', 'screen' => 'harbor-film.jpg', 'photo' => '', 'poster' => 'harbor-own.jpg' ), 'The wide picture of the film stands in for a narrow strip' );
 same( $of( 22 ), array( 'tile' => 'rosa-tall.jpg', 'screen' => 'old-still.jpg', 'photo' => 'rosa-tall.jpg', 'poster' => '' ), 'A film that only this site knows by its title has its picture too' );
 same( $of( 19 ), array( 'tile' => '', 'screen' => '', 'photo' => '', 'poster' => '' ), 'A film that nobody has a picture of has none' );
 same( ask( 'pictures', 22 )['screen']['src'], 'https://image.tmdb.org/t/p/original/old-still.jpg', 'A picture of TMDB comes in its full size' );

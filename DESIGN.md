@@ -360,7 +360,8 @@ and links to the owning Review editor. This does not alter pairing content.
   words at its lower left beside the complete poster of the film. A small poster and
   a name over the full width stand on a phone. The picture is never cut through a
   face: `inc/oscar-calls-focus.php` holds the point that stays in view, an editor's
-  focal point wins, and the words begin under it on every screen.
+  focal point wins, and the words begin under it on every screen. A soft shade goes with
+  the words, so they are clear on a white dress, too.
   A picture never grows past its own pixels: a call whose own picture is under 1400px
   has the still of its film over the whole screen, and its own picture stands at the
   right in its real size. On a phone that own picture is the one at the top.

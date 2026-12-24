@@ -23,6 +23,7 @@ const sizes = Object.fromEntries(made.uploads.map(([file, width, height]) => [fi
 
 let browser;
 let checks = 0;
+let white = false; // Pictures as white as a dress or a sky.
 const same = (actual, expected, message) => { assert.deepEqual(actual, expected, message); checks++; };
 const yes = (value, message) => { assert.ok(value, message); checks++; };
 
@@ -30,7 +31,7 @@ const yes = (value, message) => { assert.ok(value, message); checks++; };
 function picture(url) {
     const file = path.basename(url.pathname), [width, height] = sizes[file] || (/poster|own/.test(file) ? [1000, 1500] : [3840, 2160]), [x, y] = made.points[file] || [.5, .3];
     const wide = Math.min(width, Number(url.searchParams.get('w')) || width);
-    return `<svg xmlns="http://www.w3.org/2000/svg" width="${wide}" height="${Math.round(wide * height / width)}" viewBox="0 0 ${width} ${height}"><rect width="${width}" height="${height}" fill="#3a5a6a"/><circle cx="${x * width}" cy="${y * height}" r="${height * .05}" fill="#f0f"/></svg>`;
+    return `<svg xmlns="http://www.w3.org/2000/svg" width="${wide}" height="${Math.round(wide * height / width)}" viewBox="0 0 ${width} ${height}"><rect width="${width}" height="${height}" fill="${white ? '#fff' : '#3a5a6a'}"/>${white ? '' : `<circle cx="${x * width}" cy="${y * height}" r="${height * .05}" fill="#f0f"/>`}</svg>`;
 }
 
 async function open(address, { width = 1440, height = 900, dense = 1, phone = width < 900, calm = false, javaScriptEnabled = true } = {}) {
@@ -184,6 +185,52 @@ const parts = {
         });
     },
 
+    /* The words on a white picture. */
+    async words() {
+        white = true;
+        await each([[1440, 900, '/oscar-picks/13/'], [1920, 1080, '/oscar-picks/61/'], [390, 844, '/oscar-picks/12/'], [390, 844, '/oscar-picks/21/'], [768, 1024, '/oscar-picks/22/'], [1440, 900, '/oscar-picks/'], [390, 844, '/oscar-picks/']], async (width, height, address) => {
+            const { page, done } = await open(address, { width, height, calm: true });
+            await load(page);
+            const lines = await page.evaluate(() => {
+                const found = [], write = document.createTreeWalker(document.querySelector('.lunara-calls'), NodeFilter.SHOW_TEXT);
+                while (write.nextNode()) {
+                    const text = write.currentNode, node = text.parentElement, range = document.createRange(), style = getComputedStyle(node);
+                    if (!text.data.trim() || !node.checkVisibility() || node.closest('.lunara-calls-note')) continue;
+                    range.selectNodeContents(text);
+                    for (const box of range.getClientRects()) if (box.width > 4) found.push({ text: text.data.trim(), color: style.color.match(/[\d.]+/g).map(Number), large: parseFloat(style.fontSize) >= 24 || (parseFloat(style.fontSize) >= 18.6 && Number(style.fontWeight) >= 600), box: [box.left, box.top + scrollY, box.width, box.height].map(Math.round) });
+                }
+                const hide = document.createElement('style');
+                hide.textContent = '.lunara-calls *{color:transparent!important;text-decoration-color:transparent!important}.lunara-calls a:not(#a):not(#b){text-decoration:none!important}';
+                document.head.append(hide);
+                return found;
+            });
+            const shot = (await page.screenshot({ fullPage: true, scale: 'css' })).toString('base64');
+            const weak = await page.evaluate(async ([data, all]) => {
+                const image = new Image();
+                image.src = 'data:image/png;base64,' + data;
+                await image.decode();
+                const canvas = document.createElement('canvas');
+                canvas.width = image.width;
+                canvas.height = image.height;
+                const pen = canvas.getContext('2d', { willReadFrequently: true });
+                pen.drawImage(image, 0, 0);
+                const part = value => (value /= 255) <= .03928 ? value / 12.92 : ((value + .055) / 1.055) ** 2.4;
+                const light = (dots, at) => .2126 * part(dots[at]) + .7152 * part(dots[at + 1]) + .0722 * part(dots[at + 2]);
+                return all.map(line => {
+                    const { data: dots } = pen.getImageData(...line.box), behind = [];
+                    for (let at = 0; at < dots.length; at += 16) behind.push(light(dots, at));
+                    const bright = behind.sort((a, b) => a - b)[Math.floor(behind.length * .9)], own = light(line.color, 0);
+                    const contrast = (Math.max(own, bright) + .05) / (Math.min(own, bright) + .05);
+                    return contrast < (line.large ? 3 : 4.5) ? `${line.text}: ${contrast.toFixed(1)}` : '';
+                }).filter(Boolean);
+            }, [shot, lines]);
+            yes(lines.length > 6, `${address} at ${width}px has its words`);
+            same(weak, [], `${address} at ${width}px: the words are clear on a white picture`);
+            await done();
+        });
+        white = false;
+    },
+
     /* A sharp picture on a dense screen, and no more than the original. */
     async sharp() {
         for (const [address, width, height, dense] of [['/oscar-picks/', 390, 844, 3], ['/oscar-picks/', 1440, 900, 2], ['/oscar-picks/12/', 390, 844, 3], ['/oscar-picks/12/', 1440, 900, 2]]) {
@@ -221,13 +268,14 @@ const parts = {
             if (end) send('pointerup', all[all.length - 1]);
         }, [from, moves, up]);
         await page.waitForFunction(() => window.ready);
-        const moved = () => page.evaluate(() => [getComputedStyle(document.querySelector('.lunara-call-front')).translate, document.querySelector('.lunara-call').classList.contains('is-held')]);
+        const moved = () => page.evaluate(() => [Math.round(parseFloat(getComputedStyle(document.querySelector('.lunara-call-front')).translate)) || 0, Number(getComputedStyle(document.querySelector('.lunara-call-picture')).opacity) < .95, document.querySelector('.lunara-call').classList.contains('is-held')]);
         same(await stay(page, () => drag([300, 400], [[298, 380], [290, 250]])), '/oscar-picks/13/', 'Up and down is for the page');
         same(await stay(page, () => drag([10, 400], [[80, 400], [250, 400]])), '/oscar-picks/13/', 'A finger from the edge belongs to the phone');
         await stay(page, () => drag([300, 400], [[280, 400], [260, 402]], false));
-        same(await moved(), ['-20px', true], 'The words go along with the finger');
+        same(await moved(), [-20, true, true], 'The words go along with the finger, and the picture loses light');
         same(await stay(page, () => drag([300, 400], [[280, 400], [262, 400]])), '/oscar-picks/13/', 'A short way brings nothing');
-        same((await moved())[1], false, 'And the words come back');
+        await page.waitForFunction(() => getComputedStyle(document.querySelector('.lunara-call-picture')).opacity === '1' && Math.abs(parseFloat(getComputedStyle(document.querySelector('.lunara-call-front')).translate) || 0) < .1);
+        same(await moved(), [0, false, false], 'And the words and the light come back');
         same(await turn(page, () => drag([300, 400], [[260, 400], [180, 404]])), '/oscar-picks/15/', 'To the left comes the next call');
         same(await turn(page, () => drag([100, 400], [[140, 400], [220, 396]])), '/oscar-picks/13/', 'To the right comes the call before');
         yes(/pan-y/.test(await page.locator('.lunara-call-front').evaluate(front => getComputedStyle(front).touchAction)), 'The page still scrolls under a finger');

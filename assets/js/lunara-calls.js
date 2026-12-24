@@ -32,6 +32,7 @@
             start = null;
             root.classList.remove('is-held');
             root.style.removeProperty('--held');
+            root.style.removeProperty('--far');
         };
         context.on(stage, 'pointerdown', function (event) {
             const at = event.clientX;
@@ -47,6 +48,7 @@
             if (calm.matches) return;
             root.classList.add('is-held');
             root.style.setProperty('--held', (x * 0.5).toFixed(1) + 'px');
+            root.style.setProperty('--far', Math.min(1, Math.abs(x) / window.innerWidth).toFixed(3));
         });
         context.on(stage, 'pointerup', function (event) {
             const move = start && event.pointerId === start.id ? start.move : 0;

@@ -34,7 +34,7 @@ there; `AGENTS.md` is the single canonical copy.)
   - The face stays in view: `inc/oscar-calls-focus.php` holds a point for 28 pictures and 8 film stills, found by eye. A focal point that an editor sets wins.
   - A tile grows into its page, and the pictures of two calls dissolve (view transitions between pages, no library). An arrow key or a finger to the side brings the next call.
 - **Live:** Not deployed. Written before the merge. Live now: Theme 5.11.0 (`1fa8374`, run 340250, since 2026-12-24, 18:37 UTC).
-- **Tested:** 69 checks of the data, the order, the pictures, the pages and the share tags; 293 checks in Chrome on nine screens from 320px to 3840px with a finger, a mouse and a keyboard. CI runs the browser checks in WebKit, too. All 29 real calls were looked at by eye in the saved live pages, on a phone and on a computer.
+- **Tested:** 69 checks of the data, the order, the pictures, the pages and the share tags; more than 300 checks in Chrome on nine screens from 320px to 3840px with a finger, a mouse and a keyboard, also with white pictures behind the words. CI runs the browser checks in WebKit, too. All 29 real calls were looked at by eye in the saved live pages, on a phone and on a computer.
 - **Holding:** Dalton's look at the pages, and Dalton's go-ahead for the deployment. It goes live after 5.12.0.
 - **Next:** Deploy and make one edge cache purge. Then look at the wall, three single pages and `/oscar-picks/page/2/` (it must lead to the wall).
 - **Found, not fixed:** The call for Best Actress says "Jesse Buckley" in its title and its person field; the name is Jessie Buckley. "Michael B Jordan" has no period after the B. Two calls of the 98th (30903, 31461) have no ceremony year; the pages use the year of their date.
