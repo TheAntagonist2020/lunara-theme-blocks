@@ -3,10 +3,10 @@
  * Film after each mark.
  *
  * The page prints all races with their names, and the sheet with all calls. This
- * script shows one race at a time. After a mark, all other names leave, the
- * reader's name and the call stay, and the picture of the call opens like the
- * aperture in the sign of Lunara Film. Then the next race comes. At the end the
- * sheet shows where both agree.
+ * script shows one race at a time, and puts each name on the picture of its film.
+ * After a mark, all other names leave, the reader's name and the call stay, and the
+ * picture of the call opens like the aperture in the sign of Lunara Film. Then the
+ * next race comes. At the end the sheet shows where both agree.
  *
  * The marks stay in this browser. A ballot that a friend sent is in the address:
  * the letter of the names, and then the place of the marked name in each race.
@@ -23,8 +23,8 @@
     const RECORD = 11;             // The most Oscars that one film ever won.
     const LIVE = 12 * 36e5;        // For how long after the start of the show new winners can come, in milliseconds.
     const PLACES = '0123456789abcdefghijklmnopqrstuvwxyz';
+    const TMDB = 'https://image.tmdb.org/t/p/w';
     const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const mouse = window.matchMedia('(hover: hover) and (pointer: fine)');
 
     /** What this browser keeps for a show. A private window keeps nothing. */
     function recall(year) {
@@ -107,7 +107,6 @@
         const result = make('div', 'result'), score = make('p', 'score'), verdict = make('p', 'verdict'), wins = make('p', 'wins');
         const ways = make('div', 'ways'), open = button('open', 'See your ballot'), share = button('share', 'Send to a friend'), again = button('again', 'Start again');
         const kept = recall(facts.year), marked = {}; // Race => key of the name.
-        const stills = new Map();
         const sizes = races.map(function (race) { return Array.from(race.tile.classList).filter(function (name) { return /^is-(large|wide)/.test(name); }); });
         const wide = races[0].image ? races[0].image.sizes : ''; // How wide the picture on the large tile is.
         let letter = '';        // The ballot of a friend, as in an address.
@@ -115,14 +114,12 @@
         let at = 0;             // The race on the stage.
         let phase = 'ask';      // 'ask', 'mark' for a moment, 'told' with the call beside the mark, or 'sheet'.
         let single = false;     // Whether the reader opened this race from the sheet.
+        let near = false;       // Whether the section is near the screen. Before that, no picture loads.
         let seen = false;       // Whether the stage came on the screen.
         let final = false;      // Whether the show began.
         let asked = false;      // Whether the site told the winners to this page.
-        let aim = null;         // The name under the mouse.
         let spot = '';          // Where the mouse was last.
-        let lit = null;         // The race whose colours are on the stage.
         let view = null;        // The picture on the stage.
-        let still = null;       // The film under the mouse.
         let winners = facts.winners;
 
         const locked = function () { return Date.now() >= facts.opens * 1000; };
@@ -130,7 +127,6 @@
         const first = function (name) { return name.querySelector('b').textContent; };
         const second = function (name) { const film = name.querySelector('i'); return film ? film.textContent : ''; };
         const filmOf = function (name) { return second(name) || first(name); };
-        const stillOf = function (key, size) { const path = facts.stills[key.split(':')[0]]; return path ? 'https://image.tmdb.org/t/p/w' + size + path : ''; };
         const later = function (work, time) { return context.timeout(work, calm.matches ? 0 : time); };
 
         function keep() {
@@ -145,49 +141,63 @@
         const house = function (race) { return race.call.dataset.key; };
         const theirs = function (race) { return friend && friend[race.slug]; };
 
-        /* ---- The light ---------------------------------------------------- */
+        /* ---- The pictures -------------------------------------------------- */
 
-        /** The colours of a picture, as a few large dots that melt into light. In 2 steps, so that a large screen shows no squares. */
-        function melt(canvas, image) {
-            const dots = document.createElement('canvas'), few = dots.getContext('2d'), many = canvas.getContext('2d');
-            if (!few || !many || !image.naturalWidth) return;
-            dots.width = 6;
-            dots.height = 4;
-            few.drawImage(image, 0, 0, 6, 4);
-            few.globalCompositeOperation = 'screen'; // A dark picture gives light too.
-            few.drawImage(dots, 0, 0);
-            few.drawImage(dots, 0, 0);
-            few.globalCompositeOperation = 'multiply';
-            few.fillStyle = '#b0a8a0';
-            few.fillRect(0, 0, 6, 4);
-            canvas.width = 144;
-            canvas.height = 96;
-            many.imageSmoothingQuality = 'high';
-            many.drawImage(dots, 0, 0, 144, 96);
+        /**
+         * The picture of a film: a wide one, its poster, or the one of a call.
+         *
+         * @param {string} key   Key of a name, which begins with its film.
+         * @param {string} sizes How wide it is on the page.
+         * @return {HTMLImageElement|null} Null for a film without a picture.
+         */
+        function picture(key, sizes) {
+            const film = key.split(':')[0], path = facts.stills[film], image = new Image();
+            if (!path) return null;
+            const own = path.charAt(0) !== '/';
+            image.alt = '';
+            image.decoding = 'async';
+            image.loading = 'lazy';
+            if (facts.tall.includes(film)) image.className = 'is-tall';
+            if (!own) {
+                image.sizes = sizes;
+                image.srcset = [300, 780, 1280].map(function (size) { return TMDB + size + path + ' ' + size + 'w'; }).join(', ');
+            }
+            image.src = own ? path : TMDB + 780 + path;
+            return image;
         }
 
         /** A picture for the ground. */
-        function frame(image, address) {
+        function frame(image) {
             const layer = make('div', 'picture');
-            image.alt = '';
-            image.decoding = 'async';
-            image.src = address;
             layer.append(image);
             return layer;
         }
 
-        /** The picture of a race: before the mark only its colours, and after it all of it. */
+        /** What a race shows: the picture of each name, and after the mark the picture of the call. */
         function prepare(race) {
-            if (race.glow || !race.image) return;
+            const films = [];
+            if (race.ready || !near) return;
+            race.ready = true;
+            race.names.forEach(function (name) {
+                const image = picture(name.dataset.key, '(min-width: 600px) 46vw, 50vw'), film = filmOf(name);
+                if (!image) return;
+                if (films.includes(film)) image.classList.add('is-part'); // The second name of a film shows another part of the picture.
+                films.push(film);
+                image.onload = function () { image.classList.add('is-here'); };
+                image.onerror = function () { image.remove(); };
+                name.before(image);
+            });
+            if (!race.image) return;
             const image = new Image();
-            race.glow = make('canvas', 'glow');
+            image.alt = '';
+            image.decoding = 'async';
             image.className = race.image.className;
-            image.onload = function () { melt(race.glow, image); race.glow.classList.add('is-here'); };
             if (race.image.srcset) {
                 image.sizes = '(min-width: 600px) 72vw, 100vw';
                 image.srcset = race.image.srcset;
             }
-            race.picture = frame(image, race.image.src);
+            image.src = race.image.src;
+            race.picture = frame(image);
         }
 
         /** Something on the ground leaves, and then goes. */
@@ -202,37 +212,13 @@
             context.frame(function () { layer.classList.add('is-on'); });
         }
 
-        function shine(race) {
+        /** The race on the stage gets its pictures, and then the one that comes after it. */
+        function dress() {
+            const race = races[at], after = races[free(at)];
             prepare(race);
-            if (lit && lit !== race) dim(lit.glow);
-            if (lit !== race && race.glow) light(race.glow);
-            lit = race;
+            if (after) prepare(after);
             dim(view);
             view = null;
-        }
-
-        /** The film under the mouse shows behind the names. */
-        function project(name) {
-            const address = name && phase === 'ask' && mouse.matches ? stillOf(name.dataset.key, 1280) : '';
-            if (address && !stills.has(address)) {
-                const layer = make('div', 'still'), image = layer.appendChild(new Image());
-                image.alt = '';
-                image.onload = function () { layer.classList.add('is-here'); };
-                image.src = address;
-                stills.set(address, layer);
-            }
-            const layer = stills.get(address) || null;
-            if (layer === still) return;
-            dim(still);
-            still = layer;
-            if (layer) light(layer);
-        }
-
-        /** Wait a moment, because the mouse passes other names on its way. */
-        function point(name) {
-            if (name === aim) return;
-            aim = name;
-            context.timeout(function () { if (name === aim) project(name); }, 110);
         }
 
         /* ---- One race ------------------------------------------------------ */
@@ -265,7 +251,7 @@
 
         /** Put a race on the stage. */
         function ask(n, byKey) {
-            const race = races[n], key = mine(race), after = races[free(n)];
+            const race = races[n], key = mine(race);
             clear();
             at = n;
             phase = 'ask';
@@ -274,9 +260,11 @@
             sheet.hidden = result.hidden = true;
             races.forEach(function (one) { one.element.classList.toggle('is-open', one === race); });
             race.element.classList.remove('is-in');
+            widen(race, -1);
             race.names.forEach(function (name) {
                 const own = name.dataset.key === key, drawing = name.querySelector('.lunara-ballot-pen');
                 name.classList.remove('is-mark', 'is-call');
+                name.parentNode.classList.remove('is-out');
                 name.setAttribute('aria-pressed', String(own));
                 if (drawing) drawing.remove();
                 if (own) name.append(pen());
@@ -286,10 +274,16 @@
             back.textContent = single ? 'Your ballot' : 'Back';
             next.hidden = single;
             next.textContent = key ? 'Next' : 'Skip';
-            shine(race);
+            dress();
             count();
             if (byKey) race.title.focus({ preventScroll: true });
-            if (after) prepare(after);
+        }
+
+        /** On a phone the row of the marked name gets taller. With more room, the mouse opens a tile. */
+        function widen(race, n) {
+            race.element.querySelector('.lunara-ballot-names').style.gridTemplateRows = Array.from({ length: Math.ceil(race.names.length / 2) }, function (row, at) {
+                return at === Math.floor(n / 2) ? '1.6fr' : '1fr';
+            }).join(' ');
         }
 
         function choose(name, byKey) {
@@ -300,8 +294,6 @@
                 return;
             }
             phase = 'mark';
-            point(null);
-            project(null);
             race.names.forEach(function (one) {
                 const drawing = one.querySelector('.lunara-ballot-pen');
                 one.setAttribute('aria-pressed', String(one === name));
@@ -313,6 +305,8 @@
             keep();
             count();
             root.classList.add('is-marked');
+            race.names.forEach(function (one) { one.parentNode.classList.toggle('is-out', one !== name && one !== race.call); });
+            widen(race, race.names.indexOf(name));
             later(function () { race.call.classList.add('is-call'); }, 280);
             later(function () { tell(name, byKey, true); }, 780);
         }
@@ -320,7 +314,7 @@
         /** A name moves from its place in the list to its place beside the picture. */
         function fly(name, element) {
             const from = name.getBoundingClientRect(), now = element.getBoundingClientRect();
-            const size = parseFloat(window.getComputedStyle(name).fontSize) / parseFloat(window.getComputedStyle(element).fontSize);
+            const size = parseFloat(window.getComputedStyle(name).fontSize) * from.height / name.offsetHeight / parseFloat(window.getComputedStyle(element).fontSize);
             element.animate([
                 { transformOrigin: '0 0', transform: 'translate(' + (from.left - now.left) + 'px, ' + (from.top - now.top) + 'px) scale(' + size + ')' },
                 { transformOrigin: '0 0', transform: 'none' }
@@ -378,8 +372,8 @@
 
             view = race.picture;
             if (won.length && !won.includes(race.call)) {
-                const address = stillOf(won[0].dataset.key, 1280);
-                view = address ? frame(new Image(), address) : null;
+                const image = picture(won[0].dataset.key, '(min-width: 600px) 72vw, 100vw');
+                view = image ? frame(image) : null;
             }
             if (view) {
                 light(view);
@@ -455,7 +449,8 @@
             const own = nameOf(race, mine(race)), won = wonBy(race), night = locked(), tile = race.tile;
             const judge = races.some(mine) ? own : race.call; // Without a ballot, the reader sees how Lunara Film does.
             const shown = won[0] || own || (night ? race.call : null), called = shown === race.call;
-            const picture = called || !shown ? '' : stillOf(shown.dataset.key, tile.classList.contains('is-large') ? 1280 : 780);
+            const film = called || !shown ? '' : shown.dataset.key.split(':')[0];
+            const room = tile.classList.contains('is-large') ? '(min-width: 936px) 34vw, (min-width: 600px) 67vw, 100vw' : '(min-width: 936px) 17vw, (min-width: 600px) 34vw, 50vw';
             const line = function (what, words) { race.lines[what].hidden = !words; race.lines[what].textContent = words; };
             race.lines.race.textContent = (won.length && tile.classList.contains('is-large') && !over() ? 'Latest winner: ' : '') + race.short;
             race.lines.name.textContent = won.length > 1 ? won.map(first).join(' and ') : !shown ? 'Not marked' : called && !won.length ? race.said : first(shown);
@@ -468,17 +463,16 @@
             tile.classList.toggle('is-waiting', night && !won.length);
             tile.classList.toggle('is-won', won.length > 0);
             tile.classList.toggle('is-lost', won.length > 0 && !won.includes(judge));
-            if (race.image) race.image.hidden = Boolean(picture) || Boolean(shown) && filmOf(shown) !== filmOf(race.call);
-            if (picture && !race.other) {
-                race.other = new Image();
-                race.other.alt = '';
-                race.other.loading = 'lazy';
+            if (race.other && race.other.dataset.film !== film) {
+                race.other.remove();
+                race.other = null;
+            }
+            if (film && !race.other && (race.other = picture(film, room))) {
+                race.other.dataset.film = film;
                 tile.prepend(race.other);
             }
-            if (race.other) {
-                race.other.hidden = !picture;
-                if (picture) race.other.src = picture;
-            }
+            if (race.other) race.other.sizes = room;
+            if (race.image) race.image.hidden = Boolean(race.other) || Boolean(shown) && filmOf(shown) !== filmOf(race.call);
             race.door.setAttribute('aria-label', [race.title.textContent, won.length ? 'Winner: ' + won.map(first).join(' and ') : '', own ? 'You: ' + first(own) : 'Not marked', 'Lunara Film: ' + race.said].filter(Boolean).join('. ') + '.');
         }
 
@@ -541,7 +535,6 @@
         function show(byKey, fresh, brief) {
             const move = Boolean(fresh) && !calm.matches && !locked();
             clear();
-            project(null);
             phase = 'sheet';
             single = false;
             root.classList.add('is-sheet');
@@ -699,8 +692,6 @@
             if (name) choose(name, !event.detail);
             else if (phase === 'told' && root.classList.contains('is-running') && !event.target.closest('button')) advance(false);
         });
-        context.on(stage, 'pointerover', function (event) { if (event.pointerType === 'mouse') point(event.target.closest('.lunara-ballot-names button')); });
-        context.on(stage, 'pointerleave', function () { point(null); });
         context.on(stage, 'pointermove', function (event) { // The next race waits while the mouse is on the words. Words that come under a resting mouse send this too.
             const now = event.clientX + ' ' + event.clientY;
             if (event.pointerType !== 'mouse' || now === spot) return;
@@ -744,6 +735,12 @@
             root.classList.toggle('is-seen', entries[entries.length - 1].isIntersecting);
             follow();
         }, { rootMargin: '200px 0px' })).observe(root);
+        context.observe(new IntersectionObserver(function (entries, watch) {
+            if (!entries[entries.length - 1].isIntersecting) return;
+            watch.disconnect();
+            near = true;
+            if (phase === 'ask') dress();
+        }, { rootMargin: '100% 0px' })).observe(root);
         context.observe(new IntersectionObserver(function (entries) {
             if (seen || !entries[entries.length - 1].isIntersecting) return;
             seen = true;

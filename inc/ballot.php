@@ -14,8 +14,9 @@
  * the reader's device. On the night of the show the winners come from
  * inc/ballot-night.php.
  *
- * Wide pictures of the films come from the Oscars plugin, which asks TMDB. A
- * scheduled event does that; a visitor's request never does it.
+ * Each name stands on the picture of its film (5.8.0). The pictures come from the
+ * Oscars plugin, which asks TMDB. A scheduled event does that; a visitor's request
+ * never does it.
  *
  * @package Lunara_Film
  */
@@ -128,14 +129,16 @@ function lunara_ballot_calls() {
  *
  * @param array{0:string,1:string} $film   Title and IMDb number, which can be empty.
  * @param string                   $person Who stands for the film in this race.
- * @return array{film:string,tt:string,person:string,key:string} The key keeps a mark on its name when others come or go.
+ * @return array{film:string,tt:string,person:string,id:string,key:string} The key keeps a mark on its name when others come or go. It begins with the ID of the film.
  */
 function lunara_ballot_name( $film, $person = '' ) {
+	$id = '' !== $film[1] ? $film[1] : str_replace( ' ', '-', lunara_ballot_plain( $film[0] ) );
 	return array(
 		'film'   => $film[0],
 		'tt'     => $film[1],
 		'person' => $person,
-		'key'    => ( '' !== $film[1] ? $film[1] : str_replace( ' ', '-', lunara_ballot_plain( $film[0] ) ) ) . ( '' !== $person ? ':' . str_replace( ' ', '-', lunara_ballot_plain( $person ) ) : '' ),
+		'id'     => $id,
+		'key'    => $id . ( '' !== $person ? ':' . str_replace( ' ', '-', lunara_ballot_plain( $person ) ) : '' ),
 	);
 }
 
@@ -208,6 +211,21 @@ function lunara_ballot_races() {
 /* -------------------------------------------------------- The pictures ---- */
 
 /**
+ * All films that can stand on the ballot: the ones in the file, and those that a
+ * call adds.
+ *
+ * @return array<string,string> IMDb number => title.
+ */
+function lunara_ballot_films() {
+	$films = array_column( lunara_ballot_file()['films'], 0, 1 );
+	foreach ( array_merge( ...array_values( lunara_ballot_calls() ) ) as $call ) {
+		$films += array( $call['tt'] => $call['film'] );
+	}
+	unset( $films[''] );
+	return $films;
+}
+
+/**
  * Plan a look for the pictures of the films: soon after the names change, and
  * then once a week, because a film gets new ones before its first night.
  */
@@ -221,46 +239,84 @@ function lunara_ballot_ensure() {
 }
 add_action( 'init', 'lunara_ballot_ensure', 114 );
 
-/** Ask for a wide picture of each film. The scheduled event runs this. */
+/** A call that comes or changes can bring a film without a picture. */
+function lunara_ballot_ask() {
+	wp_schedule_single_event( time() + MINUTE_IN_SECONDS, LUNARA_BALLOT_EVENT );
+}
+add_action( 'save_post_lunara_oscar_pick', 'lunara_ballot_ask' );
+
+/** Ask for a picture of each film: a wide one, or else its poster. The scheduled event runs this. */
 function lunara_ballot_look() {
-	$oscars = lunara_get_oscars_plugin();
-	$before = get_option( LUNARA_BALLOT_STILLS );
-	$films  = lunara_ballot_file()['films'];
-	$stills = array();
-	foreach ( $oscars ? $films : array() as list( $title, $tt ) ) {
-		$film = '' !== $tt ? $oscars->get_title_visual_package( $tt, 'large', true ) : array();
+	$oscars  = lunara_get_oscars_plugin();
+	$before  = get_option( LUNARA_BALLOT_STILLS );
+	$stills  = array();
+	$posters = array();
+	foreach ( $oscars ? lunara_ballot_films() : array() as $tt => $title ) {
+		$film = $oscars->get_title_visual_package( $tt, 'large', true );
+		$data = (array) ( $film['tmdb'] ?? array() );
 		$same = array_filter(
-			array( $film['title'] ?? '', $film['tmdb']['title'] ?? '', $film['tmdb']['original_title'] ?? '' ),
+			array( $film['title'] ?? '', $data['title'] ?? '', $data['original_title'] ?? '' ),
 			static function ( $name ) use ( $title ) { return lunara_ballot_plain( $name ) === lunara_ballot_plain( $title ); }
 		);
 		// A picture of another film is worse than none.
-		if ( $same && preg_match( '#/t/p/[^/]+(/[\w-]+\.(?:jpg|jpeg|png|webp))#', (string) ( $film['backdrop_url'] ?? '' ), $path ) ) {
-			$stills[ $tt ] = $path[1];
+		foreach ( $same ? array( $film['backdrop_url'] ?? '', $data['poster_full'] ?? '' ) : array() as $tall => $address ) {
+			if ( preg_match( '#/t/p/[^/]+(/[\w-]+\.(?:jpg|jpeg|png|webp))#', (string) $address, $path ) ) {
+				if ( $tall ) {
+					$posters[ $tt ] = $path[1];
+				} else {
+					$stills[ $tt ] = $path[1];
+				}
+				break;
+			}
 		}
 	}
+	// A film that did not answer keeps its last picture.
+	$before  = is_array( $before ) ? $before : array();
+	$stills += array_diff_key( $before['stills'] ?? array(), $posters );
 	update_option(
 		LUNARA_BALLOT_STILLS,
 		array(
-			'films'  => md5( (string) wp_json_encode( $films ) ),
-			'seen'   => time(),
-			'stills' => $stills + (array) ( is_array( $before ) ? $before['stills'] : array() ), // One that did not answer keeps its last picture.
+			'films'   => md5( (string) wp_json_encode( lunara_ballot_file()['films'] ) ),
+			'seen'    => time(),
+			'stills'  => $stills,
+			'posters' => array_diff_key( $posters + ( $before['posters'] ?? array() ), $stills ),
 		),
 		true
 	);
 }
 add_action( LUNARA_BALLOT_EVENT, 'lunara_ballot_look' );
 
-/** @return array<string,string> IMDb number => path of a wide picture at TMDB. */
-function lunara_ballot_stills() {
-	$stills = get_option( LUNARA_BALLOT_STILLS );
-	return is_array( $stills ) ? array_intersect_key( $stills['stills'], array_flip( array_column( lunara_ballot_file()['films'], 1 ) ) ) : array();
+/**
+ * The picture of each film on the ballot: a wide one, or its poster, or the
+ * picture that a call for it has.
+ *
+ * @param array<string,array<string,mixed>>                          $races The races.
+ * @param array<int,array<string,mixed>>                             $calls The calls of the year.
+ * @param array<int,array{src:string,width?:int,height?:int}>        $art   The pictures of the calls.
+ * @return array<string,array{src:string,width?:int,height?:int}> ID of the film => picture. One at TMDB is only its path.
+ */
+function lunara_ballot_pictures( $races, $calls, $art ) {
+	$kept     = get_option( LUNARA_BALLOT_STILLS );
+	$kept     = is_array( $kept ) ? $kept : array();
+	$pictures = array();
+	foreach ( array_merge( ...array_values( array_column( $races, 'names' ) ) ) as $name ) {
+		$own = array_values( array_filter( $calls, static function ( $call ) use ( $name, $art ) { return ! empty( $art[ $call['id'] ]['src'] ) && lunara_ballot_place( array( 'person' => '' ) + $call, array( $name ) ) === 0; } ) );
+		if ( isset( $kept['stills'][ $name['id'] ] ) ) {
+			$pictures[ $name['id'] ] = array( 'src' => $kept['stills'][ $name['id'] ], 'width' => 1280, 'height' => 720 );
+		} elseif ( isset( $kept['posters'][ $name['id'] ] ) ) {
+			$pictures[ $name['id'] ] = array( 'src' => $kept['posters'][ $name['id'] ], 'width' => 780, 'height' => 1170 );
+		} elseif ( $own ) {
+			$pictures[ $name['id'] ] = $art[ $own[0]['id'] ];
+		}
+	}
+	return $pictures;
 }
 
 /**
  * The picture of a call, in the sizes that a phone, a computer and a large
  * screen need.
  *
- * @param array{src:string,width?:int,height?:int} $art   The picture that the call has.
+ * @param array{src?:string,width?:int,height?:int} $art   The picture. One at TMDB is only its path.
  * @param bool                                     $large Whether it stands on the large tile.
  * @return string Attributes for an image, '' without a picture.
  */
@@ -269,7 +325,10 @@ function lunara_ballot_picture( $art, $large = false ) {
 	if ( '' === $source ) {
 		return '';
 	}
-	$tall  = ( $art['height'] ?? 0 ) > ( $art['width'] ?? 0 );
+	$tall = ( $art['height'] ?? 0 ) > ( $art['width'] ?? 0 );
+	if ( '/' === $source[0] ) {
+		$source = 'https://image.tmdb.org/t/p/' . ( $tall ? 'w780' : 'w1280' ) . $source;
+	}
 	$sizes = array( 420, 640, 960, 1280, 1800, 2400 );
 	$set   = $tall
 		? lunara_image_cdn_width_srcset( $source, $sizes, 640, $art ) // The place of a face in a poster is above its middle, so the browser cuts it.
@@ -285,6 +344,11 @@ function lunara_ballot_is_open() {
 }
 
 /* ----------------------------------------------------------- The section ---- */
+
+/** The large words on a picture: the person, or the film in a race for films. */
+function lunara_ballot_large( $name ) {
+	return '' !== $name['person'] ? $name['person'] : $name['film'];
+}
 
 /**
  * The size of a tile. The first one, Best Picture, has 2 rows and 2 columns. As
@@ -323,8 +387,8 @@ function lunara_render_ballot( $args = array() ) {
 	}
 	$races    = lunara_ballot_races();
 	$file     = lunara_ballot_file();
-	$calls    = array_column( $races, 'pick' );
-	$pictures = lunara_oscars_pick_visuals(
+	$calls    = array_merge( ...array_values( lunara_ballot_calls() ) );
+	$art      = lunara_oscars_pick_visuals(
 		array_map(
 			static function ( $call ) {
 				return array( 'id' => $call['id'], 'call' => $call['film'], 'film_raw' => $call['film'], 'person' => $call['person'], 'person_id' => $call['nm'], 'imdb_id' => $call['tt'], 'url' => $call['url'] );
@@ -332,6 +396,7 @@ function lunara_render_ballot( $args = array() ) {
 			$calls
 		)
 	);
+	$pictures = lunara_ballot_pictures( $races, $calls, $art );
 	$facts    = array(
 		'year'     => $file['year'],
 		'letter'   => $file['letter'],
@@ -340,7 +405,8 @@ function lunara_render_ballot( $args = array() ) {
 		'winners'  => (object) lunara_ballot_winners(),
 		'results'  => rest_url( LUNARA_BALLOT_ROUTE ),
 		'send'     => home_url( '/oscars/' ),
-		'stills'   => (object) lunara_ballot_stills(),
+		'stills'   => (object) array_column( array_map( null, array_keys( $pictures ), array_column( $pictures, 'src' ) ), 1, 0 ),
+		'tall'     => array_keys( array_filter( $pictures, static function ( $picture ) { return ( $picture['height'] ?? 0 ) > ( $picture['width'] ?? 0 ); } ) ),
 	);
 	$heading  = wp_unique_id( 'lunara-ballot-' );
 	$ordinal  = lunara_oscar_ceremony_ordinal_from_year( $file['year'] );
@@ -359,14 +425,22 @@ function lunara_render_ballot( $args = array() ) {
 			</header>
 			<div class="lunara-ballot-stage">
 				<?php foreach ( array_keys( $races ) as $n => $slug ) : ?>
-					<?php $race = $races[ $slug ]; ?>
+					<?php
+					$race = $races[ $slug ];
+					$half = (int) ceil( count( $race['names'] ) / 2 );
+					$word = max( array_map( 'mb_strlen', preg_split( '/[\s-]+/u', implode( ' ', array_map( 'lunara_ballot_large', $race['names'] ) ) ) ) ); // The longest one must fit on a picture.
+					?>
 					<div class="lunara-ballot-race<?php echo $n ? '' : ' is-open'; ?>" data-race="<?php echo esc_attr( $slug ); ?>" data-place="<?php echo (int) $race['place']; ?>" data-call="<?php echo (int) $race['call']; ?>">
 						<p class="lunara-ballot-race-name" role="heading" aria-level="3" tabindex="-1"><?php echo esc_html( $race['name'] ); ?></p>
-						<ul class="lunara-ballot-names<?php echo ( count( $race['names'] ) > 7 ? '' : ' is-few' ) . ( '' === $race['names'][0]['person'] ? ' is-films' : '' ); ?>" role="list">
-							<?php foreach ( $race['names'] as $i => $name ) : ?>
-								<li style="--n:<?php echo (int) $i; ?>"><button type="button" data-key="<?php echo esc_attr( $name['key'] ); ?>" aria-pressed="false"><b><?php echo esc_html( '' !== $name['person'] ? $name['person'] : $name['film'] ); ?></b><?php echo '' !== $name['person'] ? ' <i>' . esc_html( $name['film'] ) . '</i>' : ''; ?></button></li>
+						<div class="lunara-ballot-names" role="list" style="--half:<?php echo (int) $half; ?>;--word:<?php echo (int) $word; ?>">
+							<?php foreach ( array_chunk( $race['names'], $half, true ) as $row ) : ?>
+								<div class="lunara-ballot-row" role="none" style="--in:<?php echo count( $row ); ?>">
+									<?php foreach ( $row as $i => $name ) : ?>
+										<div class="lunara-ballot-film<?php echo $i === count( $race['names'] ) - 1 && 0 === $i % 2 ? ' is-alone' : ''; ?>" role="listitem" style="--n:<?php echo (int) $i; ?>;--long:<?php echo (int) mb_strlen( lunara_ballot_large( $name ) ); ?>"><button type="button" data-key="<?php echo esc_attr( $name['key'] ); ?>" aria-pressed="false"><b><?php echo esc_html( lunara_ballot_large( $name ) ); ?></b><?php echo '' !== $name['person'] ? ' <i>' . esc_html( $name['film'] ) . '</i>' : ''; ?></button></div>
+									<?php endforeach; ?>
+								</div>
 							<?php endforeach; ?>
-						</ul>
+						</div>
 					</div>
 				<?php endforeach; ?>
 			</div>
@@ -375,7 +449,10 @@ function lunara_render_ballot( $args = array() ) {
 					<?php $race = $races[ $slug ]; ?>
 					<li class="lunara-ballot-tile<?php echo esc_attr( lunara_ballot_tile_size( $n, count( $races ) ) ); ?>" data-race="<?php echo esc_attr( $slug ); ?>">
 						<?php
-						$picture = lunara_ballot_picture( (array) ( $pictures[ $race['pick']['id'] ] ?? array() ), ! $n );
+						// A call without a picture of its own shows the one of its film.
+						$picture = $art[ $race['pick']['id'] ] ?? array();
+						$picture = ! empty( $picture['src'] ) ? $picture : ( $pictures[ $race['names'][ $race['call'] ]['id'] ] ?? array() );
+						$picture = lunara_ballot_picture( $picture, ! $n );
 						echo '' !== $picture ? '<img' . $picture . ' width="600" height="400" alt="" loading="lazy" decoding="async">' : ''; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in lunara_ballot_picture().
 						$person = '' !== $race['pick']['person'] ? $race['pick']['person'] : $race['names'][ $race['call'] ]['person'];
 						?>

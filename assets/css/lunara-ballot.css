@@ -1,9 +1,9 @@
 /*
- * The ballot (5.8.0): one race at a time, in large type, and then all of them on
- * one sheet of pictures.
+ * The ballot (5.8.0): one race at a time, each name on the picture of its film,
+ * and then all of them on one sheet of pictures.
  *
- * All races lie in the same place of the stage, so the longest list gives its
- * height and nothing on the page moves while a reader marks. After a mark the
+ * All races lie in the same place of the stage, so the one with the most names
+ * gives its height and nothing on the page moves while a reader marks. After a mark the
  * picture of the call opens from the sign of Lunara Film. The page prints the
  * same places as the script needs (see assets/js/lunara-ballot.js).
  */
@@ -78,11 +78,13 @@ body .lunara-home-section.lunara-ballot[data-lunara-ballot] {
 	--ballot-small: .9375rem;
 	--ballot-top: 16px;        /* The space above the name of the race. */
 	--ballot-race: 1.75rem;    /* The name of the race. */
-	--ballot-name: 1.375rem;   /* A name in the list. */
+	--ballot-name: clamp(1.0625rem, 7.14vw - 5.9px, 1.375rem); /* A name on its picture. With more names it gets smaller. */
+	--ballot-lines: 3;         /* A long name has smaller type, so that it stays at about this number of lines. */
 	--ballot-film: .9375rem;   /* The film under it. */
 	--ballot-call: 2.125rem;   /* A name beside the picture. */
 	--ballot-said: 1rem;       /* The sentence of the call. */
-	--ballot-row: 6px;         /* The space above and below a name. */
+	--ballot-pad: 10px;        /* The space around a name on its picture. */
+	--ballot-wall: 56vh;       /* The height of all pictures. */
 	--ballot-gap: 12px;        /* The space between the mark, the call and the sentence. */
 	--ballot-box: 20px;
 	--ballot-high: 72.5cqw;    /* The height of the picture. */
@@ -94,7 +96,8 @@ body .lunara-home-section.lunara-ballot[data-lunara-ballot] {
 		--ballot-high: 100%;
 		--ballot-race: 2rem;
 		--ballot-name: 1.625rem;
-		--ballot-row: 10px;
+		--ballot-lines: 2.6;
+		--ballot-wall: max(52vh, 200px);
 	}
 }
 
@@ -105,11 +108,12 @@ body .lunara-home-section.lunara-ballot[data-lunara-ballot] {
 		--ballot-gap: clamp(16px, 1.64cqw, 44px);
 		--ballot-race: clamp(2.25rem, 3 * var(--ballot-unit), 5.5rem);
 		--ballot-name: clamp(1.75rem, 2.75 * var(--ballot-unit), 5.25rem);
+		--ballot-lines: 2;
 		--ballot-film: clamp(1rem, 1.2 * var(--ballot-unit), 2.25rem);
 		--ballot-call: clamp(2.5rem, 4.2 * var(--ballot-unit), 8rem);
 		--ballot-said: clamp(1.125rem, 1.35 * var(--ballot-unit), 2.5rem);
 		--ballot-small: clamp(1rem, .92cqw, 1.5rem);
-		--ballot-row: clamp(8px, .75 * var(--ballot-unit), 24px);
+		--ballot-pad: clamp(14px, 1.3 * var(--ballot-unit), 40px);
 		--ballot-box: clamp(22px, 1.9 * var(--ballot-unit), 60px);
 		--ballot-tile: clamp(1.0625rem, 1.55cqw, 3.25rem);
 	}
@@ -123,14 +127,14 @@ body .lunara-home-section.lunara-ballot[data-lunara-ballot] {
 }
 
 @media (max-height: 480px) and (min-width: 600px) {
-	.lunara-ballot-inner > *,
-	.lunara-ballot-names.is-few.is-films { /* A phone on its side. */
+	.lunara-ballot-inner > * { /* A phone on its side. */
 		--ballot-race: 1.5rem;
 		--ballot-name: 1.25rem;
+		--ballot-lines: 2;
 		--ballot-call: 1.75rem;
 		--ballot-said: .9375rem;
 		--ballot-gap: 6px;
-		--ballot-row: 3px;
+		--ballot-pad: 8px;
 		--ballot-box: 18px;
 	}
 }
@@ -243,54 +247,12 @@ body .lunara-home-section.lunara-ballot[data-lunara-ballot] {
 	border-block: 1px solid var(--ballot-line);
 }
 
-/* Film grain, so that slow changes of colour show no steps on a large screen. */
-.lunara-ballot-ground::before {
-	position: absolute;
-	z-index: 1;
-	inset: 0;
-	background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)'/%3E%3C/svg%3E");
-	content: "";
-	opacity: .09;
-}
-
-.lunara-ballot-glow,
-.lunara-ballot-still,
 .lunara-ballot-picture {
 	position: absolute;
 	inset: 0;
-	width: 100%;
-	height: 100%;
+	background: var(--ballot-ground);
 	opacity: 0;
 	transition: opacity .7s ease;
-}
-
-.lunara-ballot-glow {
-	filter: saturate(1.7);
-}
-
-.lunara-ballot-glow.is-on.is-here {
-	opacity: .42;
-}
-
-/* The film under the mouse. */
-.lunara-ballot-still {
-	z-index: 1;
-}
-
-.lunara-ballot-still.is-on.is-here {
-	opacity: .5;
-}
-
-.lunara-ballot-still::after {
-	position: absolute;
-	inset: 0;
-	background: linear-gradient(to right, color-mix(in srgb, var(--ballot-ground) 72%, transparent), transparent 70%);
-	content: "";
-}
-
-.lunara-ballot-picture {
-	z-index: 2;
-	background: var(--ballot-ground);
 }
 
 .lunara-ballot-picture.is-on {
@@ -298,7 +260,7 @@ body .lunara-home-section.lunara-ballot[data-lunara-ballot] {
 	transition-duration: 0s;
 }
 
-.lunara-ballot :is(.lunara-ballot-picture, .lunara-ballot-still) img {
+.lunara-ballot .lunara-ballot-picture img {
 	position: absolute;
 	top: 0;
 	right: 0;
@@ -338,7 +300,9 @@ body .lunara-home-section.lunara-ballot[data-lunara-ballot] {
 
 .lunara-ballot-race {
 	position: relative;
+	display: grid;
 	grid-area: 1 / 1;
+	grid-template: auto minmax(0, 1fr) / minmax(0, 1fr);
 	padding-top: var(--ballot-top);
 	visibility: hidden;
 }
@@ -348,69 +312,123 @@ body .lunara-home-section.lunara-ballot[data-lunara-ballot] {
 }
 
 .lunara-ballot .lunara-ballot-race-name {
-	margin: 0 0 6px;
+	margin: 0 0 10px;
 	color: var(--ballot-gold);
 	font: 500 var(--ballot-race)/1.12 var(--ballot-display);
 	letter-spacing: 0;
 	outline: 0;
 }
 
-.lunara-ballot .lunara-ballot-names {
+/* The pictures go from one side of the screen to the other. */
+/* Each name fits on its picture: --word is the length of the longest word in the race, and --long the length of the name. */
+.lunara-ballot-names {
+	--gap: 2px;
+	--tile: calc(50cqw - 2 * var(--ballot-pad));
+	--most: calc(6.4rem / var(--half));
+	container-type: size;
 	display: grid;
-	grid-template-columns: minmax(0, 1fr);
-	margin: 0;
-	padding: 0;
-	list-style: none;
+	grid-auto-rows: minmax(0, 1fr);
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: var(--gap);
+	min-height: max(var(--ballot-wall), 84px * var(--half)); /* A phone has 2 names in a row. */
+	margin: 0 var(--ballot-right, 0) 0 var(--ballot-left, 0);
 }
 
-/* A short list has larger names. */
-.lunara-ballot-names.is-few.is-films {
-	--ballot-name: min(1.75rem, 8cqw);
-	--ballot-row: 10px;
+.lunara-ballot-row {
+	display: contents;
 }
 
-.lunara-ballot-names li {
+/* After a tap on a phone, the row of the name gets taller (see widen() in the script). */
+.is-marked .lunara-ballot-names {
+	transition: grid-template-rows .5s cubic-bezier(.2, .8, .2, 1);
+}
+
+.lunara-ballot-film {
+	position: relative;
+	overflow: hidden;
+	background: linear-gradient(160deg, color-mix(in srgb, var(--ballot-gold) 16%, var(--ballot-ground)), color-mix(in srgb, #1c3a55 55%, var(--ballot-ground)) 70%);
+}
+
+/* A last one without a neighbour has the row for itself. */
+.lunara-ballot-film.is-alone {
+	grid-column: 1 / -1;
+}
+
+/* The picture keeps its size while its tile opens, so the tile shows more of it. */
+.lunara-ballot .lunara-ballot-film img {
+	position: absolute;
+	top: 50%;
+	left: 50%;
+	width: max(100%, var(--open-wide, 0px));
+	height: max(100%, var(--open-high, 0px));
+	max-width: none;
 	margin: 0;
-	padding: 0;
+	border-radius: 0;
+	object-fit: cover;
+	object-position: 50% 30%;
+	opacity: .01;
+	transform: translate(-50%, -50%);
+	transition: opacity .5s ease;
+}
+
+.lunara-ballot .lunara-ballot-film img.is-here {
+	opacity: 1;
+}
+
+.lunara-ballot .lunara-ballot-film img.is-part {
+	transform: translate(-50%, -50%) scale(1.7);
+	transform-origin: 78% 34%;
 }
 
 .lunara-ballot .lunara-ballot-names button {
-	position: relative;
-	display: block;
+	position: absolute;
+	inset: 0;
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	justify-content: flex-end;
 	width: 100%;
-	min-height: 44px;
-	padding: var(--ballot-row) 0 var(--ballot-row) calc(var(--ballot-box) * 1.7);
-	font: 500 var(--ballot-name)/1.14 var(--ballot-display);
+	padding: var(--ballot-pad);
+	background: linear-gradient(to top, color-mix(in srgb, var(--ballot-ground) 90%, transparent) 4%, color-mix(in srgb, var(--ballot-ground) 62%, transparent) 46%, color-mix(in srgb, var(--ballot-ground) 8%, transparent) 92%);
+	font: 500 max(1rem, min(var(--ballot-name), var(--most), var(--tile) / var(--word) / .53, var(--tile) * var(--ballot-lines) / var(--long) / .57))/1.14 var(--ballot-display);
+}
+
+.lunara-ballot-names button:focus-visible {
+	outline-offset: -4px;
+}
+
+.lunara-ballot-names :is(b, i) {
+	max-width: var(--tile); /* The words keep their lines while a tile opens. */
+	text-shadow: 0 1px 12px color-mix(in srgb, var(--ballot-ground) 80%, transparent);
 }
 
 .lunara-ballot-names b {
-	display: inline-block;
 	font: inherit;
+	overflow-wrap: anywhere;
 	text-wrap: balance;
 }
 
 .lunara-ballot-names i {
-	display: block;
-	color: var(--ballot-muted);
+	color: color-mix(in srgb, var(--ballot-ink) 82%, transparent);
 	font: 400 var(--ballot-film)/1.3 var(--ballot-ui);
 }
 
 /* The box. */
 .lunara-ballot-names button::before {
 	position: absolute;
-	top: calc(var(--ballot-row) + (1.14em - var(--ballot-box)) / 2);
-	left: 0;
+	top: var(--ballot-pad);
+	left: var(--ballot-pad);
 	width: var(--ballot-box);
 	height: var(--ballot-box);
-	border: 1.5px solid color-mix(in srgb, var(--ballot-ink) 62%, transparent);
-	background: color-mix(in srgb, var(--ballot-ground) 45%, transparent);
+	border: 1.5px solid color-mix(in srgb, var(--ballot-ink) 80%, transparent);
+	background: color-mix(in srgb, var(--ballot-ground) 55%, transparent);
 	content: "";
 }
 
 .lunara-ballot-pen {
 	position: absolute;
-	top: calc(var(--ballot-row) + (1.14em - var(--ballot-box)) / 2 - var(--ballot-box) * .3);
-	left: calc(var(--ballot-box) * -.02);
+	top: calc(var(--ballot-pad) - var(--ballot-box) * .3);
+	left: calc(var(--ballot-pad) - var(--ballot-box) * .02);
 	width: calc(var(--ballot-box) * 1.55);
 	overflow: visible;
 }
@@ -433,9 +451,9 @@ body .lunara-home-section.lunara-ballot[data-lunara-ballot] {
 	to { stroke-dashoffset: 0; }
 }
 
-/* Names come one after the other. */
+/* The pictures come one after the other. */
 .is-on .lunara-ballot-race > *,
-.is-on .lunara-ballot-names li {
+.is-on .lunara-ballot-film {
 	opacity: .01;
 	transform: translateY(14px);
 }
@@ -446,10 +464,10 @@ body .lunara-home-section.lunara-ballot[data-lunara-ballot] {
 }
 
 .is-on .lunara-ballot-race.is-in > *,
-.is-on .lunara-ballot-race.is-in li {
+.is-on .lunara-ballot-race.is-in .lunara-ballot-film {
 	opacity: 1;
 	transform: none;
-	transition: opacity .4s ease calc(var(--n, 0) * 34ms), transform .5s cubic-bezier(.2, .8, .2, 1) calc(var(--n, 0) * 34ms);
+	transition: opacity .4s ease calc(var(--n, 0) * 34ms), transform .5s cubic-bezier(.2, .8, .2, 1) calc(var(--n, 0) * 34ms), flex-grow .55s cubic-bezier(.2, .8, .2, 1);
 }
 
 /* The sign of Lunara Film at its call. */
@@ -463,11 +481,10 @@ body .lunara-home-section.lunara-ballot[data-lunara-ballot] {
 
 .lunara-ballot-names button::after {
 	position: absolute;
-	top: 50%;
-	right: 0;
+	top: var(--ballot-pad);
+	right: var(--ballot-pad);
 	width: 34px;
 	height: 34px;
-	margin-top: -17px;
 	opacity: 0;
 	transform: rotate(-150deg) scale(.2);
 }
@@ -478,31 +495,59 @@ body .lunara-home-section.lunara-ballot[data-lunara-ballot] {
 	transition: opacity .2s ease, transform .5s cubic-bezier(.2, 1.3, .4, 1);
 }
 
-@media (hover: hover) {
-	.lunara-ballot-names button b,
-	.lunara-ballot-names button::before {
-		transition: transform .3s cubic-bezier(.2, .8, .2, 1), color .2s ease, border-color .2s ease;
+/* The tile under the mouse opens, and the others give way. */
+@media (hover: hover) and (pointer: fine) {
+	.lunara-ballot-row:is(:hover, :focus-within) {
+		flex-grow: 1.3;
 	}
 
-	.lunara-ballot:not(.is-marked) .lunara-ballot-names button:hover b {
+	.lunara-ballot-film:is(:hover, :focus-within) {
+		flex-grow: 2;
+	}
+
+	.lunara-ballot .lunara-ballot-names:hover .lunara-ballot-film:not(:hover) img.is-here {
+		opacity: .5;
+	}
+
+	.lunara-ballot-names button :is(b, i) {
+		transform-origin: 0 100%;
+		transition: transform .4s cubic-bezier(.2, .8, .2, 1), color .2s ease;
+	}
+
+	.lunara-ballot-names button:hover b {
 		color: var(--ballot-gold);
-		transform: translateY(-3px);
+		transform: scale(1.14);
 	}
 
-	.lunara-ballot:not(.is-marked) .lunara-ballot-names button:hover::before {
+	.lunara-ballot-names button::before {
+		transition: border-color .2s ease;
+	}
+
+	.lunara-ballot-names button:hover::before {
 		border-color: var(--ballot-gold);
 	}
 }
 
 /* ---- After the mark ---- */
 
-.is-marked .lunara-ballot-names button:not(.is-mark, .is-call) {
-	opacity: .3;
-	transition: opacity .3s ease .25s;
+.lunara-ballot-names button::before,
+.lunara-ballot-names button > * {
+	z-index: 1;
+}
+
+.is-on.is-marked .lunara-ballot-race.is-in .lunara-ballot-film.is-out {
+	opacity: .16;
+	transition-delay: .2s;
 }
 
 .is-told .lunara-ballot-names {
+	opacity: 0;
 	visibility: hidden;
+	transition: opacity .4s ease, visibility 0s .4s;
+}
+
+.is-told .lunara-ballot-names button:is(.is-mark, .is-call) b {
+	visibility: hidden; /* It moves to its place beside the picture. */
 }
 
 .lunara-ballot-told {
@@ -1017,12 +1062,31 @@ body .lunara-home-section.lunara-ballot[data-lunara-ballot] {
 	}
 }
 
-/* ---- More room: 2 columns of names, and the words beside the picture ---- */
+/* ---- More room: the names in 2 rows, and the words beside the picture ---- */
 
 @container lunara-ballot (min-width: 550px) {
-	.lunara-ballot .lunara-ballot-names {
-		grid-template-columns: repeat(2, minmax(0, 1fr));
-		column-gap: clamp(20px, 3.2cqw, 72px);
+	.lunara-ballot-names {
+		--gap: 3px;
+		--open-wide: calc(200cqw / (var(--in) + 1));
+		--open-high: 57cqh;
+		--tile: calc(100cqw / (var(--half) + 1) - 2 * var(--ballot-pad)); /* While another one is open. */
+		--most: 100rem;
+		display: flex;
+		flex-direction: column;
+		min-height: var(--ballot-wall);
+	}
+
+	.lunara-ballot-row {
+		display: flex;
+		flex: 1 1 0;
+		gap: var(--gap);
+		min-height: 0;
+		transition: flex-grow .55s cubic-bezier(.2, .8, .2, 1);
+	}
+
+	.lunara-ballot-film {
+		flex: 1 1 0;
+		min-width: 0;
 	}
 
 	.lunara-ballot .lunara-ballot-picture img {
@@ -1080,15 +1144,9 @@ body .lunara-home-section.lunara-ballot[data-lunara-ballot] {
 		margin-bottom: clamp(12px, 1.31cqw, 32px);
 	}
 
-	.lunara-ballot-names.is-few.is-films {
-		--ballot-name: clamp(1.75rem, 3.2 * var(--ballot-unit), 6rem);
-		--ballot-row: clamp(8px, .9 * var(--ballot-unit), 28px);
-	}
-
 	.lunara-ballot-names button::after {
-		width: 1.4em;
-		height: 1.4em;
-		margin-top: -.7em;
+		width: clamp(34px, 3.2 * var(--ballot-unit), 90px);
+		height: clamp(34px, 3.2 * var(--ballot-unit), 90px);
 	}
 
 	.lunara-ballot-foot {
@@ -1247,7 +1305,7 @@ body .lunara-home-section.lunara-ballot[data-lunara-ballot] {
 	}
 
 	.is-on .lunara-ballot-race > *,
-	.is-on .lunara-ballot-names li {
+	.is-on .lunara-ballot-film {
 		opacity: 1;
 		transform: none;
 	}
