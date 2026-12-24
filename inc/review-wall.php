@@ -135,10 +135,6 @@ function lunara_review_wall_row( $post ) {
 	$headline = lunara_split_review_headline( wp_strip_all_tags( get_the_title( $post ) ) );
 	$year     = (int) lunara_get_review_display_meta( $id, '_lunara_year' );
 	$score    = lunara_get_review_display_meta( $id, '_lunara_score' );
-	$imdb     = trim( (string) get_post_meta( $id, '_lunara_imdb_title_id', true ) );
-	if ( '' === $imdb ) {
-		$imdb = trim( (string) get_post_meta( $id, '_lunara_imdb_id', true ) );
-	}
 
 	return array(
 		'id'       => $id,
@@ -149,10 +145,20 @@ function lunara_review_wall_row( $post ) {
 		'director' => trim( explode( '|', wp_strip_all_tags( html_entity_decode( lunara_get_review_display_meta( $id, '_lunara_director' ), ENT_QUOTES | ENT_HTML5, 'UTF-8' ) ) )[0] ),
 		'score'    => is_numeric( $score ) ? round( max( 0, min( 5, (float) $score ) ) * 2 ) / 2 : 0,
 		'url'      => wp_make_link_relative( get_permalink( $post ) ),
-		// Two reviews of one film are one film to a reader who has seen it.
-		'key'      => preg_match( '/^tt\d+$/', $imdb ) ? $imdb : 'r' . $id,
+		'key'      => lunara_review_wall_key( $id ),
 		'poster'   => html_entity_decode( lunara_home_running_order_poster_url( $id ), ENT_QUOTES, 'UTF-8' ),
 	);
+}
+
+/** @return string The film of a review. Two reviews of one film are one film to a reader who has seen it. */
+function lunara_review_wall_key( $id ) {
+	foreach ( array( '_lunara_imdb_title_id', '_lunara_imdb_id' ) as $field ) {
+		$imdb = trim( (string) get_post_meta( $id, $field, true ) );
+		if ( '' !== $imdb ) {
+			break;
+		}
+	}
+	return preg_match( '/^tt\d+$/', $imdb ) ? $imdb : 'r' . $id;
 }
 
 /**

@@ -25,6 +25,26 @@ there; `AGENTS.md` is the single canonical copy.)
 
 ---
 
+## 2026-12-23 — Live names (Theme 5.5.0)
+
+- **Shipped:** Theme 5.5.0, the third of the six ideas. It needs 5.3.0 and 5.4.0 first.
+  - The reviews and the articles name the same people and films again and again, but the texts had only 34 links. Now each name that leads somewhere is live: 789 people and 288 films in 596 texts, old and new. Nobody types anything for it. A scheduled event reads all texts after a piece is published or changed.
+  - A tap on a name opens a card with what the site has: the portrait, the number of reviews with the average, one of Dalton's own sentences about that person, the posters of the reviews with their scores, the Oscar record, and the Journal articles by date. A tap on a poster shows the sentence of that review.
+  - On a computer the card stands beside the text and follows the reader from name to name. A review that says "Roger Deakins" once and then "Deakins" moves the card both times, and each time a name comes back, the card shows a different sentence. On a large screen the names of the text also roll along on the left, like the credits of a film.
+  - On a phone and a tablet the card comes from below. Its lower edge shows the name before and the name after, and the text moves along. No bar stays on the screen.
+  - On a review with an Oscar record, the Oscar Ledger and the Film Dossier no longer follow the reader down the page on a computer. They stay at the top, and the card has the place below them.
+  - A name alone is no proof of a person: the Chris Evans of the Oscar record made visual effects in 1988. The record shows only for a person whose film the site reviews, or whom the rule in `lunara_live_names_identity()` makes sure. Six wrong records stay out.
+  - A page loads the list when its first name comes near the screen: 69 KB for the people and the films, 78 KB for the sentences. The build takes about half a second, and the marks of one text less than 1 ms. Until the first build, the texts look as they did.
+  - It also corrects the film map of 5.4.0. When the mouse rested on a film of the map and the reader turned the wheel, the map kept the thread to that film, and the camera did not go with the words until the mouse moved. Now the words take the camera at once.
+  - It also corrects the Journal list of Home on a phone. An older rule for phones centres everything in a card, so the number and the date of a story stood somewhere in the middle. The number, the kind and the date now follow each other from the left.
+  - It also corrects "Pair It With" under a review. A pairing that stands as text in the review took the poster of the other review as the whole file from TMDB, for a card that shows it 96px wide on a phone. On 6 of 12 live reviews that was at least one file of 0.1 to 1.5 MB, and 2.8 MB on the review of A Simple Plan. Each card now names its width, as the pairings with a film record already did, and gets a crop of 96 to 384px.
+- **Live:** Not deployed. Written before the merge.
+- **Tested:** 85 checks of the PHP part, and 102 checks in Chrome at eight screen sizes from 320px to 3840px. The two new checks of the film map fail with the script of 5.4.0, and the new checks of the Journal list and of the pairing cards fail without their corrections. The build ran on all 596 published texts, and every kind of name that it found was read by eye. Not tested on a real phone. The step for WebKit is in CI and runs with the pull request.
+- **Holding:** Dalton's go-ahead for the deployment, after 5.3.0 and 5.4.0.
+- **Next:** Deploy, one edge cache purge, and wait two minutes for the first build. Then purge once more, and confirm that the page source of an article holds `data-lunara-live-names`. When the list or the index changes shape in a later release, raise `LUNARA_LIVE_NAMES_FORMAT`. Then idea four, Draw your line.
+
+---
+
 ## 2026-12-23 — U.S. posters on all reviews (IMDb Guard 0.4.5, Theme 5.4.1)
 
 - **Shipped:**
@@ -52,6 +72,7 @@ there; `AGENTS.md` is the single canonical copy.)
   - A scheduled event writes the list and one sheet of posters in two sizes to `uploads/lunara-connect/` (160 KB, 300 KB and 795 KB; a phone gets the small sheet only). It runs after a review changes. No visitor waits for it, and the section prints in less than 1 ms. Until the first build, the page looks as it did.
   - On the live content of 2026-12-23 the map has 369 films (270 with a review), and each film has a thread to each other film, mostly 4 steps and at most 11.
 - **Live:** Not deployed. Written before the merge.
+  - *Correction, 2026-12-24:* live since 10:15 PM Central on 2026-12-23 (#395, `4301b66`, deployment run 339214). The map shows 367 films, 270 with a review.
 - **Tested:** 83 checks of the PHP part, and 105 checks in Chrome at nine screen sizes from 320px to 3840px. The script takes 3 to 8 ms of the 16.7 ms of a frame on a processor that is four times slower than this one. CI runs the same checks in WebKit, the engine of every browser on an iPhone. The first run there found a fault: Safari throws an error at the 101st change of the address in 30 seconds. The address now follows when a choice rests. Not tested on a real phone. The block was not placed in the live editor.
 - **Holding:** Nothing. Dalton approved 5.3.0 and 5.4.0 with one answer on 2026-12-23 (9:58 PM Central).
 - **Next:** Deploy, one edge cache purge, and wait for the first build: it looks up 99 films and loads 369 posters, 20 seconds in each minute, so it takes about 5 minutes or more. Then purge once more, and confirm that the page source of `/debrief/` holds `data-lunara-connect-films`. When the shape of the list changes in a later release, raise `LUNARA_CONNECT_FILMS_FORMAT`. Then idea three, Live names.
