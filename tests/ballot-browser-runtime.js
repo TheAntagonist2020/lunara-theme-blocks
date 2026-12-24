@@ -117,6 +117,10 @@ async function on(page, locator = part(page, 'next')) {
 }
 /** One line for each tile of the sheet: the name, the words under it, and what it shows. */
 const tiles = page => page.evaluate(() => [...document.querySelectorAll('.lunara-ballot-tile')].map(tile => [...tile.querySelectorAll('p:not([hidden]):not(.lunara-ballot-tile-note)')].map(line => line.textContent).join(' / ') + [...tile.classList].filter(one => /^is-(same|blank|waiting|won|lost|news)$/.test(one)).sort().map(one => ` [${one.slice(3)}]`).join('')));
+/** The races on the sheet in their order, and the size of each place. */
+const order = page => page.evaluate(() => [...document.querySelectorAll('.lunara-ballot-tile')].map(tile => tile.dataset.race));
+const places = page => page.evaluate(() => [...document.querySelectorAll('.lunara-ballot-tile')].map(tile => [...tile.classList].filter(one => /^is-(large|wide)/.test(one)).join(' ')));
+const door = (page, slug) => page.locator(`.lunara-ballot-tile[data-race="${slug}"] button`);
 
 const LETTERS = '0123456789abcdefghijklmnopqrstuvwxyz';
 /** A ballot as this browser keeps it. */
@@ -404,37 +408,49 @@ const parts = {
         same([await text(page, 'verdict'), ...await shown(page, 'sheet', 'score', 'again', 'share', 'days')], ['The show is on. Each winner comes here.', true, false, false, true, false], 'The sheet waits for the first winner');
         same((await tiles(page))[3], 'Actor / Paul North / Amber Harbor / Bjorn Ek [waiting]', 'Each race waits with the name of the reader, and the call');
         same((await tiles(page))[1], 'Director / Omar Reed / Lantern Story / You and Lunara Film [waiting]', 'And who called it');
-        const first = night.asked;
+        const first = night.asked, sizes = await places(page), board = await order(page);
         yes(first >= 1, 'The page asked at once');
 
         night.winners = { 'best-picture': ['tt1000002'] };
         await page.clock.runFor(20500);
         await page.waitForSelector('.lunara-ballot-tile.is-won');
         await settle(page);
-        same([night.asked, (await tiles(page))[0]], [first + 1, 'Picture / Glass Orchard / Your friend and Lunara Film [lost] [news] [same] [won]'], 'Twenty seconds later a winner lights its picture');
-        same([await text(page, 'score'), await text(page, 'verdict'), await text(page, 'wins')], ['0 of 1', 'Lunara Film leads by 1.', 'You: 0. Your friend: 1. Lunara Film: 1. 6 races to go. Last winner: Glass Orchard, Best Picture.'], 'All ballots score');
-        same(await page.locator('[aria-live]').textContent(), 'Lunara Film leads by 1. You: 0. Your friend: 1. Lunara Film: 1. 6 races to go. Last winner: Glass Orchard, Best Picture.', 'A screen reader hears the score');
+        same([night.asked, (await tiles(page))[0]], [first + 1, 'Latest winner: Picture / Glass Orchard / Your friend and Lunara Film [lost] [news] [same] [won]'], 'Twenty seconds later a winner lights its picture');
+        same([await text(page, 'score'), await text(page, 'verdict'), await text(page, 'wins')], ['0 of 1', 'Lunara Film leads by 1.', 'You: 0. Your friend: 1. Lunara Film: 1. 6 races to go.'], 'All ballots score');
+        same((await page.locator('[aria-live]').textContent()).replace(/\s/g, ' '), 'Latest winner: Glass Orchard, Best Picture. Lunara Film leads by 1. You: 0. Your friend: 1. Lunara Film: 1. 6 races to go.', 'A screen reader hears the winner and the score');
+        same(await order(page), board, 'Best Picture has the large tile already');
 
         night.winners = { ...night.winners, 'best-actor': ['tt1000001:paul-north', 'tt1000004:otto-vale'], 'best-sound': ['tt1000003'] };
+        await door(page, 'best-sound').focus();
+        await page.evaluate(() => {
+            const animate = Element.prototype.animate;
+            window.slid = [];
+            Element.prototype.animate = function (...all) { if (this.matches('.lunara-ballot-tile')) window.slid.push(this.dataset.race); return animate.apply(this, all); };
+        });
         await page.clock.runFor(20000);
-        await page.waitForSelector('.lunara-ballot-tile:nth-child(7).is-won');
+        await page.waitForSelector('.lunara-ballot-tile.is-won[data-race="best-sound"]');
         await settle(page);
-        same((await tiles(page)).filter(one => one.includes('[won]')), ['Picture / Glass Orchard / Your friend and Lunara Film [lost] [same] [won]', 'Actor / Paul North and Otto Vale / Amber Harbor and Birch Station / You [news] [won]', 'Sound / Lantern Story / No one called it [lost] [news] [won]'], 'A tie has 2 names, and only the new winners move');
+        same((await tiles(page)).slice(0, 3), ['Latest winner: Sound / Lantern Story / No one called it [lost] [news] [won]', 'Actor / Paul North and Otto Vale / Amber Harbor and Birch Station / You [news] [won]', 'Picture / Glass Orchard / Your friend and Lunara Film [lost] [same] [won]'], 'The newest winner is first, and a tie has 2 names');
+        same([await order(page), await places(page)], [['best-sound', 'best-actor', 'best-picture', ...board.filter(slug => !/sound|actor|picture/.test(slug))], sizes], 'The races that wait come last, and each place keeps its size');
+        same(await page.evaluate(() => window.slid), board.filter(slug => !/sound|actor/.test(slug)), 'All other tiles slide to their new places');
+        same(await page.evaluate(() => document.activeElement.closest('.lunara-ballot-tile')?.dataset.race), 'best-sound', 'A tile that moves keeps the focus');
+        const box = await page.locator('.lunara-ballot-tile').evaluateAll(all => all.slice(0, 2).map(tile => tile.offsetWidth));
+        yes(box[0] > 380 && box[1] < 200, 'On a phone it is as wide as the screen');
         same([await text(page, 'score'), await text(page, 'verdict')], ['1 of 3', 'You and Lunara Film are even.'], 'One of 2 winners is enough');
 
         // One race: the winner is first, and then each ballot.
-        await on(page, page.locator('.lunara-ballot-tile').nth(3).getByRole('button'));
+        await on(page, door(page, 'best-actor'));
         same([await told(page), await page.locator('.lunara-ballot-mate').evaluateAll(all => all.map(one => one.textContent + (one.classList.contains('is-right') ? ' +' : ''))), ...await shown(page, 'back')], [[['Winner', 'Paul North and Otto Vale', 'Amber Harbor and Birch Station']], ['You: Paul North +', 'Lunara Film: Bjorn Ek'], false], 'A race shows the winner first');
         await on(page);
-        await on(page, page.locator('.lunara-ballot-tile').nth(4).getByRole('button'));
+        await on(page, door(page, 'best-casting'));
         same([await told(page), await part(page, 'back').isVisible()], [[['You, your friend and Lunara Film', 'Sam Birch', 'Birch Station']], false], 'A race without a winner shows the ballots, and the mark stays');
         await on(page);
 
         // The site corrects a winner. Then it does not answer for a while.
         night.winners = { ...night.winners, 'best-picture': ['tt1000001'] };
         await page.clock.runFor(20000);
-        await page.waitForFunction(() => document.querySelector('.lunara-ballot-tile .lunara-ballot-tile-name').textContent === 'Amber Harbor');
-        same(await text(page, 'verdict'), 'You lead Lunara Film by 2.', 'A corrected winner corrects the score');
+        await page.waitForFunction(() => document.querySelector('.lunara-ballot-tile[data-race="best-picture"] .lunara-ballot-tile-name').textContent === 'Amber Harbor');
+        same([await text(page, 'verdict'), (await order(page))[2]], ['You lead Lunara Film by 2.', 'best-picture'], 'A corrected winner corrects the score, and stays in its place');
         night.down = true;
         await page.clock.runFor(60000);
         same(await text(page, 'verdict'), 'You lead Lunara Film by 2.', 'Without an answer the score stays');
@@ -444,6 +460,7 @@ const parts = {
         await page.waitForFunction(() => document.querySelectorAll('.lunara-ballot-tile.is-won').length === 7);
         await page.waitForTimeout(60);
         same([await text(page, 'score'), await text(page, 'verdict'), await text(page, 'wins'), ...await shown(page, 'copy')], ['6 of 7', 'You beat Lunara Film by 2.', 'You: 6. Your friend: 3. Lunara Film: 4.', false], 'At the end somebody won');
+        same((await tiles(page))[0], 'Sound / Amber Harbor / You [news] [won]', 'And no winner is the latest');
         await part(page, 'share').click();
         same(await page.evaluate(() => window.sent.split('\n')[0]), 'My 2027 Oscar ballot: 6 of 7 right.', 'And the reader can tell a friend');
 
@@ -472,8 +489,8 @@ const parts = {
         await awake(guest.page);
         await guest.page.waitForSelector('.lunara-ballot-tile.is-won');
         await settle(guest.page);
-        same([await text(guest.page, 'score'), await text(guest.page, 'verdict'), await text(guest.page, 'wins'), ...await shown(guest.page, 'share')], ['1 of 2', 'Right calls by Lunara Film.', '5 races to go. Last winner: Ada Coal, Best Director.', false], 'A guest sees how Lunara Film does');
-        same((await tiles(guest.page)).slice(0, 3), ['Picture / Glass Orchard / Lunara Film [news] [same] [won]', 'Director / Ada Coal / Amber Harbor / No one called it [lost] [news] [won]', 'Original Song / “The Tide” / Amber Harbor / Lunara Film [waiting]'], 'With the calls on the sheet');
+        same([await text(guest.page, 'score'), await text(guest.page, 'verdict'), await text(guest.page, 'wins'), ...await shown(guest.page, 'share')], ['1 of 2', 'Right calls by Lunara Film.', '5 races to go.', false], 'A guest sees how Lunara Film does');
+        same((await tiles(guest.page)).slice(0, 3), ['Latest winner: Director / Ada Coal / Amber Harbor / No one called it [lost] [news] [won]', 'Picture / Glass Orchard / Lunara Film [news] [same] [won]', 'Original Song / “The Tide” / Amber Harbor / Lunara Film [waiting]'], 'With the calls on the sheet');
         const once = guest.night.asked;
         await guest.page.clock.runFor(60000);
         same([once >= 1, guest.night.asked], [true, once], 'A page from a cache asks on the day after too, but only once');
@@ -484,6 +501,7 @@ const parts = {
         await awake(home.page);
         await home.page.waitForFunction(() => /1 of 1/.test(document.querySelector('.lunara-ballot-score').textContent));
         same([await text(home.page, 'open'), ...await shown(home.page, 'sheet', 'stage', 'result')], ['See all races', false, false, true], 'Home shows the score');
+        same(await text(home.page, 'wins'), 'You: 1. Lunara Film: 0. 6 races to go. Latest winner: Amber Harbor, Best Picture.', 'And the newest winner in words');
         yes((await part(home.page, 'inner').boundingBox()).height < 330, 'It is short');
         await on(home.page, part(home.page, 'open'));
         same(await shown(home.page, 'sheet', 'open'), [true, false], 'A tap brings the sheet');
@@ -534,7 +552,7 @@ const parts = {
         const night = await open('/oscars/', { calm: true, now: NIGHT, kept: ballot(MINE), night: { winners: { 'best-actor': ['tt1000001:paul-north'] }, asked: 0 } });
         await awake(night.page);
         await night.page.waitForSelector('.lunara-ballot-tile.is-won');
-        same([await text(night.page, 'verdict'), await night.page.evaluate(() => document.getAnimations().length)], ['You lead Lunara Film by 1.', 0], 'A winner does not turn');
+        same([await text(night.page, 'verdict'), (await order(night.page))[0], await night.page.evaluate(() => document.getAnimations().length)], ['You lead Lunara Film by 1.', 'best-actor', 0], 'A winner does not turn, and no tile slides');
         await night.done();
     },
 
@@ -556,15 +574,16 @@ const parts = {
         await secret.done();
 
         // The site does not answer on the night.
-        const quiet = await open('/oscars/', { now: NIGHT, kept: ballot(MINE), night: { winners: {}, asked: 0, down: true } });
+        const early = { 'best-casting': ['tt1000004:sam-birch'] };
+        const quiet = await open('/oscars/', { now: NIGHT, kept: ballot(MINE), facts: { winners: early }, night: { winners: {}, asked: 0, down: true } });
         await awake(quiet.page);
         await quiet.page.clock.runFor(60000);
-        same([await text(quiet.page, 'verdict'), quiet.night.asked >= 3], ['The show is on. Each winner comes here.', true], 'It asks again until the site answers');
+        same([await text(quiet.page, 'verdict'), (await order(quiet.page)).slice(0, 2), quiet.night.asked >= 3], ['You and Lunara Film are even.', ['best-casting', 'best-picture'], true], 'The page shows the winners that it brought, and asks again until the site answers');
         quiet.night.down = false;
-        quiet.night.winners = { 'best-actor': ['tt1000001:paul-north'] };
+        quiet.night.winners = { ...early, 'best-actor': ['tt1000001:paul-north'] };
         await quiet.page.clock.runFor(21000);
-        await quiet.page.waitForSelector('.lunara-ballot-tile.is-won');
-        same(await text(quiet.page, 'verdict'), 'You lead Lunara Film by 1.', 'And then it scores');
+        await quiet.page.waitForSelector('.lunara-ballot-tile.is-won[data-race="best-actor"]');
+        same([await text(quiet.page, 'verdict'), (await order(quiet.page)).slice(0, 3)], ['You lead Lunara Film by 1.', ['best-actor', 'best-casting', 'best-picture']], 'And then it scores');
         await quiet.done();
     },
 

@@ -11,8 +11,8 @@
  * The marks stay in this browser. A ballot that a friend sent is in the address:
  * the letter of the names, and then the place of the marked name in each race.
  *
- * When the show begins, the marks are final. The winners then come every 20
- * seconds, and both ballots score.
+ * When the show begins, the marks are final. The page asks for the winners every
+ * 20 seconds. The newest one takes the large tile, and both ballots score.
  */
 (function () {
     'use strict';
@@ -77,9 +77,9 @@
         try { facts = JSON.parse(root.dataset.lunaraBallot); } catch (error) { return; }
 
         const races = Array.from(stage.querySelectorAll('.lunara-ballot-race'), function (element, n) {
-            const names = Array.from(element.querySelectorAll('button')), tile = sheet.children[n];
+            const names = Array.from(element.querySelectorAll('button')), tile = sheet.querySelector('[data-race="' + element.dataset.race + '"]');
             const lines = {}, door = button('door');
-            ['name', 'film', 'right', 'house', 'note'].forEach(function (name) {
+            ['race', 'name', 'film', 'right', 'house', 'note'].forEach(function (name) {
                 lines[name] = tile.querySelector('.lunara-ballot-tile-' + name) || tile.insertBefore(make('p', 'tile-' + name), tile.querySelector('.lunara-ballot-tile-note'));
             });
             tile.append(door);
@@ -95,6 +95,7 @@
                 door: door,
                 lines: lines,
                 image: tile.querySelector('img'),
+                short: lines.race.textContent,
                 said: lines.name.textContent, // The call can name one of two people who stand for a film.
                 film: lines.film.textContent,
                 note: lines.note.textContent
@@ -107,6 +108,8 @@
         const ways = make('div', 'ways'), open = button('open', 'See your ballot'), share = button('share', 'Send to a friend'), again = button('again', 'Start again');
         const kept = recall(facts.year), marked = {}; // Race => key of the name.
         const stills = new Map();
+        const sizes = races.map(function (race) { return Array.from(race.tile.classList).filter(function (name) { return /^is-(large|wide)/.test(name); }); });
+        const wide = races[0].image ? races[0].image.sizes : ''; // How wide the picture on the large tile is.
         let letter = '';        // The ballot of a friend, as in an address.
         let friend = null;      // The marks in it.
         let at = 0;             // The race on the stage.
@@ -116,6 +119,7 @@
         let final = false;      // Whether the show began.
         let asked = false;      // Whether the site told the winners to this page.
         let aim = null;         // The name under the mouse.
+        let spot = '';          // Where the mouse was last.
         let lit = null;         // The race whose colours are on the stage.
         let view = null;        // The picture on the stage.
         let still = null;       // The film under the mouse.
@@ -410,6 +414,38 @@
 
         /* ---- The sheet ------------------------------------------------------ */
 
+        /** Whether each race has a winner. */
+        const over = function () { return races.every(function (race) { return (winners[race.slug] || []).length; }); };
+
+        /** The night has its own order: the newest winner on the large tile, the older ones after it, and then the races that wait. */
+        function place() {
+            const came = Object.keys(winners).filter(function (slug) { return winners[slug].length; }).reverse(), held = document.activeElement;
+            const rank = function (race) { const n = came.indexOf(race.slug); return n < 0 ? came.length : n; };
+            races.slice().sort(function (one, other) { return rank(one) - rank(other); }).forEach(function (race, n) {
+                if (sheet.children[n] !== race.tile) sheet.insertBefore(race.tile, sheet.children[n]);
+                sizes.forEach(function (size) { race.tile.classList.remove(...size); });
+                race.tile.classList.add(...sizes[n]);
+                if (!n && wide && race.image && race.image.srcset) race.image.sizes = wide;
+            });
+            if (sheet.contains(held) && held !== document.activeElement) held.focus({ preventScroll: true }); // A tile that moves drops the focus.
+        }
+
+        /** Each tile goes from its old place to its new one. The tile of a new winner turns instead. */
+        function slide(change) {
+            const before = races.map(function (race) { return race.tile.getBoundingClientRect(); });
+            change();
+            if (calm.matches) return;
+            races.forEach(function (race, n) {
+                const from = before[n], now = race.tile.getBoundingClientRect(), x = from.left - now.left, y = from.top - now.top;
+                const size = from.width / now.width, even = Math.abs(from.height / now.height / size - 1) < 0.1;
+                if (race.tile.classList.contains('is-news') || !(x || y) || !race.tile.animate) return;
+                race.tile.animate([
+                    { transformOrigin: '0 0', transform: 'translate(' + x + 'px, ' + y + 'px) scale(' + (even ? size : 1) + ')' },
+                    { transformOrigin: '0 0', transform: 'none' }
+                ], { duration: 800, easing: 'cubic-bezier(.3, .8, .2, 1)' });
+            });
+        }
+
         /**
          * One race on the sheet. The name on it is the reader's name, and after the show began the
          * winner. A race without a winner then waits in the dark, with the name of the reader or
@@ -421,6 +457,7 @@
             const shown = won[0] || own || (night ? race.call : null), called = shown === race.call;
             const picture = called || !shown ? '' : stillOf(shown.dataset.key, tile.classList.contains('is-large') ? 1280 : 780);
             const line = function (what, words) { race.lines[what].hidden = !words; race.lines[what].textContent = words; };
+            race.lines.race.textContent = (won.length && tile.classList.contains('is-large') && !over() ? 'Latest winner: ' : '') + race.short;
             race.lines.name.textContent = won.length > 1 ? won.map(first).join(' and ') : !shown ? 'Not marked' : called && !won.length ? race.said : first(shown);
             line('film', won.length ? filmsBy(won) : !shown ? '' : called ? race.film : second(shown));
             line('house', won.length || !own || called ? '' : race.said);
@@ -456,35 +493,42 @@
             return film && films[film] > 1 ? { film: film, wins: films[film] } : null;
         }
 
-        /** What the two ballots, or the three, have in common. */
+        /**
+         * What the two ballots, or the three, have in common.
+         *
+         * @return {string} The newest winner, when only the sheet shows it.
+         */
         function sum() {
+            const brief = root.classList.contains('is-short');
             const all = races.length, agree = same(mine, house), top = most(), done = races.filter(mine).length;
             const decided = races.filter(function (race) { return (winners[race.slug] || []).length; });
             const right = function (ballot) { return decided.filter(function (race) { return winners[race.slug].includes(ballot(race)); }).length; };
-            const over = decided.length === all, last = races.find(function (race) { return race.slug === Object.keys(winners).pop(); });
+            const end = over(), last = races.find(function (race) { return race.slug === Object.keys(winners).pop(); });
+            const latest = last && !end && wonBy(last).length ? 'Latest winner: ' + wonBy(last).map(first).join(' and ') + ', ' + last.title.textContent + '.' : '';
             let number = agree, words = agree === all ? 'You and Lunara Film agree on every race.' : agree ? 'You and Lunara Film agree.' : 'You and Lunara Film never agree.', more = [];
             if (locked()) {
                 const you = right(mine), film = right(house), by = Math.abs(you - film), left = all - decided.length;
                 number = done ? you : film;
                 words = !decided.length ? 'The show is on. Each winner comes here.'
                     : !done ? 'Right calls by Lunara Film.'
-                        : by ? (you > film ? 'You ' + (over ? 'beat' : 'lead') + ' Lunara Film by ' + by + '.' : 'Lunara Film ' + (over ? 'beat you' : 'leads') + ' by ' + by + '.')
-                            : 'You and Lunara Film ' + (over ? 'end even.' : 'are even.');
-                if (decided.length && (done || friend)) more.push((done ? 'You: ' + you + '. ' : '') + (friend ? 'Your friend: ' + right(theirs) + '. ' : '') + 'Lunara Film: ' + film + '.');
-                if (decided.length && !over) more.push(left + (left === 1 ? ' race' : ' races') + ' to go.');
-                if (last && !over) more.push('Last winner: ' + wonBy(last).map(first).join(' and ') + ', ' + last.title.textContent + '.');
-                copy.hidden = over;
+                        : by ? (you > film ? 'You ' + (end ? 'beat' : 'lead') + ' Lunara Film by ' + by + '.' : 'Lunara Film ' + (end ? 'beat you' : 'leads') + ' by ' + by + '.')
+                            : 'You and Lunara Film ' + (end ? 'end even.' : 'are even.');
+                if (decided.length && (done || friend)) more.push((done ? 'You:\u00a0' + you + '. ' : '') + (friend ? 'Your friend:\u00a0' + right(theirs) + '. ' : '') + 'Lunara Film:\u00a0' + film + '.'); // A number stays with its word.
+                if (decided.length && !end) more.push(left + (left === 1 ? '\u00a0race' : '\u00a0races') + ' to go.');
+                if (latest && brief) more.push(latest);
+                copy.hidden = end;
             } else {
                 if (friend) more.push('You and your friend agree on ' + same(mine, theirs) + '.');
                 if (top) more.push('On your ballot, ' + top.film + ' wins ' + top.wins + ' Oscars.' + (top.wins > RECORD ? ' No film ever won more than ' + RECORD + '.' : top.wins === RECORD ? ' That ties the record.' : ''));
             }
             score.textContent = '';
-            score.append(make('b', '', number), ' of ' + (locked() && !over ? decided.length : all));
+            score.append(make('b', '', number), ' of ' + (locked() && !end ? decided.length : all));
             score.hidden = locked() && !decided.length;
             verdict.textContent = words;
             wins.textContent = more.join(' ');
             again.hidden = locked() || !done;
             share.hidden = !done;
+            return brief ? '' : latest;
         }
 
         /**
@@ -500,11 +544,12 @@
             project(null);
             phase = 'sheet';
             single = false;
+            root.classList.add('is-sheet');
+            root.classList.toggle('is-short', Boolean(brief));
+            place();
             races.forEach(draw);
             sum();
             if (!locked()) copy.hidden = true;
-            root.classList.add('is-sheet');
-            root.classList.toggle('is-short', Boolean(brief));
             stage.hidden = true;
             result.hidden = false;
             sheet.hidden = Boolean(brief);
@@ -586,9 +631,9 @@
                 races.forEach(function (race) { race.tile.classList.toggle('is-news', JSON.stringify(now[race.slug]) !== JSON.stringify(winners[race.slug])); });
                 winners = now;
                 if (phase === 'sheet') {
+                    slide(place);
                     races.forEach(draw);
-                    sum();
-                    spoken.textContent = verdict.textContent + ' ' + wins.textContent;
+                    spoken.textContent = [sum(), verdict.textContent, wins.textContent].filter(Boolean).join(' ');
                 }
             } catch (error) { /* The next one comes in 20 seconds. */ }
         }
@@ -656,8 +701,11 @@
         });
         context.on(stage, 'pointerover', function (event) { if (event.pointerType === 'mouse') point(event.target.closest('.lunara-ballot-names button')); });
         context.on(stage, 'pointerleave', function () { point(null); });
-        context.on(stage, 'pointermove', function (event) { // The next race waits while the mouse is on the words.
-            if (event.pointerType === 'mouse' && (event.movementX || event.movementY)) root.classList.toggle('is-held', phase === 'told' && told.contains(event.target));
+        context.on(stage, 'pointermove', function (event) { // The next race waits while the mouse is on the words. Words that come under a resting mouse send this too.
+            const now = event.screenX + ' ' + event.screenY;
+            if (event.pointerType !== 'mouse' || now === spot) return;
+            spot = now;
+            root.classList.toggle('is-held', phase === 'told' && told.contains(event.target));
         });
         context.on(back, 'click', function (event) {
             if (phase === 'told') ask(at, !event.detail);

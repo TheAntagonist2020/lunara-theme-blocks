@@ -319,9 +319,12 @@ and links to the owning Review editor. This does not alter pairing content.
   pictures without gaps, Best Picture four times as large as the others. A gold
   edge means that both agree. The number counts the races that agree; no points,
   no ranks.
-  When the show begins, the marks are final and the sheet goes dark. Each winner
-  lights its picture, and all ballots score. On Home a ballot that is done, and
-  the night, are one line with a button, about 250px high on a phone.
+  When the show begins, the marks are final and the sheet goes dark. The newest
+  winner turns up on the large tile and lights its picture, the older winners
+  follow it, and the races that wait come last. The other tiles slide to their new
+  places; with less movement nothing slides or turns. All ballots score. On Home a
+  ballot that is done, and the night, are one line with a button, about 250px high
+  on a phone.
   It takes the place of the prediction board on the front page of the Oscars, and
   stands after Name the Film on Home. The block Oscar Ballot brings it to any other
   page. Without JavaScript, and in the block editor, the sheet of calls stands

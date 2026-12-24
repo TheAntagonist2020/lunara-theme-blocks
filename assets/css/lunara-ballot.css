@@ -848,10 +848,14 @@ body .lunara-home-section.lunara-ballot[data-lunara-ballot] {
 	filter: saturate(.5);
 }
 
-/* A winner that the reader did not call. */
-.lunara-ballot .lunara-ballot-tile.is-lost img {
+/* A winner that the reader did not call. On the large tile it is news, and has all its light. */
+.lunara-ballot .lunara-ballot-tile.is-lost:not(.is-large) img {
 	opacity: .62;
 	filter: saturate(.6);
+}
+
+.lunara-ballot .lunara-ballot-tile.is-large.is-won img {
+	opacity: 1;
 }
 
 /* The words stand on the lower part of the picture. */
