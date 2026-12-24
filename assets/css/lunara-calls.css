@@ -606,6 +606,7 @@ body:has(.lunara-calls) .lunara-footer {
 	margin-top: 8px;
 	color: var(--calls-ink);
 	font: 500 clamp(.9375rem, min(1.2vw, 2.1vh), 1.75rem)/1.2 var(--calls-ui);
+	text-shadow: none; /* Safari paints it over the line under a link. */
 }
 
 .lunara-calls .lunara-call-links .lunara-stars {
@@ -786,6 +787,7 @@ body:has(.lunara-calls) .lunara-footer {
 	.lunara-calls .is-soft .lunara-call-picture {
 		filter: blur(3vw) saturate(1.15);
 		scale: 1.15;
+		transform-origin: center;
 	}
 
 	.lunara-call-front,
@@ -911,6 +913,7 @@ body:has(.lunara-calls) .lunara-header {
 @media (prefers-reduced-motion: no-preference) {
 	.lunara-calls .lunara-call-picture {
 		animation: lunara-call-near 4.6s var(--calls-soft) both;
+		transform-origin: 50% 0; /* During a change nothing cuts the picture, and its top would come out under the header. */
 		view-transition-name: lunara-call;
 	}
 
@@ -991,6 +994,14 @@ body:has(.lunara-calls) .lunara-header {
 
 	html:active-view-transition-type(lunara-prev) {
 		--lunara-turn: -7vw;
+	}
+
+	/* From a call to a wall that does not show its tile, the page of the call goes as one
+	   picture, like each page of the site. */
+	html:active-view-transition-type(lunara-alone)::view-transition-old(lunara-call),
+	html:active-view-transition-type(lunara-alone)::view-transition-old(lunara-call-shade),
+	html:active-view-transition-type(lunara-alone)::view-transition-old(lunara-call-front) {
+		animation: lunara-page-out .22s cubic-bezier(.2, 0, .2, 1) both;
 	}
 }
 

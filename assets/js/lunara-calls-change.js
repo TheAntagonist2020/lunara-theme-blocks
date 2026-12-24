@@ -9,14 +9,15 @@
 
     const less = window.matchMedia('(prefers-reduced-motion: reduce)');
     const OWN = '.lunara-call-picture, .lunara-call-shade, .lunara-call-front';
-    const KEPT = 'lunara-calls-picture';
+    const NEWS = 'lunara-calls-news';
     let lent = []; // The elements that have another name now.
     let playing = null; // The change that a reader sees now.
     let early = null; // Where a finger came down during a change.
 
     const all = function (names) { return Array.from(document.querySelectorAll(names)); };
     const none = function (names) { return all(names).map(function (own) { return [own, 'none']; }); };
-    const part = function (address) { return new URL(address, window.location.href).pathname.split('/')[1]; };
+    const path = function (address) { return new URL(address, window.location.href).pathname; };
+    const isCall = function () { return !!document.querySelector('.lunara-call-front'); };
 
     /** Give some elements another name, for one change. */
     function rename(list, change) {
@@ -27,23 +28,36 @@
         if (change) change.finished.then(back, back);
     }
 
+    /** This page comes or goes as one picture, like each page of the site. */
+    function whole(change) { rename(none(OWN + ', .lunara-header'), change); }
+
     /** A tile that is on the screen gets the names of the large picture and of its words. */
     function lend(address, change) {
-        const tile = all('.lunara-calls-tile').find(function (one) { return one.href === address.split('#')[0]; });
+        const tile = all('.lunara-calls-tile').find(function (one) { return path(one.href) === path(address); });
         const box = tile && tile.getBoundingClientRect(), image = tile && tile.querySelector('img');
         if (less.matches || !box || box.bottom < 60 || box.top > window.innerHeight - 20) return null;
         rename(none(OWN).concat([[tile.querySelector('.lunara-calls-words'), 'lunara-call-front']], image ? [[image, 'lunara-call']] : []), change);
-        return image;
+        return tile;
     }
 
-    /** Keep the small picture of a tile for the next page, or take it from the page before. */
-    function kept(address) {
+    /**
+     * Tell the next page where the reader comes from, and which small picture grows into its
+     * large one. Safari 18.2 to 26.1 has no other way to know. A browser can refuse to keep it.
+     */
+    function tell(small) {
         try {
-            if (address) return window.sessionStorage.setItem(KEPT, address);
-            const last = window.sessionStorage.getItem(KEPT);
-            window.sessionStorage.removeItem(KEPT);
-            return last;
-        } catch (error) { return ''; } // A browser can refuse to keep anything.
+            window.sessionStorage.setItem(NEWS, JSON.stringify([path(window.location.href), small]));
+            return true;
+        } catch (error) { return false; }
+    }
+
+    /** What the page before told, or null. */
+    function told() {
+        try {
+            const news = JSON.parse(window.sessionStorage.getItem(NEWS));
+            window.sessionStorage.removeItem(NEWS);
+            return news;
+        } catch (error) { return null; }
     }
 
     /**
@@ -67,29 +81,35 @@
     /** A browser can stop a change, for example when the bar of a phone moves. Then the page is just there. */
     function calm(change) { if (change) [change.ready, change.finished, change.updateCallbackDone].forEach(function (end) { if (end) end.catch(function () {}); }); }
 
+    /*
+     * The parts of a page move on their own only when the other page has the same ones, and
+     * knows of this. Without a partner they would lie on the other page, or on an open menu.
+     */
     window.addEventListener('pageswap', function (event) {
         const change = event.viewTransition, to = change && event.activation && event.activation.entry;
         calm(change);
-        if (!to || !to.url) return;
-        // For another part of the site this page is one picture. Its own parts would lie on an open menu.
-        if (part(to.url) !== part(window.location.href)) return rename(none(OWN + ', .lunara-header'), change);
-        const image = lend(to.url, change);
-        if (image && image.currentSrc) kept(image.currentSrc);
+        if (!change) return;
+        const near = to && to.url && path(to.url).split('/')[1] === path(window.location.href).split('/')[1];
+        const tile = near && lend(to.url, change), image = tile && tile.querySelector('img');
+        if (!(tile || (near && isCall())) || !tell((image && image.currentSrc) || '')) whole(change);
     });
 
     window.addEventListener('pagereveal', function (event) {
-        const change = event.viewTransition, from = change && window.navigation && window.navigation.activation && window.navigation.activation.from, small = kept();
+        const change = event.viewTransition, news = told();
         rename([]); // The browser can bring a page back as it was.
         calm(change);
         if (!change) return;
         const end = function () { if (playing === change) playing = null; };
+        const type = function (name) { if (change.types) change.types.add(name); };
         playing = change;
         change.finished.then(end, end);
-        if (!from || !from.url || part(from.url) !== part(window.location.href)) return;
-        const way = ['prev', 'next'].find(function (rel) { const link = document.querySelector('link[rel="' + rel + '"]'); return link && link.href === from.url; });
-        if (!way) lend(from.url, change);
-        else if (change.types) change.types.add(way === 'prev' ? 'lunara-next' : 'lunara-prev');
-        wait(small);
+        if (!news) whole(change);
+        else {
+            const way = ['prev', 'next'].find(function (rel) { const link = document.querySelector('link[rel="' + rel + '"]'); return link && path(link.href) === news[0]; });
+            if (way) type(way === 'prev' ? 'lunara-next' : 'lunara-prev');
+            else if (!lend(news[0], change) && !isCall()) type('lunara-alone'); // No tile of that call is on the screen.
+        }
+        wait(news && news[1]);
     });
 
     /*

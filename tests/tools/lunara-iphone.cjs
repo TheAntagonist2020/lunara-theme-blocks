@@ -229,7 +229,10 @@ async function calls(phone) {
     await phone.run('history.back()').catch(() => {});
     await comes('the way back', next);
     const [last] = await ways();
-    await side(1, 320, 420, 0.1);
+    for (let tries = 0; tries < 3; tries++) { // This gesture belongs to Safari, and a slow Mac can break it off.
+        await side(1, 380, 420, 0.5);
+        if (await phone.until('the page before', 'return location.pathname === arguments[0]', last).catch(() => false)) break;
+    }
     await comes('a finger from the edge of the phone', last);
     await phone.picture('back');
 }
