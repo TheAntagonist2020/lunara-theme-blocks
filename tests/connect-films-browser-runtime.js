@@ -83,6 +83,8 @@ async function open(address, { width = 1440, height = 900, dense = 1, phone = fa
 
 const part = (page, name) => page.locator(`.lunara-connect-films-${name}`);
 const settle = page => page.evaluate(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done))));
+/** A pause, and then two more pictures of the page: a busy machine can draw none in a short time. */
+const pause = async (page, time) => { await page.waitForTimeout(time); await settle(page); };
 const answer = async page => (await part(page, 'answer').textContent()).trim();
 const opened = page => page.evaluate(() => window.opened || '');
 const typed = (page, name) => page.inputValue(`#connect-films-${name}`);
@@ -165,7 +167,7 @@ async function touch(page, points, { hold = 0 } = {}) {
         for (const [x, y] of points.slice(1)) await send('touchMove', [{ x, y }]);
         const during = await answer(page);
         await send('touchEnd', []);
-        await page.waitForTimeout(80);
+        await pause(page, 80);
         return during;
     }
     const during = await page.evaluate(async ([list, wait]) => {
@@ -179,7 +181,7 @@ async function touch(page, points, { hold = 0 } = {}) {
         if (list.length === 1) send('click', list[0], MouseEvent);
         return text;
     }, [points, hold]);
-    await page.waitForTimeout(80);
+    await pause(page, 80);
     return during;
 }
 
@@ -307,12 +309,12 @@ const parts = {
         await awake(page);
         let [x, y] = await place(page, 'Old Mill');
         await page.mouse.move(x, y);
-        await page.waitForTimeout(120);
+        await pause(page, 120);
         same([await answer(page), await typed(page, 'to'), await words(page), (await address(page))[1]], ['1 step from Amber Harbor to Old Mill', 'Old Mill', long, 'tt1000108'], 'The mouse on a film tries the thread to it');
         yes((await posters(page)).get('Old Mill').wide > map.get('Old Mill').wide * 2, 'The film under the mouse is large');
         const field = await page.locator('.lunara-connect-films-title').boundingBox();
         await page.mouse.move(field.x + 10, field.y + 10);
-        await page.waitForTimeout(80);
+        await pause(page, 80);
         same([await answer(page), await typed(page, 'to')], ['6 steps from Amber Harbor to Hollow Coast', 'Hollow Coast'], 'When the mouse leaves, the chosen thread comes back');
         await page.mouse.click(x, y);
         same([await words(page), await address(page)], [thread('Amber Harbor', 'Old Mill'), ['tt1000101', 'tt2000001']], 'A click takes the thread');
@@ -321,7 +323,7 @@ const parts = {
         await page.fill('#connect-films-to', 'hollow');
         await page.keyboard.press('Enter');
         await page.evaluate(() => { const stop = document.querySelectorAll('.lunara-connect-films-stop')[2]; scrollBy(0, stop.getBoundingClientRect().top - innerHeight * 0.23 - 60); });
-        await page.waitForTimeout(100);
+        await pause(page, 100);
         const at = await part(page, 'canvas').boundingBox();
         await page.mouse.click(at.x + at.width * 0.75, at.y + at.height / 2);
         same(await opened(page), '/reviews/film-105/', 'A click on a large poster opens its review');
@@ -330,7 +332,7 @@ const parts = {
         await part(page, 'share').click();
         same([await page.evaluate(() => window.sent), await part(page, 'share').textContent()], [`${site}debrief/?from=tt1000101&to=tt1000108#connect-films`, 'The link is copied'], 'The link to share names both films and opens the section');
         await part(page, 'act').locator('.lunara-connect-films-other').click();
-        await page.waitForTimeout(150);
+        await pause(page, 150);
         const pair = await words(page);
         yes(web.pairs.some(([from, to]) => from === pair[0] && to === pair[pair.length - 1]), 'The button brings a pair that the critic’s words connect');
         yes(Math.abs(await page.evaluate(() => document.querySelector('.lunara-connect-films').getBoundingClientRect().top) - 67) < 2, 'At the end of the thread, it also goes back to the start of the section');
@@ -364,7 +366,7 @@ const parts = {
         same(await page.evaluate(() => scrollY), height, 'The page stands still under a finger that pulls the thread');
         if (engine.name() === 'chromium') {
             await touch(page, Array.from({ length: 20 }, (none, i) => [from[0], from[1] + 40 - i * 9]), { hold: 100 });
-            await page.waitForTimeout(200);
+            await pause(page, 200);
             yes(await page.evaluate(() => scrollY) > height + 80, 'A finger that moves up scrolls the page');
             same(await words(page), thread('Amber Harbor', goal), 'It leaves the thread as it is');
         }
