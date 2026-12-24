@@ -61,7 +61,10 @@ if ( have_posts() ) :
         $ledger_counts    = '' !== $review_tt ? lunara_get_oscar_ledger_counts( $review_tt ) : array();
         $ledger_pill      = '' !== $review_tt ? lunara_render_oscar_ledger_pill( $review_tt, $ledger_counts ) : '';
         $dossier_movie_id = function_exists( 'lunara_entity_movie_for_review' ) ? lunara_entity_movie_for_review( $post_id ) : 0;
-        $debrief_render   = function_exists( 'lunara_get_review_debrief_render_parts' )
+        // 5.10.0: a Debrief that names films stands on its stage. Without a
+        // pairing it keeps the layout below.
+        $debrief_stage    = lunara_render_debrief_stage( $post_id, array( 'way' => 'scroll' ) );
+        $debrief_render   = '' === $debrief_stage && function_exists( 'lunara_get_review_debrief_render_parts' )
             ? lunara_get_review_debrief_render_parts( $post_id )
             : array(
                 'has_content'    => false,
@@ -420,7 +423,14 @@ if ( have_posts() ) :
                     </div>
                 </section>
 
-                <?php if ( ! empty( $debrief_render['has_content'] ) ) : ?>
+                <?php if ( '' !== $debrief_stage ) : ?>
+                <div class="lunara-debrief-stage-section<?php echo $is_full_spoiler ? ' lunara-spoiler-protected-content lunara-spoiler-protected-content--module' : ''; ?>" data-lunara-site-studio-section="debrief"<?php echo $is_full_spoiler ? ' data-lunara-spoiler-protected data-lunara-spoiler-post="' . esc_attr( $post_id ) . '"' : ''; ?>>
+                    <?php echo $debrief_stage; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+                    <div class="lunara-debrief-stage-after">
+                        <?php echo lunara_render_connect_films_ends( $post_id ) . lunara_render_draw_line_door( $post_id ) . lunara_debrief_method_link_html() . ( lunara_debrief_stage_has_places( $post_id ) ? lunara_film_facts_credit() : '' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+                    </div>
+                </div>
+                <?php elseif ( ! empty( $debrief_render['has_content'] ) ) : ?>
                 <?php
                 // 3.2.148: the Debrief sits on a band of the review's own
                 // imagery: the hero still, or the reviewed poster when there

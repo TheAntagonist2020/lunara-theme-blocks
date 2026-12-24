@@ -2771,7 +2771,7 @@ body.single-review .lunara-pair-card-title {
 /* 5.6.0: from the end of a review to the line that a reader draws through the
    films of its director (inc/draw-line.php). The small line draws itself under
    a mouse. */
-    html body.single-review .lunara-review-single-page .lunara-review-single-debrief-section a.lunara-review-line {
+    html body.single-review .lunara-review-single-page :is(.lunara-review-single-debrief-section, .lunara-debrief-stage-section) a.lunara-review-line {
         display: grid;
         grid-template-columns: auto minmax(0, 1fr);
         gap: 4px clamp(14px, 2vw, 24px);
@@ -2824,7 +2824,7 @@ body.single-review .lunara-pair-card-title {
     }
 
     @media (hover: hover) {
-        html body.single-review .lunara-review-single-page .lunara-review-single-debrief-section a.lunara-review-line:hover {
+        html body.single-review .lunara-review-single-page :is(.lunara-review-single-debrief-section, .lunara-debrief-stage-section) a.lunara-review-line:hover {
             border-color: var(--lunara-canvas-accent, #e0c481);
         }
 

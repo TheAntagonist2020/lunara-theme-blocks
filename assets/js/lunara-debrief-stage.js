@@ -7,7 +7,10 @@
     const REST = 0.4;               // How long the last film stays, in steps.
     const QUIET = 140;              // A reader who does not scroll for this long has stopped.
     const BLADE = 0.809;            // From the middle of five blades to the middle of a side, for a reach of 1.
-    const LEAST = 520;              // A lower screen has no room for a picture and its words.
+    const LEAST = 450;              // A lower screen has no room for a picture and its words.
+    const LOW = 620;                // Under this height the strip and the stars take less room.
+    // The title gets smaller until the words leave room for the picture. In the end the text does too.
+    const FITS = [[1], [0.88], [0.76], [0.66], [0.58], [0.76, true], [0.62, true], [0.5, true]];
     const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
 
     function clamp(value, low, high) { return Math.max(low, Math.min(high, value)); }
@@ -101,37 +104,61 @@
             return { element: element, picture: element.querySelector('.lunara-debrief-stage-picture'), words: element.querySelector('.lunara-debrief-stage-words'), role: element.dataset.role };
         });
         const buttons = Array.from(root.querySelectorAll('.lunara-debrief-stage-strip button')), last = films.length - 1;
-        if (calm.matches || last < 1 || window.innerHeight < LEAST) return;
+        if (calm.matches || last < 1) return;
 
         const scrolls = root.dataset.lunaraDebriefStage === 'scroll' && stays(root);
         const career = films.findIndex(function (film) { return film.role === 'career'; });
         const edge = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), line = edge.appendChild(document.createElementNS('http://www.w3.org/2000/svg', 'polygon'));
-        let top = 0, step = 1, sizes = [], covers = [0, 0], beads = []; // What the layout gives.
-        let way = 0, aim = 0, at = -1, open = 0, now = -1;              // Where the reader is, where the stage goes, where it is, and how far it has come in.
+        let live = false, top = 0, step = 1, sizes = [], covers = [], beads = []; // What the layout gives.
+        let way = 0, aim = 0, at = -1, open = 0, now = -1;                        // Where the reader is, where the stage goes, where it is, and how far it has come in.
         let running = null, before = 0, quiet = null, glide = null;
 
-        root.classList.add('is-live');
-        root.classList.toggle('is-pinned', scrolls);
         edge.classList.add('lunara-debrief-stage-blades');
         edge.setAttribute('aria-hidden', 'true');
-        if (career > 0) films[career].picture.after(edge);
+
+        /** One screen, or the plain parts one below the other. */
+        function turn(on) {
+            live = on;
+            root.classList.toggle('is-live', on);
+            root.classList.toggle('is-pinned', on && scrolls);
+            if (on && career > 0 && !edge.isConnected) films[career].picture.after(edge);
+            if (on) return;
+            edge.remove();
+            films.forEach(function (film) {
+                film.picture.style.clipPath = film.picture.style.visibility = film.words.style.visibility = '';
+                film.element.style.removeProperty('--stage-fit');
+                film.element.classList.remove('is-tight');
+            });
+            now = -1;
+        }
+
+        /** Whether the words of each film leave enough of the picture. */
+        function fits(wide, room) {
+            return films.every(function (film) {
+                return FITS.some(function (fit) {
+                    film.element.style.setProperty('--stage-fit', fit[0]);
+                    film.element.classList.toggle('is-tight', !!fit[1]);
+                    return film.words.offsetHeight <= room - (wide ? 24 : fit[1] ? 120 : Math.max(170, room * 0.3));
+                });
+            });
+        }
 
         function measure() {
             const header = document.querySelector('.lunara-header');
             top = header && window.getComputedStyle(header).position === 'fixed' ? Math.round(header.getBoundingClientRect().bottom) : 0;
             root.style.setProperty('--stage-top', top + 'px');
-            const wide = root.clientWidth >= 760, room = frame.offsetHeight, most = wide ? room - 24 : room - Math.max(170, room * 0.3);
-            let tall = 0;
-            [1, 0.88, 0.76, 0.66, 0.58].some(function (fit) {
-                root.style.setProperty('--stage-fit', fit);
-                tall = Math.max.apply(null, films.map(function (film) { return film.words.offsetHeight; }));
-                return tall <= most;
-            });
-            covers = [films[0].words.offsetHeight - 6, tall - 6];
-            root.style.setProperty('--stage-own', covers[0] + 'px');
+            turn(true);
+            root.classList.toggle('is-low', screen.offsetHeight < LOW);
+            const wide = root.clientWidth >= 760, room = frame.offsetHeight;
+            if (screen.offsetHeight < LEAST || !fits(wide, room)) {
+                turn(false);
+                return;
+            }
+            covers = films.map(function (film) { return film.words.offsetHeight - 6; });
+            root.style.setProperty('--stage-low', Math.min.apply(null, covers) + 'px');
             step = screen.offsetHeight * (wide ? 0.6 : 0.5);
             root.style.setProperty('--stage-travel', Math.round(step * (last + REST)) + 'px');
-            sizes = films.map(function (film) { return [film.picture.offsetWidth, wide ? film.picture.offsetHeight : room - covers[1]]; });
+            sizes = films.map(function (film, k) { return [film.picture.offsetWidth, wide ? film.picture.offsetHeight : room - covers[k]]; });
             const rail = thread.getBoundingClientRect();
             beads = buttons.map(function (button) {
                 const poster = button.firstElementChild.getBoundingClientRect();
@@ -141,6 +168,7 @@
         }
 
         function follow() {
+            if (!live) return;
             const box = root.getBoundingClientRect();
             open = clamp((window.innerHeight * 0.94 - box.top) / (window.innerHeight * 0.74), 0, 1);
             if (scrolls) {
@@ -155,12 +183,13 @@
         }
 
         function draw() {
-            let dim = 0;
+            let dim = 0, cover = covers[0];
             films.forEach(function (film, k) {
                 const come = k ? part(at, k - 0.85, k - 0.15) : 1, away = k && k < last ? part(at, k + 0.3, k + 0.8) : 0;
                 const say = (k ? part(at, k - 0.62, k - 0.1) : part(open, 0.55, 1)) * (k === last ? 1 : 1 - part(at, k + 0.04, k + 0.42));
                 const style = film.element.style;
                 if (k) dim = Math.max(dim, come);
+                if (k) cover += (covers[k] - covers[k - 1]) * come;
                 style.setProperty('--in', come.toFixed(4));
                 style.setProperty('--out', away.toFixed(3));
                 style.setProperty('--say', say.toFixed(3));
@@ -178,7 +207,7 @@
             films[0].picture.style.clipPath = open < 1 ? hole(blades(w / 2, h / 2, Math.hypot(w, h) / 2 / BLADE * (0.1 + 0.9 * wide), (1 - open) * 80)) : '';
             root.style.setProperty('--dim', dim.toFixed(3));
             root.style.setProperty('--fill', part(open, 0.5, 1).toFixed(3));
-            root.style.setProperty('--stage-cover', (covers[0] + (covers[1] - covers[0]) * dim).toFixed(1) + 'px');
+            root.style.setProperty('--stage-cover', cover.toFixed(1) + 'px');
 
             const film = Math.min(last, Math.floor(at)), more = film < last ? at - film : scrolls ? clamp((way - last) / REST, 0, 1) : 1;
             thread.style.setProperty('--way', (beads[film] + (beads[film + 1] - beads[film]) * more).toFixed(4));
@@ -196,6 +225,7 @@
             const passed = clamp(time - before, 1, 60);
             running = null;
             before = time;
+            if (!live) return;
             if (glide) {
                 const t = clamp((time - (glide.start = glide.start || time)) / glide.time, 0, 1);
                 at = glide.from + (glide.to - glide.from) * part(t, 0, 1);
@@ -210,6 +240,7 @@
 
         /** Go to a film: the page scrolls to the place where it stands, or the stage turns by itself. */
         function go(k) {
+            if (!live) return;
             if (scrolls) {
                 window.scrollTo({ top: window.scrollY + root.getBoundingClientRect().top - top + step * k, behavior: 'smooth' });
                 return;
