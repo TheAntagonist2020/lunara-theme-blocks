@@ -89,7 +89,7 @@ for (const [oscars, words] of [['1,0', '1 nomination, no Oscar'], ['8,2', '8 nom
                 // The page of a review keeps 24px free on both sides above 760px, stops at 1480px, and has a padding of 3% (22px to 54px). Nothing inside adds a second gutter.
                 const room=(width<=760?width:Math.min(1480,width-48))-2*Math.min(54,Math.max(22,width*.03));
                 if (fixture.type === 'review') {
-                    const layout=data.reviewLayout, expectedCards=fixture.scenario==='with-two-rail'?2:fixture.scenario==='with-rail'?1:0;
+                    const layout=data.reviewLayout, expectedCards={ 'with-two-rail': 2, 'with-rail': 1, spoiler: 1 }[fixture.scenario]||0;
                     assert(layout.studio===1, `${label}: the actual late Review Studio authority participates without Additional CSS`, layout);
                     assert(centered(layout.body)&&Math.abs(layout.grid.width-Math.min(760,room))<=1&&layout.columns.trim().split(/\s+/).length===1&&layout.rowGap===40, `${label}: one centered 760px reading grid keeps its fixed 40px row gap`, layout);
                     // 39 times the size of the letters is a line of about 78 letters.
@@ -99,7 +99,7 @@ for (const [oscars, words] of [['1,0', '1 nomination, no Oscar'], ['8,2', '8 nom
                     if(expectedCards) {
                         assert(centered(data.rail)&&data.rail.top>=data.content.bottom&&data.railLinks.some(link=>link.visible&&link.href.endsWith('/tt0100001/')), `${label}: record destinations remain visible below the reading column`, data);
                         assert(layout.railColumns.trim().split(/\s+/).length===(width<=640?1:2)&&layout.railGap===12, `${label}: rail changes from two columns to one exactly at640px`, layout);
-                        if(expectedCards===1) assert(layout.hiddenRailCards>=2&&centered(layout.railCards[0])&&Math.abs(layout.railCards[0].width-data.rail.width)<=1, `${label}: one visible record spans the centered rail despite hidden Where/Details siblings`, layout);
+                        if(expectedCards===1) assert((fixture.scenario!=='with-rail'||layout.hiddenRailCards>=2)&&centered(layout.railCards[0])&&Math.abs(layout.railCards[0].width-data.rail.width)<=1, `${label}: one visible record spans the centered rail despite hidden Where/Details siblings`, layout);
                         if(expectedCards===2) assert(width<=640?layout.railCards[1].top>=layout.railCards[0].bottom:Math.abs(layout.railCards[1].top-layout.railCards[0].top)<=1, `${label}: both record cards follow the expected visual reading order`, layout);
                         // Both boxes have one form. Only the fact is underlined, and side by side the words of both have one middle.
                         const boxes = await page.evaluate(() => [...document.querySelectorAll('.lunara-review-single-rail .lunara-review-dossier-link')].filter(link => link.getClientRects().length).map(link => { const fact = link.querySelector('strong'), copy = link.querySelector('.lunara-review-dossier-copy').getBoundingClientRect(); return { words: fact.textContent.replace(/\s+/g, ' ').trim(), middle: copy.top + copy.height / 2, lines: [getComputedStyle(link).textDecorationLine, getComputedStyle(link).borderBottomWidth, getComputedStyle(fact).textDecorationLine].join(' ') }; }));

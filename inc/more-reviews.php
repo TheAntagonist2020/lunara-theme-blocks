@@ -58,7 +58,7 @@ function lunara_render_more_reviews( $reviews, $post_id, $args = array() ) {
 
 	ob_start();
 	?>
-	<section class="lunara-more-reviews<?php echo $args['spoiler'] ? ' lunara-spoiler-protected-content lunara-spoiler-protected-content--module' : ''; ?>" aria-labelledby="lunara-more-reviews-title"<?php echo $args['spoiler'] ? ' data-lunara-spoiler-protected data-lunara-spoiler-post="' . (int) $post->ID . '"' : ''; ?>>
+	<section class="lunara-more-reviews<?php echo $args['spoiler'] ? ' lunara-spoiler-protected-content' : ''; ?>" aria-labelledby="lunara-more-reviews-title">
 		<div class="lunara-more-reviews-head">
 			<?php if ( '' !== $args['kicker'] ) : ?>
 				<p class="lunara-more-reviews-kicker"><?php echo esc_html( $args['kicker'] ); ?></p>

@@ -419,6 +419,10 @@ and links to the owning Review editor. This does not alter pairing content.
   The two boxes with the record of the film (the Oscars and its page) stand below
   the text in one form: a heading, the fact as the link, and where it leads. Only
   the fact is underlined.
+  A notice about spoilers also has one form: a title, one sentence and the buttons, all
+  centered in the column. Before a full spoiler review it is a gate: the text, the
+  Debrief and the reviews below wait for one tap on the gold button. Below a review
+  without spoilers it leads to the full one, and there no button is gold.
   The page alone supplies the gutters; nothing inside adds a second one. The
   column is the measure of the text: from 761px the letters have 18.4px to 20px,
   so a line holds about 78 of them, and every part starts at the same edge.

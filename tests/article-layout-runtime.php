@@ -61,6 +61,9 @@ function get_author_posts_url() { return 'https://example.test/author/dalton/'; 
 function get_post_meta( $id, $key, $single = true ) {
     // The credits of a review: one short name, and a list of names that is wider than a phone.
     $credits = array( 'with-rail' => 'Alex Garland', 'with-two-rail' => 'Matt Bettinelli-Olpin, Tyler Gillett' );
+    // A full spoiler review, the review of the same film without spoilers, and a word about the screening.
+    if ( '_lunara_review_spoiler_mode' === $key ) { return 'spoiler' === $GLOBALS['article_case']['scenario'] && 7 === $id ? 'full_spoiler' : ( 8 === $id && 'with-rail' === $GLOBALS['article_case']['scenario'] ? 'full_spoiler' : '' ); }
+    if ( '_lunara_screening_note' === $key ) { return in_array( $GLOBALS['article_case']['scenario'], array( 'spoiler', 'with-rail' ), true ) ? 'Seen at a press screening, courtesy of the studio.' : ''; }
     if ( '_lunara_director' === $key ) { return $credits[ $GLOBALS['article_case']['scenario'] ] ?? ''; }
     if ( '_lunara_score' === $key ) { return isset( $credits[ $GLOBALS['article_case']['scenario'] ] ) ? '4.5' : ''; }
     if ( 'with-rail' === $GLOBALS['article_case']['scenario'] && in_array( $key, array( '_lunara_year', '_lunara_where' ), true ) ) { return '_lunara_year' === $key ? '2026' : 'Cinema'; }
@@ -87,6 +90,8 @@ function get_footer() {}
 function have_posts() { return ! $GLOBALS['article_loop_done']; }
 function the_post() { $GLOBALS['article_loop_done'] = true; }
 function post_class( $class ) { echo 'class="' . esc_attr( $class ) . '"'; }
+function get_posts() { return array( 8 ); }
+function lunara_get_spoiler_review_category_ids() { return array(); }
 class WP_Query { public function __construct( $args = array() ) {} public function have_posts() { return false; } }
 // Conditional: template-main-landmarks-runtime.php includes this fixture with its own seams.
 if ( ! class_exists( 'WP_Post' ) ) { class WP_Post { public $ID; public $post_title; public function __construct( $id, $title ) { $this->ID = $id; $this->post_title = $title; } } }
@@ -121,7 +126,7 @@ function lunara_get_review_image_profile( $classes ) {
     return array( 'width' => $poster ? 1000 : 1920, 'height' => $poster ? 1500 : 1080, 'sizes' => $poster ? '420px' : '100vw' );
 }
 
-function lunara_get_review_imdb_title_id() { return in_array( $GLOBALS['article_case']['scenario'], array( 'with-rail', 'with-two-rail' ), true ) ? 'tt0100001' : ''; }
+function lunara_get_review_imdb_title_id() { return in_array( $GLOBALS['article_case']['scenario'], array( 'with-rail', 'with-two-rail', 'spoiler' ), true ) ? 'tt0100001' : ''; }
 function lunara_entity_movie_for_review() { return 'with-two-rail' === $GLOBALS['article_case']['scenario'] ? 30 : 0; }
 function lunara_render_connect_films_ends() { return ''; } // tests/connect-films-runtime.php checks it.
 function lunara_render_draw_line_door() { return ''; } // tests/draw-line-runtime.php checks it.
@@ -153,6 +158,7 @@ require_once $root . '/inc/review-display-meta.php';
 article_fixture_function( $root . '/inc/setup.php', 'lunara_resolve_theme_asset' );
 article_fixture_function( $root . '/inc/setup.php', 'lunara_theme_asset_version' );
 article_fixture_function( $root . '/inc/review-rendering.php', 'lunara_render_review_visual_slot' );
+foreach ( array( 'lunara_is_full_spoiler_review', 'lunara_get_spoiler_free_review', 'lunara_render_full_spoiler_review_warning', 'lunara_get_linked_spoiler_review', 'lunara_render_spoiler_review_bridge' ) as $spoiler_helper ) { article_fixture_function( $root . '/inc/review-rendering.php', $spoiler_helper ); }
 article_fixture_function( $root . '/inc/debrief.php', 'lunara_render_stars' );
 // The Journal lead-image alt resolves through the real Journal-family helpers.
 if ( ! function_exists( 'sanitize_key' ) ) { function sanitize_key( $value ) { return preg_replace( '/[^a-z0-9_\-]/', '', strtolower( (string) $value ) ); } }
@@ -175,13 +181,14 @@ function lunara_site_studio_preview_state_safe( $surface, $state ) { return 'jou
 article_fixture_function( $root . '/inc/site-studio-preview.php', 'lunara_site_studio_preview_install_state' );
 $fixtures = array();
 foreach ( array( 'review', 'journal' ) as $type ) {
-    $scenarios = 'journal' === $type ? array( 'normal', 'long-title', 'missing', 'framed-small', 'framed-large' ) : array( 'normal', 'long-title', 'missing', 'with-rail', 'with-two-rail' );
+    $scenarios = 'journal' === $type ? array( 'normal', 'long-title', 'missing', 'framed-small', 'framed-large' ) : array( 'normal', 'long-title', 'missing', 'with-rail', 'with-two-rail', 'spoiler' );
     foreach ( $scenarios as $scenario ) {
         $article_case = array( 'type' => $type, 'scenario' => $scenario, 'title' => 'The films we carry out of the theater', 'art' => 'review' === $type ? 'poster' : 'landscape' );
         $article_mods = array();
         $article_filters = array();
         // A real Review headline: the film, a spaced en dash, then the take.
         if ( 'review' === $type && 'with-rail' === $scenario ) { $article_case['title'] = 'The Social Reckoning – A Procedural Without a Pulse'; $article_case['art'] = 'landscape'; }
+        if ( 'spoiler' === $scenario ) { $article_case['title'] = 'The Social Reckoning – The Full Spoiler'; $article_case['art'] = 'landscape'; }
         if ( 'with-two-rail' === $scenario ) { $article_mods = array( 'lunara_review_single_rail_mode' => 'metadata-forward', 'lunara_review_single_pairing_density' => 'showcase' ); }
         if ( 'long-title' === $scenario ) { $article_case['title'] = 'A late summer conversation about the films that surprise us, the stories we revisit, and ' . str_repeat( 'Cinema', 14 ); $article_case['art'] = 'landscape'; }
         if ( 'missing' === $scenario ) { $article_case['art'] = 'missing'; }

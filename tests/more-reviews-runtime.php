@@ -114,7 +114,7 @@ same( read( row( 1, array( 2 ) ) )['path']->evaluate( 'count(//p)' ), 0.0, 'With
 same( $path->evaluate( 'string(//span[@class="lunara-more-reviews-poster"]/@aria-hidden)' ), 'true', 'A screen reader hears the words of the card, not the poster too.' );
 
 // A full spoiler review holds the row back until the reader agrees.
-same( array( $path->evaluate( 'count(//section[@data-lunara-spoiler-protected])' ), read( row( 5, array( 2 ), array( 'spoiler' => true ) ) )['path']->evaluate( 'string(//section[@data-lunara-spoiler-protected and contains(@class,"lunara-spoiler-protected-content--module")]/@data-lunara-spoiler-post)' ) ), array( 0.0, '5' ), 'Only a full spoiler review protects the row.' );
+same( array( $path->evaluate( 'string(//section/@class)' ), read( row( 5, array( 2 ), array( 'spoiler' => true ) ) )['path']->evaluate( 'string(//section/@class)' ) ), array( 'lunara-more-reviews', 'lunara-more-reviews lunara-spoiler-protected-content' ), 'Only a full spoiler review protects the row.' );
 
 same( array( row( 1, array() ), row( 999, array( 2 ) ) ), array( '', '' ), 'Without a review there is no row.' );
 
