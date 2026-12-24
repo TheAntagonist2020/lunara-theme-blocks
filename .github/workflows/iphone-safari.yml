@@ -1,5 +1,5 @@
-# Temporary: the new Debrief in the real Safari of a simulated iPhone. This branch is only for the test.
-name: iPhone Safari, the new Debrief
+# Temporary: the row of reviews in the real Safari of a simulated iPhone. This branch is only for the test.
+name: iPhone Safari, the row of reviews
 
 on:
   push:
@@ -21,13 +21,13 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: reviews page, paths: /reviews/ }
+          - { name: row of reviews, paths: /reviews/men-one-face-every-man/ }
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
         with:
           node-version: '22'
-      - name: Use the stage with a finger
+      - name: Use the row with a finger
         env:
           LUNARA_PATHS: ${{ matrix.paths }}
           LUNARA_PRINT: 'true'

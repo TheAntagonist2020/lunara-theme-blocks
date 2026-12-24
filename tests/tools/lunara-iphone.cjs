@@ -310,7 +310,52 @@ async function debrief(phone) {
     const last = await now('the end');
     if (last.born !== first.born) phone.fault('Safari loaded the page again: it stopped once');
 }
-for (const route of ['/reviews/men-one-face-every-man/', '/reviews/', '/debrief/']) tours[route] = debrief;
+const rowState = `const list = document.querySelector('.lunara-more-reviews-row'), box = list.getBoundingClientRect(), cards = Array.from(list.children).map(card => card.getBoundingClientRect()), top = visualViewport.offsetTop;
+return { left: Math.round(list.scrollLeft), most: list.scrollWidth - list.clientWidth, page: Math.round(scrollY), wide: innerWidth, high: innerHeight, top: Math.round(box.top - top), bottom: Math.round(box.bottom - top), whole: cards.filter(card => card.left > -1 && card.right < innerWidth + 1).length, starts: cards.map(card => Math.round(card.left)).join(' '), poster: Math.round(list.querySelector('.lunara-more-reviews-poster').getBoundingClientRect().height), pictures: Array.from(list.querySelectorAll('img')).map(image => image.complete ? image.naturalWidth : 'waits').join(' '), sideways: document.documentElement.scrollWidth - innerWidth };`;
+/** The row of reviews: a finger moves it to its end and back, moves the page over it, and opens a review. */
+async function row(phone) {
+    const now = async what => { const at = await phone.run(rowState); phone.say(what + ': ' + JSON.stringify(at)); return at; };
+    await phone.run('document.querySelector(".lunara-more-reviews").scrollIntoView({ block: "center", behavior: "instant" })');
+    await wait(4000);
+    const first = await now('the row');
+    if (first.left !== 0) phone.fault('the row does not begin with its first poster: ' + first.left);
+    if (first.sideways > 0) phone.fault('the page is wider than the screen by ' + first.sideways);
+    await phone.picture('row-0');
+    const y = Math.round(first.top + first.poster / 2);
+    let at = first;
+    for (let turn = 1; turn < 9 && at.left < at.most - 2; turn++) {
+        const before = at.left;
+        await phone.slide({ x: 340, y }, { x: 90, y: y + 5 }, 0);
+        await wait(2000);
+        at = await now('swipe ' + turn);
+        if (at.left < before + 60 && at.left < at.most - 2) phone.fault(`swipe ${turn} moves the row by ${at.left - before} only`);
+        if (Math.abs(at.page - first.page) > 6) phone.fault('a swipe over the row moves the page by ' + (at.page - first.page));
+        if (turn === 1) await phone.picture('row-1');
+    }
+    if (at.left < at.most - 2) phone.fault('the row does not come to its end');
+    await phone.picture('row-end');
+    for (let turn = 1; turn < 9 && at.left > 2; turn++) { await phone.slide({ x: 60, y }, { x: 320, y: y + 5 }, 0); await wait(2000); at = await now('back ' + turn); }
+    if (at.left > 2) phone.fault('the row does not come back to its first poster');
+    await phone.slide({ x: 200, y: y + 90 }, { x: 206, y: y - 70 }, 0.05);
+    await wait(1800);
+    at = await now('a finger that moves up');
+    if (at.page < first.page + 60) phone.fault(`a finger that moves up on a poster moves the page by ${at.page - first.page} only`);
+    if (at.left > 2) phone.fault('a finger that moves up also moves the row by ' + at.left);
+    await phone.run('document.querySelector(".lunara-more-reviews").scrollIntoView({ block: "center", behavior: "instant" })');
+    await wait(1200);
+    const link = await phone.run('return document.querySelectorAll(".lunara-more-reviews-card")[1].getAttribute("href")');
+    const spot = await phone.place(await phone.run('return document.querySelectorAll(".lunara-more-reviews-card")[1].querySelector(".lunara-more-reviews-poster")'));
+    await phone.touch(spot);
+    const there = await phone.until('the review of the second poster', 'return document.readyState === "complete" && arguments[0].includes(location.pathname) && location.pathname.length > 10 ? location.pathname : ""', link).catch(error => { phone.fault(error.message); return ''; });
+    phone.say('a tap on the second poster opens ' + there);
+    await wait(2500);
+    await phone.picture('row-tap');
+    await phone.run('history.back()');
+    await wait(5000);
+    phone.say('back on ' + await phone.run('return location.pathname + " at " + Math.round(scrollY)'));
+}
+tours['/reviews/men-one-face-every-man/'] = row;
+for (const route of ['/reviews/', '/debrief/']) tours[route] = debrief;
 
 const layout = `const root = document.documentElement;
 return {
@@ -378,15 +423,19 @@ async function visit(device, server, paths) {
     }
     await device.order('side');
     for (const route of paths.slice(0, 1)) await look(route, async phone => {
-        await phone.run('document.querySelector(".lunara-debrief-stage").scrollIntoView({ block: "start", behavior: "instant" })');
-        await wait(2500);
-        phone.say('on its side: ' + JSON.stringify(await phone.run(state)));
+        await phone.run('document.querySelector(".lunara-more-reviews").scrollIntoView({ block: "center", behavior: "instant" })');
+        await wait(3000);
+        let at = await phone.run(rowState);
+        phone.say('on its side: ' + JSON.stringify(at));
+        if (at.left !== 0) phone.fault('on its side the row does not begin with its first poster: ' + at.left);
         await phone.picture('side');
         await device.order('upright');
         await wait(2500);
-        const at = await phone.run(state);
+        at = await phone.run(rowState);
         phone.say('upright again: ' + JSON.stringify(at));
-        if (!at.live) phone.fault('the stage does not come back');
+        if (at.left !== 0) phone.fault('after the turn the row stands at ' + at.left);
+        await phone.run('document.querySelector(".lunara-more-reviews").scrollIntoView({ block: "center", behavior: "instant" })');
+        await wait(1200);
         await phone.picture('upright');
     });
     await device.order('upright');
@@ -515,7 +564,7 @@ async function openPhone({ plugin, out }) {
         if (process.env.LUNARA_PRINT === 'true') console.log(`::group::${what}.jpg as text\n${fs.readFileSync(file + '.jpg').toString('base64')}\n::endgroup::`);
     };
     // A phone that has just started works on many other things, and Safari shows a tip the first time.
-    await show(server.url + '/debrief/?v=1');
+    await show(server.url + '/reviews/men-one-face-every-man/?v=1');
     for (let turn = 0; turn < 20 && (turn < 3 || os.loadavg()[0] > os.cpus().length * 1.5); turn++) await wait(10000);
     console.log('The phone is ready. Load: ' + os.loadavg().map(value => value.toFixed(1)).join(', '));
     return { name, runtime, server, device: { show, picture, order: finger.order, top: 62 }, close: async () => { await finger.stop(); server.close(); } };
