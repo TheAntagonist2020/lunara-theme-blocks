@@ -76,7 +76,9 @@ function hand(run, glass) {
         return { clicked: Boolean(click), tape: list.map(event => `${event.name} ${event.at}`).join(', ') };
     };
     const tap = async target => {
-        const { clicked, tape } = await press(target);
+        let { clicked, tape } = await press(target);
+        // On a slow Mac the finger can rest too long. The phone then takes the tap for a long press, and cancels it.
+        for (let turn = 0; turn < 2 && /pointercancel/.test(tape); turn++) ({ clicked, tape } = await press(target));
         if (!clicked) throw new Error(`Safari gave up a tap on ${typeof target === 'string' ? target : 'an element'}: the finger came, the click did not (${tape}). Did a link or a picture come into view at that moment?`);
     };
     /** Slides a finger over the glass, and lets it rest there for some seconds before it goes up. */
@@ -160,22 +162,25 @@ const tours = {
         const second = await phone.run(year);
         if (first === second) phone.fault('the years do not play: ' + first);
         else phone.say(`the years play: ${first}, ${second}`);
-        // Safari gives up a tap when a link or a picture comes into view during it. In the first years
-        // of the films a new row comes in at almost every step, and at 4x each tap falls on one.
+        // Safari gives up a tap when a link or a picture comes into view during it. So these taps go on until
+        // a new row has come in under the finger 5 times. In the first years of the films that is often.
         await phone.tap('[data-llv-who="films"]');
         await phone.press('[data-llv-speed]');
         await phone.press('[data-llv-speed]');
+        await phone.run('window.lunaraRows = []; new MutationObserver(list => { if (list.some(change => change.addedNodes.length)) window.lunaraRows.push(performance.now()); }).observe(document.querySelector("[data-llv-bars]"), { childList: true })');
         const lost = [];
-        for (let turn = 0; turn < 12; turn++) {
+        let taps = 0, met = 0;
+        for (; taps < 40 && met < 5; taps++) {
             await phone.press('[data-llv-who="films"]'); // The race starts again.
-            await wait(500 + 220 * turn);
-            const before = await phone.run(year);
+            await wait(500 + 220 * (taps % 12));
             const { clicked, tape } = await phone.press('[data-llv-play]');
-            if (!clicked) lost.push(`after ${before} (${tape})`);
+            if (await phone.run(`const { start, list } = window.lunaraTape, when = name => start + (list.find(event => event.name === name) || list.at(-1)).at;
+                return window.lunaraRows.some(at => at > when('pointerdown') && at < when('mousemove'))`)) met++;
+            if (!clicked) lost.push(tape);
         }
         await phone.picture('stopped');
-        if (lost.length) phone.fault(`${lost.length} of 12 taps on Pause did nothing: ${lost.join('; ')}`);
-        else phone.say('12 of 12 taps on Pause work while new rows come into view');
+        if (lost.length) phone.fault(`${lost.length} of ${taps} taps on Pause did nothing (${lost.join('; ')})`);
+        else phone.say(`${taps} of ${taps} taps on Pause work, and a new row came in under ${met} of them`);
 
         if (await phone.run(word) === 'Pause') await phone.press('[data-llv-play]');
         await phone.run('const slider = document.querySelector("[data-llv-range]"); slider.value = 49; slider.dispatchEvent(new Event("input"))');
