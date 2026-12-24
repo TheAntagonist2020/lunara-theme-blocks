@@ -27,6 +27,7 @@ const pages = {
     '/review/': () => review(made.review),
     '/long/': () => review(made.long),
     '/two/': () => review(made.two),
+    '/asks/': () => review(made.asks),
     '/method/': () => `<div id="primary" class="site-main">${text}<section class="lunara-debrief-moves has-stage">${made.method}</section>${text}</div>`,
     '/block/': () => `<div id="primary" class="site-main lunara-front-page">${text}${made.block}${text}</div>`,
     '/reviews/': () => `<div id="primary" class="site-main">${text}${made.reviews}${text}</div>`,
@@ -74,7 +75,7 @@ async function open(address, { width = 1440, height = 900, phone = width < 900, 
             return route.fulfill({ contentType: 'image/svg+xml', body: `<svg xmlns="http://www.w3.org/2000/svg" width="${wide}" height="${high}"><rect width="${wide}" height="${high}" fill="#47a"/><rect width="${wide / 2}" height="${high / 2}" fill="#c63"/></svg>` }).catch(() => {});
         }
         if (!pages[url.pathname]) return route.abort();
-        return route.fulfill({ contentType: 'text/html; charset=utf-8', body: `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Debrief</title><style>${shared}${/review|long|two|hidden/.test(url.pathname) && url.pathname !== '/reviews/' ? reviews : ''}${stage}</style></head><body class="${bodies[url.pathname] || 'single single-review'}"><header class="lunara-header" style="height:67px"></header><main id="main">${pages[url.pathname]()}</main>${scripts}</body></html>` });
+        return route.fulfill({ contentType: 'text/html; charset=utf-8', body: `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Debrief</title><style>${shared}${/review|long|two|asks|hidden/.test(url.pathname) && url.pathname !== '/reviews/' ? reviews : ''}${stage}</style></head><body class="${bodies[url.pathname] || 'single single-review'}"><header class="lunara-header" style="height:67px"></header><main id="main">${pages[url.pathname]()}</main>${scripts}</body></html>` });
     });
     await page.goto(site + address.replace(/^\//, ''));
     return { page, come: () => { waits = false; late.splice(0).forEach(one => one()); }, done: async () => { same(errors, [], `${address} has no script errors`); await context.close(); } };
@@ -395,6 +396,13 @@ const parts = {
                 return found;
             }), [], `In a group at ${width}px`);
             same(await on(page), [FILMS[1], FILMS[1]], `It turns there too at ${width}px`);
+            await done();
+        }
+        // Where nobody knows yet where a film plays, a link looks it up. Its words have the letters of the lines that say it.
+        for (const [width, height] of [[390, 844], [1440, 900]]) {
+            const { page, done } = await open('/asks/', { width, height });
+            await to(page, 0, false);
+            same(await page.evaluate(() => [...document.querySelectorAll('.is-own .lunara-debrief-stage-links:not(.lunara-debrief-stage-records) > *, .lunara-debrief-stage-say')].map(node => getComputedStyle(node).fontFamily.split(',')[0])).then(all => [all.length, new Set(all).size]), [4, 1], `One kind of letters at ${width}px`);
             await done();
         }
         // The stage of a review with spoilers stands behind a gate, and finds its sizes when the gate opens.
