@@ -394,6 +394,19 @@
             return words.charAt(0).toUpperCase() + words.slice(1);
         }
 
+        /** The words after a mark never make the stage higher. Long ones get smaller type, and if they need still more room, the posters give it. */
+        function fit(high) {
+            const poster = told.querySelector('img');
+            told.style.removeProperty('--fit');
+            root.classList.toggle('is-tight', stage.offsetHeight > high);
+            for (let turn = 0, share = parseFloat(getComputedStyle(told).getPropertyValue('--fit')) || 1; poster && turn < 4 && stage.offsetHeight > high; turn++) {
+                const tall = poster.offsetHeight;
+                share *= 1 - (stage.offsetHeight - high + 1) / tall;
+                told.style.setProperty('--fit', share);
+                if (poster.offsetHeight === tall) break; // On a phone the posters fill the width.
+            }
+        }
+
         /** The mark and the call, side by side, and the picture. After the show began, the winner is first. */
         function tell(name, byKey, moving) {
             const race = races[at], agree = name === race.call, won = wonBy(race), mate = nameOf(race, theirs(race));
@@ -412,7 +425,7 @@
             phase = 'told';
             root.style.setProperty('--stay', 2400 + race.note.length * 32 + 'ms'); // The time to read it.
             root.classList.add('is-told', 'is-marked');
-            root.classList.toggle('is-tight', stage.offsetHeight > high); // Long words get smaller type, so the page does not move.
+            fit(high);
             back.hidden = locked();
             back.textContent = 'Change';
             next.hidden = false;

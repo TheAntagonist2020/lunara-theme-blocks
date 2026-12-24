@@ -1487,8 +1487,12 @@ body .lunara-home-section.lunara-ballot[data-lunara-ballot]:not(#lunara) {
 		max-width: none !important;
 	}
 
+	.is-tight .lunara-ballot-told {
+		--fit: 1; /* The posters are small here. They give room only when the script needs it. */
+	}
+
 	.lunara-ballot-told.lunara-ballot-told {
-		--pair: calc((var(--ballot-wall) - 134px) / 1.5);
+		--pair: calc(var(--fit, 1) * (var(--ballot-wall) - 134px) / 1.5);
 		--column: calc(1.9 * var(--pair));
 		grid-template-columns: repeat(2, minmax(var(--pair), var(--column)));
 		max-width: 60%;

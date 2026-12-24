@@ -736,6 +736,8 @@ const parts = {
             }));
             return { faults, high, whole: Math.round(box('.lunara-ballot').height) };
         };
+        /** The races that need more height than another one, so the page would move. */
+        const higher = high => Object.keys(high).filter(one => high[one] >= Math.min(...Object.values(high)) + 1).map(one => `${one}: ${high[one]}px`);
         for (const [width, height] of [...phones, ...screens]) {
             const { page, done } = await open('/all/', { width, height, phone: width < 900 && height < 1000, kept: { ...long, friend: height < 500 ? '' : mates }, fonts: still });
             await awake(page);
@@ -758,10 +760,19 @@ const parts = {
             await page.waitForFunction(() => document.querySelectorAll('.lunara-ballot-film').length === document.querySelectorAll('.lunara-ballot-film img.is-here').length);
             const { faults, high, whole } = await page.evaluate(`(${each})(${look})`);
             same(faults, [], `All races ${size}`);
-            const lowest = Math.min(...Object.values(high)), taller = Object.keys(high).filter(one => high[one] >= lowest + 1);
-            same(taller.map(one => `${one}: ${high[one]}px`), [], `The stage keeps its height of ${lowest}px ${size}`);
+            const lowest = Math.min(...Object.values(high));
+            same(higher(high), [], `The stage keeps its height of ${lowest}px ${size}`);
             yes(lowest <= (height < 500 ? 460 : Math.max(height, 640)), `A race fits on the screen ${size} (${lowest}px)`);
             if (width >= 1140) yes(whole <= height - 66, `The whole section fits under the header ${size} (${whole}px)`);
+            await done();
+        }
+
+        // Another computer has wider letters. The posters give the room for them.
+        for (const [width, height] of [phones[6], screens[2], screens[4]]) {
+            const { page, done } = await open('/all/', { width, height, phone: height < 500, kept: { ...long, friend: height < 500 ? '' : mates }, fonts: still + '.lunara-ballot-told *{letter-spacing:.08em!important}' });
+            await awake(page);
+            const { high } = await page.evaluate(`(${each})(${look})`);
+            same(higher(high), [], `The stage keeps its height with wider letters at ${width}x${height}`);
             await done();
         }
 
