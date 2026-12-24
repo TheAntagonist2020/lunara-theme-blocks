@@ -230,8 +230,10 @@ function lunara_debrief_stage_link( $way, $words ) {
 }
 
 /**
- * Where the reviewed film plays: the last answer about it, or else the words that
- * the editor typed. A link that the editor typed stays in both cases.
+ * Where the reviewed film plays: the last answer about it. The words that the
+ * editor typed were true on the day of the review, so they stand there only for a
+ * new review that has no answer yet. An address that the editor typed always
+ * stays. Without any of these, a link looks the film up.
  *
  * @param int                 $review_id Review.
  * @param array<string,mixed> $own       The reviewed film.
@@ -239,17 +241,21 @@ function lunara_debrief_stage_link( $way, $words ) {
  */
 function lunara_debrief_stage_where( $review_id, $own ) {
 	$now   = lunara_render_film_where( $own['tt'], $own['film'] );
+	$typed = '' === $now && (int) get_post_time( 'U', true, $review_id ) > time() - LUNARA_FILM_FACTS_FRESH;
 	$links = '';
 	$said  = false;
 	foreach ( lunara_split_review_where_entries( lunara_get_review_display_meta( $review_id, '_lunara_where' ) ) as $entry ) {
 		$place = lunara_normalize_review_where_entry( $entry, $own['film'] );
-		if ( '' === $place['label'] || ( '' !== $now && 'direct' !== $place['type'] ) ) {
+		if ( '' === $place['label'] || ! ( $typed || 'direct' === $place['type'] ) ) {
 			continue;
 		}
 		$said   = $said || $place['affiliate'];
 		$links .= '' !== $place['url']
 			? '<a href="' . esc_url( $place['url'] ) . '" target="_blank" rel="' . ( $place['affiliate'] ? 'sponsored nofollow ' : '' ) . 'noopener noreferrer">' . esc_html( $place['label'] ) . '</a>'
 			: '<span>' . esc_html( $place['label'] ) . '</span>';
+	}
+	if ( '' === $now . $links ) {
+		$links = lunara_debrief_stage_link( array( '', 'https://www.justwatch.com/us/search?q=' . rawurlencode( $own['film'] ), true ), __( 'Look it up on JustWatch', 'lunara-film' ) );
 	}
 	if ( '' !== $links ) {
 		$links = '<p class="lunara-debrief-stage-links">' . ( '' === $now ? '<span>' . esc_html__( 'Where to watch', 'lunara-film' ) . '</span>' : '' ) . $links
@@ -369,7 +375,8 @@ function lunara_debrief_stage_lesson( $slug, $film, $method ) {
 		<?php endif; ?>
 		<h2 class="lunara-debrief-stage-film" id="<?php echo esc_attr( $method['id'] ); ?>"><?php echo esc_html( lunara_connect_films_words( $method['title'] ) ); ?></h2>
 	<?php else : ?>
-		<h3 class="lunara-debrief-stage-role"><?php echo esc_html( $role['label'] ); ?></h3>
+		<?php // The question is the title of its part. An editor can empty it, and then the name of the part is the title. ?>
+		<h3 class="lunara-debrief-stage-<?php echo '' !== trim( $role['question'] ) ? 'role' : 'film'; ?>"><?php echo esc_html( $role['label'] ); ?></h3>
 		<?php foreach ( array( 'question' => 'film', 'copy' => 'note', 'not' => 'not' ) as $words => $style ) : ?>
 			<?php if ( '' !== trim( $role[ $words ] ) ) : ?>
 				<p class="lunara-debrief-stage-<?php echo esc_attr( $style ); ?>"><?php echo esc_html( lunara_connect_films_words( $role[ $words ] ) ); ?></p>
@@ -496,9 +503,14 @@ function lunara_section_debrief_stage( $attrs = array() ) {
 /** @return array<string,string> The reviews that the block can show, for the editor. */
 function lunara_debrief_stage_choices() {
 	$choices = array( '' => __( 'Your newest review', 'lunara-film' ) );
-	foreach ( get_posts( array( 'post_type' => 'review', 'post_status' => 'publish', 'has_password' => false, 'posts_per_page' => -1, 'fields' => 'ids', 'no_found_rows' => true ) ) as $review_id ) {
-		if ( lunara_debrief_method_review_has_debrief( $review_id ) ) {
-			$choices[ (string) $review_id ] = html_entity_decode( wp_strip_all_tags( get_the_title( $review_id ) ), ENT_QUOTES | ENT_HTML5, 'UTF-8' );
+	// Every opening of the editor asks for this list. So the filled fields say that a review names a film, and nobody looks these films up.
+	$fields = lunara_debrief_method_pairing_meta_keys();
+	foreach ( get_posts( array( 'post_type' => 'review', 'post_status' => 'publish', 'has_password' => false, 'posts_per_page' => -1, 'no_found_rows' => true, 'update_post_term_cache' => false ) ) as $review ) {
+		foreach ( $fields as $field ) {
+			if ( get_post_meta( $review->ID, $field, true ) ) {
+				$choices[ (string) $review->ID ] = html_entity_decode( wp_strip_all_tags( get_the_title( $review ) ), ENT_QUOTES | ENT_HTML5, 'UTF-8' );
+				break;
+			}
 		}
 	}
 	return $choices;

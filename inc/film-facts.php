@@ -162,7 +162,9 @@ function lunara_film_facts_ask_one( $tt, $id, &$services ) {
 
 /**
  * One round: the films with the oldest answers first, for some seconds. The
- * first rounds follow each other until each film has an answer.
+ * first rounds follow each other until TMDB was asked about each film. A film
+ * that gets no answer keeps its last one, which gets older until it is not shown,
+ * and an hour later it comes after all others.
  */
 function lunara_film_facts_ask() {
 	$facts = lunara_film_facts();
@@ -172,29 +174,26 @@ function lunara_film_facts_ask() {
 	foreach ( $films as $tt ) {
 		$at = $kept[ $tt ]['at'] ?? 0;
 		if ( $at < time() - LUNARA_FILM_FACTS_EVERY ) {
-			$due[ $tt ] = $at;
+			$due[ $tt ] = max( $at, $kept[ $tt ]['tried'] ?? 0 );
 		}
 	}
 	asort( $due );
 
 	$stop   = time() + (int) apply_filters( 'lunara_film_facts_seconds', 20 );
-	$silent = false;
+	$silent = 0; // After 3 films in a row without an answer, TMDB itself does not answer now.
 	foreach ( array_keys( $due ) as $tt ) {
-		if ( time() >= $stop ) {
+		if ( time() >= $stop || 3 === $silent ) {
 			break;
 		}
-		$film = lunara_film_facts_ask_one( $tt, $kept[ $tt ]['id'] ?? '', $facts['services'] );
-		if ( null === $film ) {
-			$silent = true; // The last answers stay. They get older, until they are not shown.
-			break;
-		}
-		$kept[ $tt ] = array( 'at' => time() ) + $film;
+		$film        = lunara_film_facts_ask_one( $tt, $kept[ $tt ]['id'] ?? '', $facts['services'] );
+		$silent      = null === $film ? $silent + 1 : 0;
+		$kept[ $tt ] = null === $film ? array( 'tried' => time() ) + ( $kept[ $tt ] ?? array() ) : array( 'at' => time() ) + $film;
 		unset( $due[ $tt ] );
 	}
 	$facts['films'] = $kept;
 	update_option( LUNARA_FILM_FACTS, $facts, false );
 	lunara_film_facts( $facts );
-	wp_schedule_single_event( time() + ( $due && ! $silent ? MINUTE_IN_SECONDS : HOUR_IN_SECONDS ), LUNARA_FILM_FACTS_EVENT );
+	wp_schedule_single_event( time() + ( $due && 3 > $silent ? MINUTE_IN_SECONDS : HOUR_IN_SECONDS ), LUNARA_FILM_FACTS_EVENT );
 }
 add_action( LUNARA_FILM_FACTS_EVENT, 'lunara_film_facts_ask' );
 
@@ -340,13 +339,15 @@ function lunara_film_where( $tt ) {
 		}
 		return $one;
 	};
-	$rent  = $film['rent'] ?? array();
-	$buy   = $film['buy'] ?? array();
+	$rent  = $services( $film['rent'] ?? array() );
+	$buy   = $services( $film['buy'] ?? array() );
 	$kinds = array( 'stream' => $services( $film['flatrate'] ?? array() ) );
 	$kinds['free'] = array_diff_key( $services( $film['free'] ?? array() ), $kinds['stream'] );
 	$kinds['ads']  = array_diff_key( $services( $film['ads'] ?? array() ), $kinds['stream'], $kinds['free'] );
-	$kinds[ $rent && $buy ? 'both' : ( $rent ? 'rent' : 'buy' ) ] = $services( array_merge( $rent, $buy ) );
-	$kinds = array_filter( $kinds );
+	$kinds['both'] = array_intersect_key( $rent, $buy );
+	$kinds['rent'] = array_diff_key( $rent, $buy );
+	$kinds['buy']  = array_diff_key( $buy, $rent );
+	$kinds         = array_filter( $kinds );
 
 	$today = wp_date( 'Y-m-d' );
 	$days  = array_filter( $film['home'] ?? array(), static function ( $day ) use ( $today ) { return $day > $today && $day <= gmdate( 'Y-m-d', time() + LUNARA_FILM_AHEAD * DAY_IN_SECONDS ); } );
@@ -381,13 +382,14 @@ function lunara_render_film_more( $count, $film, $page ) {
  *
  * @param array<int,array{0:string,1:string,2?:string}> $services Name, logo, and what it costs in words.
  * @param int                                           $letters  Letters that fit.
+ * @param int                                           $others   How many more services only the "more" can hold.
  * @return array<int,array{0:string,1:string,2?:string}>
  */
-function lunara_film_services_that_fit( $services, $letters ) {
+function lunara_film_services_that_fit( $services, $letters, $others = 0 ) {
 	$fit = array();
 	foreach ( $services as $service ) {
 		$size = mb_strlen( $service[0] . ( $service[2] ?? '' ) ) + 2;
-		if ( ! $fit || $size <= $letters + ( count( $fit ) + 1 === count( $services ) ? 6 : 0 ) ) {
+		if ( ! $fit || $size <= $letters + ( ! $others && count( $fit ) + 1 === count( $services ) ? 6 : 0 ) ) {
 			$fit[]    = $service;
 			$letters -= $size;
 		}
@@ -429,18 +431,24 @@ function lunara_render_film_streams( $kinds, $film, $page, $letters ) {
 	return '<p class="lunara-where-streams"><span>' . esc_html__( 'Stream on', 'lunara-film' ) . '</span>' . $html . lunara_render_film_more( count( $list ) - count( $fit ), $film, $page ) . '</p>';
 }
 
-/** The stores that rent a film or sell it: the names that fit, and the number of the others. */
+/**
+ * The stores that rent a film or sell it: the names that fit, and the number of
+ * the others. The stores that do both come first, and one that only sells the
+ * film counts as one of the others then.
+ */
 function lunara_render_film_stores( $kinds, $film, $page ) {
+	$stores = array_intersect_key( $kinds, array_flip( array( 'both', 'rent', 'buy' ) ) );
 	foreach ( array( 'both' => __( 'Rent or buy on', 'lunara-film' ), 'rent' => __( 'Rent on', 'lunara-film' ), 'buy' => __( 'Buy on', 'lunara-film' ) ) as $kind => $words ) {
-		if ( empty( $kinds[ $kind ] ) ) {
+		if ( empty( $stores[ $kind ] ) ) {
 			continue;
 		}
-		$html = '';
-		$fit  = lunara_film_services_that_fit( $kinds[ $kind ], 20 );
+		$html   = '';
+		$others = array_sum( array_map( 'count', $stores ) ) - count( $stores[ $kind ] );
+		$fit    = lunara_film_services_that_fit( $stores[ $kind ], 20, $others );
 		foreach ( $fit as $service ) {
 			$html .= lunara_render_film_service( $service, $film, $page, esc_html( $service[0] ) );
 		}
-		return '<p class="lunara-where-stores"><span>' . esc_html( $words ) . '</span>' . $html . lunara_render_film_more( count( $kinds[ $kind ] ) - count( $fit ), $film, $page ) . '</p>';
+		return '<p class="lunara-where-stores"><span>' . esc_html( $words ) . '</span>' . $html . lunara_render_film_more( $others + count( $stores[ $kind ] ) - count( $fit ), $film, $page ) . '</p>';
 	}
 	return '';
 }

@@ -376,13 +376,16 @@ and links to the owning Review editor. This does not alter pairing content.
   film to film and the page does not hold.
 - Where a film plays (5.12.0): "Stream on", "Rent or buy on" and "Opened in U.S.
   theaters" with the day, each a link, from the last answer of TMDB about the film.
-  A companion has one line, the place that costs the least. The day of the check and
-  the credit for JustWatch and TMDB always stand under it; TMDB asks for both. The
-  site asks in the background once a day, never while a page loads. An answer from
-  more than 14 days ago is not shown, and then the words that the editor typed stand
-  there. TMDB knows the first day in theaters, not the showtimes of today, so the
-  page never says "now in theaters". That line leaves when a service has the film for
-  its subscribers, after 45 days when one can rent it, and after 90 days in any case.
+  A companion has one line, the place that costs the least. The day of the check
+  and the credit for JustWatch and TMDB always stand under it; TMDB asks for both.
+  The site asks in the background once a day, never while a page loads. An answer
+  from more than 14 days ago is not shown. The words that an editor typed were true
+  on the day of the review, so they stand there only on a review from the last 14
+  days that has no answer yet. An address that an editor typed always stays, and
+  without both a link looks the film up. TMDB knows the first day in theaters, not
+  the showtimes of today, so the page never says "now in theaters". That line
+  leaves when a service has the film for its subscribers, after 45 days when one
+  can rent it, and after 90 days in any case.
 - The Running Order holds Home's `featured` slot until the first build of the
   Review Wall, and where a server cannot build it: a gold letterspaced kicker,
   the GT Sectra line

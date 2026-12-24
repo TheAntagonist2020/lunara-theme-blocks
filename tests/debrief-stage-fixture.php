@@ -71,8 +71,10 @@ function get_post( $id ) { return isset( $GLOBALS['stage']['posts'][ $id ] ) ? n
 function get_posts( $args ) {
 	$ids = array_keys( array_filter( $GLOBALS['stage']['posts'], static fn( $post ) => $args['post_type'] === $post['type'] ) );
 	rsort( $ids );
-	return $ids;
+	return 'ids' === ( $args['fields'] ?? '' ) ? $ids : array_map( 'get_post', $ids );
 }
+/** A post is from now, or it says how many days old it is. */
+function get_post_time( $format, $gmt, $id ) { return time() - 86400 * ( $GLOBALS['stage']['posts'][ $id ]['days'] ?? 0 ); }
 function get_post_type( $id ) { return $GLOBALS['stage']['posts'][ $id ]['type'] ?? false; }
 function get_post_status( $id ) { return isset( $GLOBALS['stage']['posts'][ $id ] ) ? $GLOBALS['stage']['posts'][ $id ]['status'] ?? 'publish' : false; }
 function get_post_meta( $id, $key, $single = false ) { return $GLOBALS['stage']['posts'][ $id ]['fields'][ $key ] ?? ''; }
@@ -153,7 +155,7 @@ function lunara_image_upload_size( $url ) { return $GLOBALS['stage']['sizes'][ b
 function lunara_imdb_title_map() { return array(); }
 function lunara_get_internal_title_reference_url() { return ''; }
 function lunara_get_review_permalink_by_imdb_title_id( $tt, $besides ) {
-	foreach ( get_posts( array( 'post_type' => 'review' ) ) as $id ) {
+	foreach ( get_posts( array( 'post_type' => 'review', 'fields' => 'ids' ) ) as $id ) {
 		if ( $id !== $besides && $tt === get_post_meta( $id, '_lunara_imdb_title_id' ) ) {
 			return get_permalink( $id );
 		}
