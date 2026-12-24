@@ -34,6 +34,7 @@ there; `AGENTS.md` is the single canonical copy.)
   - The Customizer setting "The Running Order surface" is now "The Review Wall surface". It is dark by default; a saved choice stays.
   - Measured on copies of the live pages of 2026-12-23. Home: 3,539px tall at 390px (5.2.2: 4,557px) and 2,909px at 1440px (5.2.2: 2,700px). Reviews: 7,672px at 390px (before: 7,251px) and 5,979px at 1440px (before: 5,309px); the Wall fits on the first screen of a phone.
   - It carries 5.2.2, which was not deployed by itself.
+  - Two live pages were wider than a phone, so their right edge was cut off, and both now fit: the Debrief page (one long film name, 397px wide at 390px) and the Editorial Policy (the score table, 555px wide at 390px). On a phone, each score is now one entry with its meaning under the stars. Home, About, Contact, the Journal, two articles, the Reviews pages, a review, a search and the 404 page were measured too, and they fit.
 - **Live:** Not deployed. Written before the merge.
 - **Tested:** 81 checks of the Wall in a real browser, in Chrome and in WebKit (the engine of every browser on an iPhone). Not tested on a real phone, and the block was not placed in the live editor.
 - **Holding:** Dalton's go-ahead for the deployment.
