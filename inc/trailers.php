@@ -579,8 +579,8 @@ if ( ! function_exists( 'lunara_render_trailer_module' ) ) {
 
 if ( ! function_exists( 'lunara_trailer_facade_loader_js' ) ) {
 	/**
-	 * One tiny delegated listener, printed once: a facade click swaps the
-	 * poster button for the real iframe with autoplay.
+	 * Printed once: a facade click swaps the poster button for the real iframe
+	 * with autoplay, and the poster gets its sharp picture when it comes near.
 	 */
 	function lunara_trailer_facade_loader_js() {
 		static $printed = false;
@@ -588,7 +588,10 @@ if ( ! function_exists( 'lunara_trailer_facade_loader_js' ) ) {
 			return '';
 		}
 		$printed = true;
-		return '<script id="lunara-trailer-facade-js">document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest(".lunara-trailer-facade");if(!b)return;var s=b.getAttribute("data-lunara-trailer-src");if(!s)return;var f=document.createElement("iframe");f.src=s+(s.indexOf("?")===-1?"?":"&")+"autoplay=1";f.setAttribute("allow","accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture");f.setAttribute("allowfullscreen","");f.title=b.getAttribute("aria-label")||"Trailer";b.parentNode.replaceChild(f,b);},true);</script>';
+		return '<script id="lunara-trailer-facade-js">document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest(".lunara-trailer-facade");if(!b)return;var s=b.getAttribute("data-lunara-trailer-src");if(!s)return;var f=document.createElement("iframe");f.src=s+(s.indexOf("?")===-1?"?":"&")+"autoplay=1";f.setAttribute("allow","accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture");f.setAttribute("allowfullscreen","");f.title=b.getAttribute("aria-label")||"Trailer";b.parentNode.replaceChild(f,b);},true);'
+			// The small picture exists for every video, so the page starts with it. Near the reader the large
+			// one takes its place. YouTube answers with a grey 120px picture when a video has no large one.
+			. '(function(){if(!window.IntersectionObserver||(navigator.connection&&navigator.connection.saveData))return;var near=new IntersectionObserver(function(list){list.forEach(function(entry){if(!entry.isIntersecting)return;var box=entry.target,small=/https:\/\/img\.youtube\.com\/vi\/[\w-]+\/(?=hqdefault\.jpg)/.exec(box.style.backgroundImage);near.unobserve(box);if(!small)return;var large=new Image();large.onload=function(){if(large.naturalWidth>480)box.style.backgroundImage="url("+large.src+")";};large.src=small[0]+"maxresdefault.jpg";});},{rootMargin:"300px"});function watch(){document.querySelectorAll(".lunara-trailer-facade").forEach(function(box){near.observe(box);});}if("loading"===document.readyState)document.addEventListener("DOMContentLoaded",watch);else watch();})();</script>';
 	}
 }
 

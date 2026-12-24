@@ -585,7 +585,7 @@ body.single-review .lunara-review-single-meta > .lunara-review-single-score-wrap
         body.single-review .lunara-review-single-content > ol,
         body.single-review .lunara-review-single-content > blockquote {
             color: rgba(250, 251, 252, 0.95) !important;
-            /* The full column holds about 75 letters in a line. */
+            /* A line of the full column holds about 78 letters. */
             font-size: clamp(1.15rem, 0.9rem + 0.55vw, 1.25rem) !important;
             line-height: 1.7 !important;
         }

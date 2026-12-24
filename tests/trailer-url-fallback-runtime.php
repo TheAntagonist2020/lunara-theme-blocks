@@ -49,6 +49,11 @@ $GLOBALS['fpf_meta'][4] = array( 'journal_trailer_url' => 'https://youtu.be/CANO
 $GLOBALS['fpf_meta'][5] = array( 'journal_trailer_url' => 'https://videos.example.com/not-supported' );
 $GLOBALS['fpf_meta'][6] = array( '_lunara_trailer_url' => '   ', 'journal_trailer_url' => array( 'not', 'a', 'string' ) );
 
+if ( in_array( '--fixture', $argv, true ) ) { // For tests/trailer-picture-browser-runtime.js.
+	echo lunara_render_trailer_module( 1 );
+	exit;
+}
+
 fpf_check( 'https://www.youtube.com/watch?v=EDITOR0001' === lunara_get_trailer_url( 1 ) && lunara_post_has_trailer( 1 ), 'The edit-screen trailer field reads as before.' );
 fpf_check( 'EDITOR0001' === trailer_embed_id( 1 ), 'Its module embeds the stored video.' );
 
