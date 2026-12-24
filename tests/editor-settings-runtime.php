@@ -78,6 +78,10 @@ function lunara_customize_register( $customizer ) {
 	$customizer->add_control( new T_Color_Control( $customizer, 'lunara_bg_primary' ) );
 }
 
+/** The stories have a test of their own (editor-stories-runtime.php). */
+function lunara_editor_stories_changes( $values ) { return $values; }
+function lunara_editor_stories_preview( $changes ) { $GLOBALS['t_stories'] = $changes; }
+
 require dirname( __DIR__ ) . '/inc/editor-settings.php';
 
 $checks = 0;
@@ -128,10 +132,10 @@ $route = $GLOBALS['t_routes']['/design-draft'];
 $GLOBALS['t_allowed'] = false;
 $same( false, $route['permission_callback'](), 'A visitor cannot make a draft.' );
 $GLOBALS['t_allowed'] = true;
-$answer = $route['callback']( array( 'values' => array( 'lunara_logo_size' => 60, 'lunara_spotlight_post_id' => 9 ) ) );
-$same( array( 'lunara_logo_size' => 60 ), get_transient( 'lunara_design_draft_' . $answer['key'] ), 'A draft holds the changes, without the choice of stories.' );
+$answer = $route['callback']( array( 'values' => array( 'lunara_logo_size' => 60, 'lunara_spotlight_post_id' => 9 ), 'stories' => array() ) );
+$same( array( 'values' => array( 'lunara_logo_size' => 60 ), 'stories' => array() ), get_transient( 'lunara_design_draft_' . $answer['key'] ), 'A draft holds the changes, without the choice of stories.' );
 $same( false, isset( $GLOBALS['t_mods']['lunara_logo_size'] ), 'A draft saves nothing.' );
-$same( '', $route['callback']( array( 'values' => array( 'lunara_logo_size' => 40 ) ) )['key'], 'No change, no draft.' );
+$same( '', $route['callback']( array( 'values' => array( 'lunara_logo_size' => 40 ), 'stories' => array() ) )['key'], 'No change, no draft.' );
 foreach ( array( array( 'k' ), '../x', str_repeat( 'z', 32 ) ) as $wrong ) {
 	$_GET['lunara-design'] = $wrong;
 	lunara_editor_settings_apply_draft();
@@ -140,6 +144,10 @@ foreach ( array( array( 'k' ), '../x', str_repeat( 'z', 32 ) ) as $wrong ) {
 $_GET['lunara-design'] = $answer['key'];
 lunara_editor_settings_apply_draft();
 $same( 60, get_theme_mod( 'lunara_logo_size', 40 ), 'The key dresses the page in the draft.' );
+$answer = $route['callback']( array( 'values' => array(), 'stories' => array( 'hero' => array( 'mode' => 'manual' ) ) ) );
+$_GET['lunara-design'] = $answer['key'];
+lunara_editor_settings_apply_draft();
+$same( array( 'hero' => array( 'mode' => 'manual' ) ), $GLOBALS['t_stories'], 'A draft can hold a choice of stories alone.' );
 
 // The Customizer.
 $customizer = new Lunara_Editor_Settings_Recorder();

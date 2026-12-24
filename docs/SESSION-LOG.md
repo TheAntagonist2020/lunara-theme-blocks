@@ -33,12 +33,24 @@ there; `AGENTS.md` is the single canonical copy.)
   - The same stage shows the three moves on the Debrief page (another review each day), the newest Debrief on the reviews page, and it is a block (`lunara/debrief-stage`, "Debrief Stage") for any page outside the Oscars.
   - `inc/film-facts.php` asks TMDB in the background about each film that a Debrief names (about 870), once a day, with the key that the Oscars plugin already has. The services come from JustWatch through TMDB. An answer from more than 14 days ago is not shown.
   - Faults of the old Debrief that this corrects: "Theatrical [GKIDS, Toho]" was split at the comma, the Fandango link searched for `&#8211;`, notes repeated the title, the year and the IMDb number, and one nomination read "1 nominations".
-- **Live:** Not deployed. Written before the merge. Live now: Theme 5.10.0 (#404, `a33d7c7`, run 340192, since 17:41 UTC).
-- **Version:** 5.11.0 belongs to #403 (the homepage stories beside their block), which waits for its own yes. If this release goes first, #403 takes the next number.
+- **Live:** Not deployed. Written before the merge. Live now: Theme 5.11.0 (#403, `1fa8374`, run 340250, since 18:37 UTC).
 - **Tested:** 117 checks of the PHP part (tests/debrief-stage-runtime.php) and 268 in Chrome (tests/debrief-stage-browser-runtime.js): 13 screen sizes from 320px to 3840px, scroll, tap, swipe, stars, keyboard, a late picture, less movement, no JavaScript, and the stage in a narrow column. CI runs the browser checks in WebKit, too.
 - **Not tested:** real answers of TMDB. The cloud container cannot reach its API; the answers in the tests have the documented form.
 - **Holding:** Dalton's go-ahead for the deployment.
 - **Next:** Deploy, then one edge cache purge. The first rounds of questions to TMDB take 20 to 30 minutes. Then look at real answers on the live site (`lunara_film_facts`, a new film, an old film, a film without a U.S. service), and purge once more. After that the pages of the Oscar predictions get their pictures (Theme 5.13.0).
+
+## 2026-12-24 — The homepage stories beside their block (Theme 5.11.0)
+
+- **Shipped:** Theme 5.11.0. The top image and the Journal section of Home took their stories from the homepage carousels, and only Site Studio could change them. The sidebar "Lunara Film design" and the two blocks have them now.
+  - The newest stories come by themselves until somebody arranges them. A list moves by drag and drop or with buttons, a search adds a published story, and the canvas shows the choice before the save. The first story of the top list is the top image.
+  - The choice is the same stored setting that Site Studio writes (`inc/editor-stories.php`), so both places agree, Site Studio keeps the previous choice as a revision, and the words and framing that it stores with a story stay. An empty selection means the newest stories, not an empty section.
+  - The label and the button of the Journal section can be edited again. They disappeared from the Customizer when the Journal carousel was applied, although the page still prints them.
+- **Live:** Not deployed. Written before the merge. Live now: Theme 5.10.0 (`a33d7c7`, run 340192, since 2026-12-24, 17:41 UTC). Before it, Theme 5.9.0 went live at 14:05 UTC (`e8ab963`, run 339861); the HTML of eight public pages did not change, and Home, the Review template and the smaller Customizer open in the live wp-admin (nothing saved).
+- **Tested:** `tests/editor-stories-runtime.php` and `tests/editor-settings-runtime.php`. On a WordPress 7.2 test site with the carousel settings of the live site: a story dragged to the first place, one moved, one taken out, one added by a search, the heading changed, seen in the canvas, saved, and read back after a reload.
+- **Holding:** Dalton's go-ahead for the deployment.
+- **Next:** Deploy and make one edge cache purge.
+- **Found, not fixed:** The Latest Reviews block of Home prints nothing on the live site, because the Review Wall took its place. The editor shows "Block rendered as empty" for it.
+- **Correction (2026-12-24, 18:40 UTC):** Live since 18:37 UTC (#403, `1fa8374`, run 340250) with Dalton's yes, and purged.
 
 ---
 
@@ -55,6 +67,7 @@ there; `AGENTS.md` is the single canonical copy.)
 - **Holding:** Dalton's go-ahead for the deployment. Dalton has a page to try and pictures for a phone and a computer.
 - **Next:** Deploy and make one edge cache purge. The changed list of films starts a new look for the pictures some minutes later; then purge once more, and read `posters` in `data-lunara-ballot` on `/` and `/oscars/`. With the same yes, the review of The Invite gets the poster with the title (field `_lunara_tmdb_poster_url`). **On January 21, 2027:** each new film in `inc/ballot-2027.php` needs its poster as the third value.
 - **Found and corrected before the merge:** The size checks found six faults: a long one-word name lay on the name beside it at 320px, long names of the first row lay on the posters of the second row on a tablet, a long name after a mark made the stage higher on a low screen and pushed the poster to the side on a phone on its side, the plate behind a poster showed as a thin line while the poster floats, and the section was 20px higher than a 1280×720 screen. The run in WebKit, which has wider letters, found a seventh: one race of twenty was 4px higher after a mark. The script now fits the two posters to the words, whatever font a reader has: they give the room that is missing, and take the room that is left. So they are also up to 80% larger on a laptop.
+- **Correction (2026-12-24, 18:40 UTC):** Live since 17:41 UTC (#404, `a33d7c7`, run 340192) with Dalton's yes. All 28 posters were looked at on the live page, and The Invite and The Odyssey have their English posters.
 
 ---
 
