@@ -47,6 +47,13 @@ async function open(address, { width = 1440, height = 900, dense = 1, phone = fa
         Object.defineProperty(CanvasRenderingContext2D.prototype, 'shadowColor', { set() {} });
         Object.defineProperty(navigator, 'clipboard', { value: { writeText: async text => { window.sent = text; } } });
         Object.defineProperty(navigator, 'share', { value: async what => { window.sent = what.url; } });
+        // Safari throws an error at the 101st change of the address in 30 seconds. Here every browser does.
+        const change = history.replaceState, times = [];
+        history.replaceState = function (...what) {
+            times.push(performance.now());
+            if (times.filter(time => time > performance.now() - 30000).length > 100) throw new DOMException('Too many changes of the address', 'SecurityError');
+            return change.apply(this, what);
+        };
         // A link that would open says so, and the page stays.
         document.addEventListener('click', event => { const link = event.target.closest('a'); if (link) { event.preventDefault(); window.opened = link.getAttribute('href'); } });
     });
@@ -79,7 +86,11 @@ const settle = page => page.evaluate(() => new Promise(done => requestAnimationF
 const answer = async page => (await part(page, 'answer').textContent()).trim();
 const opened = page => page.evaluate(() => window.opened || '');
 const typed = (page, name) => page.inputValue(`#connect-films-${name}`);
-const address = page => page.evaluate(() => { const url = new URL(location); return [url.searchParams.get('from'), url.searchParams.get('to')]; });
+/** The address of the page, which follows when a choice rests. */
+const address = async page => {
+    await page.waitForTimeout(400);
+    return page.evaluate(() => { const url = new URL(location); return [url.searchParams.get('from'), url.searchParams.get('to')]; });
+};
 /** The films that the words name, one after the other. */
 const words = page => page.locator('.lunara-connect-films-film span').allTextContents();
 const thread = (from, to) => [from, ...web.threads[from][to].map(step => step[1])];

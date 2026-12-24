@@ -124,6 +124,7 @@
         let list = null, films = [], graph = null, trees = new Map(), alphabet = [];
         let from = -1, to = -1, route = [];  // The two films, and the steps between them.
         let pulled = null;                   // The thread that is being tried: its last film, its steps, and where the hand is.
+        let noting = 0;                      // The change of the address that waits.
         const fields = {};
 
         let width = 0, height = 0, ratio = 1, colours = {}, font = 'sans-serif', serif = 'serif';
@@ -594,13 +595,21 @@
             answer.removeAttribute('aria-busy');
             tell(a, b, route);
             write();
-            const url = new URL(window.location.href);
-            url.searchParams.set('from', films[a].key);
-            url.searchParams.set('to', films[b].key);
-            window.history.replaceState(window.history.state, '', url);
+            note();
             spread(route);
             sharpen();
             settle();
+        }
+
+        /** The address of the page follows when the choice rests. Safari throws an error at the 101st change in 30 seconds. */
+        function note() {
+            window.clearTimeout(noting);
+            noting = context.timeout(function () {
+                const url = new URL(window.location.href);
+                url.searchParams.set('from', films[from].key);
+                url.searchParams.set('to', films[to].key);
+                window.history.replaceState(window.history.state, '', url);
+            }, 300);
         }
 
         /* ---- The scroll --------------------------------------------------- */
