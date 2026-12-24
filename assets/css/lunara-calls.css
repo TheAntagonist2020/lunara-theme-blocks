@@ -751,6 +751,16 @@ body:has(.lunara-calls) .lunara-footer {
 	}
 }
 
+/* An iPhone shows the page behind the lower bar of Safari (98px). The first screen is calm
+   there, too: the title of the next pictures comes under the bar. */
+@supports (-webkit-touch-callout: none) {
+	@media (max-width: 480px) {
+		.lunara-call:not(.is-long) .lunara-call-stage {
+			padding-bottom: 98px;
+		}
+	}
+}
+
 /* A tablet has room for a larger poster and larger words, all beside it. */
 @media (min-width: 600px) and (max-width: 899px) and (min-height: 700px) {
 	.lunara-call-front {

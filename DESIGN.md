@@ -360,8 +360,8 @@ and links to the owning Review editor. This does not alter pairing content.
   words at its lower left beside the complete poster of the film. A small poster and
   a name over the full width stand on a phone. The picture is never cut through a
   face: `inc/oscar-calls-focus.php` holds the point that stays in view, an editor's
-  focal point wins, and the words begin under it on every screen. A soft shade goes with
-  the words, so they are clear on a white dress, too.
+  focal point wins, and the words begin under it on every screen. A soft shade behind
+  the words keeps them clear on a white dress, too.
   The picture of a call shows its own film, and what the race is about: the person who
   is named, or the work itself (the costume for Costume Design, the set for Production
   Design). Dalton, 2026-12-24: "Make sure all the Oscar pictures correlate to the right
@@ -369,11 +369,14 @@ and links to the owning Review editor. This does not alter pairing content.
   A picture under 1200px never fills a screen: there the still of its film does, and its
   own picture stands at the right in its real size. So does a face that fills its picture,
   because the words would cover it. On a phone that own picture is the one at the top.
-  A long text comes up over the picture, which stays behind it. At the end of the
-  screen are the call before and the call after, and then the wall of the others.
+  A long text comes up over the picture, which stays behind it. On a phone every other
+  picture moves with its page, because an iPhone shows nothing behind the lower bar of
+  Safari on a page with a part that stays. Behind that bar the first screen ends dark and
+  empty. At the end of the screen are the call before and the call after, and then the wall
+  of the others.
   A tile grows into its page. From one call to the next the picture dissolves and the
   words go to the side, with an arrow key or a finger. Under the finger the words
-  follow at once. Where the two pages share no picture (from another part of the site, or
+  follow at once, and their shade stays. Where the two pages share no picture (from another part of the site, or
   a wall that does not show the tile), the page comes in one soft dissolve, like each page
   of the site: its parts never come one after the other.
   A tap during a change ends the change and counts. On a slow connection

@@ -161,7 +161,10 @@ async function wall(phone, typed, name) {
     else phone.say(`a finger that moves up on the Wall moves the page (by ${moved})`);
 }
 
-/** The Oscar predictions: a finger opens a call on the wall, goes from call to call, and takes each way back. */
+/**
+ * The Oscar predictions: a finger opens a call on the wall, goes from call to call, and takes the ways back. A finger
+ * from the edge of the phone is not here: this simulated phone gives it to the page, on every page of the site.
+ */
 async function calls(phone) {
     const look = `const image = document.querySelector('.lunara-call-picture'), box = image && image.getBoundingClientRect(), name = document.querySelector('.lunara-call-name, .lunara-calls-title');
         return { path: location.pathname, name: name.innerText, page: Math.round(scrollY), sideways: document.documentElement.scrollWidth - document.documentElement.clientWidth,
@@ -228,12 +231,6 @@ async function calls(phone) {
     await phone.picture('wall-again');
     await phone.run('history.back()').catch(() => {});
     await comes('the way back', next);
-    const [last] = await ways();
-    for (let tries = 0; tries < 3; tries++) { // This gesture belongs to Safari, and a slow Mac can break it off.
-        await side(1, 380, 420, 0.5);
-        if (await phone.until('the page before', 'return location.pathname === arguments[0]', last).catch(() => false)) break;
-    }
-    await comes('a finger from the edge of the phone', last);
     await phone.picture('back');
 }
 

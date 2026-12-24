@@ -34,7 +34,8 @@ function picture(url) {
     return `<svg xmlns="http://www.w3.org/2000/svg" width="${wide}" height="${Math.round(wide * height / width)}" viewBox="0 0 ${width} ${height}"><rect width="${width}" height="${height}" fill="${white ? '#fff' : '#3a5a6a'}"/>${white ? '' : `<circle cx="${x * width}" cy="${y * height}" r="${height * .05}" fill="#f0f"/>`}</svg>`;
 }
 
-async function open(address, { width = 1440, height = 900, dense = 1, phone = width < 900, calm = false, javaScriptEnabled = true, old = false, slow = null } = {}) {
+async function open(address, { width = 1440, height = 900, dense = 1, phone = width < 900, calm = false, javaScriptEnabled = true, old = false, iphone = false, slow = null } = {}) {
+    const looks = iphone ? styles.replaceAll('(-webkit-touch-callout: none)', '(display: grid)') : styles; // Only an iPhone knows this property.
     const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: dense, hasTouch: phone, isMobile: phone, reducedMotion: calm ? 'reduce' : 'no-preference', javaScriptEnabled });
     const page = await context.newPage();
     page.setDefaultTimeout(8000);
@@ -52,7 +53,7 @@ async function open(address, { width = 1440, height = 900, dense = 1, phone = wi
         if (!one) return route.abort();
         // Many rules of the theme look at the class of the body, as on the live pages.
         const kind = /^\/oscar-picks\/\d+\/$/.test(url.pathname) ? 'wp-singular single single-lunara_oscar_pick' : 'archive post-type-archive post-type-archive-lunara_oscar_pick';
-        return route.fulfill({ contentType: 'text/html; charset=utf-8', body: `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Calls</title><style>${old ? styles.replace(/\b1svh\b|\b100svh\b/g, '1xvh').replace(/([\d.])cq([wh])/g, '$1xq$2') : styles}${header}</style>${one.head}</head><body class="${kind} lunara-header-takeover lunara-has-granular-tokens"><header class="lunara-header"><input aria-label="Search" style="width:90px"></header><main id="main" class="site-main">${one.main}</main><footer class="lunara-footer"><p>Lunara Film</p></footer>${scripts}</body></html>` });
+        return route.fulfill({ contentType: 'text/html; charset=utf-8', body: `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Calls</title><style>${old ? looks.replace(/\b1svh\b|\b100svh\b/g, '1xvh').replace(/([\d.])cq([wh])/g, '$1xq$2') : looks}${header}</style>${one.head}</head><body class="${kind} lunara-header-takeover lunara-has-granular-tokens"><header class="lunara-header"><input aria-label="Search" style="width:90px"></header><main id="main" class="site-main">${one.main}</main><footer class="lunara-footer"><p>Lunara Film</p></footer>${scripts}</body></html>` });
     });
     await page.goto('https://example.test' + address);
     return { page, done: async () => { same(errors, [], `${address} has no script errors`); await context.close(); } };
@@ -553,6 +554,10 @@ const parts = {
             return [more > 20, Math.round(before - box('.lunara-call-screen').top - more)];
         }), [true, 0], 'On a phone, a picture without a long text moves with its page');
         await done();
+        const glass = await open('/oscar-picks/12/', { width: 402, height: 714, iphone: true });
+        const next = await glass.page.locator('.lunara-calls-year-head').evaluate(head => Math.min(...[...head.children].map(one => one.getBoundingClientRect().top)));
+        yes(next >= 714 + 98, `On an iPhone, the lower bar of Safari has nothing behind it at first: ${next}`);
+        await glass.done();
     },
 
     /* A pointer on the wall, less movement, and no script. */
