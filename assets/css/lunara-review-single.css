@@ -690,6 +690,7 @@ body.single-review .lunara-review-single-content blockquote {
         body.single-review #main-container {
             background: #07131f !important;
             overflow-x: hidden !important;
+            overflow-x: clip !important; /* "hidden" makes a scroller of the page, and then nothing can stay on the screen. */
         }
 
         body.single-review main.lunara-review-single-page,
