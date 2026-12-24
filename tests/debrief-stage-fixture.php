@@ -34,12 +34,14 @@ $GLOBALS['stage'] = array(
 	'key'     => 'a key',
 	'seconds' => 20,
 	'page'    => 0,
+	'kept'    => array(),
 );
 
 class WP_Post {
 	public $ID, $post_type, $post_title, $post_content = '', $post_status = 'publish';
 	public function __construct( int $id ) {
-		list( $this->ID, $this->post_type, $this->post_title ) = array( $id, $GLOBALS['stage']['posts'][ $id ]['type'], $GLOBALS['stage']['posts'][ $id ]['title'] );
+		$post = $GLOBALS['stage']['posts'][ $id ];
+		list( $this->ID, $this->post_type, $this->post_title, $this->post_content ) = array( $id, $post['type'], $post['title'], $post['content'] ?? '' );
 	}
 }
 
@@ -81,8 +83,20 @@ function get_permalink( $post ) {
 }
 function url_to_postid( $url ) { return (int) preg_replace( '/\D/', '', $url ); }
 function home_url( $path = '' ) { return 'https://example.test' . $path; }
-function get_queried_object_id() { return $GLOBALS['stage']['page']; }
-function is_singular( $type = '' ) { return $GLOBALS['stage']['page'] && $type === get_post_type( $GLOBALS['stage']['page'] ); }
+/* The page of the reader: the number of a post, or 'front', 'debrief' and 'review archive'. */
+function get_queried_object_id() { return (int) $GLOBALS['stage']['page']; }
+function get_queried_object() { return get_post( get_queried_object_id() ); }
+function is_singular( $type = '' ) { return get_queried_object_id() && in_array( $type, array( '', get_post_type( get_queried_object_id() ) ), true ); }
+function is_front_page() { return 'front' === $GLOBALS['stage']['page']; }
+function is_page( $name = '' ) { return $name === $GLOBALS['stage']['page']; }
+function is_page_template() { return false; }
+function is_post_type_archive( $type ) { return "{$type} archive" === $GLOBALS['stage']['page']; }
+function has_block( $name, $post ) { return false !== strpos( $post->post_content, "<!-- wp:{$name} " ); }
+function get_transient( $key ) { return $GLOBALS['stage']['kept'][ $key ] ?? false; }
+function set_transient( $key, $value ) { $GLOBALS['stage']['kept'][ $key ] = $value; }
+function sanitize_text_field( $text ) { return trim( strip_tags( (string) $text ) ); }
+function sanitize_textarea_field( $text ) { return sanitize_text_field( $text ); }
+function wp_list_pluck( $list, $key ) { return array_column( $list, $key ); }
 function wp_remote_get( $url, $args ) {
 	parse_str( (string) parse_url( $url, PHP_URL_QUERY ), $query );
 	$path                         = substr( (string) parse_url( $url, PHP_URL_PATH ), 3 );
@@ -130,6 +144,11 @@ function lunara_get_review_visual_slot_data( $id, $slot ) { return array_filter(
 function lunara_home_stills_that_rhyme_ledger_backdrop( $tt ) { return ''; }
 function lunara_get_title_poster_url_from_site( $tt ) { return $GLOBALS['stage']['posters'][ $tt ] ?? ''; }
 function lunara_get_title_poster_html( $tt ) { return ''; }
+function lunara_archive_canvas_post( $type ) { return get_post( $GLOBALS['stage']['canvas'] ?? 0 ); }
+function lunara_render_pair_it_with_cards( $id ) { return '<p class="lunara-cards">Three cards</p>'; }
+function lunara_method_backdrop_settings() { return array( 'fit' => 'cover' ); }
+function lunara_method_backdrop_url() { return home_url( '/desk.jpg' ); }
+function lunara_method_backdrop_style() { return ''; }
 function lunara_image_upload_size( $url ) { return $GLOBALS['stage']['sizes'][ basename( $url ) ] ?? array(); }
 function lunara_imdb_title_map() { return array(); }
 function lunara_get_internal_title_reference_url() { return ''; }
@@ -163,7 +182,7 @@ stage_borrow( 'inc/setup.php', 'lunara_resize_tmdb_image_url', 'lunara_resize_wp
 stage_borrow( 'inc/debrief.php', 'lunara_normalize_title_key', 'lunara_parse_pair_it_with_value' );
 stage_borrow( 'inc/review-rendering.php', 'lunara_get_review_where_provider_catalog', 'lunara_split_review_where_entries', 'lunara_infer_review_where_label_from_url', 'lunara_normalize_review_where_entry', 'lunara_render_review_where_links' );
 stage_borrow( 'inc/site-studio-method.php', 'lunara_method_review_available', 'lunara_method_automatic_review_id' );
-stage_borrow( 'functions.php', 'lunara_render_home_pairing_desk' );
+stage_borrow( 'functions.php', 'lunara_get_pairing_desk_review_id', 'lunara_render_home_pairing_desk' );
 foreach ( array( 'helpers', 'review-display-meta', 'home-running-order', 'review-wall', 'debrief-method', 'connect-films', 'film-facts', 'debrief-stage', 'page-sections' ) as $file ) {
 	require dirname( __DIR__ ) . "/inc/{$file}.php";
 }

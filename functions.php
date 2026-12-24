@@ -15348,7 +15348,7 @@ if ( ! function_exists( 'lunara_render_home_pairing_desk' ) ) {
 			return "\n<!-- lunara-pairing-desk: no published review with pairings found -->\n";
 		}
 
-		// 5.10.0: the four films stand on the Debrief stage. Three cards stay for a review that the stage cannot show.
+		// 5.12.0: the four films stand on the Debrief stage. Three cards stay for a review that the stage cannot show.
 		$stage = function_exists( 'lunara_render_debrief_stage' )
 			? lunara_render_debrief_stage( $review_id, array( 'link' => true, 'level' => 3, 'kicker' => __( 'Fresh from the debrief of', 'lunara-film' ) ) )
 			: '';
@@ -15379,8 +15379,9 @@ if ( ! function_exists( 'lunara_render_home_pairing_desk' ) ) {
 		$review_title = get_the_title( $review_id );
 		$review_url   = get_permalink( $review_id );
 
+		// The stage fills the screen with pictures of its own.
 		$framing = lunara_method_backdrop_settings();
-		$backdrop = lunara_method_backdrop_url( $review_id, absint( get_theme_mod( 'lunara_home_pairing_desk_backdrop_id', 0 ) ), $framing, null === get_theme_mod( 'lunara_home_pairing_desk_review_mode', null ) );
+		$backdrop = '' !== $stage ? '' : lunara_method_backdrop_url( $review_id, absint( get_theme_mod( 'lunara_home_pairing_desk_backdrop_id', 0 ) ), $framing, null === get_theme_mod( 'lunara_home_pairing_desk_review_mode', null ) );
 
 		ob_start();
 		?>

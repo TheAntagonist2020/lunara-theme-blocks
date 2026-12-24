@@ -1,6 +1,6 @@
 <?php
 /**
- * What the site knows about a film today (5.10.0): where it plays in the United
+ * What the site knows about a film today (5.12.0): where it plays in the United
  * States, and a still of it.
  *
  * The Movie Database (TMDB) answers both, with the key that the Oscars plugin

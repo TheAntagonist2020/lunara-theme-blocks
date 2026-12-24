@@ -61,7 +61,7 @@ if ( have_posts() ) :
         $ledger_counts    = '' !== $review_tt ? lunara_get_oscar_ledger_counts( $review_tt ) : array();
         $ledger_pill      = '' !== $review_tt ? lunara_render_oscar_ledger_pill( $review_tt, $ledger_counts ) : '';
         $dossier_movie_id = function_exists( 'lunara_entity_movie_for_review' ) ? lunara_entity_movie_for_review( $post_id ) : 0;
-        // 5.10.0: a Debrief that names films stands on its stage. Without a
+        // 5.12.0: a Debrief that names films stands on its stage. Without a
         // pairing it keeps the layout below.
         $debrief_stage    = lunara_render_debrief_stage( $post_id, array( 'way' => 'scroll' ) );
         $debrief_render   = '' === $debrief_stage && function_exists( 'lunara_get_review_debrief_render_parts' )

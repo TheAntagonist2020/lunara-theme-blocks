@@ -183,7 +183,7 @@
             root.classList.toggle('is-pinned', on && scrolls);
             if (on) return;
             films.forEach(function (film) {
-                film.picture.style.clipPath = film.picture.style.visibility = film.words.style.visibility = '';
+                film.picture.style.clipPath = film.picture.style.visibility = '';
                 film.picture.style.removeProperty('--edge');
                 film.element.style.removeProperty('--stage-fit');
                 film.element.classList.remove('is-tight');
@@ -266,7 +266,6 @@
                 film.element.style.setProperty('--say', say.toFixed(3));
                 film.element.style.setProperty('--far', clamp((scrolls ? way : at) - k, -1, 1).toFixed(4));
                 film.picture.style.visibility = k && (!come[k] || covered) ? 'hidden' : '';
-                film.words.style.visibility = say ? 'visible' : '';
             });
             root.style.setProperty('--open', (part(open, 0, 0.8) * come[0]).toFixed(3));
             root.style.setProperty('--dim', dim.toFixed(3));
@@ -329,9 +328,10 @@
         }
 
         buttons.forEach(function (button, k) { context.on(button, 'click', function () { go(k); }); });
+        // The words of all films are there for a keyboard and for a voice. A link that gets the focus brings its film.
         context.on(root, 'focusin', function (event) {
             const k = films.findIndex(function (film) { return film.element.contains(event.target); });
-            if (k >= 0 && k !== now) go(k);
+            if (k >= 0 && (k !== now || open < 1) && event.target.matches(':focus-visible')) go(k);
         });
 
         // A finger that goes to the side turns to the next film.

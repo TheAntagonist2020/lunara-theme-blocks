@@ -314,7 +314,7 @@ function lunara_section_debrief_moves( $attrs = array() ) {
 	$debrief_title  = lunara_section_text( $attrs, 'title', $debrief_settings['moves']['title'] );
 	$debrief_kicker = lunara_section_text( $attrs, 'kicker', $debrief_settings['moves']['kicker'] );
 
-	// 5.10.0: a real Debrief shows the three moves. Without one that has four stills they are three cards.
+	// 5.12.0: a real Debrief shows the three moves. Without one that has four stills they are three cards.
 	$debrief_stage = lunara_render_debrief_stage(
 		lunara_debrief_stage_example(),
 		array(

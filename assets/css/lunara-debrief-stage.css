@@ -1,5 +1,5 @@
 /*
- * The Debrief on one stage (5.10.0): the verdict on a film, and the three films
+ * The Debrief on one stage (5.12.0): the verdict on a film, and the three films
  * that speak with it.
  *
  * All films stand in one frame. The verdict fades in, and each companion dissolves
@@ -53,6 +53,15 @@
 .lunara-debrief-stage *::before,
 .lunara-debrief-stage *::after {
 	box-sizing: border-box;
+}
+
+/* Beside other blocks, the stage keeps to its own place. */
+:is(.wp-block-column, .wp-block-group, .wp-block-cover, .wp-block-media-text) .lunara-debrief-stage {
+	--stage-side: 0px;
+	--stage-gutter: 16px;
+	--stage-title: clamp(2rem, 1.2rem + 2.4vw, 4rem);
+	box-shadow: none;
+	clip-path: none;
 }
 
 /* A review stands in a column that cuts what is wider. The stage goes on to the sides of the screen. */
@@ -133,6 +142,7 @@ html body.single-review .lunara-review-single-page.lunara-review-single-page {
 }
 
 .lunara-debrief-stage:not(#lunara) .lunara-debrief-stage-film a {
+	padding: 5px 0; /* A finger needs 44px, also for a small title. */
 	border: 0;
 	background: none;
 	color: inherit !important;
@@ -178,6 +188,10 @@ html body.single-review .lunara-review-single-page.lunara-review-single-page {
 
 .lunara-debrief-stage:not(#lunara) .lunara-debrief-stage-links a:first-of-type {
 	color: var(--stage-gold) !important;
+}
+
+.lunara-debrief-stage:not(#lunara) .lunara-debrief-stage-links small {
+	font: 500 max(.8125rem, calc(var(--stage-small) * .86))/1.4 var(--stage-ui) !important;
 }
 
 /* Beside a review, the Oscars and the page of its film have a box each. On a phone these boxes would part the review from its Debrief. */
@@ -426,6 +440,10 @@ html body.single-review .lunara-review-single-page.lunara-review-single-page {
 	transition: filter .35s, transform .45s cubic-bezier(.2, .8, .2, 1);
 }
 
+.lunara-debrief-stage-strip button > span {
+	min-width: 0;
+}
+
 .lunara-debrief-stage-strip .is-on img {
 	filter: none;
 	transform: translateY(-8px);
@@ -446,7 +464,8 @@ html body.single-review .lunara-review-single-page.lunara-review-single-page {
 	display: block;
 	margin-top: 2px;
 	color: color-mix(in srgb, var(--stage-ink) 78%, var(--stage-ground));
-	font: 500 clamp(1rem, .85rem + .4vw, 2rem)/1.15 var(--stage-display);
+	font: 500 clamp(.875rem, min(.45rem + 1vw, .85rem + .4vw), 2rem)/1.15 var(--stage-display);
+	overflow-wrap: anywhere;
 	text-wrap: balance;
 	transition: color .35s;
 }
@@ -574,6 +593,11 @@ html body .lunara-pairing-desk-section.has-stage:not(#lunara) {
 	padding: 0 !important;
 }
 
+:is(.wp-block-column, .wp-block-group, .wp-block-cover, .wp-block-media-text) :is(.lunara-debrief-desk-head, .lunara-debrief-desk .lunara-debrief-stage-after) {
+	margin-inline: 0;
+	padding-inline: 16px;
+}
+
 /* ---- One screen that stays: the script turned it on ---- */
 
 @media screen {
@@ -641,7 +665,6 @@ html body .lunara-pairing-desk-section.has-stage:not(#lunara) {
 		z-index: 3;
 		width: min(100%, calc(44% + var(--stage-gutter)));
 		padding: 0 0 clamp(18px, 2vw, 48px) var(--stage-gutter);
-		visibility: hidden;
 		text-shadow: 0 0 22px var(--stage-ground), 0 0 5px color-mix(in srgb, var(--stage-ground) 70%, transparent);
 	}
 
@@ -718,6 +741,19 @@ html body .lunara-pairing-desk-section.has-stage:not(#lunara) {
 		inset: 0;
 		width: calc(var(--way, 0) * 100%);
 		background: var(--stage-gold);
+	}
+
+	/* A low window: the strip leaves its room to the words. */
+	.is-live.is-low .lunara-debrief-stage-strip {
+		padding-block: 14px 10px;
+	}
+
+	.is-live.is-low .lunara-debrief-stage-strip img {
+		width: 44px;
+	}
+
+	.is-live.is-low .lunara-debrief-stage-words {
+		padding-bottom: 14px;
 	}
 
 	@container lunara-debrief-stage (max-width: 759px) {

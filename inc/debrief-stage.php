@@ -1,6 +1,6 @@
 <?php
 /**
- * The Debrief on one stage (5.10.0): the verdict on a film with the places where
+ * The Debrief on one stage (5.12.0): the verdict on a film with the places where
  * it plays now, and then the three films that speak with it.
  *
  * Under a review the stage stays on the screen while the reader scrolls, and
