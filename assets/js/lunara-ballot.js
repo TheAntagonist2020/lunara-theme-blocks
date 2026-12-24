@@ -19,18 +19,18 @@
 
     if (!window.LunaraApp) return;
 
-    const STORE = 'lunara-ballot'; // The letter of the names, the mark of each race, and whether the ballot is complete.
+    const STORE = 'lunara-ballot'; // The year, the letter of the names, the mark of each race, and the ballot of a friend.
     const RECORD = 11;             // The most Oscars that one film ever won.
-    const STAY = 5200;             // How long the call stays before the next race comes, in milliseconds.
+    const LIVE = 12 * 36e5;        // For how long after the start of the show new winners can come, in milliseconds.
     const PLACES = '0123456789abcdefghijklmnopqrstuvwxyz';
     const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
     const mouse = window.matchMedia('(hover: hover) and (pointer: fine)');
 
-    /** What this browser keeps. A private window keeps nothing. */
-    function recall() {
+    /** What this browser keeps for a show. A private window keeps nothing. */
+    function recall(year) {
         try {
             const kept = JSON.parse(window.localStorage.getItem(STORE));
-            return kept && typeof kept === 'object' && kept.marks ? kept : { marks: {} };
+            return kept && kept.year === year && kept.marks ? kept : { marks: {} };
         } catch (error) { return { marks: {} }; }
     }
 
@@ -78,7 +78,12 @@
 
         const races = Array.from(stage.querySelectorAll('.lunara-ballot-race'), function (element, n) {
             const names = Array.from(element.querySelectorAll('button')), tile = sheet.children[n];
-            const of = function (name) { const found = tile.querySelector('.lunara-ballot-tile-' + name); return found ? found.textContent : ''; };
+            const lines = {}, door = button('door');
+            ['name', 'film', 'right', 'house', 'note'].forEach(function (name) {
+                lines[name] = tile.querySelector('.lunara-ballot-tile-' + name) || tile.insertBefore(make('p', 'tile-' + name), tile.querySelector('.lunara-ballot-tile-note'));
+            });
+            tile.append(door);
+            context.on(door, 'click', function (event) { look(n, !event.detail); });
             return {
                 slug: element.dataset.race,
                 place: Number(element.dataset.place),
@@ -87,10 +92,12 @@
                 names: names,
                 call: names[Number(element.dataset.call)],
                 tile: tile,
+                door: door,
+                lines: lines,
                 image: tile.querySelector('img'),
-                said: of('name'), // The call can name one of two people who stand for a film.
-                film: of('film'),
-                note: of('note')
+                said: lines.name.textContent, // The call can name one of two people who stand for a film.
+                film: lines.film.textContent,
+                note: lines.note.textContent
             };
         });
 
@@ -98,13 +105,18 @@
         const back = button('back'), next = button('next'), marks = make('ol', 'marks'), spoken = document.createElement('p');
         const result = make('div', 'result'), score = make('p', 'score'), verdict = make('p', 'verdict'), wins = make('p', 'wins');
         const ways = make('div', 'ways'), open = button('open', 'See your ballot'), share = button('share', 'Send to a friend'), again = button('again', 'Start again');
-        const kept = recall(), marked = {}; // Race => key of the name.
+        const kept = recall(facts.year), marked = {}; // Race => key of the name.
         const stills = new Map();
-        let friend = null;      // The marks of a friend.
+        let letter = '';        // The ballot of a friend, as in an address.
+        let friend = null;      // The marks in it.
         let at = 0;             // The race on the stage.
-        let phase = 'ask';      // 'ask', 'told' with the call beside the mark, or 'sheet'.
+        let phase = 'ask';      // 'ask', 'mark' for a moment, 'told' with the call beside the mark, or 'sheet'.
         let single = false;     // Whether the reader opened this race from the sheet.
+        let seen = false;       // Whether the stage came on the screen.
+        let final = false;      // Whether the show began.
+        let aim = null;         // The name under the mouse.
         let lit = null;         // The race whose colours are on the stage.
+        let view = null;        // The picture on the stage.
         let still = null;       // The film under the mouse.
         let winners = facts.winners;
 
@@ -117,8 +129,7 @@
         const later = function (work, time) { return context.timeout(work, calm.matches ? 0 : time); };
 
         function keep() {
-            const done = races.every(function (race) { return marked[race.slug]; });
-            try { window.localStorage.setItem(STORE, JSON.stringify({ letter: facts.letter, marks: marked, done: done })); } catch (error) { /* See recall. */ }
+            try { window.localStorage.setItem(STORE, JSON.stringify({ year: facts.year, letter: facts.letter, marks: marked, friend: letter })); } catch (error) { /* See recall. */ }
         }
 
         /** In how many races two ballots have the same name. */
@@ -150,22 +161,28 @@
             many.drawImage(dots, 0, 0, 144, 96);
         }
 
+        /** A picture for the ground. */
+        function frame(image, address) {
+            const layer = make('div', 'picture');
+            image.alt = '';
+            image.decoding = 'async';
+            image.src = address;
+            layer.append(image);
+            return layer;
+        }
+
         /** The picture of a race: before the mark only its colours, and after it all of it. */
         function prepare(race) {
             if (race.glow || !race.image) return;
             const image = new Image();
             race.glow = make('canvas', 'glow');
-            race.picture = make('div', 'picture');
             image.className = race.image.className;
-            image.alt = '';
-            image.decoding = 'async';
             image.onload = function () { melt(race.glow, image); race.glow.classList.add('is-here'); };
             if (race.image.srcset) {
-                image.sizes = '(min-width: 936px) 68vw, 100vw';
+                image.sizes = '(min-width: 600px) 72vw, 100vw';
                 image.srcset = race.image.srcset;
             }
-            image.src = race.image.src;
-            race.picture.append(image);
+            race.picture = frame(image, race.image.src);
         }
 
         /** Something on the ground leaves, and then goes. */
@@ -183,9 +200,10 @@
         function shine(race) {
             prepare(race);
             if (lit && lit !== race) dim(lit.glow);
-            if (lit) dim(lit.picture);
             if (lit !== race && race.glow) light(race.glow);
             lit = race;
+            dim(view);
+            view = null;
         }
 
         /** The film under the mouse shows behind the names. */
@@ -205,15 +223,28 @@
             if (layer) light(layer);
         }
 
+        /** Wait a moment, because the mouse passes other names on its way. */
+        function point(name) {
+            if (name === aim) return;
+            aim = name;
+            context.timeout(function () { if (name === aim) project(name); }, 110);
+        }
+
         /* ---- One race ------------------------------------------------------ */
 
-        /** The next race without a mark, or -1. */
+        /** The next race without a mark after this one, or -1. */
         function free(from) {
-            for (let n = 1; n <= races.length; n += 1) {
-                const race = (from + n + races.length) % races.length;
-                if (!marked[races[race].slug]) return race;
-            }
-            return -1;
+            return races.findIndex(function (race, n) { return n > from && !mine(race); });
+        }
+
+        /** The names come one after the other, when a reader can see them. */
+        function enter() {
+            context.frame(function () { context.frame(function () { if (seen) races[at].element.classList.add('is-in'); }); });
+        }
+
+        /** The top of the section, when it is above the screen. */
+        function rise(behavior) {
+            if (root.getBoundingClientRect().top < 0) root.scrollIntoView({ block: 'start', behavior: calm.matches ? 'instant' : behavior });
         }
 
         function count() {
@@ -224,7 +255,7 @@
         }
 
         function clear() {
-            root.classList.remove('is-told', 'is-marked', 'is-leaving', 'is-running', 'is-same', 'is-sheet');
+            root.classList.remove('is-told', 'is-marked', 'is-leaving', 'is-running', 'is-held', 'is-sheet', 'is-short');
         }
 
         /** Put a race on the stage. */
@@ -233,6 +264,7 @@
             clear();
             at = n;
             phase = 'ask';
+            copy.hidden = false;
             stage.hidden = false;
             sheet.hidden = result.hidden = true;
             races.forEach(function (one) { one.element.classList.toggle('is-open', one === race); });
@@ -244,7 +276,7 @@
                 if (drawing) drawing.remove();
                 if (own) name.append(pen());
             });
-            context.frame(function () { context.frame(function () { race.element.classList.add('is-in'); }); });
+            enter();
             back.hidden = !n && !single;
             back.textContent = single ? 'Your ballot' : 'Back';
             next.hidden = single;
@@ -252,13 +284,18 @@
             shine(race);
             count();
             if (byKey) race.title.focus({ preventScroll: true });
-            if (after && after !== race) prepare(after);
+            if (after) prepare(after);
         }
 
         function choose(name, byKey) {
             const race = races[at];
-            if (phase !== 'ask' || locked()) return;
-            phase = 'told';
+            if (phase !== 'ask') return;
+            if (locked()) {
+                lock();
+                return;
+            }
+            phase = 'mark';
+            point(null);
             project(null);
             race.names.forEach(function (one) {
                 const drawing = one.querySelector('.lunara-ballot-pen');
@@ -292,35 +329,56 @@
             return element;
         }
 
-        /** The mark and the call, side by side, and the picture. */
+        /** The winners of a race, as names on the page. */
+        function wonBy(race) {
+            return (winners[race.slug] || []).map(function (key) { return nameOf(race, key); }).filter(Boolean);
+        }
+
+        /** Who has one of these names on the ballot: "You, your friend and Lunara Film". A tile has less room. */
+        function who(race, names, short) {
+            const all = [[mine, 'you'], [theirs, 'your friend'], [house, 'Lunara Film']].filter(function (one) { return names.includes(nameOf(race, one[0](race))); }).map(function (one) { return one[1]; });
+            if (short && all.length === 3) return 'All three';
+            const last = all.pop(), words = all.length ? all.join(', ') + ' and ' + last : last || '';
+            return words.charAt(0).toUpperCase() + words.slice(1);
+        }
+
+        /** The mark and the call, side by side, and the picture. After the show began, the winner is first. */
         function tell(name, byKey, moving) {
-            const race = races[at], agree = name === race.call, other = theirs(race);
-            const mate = nameOf(race, other), withYou = other === name.dataset.key, withHouse = other === house(race);
-            const call = side('house', (agree ? 'You' + (withYou ? ', your friend' : '') + ' and ' : withHouse ? 'Your friend and ' : '') + 'Lunara Film', race.said, race.film);
-            const sign = call.insertBefore(make('span', 'sign'), call.firstChild);
+            const race = races[at], agree = name === race.call, won = wonBy(race), mate = nameOf(race, theirs(race));
+            const main = won.length ? side('house', 'Winner', won.map(first).join(' and '), second(won[0])) : side('house', who(race, [race.call]), race.said, race.film);
+            const sign = won.length ? null : main.insertBefore(make('span', 'sign'), main.firstChild);
+            const others = won.length ? [[name, 'You'], [mate, 'Your friend'], [race.call, 'Lunara Film']] : mate && mate !== name && mate !== race.call ? [[mate, 'Your friend']] : [];
             told.textContent = '';
-            if (!agree) told.append(side('you', withYou ? 'You and your friend' : 'You', first(name), second(name)));
-            told.append(call);
-            if (mate && !withYou && !withHouse) told.append(make('p', 'mate', 'Your friend: ' + first(mate)));
+            if (name && !agree && !won.length) told.append(side('you', who(race, [name]), first(name), second(name)));
+            told.append(main);
+            others.forEach(function (one) {
+                if (one[0]) told.append(make('p', won.includes(one[0]) ? 'mate is-right' : 'mate', one[1] + ': ' + (one[0] === race.call ? race.said : first(one[0]))));
+            });
             told.append(make('p', 'note', race.note));
-            root.classList.toggle('is-same', agree);
+            phase = 'told';
+            root.style.setProperty('--stay', 2400 + race.note.length * 32 + 'ms'); // The time to read it.
             root.classList.add('is-told', 'is-marked');
             back.hidden = locked();
             back.textContent = 'Change';
             next.hidden = false;
-            next.textContent = single ? 'Your ballot' : free(at) < 0 ? 'See your ballot' : 'Next race';
-            spoken.textContent = (agree ? 'You and Lunara Film: ' : 'You: ' + first(name) + '. Lunara Film: ') + race.said + '. ' + race.note;
+            next.textContent = single || free(at) < 0 ? 'Your ballot' : 'Next race';
+            spoken.textContent = Array.from(told.children, function (part) { return Array.from(part.childNodes, function (piece) { return piece.textContent; }).filter(Boolean).join(', '); }).join('. ');
 
-            if (race.picture) {
-                light(race.picture);
-                if (moving && !calm.matches && race.picture.animate) {
+            view = race.picture;
+            if (won.length && !won.includes(race.call)) {
+                const address = stillOf(won[0].dataset.key, 1280);
+                view = address ? frame(new Image(), address) : null;
+            }
+            if (view) {
+                light(view);
+                if (moving && !calm.matches && view.animate) {
                     const from = sign.getBoundingClientRect(), whole = ground.getBoundingClientRect();
-                    race.picture.animate(aperture(from.left + from.width / 2 - whole.left, from.top + from.height / 2 - whole.top, Math.hypot(whole.width, whole.height) * 1.25), { duration: 1050, easing: 'cubic-bezier(.5, 0, .3, 1)' });
+                    view.animate(aperture(from.left + from.width / 2 - whole.left, from.top + from.height / 2 - whole.top, Math.hypot(whole.width, whole.height) * 1.25), { duration: 1050, easing: 'cubic-bezier(.5, 0, .3, 1)' });
                 }
             }
             if (moving && !calm.matches && sign.animate) {
                 sign.animate([{ transform: 'rotate(-216deg) scale(.4)' }, { transform: 'none' }], { duration: 1050, easing: 'cubic-bezier(.3, .8, .2, 1)' });
-                fly(race.call.querySelector('b'), call.querySelector('b'));
+                fly(race.call.querySelector('b'), main.querySelector('b'));
                 if (!agree) fly(name.querySelector('b'), told.firstChild.querySelector('b'));
             }
             if (byKey) next.focus({ preventScroll: true });
@@ -328,51 +386,54 @@
         }
 
         function advance(byKey) {
-            if (root.classList.contains('is-leaving')) return;
+            phase = 'mark';
             root.classList.remove('is-running');
             root.classList.add('is-leaving');
             later(function () {
-                if (single || free(at) < 0) show(byKey, !single);
-                else ask(free(at), byKey);
+                const to = single ? -1 : free(at);
+                if (to >= 0) {
+                    ask(to, byKey);
+                    return;
+                }
+                show(byKey, !single);
+                rise('smooth');
             }, 260);
         }
 
         /* ---- The sheet ------------------------------------------------------ */
 
-        /** One race on the sheet. Before the show it has the reader's name, and after it the winner. */
+        /**
+         * One race on the sheet. The name on it is the reader's name, and after the show began the
+         * winner. A race without a winner then waits in the dark, with the name of the reader or
+         * the call.
+         */
         function draw(race) {
-            const own = nameOf(race, mine(race)), won = (winners[race.slug] || []).map(function (key) { return nameOf(race, key); }).filter(Boolean);
-            const agree = own === race.call, shown = won[0] || own || race.call, calls = shown === race.call;
-            const tile = race.tile, picture = calls ? '' : stillOf(shown.dataset.key, 780);
-            const words = function (name) { return tile.querySelector('.lunara-ballot-tile-' + name) || tile.insertBefore(make('p', 'tile-' + name), tile.querySelector('.lunara-ballot-tile-note')); };
-            const right = won.includes(own), rightHouse = won.includes(race.call);
-            words('name').textContent = won.length ? won.map(first).join(' and ') : own ? first(own) : 'No mark';
-            words('film').textContent = calls && !won.length ? race.film : second(shown);
-            words('side').textContent = won.length
-                ? (own ? (right ? 'You are right' : 'You: ' + first(own)) : '')
-                : agree || !own ? '' : 'Lunara Film: ' + race.said;
-            tile.classList.toggle('is-same', won.length ? rightHouse : agree);
+            const own = nameOf(race, mine(race)), won = wonBy(race), night = locked(), tile = race.tile;
+            const judge = races.some(mine) ? own : race.call; // Without a ballot, the reader sees how Lunara Film does.
+            const shown = won[0] || own || (night ? race.call : null), called = shown === race.call;
+            const picture = called || !shown ? '' : stillOf(shown.dataset.key, tile.classList.contains('is-large') ? 1280 : 780);
+            const line = function (what, words) { race.lines[what].hidden = !words; race.lines[what].textContent = words; };
+            race.lines.name.textContent = won.length > 1 ? won.map(first).join(' and ') : !shown ? 'Not marked' : called && !won.length ? race.said : first(shown);
+            line('film', !shown ? '' : called && !won.length ? race.film : second(shown));
+            line('right', won.length ? who(race, won, true) || 'No one called it' : night ? who(race, [shown], true) : '');
+            line('house', won.length || !own || called ? '' : race.said);
+            tile.classList.toggle('is-same', won.length ? won.includes(race.call) : called && !night);
+            tile.classList.toggle('is-blank', !shown);
+            tile.classList.toggle('is-waiting', night && !won.length);
             tile.classList.toggle('is-won', won.length > 0);
-            tile.classList.toggle('is-right', right);
-            tile.classList.toggle('is-wrong', won.length > 0 && Boolean(own) && !right);
-            tile.classList.toggle('is-blank', !own && !won.length);
-            if (race.image) race.image.hidden = !calls;
-            if (!race.other && picture) {
+            tile.classList.toggle('is-lost', won.length > 0 && !won.includes(judge));
+            if (race.image) race.image.hidden = Boolean(picture) || Boolean(shown) && filmOf(shown) !== filmOf(race.call);
+            if (picture && !race.other) {
                 race.other = new Image();
                 race.other.alt = '';
                 race.other.loading = 'lazy';
-                race.other.className = 'is-film';
                 tile.prepend(race.other);
             }
             if (race.other) {
                 race.other.hidden = !picture;
                 if (picture) race.other.src = picture;
             }
-            if (!race.door) {
-                race.door = tile.appendChild(button('door'));
-                context.on(race.door, 'click', function (event) { look(races.indexOf(race), !event.detail); });
-            }
-            race.door.setAttribute('aria-label', [race.title.textContent, won.length ? 'Winner: ' + won.map(first).join(' and ') : '', own ? 'You: ' + first(own) : 'No mark', 'Lunara Film: ' + race.said].filter(Boolean).join('. ') + '.');
+            race.door.setAttribute('aria-label', [race.title.textContent, won.length ? 'Winner: ' + won.map(first).join(' and ') : '', own ? 'You: ' + first(own) : 'Not marked', 'Lunara Film: ' + race.said].filter(Boolean).join('. ') + '.');
         }
 
         /** The film with the most wins on this ballot, and what that means. */
@@ -391,16 +452,19 @@
             const all = races.length, agree = same(mine, house), top = most(), done = races.filter(mine).length;
             const decided = races.filter(function (race) { return (winners[race.slug] || []).length; });
             const right = function (ballot) { return decided.filter(function (race) { return winners[race.slug].includes(ballot(race)); }).length; };
-            const over = decided.length === all;
-            let number = agree, words = 'You and Lunara Film agree on ' + (agree === all ? 'all ' + all : agree ? agree + ' of ' + all : 'none of ' + all) + ' races.', more = [];
+            const over = decided.length === all, last = races.find(function (race) { return race.slug === Object.keys(winners).pop(); });
+            let number = agree, words = agree === all ? 'You and Lunara Film agree on every race.' : agree ? 'You and Lunara Film agree.' : 'You and Lunara Film never agree.', more = [];
             if (locked()) {
-                const you = right(mine), film = right(house), by = Math.abs(you - film);
+                const you = right(mine), film = right(house), by = Math.abs(you - film), left = all - decided.length;
                 number = done ? you : film;
                 words = !decided.length ? 'The show is on. Each winner comes here.'
-                    : over ? (!done ? 'Lunara Film was right in ' + film + ' of ' + all + ' races.' : by ? (you > film ? 'You beat Lunara Film by ' + by + '.' : 'Lunara Film beat you by ' + by + '.') : 'You and Lunara Film end even.')
-                        : decided.length + ' of ' + all + ' winners are in.';
-                if (decided.length && done) more.push('You: ' + you + '. Lunara Film: ' + film + '.' + (friend ? ' Your friend: ' + right(theirs) + '.' : ''));
-                else if (decided.length && !over) more.push('Lunara Film: ' + film + ' right.');
+                    : !done ? 'Right calls by Lunara Film.'
+                        : by ? (you > film ? 'You ' + (over ? 'beat' : 'lead') + ' Lunara Film by ' + by + '.' : 'Lunara Film ' + (over ? 'beat you' : 'leads') + ' by ' + by + '.')
+                            : 'You and Lunara Film ' + (over ? 'end even.' : 'are even.');
+                if (decided.length && (done || friend)) more.push((done ? 'You: ' + you + '. ' : '') + (friend ? 'Your friend: ' + right(theirs) + '. ' : '') + 'Lunara Film: ' + film + '.');
+                if (decided.length && !over) more.push(left + (left === 1 ? ' race' : ' races') + ' to go.');
+                if (last && !over) more.push('Last winner: ' + wonBy(last).map(first).join(' and ') + ', ' + last.title.textContent + '.');
+                copy.hidden = over;
             } else {
                 if (friend) more.push('You and your friend agree on ' + same(mine, theirs) + '.');
                 if (top) more.push('On your ballot, ' + top.film + ' wins ' + top.wins + ' Oscars.' + (top.wins > RECORD ? ' No film ever won more than ' + RECORD + '.' : top.wins === RECORD ? ' That ties the record.' : ''));
@@ -410,41 +474,43 @@
             score.hidden = locked() && !decided.length;
             verdict.textContent = words;
             wins.textContent = more.join(' ');
-            again.hidden = locked();
+            again.hidden = locked() || !done;
             share.hidden = !done;
-            return number;
         }
 
         /**
          * Show the sheet.
          *
          * byKey  Whether the reader works with the keyboard.
-         * first  Whether the last race was marked now: then the races that agree light up one after the other.
+         * fresh  Whether the last race was marked now: then the races that agree light up one after the other.
+         * brief  Whether only the result shows, on Home.
          */
-        function show(byKey, fresh) {
+        function show(byKey, fresh, brief) {
+            const move = Boolean(fresh) && !calm.matches && !locked();
             clear();
             project(null);
             phase = 'sheet';
             single = false;
             races.forEach(draw);
-            const number = sum();
+            sum();
+            if (!locked()) copy.hidden = true;
             root.classList.add('is-sheet');
-            root.classList.remove('is-short');
+            root.classList.toggle('is-short', Boolean(brief));
             stage.hidden = true;
-            result.hidden = sheet.hidden = false;
-            open.hidden = true;
-            sheet.classList.toggle('is-new', Boolean(fresh) && !calm.matches);
-            if (fresh && !calm.matches && !locked()) {
+            result.hidden = false;
+            sheet.hidden = Boolean(brief);
+            open.hidden = !brief;
+            open.textContent = locked() ? 'See all races' : 'See your ballot';
+            sheet.classList.toggle('is-new', move);
+            if (move) {
                 const figure = score.querySelector('b');
                 let lights = 0;
+                figure.style.minWidth = figure.getBoundingClientRect().width + 'px'; // The words beside it stay in their place.
+                figure.textContent = '0';
                 races.forEach(function (race, n) {
-                    race.tile.style.setProperty('--n', n);
-                    if (mine(race) !== house(race)) return;
-                    context.timeout(function () { lights += 1; figure.textContent = lights; }, 500 + n * 90);
+                    if (mine(race) === house(race)) context.timeout(function () { lights += 1; figure.textContent = lights; }, 500 + n * 90);
                 });
-                figure.textContent = number ? '0' : number;
             }
-            if (root.getBoundingClientRect().top < 0) root.scrollIntoView({ block: 'start', behavior: calm.matches ? 'instant' : 'smooth' });
             if (byKey) verdict.focus({ preventScroll: true });
         }
 
@@ -453,11 +519,8 @@
             const own = nameOf(races[n], mine(races[n]));
             single = true;
             ask(n, byKey && !own);
-            if (own || locked()) {
-                phase = 'told';
-                tell(own || races[n].call, byKey, false);
-            }
-            if (root.getBoundingClientRect().top < 0) root.scrollIntoView({ block: 'start', behavior: 'instant' });
+            if (own || locked()) tell(own, byKey, false);
+            rise('instant');
         }
 
         /* ---- For a friend ------------------------------------------------------ */
@@ -478,7 +541,7 @@
 
         async function pass() {
             const label = share.textContent, top = most(), url = facts.send + '?ballot=' + pack() + '#ballot';
-            const message = 'My ' + facts.year + ' Oscar ballot' + (top ? ': ' + top.film + ' wins ' + top.wins + '.' : '.') + ' Mark yours, and see where we agree.';
+            const message = 'My ' + facts.year + ' Oscar ballot' + (locked() ? ': ' + score.textContent + ' right.' : (top ? ': ' + top.film + ' wins ' + top.wins + '.' : '.') + ' Mark yours, and see where we agree.');
             const say = function (answer) {
                 share.textContent = answer;
                 share.classList.add('is-said');
@@ -503,7 +566,7 @@
 
         /** Ask for the winners while the show runs and this section is on the screen. */
         async function follow() {
-            if (!locked() || document.hidden || !root.classList.contains('is-seen')) return;
+            if (!locked() || Date.now() > facts.opens * 1000 + LIVE || document.hidden || !root.classList.contains('is-seen')) return;
             try {
                 const answer = await window.fetch(facts.results, { signal: context.signal, cache: 'no-store' });
                 if (!answer.ok) return;
@@ -519,25 +582,32 @@
             } catch (error) { /* The next one comes in 20 seconds. */ }
         }
 
-        /** The show begins while the page is open: the marks are final. */
+        /** The show began: the marks are final. */
         function lock() {
-            copy.textContent = 'The show is on. All ballots are final, and each winner comes here.';
+            if (final) return;
+            final = true;
+            copy.textContent = 'All ballots are final.';
+            copy.hidden = false;
             days.hidden = true;
-            if (phase !== 'sheet') show(false, false);
+            show(false, false, root.hasAttribute('data-home'));
             follow();
             context.interval(follow, 20000);
         }
 
         /* ---- Start ------------------------------------------------------------------ */
 
-        races.forEach(function (race) {
+        races.forEach(function (race, n) {
+            race.tile.style.setProperty('--n', n);
             if (nameOf(race, kept.marks[race.slug])) marked[race.slug] = kept.marks[race.slug];
             marks.append(document.createElement('li'));
         });
         const code = new URLSearchParams(window.location.search).get('ballot'), lost = Object.keys(kept.marks).length - Object.keys(marked).length;
-        friend = unpack(code);
-        if (friend) copy.textContent = 'A friend sent you a ballot. Mark yours, and see where you agree.';
-        else if (facts.nominees && kept.letter && kept.letter !== facts.letter && lost) copy.textContent = 'The nominations are out. ' + (lost === 1 ? '1 of your marks is' : lost + ' of your marks are') + ' not nominated. Choose again.';
+        letter = [code, kept.friend].find(function (one) { return unpack(one) && one !== pack(); }) || '';
+        friend = unpack(letter);
+        if (friend && letter === code) {
+            copy.textContent = 'A friend sent you a ballot. Mark yours, and see where you agree.';
+            keep();
+        } else if (facts.nominees && kept.letter && kept.letter !== facts.letter && lost) copy.textContent = 'The nominations are out. ' + (lost === 1 ? '1 of your marks is' : lost + ' of your marks are') + ' not nominated. Choose again.';
 
         spoken.className = 'lunara-screen-reader-text';
         spoken.setAttribute('aria-live', 'polite');
@@ -551,17 +621,18 @@
         inner.insertBefore(result, sheet);
         inner.append(spoken);
         root.classList.add('is-on');
-        root.style.setProperty('--stay', STAY + 'ms');
 
-        const left = Math.ceil((facts.opens * 1000 - Date.now()) / 864e5);
-        days.hidden = left < 1;
-        days.append(make('b', '', left), left === 1 ? ' day' : ' days', make('span', '', ' to the show'));
+        const opens = new Date(facts.opens * 1000), now = new Date();
+        const left = Math.round((new Date(opens.getFullYear(), opens.getMonth(), opens.getDate()) - new Date(now.getFullYear(), now.getMonth(), now.getDate())) / 864e5);
+        days.append(make('b', '', left > 0 ? left : 'Today'), left > 0 ? (left === 1 ? ' day' : ' days') : '', make('span', '', left > 0 ? ' to the show' : ''));
+        days.hidden = locked();
 
-        /** Light that reaches both edges of the screen. */
+        /** Light that reaches both edges of the screen, or of the column. */
         const reach = function () {
             const box = inner.getBoundingClientRect(), full = window.getComputedStyle(root).clipPath !== 'none';
-            root.style.setProperty('--ballot-left', full ? -box.left + 'px' : '0px');
-            root.style.setProperty('--ballot-right', full ? box.right - document.documentElement.clientWidth + 'px' : '0px');
+            const edge = full ? { left: 0, right: document.documentElement.clientWidth } : root.getBoundingClientRect();
+            root.style.setProperty('--ballot-left', edge.left - box.left + 'px');
+            root.style.setProperty('--ballot-right', box.right - edge.right + 'px');
         };
         context.observe(new ResizeObserver(reach)).observe(inner);
         reach();
@@ -569,23 +640,29 @@
         context.on(stage, 'click', function (event) {
             const name = event.target.closest('.lunara-ballot-names button');
             if (name) choose(name, !event.detail);
-            else if (phase === 'told' && !single && root.classList.contains('is-running') && !event.target.closest('button')) advance(false);
+            else if (phase === 'told' && root.classList.contains('is-running') && !event.target.closest('button')) advance(false);
         });
-        context.on(stage, 'pointerover', function (event) { if (event.pointerType === 'mouse') project(event.target.closest('.lunara-ballot-names button')); });
-        context.on(stage, 'pointerleave', function () { project(null); });
+        context.on(stage, 'pointerover', function (event) { if (event.pointerType === 'mouse') point(event.target.closest('.lunara-ballot-names button')); });
+        context.on(stage, 'pointerleave', function () { point(null); });
+        context.on(stage, 'pointermove', function (event) { // The next race waits while the mouse is on the words.
+            if (event.pointerType === 'mouse' && (event.movementX || event.movementY)) root.classList.toggle('is-held', phase === 'told' && told.contains(event.target));
+        });
         context.on(back, 'click', function (event) {
             if (phase === 'told') ask(at, !event.detail);
-            else if (single) show(!event.detail, false);
-            else ask(at - 1, !event.detail);
+            else if (phase === 'ask' && single) show(!event.detail);
+            else if (phase === 'ask') ask(at - 1, !event.detail);
         });
         context.on(next, 'click', function (event) {
             const to = free(at);
             if (phase === 'told') advance(!event.detail);
-            else if (to < 0 || to === at) show(!event.detail, false);
-            else ask(to, !event.detail);
+            else if (phase === 'ask' && to >= 0) ask(to, !event.detail);
+            else if (phase === 'ask') {
+                show(!event.detail);
+                rise('smooth');
+            }
         });
         context.on(next, 'animationend', function () { if (phase === 'told') advance(false); });
-        context.on(open, 'click', function (event) { show(!event.detail, false); });
+        context.on(open, 'click', function (event) { show(!event.detail); });
         context.on(share, 'click', pass);
         context.on(again, 'click', function (event) {
             if (!again.classList.contains('is-sure')) {
@@ -598,28 +675,29 @@
             keep();
             ask(0, !event.detail);
         });
-        context.on(document, 'visibilitychange', follow);
+        context.on(document, 'visibilitychange', function () {
+            if (locked()) lock();
+            follow();
+        });
 
         context.observe(new IntersectionObserver(function (entries) {
             root.classList.toggle('is-seen', entries[entries.length - 1].isIntersecting);
             follow();
         }, { rootMargin: '200px 0px' })).observe(root);
+        context.observe(new IntersectionObserver(function (entries) {
+            if (seen || !entries[entries.length - 1].isIntersecting) return;
+            seen = true;
+            enter();
+        }, { threshold: 0.12 })).observe(stage);
 
         const start = free(-1);
         if (locked()) lock();
         else {
             if (start >= 0) ask(start, false);
-            else {
-                show(false, false);
-                if (root.hasAttribute('data-home') && !friend) { // Home is not the place for a ballot that is done.
-                    root.classList.add('is-short');
-                    sheet.hidden = true;
-                    open.hidden = false;
-                }
-            }
-            if (left < 2) context.timeout(lock, facts.opens * 1000 - Date.now());
+            else show(false, false, root.hasAttribute('data-home') && !friend); // Home is not the place for a ballot that is done.
+            if (left < 2) context.timeout(lock, opens - now);
         }
-        if (friend || (code && window.location.hash === '#ballot')) root.scrollIntoView({ block: 'start', behavior: 'instant' });
+        if (code) root.scrollIntoView({ block: 'start', behavior: 'instant' });
     }
 
     window.LunaraApp.register('ballot', function (page, context) {

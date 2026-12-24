@@ -242,10 +242,11 @@ function lunara_ballot_stills() {
  * The picture of a call, in the sizes that a phone, a computer and a large
  * screen need.
  *
- * @param array{src:string,width?:int,height?:int} $art The picture that the call has.
+ * @param array{src:string,width?:int,height?:int} $art   The picture that the call has.
+ * @param bool                                     $large Whether it stands on the large tile.
  * @return string Attributes for an image, '' without a picture.
  */
-function lunara_ballot_picture( $art ) {
+function lunara_ballot_picture( $art, $large = false ) {
 	$source = (string) ( $art['src'] ?? '' );
 	if ( '' === $source ) {
 		return '';
@@ -257,22 +258,31 @@ function lunara_ballot_picture( $art ) {
 		: lunara_image_cdn_crop_srcset( $source, 3, 2, $sizes, 640, $art );
 	return ( $tall ? ' class="is-tall"' : '' )
 		. ' src="' . esc_url( '' !== $set['src'] ? $set['src'] : $source ) . '"'
-		. ( '' !== $set['srcset'] ? ' srcset="' . esc_attr( $set['srcset'] ) . '" sizes="(min-width: 936px) 17vw, 46vw"' : '' );
+		. ( '' !== $set['srcset'] ? ' srcset="' . esc_attr( $set['srcset'] ) . '" sizes="' . ( $large ? '(min-width: 936px) 34vw, (min-width: 600px) 67vw, 100vw' : '(min-width: 936px) 17vw, (min-width: 600px) 34vw, 50vw' ) . '"' : '' );
+}
+
+/** @return bool Whether readers can have a ballot: there are enough calls, and the season is not over. */
+function lunara_ballot_is_open() {
+	return ! lunara_ballot_is_over() && count( lunara_ballot_races() ) >= LUNARA_BALLOT_LEAST;
 }
 
 /* ----------------------------------------------------------- The section ---- */
 
 /**
- * How many tiles after the first one are 2 places wide, so that the sheet ends
- * with a full row. The first tile, Best Picture, always has 4 places.
+ * The size of a tile. The first one, Best Picture, has 2 rows and 2 columns. As
+ * many of the next ones are 2 columns wide as the last row needs to be full, on a
+ * phone (2 columns), a tablet (3) and a computer (6).
  *
- * @param int $races   How many tiles there are.
- * @param int $columns How many of them stand in a row.
- * @return int
+ * @param int $n     The place of the tile, from 0.
+ * @param int $races How many tiles there are.
+ * @return string Classes.
  */
-function lunara_ballot_wide_tiles( $races, $columns ) {
-	$open = ( $columns - $races % $columns ) % $columns;
-	return ( $open < 3 ? $open + $columns : $open ) - 3;
+function lunara_ballot_tile_size( $n, $races ) {
+	$size = $n ? '' : ' is-large';
+	foreach ( array( 2, 3, 6 ) as $columns ) {
+		$size .= $n && $n <= ( $columns - ( $races + 3 ) % $columns ) % $columns ? ' is-wide-' . $columns : '';
+	}
+	return $size;
 }
 
 /**
@@ -288,10 +298,10 @@ function lunara_ballot_wide_tiles( $races, $columns ) {
  */
 function lunara_render_ballot( $args = array() ) {
 	$args  = wp_parse_args( $args, array( 'title' => '', 'copy' => '', 'order' => array(), 'anchor' => '' ) );
-	$races = lunara_ballot_is_over() ? array() : lunara_ballot_races();
-	if ( count( $races ) < LUNARA_BALLOT_LEAST ) {
+	if ( ! lunara_ballot_is_open() ) {
 		return '';
 	}
+	$races    = lunara_ballot_races();
 	$file     = lunara_ballot_file();
 	$calls    = array_column( $races, 'pick' );
 	$pictures = lunara_oscars_pick_visuals(
@@ -313,7 +323,6 @@ function lunara_render_ballot( $args = array() ) {
 		'stills'   => (object) lunara_ballot_stills(),
 	);
 	$heading  = wp_unique_id( 'lunara-ballot-' );
-	$wide     = array( 3 => lunara_ballot_wide_tiles( count( $races ), 3 ), 6 => lunara_ballot_wide_tiles( count( $races ), 6 ) );
 	$ordinal  = lunara_oscar_ceremony_ordinal_from_year( $file['year'] );
 
 	ob_start();
@@ -333,7 +342,7 @@ function lunara_render_ballot( $args = array() ) {
 					<?php $race = $races[ $slug ]; ?>
 					<div class="lunara-ballot-race<?php echo $n ? '' : ' is-open'; ?>" data-race="<?php echo esc_attr( $slug ); ?>" data-place="<?php echo (int) $race['place']; ?>" data-call="<?php echo (int) $race['call']; ?>">
 						<p class="lunara-ballot-race-name" role="heading" aria-level="3" tabindex="-1"><?php echo esc_html( $race['name'] ); ?></p>
-						<ul class="lunara-ballot-names<?php echo '' === $race['names'][0]['person'] ? ' is-films' : ''; ?>" role="list">
+						<ul class="lunara-ballot-names<?php echo ( count( $race['names'] ) > 7 ? '' : ' is-few' ) . ( '' === $race['names'][0]['person'] ? ' is-films' : '' ); ?>" role="list">
 							<?php foreach ( $race['names'] as $i => $name ) : ?>
 								<li style="--n:<?php echo (int) $i; ?>"><button type="button" data-key="<?php echo esc_attr( $name['key'] ); ?>" aria-pressed="false"><b><?php echo esc_html( '' !== $name['person'] ? $name['person'] : $name['film'] ); ?></b><?php echo '' !== $name['person'] ? ' <i>' . esc_html( $name['film'] ) . '</i>' : ''; ?></button></li>
 							<?php endforeach; ?>
@@ -344,9 +353,9 @@ function lunara_render_ballot( $args = array() ) {
 			<ol class="lunara-ballot-sheet" role="list" hidden>
 				<?php foreach ( array_keys( $races ) as $n => $slug ) : ?>
 					<?php $race = $races[ $slug ]; ?>
-					<li class="lunara-ballot-tile<?php echo $n ? ( $n <= $wide[3] ? ' is-wide-3' : '' ) . ( $n <= $wide[6] ? ' is-wide-6' : '' ) : ' is-large'; ?>" data-race="<?php echo esc_attr( $slug ); ?>">
+					<li class="lunara-ballot-tile<?php echo esc_attr( lunara_ballot_tile_size( $n, count( $races ) ) ); ?>" data-race="<?php echo esc_attr( $slug ); ?>">
 						<?php
-						$picture = lunara_ballot_picture( (array) ( $pictures[ $race['pick']['id'] ] ?? array() ) );
+						$picture = lunara_ballot_picture( (array) ( $pictures[ $race['pick']['id'] ] ?? array() ), ! $n );
 						echo '' !== $picture ? '<img' . $picture . ' width="600" height="400" alt="" loading="lazy" decoding="async">' : ''; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in lunara_ballot_picture().
 						$person = '' !== $race['pick']['person'] ? $race['pick']['person'] : $race['names'][ $race['call'] ]['person'];
 						?>
@@ -364,7 +373,7 @@ function lunara_render_ballot( $args = array() ) {
 				echo esc_html(
 					$file['nominees']
 						? sprintf( /* translators: %s: "99th" */ __( 'The nominees of the %s Academy Awards.', 'lunara-film' ), $ordinal )
-						: sprintf( /* translators: 1: "January 21", 2: "99th" */ __( 'Until the nominations on %1$s, the names come from the Critics Choice Awards, the Golden Globes and the calls of Lunara Film for the %2$s Academy Awards.', 'lunara-film' ), wp_date( 'F j', strtotime( $file['named'] . ' 18:00 UTC' ) ), $ordinal )
+						: sprintf( /* translators: %s: "January 21" */ __( 'Until the nominations on %s: names from the Critics Choice Awards, the Golden Globes and Lunara Film.', 'lunara-film' ), wp_date( 'F j', strtotime( $file['named'] . ' 18:00 UTC' ) ) )
 				);
 				?>
 				<a href="<?php echo esc_url( home_url( '/oscar-picks/' ) ); ?>"><?php esc_html_e( 'All calls', 'lunara-film' ); ?></a>
@@ -402,7 +411,7 @@ function lunara_render_home_ballot() {
 
 /** @return bool Whether the page that starts now shows the section. */
 function lunara_ballot_is_on_page() {
-	if ( lunara_ballot_is_over() ) {
+	if ( ! lunara_ballot_is_open() ) {
 		return false;
 	}
 	$post = is_singular() ? get_queried_object() : null;
@@ -457,7 +466,7 @@ add_action( 'enqueue_block_assets', 'lunara_ballot_editor_style', 41 );
  */
 function lunara_ballot_share_tags( $tags ) {
 	$races = is_array( $tags ) && isset( $_GET['ballot'] ) && lunara_ballot_is_on_page() ? lunara_ballot_races() : array(); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- a shared link, read only.
-	if ( count( $races ) >= LUNARA_BALLOT_LEAST ) {
+	if ( $races ) {
 		$tags['og:title']       = sprintf( /* translators: %d: year of the show */ __( 'My %d Oscar ballot', 'lunara-film' ), lunara_ballot_file()['year'] );
 		$tags['og:description'] = sprintf( /* translators: %d: number of races */ __( 'I marked my winners in %d races. Mark yours, and see where we agree.', 'lunara-film' ), count( $races ) );
 	}

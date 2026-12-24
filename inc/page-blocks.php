@@ -95,6 +95,18 @@ function lunara_page_block_specs() {
 				'copy'  => array( __( 'Introduction', 'lunara-film' ), 'textarea' ),
 			),
 		),
+		'lunara/oscar-ballot'           => array(
+			'title'       => __( 'Oscar Ballot', 'lunara-film' ),
+			'description' => __( 'A reader marks a winner in each race that you called, and sees your call after each mark. On the night of the show, both ballots score.', 'lunara-film' ),
+			'icon'        => 'awards',
+			'render'      => 'lunara_section_ballot',
+			'group'       => 'any',
+			'home'        => true,
+			'fields'      => array(
+				'title' => $title,
+				'copy'  => array( __( 'Introduction', 'lunara-film' ), 'textarea' ),
+			),
+		),
 		'lunara/home-masthead'          => array(
 			'title'       => __( 'Home: Masthead', 'lunara-film' ),
 			'description' => __( 'The top of the Home page: the lead story.', 'lunara-film' ),
