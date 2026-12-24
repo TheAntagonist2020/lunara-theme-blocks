@@ -50,6 +50,8 @@ function hand(run, glass) {
         const words = await run('return Array.from(document.querySelectorAll("main h1, main h2, main h3, main p")).find(node => { const box = node.getBoundingClientRect(), x = box.left + box.width / 2, y = box.top + box.height / 2; const top = y > 130 && y < innerHeight - 130 && document.elementFromPoint(x, y); return top && node.contains(top) && !node.closest("a") && !top.closest("a, button") && !node.querySelector("a, button"); }) || null');
         if (!words) throw new Error('No words on this screen to tap on.');
         const spot = await rest(words);
+        await run('window.lunaraSeen = []; const start = performance.now(); for (const name of ["touchstart", "touchend", "touchcancel", "pointerdown", "pointerup", "pointercancel", "click", "scroll", "visibilitychange", "pagehide"]) addEventListener(name, event => { const touch = event.changedTouches ? event.changedTouches[0] : event; window.lunaraSeen.push([name, Math.round(performance.now() - start), Math.round(touch.clientX || 0), Math.round(touch.clientY || 0), event.target.className || event.target.nodeName]); }, { capture: true, passive: true })');
+        glass.words = await run('const box = arguments[0].getBoundingClientRect(); return [arguments[0].textContent.trim().slice(0, 40), Math.round(box.left), Math.round(box.top), Math.round(box.width), Math.round(box.height), Math.round(scrollY)]', words) + ' tap at ' + JSON.stringify(spot);
         await run('window.lunaraLevel = null; addEventListener("pointerdown", event => { window.lunaraLevel = { y: Math.round(event.clientY - visualViewport.offsetTop) }; }, { capture: true, once: true })');
         await touch(spot);
         glass.top += spot.y - (await until('the finger on the page', 'return window.lunaraLevel')).y;
@@ -359,7 +361,18 @@ async function visit(device, server, paths) {
     for (const route of paths) {
         await look(route, async phone => {
             await phone.picture('open');
-            if (!level) { await phone.level(); level = true; }
+            if (!level) {
+                level = true;
+                await phone.level().catch(async error => {
+                    phone.say(error.message + ' ' + device.words);
+                    for (const wait_ of [0, 5000, 5000]) { await wait(wait_); phone.say('the page got: ' + JSON.stringify((await phone.run('return window.lunaraSeen || null') || []).slice(0, 14))); }
+                    await phone.touch({ x: 200, y: 180 });
+                    await wait(4000);
+                    phone.say('after a second tap: ' + JSON.stringify((await phone.run('return window.lunaraSeen || null') || []).slice(0, 14)));
+                    device.top = 62;
+                });
+                phone.say('the page begins ' + device.top + ' below the top of the glass');
+            }
             if (tours[route]) await tours[route](phone);
         });
     }
