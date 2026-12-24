@@ -190,6 +190,16 @@ function contrastEvaluatorScript() {
 			check(surfaces.headerCrop && Math.abs(surfaces.headerCrop.width - expectedRing) <= 1 && Math.abs(surfaces.headerCrop.height - expectedRing) <= 1 && surfaces.headerNatural?.w === 320 && surfaces.headerNatural?.h === 320 && surfaces.headerWordmark === 'LUNARA FILM', `Header renders 1:1 authentic crescent-aperture PNG (${expectedRing}px) beside LUNARA FILM wordmark@${width}`, surfaces);
 			check(!surfaces.hasInlineDebriefBg, `Act 3 Debrief emits zero inline background URL styles (Unison #2)@${width}`, surfaces);
 			check(surfaces.dropCapSize >= 48, `Act 2 opening essay paragraph renders Oscar Gold drop-cap@${width}`, surfaces);
+			const letter = await page.evaluate(() => {
+				document.querySelectorAll('.lunara-review-single-content > p:empty').forEach(p => p.remove());
+				const first = document.querySelector('.lunara-review-single-content > p');
+				const words = first.innerHTML;
+				first.textContent = 'It forgets to dance.';
+				const seen = { letter: parseFloat(getComputedStyle(first, '::first-letter').fontSize) * 0.82, paragraph: first.getBoundingClientRect().height };
+				first.innerHTML = words;
+				return seen;
+			});
+			check(letter.paragraph >= letter.letter, `A first paragraph of one line is as high as its large letter@${width}`, letter);
 			check(surfaces.scroll <= width + 1, `Zero horizontal overflow@${width}`, surfaces);
 
 			const contrasts = await page.evaluate(contrastEvaluatorScript(), [

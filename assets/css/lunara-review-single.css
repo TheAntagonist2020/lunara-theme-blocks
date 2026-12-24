@@ -448,6 +448,11 @@ body.single-review .lunara-review-single-meta > .lunara-review-single-score-wrap
         width: 100% !important;
     }
 
+    /* A first paragraph of one line is as high as its large letter. */
+    body.single-review .lunara-review-single-content > p:first-of-type {
+        display: flow-root;
+    }
+
     body.single-review .lunara-review-single-cinematic-hero {
         margin: 0 auto clamp(28px, 3vw, 42px) !important;
         max-width: min(100%, 820px) !important;
@@ -588,6 +593,7 @@ body.single-review .lunara-review-single-meta > .lunara-review-single-score-wrap
             /* A line of the full column holds about 78 letters. */
             font-size: clamp(1.15rem, 0.9rem + 0.55vw, 1.25rem) !important;
             line-height: 1.7 !important;
+            text-wrap: pretty; /* No single word on the last line. */
         }
 
         body.single-review .lunara-review-single-content > p:first-of-type {
