@@ -3,10 +3,11 @@
  * Film after each mark.
  *
  * The page prints all races with their names, and the sheet with all calls. This
- * script shows one race at a time, and puts each name on the picture of its film.
- * After a mark, all other names leave, the reader's name and the call stay, and the
- * picture of the call opens like the aperture in the sign of Lunara Film. Then the
- * next race comes. At the end the sheet shows where both agree.
+ * script shows one race at a time, and hangs the poster of its film above each name.
+ * After a mark, all other posters leave, the one of the reader and the one of the call
+ * come together, and the picture of the call opens behind them like the aperture in the
+ * sign of Lunara Film. Then the next race comes. At the end the sheet shows where both
+ * agree.
  *
  * The marks stay in this browser. A ballot that a friend sent is in the address:
  * the letter of the names, and then the place of the marked name in each race.
@@ -120,6 +121,8 @@
         let asked = false;      // Whether the site told the winners to this page.
         let spot = '';          // Where the mouse was last.
         let view = null;        // The picture on the stage.
+        let lit = null;         // The poster that gives the stage its light,
+        let glow = null;        // and that light.
         let winners = facts.winners;
 
         const locked = function () { return Date.now() >= facts.opens * 1000; };
@@ -166,6 +169,27 @@
             return image;
         }
 
+        /**
+         * The poster of a film, complete. A film without one shows the middle of its wide picture
+         * in the same shape.
+         *
+         * @param {string} key  Key of a name, which begins with its film.
+         * @param {string} wide How wide it is on the page, as one length.
+         * @return {HTMLImageElement|null} Null for a film without any picture.
+         */
+        function poster(key, wide) {
+            const film = key.split(':')[0], path = (facts.posters || {})[film], image = path ? new Image() : picture(key, 'calc(2.7 * ' + wide + ')');
+            if (image) image.loading = 'eager'; // The race is near the screen, and one swipe brings its last poster.
+            if (!path) return image;
+            image.alt = '';
+            image.decoding = 'async';
+            image.className = 'is-poster';
+            image.sizes = wide;
+            image.srcset = Array.isArray(path) ? path[1] : [185, 342, 500, 780].map(function (size) { return TMDB + size + path + ' ' + size + 'w'; }).join(', ');
+            image.src = Array.isArray(path) ? path[0] : TMDB + 342 + path;
+            return image;
+        }
+
         /** A picture for the ground. */
         function frame(image) {
             const layer = make('div', 'picture');
@@ -173,16 +197,13 @@
             return layer;
         }
 
-        /** What a race shows: the picture of each name, and after the mark the picture of the call. */
+        /** What a race shows: the poster of each name, and after the mark the picture of the call. */
         function prepare(race) {
-            const films = [];
             if (race.ready || !near) return;
             race.ready = true;
             race.names.forEach(function (name) {
-                const image = picture(name.dataset.key, '(min-width: 600px) 46vw, 50vw'), film = filmOf(name);
+                const image = poster(name.dataset.key, 'max(120px, 17vw)');
                 if (!image) return;
-                if (films.includes(film)) image.classList.add('is-part'); // The second name of a film shows another part of the picture.
-                films.push(film);
                 image.onload = function () { image.classList.add('is-here'); };
                 image.onerror = function () { image.remove(); };
                 name.before(image);
@@ -212,6 +233,26 @@
             context.frame(function () { layer.classList.add('is-on'); });
         }
 
+        /** A poster gives its light to the stage behind it: a soft copy, 8 times smaller than it looks. */
+        function warm(film) {
+            const image = film && film.querySelector('img.is-here');
+            if (image === lit) return;
+            lit = image;
+            dim(glow);
+            glow = image ? make('div', 'light') : null;
+            if (!glow) return;
+            const all = ground.getBoundingClientRect(), box = film.getBoundingClientRect(), wide = image.offsetWidth, high = image.offsetHeight, layer = glow;
+            const copy = layer.appendChild(new Image());
+            layer.style.width = wide * 2.6 / 8 + 'px';
+            layer.style.height = high * 2 / 8 + 'px';
+            layer.style.left = box.left - all.left + wide / 2 - wide * 1.3 / 8 + 'px';
+            layer.style.top = box.top - all.top + high / 2 - high / 8 + 'px';
+            copy.alt = '';
+            copy.src = image.currentSrc || image.src;
+            ground.prepend(layer);
+            context.frame(function () { context.frame(function () { if (glow === layer) layer.classList.add('is-on'); }); });
+        }
+
         /** The race on the stage gets its pictures, and then the one that comes after it. */
         function dress() {
             const race = races[at], after = races[free(at)];
@@ -219,6 +260,7 @@
             if (after) prepare(after);
             dim(view);
             view = null;
+            warm(null);
         }
 
         /* ---- One race ------------------------------------------------------ */
@@ -260,14 +302,13 @@
             sheet.hidden = result.hidden = true;
             races.forEach(function (one) { one.element.classList.toggle('is-open', one === race); });
             race.element.classList.remove('is-in');
-            widen(race, -1);
             race.names.forEach(function (name) {
                 const own = name.dataset.key === key, drawing = name.querySelector('.lunara-ballot-pen');
                 name.classList.remove('is-mark', 'is-call');
                 name.parentNode.classList.remove('is-out');
                 name.setAttribute('aria-pressed', String(own));
                 if (drawing) drawing.remove();
-                if (own) name.append(pen());
+                if (own) name.querySelector('b').append(pen());
             });
             enter();
             back.hidden = !n && !single;
@@ -277,13 +318,6 @@
             dress();
             count();
             if (byKey) race.title.focus({ preventScroll: true });
-        }
-
-        /** On a phone the row of the marked name gets taller. With more room, the mouse opens a tile. */
-        function widen(race, n) {
-            race.element.querySelector('.lunara-ballot-names').style.gridTemplateRows = Array.from({ length: Math.ceil(race.names.length / 2) }, function (row, at) {
-                return at === Math.floor(n / 2) ? '1.6fr' : '1fr';
-            }).join(' ');
         }
 
         function choose(name, byKey) {
@@ -299,32 +333,46 @@
                 one.setAttribute('aria-pressed', String(one === name));
                 if (drawing) drawing.remove();
             });
-            name.append(pen());
+            name.querySelector('b').append(pen());
             name.classList.add('is-mark');
             marked[race.slug] = name.dataset.key;
             keep();
             count();
             root.classList.add('is-marked');
             race.names.forEach(function (one) { one.parentNode.classList.toggle('is-out', one !== name && one !== race.call); });
-            widen(race, race.names.indexOf(name));
             later(function () { race.call.classList.add('is-call'); }, 280);
             later(function () { tell(name, byKey, true); }, 780);
         }
 
-        /** A name moves from its place in the list to its place beside the picture. */
-        function fly(name, element) {
-            const from = name.getBoundingClientRect(), now = element.getBoundingClientRect();
-            const size = parseFloat(window.getComputedStyle(name).fontSize) * from.height / name.offsetHeight / parseFloat(window.getComputedStyle(element).fontSize);
+        /** A name or a poster moves from its place in the list to its place after the mark. */
+        function fly(from, element, size) {
+            const old = from.getBoundingClientRect(), now = element.getBoundingClientRect();
             element.animate([
-                { transformOrigin: '0 0', transform: 'translate(' + (from.left - now.left) + 'px, ' + (from.top - now.top) + 'px) scale(' + size + ')' },
+                { transformOrigin: '0 0', transform: 'translate(' + (old.left - now.left) + 'px, ' + (old.top - now.top) + 'px) scale(' + size(old, now) + ')' },
                 { transformOrigin: '0 0', transform: 'none' }
-            ], { duration: 640, fill: 'backwards', easing: 'cubic-bezier(.3, .9, .25, 1)' });
+            ], { duration: 760, fill: 'backwards', easing: 'cubic-bezier(.3, .9, .25, 1)' });
         }
 
-        function side(name, who, title, film) {
-            const element = make('div', name);
-            element.append(make('span', 'who', who), make('b', '', title));
-            if (film) element.append(make('i', '', film));
+        /** The card of a name moves, with its poster and its words. */
+        function move(name, card) {
+            const image = card.querySelector('img'), words = name.querySelector('b'), before = name.previousElementSibling;
+            const type = function (element) { return parseFloat(window.getComputedStyle(element).fontSize); };
+            if (image && before) {
+                image.style.background = 'center / cover url("' + before.currentSrc + '")'; // Until the larger file is here.
+                fly(before, image, function (old, now) { return old.width / now.width; });
+            }
+            fly(words, card.querySelector('b'), function (old) { return type(words) * old.height / words.offsetHeight / type(card.querySelector('b')); });
+        }
+
+        /** A name after the mark: who has it, the name, its film and the poster. */
+        function side(name, who, title, film, key) {
+            const element = make('div', name), words = make('div', 'words'), image = key ? poster(key, 'min(46vw, max(20vw, 250px))') : null;
+            if (image) element.append(image);
+            element.style.setProperty('--long', title.length);
+            element.style.setProperty('--word', Math.max(...title.split(/[\s-]+/).map(function (word) { return word.length; }))); // The longest one must fit under the poster.
+            words.append(make('span', 'who', who), make('b', '', title));
+            if (film) words.append(make('i', '', film));
+            element.append(words);
             return element;
         }
 
@@ -349,12 +397,13 @@
         /** The mark and the call, side by side, and the picture. After the show began, the winner is first. */
         function tell(name, byKey, moving) {
             const race = races[at], agree = name === race.call, won = wonBy(race), mate = nameOf(race, theirs(race));
-            const main = won.length ? side('house', 'Winner', won.map(first).join(' and '), filmsBy(won)) : side('house', who(race, [race.call]), race.said, race.film);
-            const sign = won.length ? null : main.insertBefore(make('span', 'sign'), main.firstChild);
+            const main = won.length ? side('house', 'Winner', won.map(first).join(' and '), filmsBy(won), won[0].dataset.key) : side('house', who(race, [race.call]), race.said, race.film, race.call.dataset.key);
+            const sign = won.length ? null : main.querySelector('.lunara-ballot-who').insertAdjacentElement('beforebegin', make('span', 'sign'));
             const high = stage.offsetHeight;
             const others = won.length ? [[name, 'You'], [mate, 'Your friend'], [race.call, 'Lunara Film']] : mate && mate !== name && mate !== race.call ? [[mate, 'Your friend']] : [];
             told.textContent = '';
-            if (name && !agree && !won.length) told.append(side('you', who(race, [name]), first(name), second(name)));
+            if (name && !agree && !won.length) told.append(side('you', who(race, [name]), first(name), second(name), name.dataset.key));
+            told.classList.toggle('is-one', !told.firstChild);
             told.append(main);
             others.forEach(function (one) {
                 if (one[0]) told.append(make('p', won.includes(one[0]) ? 'mate is-right' : 'mate', one[1] + ': ' + (one[0] === race.call ? race.said : first(one[0]))));
@@ -368,7 +417,9 @@
             back.textContent = 'Change';
             next.hidden = false;
             next.textContent = single || free(at) < 0 ? 'Your ballot' : 'Next race';
-            spoken.textContent = Array.from(told.children, function (part) { return Array.from(part.childNodes, function (piece) { return piece.textContent; }).filter(Boolean).join(', '); }).join('. ');
+            spoken.textContent = Array.from(told.children, function (part) {
+                return Array.from(part.matches('p') ? [part] : part.querySelectorAll('.lunara-ballot-who, b, i'), function (piece) { return piece.textContent; }).filter(Boolean).join(', ');
+            }).join('. ');
 
             view = race.picture;
             if (won.length && !won.includes(race.call)) {
@@ -384,8 +435,8 @@
             }
             if (moving && !calm.matches && sign.animate) {
                 sign.animate([{ transform: 'rotate(-216deg) scale(.4)' }, { transform: 'none' }], { duration: 1050, easing: 'cubic-bezier(.3, .8, .2, 1)' });
-                fly(race.call.querySelector('b'), main.querySelector('b'));
-                if (!agree) fly(name.querySelector('b'), told.firstChild.querySelector('b'));
+                move(race.call, main);
+                if (!agree) move(name, told.firstChild);
             }
             if (byKey) next.focus({ preventScroll: true });
             else if (moving && !single && !calm.matches) context.timeout(function () { if (phase === 'told') root.classList.add('is-running'); }, 900);
@@ -697,6 +748,16 @@
             if (event.pointerType !== 'mouse' || now === spot) return;
             spot = now;
             root.classList.toggle('is-held', phase === 'told' && told.contains(event.target));
+            if (phase !== 'ask') return;
+            const box = stage.getBoundingClientRect();
+            stage.style.setProperty('--aside', ((event.clientX - box.left) / box.width * 2 - 1).toFixed(2)); // From -1 at the left side to 1 at the right one.
+            stage.style.setProperty('--ahead', ((event.clientY - box.top) / box.height * 2 - 1).toFixed(2));
+            warm(event.target.closest('.lunara-ballot-film'));
+        });
+        context.on(stage, 'pointerleave', function () {
+            stage.style.removeProperty('--aside');
+            stage.style.removeProperty('--ahead');
+            warm(null);
         });
         context.on(back, 'click', function (event) {
             if (phase === 'told') ask(at, !event.detail);
