@@ -101,8 +101,17 @@ async function choose(phone, field, typed, name) {
     for (let turn = 0; turn < 12 && !open; turn++) { await wait(250); open = await phone.run(keyboard); }
     if (!open) phone.fault('the keyboard did not open');
     if (open && await phone.run('return innerWidth') === 402) {
-        for (const letter of typed) await phone.key(keys[letter]);
-        const got = await phone.run('return document.querySelector(arguments[0]).value', field);
+        const type = async () => {
+            for (const letter of typed) await phone.key(keys[letter]);
+            return phone.run('return document.querySelector(arguments[0]).value', field);
+        };
+        let got = await type();
+        if (!got) {
+            // One time, a new phone shows a tip about its keyboard in place of the keys. This is its "Continue".
+            await phone.key({ x: 201, y: 830 });
+            await wait(1000);
+            got = await type();
+        }
         if (got !== typed) phone.fault(`the keys "${typed}" gave "${got}"`);
     } else {
         await phone.run('const field = document.querySelector(arguments[0]); field.value = arguments[1]; field.dispatchEvent(new Event("input", { bubbles: true }))', field, typed);

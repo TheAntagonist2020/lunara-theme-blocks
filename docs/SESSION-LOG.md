@@ -25,6 +25,21 @@ there; `AGENTS.md` is the single canonical copy.)
 
 ---
 
+## 2026-12-23 — Taps and the keyboard on an iPhone (Oscars Ledger 2.12.1)
+
+- **Shipped:** [Oscars Ledger 2.12.1](https://github.com/TheAntagonist2020/lunara-plugin-oscars-ledger/pull/80) (`fb1c75b`), and the workflow **iPhone Safari** (this change, `docs/CI.md`).
+  - Dalton asked for proof that the new Oscars pages work on a phone. So they ran in the real Safari of a simulated iPhone 17 Pro (iOS 26.5), with real taps and the real keyboard. That showed two faults that no engine in CI shows.
+  - Safari gives up a tap when a link or a picture comes into view during that tap. On 2.12.0, 7 of 30 taps on Pause in The Race got no click, each time because a new film came in under the finger. Now the names in The Race are links only while it rests, what arrives starts at 1% opacity, and what plays by itself waits until the finger has left the glass. After that, 12 of 12 taps on Pause and 10 of 10 quick taps on "Surprise me" work.
+  - The keyboard covered most of the matches in the search. The field goes up now, and 4 or 5 matches stand above the keys (before: 2).
+  - The workflow can show a plugin branch on the live content before its release. Both faults show only with a finger on the page, and in no picture of it.
+- **Live:** Oscars Ledger 2.12.1 since 00:43 UTC on December 24 (run 339007), with one edge cache purge after it. The live files are equal to the merged ones. The theme stays 5.2.1.
+  - The branch passed the iPhone check on all five pages before the release. On the live site it passed four pages again, and 16 of 16 taps on Pause work there. On Connect, a typing tip of the new phone covered the keys after the first name, so that run stopped there. The tool closes this tip now; that step was tested with a simulated keyboard only.
+- **Holding:** Nothing.
+- **Next:** Dalton looks at the pages on an iPhone. The simulator cannot show how smooth the motion is.
+- **Found, not fixed:** The rule about taps holds for every page that moves by itself, and the other pages of the theme were not measured. A ceremony page is about 46,900px tall on a phone; it is the next page to shorten.
+
+---
+
 ## 2026-12-23 — Trailers go at the end of an article (Theme 5.2.1)
 
 - **Shipped:** Theme 5.2.1, a guard in `inc/trailers.php`. When a program files a Journal or Review entry with the retired default `after_first_paragraph`, the Theme stores `end`. The Trailer box on the edit screen still stores every placement that Dalton chooses. `PUBLISHING-PLAYBOOK.md` in LUNARA-HUB now says `end` too.
