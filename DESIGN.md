@@ -413,7 +413,9 @@ and links to the owning Review editor. This does not alter pairing content.
   the title ("Directed by …"), never as a side rail. Each pairing card states
   its Method question beneath the role name.
 - Single Reviews own a centered 760px reading frame and below-article navigation.
-  The page alone supplies the gutters; nothing inside adds a second one.
+  The page alone supplies the gutters; nothing inside adds a second one. The
+  column is the measure of the text: from 761px the letters have 18.4px to 20px,
+  so a line holds about 78 of them, and every part starts at the same edge.
   A Debrief that names a film stands on its stage, over the full width of the
   screen. A Debrief without a film is one composed module in a 1060px frame, on a
   band of the review's own imagery (the hero still, else the poster; blurred, darkened,

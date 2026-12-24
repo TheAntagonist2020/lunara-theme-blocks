@@ -11,6 +11,11 @@ body.single-review .lunara-review-single-meta > span::after {
     content: none !important;
 }
 
+/* The stars begin a line of their own, so no slash stands before them. */
+body.single-review .lunara-review-single-meta > .lunara-review-single-score-wrap.lunara-review-single-score-wrap::before {
+    content: none !important;
+}
+
 /* lunara-review-debrief-polish-css */
     body.single-review .lunara-review-single-debrief-section {
         margin: clamp(44px, 5.5vw, 72px) auto clamp(48px, 6vw, 78px) !important;
@@ -432,19 +437,15 @@ body.single-review .lunara-review-single-meta > span::after {
         text-align: center !important;
     }
 
-    body.single-review .lunara-review-single-content h2,
-body.single-review .lunara-review-single-content h3,
-body.single-review .lunara-review-single-content ul,
-body.single-review .lunara-review-single-content ol,
-body.single-review .lunara-review-single-content blockquote {
+    /* The column is the measure. Every part of the text starts at its edge, and the trailer fills it. */
+    body.single-review .lunara-review-single-content :is(p, h2, h3, ul, ol, blockquote) {
         margin-left: auto !important;
         margin-right: auto !important;
+        max-width: 100% !important;
     }
 
-    body.single-review .lunara-review-single-content p {
-        margin-left: auto !important;
-        margin-right: auto !important;
-        max-width: 70ch !important;
+    body.single-review .lunara-review-single-content .lunara-trailer-frame {
+        width: 100% !important;
     }
 
     body.single-review .lunara-review-single-cinematic-hero {
@@ -486,22 +487,6 @@ body.single-review .lunara-review-single-content blockquote {
         color: rgba(244, 239, 227, 0.86) !important;
         font-size: 0.88rem !important;
         line-height: 1.4 !important;
-    }
-
-    @media (min-width: 1040px) {
-
-        body.single-review .lunara-review-single-content h2,
-body.single-review .lunara-review-single-content h3,
-body.single-review .lunara-review-single-content ul,
-body.single-review .lunara-review-single-content ol,
-body.single-review .lunara-review-single-content blockquote {
-            max-width: 72ch !important;
-        }
-
-        body.single-review .lunara-review-single-content p {
-            max-width: 70ch !important;
-        }
-
     }
 
 /* lunara-review-desktop-editorial-repair-css */
@@ -600,14 +585,20 @@ body.single-review .lunara-review-single-content blockquote {
         body.single-review .lunara-review-single-content > ol,
         body.single-review .lunara-review-single-content > blockquote {
             color: rgba(250, 251, 252, 0.95) !important;
-            font-size: clamp(1.02rem, 1.08vw, 1.12rem) !important;
-            line-height: 1.76 !important;
+            /* The full column holds about 75 letters in a line. */
+            font-size: clamp(1.15rem, 0.9rem + 0.55vw, 1.25rem) !important;
+            line-height: 1.7 !important;
         }
 
         body.single-review .lunara-review-single-content > p:first-of-type {
             color: rgba(250, 251, 252, 0.98) !important;
-            font-size: clamp(1.08rem, 1.22vw, 1.22rem) !important;
-            line-height: 1.66 !important;
+            font-size: clamp(1.3rem, 1rem + 0.65vw, 1.45rem) !important;
+            line-height: 1.55 !important;
+        }
+
+        /* As high as the first two lines. */
+        body.single-review .lunara-review-single-content > p:first-of-type::first-letter {
+            font-size: 3.2em !important;
         }
 
         body.single-review .lunara-review-single-content > h2 {
