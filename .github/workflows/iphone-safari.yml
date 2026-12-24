@@ -1,17 +1,16 @@
 name: iPhone Safari
 
-# Temporary: measures what Safari on a simulated iPhone does with a finger, on the live pages and on a plugin branch.
+# Temporary: the last check before the release, on the plugin branch and on the live site.
 on:
   pull_request:
     paths:
       - .github/workflows/iphone-safari.yml
-      - tests/tools/lab.cjs
 
 permissions:
   contents: read
 
 concurrency:
-  group: iphone-safari-${{ github.ref }}
+  group: iphone-safari-last-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -23,15 +22,15 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - what: taps, live
-            run: node tests/tools/lab.cjs
-          - what: taps, branch
-            run: node tests/tools/lab.cjs plugin
-          - what: pages, branch
-            run: node tests/tools/lunara-iphone.cjs plugin
+          - what: branch
+            folder: plugin
+            paths: /oscars/race/ /oscars/wall/ /oscars/connect/ /oscars/play/ /oscars/
+          - what: live
+            paths: /oscars/race/ /oscars/connect/
     steps:
       - uses: actions/checkout@v5
       - uses: actions/checkout@v5
+        if: matrix.folder
         with:
           repository: TheAntagonist2020/lunara-plugin-oscars-ledger
           ref: claude/phone-taps-17980658632158
@@ -42,6 +41,6 @@ jobs:
           node-version: '22'
       - name: Use the pages with a finger
         env:
+          LUNARA_PATHS: ${{ matrix.paths }}
           LUNARA_PRINT: true
-          LUNARA_ROUNDS: 30
-        run: ${{ matrix.run }}
+        run: node tests/tools/lunara-iphone.cjs ${{ matrix.folder }}

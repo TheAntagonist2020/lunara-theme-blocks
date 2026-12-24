@@ -41,18 +41,24 @@ the old and new paths are considered: moving runtime code into `docs/` still
 requires full CI. Deleting or renaming documentation within the allowed scope
 remains documentation-only.
 
-## The live site on an iPhone
+## The Oscars pages on an iPhone
 
-After a release, start **iPhone Safari** by hand (Actions, iPhone Safari, Run
-workflow). It starts a simulated iPhone on a Mac of GitHub, opens the given
-public pages in its real Safari, and uses the live Oscars pages with a finger:
-it takes a match in the search, slides along the Wall, moves the slider of The
-Race and opens an envelope. The pictures and `report.json` are in the artifact
-`iphone-safari`. A run takes about 8 minutes and only reads the site. It cannot
-show how smooth the motion is or how the keyboard feels; for that, take a
-phone. If the site asks the browser to confirm that a person is there, the
-check stops and says so. New live pages get their own tour in
-`tests/tools/lunara-iphone-safari.cjs`.
+**iPhone Safari** (Actions, iPhone Safari, Run workflow) starts a simulated
+iPhone on a Mac of GitHub and uses the Oscars pages in its real Safari, with
+real taps and the real keyboard. It types names and takes the match, slides a
+finger along the Wall, taps Pause in The Race while new rows come into view,
+moves the slider, and answers a question of Beat the Academy.
+
+Start it before a release of the Oscars Ledger, with the name of the plugin
+branch: it shows the live content with the files of that branch. Without a
+branch it shows the live site. Safari on an iPhone does things that no engine
+in CI does. For example, it gives up a tap when a link or a picture comes into
+view during that tap.
+
+The pictures and `report.json` are in the artifact `iphone-safari`. A run takes
+15 to 20 minutes and only reads the site. It cannot show how smooth the motion
+is; for that, take a phone. A new page gets its own tour in
+`tests/tools/lunara-iphone.cjs`.
 
 ## Main push after a tested pull request
 

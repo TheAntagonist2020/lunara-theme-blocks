@@ -201,6 +201,17 @@ const tours = {
         await phone.run('document.querySelector(".llv-result").scrollIntoView({ block: "start", behavior: "instant" })');
         await wait(2500);
         await phone.picture('chain');
+        // The names of a chain come in one after the other, and a visitor taps on without a wait for them.
+        const surprise = await phone.element('[data-llv-surprise]');
+        const spot = await phone.rest(surprise);
+        await phone.run('window.lunaraClicks = 0; arguments[0].addEventListener("click", () => window.lunaraClicks++)', surprise);
+        for (let turn = 0; turn < 10; turn++) {
+            await phone.touch(spot);
+            await wait(100 * turn);
+        }
+        const clicks = await phone.run('return window.lunaraClicks');
+        if (clicks < 10) phone.fault(`${10 - clicks} of 10 quick taps on "Surprise me" did nothing`);
+        else phone.say('10 of 10 quick taps on "Surprise me" work');
     },
     '/oscars/play/': async phone => {
         await phone.until('the nominees', 'return document.querySelectorAll(".llv-nominee").length > 1');
