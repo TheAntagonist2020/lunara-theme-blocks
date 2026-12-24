@@ -81,13 +81,6 @@ function lunara_debrief_stage_poster( $film, $review_id ) {
 	return html_entity_decode( (string) $url, ENT_QUOTES, 'UTF-8' );
 }
 
-/** A note says why this film. Some begin with its title, its year and its number, which stand above the note already. */
-function lunara_debrief_stage_note( $note, $title ) {
-	$name = preg_quote( $title, '/' );
-	$note = (string) preg_replace( '/^\s*' . $name . '\s*\(?(?:[^()]*?\d{4})?\)?\s*[|,.:;\x{2013}\x{2014}-]*\s*(?:IMDb\s*:?\s*)?tt\d{6,10}\s*[|,.:;\x{2013}\x{2014}-]*\s*/iu', '', $note );
-	return trim( lunara_connect_films_words( $note ) );
-}
-
 /** @return array<int,array{0:string,1:string,2:bool}> The ways on from a companion: words, address, and whether it leaves the site. */
 function lunara_debrief_stage_ways( $tt, $review_id ) {
 	$ways = array();
@@ -143,7 +136,7 @@ function lunara_debrief_stage_films( $review_id ) {
 			'tt'       => $film['tt'],
 			'film'     => lunara_connect_films_words( $film['title'] ),
 			'year'     => (int) $film['year'],
-			'note'     => lunara_debrief_stage_note( $film['note'], $film['title'] ),
+			'note'     => lunara_connect_films_words( $film['note'] ),
 			'role'     => $roles[ $slug ]['label'],
 			'question' => $roles[ $slug ]['question'],
 			'href'     => $movie && 'movie' === get_post_type( $movie ) && 'publish' === get_post_status( $movie ) ? array( '', get_permalink( $movie ), false ) : ( $ways[0] ?? array() ),
@@ -265,56 +258,133 @@ function lunara_debrief_stage_kicker() {
 	return '' === $words || 'A LUNARA FILM SIGNATURE' === $words ? __( 'Lunara Film Debrief', 'lunara-film' ) : $words;
 }
 
+/** @return string A film and its year. */
+function lunara_debrief_stage_title( $film, $link ) {
+	return ( $link ? lunara_debrief_stage_link( $link, $film['film'] ) : esc_html( $film['film'] ) )
+		. ( $film['year'] ? ' <span class="lunara-debrief-stage-year">' . (int) $film['year'] . '</span>' : '' );
+}
+
 /**
- * The stage.
+ * The words of the reviewed film: the verdict, the score of the reader, and where the film plays.
+ *
+ * @param array<string,mixed> $film      The reviewed film.
+ * @param int                 $review_id Review.
+ * @param array<string,mixed> $args      As for the stage.
+ * @return string
+ */
+function lunara_debrief_stage_verdict( $film, $review_id, $args ) {
+	$tag = 'h' . (int) ( $args['level'] ?? 2 );
+	ob_start();
+	?>
+	<p class="lunara-debrief-stage-kicker"><?php echo esc_html( $args['kicker'] ?? lunara_debrief_stage_kicker() ); ?></p>
+	<<?php echo $tag; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- h and a number. ?> class="lunara-debrief-stage-film"><?php echo lunara_debrief_stage_title( $film, empty( $args['link'] ) ? array() : array( '', $film['url'], false ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where it is made. ?></<?php echo $tag; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- h and a number. ?>>
+	<div class="lunara-debrief-stage-verdict">
+		<?php if ( $film['score'] ) : ?>
+			<?php /* translators: %s: score. */ ?>
+			<p><span class="lunara-debrief-stage-stars" role="img" aria-label="<?php echo esc_attr( sprintf( __( '%s out of 5 stars', 'lunara-film' ), $film['score'] ) ); ?>" style="--score:<?php echo esc_attr( (string) $film['score'] ); ?>"></span><span><?php esc_html_e( 'Lunara Film', 'lunara-film' ); ?></span></p>
+		<?php endif; ?>
+		<div class="lunara-debrief-stage-own" data-film="<?php echo esc_attr( $film['key'] ); ?>" data-score="<?php echo esc_attr( (string) $film['score'] ); ?>" hidden><span class="lunara-debrief-stage-slide"><span class="lunara-debrief-stage-stars" style="--score:0"></span><input type="range" min="0" max="5" step="0.5" value="0" aria-label="<?php esc_attr_e( 'Your score', 'lunara-film' ); ?>"></span><span class="lunara-debrief-stage-say" role="status"><?php esc_html_e( 'Your score', 'lunara-film' ); ?></span></div>
+	</div>
+	<?php
+	return ob_get_clean() . lunara_debrief_stage_where( $review_id, $film );
+}
+
+/**
+ * The words of a companion: its part in the Debrief, the film, why this film, and the ways on.
+ *
+ * @param array<string,mixed> $film A companion.
+ * @param array<string,mixed> $args As for the stage.
+ * @return string
+ */
+function lunara_debrief_stage_companion( $film, $args ) {
+	$tag = 'h' . ( 1 + (int) ( $args['level'] ?? 2 ) );
+	ob_start();
+	?>
+	<p class="lunara-debrief-stage-role"><?php echo esc_html( $film['role'] ); ?></p>
+	<p class="lunara-debrief-stage-question"><?php echo esc_html( lunara_connect_films_words( $film['question'] ) ); ?></p>
+	<<?php echo $tag; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- h and a number. ?> class="lunara-debrief-stage-film"><?php echo lunara_debrief_stage_title( $film, $film['href'] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where it is made. ?></<?php echo $tag; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- h and a number. ?>>
+	<?php if ( '' !== $film['note'] ) : ?>
+		<p class="lunara-debrief-stage-note"><?php echo esc_html( $film['note'] ); ?></p>
+	<?php endif; ?>
+	<div class="lunara-debrief-stage-ways">
+		<?php echo lunara_render_film_where( $film['tt'], $film['film'], true ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where it is made. ?>
+		<?php if ( $film['ways'] ) : ?>
+			<p class="lunara-debrief-stage-links"><?php foreach ( $film['ways'] as $way ) { echo lunara_debrief_stage_link( $way, $way[0] ); } // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where it is made. ?></p>
+		<?php endif; ?>
+	</div>
+	<?php
+	return (string) ob_get_clean();
+}
+
+/**
+ * The words that explain a part of the Debrief, with a film of this one as the example.
+ *
+ * @param string              $slug   Part of the stage.
+ * @param array<string,mixed> $film   Its film.
+ * @param array<string,mixed> $method `title`, `kicker` and `id` of the section, and `roles` (lunara_debrief_method_display_roles).
+ * @return string
+ */
+function lunara_debrief_stage_lesson( $slug, $film, $method ) {
+	$link = 'own' === $slug ? array( '', $film['url'], false ) : $film['href'];
+	/* translators: %s: film and year. */
+	$here = sprintf( 'own' === $slug ? __( 'Here: the Debrief of %s', 'lunara-film' ) : __( 'Here: %s', 'lunara-film' ), '<b>' . lunara_debrief_stage_title( $film, $link ) . '</b>' );
+	$role = $method['roles'][ $slug ] ?? array();
+	ob_start();
+	?>
+	<?php if ( 'own' === $slug ) : ?>
+		<?php if ( '' !== $method['kicker'] ) : ?>
+			<p class="lunara-debrief-stage-kicker"><?php echo esc_html( $method['kicker'] ); ?></p>
+		<?php endif; ?>
+		<h2 class="lunara-debrief-stage-film" id="<?php echo esc_attr( $method['id'] ); ?>"><?php echo esc_html( lunara_connect_films_words( $method['title'] ) ); ?></h2>
+	<?php else : ?>
+		<h3 class="lunara-debrief-stage-role"><?php echo esc_html( $role['label'] ); ?></h3>
+		<?php foreach ( array( 'question' => 'film', 'copy' => 'note', 'not' => 'not' ) as $words => $style ) : ?>
+			<?php if ( '' !== trim( $role[ $words ] ) ) : ?>
+				<p class="lunara-debrief-stage-<?php echo esc_attr( $style ); ?>"><?php echo esc_html( lunara_connect_films_words( $role[ $words ] ) ); ?></p>
+			<?php endif; ?>
+		<?php endforeach; ?>
+	<?php endif; ?>
+	<p class="lunara-debrief-stage-here"><?php echo $here; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where it is made. ?></p>
+	<?php
+	return (string) ob_get_clean();
+}
+
+/**
+ * The stage. The section around it gives it a name.
  *
  * @param int                 $review_id Review.
- * @param array<string,mixed> $args      `way`: "scroll" under a review, where the page itself turns the films, or "tap".
- *                                       `link`: whether the film leads to its review, on another page.
+ * @param array<string,mixed> $args      `way`: "scroll", where the page itself turns the films, or "tap".
+ *                                       `link`: whether the reviewed film leads to its review, on another page.
+ *                                       `kicker`: other small words above the verdict.
+ *                                       `level`: level of the heading of the reviewed film, 2 without it.
+ *                                       `method`: words that explain the Debrief, in place of the words of this one.
  * @return string '' when the review names no film.
  */
 function lunara_render_debrief_stage( $review_id, $args = array() ) {
-	$films = lunara_debrief_stage_films( $review_id );
+	$films = $review_id ? lunara_debrief_stage_films( $review_id ) : array();
 	if ( ! $films ) {
 		return '';
 	}
-	$own  = $films['own'];
-	$link = ! empty( $args['link'] );
+	$method = $args['method'] ?? array();
 
 	ob_start();
 	?>
-	<section class="lunara-debrief-stage" data-lunara-debrief-stage="<?php echo 'scroll' === ( $args['way'] ?? '' ) ? 'scroll' : 'tap'; ?>" aria-label="<?php esc_attr_e( 'Lunara Film Debrief', 'lunara-film' ); ?>">
+	<div class="lunara-debrief-stage<?php echo $method ? ' is-method' : ''; ?>" data-lunara-debrief-stage="<?php echo 'scroll' === ( $args['way'] ?? '' ) ? 'scroll' : 'tap'; ?>">
 		<div class="lunara-debrief-stage-screen">
 			<div class="lunara-debrief-stage-parts">
 				<?php foreach ( $films as $slug => $film ) : ?>
 				<div class="lunara-debrief-stage-part is-<?php echo esc_attr( $slug ); ?>" data-role="<?php echo esc_attr( $slug ); ?>">
 					<?php echo lunara_debrief_stage_picture( $film ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where it is made. ?>
 					<div class="lunara-debrief-stage-words">
-						<?php if ( 'own' === $slug ) : ?>
-							<p class="lunara-debrief-stage-kicker"><?php echo esc_html( lunara_debrief_stage_kicker() ); ?></p>
-							<h2 class="lunara-debrief-stage-film"><?php echo $link ? '<a href="' . esc_url( $film['url'] ) . '">' . esc_html( $film['film'] ) . '</a>' : esc_html( $film['film'] ); ?><?php if ( $film['year'] ) : ?> <span class="lunara-debrief-stage-year"><?php echo (int) $film['year']; ?></span><?php endif; ?></h2>
-							<div class="lunara-debrief-stage-verdict">
-								<?php if ( $film['score'] ) : ?>
-									<?php /* translators: %s: score. */ ?>
-									<span class="lunara-debrief-stage-stars" role="img" aria-label="<?php echo esc_attr( sprintf( __( '%s out of 5 stars', 'lunara-film' ), $film['score'] ) ); ?>" style="--score:<?php echo esc_attr( (string) $film['score'] ); ?>"></span>
-								<?php endif; ?>
-								<div class="lunara-debrief-stage-own" data-film="<?php echo esc_attr( $film['key'] ); ?>" data-score="<?php echo esc_attr( (string) $film['score'] ); ?>" hidden><span class="lunara-debrief-stage-slide"><span class="lunara-debrief-stage-stars" style="--score:0"></span><input type="range" min="0" max="5" step="0.5" value="0" aria-label="<?php esc_attr_e( 'Your score', 'lunara-film' ); ?>"></span><span class="lunara-debrief-stage-say" role="status"><?php esc_html_e( 'Slide to give your score', 'lunara-film' ); ?></span></div>
-							</div>
-							<?php echo lunara_debrief_stage_where( $review_id, $film ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where it is made. ?>
-						<?php else : ?>
-							<p class="lunara-debrief-stage-role"><?php echo esc_html( $film['role'] ); ?></p>
-							<p class="lunara-debrief-stage-question"><?php echo esc_html( $film['question'] ); ?></p>
-							<h3 class="lunara-debrief-stage-film"><?php echo $film['href'] ? lunara_debrief_stage_link( $film['href'], $film['film'] ) : esc_html( $film['film'] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where it is made. ?><?php if ( $film['year'] ) : ?> <span class="lunara-debrief-stage-year"><?php echo (int) $film['year']; ?></span><?php endif; ?></h3>
-							<?php if ( '' !== $film['note'] ) : ?>
-								<p class="lunara-debrief-stage-note"><?php echo esc_html( $film['note'] ); ?></p>
-							<?php endif; ?>
-							<div class="lunara-debrief-stage-ways">
-								<?php echo lunara_render_film_where( $film['tt'], $film['film'], true ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where it is made. ?>
-								<?php if ( $film['ways'] ) : ?>
-									<p class="lunara-debrief-stage-links"><?php foreach ( $film['ways'] as $way ) { echo lunara_debrief_stage_link( $way, $way[0] ); } // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where it is made. ?></p>
-								<?php endif; ?>
-							</div>
-						<?php endif; ?>
+						<?php
+						// phpcs:disable WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where it is made.
+						if ( $method ) {
+							echo lunara_debrief_stage_lesson( $slug, $film, $method );
+						} else {
+							echo 'own' === $slug ? lunara_debrief_stage_verdict( $film, $review_id, $args ) : lunara_debrief_stage_companion( $film, $args );
+						}
+						// phpcs:enable
+						?>
 					</div>
 				</div>
 				<?php endforeach; ?>
@@ -322,24 +392,84 @@ function lunara_render_debrief_stage( $review_id, $args = array() ) {
 			<ol class="lunara-debrief-stage-strip">
 				<li class="lunara-debrief-stage-thread" aria-hidden="true"></li>
 				<?php foreach ( $films as $slug => $film ) : ?>
-					<li class="is-<?php echo esc_attr( $slug ); ?>"><button type="button"><?php echo lunara_debrief_stage_thumb( $film ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where it is made. ?><span><b><?php echo esc_html( 'own' === $slug ? __( 'The verdict', 'lunara-film' ) : $film['role'] ); ?></b><i><?php echo esc_html( $film['film'] ); ?></i></span></button></li>
+					<li class="is-<?php echo esc_attr( $slug ); ?>"><button type="button"><?php echo lunara_debrief_stage_thumb( $film ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where it is made. ?><span><b><?php echo esc_html( 'own' !== $slug ? $film['role'] : ( $method ? __( 'The film', 'lunara-film' ) : __( 'The verdict', 'lunara-film' ) ) ); ?></b><i><?php echo esc_html( $film['film'] ); ?></i></span></button></li>
 				<?php endforeach; ?>
 			</ol>
 		</div>
-	</section>
+	</div>
 	<?php
 	lunara_debrief_stage_assets();
 	return (string) preg_replace( '/>\s*\n\s*</', '><', trim( (string) ob_get_clean() ) );
 }
 
-/** @return bool Whether the stage of a review says where a film plays. Then the page names the source. */
-function lunara_debrief_stage_has_places( $review_id ) {
+/** @return string What stands under a stage: the way to the page that explains the Debrief, and the source of the places when the stage names one. */
+function lunara_debrief_stage_end( $review_id ) {
 	foreach ( lunara_debrief_stage_films( $review_id ) as $film ) {
 		if ( lunara_film_where( $film['tt'] ) ) {
-			return true;
+			return lunara_debrief_method_link_html() . lunara_film_facts_credit();
 		}
 	}
-	return false;
+	return lunara_debrief_method_link_html();
+}
+
+/* ------------------------------------------------- On the other pages ---- */
+
+/**
+ * The Debrief that stands for all others on the page that explains them. Each
+ * day another one of the newest reviews has its turn.
+ *
+ * @return int Review, 0 when none of them has four stills.
+ */
+function lunara_debrief_stage_example() {
+	$all = array_filter( lunara_debrief_method_index()['recent'], static fn( $entry ) => 3 === count( $entry['pairs'] ) );
+	$ids = array_map( 'intval', array_column( $all, 'review_id' ) );
+	$day = (int) wp_date( 'z' );
+	foreach ( array_keys( $ids ) as $turn ) {
+		$review_id = $ids[ ( $day + $turn ) % count( $ids ) ];
+		if ( 4 === count( array_filter( array_column( lunara_debrief_stage_films( $review_id ), 'still' ) ) ) ) {
+			return $review_id;
+		}
+	}
+	return 0;
+}
+
+/**
+ * The block: one Debrief on any page, where the reader taps from film to film.
+ *
+ * @param array<string,mixed> $attrs Block attributes: `review`, `title`, `copy`.
+ * @return string '' without a review that names a film.
+ */
+function lunara_section_debrief_stage( $attrs = array() ) {
+	$chosen = absint( $attrs['review'] ?? 0 );
+	$chosen = lunara_method_review_available( $chosen ) ? $chosen : 0;
+	$shown  = $chosen ? $chosen : lunara_method_automatic_review_id();
+	$stage  = lunara_render_debrief_stage(
+		$shown,
+		array(
+			'link'   => true,
+			'level'  => 3,
+			'kicker' => $chosen ? __( 'From the Debrief of', 'lunara-film' ) : __( 'Fresh from the Debrief of', 'lunara-film' ),
+		)
+	);
+	if ( '' === $stage ) {
+		return '';
+	}
+	$copy = lunara_section_text( $attrs, 'copy' );
+	return '<section class="lunara-home-section lunara-debrief-desk" id="debrief" aria-labelledby="lunara-debrief-desk-title"><div class="lunara-debrief-desk-head">'
+		. '<h2 id="lunara-debrief-desk-title">' . esc_html( lunara_section_text( $attrs, 'title', lunara_home_pairing_desk_copy_defaults()['title'] ) ) . '</h2>'
+		. ( '' !== $copy ? '<p>' . esc_html( $copy ) . '</p>' : '' )
+		. '</div>' . $stage . '<div class="lunara-debrief-stage-after">' . lunara_debrief_stage_end( $shown ) . '</div></section>';
+}
+
+/** @return array<string,string> The reviews that the block can show, for the editor. */
+function lunara_debrief_stage_choices() {
+	$choices = array( '' => __( 'Your newest review', 'lunara-film' ) );
+	foreach ( get_posts( array( 'post_type' => 'review', 'post_status' => 'publish', 'has_password' => false, 'posts_per_page' => -1, 'fields' => 'ids', 'no_found_rows' => true ) ) as $review_id ) {
+		if ( lunara_debrief_method_review_has_debrief( $review_id ) ) {
+			$choices[ (string) $review_id ] = html_entity_decode( wp_strip_all_tags( get_the_title( $review_id ) ), ENT_QUOTES | ENT_HTML5, 'UTF-8' );
+		}
+	}
+	return $choices;
 }
 
 /* ----------------------------------------------------- Where it stands ---- */
@@ -357,10 +487,35 @@ function lunara_debrief_stage_assets() {
 	}
 }
 
+/** @return bool Whether this page shows a stage: a review, the page that explains the Debrief, the reviews, or a page with the block. */
+function lunara_debrief_stage_is_here() {
+	if ( is_singular( 'review' ) ) {
+		return (bool) lunara_debrief_stage_films( get_queried_object_id() );
+	}
+	$post = is_singular() ? get_queried_object() : null;
+	foreach ( array( 'review', 'journal' ) as $type ) {
+		if ( is_post_type_archive( $type ) ) {
+			$post = lunara_archive_canvas_post( $type );
+		}
+	}
+	return ( $post instanceof WP_Post && has_block( LUNARA_DEBRIEF_STAGE_BLOCK, $post ) )
+		|| lunara_is_debrief_method_page()
+		|| ( is_post_type_archive( 'review' ) && lunara_reviews_archive_section_is_enabled( 'pairing-desk' ) );
+}
+
 /** Print the stylesheet after the theme's own rules for sections, headings and links. */
 function lunara_debrief_stage_head() {
-	if ( is_singular( 'review' ) && lunara_debrief_stage_films( get_queried_object_id() ) ) {
+	if ( lunara_debrief_stage_is_here() ) {
 		lunara_print_cacheable_stylesheet( 'lunara-debrief-stage', 'assets/css/lunara-debrief-stage.css' );
 	}
 }
 add_action( 'wp_head', 'lunara_debrief_stage_head', 1011 );
+
+/** The same rules in the editor canvas, for a page that does not show a stage yet. */
+function lunara_debrief_stage_editor_style() {
+	$style = is_admin() ? lunara_resolve_theme_asset( 'assets/css/lunara-debrief-stage.css' ) : array();
+	if ( ! empty( $style['uri'] ) ) {
+		wp_enqueue_style( 'lunara-debrief-stage', $style['uri'], array(), lunara_theme_asset_version( $style['path'] ) );
+	}
+}
+add_action( 'enqueue_block_assets', 'lunara_debrief_stage_editor_style', 41 );

@@ -31,9 +31,6 @@ const LUNARA_FILM_RUN   = 45;
 const LUNARA_FILM_AGAIN = 14;
 const LUNARA_FILM_AHEAD = 120;
 
-/** How many services of a kind have room. The others are behind a link. */
-const LUNARA_FILM_SERVICES = 4;
-
 /* --------------------------------------------------------------- Asking ---- */
 
 /**
@@ -275,8 +272,8 @@ function lunara_film_theaters( $days, $streams ) {
 }
 
 /**
- * The name of a service without the way that a reader pays for it: "Peacock
- * Premium" and "Peacock Premium Plus" are Peacock.
+ * The name of a service, as people say it. The way that a reader pays for it
+ * leaves: "Peacock Premium" and "Peacock Premium Plus" are Peacock.
  *
  * @param string $name Name at TMDB.
  * @return string
@@ -286,7 +283,14 @@ function lunara_film_service_name( $name ) {
 		$before = $name;
 		$name   = trim( (string) preg_replace( '/ (?:amazon channel|apple tv channel|roku premium channel|(?:standard |basic )?with ads|with showtime|premium plus|premium|essential|standard|free)$/i', '', $name ) );
 	} while ( $before !== $name );
-	return $name;
+	$said = array(
+		'Amazon Prime Video' => 'Prime Video',
+		'Amazon Video'       => 'Amazon',
+		'Apple TV Store'     => 'Apple TV',
+		'Fandango At Home'   => 'Fandango at Home',
+		'Google Play Movies' => 'Google Play',
+	);
+	return $said[ $name ] ?? (string) preg_replace( '/ plus$/i', '+', $name );
 }
 
 /**
@@ -324,7 +328,7 @@ function lunara_film_where( $tt ) {
 		$one = array();
 		foreach ( $ids as $id ) {
 			$name = lunara_film_service_name( $facts['services'][ $id ][0] ?? '' );
-			$one += '' !== $name ? array( str_replace( array( '+', ' ' ), array( 'plus', '' ), strtolower( $name ) ) => array( $name, $facts['services'][ $id ][1] ) ) : array();
+			$one += '' !== $name ? array( str_replace( ' ', '', strtolower( $name ) ) => array( $name, $facts['services'][ $id ][1] ) ) : array();
 		}
 		return $one;
 	};
@@ -349,44 +353,61 @@ function lunara_film_where( $tt ) {
 	);
 }
 
-/** @return array<string,string> The words above the services of a kind. */
-function lunara_film_kinds() {
-	return array(
-		'stream' => __( 'Stream', 'lunara-film' ),
-		'free'   => __( 'Free', 'lunara-film' ),
-		'ads'    => __( 'Free with ads', 'lunara-film' ),
-		'both'   => __( 'Rent or buy', 'lunara-film' ),
-		'rent'   => __( 'Rent', 'lunara-film' ),
-		'buy'    => __( 'Buy', 'lunara-film' ),
-	);
+/** A link to a service. */
+function lunara_render_film_service( $service, $film, $page, $inside ) {
+	/* translators: 1: film, 2: service, for example "Midsommar on Netflix". */
+	return '<a href="' . esc_url( lunara_film_service_url( $service[0], $film, $page ) ) . '" target="_blank" rel="noopener noreferrer" aria-label="' . esc_attr( sprintf( __( '%1$s on %2$s', 'lunara-film' ), $film, $service[0] ) ) . '">' . $inside . '</a>';
+}
+
+/** The number of the services that a line has no room for. */
+function lunara_render_film_more( $count, $film, $page ) {
+	/* translators: 1: number of services, 2: film. */
+	return $count > 0 ? '<a href="' . esc_url( $page ) . '" target="_blank" rel="noopener noreferrer" aria-label="' . esc_attr( sprintf( __( '%1$s more services for %2$s', 'lunara-film' ), number_format_i18n( $count ), $film ) ) . '">'
+		/* translators: %s: number of services. */
+		. esc_html( sprintf( __( '%s more', 'lunara-film' ), number_format_i18n( $count ) ) ) . '</a>' : '';
 }
 
 /**
- * The logos of one kind of service.
+ * The services that show a film to their subscribers, or for free: logo and name.
  *
- * @param string                              $kind  Kind.
- * @param array<int,array{0:string,1:string}> $list  Services.
- * @param string                              $film  Film.
- * @param string                              $page  Its page at TMDB.
+ * @param array<string,array<int,array{0:string,1:string}>> $kinds Services by kind (lunara_film_where).
+ * @param string                                            $film  Film.
+ * @param string                                            $page  Its page at TMDB.
+ * @param int                                               $room  How many the line can hold.
  * @return string
  */
-function lunara_render_film_services( $kind, $list, $film, $page ) {
-	$more = count( $list ) > LUNARA_FILM_SERVICES + 1 ? count( $list ) - LUNARA_FILM_SERVICES : 0; // One more logo takes no more room than its number.
-	$html = '<span class="lunara-where-kind">' . esc_html( lunara_film_kinds()[ $kind ] ) . '</span><span class="lunara-where-services">';
-	foreach ( $more ? array_slice( $list, 0, LUNARA_FILM_SERVICES ) : $list as $service ) {
-		/* translators: 1: film, 2: service, for example "Midsommar on Netflix". */
-		$says  = sprintf( __( '%1$s on %2$s', 'lunara-film' ), $film, $service[0] );
-		$html .= '<a href="' . esc_url( lunara_film_service_url( $service[0], $film, $page ) ) . '" target="_blank" rel="noopener noreferrer" data-name="' . esc_attr( $service[0] ) . '" aria-label="' . esc_attr( $says ) . '">'
-			. ( preg_match( '#^/[\w-]+\.(?:jpg|jpeg|png|webp)$#', $service[1] )
-				? '<img src="' . esc_url( 'https://image.tmdb.org/t/p/w154' . $service[1] ) . '" alt="" width="154" height="154" loading="lazy" decoding="async">'
-				: '<b>' . esc_html( $service[0] ) . '</b>' )
-			. '</a>';
+function lunara_render_film_streams( $kinds, $film, $page, $room ) {
+	$list = array();
+	foreach ( array( 'stream' => '', 'free' => __( 'free', 'lunara-film' ), 'ads' => __( 'free with ads', 'lunara-film' ) ) as $kind => $pays ) {
+		foreach ( $kinds[ $kind ] ?? array() as $service ) {
+			$list[] = lunara_render_film_service(
+				$service,
+				$film,
+				$page,
+				( preg_match( '#^/[\w-]+\.(?:jpg|jpeg|png|webp)$#', $service[1] ) ? '<img src="' . esc_url( 'https://image.tmdb.org/t/p/w92' . $service[1] ) . '" srcset="' . esc_url( 'https://image.tmdb.org/t/p/w92' . $service[1] ) . ' 92w, ' . esc_url( 'https://image.tmdb.org/t/p/w154' . $service[1] ) . ' 154w" sizes="max(32px, 2.2vw)" alt="" width="92" height="92" loading="lazy" decoding="async">' : '' )
+					. '<b>' . esc_html( $service[0] ) . '</b>' . ( '' !== $pays ? '<small>' . esc_html( $pays ) . '</small>' : '' )
+			);
+		}
 	}
-	if ( $more ) {
-		/* translators: 1: number of services, 2: film. */
-		$html .= '<a class="lunara-where-more" href="' . esc_url( $page ) . '" target="_blank" rel="noopener noreferrer" aria-label="' . esc_attr( sprintf( __( '%1$s more services for %2$s', 'lunara-film' ), number_format_i18n( $more ), $film ) ) . '">+' . esc_html( number_format_i18n( $more ) ) . '</a>';
+	if ( ! $list ) {
+		return '';
 	}
-	return $html . '</span>';
+	return '<p class="lunara-where-streams"><span>' . esc_html__( 'Stream on', 'lunara-film' ) . '</span>' . implode( '', array_slice( $list, 0, $room ) ) . lunara_render_film_more( count( $list ) - $room, $film, $page ) . '</p>';
+}
+
+/** The stores that rent a film or sell it: two names, and the number of the others. */
+function lunara_render_film_stores( $kinds, $film, $page ) {
+	foreach ( array( 'both' => __( 'Rent or buy on', 'lunara-film' ), 'rent' => __( 'Rent on', 'lunara-film' ), 'buy' => __( 'Buy on', 'lunara-film' ) ) as $kind => $words ) {
+		if ( empty( $kinds[ $kind ] ) ) {
+			continue;
+		}
+		$html = '';
+		foreach ( array_slice( $kinds[ $kind ], 0, 2 ) as $service ) {
+			$html .= lunara_render_film_service( $service, $film, $page, esc_html( $service[0] ) );
+		}
+		return '<p class="lunara-where-stores"><span>' . esc_html( $words ) . '</span>' . $html . lunara_render_film_more( count( $kinds[ $kind ] ) - 2, $film, $page ) . '</p>';
+	}
+	return '';
 }
 
 /**
@@ -394,32 +415,27 @@ function lunara_render_film_services( $kind, $list, $film, $page ) {
  *
  * @param string $tt   IMDb number.
  * @param string $film Film.
- * @param bool   $line Whether there is room for one kind only: the one that costs a reader the least.
+ * @param bool   $line Whether there is room for one line only: the one that costs a reader the least.
  * @return string '' without a fresh answer, or when there is nothing to say on one line.
  */
 function lunara_render_film_where( $tt, $film, $line = false ) {
 	$where = lunara_film_where( $tt );
-	if ( ! $where || ( $line && ! $where['kinds'] ) ) {
+	if ( ! $where ) {
 		return '';
 	}
+	$streams = lunara_render_film_streams( $where['kinds'], $film, $where['page'], $line ? 2 : 4 );
+	$stores  = lunara_render_film_stores( $where['kinds'], $film, $where['page'] );
 	if ( $line ) {
-		$kind = array_key_first( $where['kinds'] );
-		return '<div class="lunara-where is-line">' . lunara_render_film_services( $kind, $where['kinds'][ $kind ], $film, $where['page'] ) . '</div>';
+		$html = '' !== $streams ? $streams : $stores;
+		return '' !== $html ? '<div class="lunara-where">' . $html . '</div>' : '';
 	}
 
-	$html = '';
-	if ( '' !== $where['theaters'] ) {
-		$html .= '<div class="lunara-where-group"><span class="lunara-where-kind">' . esc_html( $where['theaters'] ) . '</span>'
-			. '<a class="lunara-where-near" href="' . esc_url( 'https://www.fandango.com/search?q=' . rawurlencode( $film ) ) . '" target="_blank" rel="noopener noreferrer">' . esc_html__( 'Showtimes and tickets', 'lunara-film' ) . '</a></div>';
-	}
-	foreach ( $where['kinds'] as $kind => $list ) {
-		$html .= '<div class="lunara-where-group">' . lunara_render_film_services( $kind, $list, $film, $where['page'] ) . '</div>';
-	}
-	if ( '' !== $where['home'] || '' === $html ) {
-		$html .= '<div class="lunara-where-group"><span class="lunara-where-kind">' . esc_html( '' !== $where['home'] ? $where['home'] : __( 'No U.S. service has it now', 'lunara-film' ) ) . '</span></div>';
-	}
+	$theaters = '' === $where['theaters'] ? '' : '<p class="lunara-where-theaters"><span>' . esc_html( $where['theaters'] ) . '</span>'
+		. '<a href="' . esc_url( 'https://www.fandango.com/search?q=' . rawurlencode( $film ) ) . '" target="_blank" rel="noopener noreferrer">' . esc_html__( 'Showtimes and tickets', 'lunara-film' ) . '</a></p>';
+	$home     = '' !== $where['home'] ? $where['home'] : ( '' === $theaters . $streams . $stores ? __( 'No U.S. service has it now', 'lunara-film' ) : '' );
 
-	return '<div class="lunara-where" role="group" aria-label="' . esc_attr__( 'Where to watch', 'lunara-film' ) . '">' . $html
+	return '<div class="lunara-where" role="group" aria-label="' . esc_attr__( 'Where to watch', 'lunara-film' ) . '">' . $theaters . $streams . $stores
+		. ( '' !== $home ? '<p class="lunara-where-home"><span>' . esc_html( $home ) . '</span></p>' : '' )
 		. '<p class="lunara-where-source">' . sprintf(
 			/* translators: 1: day of the last check, 2: JustWatch, 3: TMDB, with a link. */
 			esc_html__( 'Checked %1$s. Data: %2$s, through %3$s.', 'lunara-film' ),

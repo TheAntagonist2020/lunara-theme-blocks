@@ -6,7 +6,8 @@
     const SCORES = 'lunara-scores'; // What this reader gave each film. Draw your line keeps its scores here too.
     const REST = 0.4;               // How long the last film stays, in steps.
     const QUIET = 140;              // A reader who does not scroll for this long has stopped.
-    const BLADE = 0.809;            // From the middle of five blades to the middle of a side, for a reach of 1.
+    const EDGE = 0.3;               // Where the soft edge of a companion comes to rest, from the left of the picture.
+    const TRACE = 0.11;             // How far an earlier companion makes room for the next one, on a wide screen.
     const LEAST = 450;              // A lower screen has no room for a picture and its words.
     const LOW = 620;                // Under this height the strip and the stars take less room.
     // The title gets smaller until the words leave room for the picture. In the end the text does too.
@@ -25,14 +26,24 @@
         return film + part(way - film, 0.3, 0.7);
     }
 
-    /** The aperture in the sign of Lunara Film: five blades around a point. */
-    function blades(x, y, reach, turn) {
-        return [0, 1, 2, 3, 4].map(function (blade) {
-            const angle = (blade * 72 - 90 - turn) * Math.PI / 180;
-            return [(x + Math.cos(angle) * reach).toFixed(1), (y + Math.sin(angle) * reach).toFixed(1)];
+    /**
+     * A lens, as in the sign of Lunara Film: five blades around a hole. The side of the hole that a blade makes
+     * goes on to the edge of the picture, and there the next blade lies over it.
+     */
+    function lens(x, y, reach, turn) {
+        const far = 4000 + reach, hole = [0, 1, 2, 3, 4].map(function (k) {
+            const angle = (k * 72 - 90 - turn) * Math.PI / 180;
+            return [x + Math.cos(angle) * reach, y + Math.sin(angle) * reach];
         });
+        const blades = hole.map(function (from, k) {
+            const to = hole[(k + 1) % 5], before = hole[(k + 4) % 5], side = Math.hypot(to[0] - from[0], to[1] - from[1]) || 1;
+            const ahead = [(to[0] - from[0]) / side, (to[1] - from[1]) / side], behind = [(from[0] - before[0]) / side, (from[1] - before[1]) / side];
+            const middle = [(from[0] + to[0]) / 2, (from[1] + to[1]) / 2], out = [ahead[1], -ahead[0]];
+            return { shape: [from, to, [to[0] + ahead[0] * far, to[1] + ahead[1] * far], [from[0] + behind[0] * far, from[1] + behind[1] * far]], light: [middle, [middle[0] + out[0] * 420, middle[1] + out[1] * 420]] };
+        });
+        return { hole: hole, blades: blades };
     }
-    function hole(points) { return 'polygon(' + points.map(function (point) { return point[0] + 'px ' + point[1] + 'px'; }).join(',') + ')'; }
+    function points(list, unit) { return list.map(function (point) { return point[0].toFixed(1) + unit + ' ' + point[1].toFixed(1) + unit; }).join(','); }
 
     /** What this browser keeps. A private window keeps nothing. */
     function recall() {
@@ -101,44 +112,63 @@
         const find = function (name) { return root.querySelector('.lunara-debrief-stage-' + name); };
         const screen = find('screen'), frame = find('parts'), thread = find('thread');
         const films = Array.from(root.querySelectorAll('.lunara-debrief-stage-part'), function (element) {
-            return { element: element, picture: element.querySelector('.lunara-debrief-stage-picture'), words: element.querySelector('.lunara-debrief-stage-words'), role: element.dataset.role };
+            return { element: element, picture: element.querySelector('.lunara-debrief-stage-picture'), words: element.querySelector('.lunara-debrief-stage-words'), title: element.querySelector('.lunara-debrief-stage-film'), role: element.dataset.role };
         });
         const buttons = Array.from(root.querySelectorAll('.lunara-debrief-stage-strip button')), last = films.length - 1;
         if (calm.matches || last < 1) return;
 
         const scrolls = root.dataset.lunaraDebriefStage === 'scroll' && stays(root);
         const career = films.findIndex(function (film) { return film.role === 'career'; });
-        const edge = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), line = edge.appendChild(document.createElementNS('http://www.w3.org/2000/svg', 'polygon'));
         let live = false, top = 0, step = 1, sizes = [], covers = [], beads = []; // What the layout gives.
         let way = 0, aim = 0, at = -1, open = 0, now = -1;                        // Where the reader is, where the stage goes, where it is, and how far it has come in.
-        let running = null, before = 0, quiet = null, glide = null;
+        let running = null, before = 0, quiet = null, glide = null, wide = true;
+        const iris = root.dataset.lens !== undefined && career > 0 ? blades(films[career].picture) : null;
 
-        edge.classList.add('lunara-debrief-stage-blades');
-        edge.setAttribute('aria-hidden', 'true');
+        /** The blades of the lens stand between the pictures and the words. */
+        function blades(picture) {
+            const make = function (name, parent) { return parent.appendChild(document.createElementNS('http://www.w3.org/2000/svg', name)); };
+            const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), list = [];
+            svg.classList.add('lunara-debrief-stage-iris');
+            svg.setAttribute('aria-hidden', 'true');
+            for (let k = 0; k < 5; k += 1) {
+                const light = make('linearGradient', svg), shape = make('polygon', svg);
+                light.id = 'lunara-debrief-blade-' + k;
+                light.setAttribute('gradientUnits', 'userSpaceOnUse');
+                [[0, 0.62], [1, 0.96]].forEach(function (stop) {
+                    const at = make('stop', light);
+                    at.setAttribute('offset', stop[0]);
+                    at.setAttribute('stop-opacity', stop[1]);
+                });
+                shape.setAttribute('fill', 'url(#' + light.id + ')');
+                list.push({ light: light, shape: shape });
+            }
+            picture.after(svg);
+            return { svg: svg, list: list };
+        }
 
         /** One screen, or the plain parts one below the other. */
         function turn(on) {
             live = on;
             root.classList.toggle('is-live', on);
             root.classList.toggle('is-pinned', on && scrolls);
-            if (on && career > 0 && !edge.isConnected) films[career].picture.after(edge);
             if (on) return;
-            edge.remove();
             films.forEach(function (film) {
                 film.picture.style.clipPath = film.picture.style.visibility = film.words.style.visibility = '';
+                film.picture.style.removeProperty('--edge');
                 film.element.style.removeProperty('--stage-fit');
                 film.element.classList.remove('is-tight');
             });
             now = -1;
         }
 
-        /** Whether the words of each film leave enough of the picture. */
+        /** Whether the words of each film leave enough of the picture. A title of more than two lines gets smaller first. */
         function fits(wide, room) {
             return films.every(function (film) {
                 return FITS.some(function (fit) {
                     film.element.style.setProperty('--stage-fit', fit[0]);
                     film.element.classList.toggle('is-tight', !!fit[1]);
-                    return film.words.offsetHeight <= room - (wide ? 24 : fit[1] ? 120 : Math.max(170, room * 0.3));
+                    const lines = Math.round(film.title.offsetHeight / parseFloat(window.getComputedStyle(film.title).lineHeight));
+                    return (lines < 3 || fit[0] < 0.7) && film.words.offsetHeight <= room - (wide ? 24 : fit[1] ? 120 : Math.max(170, room * 0.34));
                 });
             });
         }
@@ -149,7 +179,8 @@
             root.style.setProperty('--stage-top', top + 'px');
             turn(true);
             root.classList.toggle('is-low', screen.offsetHeight < LOW);
-            const wide = root.clientWidth >= 760, room = frame.offsetHeight;
+            const room = frame.offsetHeight;
+            wide = root.clientWidth >= 760;
             if (screen.offsetHeight < LEAST || !fits(wide, room)) {
                 turn(false);
                 return;
@@ -183,41 +214,51 @@
         }
 
         function draw() {
+            const come = films.map(function (film, k) { return k ? part(at, k - 0.85, k - 0.15) : 1; });
             let dim = 0, cover = covers[0];
             films.forEach(function (film, k) {
-                const come = k ? part(at, k - 0.85, k - 0.15) : 1, away = k && k < last ? part(at, k + 0.3, k + 0.8) : 0;
-                const say = (k ? part(at, k - 0.62, k - 0.1) : part(open, 0.55, 1)) * (k === last ? 1 : 1 - part(at, k + 0.04, k + 0.42));
-                const style = film.element.style;
-                if (k) dim = Math.max(dim, come);
-                if (k) cover += (covers[k] - covers[k - 1]) * come;
-                style.setProperty('--in', come.toFixed(4));
-                style.setProperty('--out', away.toFixed(3));
-                style.setProperty('--say', say.toFixed(3));
-                style.setProperty('--far', clamp((scrolls ? way : at) - k, -1, 1).toFixed(4));
-                film.picture.style.visibility = k && (!come || away === 1) ? 'hidden' : '';
-                film.words.style.visibility = say ? 'visible' : '';
-                if (k === career) {
-                    const x = sizes[k][0] * 0.62, y = sizes[k][1] / 2, points = blades(x, y, Math.hypot(sizes[k][0] - x, y) / BLADE * come, (1 - come) * 110 + 6);
-                    film.picture.style.clipPath = hole(points);
-                    line.setAttribute('points', points.join(' '));
-                    edge.style.visibility = come ? '' : 'hidden';
+                const opens = iris && k === career, w = sizes[k][0], h = sizes[k][1];
+                const say = (k ? part(at, k - 0.55, k - 0.1) : part(open, 0.55, 1)) * (k === last ? 1 : 1 - part(at, k + 0.04, k + 0.42));
+                const covered = k && k < last && !wide && come[k + 1] === 1; // A phone has no room for a third film.
+                if (k) {
+                    // The soft edge of the film comes from the right. When the next film comes, it moves on a little.
+                    let edge = opens ? EDGE : 1 - (1 - EDGE) * come[k];
+                    for (let next = k + 1; wide && next <= last; next += 1) edge -= TRACE * come[next];
+                    film.picture.style.setProperty('--edge', (edge * w).toFixed(1) + 'px');
+                    dim = Math.max(dim, come[k]);
+                    cover += (covers[k] - covers[k - 1]) * come[k];
+                    if (opens) turnLens(come[k], w, h, edge * w);
                 }
+                film.element.style.setProperty('--say', say.toFixed(3));
+                film.element.style.setProperty('--far', clamp((scrolls ? way : at) - k, -1, 1).toFixed(4));
+                film.picture.style.visibility = k && (!come[k] || covered) ? 'hidden' : '';
+                film.words.style.visibility = say ? 'visible' : '';
             });
-            const w = sizes[0][0], h = films[0].picture.offsetHeight, wide = part(open, 0, 1);
-            films[0].picture.style.clipPath = open < 1 ? hole(blades(w / 2, h / 2, Math.hypot(w, h) / 2 / BLADE * (0.1 + 0.9 * wide), (1 - open) * 80)) : '';
+            root.style.setProperty('--open', part(open, 0, 0.8).toFixed(3));
             root.style.setProperty('--dim', dim.toFixed(3));
-            root.style.setProperty('--fill', part(open, 0.5, 1).toFixed(3));
             root.style.setProperty('--stage-cover', cover.toFixed(1) + 'px');
 
             const film = Math.min(last, Math.floor(at)), more = film < last ? at - film : scrolls ? clamp((way - last) / REST, 0, 1) : 1;
             thread.style.setProperty('--way', (beads[film] + (beads[film + 1] - beads[film]) * more).toFixed(4));
             if (Math.round(at) === now) return;
             now = Math.round(at);
-            root.style.setProperty('--stage-now', now ? 'var(--stage-' + films[now].role + ')' : 'var(--stage-gold)');
             films.forEach(function (film, k) { film.element.classList.toggle('is-on', k === now); });
             buttons.forEach(function (button, k) {
                 button.parentElement.classList.toggle('is-on', k === now);
                 button.setAttribute('aria-pressed', String(k === now));
+            });
+        }
+
+        /** The lens opens on the last film. Its blades come first, and leave the picture as it opens. */
+        function turnLens(come, w, h, edge) {
+            const x = w * 0.64, y = h * 0.45, reach = Math.hypot(Math.max(x, w - x), h - y) / 0.809 * come * come, now = lens(x, y, reach, (1 - come) * 130);
+            films[career].picture.style.clipPath = come < 1 ? 'polygon(' + points(now.hole.map(function (point) { return [point[0] - edge, point[1]]; }), 'px') + ')' : '';
+            iris.svg.style.visibility = come && come < 1 ? '' : 'hidden';
+            iris.svg.style.opacity = part(come, 0, 0.3);
+            iris.list.forEach(function (blade, k) {
+                const light = now.blades[k].light;
+                blade.shape.setAttribute('points', points(now.blades[k].shape, ''));
+                ['x1', 'y1', 'x2', 'y2'].forEach(function (name, n) { blade.light.setAttribute(name, light[n >> 1][n % 2].toFixed(1)); });
             });
         }
 

@@ -314,6 +314,23 @@ function lunara_section_debrief_moves( $attrs = array() ) {
 	$debrief_title  = lunara_section_text( $attrs, 'title', $debrief_settings['moves']['title'] );
 	$debrief_kicker = lunara_section_text( $attrs, 'kicker', $debrief_settings['moves']['kicker'] );
 
+	// 5.10.0: a real Debrief shows the three moves. Without one that has four stills they are three cards.
+	$debrief_stage = lunara_render_debrief_stage(
+		lunara_debrief_stage_example(),
+		array(
+			'way'    => 'scroll',
+			'method' => array(
+				'title'  => '' !== $debrief_title ? $debrief_title : __( 'The Three Moves', 'lunara-film' ),
+				'kicker' => 'The Three Moves' !== $debrief_kicker ? $debrief_kicker : '',
+				'id'     => 'lunara-debrief-moves-title',
+				'roles'  => $debrief_roles,
+			),
+		)
+	);
+	if ( '' !== $debrief_stage ) {
+		return '<section class="lunara-debrief-moves has-stage" aria-labelledby="lunara-debrief-moves-title" data-lunara-site-studio-section="moves">' . $debrief_stage . '</section>';
+	}
+
 	ob_start();
 	?>
 	<section class="lunara-debrief-moves" aria-labelledby="lunara-debrief-moves-title" data-lunara-site-studio-section="moves">

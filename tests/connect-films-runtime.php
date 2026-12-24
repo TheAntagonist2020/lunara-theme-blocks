@@ -501,6 +501,15 @@ same( $plan( static fn() => lunara_connect_films_on_meta( 1, 101, 'theme_echo_no
 same( $plan( static fn() => lunara_connect_films_on_meta( 1, 101, '_edit_lock' ) ), false, 'An open editor plans nothing' );
 same( $plan( static fn() => lunara_connect_films_on_meta( 1, 5000, '_lunara_theme_echo' ) ), false, 'An article plans nothing' );
 same( $plan( 'lunara_connect_films_ensure' ), false, 'A finished map plans nothing' );
+$GLOBALS['web']['options'][ LUNARA_CONNECT_FILMS_OPTION ]['format'] = LUNARA_CONNECT_FILMS_READS;
+same( array( (bool) lunara_connect_films_state(), $plan( 'lunara_connect_films_ensure' ) ), array( true, 0 ), 'The map of the last release stays on the page while a new one is planned' );
+$GLOBALS['web']['options'][ LUNARA_CONNECT_FILMS_OPTION ]['format'] = LUNARA_CONNECT_FILMS_FORMAT;
+
+// A note does not say its film a second time.
+foreach ( array( 'Fargo (1996) tt0116282. Snow &amp; blood.', 'Fargo | IMDB: tt0116282 — Snow &amp; blood.', 'fargo (Coen, 1996), tt0116282: Snow &amp; blood.', 'Snow &amp; blood.' ) as $note ) {
+	same( lunara_connect_films_note( $note, 'Fargo' ), 'Snow &amp; blood.', 'The note alone: ' . $note );
+}
+same( lunara_connect_films_note( 'Fargo (1996) is colder. See tt0116282.', 'Fargo' ), 'Fargo (1996) is colder. See tt0116282.', 'A sentence about the film stays complete' );
 
 // 10. A build does only the new work, and the map keeps its shape.
 $first = lunara_connect_films_state();

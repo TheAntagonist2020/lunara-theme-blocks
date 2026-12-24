@@ -2,10 +2,9 @@
  * The Debrief on one stage (5.10.0): the verdict on a film, and the three films
  * that speak with it.
  *
- * The still of the reviewed film stays on the screen, and each companion comes to
- * it with its own edge: the Theme Echo melts into it, the Counter Program stands
- * against it with a hard cut, and the Career Context opens inside it like the
- * aperture in the sign of Lunara Film. The reader turns the film by scrolling.
+ * All films stand in one frame. The verdict fades in, and each companion dissolves
+ * into it, so every film is in conversation with the others. Nothing else moves,
+ * and gold is the only color. The reader turns the film by scrolling.
  *
  * Without JavaScript, on paper, and for a reader who asked for less motion, the
  * same parts stand one below the other.
@@ -15,9 +14,6 @@
 	--stage-ink: var(--lunara-canvas-heading, #f4efe3);
 	--stage-muted: var(--lunara-canvas-body, #bcc5cf);
 	--stage-gold: var(--lunara-canvas-accent, #e0c481);
-	--stage-theme: #e0c481;                 /* The same three colors as on the film map. */
-	--stage-counter: #df866c;
-	--stage-career: #8fb5db;
 	--stage-ui: var(--lunara-font-ui, "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif);
 	--stage-display: var(--lunara-font-display, Georgia, serif);
 	--stage-serif: var(--lunara-font-body, Georgia, serif);
@@ -26,11 +22,11 @@
 	--stage-top: 0px;                       /* Where a header that stays on the screen ends. The script measures it. */
 	--stage-screen: calc(100vh - var(--stage-top));
 	--stage-screen: calc(100svh - var(--stage-top));
-	--stage-role: var(--stage-gold);
 	--stage-title: clamp(2.5rem, 1.3rem + 4.4vw, 6rem);
 	--stage-text: clamp(1.0625rem, .98rem + .3vw, 1.25rem);
 	--stage-small: .9375rem;
-	--stage-star: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2l3.100 6.300 6.900 1-5 4.900 1.200 6.900L12 17.800l-6.200 3.300L7 14.200 2 9.300l6.900-1z'/%3E%3C/svg%3E");
+	--stage-star: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2.200l2.900 6.200 6.700.8-5 4.600 1.300 6.700L12 17.200l-5.900 3.300 1.300-6.700-5-4.600 6.700-.8z'/%3E%3C/svg%3E");
+	--stage-star-line: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2.200l2.900 6.200 6.700.8-5 4.600 1.300 6.700L12 17.200l-5.900 3.300 1.300-6.700-5-4.600 6.700-.8z' fill='none' stroke='%23000' stroke-width='1.1'/%3E%3C/svg%3E");
 	container: lunara-debrief-stage / inline-size;
 	position: relative;
 	box-sizing: border-box;
@@ -73,10 +69,6 @@ html body.single-review .lunara-review-single-page.lunara-review-single-page {
 
 /* ---- One part: a picture and its words ---- */
 
-.lunara-debrief-stage .is-theme { --stage-role: var(--stage-theme); }
-.lunara-debrief-stage .is-counter { --stage-role: var(--stage-counter); }
-.lunara-debrief-stage .is-career { --stage-role: var(--stage-career); }
-
 .lunara-debrief-stage-picture {
 	position: relative;
 	margin: 0;
@@ -107,7 +99,7 @@ html body.single-review .lunara-review-single-page.lunara-review-single-page {
 }
 
 /* The pages of the site give their own size and color to headings, words and links, partly with !important. */
-.lunara-debrief-stage:not(#lunara) :is(h2, h3, p) {
+.lunara-debrief-stage:not(#lunara) :is(h2, h3, h4, p) {
 	max-width: none;
 	margin: 0;
 	padding: 0;
@@ -115,14 +107,9 @@ html body.single-review .lunara-review-single-page.lunara-review-single-page {
 	text-transform: none;
 }
 
-.lunara-debrief-stage:not(#lunara) .lunara-debrief-stage-kicker {
+.lunara-debrief-stage:not(#lunara) :is(.lunara-debrief-stage-kicker, .lunara-debrief-stage-role) {
 	color: var(--stage-gold) !important;
 	font: 600 var(--stage-small)/1.4 var(--stage-ui) !important;
-}
-
-.lunara-debrief-stage:not(#lunara) .lunara-debrief-stage-role {
-	color: var(--stage-role) !important;
-	font: 700 var(--stage-small)/1.4 var(--stage-ui) !important;
 }
 
 .lunara-debrief-stage:not(#lunara) .lunara-debrief-stage-question {
@@ -185,189 +172,148 @@ html body.single-review .lunara-review-single-page.lunara-review-single-page {
 }
 
 .lunara-debrief-stage:not(#lunara) .lunara-debrief-stage-links a:first-of-type {
-	color: var(--stage-role) !important;
+	color: var(--stage-gold) !important;
 }
 
-/* ---- Where a film plays now: the logos of the services, by what the reader pays ---- */
+/* ---- Where a film plays now: the services with their logos, and the stores as words ---- */
 
 .lunara-where {
-	--where-logo: clamp(44px, 3.2vw, 128px);
-	display: flex;
-	flex-wrap: wrap;
-	gap: 12px clamp(20px, 2.2vw, 72px);
-	margin-top: 18px;
+	margin-top: 14px;
 }
 
-.lunara-debrief-stage:not(#lunara) .lunara-where :is(span, b) {
-	font: 600 var(--stage-small)/1.3 var(--stage-ui) !important;
+.lunara-debrief-stage:not(#lunara) .lunara-where p {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0 clamp(14px, 1.1vw, 36px);
+	color: var(--stage-muted) !important;
+	font: 500 var(--stage-small)/1.3 var(--stage-ui) !important;
+}
+
+.lunara-debrief-stage:not(#lunara) .lunara-where :is(a, b, span, small) {
+	font: inherit !important;
 	letter-spacing: 0;
 	text-transform: none;
 }
 
-.lunara-where-kind {
-	color: var(--stage-muted);
-}
-
-.lunara-where.is-line {
-	margin: 0;
-}
-
-.lunara-where-group,
-.lunara-where.is-line {
-	position: relative; /* The name of a service takes the place of the label. */
-	display: flex;
-	flex-direction: column;
-	align-items: flex-start;
-	gap: 6px;
-}
-
-.lunara-where-services {
-	display: flex;
-	gap: clamp(6px, .55vw, 20px);
-}
-
 .lunara-debrief-stage:not(#lunara) .lunara-where a {
-	display: grid;
-	place-items: center;
+	display: inline-flex;
+	align-items: center;
+	gap: .6em;
+	min-height: max(44px, 2.6em);
 	border: 0;
 	background: none;
 	color: var(--stage-ink) !important;
-	font: 600 var(--stage-small)/1.3 var(--stage-ui) !important;
+	font-weight: 600 !important;
 	text-decoration: none !important;
 }
 
-.lunara-debrief-stage:not(#lunara) .lunara-where-services a {
-	min-width: var(--where-logo);
-	height: var(--where-logo);
+.lunara-debrief-stage:not(#lunara) .lunara-where small {
+	color: var(--stage-muted);
+	font-weight: 500 !important;
 }
 
-.lunara-where-services img {
+.lunara-where img {
 	display: block;
-	width: var(--where-logo);
-	height: var(--where-logo);
-	max-width: none;
+	width: max(32px, 2.1em);
+	height: auto;
+	aspect-ratio: 1;
 	margin: 0;
 	border-radius: 0;
-	outline: 1px solid color-mix(in srgb, var(--stage-ink) 20%, transparent); /* Some logos are as dark as the page. */
+	outline: 1px solid color-mix(in srgb, var(--stage-ink) 18%, transparent); /* Some logos are as dark as the page. */
 	outline-offset: -1px;
 	box-shadow: none;
 	object-fit: cover;
-	transition: transform .3s cubic-bezier(.2, .8, .2, 1);
 }
 
-.lunara-where-services b {
-	padding-inline: 10px;
-	white-space: nowrap;
-}
-
-.lunara-debrief-stage:not(#lunara) .lunara-where .lunara-where-more {
-	background: color-mix(in srgb, var(--stage-ink) 14%, transparent);
-	font-variant-numeric: tabular-nums;
-}
-
-.lunara-where-services a::after {
-	content: attr(data-name);
-	position: absolute;
-	inset: 0 auto auto 0;
-	color: var(--stage-ink);
-	white-space: nowrap;
-	opacity: 0;
-	pointer-events: none;
-}
-
-.lunara-where-services a:focus-visible::after { opacity: 1; }
-.lunara-where-kind:has(+ .lunara-where-services a[data-name]:focus-visible) { opacity: 0; }
-
-.lunara-debrief-stage:not(#lunara) .lunara-where .lunara-where-near {
-	min-height: var(--where-logo);
-	padding: 0 clamp(16px, 1.3vw, 44px);
+.lunara-debrief-stage:not(#lunara) .lunara-where-theaters a {
+	margin: 6px 0;
+	padding: 0 1.2em;
 	background: var(--stage-gold);
 	color: var(--stage-ground) !important;
 }
 
-.lunara-debrief-stage:not(#lunara) .lunara-where-source {
-	flex: 1 1 100%;
-	color: var(--stage-muted) !important;
-	font: 400 max(.8125rem, calc(var(--stage-small) * .86))/1.35 var(--stage-ui) !important;
+.lunara-debrief-stage:not(#lunara) .lunara-where .lunara-where-source {
+	display: block;
+	margin-top: 4px;
+	font-size: max(.8125rem, calc(var(--stage-small) * .86)) !important;
 }
 
 .lunara-debrief-stage:not(#lunara) .lunara-where-source a {
 	display: inline;
 	color: inherit !important;
-	font: inherit !important;
+	font-weight: 500 !important;
 	text-decoration: underline 1px !important;
 	text-underline-offset: .2em;
 }
 
-/* A companion has one line: where it plays, and the ways on. */
+/* Where a companion plays, and the ways on. */
 .lunara-debrief-stage-ways {
-	display: flex;
-	flex-wrap: wrap;
-	align-items: flex-end;
-	gap: 0 clamp(20px, 2.2vw, 72px);
-	margin-top: 14px;
+	margin-top: 12px;
+}
+
+.lunara-debrief-stage:not(#lunara) .lunara-debrief-stage-ways > * {
+	margin-top: 0;
 }
 
 /* ---- The verdict: the score of Lunara Film, and the score of the reader ---- */
 
-.lunara-debrief-stage-stars {
-	--size: clamp(48px, 5vw, 200px);
-	position: relative;
-	display: block;
-	width: calc(var(--size) * 5);
-	height: var(--size);
+.lunara-debrief-stage-verdict {
+	--size: clamp(30px, 2.3vw, 80px);
 	margin-top: 12px;
-	background: color-mix(in srgb, var(--stage-ink) 24%, transparent);
-	-webkit-mask: var(--stage-star) 0 50% / 20% 100% repeat-x;
-	mask: var(--stage-star) 0 50% / 20% 100% repeat-x;
 }
 
-.lunara-debrief-stage-stars::before {
+.lunara-debrief-stage-verdict > :not([hidden]) {
+	display: flex;
+	align-items: center;
+	gap: clamp(14px, 1.1vw, 36px);
+}
+
+.lunara-debrief-stage:not(#lunara) .lunara-debrief-stage-verdict :is(p, div, p > span, .lunara-debrief-stage-say) {
+	color: var(--stage-muted) !important;
+	font: 500 var(--stage-small)/1.3 var(--stage-ui) !important;
+}
+
+.lunara-debrief-stage-stars {
+	position: relative;
+	display: block;
+	flex: none;
+	width: calc(var(--size) * 5);
+	height: var(--size);
+}
+
+/* The outline of five stars, and the score inside it. */
+.lunara-debrief-stage-stars::before,
+.lunara-debrief-stage-stars::after {
 	content: "";
 	position: absolute;
 	inset: 0;
-	background: var(--stage-gold);
-	transform: scaleX(calc(var(--score) / 5 * var(--fill, 1)));
-	transform-origin: 0 50%;
+	background: var(--star-ink, var(--stage-gold));
+	-webkit-mask: var(--stage-star-line) 0 50% / 20% auto repeat-x;
+	mask: var(--stage-star-line) 0 50% / 20% auto repeat-x;
+	opacity: .62;
 }
 
-.lunara-debrief-stage-own,
-.lunara-debrief-stage-own > span {
-	font: 500 var(--stage-small)/1.35 var(--stage-ui);
+.lunara-debrief-stage-stars::after {
+	-webkit-mask-image: var(--stage-star);
+	mask-image: var(--stage-star);
+	clip-path: inset(0 calc(100% - var(--score) * 20%) 0 0);
+	opacity: 1;
 }
 
-.lunara-debrief-stage-own:not([hidden]) {
-	display: flex;
-	align-items: center;
-	gap: clamp(14px, 1.3vw, 44px);
-	margin-top: 6px;
-	color: var(--stage-muted);
-}
-
-.lunara-debrief-stage-own .lunara-debrief-stage-slide {
-	--size: clamp(34px, 2.8vw, 92px);
+.lunara-debrief-stage-slide {
 	position: relative;
+	display: grid;
+	align-items: center;
 	flex: none;
-	width: calc(var(--size) * 5);
 	height: max(44px, var(--size));
 	cursor: pointer;
 	touch-action: pan-y;
 }
 
 .lunara-debrief-stage-slide .lunara-debrief-stage-stars {
-	position: absolute;
-	inset: 0;
-	width: auto;
-	height: auto;
-	margin: 0;
-	-webkit-mask-size: 20% auto;
-	mask-size: 20% auto;
-	background: color-mix(in srgb, var(--stage-ink) 32%, transparent);
+	--star-ink: var(--stage-ink);
 	pointer-events: none;
-}
-
-.lunara-debrief-stage-slide .lunara-debrief-stage-stars::before {
-	background: var(--stage-ink);
 }
 
 .lunara-debrief-stage-slide input {
@@ -426,13 +372,18 @@ html body.single-review .lunara-review-single-page.lunara-review-single-page {
 
 .lunara-debrief-stage-strip .is-on img {
 	filter: none;
-	transform: translateY(-10px);
+	transform: translateY(-8px);
+}
+
+.lunara-debrief-stage-strip .is-on b {
+	color: var(--stage-gold);
 }
 
 .lunara-debrief-stage-strip b {
 	display: block;
-	color: var(--stage-role);
-	font: 700 var(--stage-small)/1.3 var(--stage-ui);
+	color: var(--stage-muted);
+	font: 500 var(--stage-small)/1.3 var(--stage-ui);
+	transition: color .35s;
 }
 
 .lunara-debrief-stage-strip i {
@@ -448,14 +399,12 @@ html body.single-review .lunara-review-single-page.lunara-review-single-page {
 }
 
 @media (hover: hover) {
-	.lunara-debrief-stage-strip button:hover img { filter: none; transform: translateY(-10px); }
+	.lunara-debrief-stage-strip button:hover img { filter: none; transform: translateY(-8px); }
 	.lunara-debrief-stage-strip button:hover i { color: var(--stage-ink); }
-	.lunara-debrief-stage:not(#lunara) .lunara-debrief-stage-film a:hover { color: var(--stage-role) !important; }
+	.lunara-debrief-stage:not(#lunara) .lunara-debrief-stage-film a:hover { color: var(--stage-gold) !important; }
 	.lunara-debrief-stage:not(#lunara) .lunara-debrief-stage-links a:hover { text-decoration-color: currentColor !important; }
-	.lunara-where-services a:hover > img { transform: translateY(-5px); }
-	.lunara-where-services a:hover::after { opacity: 1; }
-	.lunara-where-kind:has(+ .lunara-where-services a[data-name]:hover) { opacity: 0; }
-	.lunara-debrief-stage:not(#lunara) .lunara-where .lunara-where-near:hover { background: var(--stage-ink); }
+	.lunara-debrief-stage:not(#lunara) .lunara-where p:not(.lunara-where-theaters) a:hover { color: var(--stage-gold) !important; }
+	.lunara-debrief-stage:not(#lunara) .lunara-where-theaters a:hover { background: var(--stage-ink); }
 }
 
 .lunara-debrief-stage :is(a, button):focus-visible {
@@ -552,7 +501,6 @@ html body.single-review .lunara-review-single-page .lunara-debrief-stage-after a
 		inset: 0;
 		aspect-ratio: auto;
 		background: none;
-		opacity: calc(1 - var(--out, 0));
 	}
 
 	/* While the reader scrolls, each still moves a little, also when the film stays. */
@@ -560,7 +508,11 @@ html body.single-review .lunara-review-single-page .lunara-debrief-stage-after a
 		transform: translateX(calc(var(--far, 0) * -3%)) scale(1.07);
 	}
 
-	/* The reviewed film goes to the left half of the screen and gets darker. */
+	/* The verdict fades in. When a companion comes, the reviewed film goes to the left half of the screen and gets darker. */
+	.is-live .is-own .lunara-debrief-stage-picture {
+		opacity: max(.01, var(--open, 1));
+	}
+
 	.is-live .is-own .lunara-debrief-stage-picture img {
 		filter: brightness(calc(1 - .3 * var(--dim, 0)));
 		transform: translateX(calc(var(--dim, 0) * -20%)) scale(1.03);
@@ -592,65 +544,40 @@ html body.single-review .lunara-review-single-page .lunara-debrief-stage-after a
 	}
 
 	.is-live .lunara-debrief-stage-words > * {
-		--show: clamp(0, calc(var(--say, 0) * 2 - var(--late, 0)), 1);
-		opacity: var(--show);
-		transform: translateY(calc((1 - var(--show)) * var(--rise, 22px)));
+		opacity: var(--say, 0);
+		transform: translateY(calc((1 - var(--say, 0)) * 12px));
 	}
-
-	.is-live .lunara-debrief-stage-words > :nth-child(2) { --late: .2; }
-	.is-live .lunara-debrief-stage-words > :nth-child(3) { --late: .4; --rise: 44px; }
-	.is-live .lunara-debrief-stage-words > :nth-child(4) { --late: .7; }
-	.is-live .lunara-debrief-stage-words > :nth-child(5) { --late: 1; }
-
-	/* The logos come one after the other. */
-	.is-live .lunara-where-services a > *,
-	.is-live .lunara-where-more {
-		--come: clamp(0, calc(var(--say, 0) * 4 - 2.2 - var(--turn, 0) * .22), 1);
-		opacity: var(--come);
-	}
-
-	.is-live .lunara-where-services a > * { translate: 0 calc((1 - var(--come)) * 70%); }
-	.is-live .lunara-where-services a:nth-child(2) { --turn: 1; }
-	.is-live .lunara-where-services a:nth-child(3) { --turn: 2; }
-	.is-live .lunara-where-services a:nth-child(4) { --turn: 3; }
-	.is-live .lunara-where-services a:nth-child(5) { --turn: 4; }
 
 	/* A long note on a small screen: smaller words, and the question of the part leaves. */
 	.is-live .is-tight { --stage-text: 1rem; }
 	.lunara-debrief-stage.is-live:not(#lunara) .is-tight .lunara-debrief-stage-question { display: none; }
 
-	/* Theme Echo: the two films melt into each other. */
-	.is-live .is-theme .lunara-debrief-stage-picture {
-		--from: calc(100% - var(--in, 0) * 78%);
-		inset: 0 0 0 20%;
-		-webkit-mask-image: linear-gradient(90deg, transparent var(--from), #000 calc(var(--from) + 34%));
-		mask-image: linear-gradient(90deg, transparent var(--from), #000 calc(var(--from) + 34%));
+	/*
+	 * A companion dissolves into the frame from the right, and the other films stay in it. Its soft edge moves, and
+	 * its picture stands still: the box goes to one side, and the picture in it goes back by the same length.
+	 */
+	.is-live .lunara-debrief-stage-part:not(.is-own) .lunara-debrief-stage-picture {
+		transform: translateX(var(--edge, 100%));
+		-webkit-mask-image: linear-gradient(90deg, transparent, rgba(0, 0, 0, .12) 6%, rgba(0, 0, 0, .5) 16%, rgba(0, 0, 0, .88) 26%, #000 33%);
+		mask-image: linear-gradient(90deg, transparent, rgba(0, 0, 0, .12) 6%, rgba(0, 0, 0, .5) 16%, rgba(0, 0, 0, .88) 26%, #000 33%);
 	}
 
-	/* Counter Program: a hard cut. */
-	.is-live .is-counter .lunara-debrief-stage-picture {
-		inset: 0 0 0 50%;
-		border-left: 3px solid var(--stage-counter);
-		overflow: hidden;
-		transform: translateX(calc((1 - var(--in, 0)) * 100%));
-	}
-
-	/* Career Context: the aperture opens. */
-	.is-live .is-career .lunara-debrief-stage-picture {
-		inset: 0 0 0 22%;
-	}
-
-	.lunara-debrief-stage-blades {
+	.is-live .lunara-debrief-stage-part:not(.is-own) .lunara-debrief-stage-picture img {
 		position: absolute;
 		inset: 0 0 0 22%;
 		width: 78%;
-		height: 100%;
-		fill: none;
-		stroke: var(--stage-career);
-		stroke-width: 3px;
-		-webkit-mask-image: linear-gradient(0deg, transparent 38%, #000 68%); /* The line stops before the words. */
-		mask-image: linear-gradient(0deg, transparent 38%, #000 68%);
+		transform: translateX(calc(var(--edge, 100%) * -1 + var(--far, 0) * -3%)) scale(1.07);
 	}
+
+	/* The lens: its blades cover the other films while it opens on the last one. */
+	.lunara-debrief-stage-iris {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+	}
+
+	.lunara-debrief-stage-iris stop { stop-color: var(--stage-ground); }
 
 	.is-live .lunara-debrief-stage-strip {
 		position: relative;
@@ -681,27 +608,14 @@ html body.single-review .lunara-review-single-page .lunara-debrief-stage-after a
 		content: "";
 		position: absolute;
 		inset: 0;
-		background: var(--stage-now, var(--stage-gold));
 		width: calc(var(--way, 0) * 100%);
-		transition: background-color .35s;
+		background: var(--stage-gold);
 	}
 
 	@container lunara-debrief-stage (max-width: 759px) {
 		/* The verdict has fewer words, so its picture is higher. The ground comes up with the first companion. */
-		.is-live .lunara-debrief-stage-picture,
-		.is-live :is(.is-theme, .is-career) .lunara-debrief-stage-picture {
+		.is-live .lunara-debrief-stage-picture {
 			inset: 0 0 var(--stage-low, 50%) 0;
-		}
-
-		.is-live .is-counter .lunara-debrief-stage-picture {
-			inset: 0 0 var(--stage-low, 50%) 42%;
-		}
-
-		.lunara-debrief-stage-blades {
-			inset: 0;
-			width: 100%;
-			-webkit-mask-image: linear-gradient(0deg, transparent var(--stage-cover, 50%), #000 calc(var(--stage-cover, 50%) + 120px));
-			mask-image: linear-gradient(0deg, transparent var(--stage-cover, 50%), #000 calc(var(--stage-cover, 50%) + 120px));
 		}
 
 		.is-live .lunara-debrief-stage-parts::after {
@@ -718,28 +632,28 @@ html body.single-review .lunara-review-single-page .lunara-debrief-stage-after a
 			padding-block: 12px 10px;
 		}
 
-		.lunara-debrief-stage-strip button {
-			flex-direction: column;
-			align-items: flex-start;
-			gap: 5px;
-		}
-
-		.lunara-debrief-stage-strip i {
+		/* A companion has more to say than room, so its services are words. */
+		.is-live .lunara-debrief-stage-ways .lunara-where img {
 			display: none;
 		}
 
-		.lunara-debrief-stage-strip b {
-			font-size: .8125rem;
-			line-height: 1.2;
+		/* The words above the strip name the part already, so here it has only its posters. */
+		.lunara-debrief-stage-strip img {
+			width: 44px;
+		}
+
+		.lunara-debrief-stage-strip button > span {
+			position: absolute;
+			width: 1px;
+			height: 1px;
+			overflow: hidden;
+			clip-path: inset(50%);
+			white-space: nowrap;
 		}
 
 		.lunara-debrief-stage-strip .is-on img {
 			transform: translateY(-6px);
 		}
-
-		/* The lowest screens: smaller stars, and the strip has only its posters. */
-		.is-low .lunara-debrief-stage-verdict > .lunara-debrief-stage-stars { --size: 36px; }
-		.is-low .lunara-debrief-stage-strip b { display: none; }
 	}
 }
 

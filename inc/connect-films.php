@@ -32,8 +32,11 @@ const LUNARA_CONNECT_FILMS_ENDS   = 'lunara_connect_films_ends';
 const LUNARA_CONNECT_FILMS_EVENT  = 'lunara_connect_films_build';
 const LUNARA_CONNECT_FILMS_BLOCK  = 'lunara/connect-films';
 
-/** Raise this when the files, or what is in them, change shape: they are then built again. */
-const LUNARA_CONNECT_FILMS_FORMAT = 1;
+/** Raise this when the files, or what is in them, change: they are then built again. */
+const LUNARA_CONNECT_FILMS_FORMAT = 2;
+
+/** The oldest files that the pages still read. They stay on the site until the new ones are there. */
+const LUNARA_CONNECT_FILMS_READS = 1;
 
 /**
  * What one step along the thread costs. A Debrief note is the shortest way, then
@@ -62,7 +65,7 @@ function lunara_connect_films_folder() {
 /** @return array<string,mixed> The build visitors get; empty before the first one. */
 function lunara_connect_films_state() {
 	$state = get_option( LUNARA_CONNECT_FILMS_OPTION );
-	return is_array( $state ) && ! empty( $state['list'] ) && LUNARA_CONNECT_FILMS_FORMAT === $state['format'] ? $state : array();
+	return is_array( $state ) && ! empty( $state['list'] ) && LUNARA_CONNECT_FILMS_READS <= $state['format'] ? $state : array();
 }
 
 /**
@@ -95,16 +98,18 @@ add_action( 'deleted_post_meta', 'lunara_connect_films_on_meta', 10, 3 );
 
 /** The first build, and a new one after the format changed. One that could not be written waits a day. */
 function lunara_connect_films_ensure() {
-	if ( lunara_connect_films_state() ) {
-		return;
-	}
 	$state = get_option( LUNARA_CONNECT_FILMS_OPTION );
-	if ( is_array( $state ) && LUNARA_CONNECT_FILMS_FORMAT === $state['format'] && $state['failed'] > time() - DAY_IN_SECONDS ) {
+	if ( is_array( $state ) && LUNARA_CONNECT_FILMS_FORMAT === $state['format'] && ( $state['list'] || $state['failed'] > time() - DAY_IN_SECONDS ) ) {
 		return;
 	}
 	lunara_connect_films_schedule( 0 );
 }
 add_action( 'init', 'lunara_connect_films_ensure', 111 );
+
+/** @return string A note without the title, the year and the IMDb number that some notes begin with. The film stands above its note already. */
+function lunara_connect_films_note( $note, $title ) {
+	return trim( (string) preg_replace( '/^\s*' . preg_quote( $title, '/' ) . '\s*\(?(?:[^()]*?\d{4})?\)?\s*[|,.:;\x{2013}\x{2014}-]*\s*(?:IMDb\s*:?\s*)?tt\d{6,10}\s*[|,.:;\x{2013}\x{2014}-]*\s*/iu', '', $note ) );
+}
 
 /**
  * The three films that a review prints under its Debrief: its linked films with
@@ -122,11 +127,12 @@ function lunara_connect_films_pairings( $review_id ) {
 		if ( $movie <= 0 || '' === $note || 'movie' !== get_post_type( $movie ) || 'publish' !== get_post_status( $movie ) ) {
 			break;
 		}
+		$title    = trim( wp_strip_all_tags( get_the_title( $movie ) ) );
 		$linked[] = array(
 			'tt'    => strtolower( trim( (string) get_post_meta( $movie, 'imdb_title_id', true ) ) ),
-			'title' => trim( wp_strip_all_tags( get_the_title( $movie ) ) ),
+			'title' => $title,
 			'year'  => (int) get_post_meta( $movie, 'release_year', true ),
-			'note'  => $note,
+			'note'  => lunara_connect_films_note( $note, $title ),
 		);
 	}
 	if ( 3 === count( $linked ) ) {
@@ -152,7 +158,7 @@ function lunara_connect_films_pairings( $review_id ) {
 			'tt'    => $data['tt'],
 			'title' => $title,
 			'year'  => (int) $year,
-			'note'  => trim( wp_strip_all_tags( $data['note'] ) ),
+			'note'  => lunara_connect_films_note( wp_strip_all_tags( $data['note'] ), $title ),
 		);
 	}
 	return $pairings;
