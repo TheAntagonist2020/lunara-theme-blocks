@@ -120,6 +120,7 @@ require_once $lunara_inc . 'hero-delivery.php';
 // compatible responsive set.
 require_once $lunara_inc . 'journal-archive-media.php';
 require_once $lunara_inc . 'image-framing.php';
+require_once $lunara_inc . 'home-opening.php'; // Home: the position of the lead image, the hero's height, the space between sections (5.7.1).
 
 // Layer 11 — Modular Essay Builder (Design Spec §12): renders the essay
 // modules stored in post meta after essay content. It calls no field plugin.
