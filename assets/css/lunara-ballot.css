@@ -1215,7 +1215,7 @@ body .lunara-home-section.lunara-ballot[data-lunara-ballot]:not(#lunara) {
 	}
 
 	.lunara-ballot-told {
-		--pair: calc(var(--fit, 1) * min(var(--ballot-pair), (var(--ballot-wall) - 3 * 1.42 * var(--ballot-said) - 2.7 * var(--ballot-film) - 1.28 * var(--ballot-call) - var(--ballot-gap) - 26px) / 1.5));
+		--pair: calc(var(--fit, 1) * min(var(--ballot-pair), var(--more, 1) * (var(--ballot-wall) - 3 * 1.42 * var(--ballot-said) - 2.7 * var(--ballot-film) - 1.28 * var(--ballot-call) - var(--ballot-gap) - 26px) / 1.5)); /* The script fits them to the room that the words leave. */
 		grid-template-columns: repeat(2, var(--pair));
 		column-gap: clamp(18px, 2cqw, 60px);
 		align-content: start;
@@ -1226,7 +1226,7 @@ body .lunara-home-section.lunara-ballot[data-lunara-ballot]:not(#lunara) {
 	}
 
 	.lunara-ballot-told.is-one {
-		--pair: calc(var(--fit, 1) * min(24cqw, (var(--ballot-wall) - 4 * 1.42 * var(--ballot-said) - var(--ballot-gap) - 14px) / 1.5));
+		--pair: calc(var(--fit, 1) * min(24cqw, var(--more, 1) * (var(--ballot-wall) - 4 * 1.42 * var(--ballot-said) - var(--ballot-gap) - 14px) / 1.5));
 	}
 
 	.lunara-ballot-foot {
@@ -1446,8 +1446,7 @@ body .lunara-home-section.lunara-ballot[data-lunara-ballot]:not(#lunara) {
 }
 
 @container lunara-ballot (min-width: 550px) {
-	.is-tight .lunara-ballot-told { /* The posters get a little smaller, and the words can be wider than they are. */
-		--fit: .94;
+	.is-tight .lunara-ballot-told { /* The words can be wider than the posters. */
 		--column: calc(1.45 * var(--pair));
 		grid-template-columns: repeat(2, minmax(var(--pair), var(--column)));
 	}
@@ -1487,12 +1486,8 @@ body .lunara-home-section.lunara-ballot[data-lunara-ballot]:not(#lunara) {
 		max-width: none !important;
 	}
 
-	.is-tight .lunara-ballot-told {
-		--fit: 1; /* The posters are small here. They give room only when the script needs it. */
-	}
-
 	.lunara-ballot-told.lunara-ballot-told {
-		--pair: calc(var(--fit, 1) * (var(--ballot-wall) - 134px) / 1.5);
+		--pair: calc(var(--fit, 1) * var(--more, 1) * (var(--ballot-wall) - 134px) / 1.5);
 		--column: calc(1.9 * var(--pair));
 		grid-template-columns: repeat(2, minmax(var(--pair), var(--column)));
 		max-width: 60%;

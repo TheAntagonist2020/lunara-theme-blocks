@@ -671,7 +671,7 @@ const parts = {
         });
         same(real.length, 20, 'All races of this year are there');
         const long = ballot(Object.fromEntries(real)), mates = 'a' + real.map(one => one[3]).join(''), still = '*,*::before,*::after{animation:none!important;transition:none!important}';
-        const phones = [[320, 568], [360, 740], [390, 844], [430, 932], [640, 360], [667, 375], [844, 390]], screens = [[768, 1024], [1024, 768], [1280, 720], [1440, 900], [1920, 940], [2560, 1270], [3840, 1990]];
+        const phones = [[320, 568], [360, 740], [390, 844], [430, 932], [640, 360], [667, 375], [844, 390]], screens = [[768, 1024], [1024, 768], [1280, 720], [1366, 641], [1440, 900], [1920, 940], [2560, 1270], [3840, 1990]];
         /** Everything that is wrong with what the section shows now. */
         const look = () => {
             const section = document.querySelector('.lunara-ballot'), wide = document.documentElement.clientWidth, found = [], range = document.createRange();
@@ -721,6 +721,8 @@ const parts = {
                 look().forEach(say);
                 const stage = box('.lunara-ballot-stage'), foot = box('.lunara-ballot-foot'), ground = box('.lunara-ballot-ground'), words = box(state === 'told' ? '.lunara-ballot-told' : '.lunara-ballot-race.is-open');
                 if (words.bottom > foot.top + 1) say(`it lies ${Math.round(words.bottom - foot.top)}px on the buttons`);
+                const line = box('.lunara-ballot-inner').width, poster = document.querySelector('.lunara-ballot-told img'); // Beside the picture, the posters after a mark take the room that the words leave.
+                if (state === 'told' && line >= 860 && innerHeight > 480 && foot.top - words.bottom > 24 && poster.offsetWidth < line * (poster.closest('.is-one') ? .24 : .21) - 2) say(`its posters are ${poster.offsetWidth}px wide, and ${Math.round(foot.top - words.bottom)}px under the words are free`);
                 if (ground.left > .5 || ground.right < document.documentElement.clientWidth - .5) say('the light ends before the screen does');
                 if (state === 'ask') {
                     const wide = document.documentElement.clientWidth, names = race.querySelector('.lunara-ballot-names'), cards = [...race.querySelectorAll('.lunara-ballot-film')].map(one => one.getBoundingClientRect());
@@ -763,12 +765,12 @@ const parts = {
             const lowest = Math.min(...Object.values(high));
             same(higher(high), [], `The stage keeps its height of ${lowest}px ${size}`);
             yes(lowest <= (height < 500 ? 460 : Math.max(height, 640)), `A race fits on the screen ${size} (${lowest}px)`);
-            if (width >= 1140) yes(whole <= height - 66, `The whole section fits under the header ${size} (${whole}px)`);
+            if (width >= 1140 && height >= 700) yes(whole <= height - 66, `The whole section fits under the header ${size} (${whole}px)`);
             await done();
         }
 
         // Another computer has wider letters. The posters give the room for them.
-        for (const [width, height] of [phones[6], screens[2], screens[4]]) {
+        for (const [width, height] of [phones[6], screens[2], screens[5]]) {
             const { page, done } = await open('/all/', { width, height, phone: height < 500, kept: { ...long, friend: height < 500 ? '' : mates }, fonts: still + '.lunara-ballot-told *{letter-spacing:.08em!important}' });
             await awake(page);
             const { high } = await page.evaluate(`(${each})(${look})`);
@@ -778,7 +780,7 @@ const parts = {
 
         // The night: a tie with the longest names, and three ballots.
         const winners = Object.fromEntries(real.map(([slug, own, call], n) => [slug, n % 4 ? [own] : [own, call]]));
-        for (const [width, height] of [phones[0], phones[2], phones[4], screens[1], screens[3], screens[5]]) {
+        for (const [width, height] of [phones[0], phones[2], phones[4], screens[1], screens[4], screens[6]]) {
             const { page, done } = await open('/all/', { width, height, phone: width < 900 && height < 1000, now: NIGHT, kept: { ...long, friend: 'a' + '0'.repeat(20) }, fonts: still, night: { winners, asked: 0 } });
             await awake(page);
             await page.waitForSelector('.lunara-ballot-tile.is-won');

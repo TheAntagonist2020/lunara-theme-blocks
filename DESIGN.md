@@ -326,8 +326,8 @@ and links to the owning Review editor. This does not alter pairing content.
   on at once, and the mouse on the words holds it. A keyboard and less movement
   get no race by themselves.
   All races have the same place and the same height, so nothing on the page moves.
-  Long words after a mark get smaller type first, and then the two posters give the
-  room that is still missing.
+  After a mark the two posters are as large as the words allow. Long words get
+  smaller type first, and then the posters give the room that is still missing.
   At the end all races stand on one sheet of wide
   pictures without gaps, Best Picture four times as large as the others. A gold
   edge means that both agree. The number counts the races that agree; no points,

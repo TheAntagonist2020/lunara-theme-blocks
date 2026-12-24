@@ -394,16 +394,25 @@
             return words.charAt(0).toUpperCase() + words.slice(1);
         }
 
-        /** The words after a mark never make the stage higher. Long ones get smaller type, and if they need still more room, the posters give it. */
+        /**
+         * After a mark the posters are as large as the stage allows. The words never make it higher: long ones get
+         * smaller type first, and then the posters give the room that is still missing.
+         */
         function fit(high) {
-            const poster = told.querySelector('img');
+            const poster = told.querySelector('img'), foot = root.querySelector('.lunara-ballot-foot');
+            const need = function () { return stage.offsetHeight - high; }, left = function () { return foot.offsetTop - told.offsetTop - told.offsetHeight - 12; };
             told.style.removeProperty('--fit');
-            root.classList.toggle('is-tight', stage.offsetHeight > high);
-            for (let turn = 0, share = parseFloat(getComputedStyle(told).getPropertyValue('--fit')) || 1; poster && turn < 4 && stage.offsetHeight > high; turn++) {
-                const tall = poster.offsetHeight;
-                share *= 1 - (stage.offsetHeight - high + 1) / tall;
+            told.style.removeProperty('--more');
+            root.classList.toggle('is-tight', need() > 0);
+            for (let turn = 0, more = 1, tall = 0; poster && turn < 4 && need() <= 0 && left() > 8 && poster.offsetHeight !== tall; turn++) {
+                tall = poster.offsetHeight;
+                more *= 1 + left() / tall;
+                told.style.setProperty('--more', more);
+            }
+            for (let turn = 0, share = 1, tall = 0; poster && turn < 4 && need() > 0 && poster.offsetHeight !== tall; turn++) {
+                tall = poster.offsetHeight;
+                share *= 1 - (need() + 1) / tall;
                 told.style.setProperty('--fit', share);
-                if (poster.offsetHeight === tall) break; // On a phone the posters fill the width.
             }
         }
 
