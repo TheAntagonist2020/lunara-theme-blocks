@@ -7,6 +7,7 @@ const spec = (group) => ({ title: 't', description: 'd', icon: 'i', group, field
 const BLOCKS = {
   'lunara/home-masthead': spec('home'), 'lunara/about-hero': spec('about'), 'lunara/about-method': spec('about'), 'lunara/page-title': spec('page'), 'lunara/review-wall': spec('any'), 'lunara/connect-films': spec('any'),
   'lunara/name-the-film': { ...spec('any'), home: true },
+  'lunara/oscar-ballot': { ...spec('any'), home: true },
   'lunara/draw-your-line': { ...spec('any'), home: true, panel: 'Films', fields: { whose: ['Which films', 'select', { '': 'The newest', marvel: 'Marvel' }], films: ['Names', 'textarea', 'One on each line'], title: ['Title', 'text'] } },
 };
 
@@ -54,9 +55,9 @@ const ids = (blocks) => blocks.flatMap((b) => [b.clientId, ...ids(b.innerBlocks)
   state.notices[0].actions[0].onClick();
   assert.deepEqual(names(state.blocks), ['lunara/home-masthead', 'lunara/b'], 'A Home page without blocks loads the sections that are switched on.');
 
-  ({ state } = await editor({ ...home, brings: { 'lunara/a': 'lunara/name-the-film' } }, [['lunara/b'], ['lunara/a']]));
+  ({ state } = await editor({ ...home, brings: { 'lunara/a': ['lunara/name-the-film', 'lunara/oscar-ballot'], 'lunara/b': [] } }, [['lunara/b'], ['lunara/a']]));
   state.notices[0].actions[0].onClick();
-  assert.deepEqual(names(state.blocks), ['lunara/home-masthead', 'lunara/a', 'lunara/name-the-film', 'lunara/b'], 'A section that prints another one under it becomes two blocks.');
+  assert.deepEqual(names(state.blocks), ['lunara/home-masthead', 'lunara/a', 'lunara/name-the-film', 'lunara/oscar-ballot', 'lunara/b'], 'A section that prints two others under it becomes three blocks.');
 
   ({ state } = await editor({ ...home, brings: { 'lunara/a': ['lunara/name-the-film', 'lunara/ballot'] } }, [['lunara/a']]));
   state.notices[0].actions[0].onClick();
@@ -85,9 +86,9 @@ const ids = (blocks) => blocks.flatMap((b) => [b.clientId, ...ids(b.innerBlocks)
   assert(!ids(state.blocks).some((id) => start.includes(id)), 'No replaced block sits inside its own replacement; that freezes the editor.');
 
   const offered = ({ registered }) => Object.entries(registered).filter(([, s]) => s.supports.inserter).map(([n]) => n);
-  assert.deepEqual(offered(state), ['lunara/about-hero', 'lunara/about-method', 'lunara/page-title', 'lunara/review-wall', 'lunara/connect-films', 'lunara/name-the-film', 'lunara/draw-your-line'], 'The inserter offers a page its own sections.');
-  assert.deepEqual(offered((await editor({}, [])).state), ['lunara/review-wall', 'lunara/connect-films', 'lunara/name-the-film', 'lunara/draw-your-line'], 'An article or a template gets the blocks for any page.');
-  assert.deepEqual(offered((await editor(home, [])).state), ['lunara/home-masthead', 'lunara/name-the-film', 'lunara/draw-your-line'], 'Home has its own Review Wall, and takes a film to name and a line to draw.');
+  assert.deepEqual(offered(state), ['lunara/about-hero', 'lunara/about-method', 'lunara/page-title', 'lunara/review-wall', 'lunara/connect-films', 'lunara/name-the-film', 'lunara/oscar-ballot', 'lunara/draw-your-line'], 'The inserter offers a page its own sections.');
+  assert.deepEqual(offered((await editor({}, [])).state), ['lunara/review-wall', 'lunara/connect-films', 'lunara/name-the-film', 'lunara/oscar-ballot', 'lunara/draw-your-line'], 'An article or a template gets the blocks for any page.');
+  assert.deepEqual(offered((await editor(home, [])).state), ['lunara/home-masthead', 'lunara/name-the-film', 'lunara/oscar-ballot', 'lunara/draw-your-line'], 'Home has its own Review Wall, and takes a film to name, a ballot and a line to draw.');
 
   const chosen = {};
   const sidebar = state.registered['lunara/draw-your-line'].edit({ attributes: { whose: 'marvel' }, setAttributes: (change) => Object.assign(chosen, change) }).flatMap((node) => node ? node.children : []).find((node) => node && node.type === 'panel');

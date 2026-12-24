@@ -9,12 +9,13 @@
  * live blocks are stand-ins. Options:
  *   live     the plugin offers the live views (false: an older plugin)
  *   empty    the plugin offers them, but its ledger has no rows
+ *   ballot   readers can have a ballot (true: the season is open)
  *   options  saved options, mods saved theme mods, query the address
  */
 
 define( 'ABSPATH', dirname( __DIR__, 2 ) . '/' );
 $lunara_case = json_decode( $argv[1] ?? '{}', true );
-$lunara_case = array_merge( array( 'live' => true, 'empty' => false, 'options' => array(), 'mods' => array(), 'query' => array() ), is_array( $lunara_case ) ? $lunara_case : array() );
+$lunara_case = array_merge( array( 'live' => true, 'empty' => false, 'ballot' => false, 'options' => array(), 'mods' => array(), 'query' => array() ), is_array( $lunara_case ) ? $lunara_case : array() );
 $_GET        = $lunara_case['query'];
 
 // WordPress.
@@ -115,6 +116,7 @@ function lunara_build_oscars_ceremony_winner_cards() { return lunara_test_winner
 function lunara_get_rotating_oscars_ceremony_showcase() { return array( 'ceremony_label' => '36th Academy Awards', 'year_label' => '1963', 'ceremony_url' => 'https://example.test/oscars/ceremony/36/', 'summary' => 'Best Picture went to Film 1.', 'winner_cards' => lunara_test_winners( 6, 'Rotating' ) ); }
 function lunara_render_oscars_winner_media_link( $card ) { return '<a class="lunara-ceremony-winner-media" href="' . esc_url( $card['film_url'] ) . '">' . lunara_oscars_poster_sizes( $card['_visual']['poster_html'], lunara_oscars_poster_sizes_for( 'grid' ) ) . '</a>'; }
 function lunara_get_oscar_picks() { return new WP_Query( array_map( static function ( $id ) { return new WP_Post( $id ); }, range( 1, 14 ) ) ); }
+function lunara_render_ballot( $args ) { return $GLOBALS['lunara_case']['ballot'] ? '<section class="lunara-ballot"><span id="' . esc_attr( $args['anchor'] ) . '"></span><h2>Your Oscar ballot</h2></section>' : ''; }
 function lunara_render_pillar_desk( $current ) { return '<nav class="lunara-pillar-desk"><a class="lunara-pillar-desk-link" href="/journal/">Journal</a><a class="lunara-pillar-desk-link is-current" href="/oscars/">Oscars</a></nav>'; }
 
 // The plugin's two live blocks (Oscars Ledger 2.12.0).

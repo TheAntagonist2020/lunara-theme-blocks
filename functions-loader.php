@@ -94,6 +94,8 @@ require_once $lunara_inc . 'connect-films.php'; // 5.4.0: the thread that the De
 require_once $lunara_inc . 'live-names.php'; // 5.5.0: the people and the films that a text names, and what the site holds about them.
 require_once $lunara_inc . 'draw-line.php'; // 5.6.0: a reader draws scores through the films of a director, and then sees the line of the site.
 require_once $lunara_inc . 'name-film.php'; // 5.7.0: the first words of a review, and the reader names its film. One film each day.
+require_once $lunara_inc . 'ballot.php'; // 5.8.0: a reader marks the winners of the next Oscars, beside the calls of the site.
+require_once $lunara_inc . 'ballot-night.php'; // 5.8.0: the winners of that night, and the screen where an editor taps them.
 require_once $lunara_inc . 'home-stills-that-rhyme.php';
 require_once $lunara_inc . 'home-ledger-band.php';
 require_once $lunara_inc . 'home-panels.php'; // 3.2.136: which sections sit on the Ledger navy.

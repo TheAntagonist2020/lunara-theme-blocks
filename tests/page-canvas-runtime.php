@@ -155,15 +155,19 @@ $GLOBALS['pc']['map'] = array( 'list' => 'films.json' );
 $debrief = lunara_page_canvas_editor_config( 20 );
 pc_assert( array( 'lunara/debrief-hero', 'lunara/connect-films', 'lunara/debrief-moves', 'lunara/debrief-why' ) === $debrief['before'] && array( 'lunara/debrief-next' ) === $debrief['after'], 'The map takes the place of both.' );
 
-// On Home the Review Wall prints Name the film under it, so as blocks it brings it along; but not twice.
+// On Home the Review Wall prints Name the film and the ballot under it, so as blocks it brings them along; but not twice.
 const LUNARA_NAME_FILM_BLOCK = 'lunara/name-the-film';
+const LUNARA_BALLOT_BLOCK    = 'lunara/oscar-ballot';
 function lunara_name_film_state() { return $GLOBALS['pc']['film'] ?? array(); }
+function lunara_ballot_is_open() { return $GLOBALS['pc']['ballot'] ?? false; }
 function has_block( $name, $id ) { return false !== strpos( get_post( $id )->post_content, "<!-- wp:{$name} " ); }
-pc_assert( ! isset( lunara_page_canvas_editor_config( 1 )['brings'] ), 'Before the first build, Home has no film to name.' );
+pc_assert( array( 'lunara/running-order' => array() ) === lunara_page_canvas_editor_config( 1 )['brings'], 'Before the first build and outside the season, the Review Wall stands alone.' );
 $GLOBALS['pc']['film'] = array( 'list' => 'films.json' );
-pc_assert( array( 'lunara/running-order' => 'lunara/name-the-film' ) === lunara_page_canvas_editor_config( 1 )['brings'], 'The Review Wall brings Name the film along.' );
+pc_assert( array( 'lunara/running-order' => array( 'lunara/name-the-film' ) ) === lunara_page_canvas_editor_config( 1 )['brings'], 'The Review Wall brings Name the film along.' );
+$GLOBALS['pc']['ballot'] = true;
+pc_assert( array( 'lunara/running-order' => array( 'lunara/name-the-film', 'lunara/oscar-ballot' ) ) === lunara_page_canvas_editor_config( 1 )['brings'], 'In the season it brings the ballot too.' );
 $GLOBALS['pc']['posts'][1]->post_content .= '<!-- wp:lunara/name-the-film /-->';
-pc_assert( ! isset( lunara_page_canvas_editor_config( 1 )['brings'] ), 'A Home page that holds the block already gets no second one.' );
+pc_assert( array( 'lunara/running-order' => array( 'lunara/oscar-ballot' ) ) === lunara_page_canvas_editor_config( 1 )['brings'], 'A Home page that holds a block already gets no second one.' );
 
 // The editor gets each block with its fields, and a list to choose from with its choices.
 function wp_script_is() { return true; }
