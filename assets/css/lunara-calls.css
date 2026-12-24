@@ -178,6 +178,13 @@ body:has(.lunara-calls) .lunara-footer {
 	content: none;
 }
 
+/* On the smallest phones a long name needs 3 lines. A higher tile keeps the face free. */
+@media (max-width: 359px) {
+	.lunara-calls .lunara-calls-wall > li {
+		aspect-ratio: 2 / 3;
+	}
+}
+
 @media (max-width: 599px) {
 	.lunara-calls .lunara-calls-wall > .one-wide {
 		grid-column: 1 / -1;
