@@ -229,28 +229,6 @@ const fullHeadingMetrics = (page, selector) => page.locator(selector).evaluateAl
                 assert(questions.length===3&&new Set(questions.map(q=>q.text)).size===3&&questions.every(q=>q.text.endsWith('?')&&q.visible&&q.fits&&q.align==='left'&&q.fontSize>=13), `Pairings ${index}@${width}: each row states its Method question beneath the role`, questions);
                 await page.close();
             }
-            // Related: whole titles, no word broken in half, three across from 901px (two for four cards), the poster beside the copy.
-            for (const count of [4, 6]) {
-                const relatedPage=await browser.newPage({viewport:{width,height:1000},javaScriptEnabled:false});
-                await relatedPage.route('**/*', route => route.fulfill({contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="200" height="300"><rect width="200" height="300" fill="#183441"/></svg>'}));
-                const relatedTitles=['Primetime — The Sordid Theater of Our Friday Night Bloodsport','Misty Green – The Price of Second Acts','Resident Evil – The Worst Night of His Life','Hope — The First Hour Is the Movie','The Uprising — What Could Have Been','Nickel Boys — The Eyes Are Not Yours'];
-                const relatedCards=relatedTitles.slice(0,count).map(title=>`<article class="lunara-review-grid-card"><a class="lunara-review-grid-link" href="#review"><div class="lunara-review-grid-poster-wrap"><img class="lunara-review-grid-poster" src="https://example.test/poster.svg" alt=""></div><div class="lunara-review-grid-copy"><p class="lunara-review-grid-kicker">Lunara Film Review</p><h3 class="lunara-review-grid-title">${title}</h3><p class="lunara-review-grid-excerpt lunara-review-grid-quote">A complete quotation from the review that runs well past a single line and is clamped at three lines.</p></div></a></article>`).join('');
-                await relatedPage.setContent(`<style>*,*::before,*::after{box-sizing:border-box}body{margin:0}</style><style>${sharedCss}\n${reviewCss}</style>${fixtures['review-normal'].authority}<body class="single-review"><main><div class="lunara-review-single-page"><article class="lunara-review-single"><section class="lunara-home-section lunara-review-related lunara-review-related--retention"><div class="lunara-home-section-head"><div><h2 class="lunara-section-title">More Lunara Film Criticism</h2><p class="lunara-home-section-kicker">Further Reading</p></div><a class="lunara-section-link" href="#reviews">Open Reviews</a></div><div class="lunara-review-grid lunara-review-related-grid" data-count="${count}">${relatedCards}</div></section></article></div></main></body>`, {waitUntil:'load'});
-                const related=await relatedPage.evaluate(()=>{
-                    const grid=document.querySelector('.lunara-review-related-grid');
-                    const cards=[...grid.querySelectorAll('.lunara-review-grid-card')].map(card=>{
-                        const title=card.querySelector('.lunara-review-grid-title'), poster=card.querySelector('.lunara-review-grid-poster-wrap'), copy=card.querySelector('.lunara-review-grid-copy');
-                        const text=title.firstChild, words=[]; let offset=0;
-                        for(const word of title.textContent.split(/(\s+)/)){ if(word.trim()){ const range=document.createRange(); range.setStart(text,offset); range.setEnd(text,offset+word.length); words.push({word,lines:range.getClientRects().length}); } offset+=word.length; }
-                        return {title:title.textContent,clamp:getComputedStyle(title).webkitLineClamp,whole:title.scrollHeight<=title.clientHeight+1,wrap:getComputedStyle(title).overflowWrap,brokenWords:words.filter(w=>w.lines>1).map(w=>w.word),posterLeftOfCopy:poster.getBoundingClientRect().right<=copy.getBoundingClientRect().left+1,top:card.getBoundingClientRect().top};
-                    });
-                    return {columns:getComputedStyle(grid).gridTemplateColumns.trim().split(/\s+/).length,width:document.documentElement.scrollWidth,cards};
-                });
-                const expectedColumns=width>=901?(count===4?2:3):width>=641?2:1;
-                assert(related.width<=width+1&&related.columns===expectedColumns&&related.cards.length===count, `Related ${count}@${width}: ${expectedColumns} column(s) with no overflow`, related);
-                assert(related.cards.every(card=>card.clamp==='none'&&card.whole&&card.wrap==='normal'&&card.brokenWords.length===0&&card.posterLeftOfCopy), `Related ${count}@${width}: every title shows whole with no word broken in half, the poster beside the copy`, related);
-                await relatedPage.close();
-            }
             if(reviewOnly||selectedArticle||[640,641].includes(width)) continue;
             const method=await browser.newPage({viewport:{width,height:1000},javaScriptEnabled:false});
             await method.route('**/*', route => route.fulfill({contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="200" height="300"><rect width="200" height="300" fill="#183441"/></svg>'}));

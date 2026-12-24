@@ -29,6 +29,9 @@ if ( '--request' === ( $argv[1] ?? '' ) ) {
 	} elseif ( 'head' === $question ) {
 		do_action( 'wp_head' );
 		$answer = $GLOBALS['stage']['assets'];
+	} elseif ( 'scripts' === $question ) {
+		do_action( 'wp_enqueue_scripts' );
+		$answer = $GLOBALS['stage']['assets'];
 	} elseif ( 'hook' === $question ) {
 		do_action( $with[0] );
 		$answer = $GLOBALS['stage']['planned'];
@@ -471,5 +474,10 @@ foreach ( $places as $name => list( $here, $has ) ) {
 	$posts = array( 'posts' => $site['posts'] + array( 40 => array( 'type' => 'page', 'title' => 'With', 'content' => $block ), 41 => array( 'type' => 'page', 'title' => 'Without', 'content' => 'Words' ) ) );
 	same( in_array( 'lunara-debrief-stage in the head', ask( $here + $posts + $site, 'head' ), true ), $has, 'The styles in the head of ' . $name . ( $has ? '' : ' (none)' ) );
 }
+
+/* The gold thread belongs to the three cards of a Debrief without a stage. */
+$thread = static fn( int $page ) => array_values( preg_grep( '/^lunara-pair-thread /', ask( array( 'page' => $page ) + $site, 'scripts' ) ) );
+same( $thread( 20 ), array(), 'A Debrief on its stage does not load the script of the cards' );
+same( $thread( 18 ), array( 'lunara-pair-thread script after ' ), 'A review without a stage loads it' );
 
 echo "Debrief stage: {$checks} checks passed.\n";

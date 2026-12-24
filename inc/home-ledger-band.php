@@ -154,6 +154,25 @@ function lunara_home_ledger_band_default_presets( $explore_url ) {
 }
 
 /**
+ * The IMDb numbers of a pair. The Oscars plugin gives each entry as a card with
+ * an `id`, and its comparison takes only the numbers.
+ *
+ * @param mixed $entities The `entities` of a pair.
+ * @return array<int,string>
+ */
+function lunara_home_ledger_pair_ids( $entities ) {
+	$ids = array();
+	foreach ( is_array( $entities ) ? $entities : array() as $entity ) {
+		$id = is_array( $entity ) ? ( $entity['id'] ?? '' ) : $entity;
+		if ( is_string( $id ) && '' !== $id ) {
+			$ids[] = $id;
+		}
+	}
+
+	return $ids;
+}
+
+/**
  * Everything the band prints, assembled from the Oscars data layer.
  *
  * @return array<string,mixed>
@@ -280,7 +299,7 @@ function lunara_get_home_ledger_band_data() {
 			if ( ! empty( $api_showcase['matchups'] ) && is_array( $api_showcase['matchups'] ) ) {
 				$matchups = array_values( $api_showcase['matchups'] );
 				if ( ! empty( $matchups[0]['entities'] ) && is_array( $matchups[0]['entities'] ) && method_exists( 'AAT_Read_API', 'head_to_head_data' ) ) {
-					$h2h = AAT_Read_API::head_to_head_data( $matchups[0]['entities'] );
+					$h2h = AAT_Read_API::head_to_head_data( lunara_home_ledger_pair_ids( $matchups[0]['entities'] ) );
 					if ( is_array( $h2h ) && ! empty( $h2h['left'] ) && ! empty( $h2h['right'] ) ) {
 						$initial_h2h = $h2h;
 					}
@@ -493,7 +512,7 @@ function lunara_render_home_ledger_band() {
 							<div class="lunara-home-ledger-matchup-tabs" role="group" aria-label="<?php esc_attr_e( 'Choose an Oscar matchup', 'lunara-film' ); ?>">
 								<?php foreach ( $matchups as $m_idx => $m ) : ?>
 									<?php
-									$m_entities = is_array( $m['entities'] ?? null ) ? implode( ',', array_map( 'strval', $m['entities'] ) ) : '';
+									$m_entities = implode( ',', lunara_home_ledger_pair_ids( $m['entities'] ?? null ) );
 									$m_label    = trim( (string) ( $m['label'] ?? '' ) );
 									$m_url      = trim( (string) ( $m['explore_url'] ?? $explore_url ) );
 									if ( '' === $m_entities || '' === $m_label ) {

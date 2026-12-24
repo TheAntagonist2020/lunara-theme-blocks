@@ -15,11 +15,6 @@ body.post-type-archive-review .lunara-review-archive-run-grid .lunara-review-gri
         object-position: var(--lunara-review-rail-image-focus) !important;
     }
 
-    body.single-review .lunara-review-related .lunara-review-grid-poster,
-    body.single-review .lunara-review-related-grid .lunara-review-grid-poster {
-        object-position: var(--lunara-review-related-image-focus) !important;
-    }
-
     body.post-type-archive-review .lunara-review-feature-image,
     body.page-template-page-reviews .lunara-review-feature-image,
     body.single-review .lunara-review-feature-image,

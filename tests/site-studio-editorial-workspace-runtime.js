@@ -56,8 +56,8 @@ const cases = [
 		route: '/reviews/sinners-2025/',
 		query: 'lunara_review_single_preview',
 		params: {},
-		field: 'review.density',
-		value: 'compact',
+		field: 'review.hero_scale',
+		value: 'wide-forward',
 		marker: 'pair-it-with',
 		markers: ['hero', 'criticism', 'debrief', 'pair-it-with'],
 		handoff: 'Open Review Studio'
@@ -378,7 +378,7 @@ async function waitForFrame(page, expectedUrl) {
 			assert(selection.rail && selection.selected >= 1 && selection.focused, `${testCase.surface} preview-region messages must select and focus the matching recognizable controls.`, selection);
 
 			if (testCase.surface === 'reviews-archive' || testCase.surface === 'review-single') {
-				const errorKey = testCase.surface === 'reviews-archive' ? 'section_visibility' : 'review.density';
+				const errorKey = testCase.surface === 'reviews-archive' ? 'section_visibility' : 'review.hero_scale';
 				saveFailure = { [errorKey]: `Correct ${errorKey}.` };
 				await page.click('[data-action="save"]');
 				await page.waitForFunction(() => document.querySelector('[data-lunara-site-studio]').dataset.workspaceState === 'validation-error');

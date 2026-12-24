@@ -146,6 +146,21 @@
 
         /* ---- The pictures -------------------------------------------------- */
 
+        /** A picture whose file does not come leaves the page. */
+        function leaves(image) {
+            image.onerror = function () { image.remove(); };
+            return image;
+        }
+        races.forEach(function (race) { if (race.image) leaves(race.image); });
+
+        /** A picture without its file yet. */
+        function blank() {
+            const image = leaves(new Image());
+            image.alt = '';
+            image.decoding = 'async';
+            return image;
+        }
+
         /**
          * The picture of a film: a wide one, its poster, or the one of a call.
          *
@@ -154,11 +169,9 @@
          * @return {HTMLImageElement|null} Null for a film without a picture.
          */
         function picture(key, sizes) {
-            const film = key.split(':')[0], path = facts.stills[film], image = new Image();
+            const film = key.split(':')[0], path = facts.stills[film], image = blank();
             if (!path) return null;
             const own = path.charAt(0) !== '/';
-            image.alt = '';
-            image.decoding = 'async';
             image.loading = 'lazy';
             if (facts.tall.includes(film)) image.className = 'is-tall';
             if (!own) {
@@ -178,11 +191,9 @@
          * @return {HTMLImageElement|null} Null for a film without any picture.
          */
         function poster(key, wide) {
-            const film = key.split(':')[0], path = (facts.posters || {})[film], image = path ? new Image() : picture(key, 'calc(2.7 * ' + wide + ')');
+            const film = key.split(':')[0], path = (facts.posters || {})[film], image = path ? blank() : picture(key, 'calc(2.7 * ' + wide + ')');
             if (image) image.loading = 'eager'; // The race is near the screen, and one swipe brings its last poster.
             if (!path) return image;
-            image.alt = '';
-            image.decoding = 'async';
             image.className = 'is-poster';
             image.sizes = wide;
             image.srcset = Array.isArray(path) ? path[1] : [185, 342, 500, 780].map(function (size) { return TMDB + size + path + ' ' + size + 'w'; }).join(', ');
@@ -205,13 +216,10 @@
                 const image = poster(name.dataset.key, 'max(120px, 17vw)');
                 if (!image) return;
                 image.onload = function () { image.classList.add('is-here'); };
-                image.onerror = function () { image.remove(); };
                 name.before(image);
             });
             if (!race.image) return;
-            const image = new Image();
-            image.alt = '';
-            image.decoding = 'async';
+            const image = blank();
             image.className = race.image.className;
             if (race.image.srcset) {
                 image.sizes = '(min-width: 600px) 72vw, 100vw';

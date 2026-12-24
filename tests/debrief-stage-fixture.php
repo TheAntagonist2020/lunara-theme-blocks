@@ -89,6 +89,7 @@ function home_url( $path = '' ) { return 'https://example.test' . $path; }
 function get_queried_object_id() { return (int) $GLOBALS['stage']['page']; }
 function get_queried_object() { return get_post( get_queried_object_id() ); }
 function is_singular( $type = '' ) { return get_queried_object_id() && in_array( $type, array( '', get_post_type( get_queried_object_id() ) ), true ); }
+function is_admin() { return false; }
 function is_front_page() { return 'front' === $GLOBALS['stage']['page']; }
 function is_page( $name = '' ) { return $name === $GLOBALS['stage']['page']; }
 function is_page_template() { return false; }

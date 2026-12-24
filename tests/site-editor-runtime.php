@@ -44,7 +44,7 @@ $article = '<article id="p" class="x lunara-review-single y">' .
 	'<figure class="lunara-review-single-still"><img alt="a > b"></figure>' .
 	'<div class="lunara-review-single-body"><p>One<p>Two <br><script>if (a<b) document.write("</div>")</script><div>in</div></div>' .
 	'<aside class="ad">Unnamed</aside>' .
-	'<section class="lunara-review-related">More</section> </article>';
+	'<section class="lunara-more-reviews">More</section> </article>';
 $page   = '<header>H</header><main id="main">' . $article . '</main><footer>F</footer>';
 $root   = lunara_site_editor_templates()['single-review']['root'];
 $slices = lunara_html_children( $page, $root );
@@ -66,6 +66,18 @@ sort( $sorted );
 se_assert( ! in_array( false, $at, true ) && $at === $sorted, 'Sections and added blocks print in the order of the blocks; an unnamed child stays with its neighbour.' );
 se_assert( false === strpos( $out, 'review-single-still' ), 'A removed section does not print.' );
 se_assert( false === strpos( $out, 'lunara-section:' ), 'No mark reaches the reader.' );
+
+// A real review page: the Site Editor finds the Debrief in both of its forms, moves it, and takes it off the page.
+foreach ( array( 'stage' => 'lunara-debrief-stage-section', 'layout' => 'lunara-review-single-debrief-section' ) as $form => $class ) {
+	putenv( 'LUNARA_TEST_DEBRIEF=' . $form );
+	$review = json_decode( (string) shell_exec( escapeshellarg( PHP_BINARY ) . ' ' . escapeshellarg( __DIR__ . '/article-layout-runtime.php' ) ), true )['review-normal']['html'];
+	$body   = 'class="lunara-review-single-body"';
+	se_assert( strpos( $review, $body ) < strpos( $review, $class ), "The {$form} stands below the criticism." );
+	$out = lunara_site_editor_arrange( $review, 'single-review', se_saved( $mark( 'hero' ), $mark( 'debrief' ), $mark( 'body' ) ) );
+	se_assert( 1 === substr_count( $out, $class ) && strpos( $out, $class ) < strpos( $out, $body ), "The {$form} moves above the criticism." );
+	$out = lunara_site_editor_arrange( $review, 'single-review', se_saved( $mark( 'hero' ), $mark( 'body' ) ) );
+	se_assert( false === strpos( $out, $class ) && false !== strpos( $out, $body ), "The {$form} can leave the page." );
+}
 
 // The criticism can not get lost, and prints once.
 $out = lunara_site_editor_arrange( $page, 'single-review', se_saved( $mark( 'hero' ), $mark( 'hero' ) ) );
