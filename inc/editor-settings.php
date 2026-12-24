@@ -521,18 +521,23 @@ function lunara_editor_settings_register_draft_route() {
 				return current_user_can( 'edit_theme_options' );
 			},
 			'args'                => array(
-				'values' => array(
-					'type'     => 'object',
-					'required' => true,
+				'values'  => array(
+					'type'    => 'object',
+					'default' => array(),
+				),
+				'stories' => array(
+					'type'    => 'object',
+					'default' => array(),
 				),
 			),
 			'callback'            => static function ( $request ) {
 				$changes = array_diff_key( lunara_editor_settings_changes( $request['values'] ), array_flip( lunara_editor_settings_without_draft() ) );
-				if ( ! $changes ) {
+				$stories = lunara_editor_stories_changes( $request['stories'] );
+				if ( ! $changes && ! $stories ) {
 					return array( 'key' => '' );
 				}
 				$key = wp_generate_password( 32, false );
-				set_transient( 'lunara_design_draft_' . $key, $changes, LUNARA_EDITOR_SETTINGS_DRAFT_TTL );
+				set_transient( 'lunara_design_draft_' . $key, array( 'values' => $changes, 'stories' => $stories ), LUNARA_EDITOR_SETTINGS_DRAFT_TTL );
 				return array( 'key' => $key );
 			},
 		)
@@ -548,7 +553,9 @@ function lunara_editor_settings_apply_draft() {
 		return;
 	}
 	$draft = get_transient( 'lunara_design_draft_' . $key );
-	foreach ( is_array( $draft ) ? $draft : array() as $mod => $value ) {
+	$draft = is_array( $draft ) ? $draft : array();
+	lunara_editor_stories_preview( $draft['stories'] ?? array() );
+	foreach ( $draft['values'] ?? array() as $mod => $value ) {
 		add_filter(
 			'theme_mod_' . $mod,
 			static function () use ( $value ) {
@@ -597,9 +604,20 @@ function lunara_editor_settings_enqueue() {
 		'lunara-editor-settings',
 		'LunaraEditorSettings',
 		array(
-			'fields' => $fields,
-			'groups' => $groups,
-			'page'   => $post instanceof WP_Post ? (string) lunara_page_canvas_kind( $post ) : '',
+			'fields'  => $fields,
+			'groups'  => $groups,
+			'page'    => $post instanceof WP_Post ? (string) lunara_page_canvas_kind( $post ) : '',
+			// Group => carousel.
+			'stories' => array_flip( lunara_editor_stories_kinds() ),
+			// The Journal heading is a plain setting until its carousel is in use.
+			'headed'  => array_values(
+				array_filter(
+					array_diff( array_keys( lunara_editor_stories_kinds() ), array( 'hero' ) ),
+					static function ( $kind ) {
+						return lunara_home_carousel_settings( $kind )['adopted'];
+					}
+				)
+			),
 		)
 	);
 }
