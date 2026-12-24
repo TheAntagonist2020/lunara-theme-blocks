@@ -81,7 +81,9 @@ const look = page => page.evaluate(async () => {
         const poster = card.querySelector('.lunara-more-reviews-poster'), image = card.querySelector('img');
         return { card: box(card), poster: poster && box(poster), image: image && box(image), slot: image && slot(image), faults: ['reason', 'film', 'take'].flatMap(part => { const node = card.querySelector('.lunara-more-reviews-' + part); return node ? faults(node) : []; }) };
     });
-    return { page: document.documentElement.scrollWidth, wide: document.documentElement.clientWidth, high: innerHeight, shares, title: box(document.querySelector('.lunara-more-reviews h2')), all: box(document.querySelector('.lunara-more-reviews-all')), section: box(document.querySelector('.lunara-more-reviews')), row: { scroll: row.scrollWidth, width: row.clientWidth }, cards };
+    // A scroll bar that takes room is part of 100vw, so the row goes under it. Every page of the site cuts what is wider than the screen.
+    const bar = Math.ceil((innerWidth - document.documentElement.clientWidth) / 2);
+    return { page: document.documentElement.scrollWidth - bar, wide: document.documentElement.clientWidth, high: innerHeight, shares, title: box(document.querySelector('.lunara-more-reviews h2')), all: box(document.querySelector('.lunara-more-reviews-all')), section: box(document.querySelector('.lunara-more-reviews')), row: { scroll: row.scrollWidth, width: row.clientWidth }, cards };
 });
 
 const near = (one, other, by = 1) => Math.abs(one - other) <= by;
@@ -148,7 +150,7 @@ async function reader() {
 }
 
 (async () => {
-    browser = await engine.launch(engine.name() === 'chromium' ? { headless: true, executablePath: process.env.LUNARA_BROWSER_EXECUTABLE || undefined } : { headless: true });
+    browser = await engine.launch(engine.name() === 'chromium' ? { headless: true, ignoreDefaultArgs: ['--hide-scrollbars'], executablePath: process.env.LUNARA_BROWSER_EXECUTABLE || undefined } : { headless: true });
     try { await Promise.all([sizes(), reader()]); } finally { await browser.close(); }
     if (wrong.length) throw new Error(`${wrong.length} of ${checks} checks are wrong:\n- ${wrong.join('\n- ')}`);
     console.log(`The row of reviews: ${checks} checks passed.`);

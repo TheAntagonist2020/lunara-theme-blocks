@@ -77,7 +77,8 @@ async function open(address, { width = 1440, height = 900, phone = width < 900, 
         if (!pages[url.pathname]) return route.abort();
         return route.fulfill({ contentType: 'text/html; charset=utf-8', body: `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Debrief</title><style>${shared}${/review|long|two|asks|hidden/.test(url.pathname) && url.pathname !== '/reviews/' ? reviews : ''}${stage}</style></head><body class="${bodies[url.pathname] || 'single single-review'}"><header class="lunara-header" style="height:67px"></header><main id="main">${pages[url.pathname]()}</main>${scripts}</body></html>` });
     });
-    await page.goto(site + address.replace(/^\//, ''));
+    // A picture that waits for the test can hold back the `load` of the page.
+    await page.goto(site + address.replace(/^\//, ''), { waitUntil: slow.source === '^$' ? 'load' : 'domcontentloaded' });
     return { page, come: () => { waits = false; late.splice(0).forEach(one => one()); }, done: async () => { same(errors, [], `${address} has no script errors`); await context.close(); } };
 }
 
