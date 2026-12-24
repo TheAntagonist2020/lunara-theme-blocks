@@ -29,6 +29,7 @@
         return blocks.registerBlockType( name, Object.assign( {}, settings, {
             apiVersion: 3,
             edit: function ( props ) {
+                useDesignDraft();
                 return el.apply( null, [ 'div', useBlockProps( { className: 'lunara-editor-block' } ) ].concat( edit( props ) ) );
             }
         } ) );
@@ -232,12 +233,25 @@
         );
     }
 
+    /** The key of the unsaved design settings (lunara-editor-settings.js), or ''. */
+    function designDraft( select ) {
+        var design = select( 'lunara/design' );
+        return design ? design.getDraft() : '';
+    }
+
+    /** A block draws its preview again when the design draft changes. */
+    function useDesignDraft() {
+        var data = window.wp && window.wp.data;
+        return data && data.useSelect ? data.useSelect( designDraft, [] ) : '';
+    }
+
     /** The page a preview belongs to, for blocks that read its title, author or image. */
     function currentPostArgs() {
         var data = window.wp && window.wp.data;
         var editor = data && data.select ? data.select( 'core/editor' ) : null;
         var id = editor && editor.getCurrentPostId ? Number( editor.getCurrentPostId() ) : 0;
-        return id > 0 ? { post_id: id } : {};
+        var draft = data && data.select ? designDraft( data.select ) : '';
+        return Object.assign( id > 0 ? { post_id: id } : {}, draft ? { 'lunara-design': draft } : {} );
     }
 
     function preview( name, props ) {

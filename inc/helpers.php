@@ -750,10 +750,20 @@ function lunara_get_oscars_portal_section_order_map() {
 }
 
 function lunara_reviews_archive_section_is_enabled( $slug, $default = true ) {
+    // A layout saved in the Site Editor shows a section because its block is there.
+    if ( function_exists( 'lunara_site_editor_layout_decides' ) && lunara_site_editor_layout_decides() ) {
+        return true;
+    }
+
     return lunara_registry_section_is_enabled( $slug, lunara_get_reviews_archive_section_registry(), $default );
 }
 
 function lunara_journal_archive_section_is_enabled( $slug, $default = true ) {
+    // A layout saved in the Site Editor shows a section because its block is there.
+    if ( function_exists( 'lunara_site_editor_layout_decides' ) && lunara_site_editor_layout_decides() ) {
+        return true;
+    }
+
     return lunara_registry_section_is_enabled( $slug, lunara_get_journal_archive_section_registry(), $default );
 }
 

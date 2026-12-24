@@ -3,10 +3,8 @@
  * The opening of Home: the position of the lead image, the height of the hero,
  * and the space between the sections (5.7.1).
  *
- * One group of settings with two doors. The block editor reads and writes it
- * through the core site entity (`lunara_home_opening`), so a change joins the
- * page's normal Save and Undo; the Customizer shows the same values under
- * Lunara Film Homepage.
+ * The block editor reads and writes them through the core site entity
+ * (`lunara_home_opening`), so a change joins the page's normal Save and Undo.
  *
  * - The sizes are theme mods.
  * - The image position belongs to the story, not to Home: it is the
@@ -97,10 +95,6 @@ function lunara_home_opening_size( $key, $value = null ) {
  */
 function lunara_home_opening_chosen_focus( $post_id ) {
 	$post_id = absint( $post_id );
-	$preview = apply_filters( 'lunara_home_opening_focus_preview', null, $post_id );
-	if ( is_array( $preview ) ) {
-		return isset( $preview['x'], $preview['y'] ) ? $preview : null;
-	}
 	if ( ! $post_id || ! function_exists( 'lunara_get_post_image_framing' ) ) {
 		return null;
 	}
@@ -178,7 +172,7 @@ function lunara_home_opening_clean_focus( $focus ) {
 }
 
 /**
- * The lead image as both editors need it: the story, the picture that Home
+ * The lead image as the editor needs it: the story, the picture that Home
  * shows, and its position.
  *
  * @return array{id:int,title:string,image:string,x:int,y:int,chosen:bool}
@@ -328,144 +322,3 @@ function lunara_home_opening_enqueue_editor() {
 }
 // Before the page blocks (25), so the masthead block registers with these controls.
 add_action( 'enqueue_block_editor_assets', 'lunara_home_opening_enqueue_editor', 20 );
-
-/* ------------------------------------------------------ The Customizer ---- */
-
-/**
- * The Customizer's text for a position: "story:x,y", or "story:" for the default.
- *
- * @param mixed $value Raw value.
- * @return string
- */
-function lunara_home_opening_focus_text( $value ) {
-	return is_string( $value ) && preg_match( '/^\d+:(?:(?:100|\d{1,2}),(?:100|\d{1,2}))?$/', $value ) ? $value : '';
-}
-
-/**
- * Read that text.
- *
- * @param string $text lunara_home_opening_focus_text().
- * @return array{0:int,1:array{x:int,y:int}|null}
- */
-function lunara_home_opening_parse_focus( $text ) {
-	list( $id, $point ) = array_pad( explode( ':', (string) $text, 2 ), 2, '' );
-	$point              = explode( ',', $point );
-	return array( absint( $id ), 2 === count( $point ) ? lunara_home_opening_clean_focus( array( 'x' => $point[0], 'y' => $point[1] ) ) : null );
-}
-
-/** The Customizer section. */
-function lunara_home_opening_customize( $wp_customize ) {
-	$wp_customize->add_section(
-		'lunara_home_opening',
-		array(
-			'title'       => __( 'Top image and spacing', 'lunara-film' ),
-			'panel'       => 'lunara_homepage_panel',
-			'priority'    => 1,
-			'description' => __( 'The same controls are in the block editor: Pages, Home, Edit.', 'lunara-film' ),
-		)
-	);
-
-	$wp_customize->add_setting(
-		'lunara_home_hero_focus',
-		array(
-			'type'              => 'lunara_home_focus',
-			'capability'        => 'edit_theme_options',
-			'default'           => '',
-			'transport'         => 'postMessage',
-			'sanitize_callback' => 'lunara_home_opening_focus_text',
-		)
-	);
-	$wp_customize->add_control(
-		'lunara_home_hero_focus',
-		array(
-			'type'            => 'hidden',
-			'section'         => 'lunara_home_opening',
-			'label'           => __( 'Image position', 'lunara-film' ),
-			'description'     => __( 'Drag the point to the part of the image that must stay in view.', 'lunara-film' ),
-		)
-	);
-
-	foreach ( lunara_home_opening_sizes() as $key => $size ) {
-		$wp_customize->add_setting(
-			$size['mod'],
-			array(
-				'default'           => $size['default'],
-				'transport'         => 'postMessage',
-				'sanitize_callback' => static function ( $value ) use ( $key ) {
-					return lunara_home_opening_size( $key, $value );
-				},
-			)
-		);
-		$wp_customize->add_control(
-			$size['mod'],
-			array(
-				'type'        => 'range',
-				'section'     => 'lunara_home_opening',
-				'label'       => $size['label'],
-				'description' => $size['help'],
-				'input_attrs' => array( 'min' => $size['min'], 'max' => $size['max'], 'step' => 1 ),
-			)
-		);
-	}
-}
-add_action( 'customize_register', 'lunara_home_opening_customize', 30 );
-
-/** Publish in the Customizer: the position goes to the story. */
-add_action(
-	'customize_update_lunara_home_focus',
-	static function ( $value ) {
-		list( $id, $focus ) = lunara_home_opening_parse_focus( $value );
-		lunara_home_opening_save_focus( $id, $focus );
-	}
-);
-
-/** A reload of the preview keeps a position that is not published yet. */
-add_action(
-	'customize_preview_lunara_home_focus',
-	static function ( $setting ) {
-		$text = $setting->post_value();
-		if ( ! is_string( $text ) || '' === $text ) {
-			return;
-		}
-		add_filter(
-			'lunara_home_opening_focus_preview',
-			static function ( $focus, $post_id ) use ( $text ) {
-				list( $id, $point ) = lunara_home_opening_parse_focus( $text );
-				return $id === $post_id ? (array) $point : $focus;
-			},
-			10,
-			2
-		);
-	}
-);
-
-/** The point on the image, in the Customizer's sidebar. */
-function lunara_home_opening_customize_controls() {
-	$asset = lunara_resolve_theme_asset( 'assets/js/lunara-home-opening-customizer.js' );
-	if ( empty( $asset['uri'] ) ) {
-		return;
-	}
-	wp_enqueue_script( 'lunara-home-opening-customizer', $asset['uri'], array( 'customize-controls' ), lunara_theme_asset_version( $asset['path'] ), true );
-	wp_localize_script(
-		'lunara-home-opening-customizer',
-		'LunaraHomeOpening',
-		array(
-			'focus'        => lunara_home_opening_focus(),
-			'defaultFocus' => LUNARA_HOME_OPENING_FOCUS,
-			'reset'        => __( 'Use the default position', 'lunara-film' ),
-			'point'        => __( 'Image position. Use the arrow keys to move the point.', 'lunara-film' ),
-		)
-	);
-}
-add_action( 'customize_controls_enqueue_scripts', 'lunara_home_opening_customize_controls' );
-
-/** The preview follows each control at once. */
-function lunara_home_opening_customize_preview() {
-	$asset = lunara_resolve_theme_asset( 'assets/js/lunara-home-opening-customizer.js' );
-	if ( empty( $asset['uri'] ) ) {
-		return;
-	}
-	wp_enqueue_script( 'lunara-home-opening-customizer', $asset['uri'], array( 'customize-preview' ), lunara_theme_asset_version( $asset['path'] ), true );
-	wp_localize_script( 'lunara-home-opening-customizer', 'LunaraHomeOpening', array( 'defaultFocus' => LUNARA_HOME_OPENING_FOCUS ) );
-}
-add_action( 'customize_preview_init', 'lunara_home_opening_customize_preview' );

@@ -29,7 +29,7 @@ function editor(canvas, saved) {
     element: { createElement: (type, props, ...children) => ({ type, props, children }) }, i18n: { __: (s) => s }, components: { SelectControl: 'select', TextareaControl: 'textarea', TextControl: 'text', PanelBody: 'panel' }, plugins: null, blockEditor: {},
     hooks: { addFilter: (hook, ns, fn) => { state.filter = fn; } },
     data: { select: (s) => stores[s], dispatch: (s) => actions[s], subscribe: (fn) => { queueMicrotask(fn); return () => {}; }, useSelect: () => false },
-    blocks: { createBlock, cloneBlock }, domReady: (fn) => fn(),
+    apiFetch: { use: (fn) => { state.middleware = fn; } }, blocks: { createBlock, cloneBlock }, domReady: (fn) => fn(),
   };
   const kit = { attributes: {}, inspector: () => null, shell: () => null, register: (name, settings) => { state.registered[name] = settings; } };
   const window = { wp, LunaraPageBlocks: { blocks: BLOCKS, canvas: { meta: '_c', viewUrl: 'https://example.test/', before: [], after: [], words: null, ...canvas } }, LunaraBlockKit: kit, setInterval: () => {} };
@@ -57,6 +57,21 @@ const ids = (blocks) => blocks.flatMap((b) => [b.clientId, ...ids(b.innerBlocks)
   ({ state } = await editor({ ...home, brings: { 'lunara/a': 'lunara/name-the-film' } }, [['lunara/b'], ['lunara/a']]));
   state.notices[0].actions[0].onClick();
   assert.deepEqual(names(state.blocks), ['lunara/home-masthead', 'lunara/a', 'lunara/name-the-film', 'lunara/b'], 'A section that prints another one under it becomes two blocks.');
+
+  ({ state } = await editor({ ...home, brings: { 'lunara/a': ['lunara/name-the-film', 'lunara/ballot'] } }, [['lunara/a']]));
+  state.notices[0].actions[0].onClick();
+  assert.deepEqual(names(state.blocks), ['lunara/home-masthead', 'lunara/a', 'lunara/name-the-film', 'lunara/ballot'], 'And it can print more than one.');
+
+  // A page that opened as blocks stores that with its first save, and with nothing else.
+  ({ state } = await editor({ ...home, opens: true }, [['lunara/b']]));
+  state.meta = { _c: true };
+  const send = (options) => state.middleware(options, (o) => o);
+  assert.deepEqual({ ...send({ method: 'PUT', path: '/wp/v2/pages/1?_locale=user', data: { content: 'x' } }).data.meta }, { _c: true }, 'The first save makes the blocks the page.');
+  for (const [data, target] of [[{ title: 'x' }, '/wp/v2/pages/1'], [{ content: 'x' }, '/wp/v2/pages/1/autosaves'], [{ content: 'x' }, '/wp/v2/pages/12']]) {
+    assert.equal(send({ method: 'POST', path: target, data }).data.meta, undefined, `${target} is left alone.`);
+  }
+  assert.equal(send({ method: 'POST', path: '/wp/v2/pages/1', data: { content: 'x', meta: { _c: false } } }).data.meta._c, false, 'Turning the blocks off wins.');
+  assert.equal((await editor(home, [])).state.middleware, undefined, 'A page with a stored answer needs no help.');
 
   const about = { kind: 'about', before: ['lunara/about-hero'], after: ['lunara/about-method'], words: { section: 'words', kickerClass: 'k', kicker: 'In Their Words', body: 'body' } };
   let start;

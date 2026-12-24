@@ -25,6 +25,23 @@ there; `AGENTS.md` is the single canonical copy.)
 
 ---
 
+## 2026-12-24 — Plan B complete: every setting beside the page (Theme 5.9.0)
+
+- **Shipped:** Theme 5.9.0. Dalton asked whether the whole plan for drag and drop was in the theme. Four parts were missing; this release adds them. The public pages stay the same, byte for byte, until somebody saves a change.
+  - Home, About, Debrief and Editorial Policy open as blocks at once. The extra click ("Load this page into blocks") is gone. Nothing is stored until the first save.
+  - A saved layout decides alone. The old "Show …" switches and the section order of the Customizer and Site Studio cannot hide or move a section of a layout that was saved in the editor. A section that a later release adds still appears in a saved layout.
+  - The sidebar "Lunara Film design" in the page editor and in the Site Editor holds 94 settings. The settings of the open page stand first, there is a search, and the canvas shows each change before the save. The values stay in the same theme mods, so nothing moves and nothing is lost.
+  - The Customizer went from 265 controls to 41: logo, menus, colors, text sizes, widths, and the WordPress settings. Links in the Control Desk and Site Studio that opened a retired section open the editor now.
+- **Live:** Not deployed. Written before the merge.
+- **Tested:** `tests/editor-settings-runtime.php`, and more checks in the tests of the page canvas, the Site Editor and the Control Desk links. On a WordPress 6.9 test site: four pages opened, saved and compared with the public page before; a change of words, color and logo size in both editors, seen before the save, saved, and read back; the Review Wall, Name the film and the film map in saved pages; the Reviews archive with the Wall and a moved section; the HTML of ten pages compared with 5.7.1. Each of the 179 settings of the old Customizer panels was changed on six pages and its effect measured; the ones that changed nothing, and whose class or variable no template uses, are not in the sidebar. Not tested in the live wp-admin.
+- **Holding:** Dalton's go-ahead for the deployment.
+- **Next:** Deploy and make one edge cache purge. Then look at Home in the live block editor with Dalton.
+- **Found, not fixed:**
+  - The six colors of "Editorial Paper & UI Type" worked in the Customizer's preview but never on the site: `lunara-editorial-cinema.css` sets the same variables again after them. The site has navy stored for five of them, also for the text on dark sections, so making them work would change Home and could hide text. They left the Customizer. The "Surface & Colors" panel of each Home block changes the background, the headings and the text, and works.
+  - The choice of the slides in the homepage carousels stays in Site Studio. The block editor has no search for it yet.
+
+---
+
 ## 2026-12-24 — The opening of Home: image position, height and spacing (Theme 5.7.1)
 
 - **Shipped:** Theme 5.7.1. Dalton marked two faults on a screenshot of Home: the hero cut off the top of Clint Eastwood's head, and an empty band stood under it.

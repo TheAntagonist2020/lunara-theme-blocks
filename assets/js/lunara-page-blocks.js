@@ -3,8 +3,9 @@
  * The page blocks and the page canvas in the block editor (5.0.0).
  *
  * 1. Registers every block that inc/page-blocks.php describes.
- * 2. Offers one button that loads the page's current layout into blocks
- *    (inc/page-canvas.php). Nothing on the site changes until the page is saved.
+ * 2. A page opens with its current layout in blocks (inc/page-canvas.php). The
+ *    first save makes the blocks the page. A page that went back to its fixed
+ *    layout gets one button that loads the blocks again.
  * 3. Gives the canvas the public page's own styles, so a block looks the same
  *    here as it does on the page.
  */
@@ -106,6 +107,13 @@
 
     var publicPages = {};
 
+    /** A page's address, dressed in the design draft of lunara-editor-settings.js when there is one. */
+    function draftUrl( url ) {
+        var design = data.select( 'lunara/design' );
+        var key = design ? design.getDraft() : '';
+        return key ? url + ( url.indexOf( '?' ) === -1 ? '?' : '&' ) + 'lunara-design=' + key : url;
+    }
+
     /** The visitor's version of a page: its document, its stylesheets in order, and its body classes. */
     function readPublicPage( url ) {
         publicPages[ url ] = publicPages[ url ] || fetch( url, { credentials: 'omit' } ).then( function ( response ) {
@@ -169,6 +177,22 @@
     function styleFrame( doc, publicPage ) {
         if ( doc.documentElement.lunaraStyles === publicPage.url ) { return; }
         doc.documentElement.lunaraStyles = publicPage.url;
+        // A design draft changes the printed styles only: new words in the same places, and no flash.
+        var own = doc.querySelector( 'link[href*="lunara-page-canvas.css"]' );
+        var there = Array.prototype.slice.call( doc.querySelectorAll( '[data-lunara-public]' ) );
+        var same = there.length === publicPage.sheets.length && there.every( function ( node, index ) {
+            var sheet = publicPage.sheets[ index ];
+            return node.tagName === 'LINK' ? node.href === sheet.href : ! sheet.href;
+        } );
+        if ( same ) {
+            there.forEach( function ( node, index ) {
+                var css = publicPage.sheets[ index ].css;
+                if ( css === undefined || node.textContent === css ) { return; }
+                node.textContent = css;
+                if ( node.sheet ) { reachThroughWrappers( node.sheet.cssRules ); }
+            } );
+            return;
+        }
         doc.querySelectorAll( '[data-lunara-public]' ).forEach( function ( node ) { node.remove(); } );
         publicPage.sheets.forEach( function ( sheet ) {
             var node = doc.createElement( sheet.href ? 'link' : 'style' );
@@ -187,7 +211,6 @@
             if ( ! sheet.href && node.sheet ) { reachThroughWrappers( node.sheet.cssRules ); }
         } );
         // The canvas rules answer last.
-        var own = doc.querySelector( 'link[href*="lunara-page-canvas.css"]' );
         if ( own ) { doc.head.appendChild( own ); }
     }
 
@@ -240,7 +263,7 @@
     }
 
     // The Site Editor (lunara-site-editor.js) dresses its canvas the same way.
-    window.LunaraPublicPage = { read: readPublicPage, dress: dressCanvas };
+    window.LunaraPublicPage = { read: readPublicPage, dress: dressCanvas, address: draftUrl };
 
     if ( ! canvas.kind ) { return; }
 
@@ -289,10 +312,9 @@
             var others = rest.filter( function ( block ) { return order.indexOf( block.name ) === -1; } );
             sections.sort( function ( a, b ) { return order.indexOf( a.name ) - order.indexOf( b.name ); } );
             if ( ! sections.length ) { sections = ( canvas.sections || [] ).map( create ); }
-            // A section can bring another one along; as blocks, they are two.
+            // A section can bring others along; as blocks, each stands by itself.
             sections = sections.reduce( function ( all, block ) {
-                var brings = ( canvas.brings || {} )[ block.name ];
-                return all.concat( block, brings ? create( brings ) : [] );
+                return all.concat( block, [].concat( ( canvas.brings || {} )[ block.name ] || [] ).map( create ) );
             }, [] );
             return canvas.before.map( place ).concat( others, sections );
         }
@@ -328,6 +350,25 @@
     function canvasIsOn( select ) {
         var meta = select( 'core/editor' ).getEditedPostAttribute( 'meta' );
         return !! ( meta && meta[ canvas.meta ] );
+    }
+
+    /*
+     * The edit screen opened the fixed layout as blocks, and nothing is stored
+     * yet. The first save of the content stores that the blocks are the page.
+     */
+    if ( canvas.opens && wp.apiFetch ) {
+        wp.apiFetch.use( function ( options, next ) {
+            var target = String( options.path || options.url || '' );
+            var body = options.data;
+            var id = data.select( 'core/editor' ).getCurrentPostId();
+            var saves = /^(?:POST|PUT|PATCH)$/i.test( options.method || 'GET' ) && new RegExp( '/wp/v2/pages/' + id + '(?:[?&]|$)' ).test( target );
+            if ( ! saves || ! body || body.content === undefined || ( body.meta && body.meta[ canvas.meta ] !== undefined ) || ! canvasIsOn( data.select ) ) {
+                return next( options );
+            }
+            var meta = Object.assign( {}, body.meta );
+            meta[ canvas.meta ] = true;
+            return next( Object.assign( {}, options, { data: Object.assign( {}, body, { meta: meta } ) } ) );
+        } );
     }
 
     function CanvasPanel() {
@@ -367,16 +408,19 @@
     }
 
     wp.domReady( function () {
-        readPublicPage( canvas.viewUrl ).then( function ( publicPage ) {
-            var rootClasses = String( canvas.rootClass || '' ).split( ' ' ).filter( Boolean );
-            var dress = function () {
+        var rootClasses = String( canvas.rootClass || '' ).split( ' ' ).filter( Boolean );
+        var dress = function () {
+            var url = draftUrl( canvas.viewUrl );
+            readPublicPage( url ).then( function ( publicPage ) {
+                // A slower answer to an older draft must not come back.
+                if ( url !== draftUrl( canvas.viewUrl ) ) { return; }
                 // A plain page needs WordPress's title field until its blocks are the page.
                 dressCanvas( publicPage, rootClasses, canvas.kind !== 'page' || canvasIsOn( data.select ) );
-            };
-            dress();
-            // The canvas is rebuilt when the device preview changes.
-            window.setInterval( dress, 800 );
-        } );
+            } );
+        };
+        dress();
+        // The canvas is rebuilt when the device preview changes.
+        window.setInterval( dress, 800 );
 
         if ( isArchive || canvas.kind === 'page' ) { return; }
         var stop = data.subscribe( function () {

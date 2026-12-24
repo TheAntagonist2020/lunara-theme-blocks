@@ -12,4 +12,4 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 ob_start();
 include $GLOBALS['lunara_site_editor_page']['php'];
-echo lunara_site_editor_arrange( (string) ob_get_clean(), $GLOBALS['lunara_site_editor_page']['slug'], $GLOBALS['lunara_site_editor_page']['sections'] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- the template's own output and rendered blocks.
+echo lunara_site_editor_arrange( (string) ob_get_clean(), $GLOBALS['lunara_site_editor_page']['slug'], $GLOBALS['lunara_site_editor_page']['sections'], $GLOBALS['lunara_site_editor_page']['known'] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- the template's own output and rendered blocks.

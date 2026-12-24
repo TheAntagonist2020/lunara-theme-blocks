@@ -132,7 +132,7 @@ if ( ! function_exists( 'lunara_site_studio_default_surfaces' ) ) {
 				'status_callback'     => 'lunara_site_studio_status_ready',
 				'danger_level'        => 'none',
 				'sections'            => array( 'hero', 'latest-reviews', 'pairing-desk', 'dispatch', 'oscar-picks', 'oscar-facts' ),
-				'classic_url'         => 'customize.php?autofocus[panel]=lunara_homepage_panel',
+				'classic_url'         => 'edit.php?post_type=page',
 				'renderer'            => 'lunara_control_desk_render_homepage_studio',
 			),
 			'reviews-archive' => array(
@@ -154,7 +154,7 @@ if ( ! function_exists( 'lunara_site_studio_default_surfaces' ) ) {
 				'status_callback'     => 'lunara_site_studio_status_ready',
 				'danger_level'        => 'none',
 				'sections'            => array( 'hero', 'grid', 'pagination', 'pairing-desk' ),
-				'classic_url'         => 'customize.php?autofocus[panel]=lunara_reviews_panel',
+				'classic_url'         => 'site-editor.php?postType=wp_template',
 				'renderer'            => 'lunara_control_desk_render_reviews_archive_studio',
 			),
 			'journal-archive' => array(
@@ -176,7 +176,7 @@ if ( ! function_exists( 'lunara_site_studio_default_surfaces' ) ) {
 				'status_callback'     => 'lunara_site_studio_status_ready',
 				'danger_level'        => 'none',
 				'sections'            => array( 'hero', 'deskbar', 'filters', 'toolbar', 'grid', 'retention', 'pagination' ),
-				'classic_url'         => 'customize.php?autofocus[panel]=lunara_editorial_panel',
+				'classic_url'         => 'site-editor.php?postType=wp_template',
 				'renderer'            => 'lunara_control_desk_render_journal_archive_studio',
 			),
 			'oscars-portal' => array(
@@ -394,7 +394,7 @@ if ( ! function_exists( 'lunara_site_studio_sanitize_admin_path' ) ) {
 			return '';
 		}
 		$path = (string) wp_parse_url( $value, PHP_URL_PATH );
-		if ( ! preg_match( '#^(?:admin\.php|customize\.php|edit\.php|edit-tags\.php|post-new\.php|tools\.php|options-general\.php)$#', ltrim( $path, '/' ) ) ) {
+		if ( ! preg_match( '#^(?:admin\.php|customize\.php|edit\.php|edit-tags\.php|post-new\.php|site-editor\.php|tools\.php|options-general\.php)$#', ltrim( $path, '/' ) ) ) {
 			return '';
 		}
 		return $value;

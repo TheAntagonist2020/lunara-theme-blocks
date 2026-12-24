@@ -108,11 +108,4 @@ $GLOBALS['t_allowed'] = true;
 $same( false, lunara_home_opening_save_focus( 901, array( 'x' => 1, 'y' => 1 ) ), 'A story that is gone takes nothing.' );
 $same( false, apply_filters( 'rest_pre_update_setting', false, 'blogname', 'x', array() ), 'Other settings pass.' );
 
-// The Customizer's text for a position.
-$same( '7:65,12', lunara_home_opening_focus_text( '7:65,12' ), 'A position.' );
-$same( '7:', lunara_home_opening_focus_text( '7:' ), 'The default.' );
-$same( '', lunara_home_opening_focus_text( '7:165,12;x' ), 'Anything else is dropped.' );
-$same( array( 7, array( 'x' => 65, 'y' => 12 ) ), lunara_home_opening_parse_focus( '7:65,12' ), 'The text reads back.' );
-$same( array( 7, null ), lunara_home_opening_parse_focus( '7:' ), 'So does the default.' );
-
 echo "Home opening: {$checks} checks passed.\n";

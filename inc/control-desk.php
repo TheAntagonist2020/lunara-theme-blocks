@@ -5523,6 +5523,27 @@ function lunara_control_desk_customizer_url( $section ) {
     if ( 'lunara_footer_options' === $section ) {
         return lunara_site_studio_admin_url( 'site-footer' );
     }
+    // The settings of a page left the Customizer in 5.9.0: they are beside the page in the editor.
+    if ( 'lunara_homepage_pulse_options' === $section ) {
+        return admin_url( 'post.php?action=edit&post=' . absint( get_option( 'page_on_front' ) ) );
+    }
+    $templates = array(
+        'lunara_review_layout_options' => 'single-review',
+        'lunara_standard_post_options' => 'single-journal',
+    );
+    if ( isset( $templates[ $section ] ) ) {
+        return add_query_arg(
+            array(
+                'postType' => 'wp_template',
+                'postId'   => get_stylesheet() . '//' . $templates[ $section ],
+                'canvas'   => 'edit',
+            ),
+            admin_url( 'site-editor.php' )
+        );
+    }
+    if ( in_array( $section, array( 'lunara_header_options', 'lunara_mobile_menu_options' ), true ) ) {
+        $section = 'lunara_studio_header';
+    }
     return add_query_arg(
         array(
             'autofocus[section]' => sanitize_key( $section ),
@@ -14252,7 +14273,7 @@ function lunara_control_desk_render_journal_lead_curator() {
                         <a class="button" href="<?php echo esc_url( get_edit_post_link( $active_post->ID, 'raw' ) ); ?>"><?php esc_html_e( 'Edit File', 'lunara-film' ); ?></a>
                     <?php endif; ?>
                     <?php if ( current_user_can( 'customize' ) ) : ?>
-                        <a class="button" href="<?php echo esc_url( lunara_control_desk_customizer_url( 'lunara_homepage_pulse_options' ) ); ?>"><?php esc_html_e( 'Customizer', 'lunara-film' ); ?></a>
+                        <a class="button" href="<?php echo esc_url( lunara_control_desk_customizer_url( 'lunara_homepage_pulse_options' ) ); ?>"><?php esc_html_e( 'Edit Home', 'lunara-film' ); ?></a>
                     <?php endif; ?>
                 </div>
 
@@ -14822,7 +14843,7 @@ function lunara_control_desk_render_homepage_board_tab( $rows ) {
             <?php lunara_control_desk_render_homepage_lane( __( 'Draft Candidates', 'lunara-film' ), __( 'Recent draft/pending work that may need a homepage pitch.', 'lunara-film' ), $draft_posts, __( 'No draft candidates found.', 'lunara-film' ) ); ?>
         </div>
         <div class="lunara-control-desk-actions">
-            <a class="button" href="<?php echo esc_url( lunara_control_desk_customizer_url( 'lunara_homepage_pulse_options' ) ); ?>"><?php esc_html_e( 'Homepage Customizer', 'lunara-film' ); ?></a>
+            <a class="button" href="<?php echo esc_url( lunara_control_desk_customizer_url( 'lunara_homepage_pulse_options' ) ); ?>"><?php esc_html_e( 'Edit Home', 'lunara-film' ); ?></a>
             <a class="button" href="<?php echo esc_url( home_url( '/' ) ); ?>" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'Open Homepage', 'lunara-film' ); ?></a>
         </div>
     </section>
@@ -15065,9 +15086,9 @@ function lunara_control_desk_render_useful_controls() {
         array( __( 'Reviews Archive', 'lunara-film' ), home_url( '/reviews/' ), 'read' ),
         array( __( 'Journal Archive', 'lunara-film' ), home_url( '/journal/' ), 'read' ),
         array( __( 'Oscars Portal', 'lunara-film' ), home_url( '/oscars/' ), 'read' ),
-        array( __( 'Customizer: Home', 'lunara-film' ), lunara_control_desk_customizer_url( 'lunara_homepage_pulse_options' ), 'customize' ),
-        array( __( 'Customizer: Reviews', 'lunara-film' ), lunara_control_desk_customizer_url( 'lunara_review_layout_options' ), 'customize' ),
-        array( __( 'Customizer: Journal Defaults', 'lunara-film' ), lunara_control_desk_customizer_url( 'lunara_standard_post_options' ), 'customize' ),
+        array( __( 'Editor: Home', 'lunara-film' ), lunara_control_desk_customizer_url( 'lunara_homepage_pulse_options' ), 'edit_theme_options' ),
+        array( __( 'Editor: Reviews', 'lunara-film' ), lunara_control_desk_customizer_url( 'lunara_review_layout_options' ), 'edit_theme_options' ),
+        array( __( 'Editor: Journal', 'lunara-film' ), lunara_control_desk_customizer_url( 'lunara_standard_post_options' ), 'edit_theme_options' ),
         array( __( 'Site Studio: Footer', 'lunara-film' ), lunara_control_desk_customizer_url( 'lunara_footer_options' ), 'edit_theme_options' ),
         array( __( 'Carousel Manager', 'lunara-film' ), admin_url( 'themes.php?page=lunara-carousel-manager' ), 'manage_options' ),
         array( __( 'Block Migration', 'lunara-film' ), admin_url( 'tools.php?page=lunara-block-migration' ), 'edit_pages' ),
