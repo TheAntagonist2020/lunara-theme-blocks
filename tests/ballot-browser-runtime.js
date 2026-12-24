@@ -438,6 +438,7 @@ const parts = {
         await none.page.waitForFunction(() => !document.querySelector('.is-open .lunara-ballot-film img'));
         await mark(none.page, 'Amber Harbor');
         same(await told(none.page), [['You', 'Amber Harbor', ''], ['Lunara Film', 'Glass Orchard', '']], 'Without pictures the names are there, and a mark works');
+        yes(await none.page.waitForFunction(() => ![...document.images].some(image => image.checkVisibility())).catch(() => false), 'And no sign of a broken picture stays beside them');
         await none.done();
     },
 
