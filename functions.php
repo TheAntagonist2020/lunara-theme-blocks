@@ -12399,12 +12399,6 @@ function lunara_output_review_layout_guardrail_css() {
         margin-right: auto !important;
     }
 
-    html body.single-review .lunara-review-single-page .lunara-review-related {
-        max-width: min(100%, 1120px) !important;
-        margin-left: auto !important;
-        margin-right: auto !important;
-    }
-
     @media (min-width: 760px) {
         body.single-review .lunara-review-single-body-grid {
             display: grid !important;

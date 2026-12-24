@@ -1449,8 +1449,7 @@ if ( ! function_exists( 'lunara_get_review_image_profile' ) ) {
                 'sizes'  => '(max-width: 900px) 88vw, 520px',
             );
         } elseif ( false !== stripos( $class_string, 'lunara-review-grid-poster--related' ) ) {
-            // 3.2.152: the Related grid under a review has a 112px poster column (96px on phones).
-            $profile['sizes'] = function_exists( 'lunara_image_sizes_for' ) ? lunara_image_sizes_for( 'related-grid' ) : '(max-width: 640px) 96px, 112px';
+            $profile['sizes'] = function_exists( 'lunara_image_sizes_for' ) ? lunara_image_sizes_for( 'related-grid' ) : '(max-width: 460px) max(148px, 41vw), (max-width: 899px) 190px, 18vw';
         } elseif ( false !== stripos( $class_string, 'lunara-review-single-debrief-poster' ) ) {
             $profile = array(
                 'size'   => 'lunara-poster-library',

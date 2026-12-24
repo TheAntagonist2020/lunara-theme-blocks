@@ -29,7 +29,6 @@ $check( false === strpos( $css, '.lunara-review-share-strip {' ) && false !== st
 $check( false === strpos( $template, 'lunara-review-single-rail-actions' ), 'The Browse Reviews / Director Archive buttons still render.' );
 $check( false === strpos( $custom, 'lunara_review_archive_button' ) && false === strpos( $custom, 'lunara_review_director_button' ), 'Customizer still offers labels for removed buttons.' );
 $check( false === strpos( $meta, 'Browse Reviews CTA Label' ), 'The review editor still offers a label for a removed button.' );
-$check( 1 === substr_count( $template, 'esc_url( $archive_url )' ) && false !== strpos( $template, "'Open Reviews'" ), 'The Related section must keep the one archive link.' );
 
 // 3. The director archive stays one click away, on the director's name in the hero.
 $check( false !== strpos( $template, 'class="lunara-review-single-director-link" href="<?php echo esc_url( $director_url ); ?>"' ) && false !== strpos( $template, 'esc_html( $director )' ), 'The hero must link the director name to the director archive.' );
@@ -44,7 +43,7 @@ $check( false !== strpos( $functions, "html body.single-review .lunara-review-si
 $check( false !== strpos( $functions, "@media (max-width: 760px) {\n        html body.single-review .lunara-review-single-page.lunara-review-single-page {\n            max-width: 100% !important;" ), 'On phones the review page must use the full width.' );
 
 $check( false !== strpos( $functions, "article.lunara-review-single {\n        grid-template-columns: minmax(0, 1fr) !important;" ), 'The article grid track must not outgrow the article.' );
-foreach ( array( '.lunara-review-single-body {' => '1180px', '.lunara-review-single-debrief-section {' => '1060px', '.lunara-review-related {' => '1120px' ) as $section => $cap ) {
+foreach ( array( '.lunara-review-single-body {' => '1180px', '.lunara-review-single-debrief-section {' => '1060px' ) as $section => $cap ) {
 	$check( false !== strpos( $functions, "html body.single-review .lunara-review-single-page {$section}\n        max-width: min(100%, {$cap}) !important;\n        margin-left: auto !important;\n        margin-right: auto !important;" ), "Review section {$section} must keep its {$cap} design width, fit the track, and centre." );
 }
 

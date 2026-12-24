@@ -44,7 +44,7 @@ $article = '<article id="p" class="x lunara-review-single y">' .
 	'<figure class="lunara-review-single-still"><img alt="a > b"></figure>' .
 	'<div class="lunara-review-single-body"><p>One<p>Two <br><script>if (a<b) document.write("</div>")</script><div>in</div></div>' .
 	'<aside class="ad">Unnamed</aside>' .
-	'<section class="lunara-review-related">More</section> </article>';
+	'<section class="lunara-more-reviews">More</section> </article>';
 $page   = '<header>H</header><main id="main">' . $article . '</main><footer>F</footer>';
 $root   = lunara_site_editor_templates()['single-review']['root'];
 $slices = lunara_html_children( $page, $root );

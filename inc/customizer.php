@@ -2239,8 +2239,8 @@ function lunara_customize_register( $wp_customize ) {
         ),
         array(
             'setting'  => 'lunara_review_related_kicker',
-            'default'  => 'Continue Watching',
-            'label'    => __( 'Related Section Kicker', 'lunara-film' ),
+            'default'  => '',
+            'label'    => __( 'Related Section: a line above the title (optional)', 'lunara-film' ),
         ),
         array(
             'setting'  => 'lunara_review_related_title',

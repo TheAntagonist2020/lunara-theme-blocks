@@ -25,6 +25,19 @@ there; `AGENTS.md` is the single canonical copy.)
 
 ---
 
+## 2026-12-24 — The reviews below a Debrief are one row of posters (Theme 5.12.1)
+
+- **Shipped:** Theme 5.12.1.
+  - "More Lunara Film Criticism" below each Debrief is one row of complete posters (`inc/more-reviews.php`). A gold line says why a review is there: the same director, the same year, the same film, or new on the site. From 900px all posters stand on the screen; below that the row slides under the finger. On a phone the section needs 507px now, before 1,150px.
+  - The old grid had faults that a reader could see: on a phone the box with the stars broke into two rows and covered a third of each small poster, on a computer its left edge was cut, and five reviews left the sixth place empty.
+  - A picture of the ballot that cannot load leaves the page. Before, the two posters after a mark showed the icon of a broken picture.
+  - The tabs of the head-to-head pairs in the Oscar band of the homepage named "Array,Array" and wrote eight warnings each time an editor opened the page. They name the IMDb numbers now.
+  - A review with its Debrief on the stage no longer loads the script of the old pairing cards (8.5 KB). The three sizes of the old Debrief left the sidebar of the editor, because they change nothing on the stage; the Customizer still has them for a Debrief without a film.
+- **Live:** Not deployed. Written before the merge of 5.12.0 (#405), on which this stands.
+- **Tested:** `tests/more-reviews-runtime.php` (16 checks: the reasons, the words, the picture, a review without facts, a full spoiler review) and `tests/more-reviews-browser-runtime.js` (284 checks at 13 screen sizes from 320px to 3840px, in the real review template, also in WebKit). They found three faults before the merge: the row pushed the page 74px to the side when the article had no width of its own, five posters slid by 12px at 1101px, and a phone on its side did not show that the row goes on.
+- **Holding:** Dalton's go-ahead for both releases.
+- **Next:** After the deployment, purge the edge cache once and look at the row below a new review and an old one.
+
 ## 2026-12-24 — The Debrief on one stage, with the places where a film plays (Theme 5.12.0)
 
 - **Shipped:** Theme 5.12.0. Dalton asked that "the entirety of the debrief module" gets the dynamism of the site, and that each Debrief shows "where the movie is playing and its availability". Dalton saw it under four complete reviews first and chose the soft dissolve for all three companions, because "every film is in conversation with one another". A second version (a lens that opens on the last film) was built, shown and removed.

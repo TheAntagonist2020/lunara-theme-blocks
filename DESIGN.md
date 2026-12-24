@@ -419,9 +419,11 @@ and links to the owning Review editor. This does not alter pairing content.
   drifting slowly where motion is allowed, flat on phones): the reviewed
   film's poster beside its signature data as a dossier row (no cells), then
   the pairing cards across the same width, one article-grid gap from the
-  reading column and from Related. Related cards show the whole title with no
-  word broken: three across from 901px (two for two or four cards), two to
-  641px, one on phones, the poster beside the copy.
+  reading column. The reviews below a Debrief are one row of complete posters
+  over the full width of the screen. A gold line on each says why it is there:
+  the same director, the same year, or new here. From 900px all posters stand on
+  the screen; below that the row slides under the finger. A poster is never
+  higher than 62% of the screen, and no word is cut or broken.
   Route CSS owns that geometry; late
   Studio output may change supported presentation choices without restoring a
   side rail. Additional CSS must not be required to hold this layout together.
@@ -558,6 +560,7 @@ variables, Customizer output and first-paint styles can win over a static file.
 | Home Method/forecast and legacy sections | Live renderers in `functions.php`, `assets/css/lunara-home-modules.css`, `inc/debrief.php` |
 | Shared film arguments and review components | `inc/debrief.php`, `assets/css/lunara-review-components.css` |
 | Debrief stage and the places where a film plays | `inc/debrief-stage.php`, `inc/film-facts.php`, `assets/css/lunara-debrief-stage.css`, `assets/js/lunara-debrief-stage.js` |
+| Reviews below a Debrief | `inc/more-reviews.php`, `assets/css/lunara-review-single.css` |
 | Single Review geometry and saved presentation | `assets/css/lunara-review-single.css`, Review Studio emitter in `inc/frontend.php` |
 | Journal archive | `archive-journal.php`, `inc/journal-archive-studio.php`, `assets/css/lunara-journal-archive.css`, `inc/journal-archive-critical.php` |
 | Footer and shared public inline output | `inc/frontend.php`, `assets/css/lunara-public-guardrails.css` |
