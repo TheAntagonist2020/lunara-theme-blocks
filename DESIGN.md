@@ -304,6 +304,33 @@ and links to the owning Review editor. This does not alter pairing content.
   have another order. The block Name the Film brings it to any page outside the
   Oscars. With less movement all words are there at once. Without JavaScript, and
   in the block editor, the line stands above four links.
+- The ballot (5.8.0): from the first calls of a season until eight days after the
+  show, a reader marks a winner in each race that Lunara Film calls. One race at a
+  time stands in large type on the colours of its picture, and a name takes a mark
+  as a pen makes it. On a computer the film under the mouse shows behind the names.
+  After the mark all other names leave. The reader's name and the call of Lunara
+  Film move beside each other, and the picture of the call opens from the sign of
+  Lunara Film like the aperture in it. Gold and that sign always mean the call.
+  The next race comes by itself after the time that the sentence needs; a tap goes
+  on at once, and the mouse on the words holds it. A keyboard and less movement
+  get no race by themselves.
+  All races have the same place and the same height, so nothing on the page moves.
+  Long words get smaller type for that. At the end all races stand on one sheet of
+  pictures without gaps, Best Picture four times as large as the others. A gold
+  edge means that both agree. The number counts the races that agree; no points,
+  no ranks.
+  When the show begins, the marks are final and the sheet goes dark. Each winner
+  lights its picture, and all ballots score. On Home a ballot that is done, and
+  the night, are one line with a button, about 250px high on a phone.
+  It takes the place of the prediction board on the front page of the Oscars, and
+  stands after Name the Film on Home. The block Oscar Ballot brings it to any other
+  page. Without JavaScript, and in the block editor, the sheet of calls stands
+  there.
+- Oscar night (5.8.0): the screen under Oscar Picks where an editor taps the
+  winners. It is dark and made for one thumb: a race is a row of 56px, one tap
+  opens it, one tap sets the winner and closes it. What happened to the last tap
+  stands at the lower edge. A tie has a button of its own, so two quick taps never
+  make one. Before the show the same screen is for practice and saves nothing.
 - The Running Order holds Home's `featured` slot until the first build of the
   Review Wall, and where a server cannot build it: a gold letterspaced kicker,
   the GT Sectra line

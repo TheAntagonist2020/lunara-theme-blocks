@@ -25,6 +25,23 @@ there; `AGENTS.md` is the single canonical copy.)
 
 ---
 
+## 2026-12-24 — The 2027 ballot (Theme 5.8.0)
+
+- **Shipped:** Theme 5.8.0, the last of the six ideas.
+  - A reader marks a winner in each race that Dalton has called, fifteen races today. After each mark the call of Lunara Film stands beside it, with its picture and Dalton's sentence. At the end one sheet shows all races and how many calls agree. A ballot can go to a friend as a link, and then three ballots stand beside each other.
+  - The calls are the Oscar Picks that are on the site already. Nobody types anything twice: a new Oscar Pick brings its race to the ballot by itself. The names for all twenty main categories are ready in `inc/ballot-2027.php`.
+  - Until the nominations the names are the nominees of the Critics Choice Awards, without the films that the Academy left off its shortlists of December 15, with nominees of the Golden Globes where a race would be short, and with every call of Dalton. Two sources agree on each name.
+  - On March 14, 2027 at 6 PM Central the marks are final. Dalton opens Oscar Picks, Oscar night on a phone and taps each winner. All open pages show it within about twenty seconds, and every ballot scores. The same tap sets the calls of that race to "won" or "missed" on the board; taking a winner back gives them what they had. Before the show the screen is for practice and saves nothing.
+  - It takes the place of the prediction board on the front page of the Oscars, stands after Name the Film on Home, and is the block Oscar Ballot for any other page. Eight days after the show it leaves, and the board comes back.
+  - The marks stay in the reader's browser. The site stores only the winners (`lunara_ballot_winners`) and the addresses of the film pictures (`lunara_ballot_stills`, asked once a week by a scheduled event).
+- **Live:** Not deployed. Written before the merge.
+- **Tested:** 195 checks of the PHP part, and 306 checks in Chrome with a finger, a mouse and a keyboard. All twenty races were measured at fourteen screen sizes from 320px to 3840px with the longest names and the longest sentence. CI runs the browser checks in WebKit, the engine of Safari, too. The screen for the night has its own checks, also for a tie, a lost connection and two quick taps.
+- **Holding:** Dalton's go-ahead for the deployment, after 5.4.1, 5.5.0, 5.6.0 and 5.7.0.
+- **Next:** Deploy, one edge cache purge, and confirm that `/oscars/` and the homepage hold `data-lunara-ballot`. The pictures of the films come with the first scheduled event, some minutes later; then purge once more. **On January 21, 2027:** put the nominees into `inc/ballot-2027.php`, set `nominees` to true and `letter` to `b`. A call that is not nominated leaves its race without a call, and that race leaves the ballot until Dalton makes a new one, so tell Dalton which calls these are.
+- **Found and corrected before the merge:** The browser checks found eight faults. The most visible ones: on a tablet and on a phone on its side the page moved after a mark, a long song title covered other words on the sheet, and with 16, 17, 19 or 20 races the sheet had holes on a tablet.
+
+---
+
 ## 2026-12-24 — Name the film (Theme 5.7.0)
 
 - **Shipped:** Theme 5.7.0, the fifth of the six ideas. It needs 5.4.0 and 5.6.0 first, because it uses the links of the film map and the list of the Marvel films.
