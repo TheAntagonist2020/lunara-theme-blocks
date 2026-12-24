@@ -174,6 +174,11 @@ function part( string $name, string $more = '' ): string {
 	return "//*[contains(concat(' ', normalize-space(@class), ' '), ' lunara-{$name} ')]{$more}";
 }
 
+/** @return array<int,string> The part that each film has on a stage. */
+function roles( string $html ): array {
+	return array_map( static fn( $class ) => str_replace( 'lunara-debrief-stage-part is-', '', $class ), find( $html, part( 'debrief-stage-part', '/@class' ) ) );
+}
+
 if ( '--fixture' === ( $argv[1] ?? '' ) ) {
 	$wide  = static fn( string $name ) => array( 'still' => "/{$name}-wide.jpg", 'poster' => "/{$name}.jpg" );
 	$films = array(
@@ -349,7 +354,7 @@ $films = array(
 $site  = site( $films ) + array( 'oscars' => array( 'tt1000002' => array( 'noms' => 1, 'wins' => 0 ), 'tt1000003' => array( 'noms' => 5, 'wins' => 2 ), 'tt1000001' => array( 'noms' => 4, 'wins' => 1 ) ) );
 $stage = ask( $site, 'lunara_render_debrief_stage', 20, array( 'way' => 'scroll' ) );
 same( find( $stage, '//@data-lunara-debrief-stage' ), array( 'scroll' ), 'Under a review the page itself turns the films' );
-same( find( $stage, '//@data-role' ), array( 'own', 'theme', 'counter', 'career' ), 'Four films: the reviewed one and its three companions' );
+same( roles( $stage ), array( 'own', 'theme', 'counter', 'career' ), 'Four films: the reviewed one and its three companions' );
 same( find( $stage, part( 'debrief-stage-film' ) ), array( 'Low Candle 2026', 'The Long Echo 1999', 'Bright Room 2015', 'First Match 2009' ), 'Each film has its name and its year' );
 same( array( count( find( $stage, '//h2' ) ), count( find( $stage, '//h3' ) ), count( find( $stage, '//h4' ) ) ), array( 1, 3, 0 ), 'The companions stand one level under the reviewed film' );
 same( find( $stage, part( 'debrief-stage-role' ) ), array( 'Theme Echo', 'Counter Program', 'Career Context' ), 'Each companion has its part' );
@@ -368,8 +373,8 @@ same( find( $stage, part( 'debrief-stage-records' ) ), array( '1 Oscar' ), 'For 
 same( substr_count( $stage, 'a key' ), 0, 'The key is not on the page' );
 
 $two = ask( $site, 'lunara_render_debrief_stage', 19, array( 'way' => 'scroll' ) );
-same( array( find( $two, '//@data-role' ), find( $two, part( 'debrief-stage-film' ) ) ), array( array( 'own', 'theme', 'career' ), array( 'The Long Echo 1999', 'Bright Room 2015', 'A Film Without a Number 1970' ) ), 'A Debrief with two companions' );
-same( array( find( $two, part( 'debrief-stage-part', '[@data-role="career"]//a' ) ), find( $two, part( 'debrief-stage-picture', '[contains(@class, "is-empty")]' ) ), count( find( $two, part( 'debrief-stage-blank' ) ) ) ), array( array(), array( '' ), 1 ), 'A film without a number has no link and no picture, and keeps its words' );
+same( array( roles( $two ), find( $two, part( 'debrief-stage-film' ) ) ), array( array( 'own', 'theme', 'career' ), array( 'The Long Echo 1999', 'Bright Room 2015', 'A Film Without a Number 1970' ) ), 'A Debrief with two companions' );
+same( array( find( $two, part( 'debrief-stage-part', '[contains(@class, "is-career")]//a' ) ), find( $two, part( 'debrief-stage-picture', '[contains(@class, "is-empty")]' ) ), count( find( $two, part( 'debrief-stage-blank' ) ) ) ), array( array(), array( '' ), 1 ), 'A film without a number has no link and no picture, and keeps its words' );
 same( ask( $site, 'lunara_render_debrief_stage', 18, array( 'way' => 'scroll' ) ), '', 'A review without a pairing has no stage' );
 same( ask( $site, 'lunara_render_debrief_stage', 0 ), '', 'And no review has none' );
 $linked = ask( $site, 'lunara_render_debrief_stage', 17, array( 'way' => 'scroll' ) );
@@ -384,8 +389,8 @@ same( array( find( $html, '//script' ), find( $html, '//h2' ), find( $html, part
 
 /* A tall upload is a poster, not a still. */
 $tall = $site + array( 'sizes' => array( 'echo-wide.jpg' => array( 'width' => 600, 'height' => 900 ) ) );
-same( files( ask( $tall, 'lunara_render_debrief_stage', 20 ), part( 'debrief-stage-part', '[@data-role="theme"]//figure//img/@src' ) ), array( 'echo.jpg' ), 'A tall picture is no still' );
-$larger = find( $stage, part( 'debrief-stage-part', '[@data-role="own"]//img/@srcset' ) )[0];
+same( files( ask( $tall, 'lunara_render_debrief_stage', 20 ), part( 'debrief-stage-part', '[contains(@class, "is-theme")]//figure//img/@src' ) ), array( 'echo.jpg' ), 'A tall picture is no still' );
+$larger = find( $stage, part( 'debrief-stage-part', '[contains(@class, "is-own")]//img/@srcset' ) )[0];
 same( array( strpos( $larger, 'original/low-wide.jpg' ) !== false, strpos( $larger, '2560w' ) !== false ), array( true, true ), 'A large screen gets a larger copy of a still' );
 
 /* ---- The other places ---- */

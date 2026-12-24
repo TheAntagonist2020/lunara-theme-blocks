@@ -698,18 +698,6 @@ html body .lunara-pairing-desk-section.has-stage:not(#lunara) {
 		transform: translateX(calc(var(--back, -100%) + var(--far, 0) * -3%)) scale(1.07);
 	}
 
-	/* The lens: its blades cover the other films while it opens on the last one. */
-	.lunara-debrief-stage-iris {
-		position: absolute;
-		inset: 0;
-		width: 100%;
-		height: 100%;
-	}
-
-	.lunara-debrief-stage-iris stop { stop-color: var(--stage-ground); }
-	.lunara-debrief-stage-iris stop:first-child { stop-color: #2b3b57; }
-	.lunara-debrief-stage-iris stop:nth-child(2) { stop-color: #14213a; }
-
 	.is-live .lunara-debrief-stage-strip {
 		position: relative;
 		z-index: 4;

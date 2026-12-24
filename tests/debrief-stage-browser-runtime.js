@@ -27,7 +27,6 @@ const pages = {
     '/review/': () => review(made.review),
     '/long/': () => review(made.long),
     '/two/': () => review(made.two),
-    '/lens/': () => review(made.review.replace('data-lunara-debrief-stage=', 'data-lens data-lunara-debrief-stage=')),
     '/method/': () => `<div id="primary" class="site-main">${text}<section class="lunara-debrief-moves has-stage">${made.method}</section>${text}</div>`,
     '/block/': () => `<div id="primary" class="site-main lunara-front-page">${text}${made.block}${text}</div>`,
     '/reviews/': () => `<div id="primary" class="site-main">${text}${made.reviews}${text}</div>`,
@@ -71,7 +70,7 @@ async function open(address, { width = 1440, height = 900, phone = width < 900, 
             return route.fulfill({ contentType: 'image/svg+xml', body: `<svg xmlns="http://www.w3.org/2000/svg" width="${wide}" height="${high}"><rect width="${wide}" height="${high}" fill="#47a"/><rect width="${wide / 2}" height="${high / 2}" fill="#c63"/></svg>` }).catch(() => {});
         }
         if (!pages[url.pathname]) return route.abort();
-        return route.fulfill({ contentType: 'text/html; charset=utf-8', body: `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Debrief</title><style>${shared}${/review|long|two|lens|hidden/.test(url.pathname) && url.pathname !== '/reviews/' ? reviews : ''}${stage}</style></head><body class="${bodies[url.pathname] || 'single single-review'}"><header class="lunara-header" style="height:67px"></header><main id="main">${pages[url.pathname]()}</main>${scripts}</body></html>` });
+        return route.fulfill({ contentType: 'text/html; charset=utf-8', body: `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Debrief</title><style>${shared}${/review|long|two|hidden/.test(url.pathname) && url.pathname !== '/reviews/' ? reviews : ''}${stage}</style></head><body class="${bodies[url.pathname] || 'single single-review'}"><header class="lunara-header" style="height:67px"></header><main id="main">${pages[url.pathname]()}</main>${scripts}</body></html>` });
     });
     await page.goto(site + address.replace(/^\//, ''));
     return { page, come: () => { waits = false; late.splice(0).forEach(one => one()); }, done: async () => { same(errors, [], `${address} has no script errors`); await context.close(); } };
@@ -238,18 +237,6 @@ const parts = {
         await two.done();
     },
 
-    async lens() {
-        for (const [width, height] of [[390, 844], [1440, 900]]) {
-            const { page, done } = await open('/lens/', { width, height }), size = `at ${width}x${height}`;
-            const iris = () => page.evaluate(() => { const picture = document.querySelector('[data-role="career"] .lunara-debrief-stage-picture'); return [picture.style.clipPath.slice(0, 7), getComputedStyle(document.querySelector('.lunara-debrief-stage-iris')).visibility]; });
-            await to(page, 2);
-            same([...await on(page), (await iris())[1]], [FILMS[2], FILMS[2], 'hidden'], `The lens waits for the last film ${size}`);
-            await to(page, 3);
-            same([...await on(page), ...await iris(), await page.evaluate(look)], [FILMS[3], FILMS[3], '', 'hidden', []], `Open, the lens leaves the whole film ${size}`);
-            await done();
-        }
-    },
-
     async score() {
         const words = page => page.locator('.lunara-debrief-stage-say').textContent();
         const kept = page => page.evaluate(() => JSON.parse(localStorage.getItem('lunara-scores')));
@@ -372,7 +359,7 @@ const parts = {
         // The words of a film do not wait for its picture.
         const { page, come, done } = await open('/review/', { slow: /echo-wide/ });
         await to(page, 1, false);
-        const picture = () => page.locator('[data-role="theme"] .lunara-debrief-stage-picture').evaluate(one => getComputedStyle(one).visibility);
+        const picture = () => page.locator('.is-theme .lunara-debrief-stage-picture').evaluate(one => getComputedStyle(one).visibility);
         same([...await on(page), await picture()], [FILMS[1], FILMS[1], 'hidden'], 'The words stand on the picture before it');
         come();
         await settle(page);

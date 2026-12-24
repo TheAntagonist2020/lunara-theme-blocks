@@ -399,7 +399,7 @@ function lunara_render_debrief_stage( $review_id, $args = array() ) {
 		<div class="lunara-debrief-stage-screen">
 			<div class="lunara-debrief-stage-parts">
 				<?php foreach ( $films as $slug => $film ) : ?>
-				<div class="lunara-debrief-stage-part is-<?php echo esc_attr( $slug ); ?>" data-role="<?php echo esc_attr( $slug ); ?>">
+				<div class="lunara-debrief-stage-part is-<?php echo esc_attr( $slug ); ?>">
 					<?php echo lunara_debrief_stage_picture( $film ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where it is made. ?>
 					<div class="lunara-debrief-stage-words">
 						<?php
