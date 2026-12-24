@@ -1,0 +1,27 @@
+# Temporary: finds the rule of the Debrief stage that stops the engine of Safari. It leaves this branch again.
+name: Look at the Debrief stage in WebKit
+
+on: pull_request
+
+concurrency:
+  group: look-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  look:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+      - run: npm ci
+      - run: npx playwright-core install --with-deps webkit
+      - name: What the engine says when it stops
+        run: DEBUG=pw:browser,pw:error timeout 60 node .github/look/crash.cjs 'as it is' 2>&1 | cut -c1-400 | tail -120
+      - name: Each rule
+        run: timeout 400 node .github/look/crash.cjs
