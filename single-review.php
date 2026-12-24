@@ -242,7 +242,10 @@ if ( have_posts() ) :
                         <?php endif; ?>
 
                         <div class="lunara-review-single-meta">
+                            <?php // The credits have two parts: the film, and who wrote about it. ?>
+                            <span class="lunara-review-single-credits">
                             <?php if ( '' !== $review_meta_line ) : ?>
+                                <span class="lunara-review-single-credits-part">
                                 <?php
                                 // The director's name is the review's one route to the director archive.
                                 $review_meta_year = $year;
@@ -255,7 +258,9 @@ if ( have_posts() ) :
                                 <?php else : ?>
                                     <span><?php echo esc_html( $review_meta_line ); ?></span>
                                 <?php endif; ?>
+                                </span>
                             <?php endif; ?>
+                            <span class="lunara-review-single-credits-part">
                             <?php
                             $review_author_id   = (int) get_post_field( 'post_author', $post_id );
                             $review_author_name = $review_author_id > 0 ? trim( (string) get_the_author_meta( 'display_name', $review_author_id ) ) : '';
@@ -265,6 +270,8 @@ if ( have_posts() ) :
                                 <span class="lunara-review-single-byline"><?php esc_html_e( 'By', 'lunara-film' ); ?>&nbsp;<?php if ( '' !== $review_author_url ) : ?><a class="lunara-review-single-author-link" href="<?php echo esc_url( $review_author_url ); ?>"><?php echo esc_html( $review_author_name ); ?></a><?php else : ?><?php echo esc_html( $review_author_name ); ?><?php endif; ?></span>
                             <?php endif; ?>
                             <span><?php echo esc_html( get_the_date( 'F j, Y', $post_id ) ); ?></span>
+                            </span>
+                            </span>
                             <?php if ( '' !== $score ) : ?>
                                 <span class="lunara-review-single-score-wrap"><?php echo wp_kses_post( lunara_render_stars( $score ) ); ?> <a class="lunara-review-single-rubric-link" href="<?php echo esc_url( home_url( '/editorial-policy/#scoring' ) ); ?>"><?php esc_html_e( 'Scoring scale', 'lunara-film' ); ?></a></span>
                             <?php endif; ?>

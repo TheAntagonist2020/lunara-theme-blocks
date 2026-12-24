@@ -13333,12 +13333,6 @@ body.single-review .lunara-review-single-meta span {
     min-width: 0 !important;
 }
 
-body.single-review .lunara-review-single-meta span + span::before {
-    content: "/" !important;
-    margin-right: 12px !important;
-    color: rgba(201, 169, 97, 0.52) !important;
-}
-
 body.single-review .lunara-review-single-content p,
 body.single-journal .lunara-review-single-content p {
     margin: 0 0 1.28em !important;

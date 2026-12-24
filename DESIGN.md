@@ -409,9 +409,12 @@ and links to the owning Review editor. This does not alter pairing content.
 - A Review opens with its centered title group, followed by landscape artwork
   at the Review Studio hero width with a one-line caption. The full heading,
   editorial label, standfirst and credits precede the artwork on every screen.
-  Poster artwork stays in the reading column. Credits read as one centered line under
-  the title ("Directed by …"), never as a side rail. Each pairing card states
-  its Method question beneath the role name.
+  Poster artwork stays in the reading column. Credits read as one centered text under
+  the title ("Directed by …"), never as a side rail. The film and the author share
+  a line on a wide screen and have a line each below 901px. No line begins with a
+  slash. The stars, the scoring scale and the button for the reading light stand
+  centered on the line below. Each pairing card states its Method question beneath
+  the role name.
 - Single Reviews own a centered 760px reading frame and below-article navigation.
   The page alone supplies the gutters; nothing inside adds a second one. The
   column is the measure of the text: from 761px the letters have 18.4px to 20px,

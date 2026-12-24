@@ -52,7 +52,15 @@ function get_the_author_meta() { return 'Dalton Johnson'; }
 function get_the_date() { return 'September 13, 2026'; }
 function get_the_title( $id = 0 ) { if ( is_object( $id ) ) { return $id->post_title; } return $id >= 100 ? 'Production still' : $GLOBALS['article_case']['title']; }
 function the_title() { echo esc_html( get_the_title() ); }
+class WP_Term { public $slug = 'the-director'; }
+function get_term_by() { return new WP_Term(); }
+function get_term_link( $term ) { return 'https://example.test/director/' . $term->slug . '/'; }
+function get_author_posts_url() { return 'https://example.test/author/dalton/'; }
 function get_post_meta( $id, $key, $single = true ) {
+    // The credits of a review: one short name, and a list of names that is wider than a phone.
+    $credits = array( 'with-rail' => 'Alex Garland', 'with-two-rail' => 'Matt Bettinelli-Olpin, Tyler Gillett' );
+    if ( '_lunara_director' === $key ) { return $credits[ $GLOBALS['article_case']['scenario'] ] ?? ''; }
+    if ( '_lunara_score' === $key ) { return isset( $credits[ $GLOBALS['article_case']['scenario'] ] ) ? '4.5' : ''; }
     if ( 'with-rail' === $GLOBALS['article_case']['scenario'] && in_array( $key, array( '_lunara_year', '_lunara_where' ), true ) ) { return '_lunara_year' === $key ? '2026' : 'Cinema'; }
     if ( '_wp_attachment_image_alt' === $key ) { return 'A film scene with a bright window on the left'; }
     if ( '_lunara_review_standfirst' === $key ) { return 'A close reading of the film, its choices, and the details that stay with us.'; }
@@ -143,6 +151,7 @@ require_once $root . '/inc/review-display-meta.php';
 article_fixture_function( $root . '/inc/setup.php', 'lunara_resolve_theme_asset' );
 article_fixture_function( $root . '/inc/setup.php', 'lunara_theme_asset_version' );
 article_fixture_function( $root . '/inc/review-rendering.php', 'lunara_render_review_visual_slot' );
+article_fixture_function( $root . '/inc/debrief.php', 'lunara_render_stars' );
 // The Journal lead-image alt resolves through the real Journal-family helpers.
 if ( ! function_exists( 'sanitize_key' ) ) { function sanitize_key( $value ) { return preg_replace( '/[^a-z0-9_\-]/', '', strtolower( (string) $value ) ); } }
 foreach ( array( 'lunara_journal_field_has_value', 'lunara_get_journal_field_value', 'lunara_get_journal_hero_alt' ) as $journal_helper ) { article_fixture_function( $root . '/inc/journal-family.php', $journal_helper ); }

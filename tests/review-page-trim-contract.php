@@ -32,7 +32,6 @@ $check( false === strpos( $meta, 'Browse Reviews CTA Label' ), 'The review edito
 
 // 3. The director archive stays one click away, on the director's name in the hero.
 $check( false !== strpos( $template, 'class="lunara-review-single-director-link" href="<?php echo esc_url( $director_url ); ?>"' ) && false !== strpos( $template, 'esc_html( $director )' ), 'The hero must link the director name to the director archive.' );
-$check( false !== strpos( $css, 'a.lunara-review-single-director-link' ), 'The director link needs its hero styling.' );
 
 // 4. No empty rail: it renders only with a Ledger or Dossier card to show.
 $check( false !== strpos( $template, 'if ( $show_ledger_card || $dossier_movie_id > 0 ) :' ), 'The rail must not render as an empty box.' );

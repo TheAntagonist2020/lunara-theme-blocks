@@ -124,6 +124,29 @@ const fullHeadingMetrics = (page, selector) => page.locator(selector).evaluateAl
                         };
                     }, room);
                     assert(d.titleBeforeImage && (d.imageTop === null || d.imageTop >= d.titleBottom - 1), `${label}: the complete title group precedes artwork in document and painted order`, d);
+                    // The lines under the title: the film and the author have a line each below 901px, and share one above. The script adds the button, so the test does it too.
+                    const head = await page.evaluate(() => {
+                        const meta = document.querySelector('.lunara-review-single-meta'), button = document.createElement('button');
+                        button.className = 'lunara-cinema-mode-btn'; button.textContent = 'Dim Lights'; meta.append(button);
+                        const mid = meta.getBoundingClientRect().left + meta.getBoundingClientRect().width / 2;
+                        const box = node => { const range = document.createRange(); range.selectNodeContents(node); const lines = [...range.getClientRects()]; return { top: Math.min(...lines.map(r => r.top)), bottom: Math.max(...lines.map(r => r.bottom)), off: (Math.min(...lines.map(r => r.left)) + Math.max(...lines.map(r => r.right))) / 2 - mid, left: Math.min(...lines.map(r => r.left)), right: Math.max(...lines.map(r => r.right)) }; };
+                        const parts = [...meta.querySelectorAll('.lunara-review-single-credits-part')], stars = meta.querySelector('.lunara-review-single-score-wrap'), light = button.getBoundingClientRect(), score = stars && stars.getBoundingClientRect();
+                        const mark = (node, side) => getComputedStyle(node, side).content.replace(/["']/g, '');
+                        return { room: meta.getBoundingClientRect().width, left: meta.getBoundingClientRect().left, right: meta.getBoundingClientRect().right, parts: parts.map(box), all: box(meta.querySelector('.lunara-review-single-credits')),
+                            before: [...meta.querySelectorAll('span')].map(node => mark(node, '::before')).filter(text => text !== 'none' && text !== 'normal'),
+                            slashes: parts.map(part => [...part.children].map(node => mark(node, '::after').replace('none', '')).join('|')),
+                            links: [...meta.querySelectorAll('a')].map(node => getComputedStyle(node).textDecorationLine + ' ' + getComputedStyle(node).borderBottomWidth),
+                            group: score && Math.abs(score.top + score.height / 2 - light.top - light.height / 2) < 4 ? (score.left + light.right) / 2 - mid : light.left + light.width / 2 - mid,
+                            top: Math.min(score ? score.top : light.top, light.top) };
+                    });
+                    // One review names a director and a year, one names a long list of directors without a year, and the others have only the plain line.
+                    const year = fixture.scenario === 'with-rail', named = year || fixture.scenario === 'with-two-rail';
+                    assert(head.before.length === 0 && head.parts.length === 2, `${label}: no line under the title begins with a slash`, head);
+                    assert(Math.abs(head.all.off) < 9 && head.all.left >= head.left - 1 && head.all.right <= head.right + 1, `${label}: the credits stand in the middle, complete`, head);
+                    assert(Math.abs(head.group) <= 1 && head.top >= head.all.bottom - 1, `${label}: the stars and the button stand in the middle, on a line below the credits`, head);
+                    if (width <= 900) assert(head.parts[1].top >= head.parts[0].bottom - 1 && head.parts.every(part => Math.abs(part.off) < 9) && head.slashes[0] === (year ? '/|' : '') && head.slashes[1] === '/|', `${label}: the film and the author have a line each`, head);
+                    else assert(head.slashes[0] === (year ? '/|/' : '/') && head.slashes[1] === '/|' && (fixture.scenario === 'with-two-rail' || Math.abs(head.parts[1].top - head.parts[0].top) <= 1), `${label}: the film and the author share one line on a wide screen`, head);
+                    assert(head.links.length === (named ? 3 : 1) && head.links.every(link => link === 'underline 0px'), `${label}: each name in the credits has one underline`, head);
                     if (fixture.art === 'landscape') {
                         assert(d.still && !d.heroInColumn && d.stillBeforeBody && d.bodyTop >= d.stillBottom - 1, `${label}: landscape artwork follows the heading and precedes criticism`, d);
                         assert(Math.abs(d.stillWidth - d.expectedStillWidth) <= 1 && Math.abs(d.stillGap - d.sectionGap) <= 1, `${label}: landscape artwork retains its Studio width with one opening gap`, d);

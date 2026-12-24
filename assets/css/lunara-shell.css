@@ -599,12 +599,6 @@ body.single-review .lunara-review-single-meta {
     color: #A8A8B8 !important;
 }
 
-body.single-review .lunara-review-single-meta span + span::before {
-    content: "/" !important;
-    margin-right: 12px !important;
-    color: rgba(201, 169, 97, 0.52) !important;
-}
-
 body.single-review .lunara-review-single-content h2,
 body.single-review .lunara-review-single-content h3,
 body.single-journal .lunara-review-single-content h2,

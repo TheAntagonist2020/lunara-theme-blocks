@@ -6,14 +6,56 @@
  * Request-specific image-focus and editorial variables remain inline.
  */
 
-/* Keep the existing slash separator without the old trailing dot. */
-body.single-review .lunara-review-single-meta > span::after {
+/* The credits are one text with two parts: the film, and who wrote about it.
+   They share one line on a wide screen, and have a line each below 901px. Each
+   slash belongs to the words before it, so no line can begin with one. The
+   stars and the button for the reading light stand on the line below. */
+body.single-review .lunara-review-single-meta .lunara-review-single-credits {
+    display: block !important;
+    flex: 0 0 100%;
+    text-align: center;
+    text-wrap: balance;
+}
+
+body.single-review .lunara-review-single-credits .lunara-review-single-credits-part,
+body.single-review .lunara-review-single-credits .lunara-review-single-credits-part > span {
+    display: inline !important;
+}
+
+body.single-review .lunara-review-single-credits-part > span:not(.lunara-review-single-credit) {
+    white-space: nowrap;
+}
+
+body.single-review .lunara-review-single-credits .lunara-review-single-credits-part > span::after {
+    margin: 0 8px 0 12px;
+    background: none;
+    color: rgba(201, 169, 97, 0.52);
+}
+
+body.single-review .lunara-review-single-credits .lunara-review-single-credits-part > span:not(:last-child)::after,
+body.single-review .lunara-review-single-credits .lunara-review-single-credits-part:not(:last-child) > span::after {
+    content: "/";
+}
+
+/* The other pages put a small square after each entry of this line. */
+body.single-review .lunara-review-single-meta > span::after,
+body.single-review .lunara-review-single-meta .lunara-review-single-credits-part::after {
     content: none !important;
 }
 
-/* The stars begin a line of their own, so no slash stands before them. */
-body.single-review .lunara-review-single-meta > .lunara-review-single-score-wrap.lunara-review-single-score-wrap::before {
-    content: none !important;
+@media (max-width: 900px) {
+    body.single-review .lunara-review-single-credits .lunara-review-single-credits-part {
+        display: block !important;
+        text-wrap: balance;
+    }
+
+    body.single-review .lunara-review-single-credits .lunara-review-single-credits-part + .lunara-review-single-credits-part {
+        margin-top: 6px;
+    }
+
+    body.single-review .lunara-review-single-credits .lunara-review-single-credits-part > span:last-child::after {
+        content: none;
+    }
 }
 
 /* lunara-review-debrief-polish-css */
@@ -1328,30 +1370,10 @@ body.single-review .lunara-review-single-meta > .lunara-review-single-score-wrap
         display: none !important;
     }
 
-/* lunara-review-director-link-css: the director's name in the hero meta opens the director archive. */
-    body.single-review .lunara-review-single-meta a.lunara-review-single-director-link,
-    body.single-review .lunara-review-single-meta a.lunara-review-single-author-link,
-    body.single-review .lunara-review-single-meta a.lunara-review-single-rubric-link {
-        color: inherit !important;
-        text-decoration: none !important;
-        border-bottom: 1px solid rgba(224, 196, 129, 0.34) !important;
-        transition: color 0.18s ease, border-color 0.18s ease !important;
-    }
-
+/* The names in the credits open an archive. They carry the one underline that every link of the site has. */
     body.single-review .lunara-review-single-meta a.lunara-review-single-rubric-link {
         margin-left: 8px;
         font-size: 0.8125rem;
-        color: var(--lunara-gold-light, #e0c481) !important;
-    }
-
-    body.single-review .lunara-review-single-meta a.lunara-review-single-director-link:hover,
-    body.single-review .lunara-review-single-meta a.lunara-review-single-director-link:focus-visible,
-    body.single-review .lunara-review-single-meta a.lunara-review-single-author-link:hover,
-    body.single-review .lunara-review-single-meta a.lunara-review-single-author-link:focus-visible,
-    body.single-review .lunara-review-single-meta a.lunara-review-single-rubric-link:hover,
-    body.single-review .lunara-review-single-meta a.lunara-review-single-rubric-link:focus-visible {
-        color: #e0c481 !important;
-        border-bottom-color: rgba(224, 196, 129, 0.9) !important;
     }
 
     body.single-review .lunara-review-single-disclosure {
