@@ -34,20 +34,22 @@ let checks = 0;
 const same = (actual, expected, message) => { assert.deepEqual(actual, expected, message); checks++; };
 const yes = (value, message) => { assert.ok(value, message); checks++; };
 
-async function open(address, { width = 1440, height = 900, phone = false, calm = true, javaScriptEnabled = true, lost = false } = {}) {
-    const context = await browser.newContext({ viewport: { width, height }, hasTouch: phone, isMobile: phone, reducedMotion: calm ? 'reduce' : 'no-preference', javaScriptEnabled });
+async function open(address, { width = 1440, height = 900, dense = 1, phone = false, calm = true, javaScriptEnabled = true, lost = false } = {}) {
+    const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: dense, hasTouch: phone, isMobile: phone, reducedMotion: calm ? 'reduce' : 'no-preference', javaScriptEnabled });
     const page = await context.newPage();
     const errors = [], asked = [];
     page.on('pageerror', error => errors.push(error.message));
     await page.addInitScript(() => {
         addEventListener('lunara:page:error', event => { throw event.detail.error; });
+        // The shadow of the large poster would change the colours by which the checks know the posters around it.
+        Object.defineProperty(CanvasRenderingContext2D.prototype, 'shadowColor', { set() {} });
         // A link that would open says so, and the page stays.
         document.addEventListener('click', event => { const link = event.target.closest('a'); if (link) { event.preventDefault(); window.opened = link.getAttribute('href'); } });
     });
     await page.route('**/*', route => {
         const url = new URL(route.request().url());
         if (url.pathname.startsWith('/wp-content/uploads/lunara-wall/')) {
-            asked.push(path.extname(url.pathname));
+            asked.push(url.pathname.includes('/posters-large-') ? 'large sheet' : path.extname(url.pathname));
             const file = fs.readFileSync(path.join(uploads, 'lunara-wall', path.basename(url.pathname)));
             if (!url.pathname.endsWith('.json')) return route.fulfill({ body: file, contentType: url.pathname.endsWith('.webp') ? 'image/webp' : 'image/jpeg' });
             // The large posters come from this site here, because a test may not read a canvas with pictures of another one.
@@ -79,7 +81,7 @@ async function awake(page) {
 async function posters(page) {
     const boxes = await page.evaluate(list => {
         const canvas = document.querySelector('.lunara-review-wall-canvas');
-        const ratio = canvas.width / canvas.clientWidth, floor = canvas.height - 44 * ratio;
+        const ratio = canvas.width / canvas.clientWidth, floor = canvas.height - (canvas.clientWidth > 1700 ? 80 : 44) * ratio;
         const data = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height).data;
         const known = new Map(), found = {}, solid = 4;
         const name = (x, y) => {
@@ -145,7 +147,7 @@ async function touch(page, points) {
         same([await film(page), await opened(page)], ['Film 140', ''], 'The printed card shows the newest review');
         const before = await stage(page).evaluate(box => [box.offsetHeight, document.documentElement.scrollHeight]);
         await awake(page);
-        same([...new Set(asked)].sort(), ['.json', '.webp', '.jpg'].filter(type => asked.includes(type)).sort(), 'Near the Wall the page asks for the list and the sheet');
+        same([...new Set(asked)].sort(), ['.json', asked.includes('.jpg') ? '.jpg' : '.webp', 'large sheet'], 'Near the Wall the page asks for the list and the sheet, and for the large sheet when the posters need its pixels');
         same(await stage(page).evaluate(box => [box.offsetHeight, document.documentElement.scrollHeight]), before, 'The start moves nothing on the page');
 
         // 2. The three orders.
@@ -257,7 +259,7 @@ async function touch(page, points) {
         await done();
 
         // 9. Every size: nothing runs past the page, and everything can be tapped and read.
-        for (const [address, width, tall] of [['/', 320, 640], ['/reviews/', 390, 844], ['/', 844, 390], ['/reviews/', 820, 1180], ['/words/', 390, 844], ['/words/', 1440, 900], ['/', 1440, 900]]) {
+        for (const [address, width, tall] of [['/', 320, 640], ['/reviews/', 390, 844], ['/', 844, 390], ['/reviews/', 820, 1180], ['/words/', 390, 844], ['/words/', 1440, 900], ['/', 1440, 900], ['/words/', 2560, 1270], ['/', 1920, 940], ['/reviews/', 2560, 1270], ['/', 3840, 1990]]) {
             ({ page, done } = await open(address, { width, height: tall, phone: width < 900 }));
             await awake(page);
             const faults = await page.evaluate(() => {
@@ -284,7 +286,27 @@ async function touch(page, points) {
             await done();
         }
 
-        // 10. The movement: the posters travel into their columns, and stand there at once for a reader who asked for less motion.
+        // 10. A large screen: the Wall fills it, everything on it is larger, and the posters get the pixels they need.
+        const measure = async (address, options) => {
+            ({ page, asked, done } = await open(address, options));
+            await awake(page);
+            const [x, y] = await place(page, (await posters(page)).get(121));
+            await page.mouse.move(x, y);
+            await page.waitForTimeout(200);
+            const all = await posters(page), box = async name => page.locator(`.lunara-review-wall-${name}`).boundingBox();
+            const found = { poster: all.get(105).wide, lifted: all.get(121).wide, stage: await box('stage'), card: await box('card'), head: await box('head'), act: await box('act'), tools: await box('tools'), title: await page.locator('.lunara-review-wall-film').evaluate(node => parseFloat(getComputedStyle(node).fontSize)), asked };
+            await done();
+            return found;
+        };
+        const laptop = await measure('/', { width: 1440, height: 900 }), screen = await measure('/', { width: 2560, height: 1270, dense: 1.5 });
+        yes(screen.stage.width > 2560 * 0.9, `On a large screen the Wall runs from edge to edge (${screen.stage.width} of 2560px)`);
+        for (const what of ['poster', 'lifted', 'title']) yes(screen[what] > laptop[what] * 1.4, `The ${what} is larger there (${screen[what]}px, on a laptop ${laptop[what]}px)`);
+        yes(screen.card.width > laptop.card.width * 1.4, 'The card is larger there');
+        same(Math.round(screen.act.y), Math.round(screen.tools.y), 'All buttons stand in one row');
+        yes(screen.act.y + screen.act.height - screen.head.y < 1270 - 66, 'The heading, the Wall and the buttons fit on one screen, under the header');
+        same((await measure('/reviews/', { width: 390, height: 844 })).asked.includes('large sheet'), false, 'A small Wall asks only for the small sheet');
+
+        // 11. The movement: the posters travel into their columns, and stand there at once for a reader who asked for less motion.
         for (const calm of [false, true]) {
             ({ page, done } = await open('/reviews/', { calm }));
             await page.waitForSelector('.lunara-review-wall.is-awake');
@@ -299,7 +321,7 @@ async function touch(page, points) {
             await done();
         }
 
-        // 11. Without the list, and without JavaScript, the page keeps the printed card, its links and the sort bar.
+        // 12. Without the list, and without JavaScript, the page keeps the printed card, its links and the sort bar.
         for (const [what, options] of [['the list is lost', { lost: true }], ['no JavaScript', { javaScriptEnabled: false }]]) {
             ({ page, done } = await open('/reviews/', options));
             if (options.lost) await page.waitForSelector('.lunara-review-wall.is-printed');

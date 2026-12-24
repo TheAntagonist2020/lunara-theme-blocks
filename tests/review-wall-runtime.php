@@ -274,21 +274,23 @@ same( lunara_review_wall_state()['names'], array( array( 'Coal', 'Coal' ), array
 
 $drawn = function_exists( 'imagecreatetruecolor' );
 if ( $drawn ) {
-	list( $width, $height, $columns ) = LUNARA_REVIEW_WALL_CELL;
-	$file  = $GLOBALS['wall']['uploads'] . '/lunara-wall/' . lunara_review_wall_state()['sheet'];
-	$sheet = imagecreatefromstring( file_get_contents( $file ) );
-	same( array( imagesx( $sheet ), imagesy( $sheet ) ), array( $width * $columns, $height * 2 ), 'The sheet has a place for each of 39 posters' );
 	same( wall_row( 137 )[8], -1, 'A review without a poster has no place' );
-	foreach ( array( 101, 120, 132, 140 ) as $id ) {
-		$place = wall_row( $id )[8];
-		foreach ( array( 4, $width - 5 ) as $x ) {
-			$pixel = imagecolorsforindex( $sheet, imagecolorat( $sheet, $place % $columns * $width + $x, intdiv( $place, $columns ) * $height + 40 ) );
-			$far   = max( array_map( static fn( $a, $b ) => abs( $a - $b ), array_slice( array_values( $pixel ), 0, 3 ), wall_colour( $id ) ) );
-			yes( $far < 40, "Poster {$id} stands in place {$place}, from edge to edge (the colour is {$far} off)" );
+	same( $list['fine'], lunara_review_wall_state()['fine'], 'The list names the large sheet for the script' );
+	foreach ( array( 'sheet' => 1, 'fine' => 2 ) as $name => $scale ) {
+		list( $width, $height, $columns ) = array( LUNARA_REVIEW_WALL_CELL[0] * $scale, LUNARA_REVIEW_WALL_CELL[1] * $scale, LUNARA_REVIEW_WALL_CELL[2] );
+		$sheet = imagecreatefromstring( file_get_contents( $GLOBALS['wall']['uploads'] . '/lunara-wall/' . lunara_review_wall_state()[ $name ] ) );
+		same( array( imagesx( $sheet ), imagesy( $sheet ) ), array( $width * $columns, $height * 2 ), "The {$name} has a place for each of 39 posters" );
+		foreach ( array( 101, 120, 132, 140 ) as $id ) {
+			$place = wall_row( $id )[8];
+			foreach ( array( 4, $width - 5 ) as $x ) {
+				$pixel = imagecolorsforindex( $sheet, imagecolorat( $sheet, $place % $columns * $width + $x, intdiv( $place, $columns ) * $height + 40 ) );
+				$far   = max( array_map( static fn( $a, $b ) => abs( $a - $b ), array_slice( array_values( $pixel ), 0, 3 ), wall_colour( $id ) ) );
+				yes( $far < 40, "Poster {$id} stands in place {$place} of the {$name}, from edge to edge (the colour is {$far} off)" );
+			}
 		}
 	}
 } else {
-	echo "PHP has no GD here: the sheet of small posters is not checked.\n";
+	echo "PHP has no GD here: the sheets of posters are not checked.\n";
 }
 
 // 3. What the pages print.
@@ -344,15 +346,28 @@ same( wall_build(), 0, 'A new score fetches nothing' );
 $second = lunara_review_wall_state();
 same( array( wall_row( 101 )[4], $second['list'] === $first['list'], $second['sheet'] === $first['sheet'] ), array( 1.5, false, true ), 'A new score makes a new list and keeps the sheet' );
 yes( in_array( $first['list'], wall_files(), true ), 'A page in a cache still finds the list it was printed with' );
-touch( $GLOBALS['wall']['uploads'] . '/lunara-wall/' . $first['list'], time() - 8 * DAY_IN_SECONDS );
+foreach ( array( 'list', 'sheet', 'fine' ) as $name ) {
+	if ( '' !== $first[ $name ] ) {
+		touch( $GLOBALS['wall']['uploads'] . '/lunara-wall/' . $first[ $name ], time() - 8 * DAY_IN_SECONDS );
+	}
+}
 $places = array_column( wall_list()['reviews'], 8, 5 );
 $GLOBALS['wall']['reviews'][141] = array( 'title' => 'Film 141 – Take 141' ) + $GLOBALS['wall']['reviews'][140];
 $GLOBALS['wall']['reviews'][141]['poster'] = 'https://image.tmdb.org/t/p/w780/poster-141.jpg';
 same( wall_build(), 1, 'A new review fetches its own poster' );
 same( in_array( $first['list'], wall_files(), true ), false, 'After a week the old list leaves' );
 if ( $drawn ) {
+	same( array_values( array_diff( array( $first['sheet'], $first['fine'] ), wall_files() ) ), array(), 'The two sheets stay for a week after they are replaced' );
+	foreach ( array( 'sheet', 'fine' ) as $name ) {
+		touch( $GLOBALS['wall']['uploads'] . '/lunara-wall/' . $first[ $name ], time() - 8 * DAY_IN_SECONDS );
+	}
+}
+if ( $drawn ) {
 	same( array_diff_assoc( array_column( wall_list()['reviews'], 8, 5 ), $places ), array( '/reviews/film-141/' => 39 ), 'The new poster stands at the end of the sheet, and no other poster moves' );
 }
+$GLOBALS['wall']['reviews'][101]['score'] = '2';
+wall_build();
+same( array_intersect( array( $first['sheet'], $first['fine'] ), wall_files() ), array(), 'Then they leave too' );
 unset( $GLOBALS['wall']['reviews'][141] );
 wall_build();
 same( count( glob( $GLOBALS['wall']['uploads'] . '/lunara-wall/thumbs/*' ) ), 39, 'The poster of a review that is gone leaves too' );

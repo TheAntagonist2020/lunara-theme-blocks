@@ -16,6 +16,14 @@
 	--wall-raised: color-mix(in srgb, var(--wall-ink) 9%, var(--wall-ground));
 	--wall-ui: var(--lunara-font-ui, "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif);
 	--wall-gutter: max(16px, 4vw, env(safe-area-inset-left), env(safe-area-inset-right));
+	/* Sizes in a place of 640px or more. A large screen has its own, below. */
+	--wall-side: calc((100% - min(1600px, 100vw - 2 * var(--wall-gutter))) / 2);
+	--wall-head: minmax(0, 1fr);
+	--wall-title: clamp(1.75rem, 1.35rem + 1.7vw, 2.75rem);
+	--wall-stage: clamp(500px, 66svh, 720px);
+	--wall-card: 136px;
+	--wall-row: auto minmax(0, 1fr);
+	--wall-tools: 1 / -1;
 	container: lunara-review-wall / inline-size;
 	box-sizing: border-box;
 	width: 100%;
@@ -42,32 +50,54 @@ body .lunara-home-section.lunara-review-wall[data-lunara-review-wall] {
 	display: grid;
 	grid-template-columns: minmax(0, 1fr);
 	gap: 14px;
-	margin-inline: calc((100% - min(1400px, 100vw - 2 * var(--wall-gutter))) / 2);
+	margin-inline: var(--wall-side);
 	padding-bottom: clamp(36px, 4.5vw, 64px);
+}
+
+/*
+ * A large screen: the Wall takes its whole width and height, the card and the
+ * posters grow, and all buttons stand in one row under them.
+ */
+@media (min-width: 1800px) {
+	.lunara-review-wall {
+		--wall-side: calc((100% - 100vw) / 2 + var(--wall-gutter));
+		--wall-head: auto minmax(0, 1fr);
+		--wall-title: clamp(2.75rem, 2.2vw, 4rem);
+		--wall-stage: max(500px, 100svh - 290px);
+		--wall-card: clamp(136px, 17svh, 300px);
+		--wall-row: auto minmax(0, 1fr) auto;
+		--wall-tools: 3;
+		--wall-search: clamp(220px, 16vw, 420px);
+	}
 }
 
 /* Beside other blocks, the Wall keeps to its own place. */
 :is(.wp-block-column, .wp-block-group, .wp-block-cover, .wp-block-media-text) .lunara-review-wall {
+	--wall-side: 16px;
+	--wall-head: minmax(0, 1fr);
+	--wall-title: clamp(1.75rem, 1.35rem + 1.7vw, 2.75rem);
+	--wall-stage: clamp(500px, 66svh, 720px);
+	--wall-card: 136px;
+	--wall-row: auto minmax(0, 1fr);
+	--wall-tools: 1 / -1;
 	box-shadow: none;
 	clip-path: none;
-}
-
-:is(.wp-block-column, .wp-block-group, .wp-block-cover, .wp-block-media-text) .lunara-review-wall-inner {
-	margin-inline: 16px;
 }
 
 /* ---- Heading ---- */
 
 .lunara-review-wall-head {
 	display: grid;
-	gap: 6px;
+	grid-template-columns: var(--wall-head);
+	gap: 6px 28px;
+	align-items: baseline;
 	margin: 0 0 4px;
 }
 
 .lunara-review-wall .lunara-review-wall-title {
 	margin: 0;
 	color: var(--wall-ink);
-	font: 500 clamp(1.75rem, 1.35rem + 1.7vw, 2.75rem)/1.08 var(--lunara-font-display, Georgia, serif);
+	font: 500 var(--wall-title)/1.08 var(--lunara-font-display, Georgia, serif);
 	letter-spacing: 0;
 	text-transform: none;
 	text-wrap: balance;
@@ -396,7 +426,7 @@ body .lunara-home-section.lunara-review-wall[data-lunara-review-wall] {
 
 @container lunara-review-wall (min-width: 640px) {
 	.lunara-review-wall-inner {
-		grid-template-columns: auto minmax(0, 1fr);
+		grid-template-columns: var(--wall-row);
 		column-gap: 24px;
 	}
 
@@ -405,16 +435,15 @@ body .lunara-home-section.lunara-review-wall[data-lunara-review-wall] {
 	}
 
 	.lunara-review-wall-stage {
-		height: 560px;
-		height: clamp(500px, 66svh, 660px);
+		height: var(--wall-stage);
 		margin-inline: 0;
 	}
 
 	.lunara-review-wall-card {
-		grid-template-columns: 136px minmax(0, 1fr);
-		column-gap: 20px;
-		width: 404px;
-		height: 214px;
+		grid-template-columns: var(--wall-card) minmax(0, 1fr);
+		column-gap: calc(var(--wall-card) * .15);
+		width: calc(var(--wall-card) * 2.97);
+		height: calc(var(--wall-card) * 1.5 + 10px);
 		padding: 0 0 10px;
 	}
 
@@ -422,12 +451,18 @@ body .lunara-home-section.lunara-review-wall[data-lunara-review-wall] {
 		padding-inline: 18px;
 	}
 
+	/* Home sets the size of every h3 with !important. */
 	.lunara-review-wall .lunara-review-wall-film {
-		font-size: 1.625rem;
+		font-size: calc(var(--wall-card) * .19) !important;
 		-webkit-line-clamp: 3;
 	}
 
+	.lunara-review-wall :is(.lunara-review-wall-facts, .lunara-review-wall-score) {
+		font-size: max(.9375rem, calc(var(--wall-card) * .08));
+	}
+
 	.lunara-review-wall .lunara-review-wall-take {
+		font-size: max(1.0625rem, calc(var(--wall-card) * .11));
 		-webkit-line-clamp: 3;
 	}
 
@@ -460,8 +495,9 @@ body .lunara-home-section.lunara-review-wall[data-lunara-review-wall] {
 }
 
 @container lunara-review-wall (min-width: 960px) {
-	.lunara-review-wall-tools {
-		grid-template-columns: minmax(300px, auto) minmax(220px, 1fr) auto;
+	.lunara-review-wall-inner > .lunara-review-wall-tools {
+		grid-column: var(--wall-tools);
+		grid-template-columns: minmax(270px, auto) var(--wall-search, minmax(220px, 1fr)) auto;
 	}
 
 	.lunara-review-wall-names {
@@ -484,7 +520,7 @@ body .lunara-home-section.lunara-review-wall[data-lunara-review-wall] {
 	}
 
 	.lunara-review-wall .lunara-review-wall-film {
-		font-size: 1.25rem;
+		font-size: 1.25rem !important;
 		-webkit-line-clamp: 2;
 	}
 

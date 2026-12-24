@@ -3,12 +3,14 @@
  * The Review Wall (5.3.0): every published review as one small poster, in
  * columns by score or by release year, or newest first.
  *
- * Two files carry it: a list of the reviews (JSON) and one sheet that holds all
- * the small posters (WebP, or JPEG where the server has no WebP). They live in
- * uploads/lunara-wall/, each under a name made from its content, so a browser
- * keeps them and a changed review gets a new name. A scheduled event writes
- * them after a review changes; a visitor's request never does. Before the first
- * build the Wall is absent, and a page shows what it showed without it.
+ * Three files carry it: a list of the reviews (JSON) and one sheet that holds
+ * all the small posters (WebP, or JPEG where the server has no WebP), in two
+ * sizes. The page prints the small sheet; the script fetches the large one for a
+ * large or dense screen. They live in uploads/lunara-wall/, each under a name
+ * made from its content, so a browser keeps them and a changed review gets a new
+ * name. A scheduled event writes them after a review changes; a visitor's
+ * request never does. Before the first build the Wall is absent, and a page
+ * shows what it showed without it.
  *
  * The section prints the newest review, the sheet and links, so it says
  * something without JavaScript and in the editors. The script
@@ -29,7 +31,7 @@ const LUNARA_REVIEW_WALL_BLOCK  = 'lunara/review-wall';
 /** Raise this when the files, or what is in them, change shape: the Wall is then built again. */
 const LUNARA_REVIEW_WALL_FORMAT = 1;
 
-/** One small poster on the sheet: its width, its height, and how many stand in a row. */
+/** One poster on the small sheet: its width, its height, and how many stand in a row. The large sheet doubles both. */
 const LUNARA_REVIEW_WALL_CELL = array( 56, 84, 20 );
 
 /* ------------------------------------------------------------- The build ---- */
@@ -234,7 +236,7 @@ function lunara_review_wall_thumbs( $rows, $folder ) {
 		if ( '' === $row['poster'] ) {
 			continue;
 		}
-		$url  = lunara_review_wall_poster( $row['poster'], LUNARA_REVIEW_WALL_CELL[0] * 2, 'w92' );
+		$url  = lunara_review_wall_poster( $row['poster'], 185, 'w185' );
 		$file = $folder . '/thumbs/' . md5( $url );
 		if ( ! is_file( $file ) ) {
 			if ( time() >= $until ) {
@@ -283,19 +285,23 @@ function lunara_review_wall_fetch( $url, $file ) {
  * review adds a poster at the end and moves none.
  *
  * @param array<int,string> $files Review ID => file.
- * @return array{0:string,1:string,2:array<int,int>} The picture, its extension,
- *         and review ID => place on the sheet. Empty where PHP can not draw.
+ * @return array{0:string,1:string,2:string,3:array<int,int>} The small sheet, the
+ *         large one, their extension, and review ID => place. Empty where PHP can
+ *         not draw.
  */
-function lunara_review_wall_sheet( $files ) {
+function lunara_review_wall_sheets( $files ) {
 	if ( ! $files || ! function_exists( 'imagecreatefromstring' ) || ! function_exists( 'imagecreatetruecolor' ) ) {
-		return array( '', '', array() );
+		return array( '', '', '', array() );
 	}
 
-	list( $width, $height, $columns ) = LUNARA_REVIEW_WALL_CELL;
+	list( $small_width, $small_height, $columns ) = LUNARA_REVIEW_WALL_CELL;
 	ksort( $files );
 	$places = array();
-	$sheet  = imagecreatetruecolor( $width * $columns, $height * (int) ceil( count( $files ) / $columns ) );
-	imagefill( $sheet, 0, 0, imagecolorallocate( $sheet, 15, 29, 46 ) );
+	$width  = $small_width * 2;
+	$height = $small_height * 2;
+	$rows   = (int) ceil( count( $files ) / $columns );
+	$large  = imagecreatetruecolor( $width * $columns, $height * $rows );
+	imagefill( $large, 0, 0, imagecolorallocate( $large, 15, 29, 46 ) );
 	foreach ( $files as $id => $file ) {
 		$poster = @imagecreatefromstring( (string) file_get_contents( $file ) ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged, WordPress.WP.AlternativeFunctions -- a file PHP can not read has no place on the sheet.
 		if ( ! $poster ) {
@@ -308,18 +314,24 @@ function lunara_review_wall_sheet( $files ) {
 		$from_height = imagesy( $poster );
 		$cut_width   = (int) min( $from_width, round( $from_height * $width / $height ) );
 		$cut_height  = (int) min( $from_height, round( $from_width * $height / $width ) );
-		imagecopyresampled( $sheet, $poster, $width * ( $place % $columns ), $height * intdiv( $place, $columns ), (int) ( ( $from_width - $cut_width ) / 2 ), (int) ( ( $from_height - $cut_height ) / 2 ), $width, $height, $cut_width, $cut_height );
+		imagecopyresampled( $large, $poster, $width * ( $place % $columns ), $height * intdiv( $place, $columns ), (int) ( ( $from_width - $cut_width ) / 2 ), (int) ( ( $from_height - $cut_height ) / 2 ), $width, $height, $cut_width, $cut_height );
 	}
+	// Half of an even width, so no poster mixes with the one beside it.
+	$small = imagecreatetruecolor( $small_width * $columns, $small_height * $rows );
+	imagecopyresampled( $small, $large, 0, 0, 0, 0, $small_width * $columns, $small_height * $rows, $width * $columns, $height * $rows );
 
-	$webp = function_exists( 'imagewebp' ) && ( imagetypes() & IMG_WEBP );
-	ob_start();
-	if ( $webp ) {
-		imagewebp( $sheet, null, 55 );
-	} else {
-		imageinterlace( $sheet, true );
-		imagejpeg( $sheet, null, 65 );
-	}
-	return array( (string) ob_get_clean(), $webp ? 'webp' : 'jpg', $places );
+	$webp  = function_exists( 'imagewebp' ) && ( imagetypes() & IMG_WEBP );
+	$write = static function ( $sheet, $quality ) use ( $webp ) {
+		ob_start();
+		if ( $webp ) {
+			imagewebp( $sheet, null, $quality );
+		} else {
+			imageinterlace( $sheet, true );
+			imagejpeg( $sheet, null, $quality + 10 );
+		}
+		return (string) ob_get_clean();
+	};
+	return array( $write( $small, 55 ), $write( $large, 50 ), $webp ? 'webp' : 'jpg', $places );
 }
 
 /**
@@ -371,16 +383,17 @@ function lunara_review_wall_build() {
 add_action( LUNARA_REVIEW_WALL_EVENT, 'lunara_review_wall_build' );
 
 /**
- * The sheet and the list, and then the note that tells the pages about them.
+ * The sheets and the list, and then the note that tells the pages about them.
  *
  * @param array<int,array<string,mixed>> $rows   Reviews, newest first.
  * @param array<int,string>              $thumbs Review ID => small poster.
  * @param string                         $folder Folder of the Wall.
  */
 function lunara_review_wall_publish( $rows, $thumbs, $folder ) {
-	list( $picture, $extension, $places ) = lunara_review_wall_sheet( $thumbs );
+	list( $small, $large, $extension, $places ) = lunara_review_wall_sheets( $thumbs );
 
-	$sheet   = lunara_review_wall_write( $folder, 'posters', $extension, $picture );
+	$sheet   = lunara_review_wall_write( $folder, 'posters', $extension, $small );
+	$fine    = lunara_review_wall_write( $folder, 'posters-large', $extension, $large );
 	$tmdb    = 'https://image.tmdb.org/t/p/';
 	$reviews = array();
 	foreach ( $rows as $row ) {
@@ -404,6 +417,7 @@ function lunara_review_wall_publish( $rows, $thumbs, $folder ) {
 		(string) wp_json_encode(
 			array(
 				'cell'    => LUNARA_REVIEW_WALL_CELL,
+				'fine'    => $fine,
 				'tmdb'    => $tmdb,
 				'reviews' => $reviews,
 			),
@@ -420,6 +434,7 @@ function lunara_review_wall_publish( $rows, $thumbs, $folder ) {
 		'format'  => LUNARA_REVIEW_WALL_FORMAT,
 		'list'    => $list,
 		'sheet'   => $sheet,
+		'fine'    => $fine,
 		'rows'    => $sheet ? (int) ceil( count( $places ) / LUNARA_REVIEW_WALL_CELL[2] ) : 0,
 		'reviews' => count( $rows ),
 		'names'   => lunara_review_wall_names( $rows ),
@@ -442,8 +457,11 @@ function lunara_review_wall_publish( $rows, $thumbs, $folder ) {
  * @param array  $after  The new build.
  */
 function lunara_review_wall_retire( $folder, $before, $after ) {
-	$current = array( $after['list'], $after['sheet'] );
-	$last    = is_array( $before ) ? array( $before['list'], $before['sheet'] ) : array();
+	$names   = static function ( $state ) {
+		return is_array( $state ) ? array_values( array_intersect_key( $state, array_flip( array( 'list', 'sheet', 'fine' ) ) ) ) : array();
+	};
+	$current = $names( $after );
+	$last    = $names( $before );
 	foreach ( array_merge( (array) glob( $folder . '/reviews-*' ), (array) glob( $folder . '/posters-*' ) ) as $file ) {
 		$name = basename( $file );
 		if ( in_array( $name, $current, true ) ) {

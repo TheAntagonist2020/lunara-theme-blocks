@@ -194,8 +194,16 @@ and links to the owning Review editor. This does not alter pairing content.
   On the Reviews page the Wall takes the place of the sort bar, on page 1 in the
   usual order only; a sorted or filtered list keeps the bar. The ground is
   Theater Obsidian; a surface chosen for the block or for the Home section sets
-  all its colours. No number, frame or shadow marks a single poster, and no
-  ticker or counter runs above it.
+  all its colours. The picked poster lifts above the others, with a gold frame
+  and a shadow; no number, frame or shadow marks another one, and no ticker or
+  counter runs above the Wall.
+  From 1,800px it leaves the column: it runs from edge to edge less the 4vw
+  gutter, the stage takes the height that the heading and one row of buttons
+  leave, and the card, the posters, the words on the canvas and the lifted
+  poster grow with it. Beside other blocks it keeps the sizes of a laptop. The
+  page prints a small sheet of posters (56 × 84 each); the script fetches the
+  large one (112 × 168) where the posters show larger than that, so a 4K screen
+  shows them sharp and a phone does not pay for it.
 - The Running Order holds Home's `featured` slot until the first build of the
   Review Wall, and where a server cannot build it: a gold letterspaced kicker,
   the GT Sectra line

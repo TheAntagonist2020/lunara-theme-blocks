@@ -19,7 +19,6 @@
 
     const STORE = 'lunara-seen';
     const REST = 170;    // A poster that is picked for this long is one the reader looks at.
-    const FOOT = 44;     // Room for the two lines of text under a column.
     const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
 
     function clamp(value, low, high) { return Math.max(low, Math.min(high, value)); }
@@ -49,11 +48,13 @@
 
         let cell = [1, 1, 1], tmdb = '', reviews = [], films = 0;
         let width = 0, height = 0, ratio = 1, colours = {}, font = 'sans-serif';
+        let big = 1, letter = 13, foot = 44; // What grows with the stage, the size of the words, and the room for two lines of them.
         let from, to, now, delay, light;     // One number for each review.
         let order = orders.querySelector('[aria-pressed="true"]').dataset.order, found = null, labels = [], words = 0;
         let seen = readSeen();
         let picked = -1, rested = -1, resting = 0, settling = 0;
         const sharp = new Map();             // Sharp posters that have arrived, by review.
+        let fine = null, finer = '';         // The sheet with more pixels for a large or dense screen, and its address until then.
         let lens = null, finger = null;      // The large poster on the canvas, and where a finger holds it.
         let started = 0, lasting = 0, longest = 0, last = 0, running = 0;
         let arrived = false;
@@ -99,7 +100,7 @@
                 if (items.length) groups.unshift({ label: label, items: items });
             };
             const years = Array.from(new Set(indexes(function (review) { return review.year; }).map(function (i) { return reviews[i].year; }))).sort();
-            if (found && found.size && years.length * 42 < width) {
+            if (found && found.size && years.length * 42 * big < width) {
                 years.reverse().forEach(function (year) { add(year, year, String(year)); });
                 return groups;
             }
@@ -117,22 +118,22 @@
         /** Columns that grow from the floor, with the largest posters that fit beside and under the card. */
         function columns(groups) {
             const corner = covered();
-            const between = width < 600 ? 5 : 12;
-            brush.font = '600 13px ' + font;
+            const between = width < 600 ? 5 : 12 * big;
+            brush.font = '600 ' + letter + 'px ' + font;
             groups.forEach(function (group) {
                 group.wide = Math.max(brush.measureText(group.label).width, brush.measureText(String(group.items.length)).width);
             });
             let plan = null;
-            for (let w = width < 600 ? 72 : 116; w >= 5 && !plan; w -= 0.25) plan = tryColumns(groups, w, between, corner);
+            for (let w = width < 600 ? 72 : 116 * big; w >= 5 && !plan; w -= 0.25) plan = tryColumns(groups, w, between, corner);
             if (!plan) return;
-            const spare = groups.length > 1 ? Math.min((width - plan.width) / (groups.length - 1), found ? 48 : width) : 0;
+            const spare = groups.length > 1 ? Math.min((width - plan.width) / (groups.length - 1), found ? 48 * big : width) : 0;
             const start = (width - plan.width - spare * (groups.length - 1)) / 2;
             groups.forEach(function (group, g) {
                 const column = plan.columns[g];
                 const left = start + column.x + g * spare;
                 const inset = (column.width - (column.across * (plan.w + 1) - 1)) / 2;
                 group.items.forEach(function (i, k) {
-                    put(i, left + inset + (k % column.across) * (plan.w + 1), height - FOOT - (Math.floor(k / column.across) + 1) * (plan.w * 1.5 + 1), plan.w);
+                    put(i, left + inset + (k % column.across) * (plan.w + 1), height - foot - (Math.floor(k / column.across) + 1) * (plan.w * 1.5 + 1), plan.w);
                 });
                 labels.push({ x: left + column.width / 2, text: group.label, count: group.items.length });
             });
@@ -143,7 +144,7 @@
             let x = 0;
             for (const group of groups) {
                 const roof = x < corner.right ? corner.bottom : 2;
-                const lines = Math.floor((height - FOOT - roof) / (w * 1.5 + 1));
+                const lines = Math.floor((height - foot - roof) / (w * 1.5 + 1));
                 if (lines < 1) return null;
                 const across = Math.max(1, Math.ceil(group.items.length / lines));
                 const column = { x: x, across: across, width: Math.max(group.wide, across * (w + 1) - 1) };
@@ -158,7 +159,7 @@
         function rows() {
             const corner = covered();
             const items = indexes(function () { return true; });
-            for (let across = Math.ceil(width / 120); across < 90; across++) {
+            for (let across = Math.ceil(width / (120 * big)); across < 90; across++) {
                 const step = (width + 1) / across, line = (step - 1) * 1.5 + 1;
                 const skip = Math.ceil(corner.right / step);
                 const top = across - skip < 2 ? corner.bottom : 2;
@@ -180,6 +181,11 @@
             to.a.fill(0);
             labels = [];
             if (order === 'newest') rows(); else columns(order === 'year' ? yearGroups() : scoreGroups());
+            const all = indexes(function () { return true; }).filter(function (i) { return to.a[i]; });
+            const need = all.length ? to.w[all[0]] * ratio / cell[0] : 0;
+            // Posters that are larger than those on the first sheet: many of them come on the fine sheet, a few come one by one.
+            const few = need > 1.25 && all.length <= (need > 2.5 ? 80 : 12) ? all : [];
+            if (need > 1.25 && !few.length) refine();
             lasting = calm.matches || document.hidden ? 0 : time;
             longest = 0;
             words = 0;
@@ -191,7 +197,7 @@
             });
             run();
             window.clearTimeout(settling);
-            settling = context.timeout(sharpenAll, lasting + longest + 80);
+            settling = context.timeout(function () { few.forEach(function (i) { sharpen(i, to.w[i]); }); }, lasting + longest + 80);
         }
 
         /* ---- Drawing --------------------------------------------------- */
@@ -219,11 +225,11 @@
 
         /** The large poster follows the picked one, and stands above a finger. */
         function moveLens(passed) {
-            const w = clamp(to.w[picked] * 2.3, 48, Math.max(84, to.w[picked] * 1.25)), h = w * 1.5;
+            const w = clamp(to.w[picked] * 2.3, 48, Math.max(84 * big, to.w[picked] * 1.25)), h = w * 1.5;
             const x = now.x[picked] + now.w[picked] / 2, y = now.y[picked] + now.w[picked] * 0.75;
             const goal = {
                 x: clamp(x - w / 2, 3, width - w - 3),
-                y: clamp(finger ? finger.y - h - 34 : y - h / 2, 3, height - h - (labels.length ? FOOT : 3)),
+                y: clamp(finger ? finger.y - h - 34 : y - h / 2, 3, height - h - (labels.length ? foot : 3)),
                 w: w
             };
             const corner = covered();
@@ -245,19 +251,24 @@
 
         function snap(value) { return Math.round(value * ratio) / ratio; }
 
+        /** Draw one poster from the best sheet that is here; false when none holds it. */
+        function fromSheet(on, i, x, y, w, h) {
+            const picture = fine || sheet, place = reviews[i].place;
+            if (place < 0 || !picture || !picture.naturalWidth) return false;
+            const wide = picture.naturalWidth / cell[2], tall = wide * cell[1] / cell[0];
+            on.drawImage(picture, place % cell[2] * wide, Math.floor(place / cell[2]) * tall, wide, tall, x, y, w, h);
+            return true;
+        }
+
         /** One poster: a sharp one when it shows large, else from the sheet, or the first letter of the film. */
         function poster(i, x, y, w, alpha) {
-            const place = reviews[i].place;
             brush.globalAlpha = alpha;
             x = snap(x); y = snap(y);
-            if (w * ratio > cell[0] * 1.3 && sharp.has(i)) {
+            if (w * ratio > cell[0] * 1.25 && sharp.has(i)) {
                 brush.drawImage(sharp.get(i), x, y, snap(w), snap(w * 1.5));
                 return;
             }
-            if (place >= 0 && sheet && sheet.naturalWidth) {
-                brush.drawImage(sheet, place % cell[2] * cell[0], Math.floor(place / cell[2]) * cell[1], cell[0], cell[1], x, y, snap(w), snap(w * 1.5));
-                return;
-            }
+            if (fromSheet(brush, i, x, y, snap(w), snap(w * 1.5))) return;
             brush.fillStyle = colours.raised;
             brush.fillRect(x, y, snap(w), snap(w * 1.5));
             brush.fillStyle = colours.gold;
@@ -282,22 +293,30 @@
                 poster(i, now.x[i], now.y[i], now.w[i], alpha);
                 if (seen.has(reviews[i].key)) edge(snap(now.x[i]), snap(now.y[i]), snap(now.w[i]), now.w[i] < 20 ? 1.5 : 2.5);
             }
+            brush.globalAlpha = 1;
+            if (lens && arrived && to.a[picked] && !(found && !found.size)) lift();
             brush.textAlign = 'center';
             brush.globalAlpha = words;
             labels.forEach(function (label) {
-                brush.font = '600 13px ' + font;
+                brush.font = '600 ' + letter + 'px ' + font;
                 brush.fillStyle = colours.ink;
-                brush.fillText(label.text, label.x, height - 24);
-                brush.font = '400 13px ' + font;
+                brush.fillText(label.text, label.x, height - foot * 0.55);
+                brush.font = '400 ' + letter + 'px ' + font;
                 brush.fillStyle = colours.muted;
-                brush.fillText(label.count, label.x, height - 6);
+                brush.fillText(label.count, label.x, height - foot * 0.14);
             });
             brush.globalAlpha = 1;
-            if (!lens || !arrived || !to.a[picked] || (found && !found.size)) return;
+        }
+
+        /** The large poster. Its shadow falls on the posters behind it; a canvas counts a shadow in its own pixels. */
+        function lift() {
+            brush.shadowColor = 'rgba(0, 0, 0, .7)';
+            brush.shadowBlur = lens.w * 0.3 * ratio;
+            brush.shadowOffsetY = lens.w * 0.1 * ratio;
             brush.fillStyle = colours.ground;
             brush.fillRect(lens.x - 3, lens.y - 3, lens.w + 6, lens.w * 1.5 + 6);
+            brush.shadowColor = 'transparent';
             poster(picked, lens.x, lens.y, lens.w, 1);
-            brush.globalAlpha = 1;
             edge(lens.x - 2, lens.y - 2, lens.w + 4, 2);
         }
 
@@ -310,6 +329,9 @@
             ratio = Math.min(3, window.devicePixelRatio || 1);
             width = box.width;
             height = box.height;
+            big = clamp(Math.min(width / 1400, height / 620), 1, 2.6);
+            letter = Math.round(13 + (big - 1) * 7);
+            foot = Math.round(letter * 3.4);
             canvas.width = Math.round(width * ratio);
             canvas.height = Math.round(height * ratio);
         }
@@ -336,7 +358,7 @@
                 score.replaceChildren.apply(score, review.score ? [stars(review.score)] : []);
                 take.textContent = review.take;
                 read.href = review.url;
-                frame.replaceChildren(sharp.get(i) || small(review));
+                frame.replaceChildren(sharp.get(i) || small(i));
             }
             seenButton.setAttribute('aria-pressed', String(seen.has(review.key)));
             window.clearTimeout(resting);
@@ -348,38 +370,43 @@
         }
 
         /** The small poster for the card, which has it at once. */
-        function small(review) {
+        function small(i) {
             const picture = document.createElement('canvas');
-            picture.width = cell[0];
-            picture.height = cell[1];
-            if (review.place >= 0 && sheet && sheet.naturalWidth) {
-                picture.getContext('2d').drawImage(sheet, review.place % cell[2] * cell[0], Math.floor(review.place / cell[2]) * cell[1], cell[0], cell[1], 0, 0, cell[0], cell[1]);
-            }
+            picture.width = cell[0] * 2;
+            picture.height = cell[1] * 2;
+            fromSheet(picture.getContext('2d'), i, 0, 0, picture.width, picture.height);
             return picture;
         }
 
         /** Fetch a sharp poster for a place that is `wide` pixels wide. */
         function sharpen(i, wide, done) {
-            const review = reviews[i], fine = wide * ratio > 200 ? 'w342' : 'w185';
+            const review = reviews[i], need = wide * ratio, size = need > 420 ? 500 : need > 200 ? 342 : 185;
             const ready = function (picture) { if (done) done(picture); run(); };
-            if (sharp.has(i) && sharp.get(i).dataset.width >= fine) { ready(sharp.get(i)); return; }
+            if (sharp.has(i) && Number(sharp.get(i).dataset.width) >= size) { ready(sharp.get(i)); return; }
             if (!review.poster) return;
             const picture = new Image();
             picture.alt = '';
-            picture.dataset.width = fine;
-            picture.src = review.poster.charAt(0) === '/' ? tmdb + fine + review.poster : review.poster;
+            picture.dataset.width = size;
+            picture.src = review.poster.charAt(0) === '/' ? tmdb + 'w' + size + review.poster : review.poster;
             picture.decode().then(function () {
                 if (context.signal.aborted) return;
                 sharp.set(i, picture);
-                if (sharp.size > 60) sharp.delete(sharp.keys().next().value);
+                if (sharp.size > 100) sharp.delete(sharp.keys().next().value);
                 ready(picture);
             }, function () { /* The small poster stays. */ });
         }
 
-        /** After a search, the few posters that are left are large: fetch sharp ones. */
-        function sharpenAll() {
-            const items = indexes(function () { return true; }).filter(function (i) { return to.a[i] && to.w[i] * ratio > cell[0] * 1.3; });
-            if (items.length <= 40) items.forEach(function (i) { sharpen(i, to.w[i]); });
+        /** Fetch the fine sheet, unless the reader saves data. */
+        function refine() {
+            if (!finer || (navigator.connection && navigator.connection.saveData)) return;
+            const picture = new Image();
+            picture.src = finer;
+            finer = '';
+            picture.decode().then(function () {
+                if (context.signal.aborted) return;
+                fine = picture;
+                run();
+            }, function () { /* The first sheet stays. */ });
         }
 
         function average(list) {
@@ -547,9 +574,17 @@
             }
         }
 
+        /** The stage has a new size, or the screen has other pixels. */
+        function again() {
+            measure();
+            lens = null;
+            if (arrived) arrange(0); else run();
+        }
+
         function start(list) {
             cell = list.cell;
             tmdb = list.tmdb;
+            finer = list.fine ? new URL(list.fine, new URL(root.dataset.lunaraReviewWall, document.baseURI)).href : '';
             reviews = list.reviews.map(function (row) {
                 return { film: row[0], take: row[1], year: row[2], director: row[3], score: row[4], url: row[5], key: row[6], poster: row[7], place: row[8], words: plain(row[0] + ' ' + row[3] + ' ' + (row[2] || '')) };
             });
@@ -589,10 +624,10 @@
             context.observe(new ResizeObserver(function () {
                 const box = canvas.getBoundingClientRect();
                 if (Math.abs(box.width - width) < 1 && Math.abs(box.height - height) < 1) return;
-                measure();
-                lens = null;
-                if (arrived) arrange(0);
+                again();
             })).observe(stage);
+            // A window that moves to a screen with more pixels keeps its size.
+            context.on(window, 'resize', function () { if (ratio !== Math.min(3, window.devicePixelRatio || 1)) again(); });
         }
 
         context.on(orders, 'click', function (event) {
