@@ -30,8 +30,9 @@ const LUNARA_BALLOT_BLOCK  = 'lunara/oscar-ballot';
 const LUNARA_BALLOT_STILLS = 'lunara_ballot_stills';
 const LUNARA_BALLOT_EVENT  = 'lunara_ballot_look';
 
-/** A race needs this many names, and the ballot this many races. */
-const LUNARA_BALLOT_LEAST = 3;
+/** A race needs this many names, and the ballot this many races: with fewer, its sheet has a gap. */
+const LUNARA_BALLOT_NAMES = 3;
+const LUNARA_BALLOT_RACES = 5;
 
 /** The final score stays for this many days after the show. */
 const LUNARA_BALLOT_STAYS = 8;
@@ -173,7 +174,7 @@ function lunara_ballot_races() {
 				$top  = $pick;
 			}
 		}
-		if ( $call >= 0 && count( $names ) >= LUNARA_BALLOT_LEAST ) {
+		if ( $call >= 0 && count( $names ) >= LUNARA_BALLOT_NAMES ) {
 			$races[ $slug ] = array(
 				'name'  => $top['race'],
 				'short' => (string) preg_replace( '/^Best /', '', $top['race'] ),
@@ -210,7 +211,7 @@ function lunara_ballot_look() {
 	$films  = lunara_ballot_file()['films'];
 	$stills = array();
 	foreach ( $oscars ? $films : array() as list( $title, $tt ) ) {
-		$film = $oscars->get_title_visual_package( $tt, 'large', true );
+		$film = '' !== $tt ? $oscars->get_title_visual_package( $tt, 'large', true ) : array();
 		$same = array_filter(
 			array( $film['title'] ?? '', $film['tmdb']['title'] ?? '', $film['tmdb']['original_title'] ?? '' ),
 			static function ( $name ) use ( $title ) { return lunara_ballot_plain( $name ) === lunara_ballot_plain( $title ); }
@@ -263,7 +264,7 @@ function lunara_ballot_picture( $art, $large = false ) {
 
 /** @return bool Whether readers can have a ballot: there are enough calls, and the season is not over. */
 function lunara_ballot_is_open() {
-	return ! lunara_ballot_is_over() && count( lunara_ballot_races() ) >= LUNARA_BALLOT_LEAST;
+	return ! lunara_ballot_is_over() && count( lunara_ballot_races() ) >= LUNARA_BALLOT_RACES;
 }
 
 /* ----------------------------------------------------------- The section ---- */
@@ -377,6 +378,9 @@ function lunara_render_ballot( $args = array() ) {
 				);
 				?>
 				<a href="<?php echo esc_url( home_url( '/oscar-picks/' ) ); ?>"><?php esc_html_e( 'All calls', 'lunara-film' ); ?></a>
+				<?php if ( current_user_can( LUNARA_BALLOT_CAN ) ) : ?>
+					<a href="<?php echo esc_url( admin_url( 'edit.php?post_type=lunara_oscar_pick&page=' . LUNARA_BALLOT_SCREEN ) ); ?>"><?php esc_html_e( 'Set the winners', 'lunara-film' ); ?></a>
+				<?php endif; ?>
 			</p>
 			<noscript><style>.lunara-ballot-stage{display:none}.lunara-ballot .lunara-ballot-sheet[hidden]{display:grid!important}</style></noscript>
 		</div>

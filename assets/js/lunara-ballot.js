@@ -114,6 +114,7 @@
         let single = false;     // Whether the reader opened this race from the sheet.
         let seen = false;       // Whether the stage came on the screen.
         let final = false;      // Whether the show began.
+        let asked = false;      // Whether the site told the winners to this page.
         let aim = null;         // The name under the mouse.
         let lit = null;         // The race whose colours are on the stage.
         let view = null;        // The picture on the stage.
@@ -566,11 +567,12 @@
 
         /** Ask for the winners while the show runs and this section is on the screen. */
         async function follow() {
-            if (!locked() || Date.now() > facts.opens * 1000 + LIVE || document.hidden || !root.classList.contains('is-seen')) return;
+            if (!locked() || (asked && Date.now() > facts.opens * 1000 + LIVE) || document.hidden || !root.classList.contains('is-seen')) return;
             try {
                 const answer = await window.fetch(facts.results, { signal: context.signal, cache: 'no-store' });
                 if (!answer.ok) return;
                 const now = (await answer.json()).winners;
+                asked = true; // A page from a cache can be older than the last winner, so each one asks at least once.
                 if (JSON.stringify(now) === JSON.stringify(winners)) return;
                 races.forEach(function (race) { race.tile.classList.toggle('is-news', JSON.stringify(now[race.slug]) !== JSON.stringify(winners[race.slug])); });
                 winners = now;

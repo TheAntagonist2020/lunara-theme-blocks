@@ -3,10 +3,10 @@
  * The night of the Oscars (5.8.0): Lunara Film taps the winners, and every
  * ballot scores.
  *
- * The screen stands under Oscar Picks and is made for a phone: each race with
- * its names as buttons. A tap sets the winner, a second tap takes it back, and
- * two names are a tie. Until the show begins the screen is for practice, and the
- * server takes no winner.
+ * The screen stands under Oscar Picks and is made for a phone: a race opens on
+ * its names, and one tap sets the winner. Another name replaces it, and a tie
+ * has a button of its own. Until the show begins the screen is for practice, and
+ * the server takes no winner.
  *
  * Readers' pages ask for the winners every 20 seconds while the show runs. A
  * winner also turns the calls of its race into "won" or "missed", and taking it
@@ -146,43 +146,65 @@ function lunara_ballot_screen_assets() {
 	$style  = lunara_resolve_theme_asset( 'assets/css/lunara-oscar-night.css' );
 	$script = lunara_resolve_theme_asset( 'assets/js/lunara-oscar-night.js' );
 	wp_enqueue_style( 'lunara-oscar-night', $style['uri'], array(), lunara_theme_asset_version( $style['path'] ) );
-	wp_enqueue_script( 'lunara-oscar-night', $script['uri'], array(), lunara_theme_asset_version( $script['path'] ), true );
+	wp_enqueue_script( 'lunara-oscar-night', $script['uri'], array( 'wp-api-fetch' ), lunara_theme_asset_version( $script['path'] ), true );
 }
 
-/** Each race with its names as buttons. */
+/** Each race is a row that opens on its names. */
 function lunara_ballot_screen() {
 	$races   = lunara_ballot_races();
 	$winners = lunara_ballot_winners();
 	$opens   = lunara_ballot_opens();
+	$waiting = array_map(
+		static function ( $slug ) {
+			$race = get_term_by( 'slug', $slug, 'oscar_pick_category' );
+			return $race ? $race->name : ucwords( str_replace( '-', ' ', $slug ) );
+		},
+		array_values( array_diff( array_keys( lunara_ballot_file()['races'] ), array_keys( $races ) ) )
+	);
 	?>
-	<div class="wrap lunara-oscar-night" data-opens="<?php echo (int) $opens; ?>" data-results="<?php echo esc_url( rest_url( LUNARA_BALLOT_ROUTE ) ); ?>" data-nonce="<?php echo esc_attr( wp_create_nonce( 'wp_rest' ) ); ?>">
-		<h1><?php esc_html_e( 'Oscar night', 'lunara-film' ); ?></h1>
-		<p class="lunara-oscar-night-practice">
-			<?php
-			/* translators: %s: day and time */
-			printf( esc_html__( 'This is for practice until the show begins, on %s. Until then, no page shows what you tap, and nothing is saved.', 'lunara-film' ), esc_html( wp_date( 'F j, g:i A', $opens ) ) );
-			?>
-		</p>
-		<p class="lunara-oscar-night-live" hidden><?php esc_html_e( 'Tap the winner of each race. All ballots show it in about 20 seconds. Tap again to take it back. For a tie, tap both names.', 'lunara-film' ); ?></p>
-		<p class="lunara-oscar-night-score" aria-live="polite"></p>
-		<?php if ( ! $races ) : ?>
-			<p><?php esc_html_e( 'There are no calls for this year yet. A race comes here when you add an Oscar Pick for it.', 'lunara-film' ); ?></p>
+	<div class="wrap lunara-oscar-night" data-opens="<?php echo (int) $opens; ?>">
+		<hr class="wp-header-end">
+		<header>
+			<h1><?php esc_html_e( 'Oscar night', 'lunara-film' ); ?></h1>
+			<p class="lunara-oscar-night-score"></p>
+			<p class="lunara-oscar-night-state">
+				<?php
+				/* translators: %s: day and time */
+				printf( esc_html__( 'The show begins on %s.', 'lunara-film' ), esc_html( wp_date( 'F j, g:i A', $opens ) ) );
+				?>
+			</p>
+		</header>
+		<div class="lunara-oscar-night-races">
+			<?php foreach ( $races as $slug => $race ) : ?>
+				<details name="lunara-oscar-night" data-race="<?php echo esc_attr( $slug ); ?>">
+					<summary><span><?php echo esc_html( $race['name'] ); ?></span> <b></b></summary>
+					<div>
+						<?php foreach ( $race['names'] as $n => $name ) : ?>
+							<button type="button" data-key="<?php echo esc_attr( $name['key'] ); ?>" aria-pressed="<?php echo in_array( $name['key'], $winners[ $slug ] ?? array(), true ) ? 'true' : 'false'; ?>"<?php echo $n === $race['call'] ? ' class="is-call"' : ''; ?>>
+								<b><?php echo esc_html( '' !== $name['person'] ? $name['person'] : $name['film'] ); ?></b>
+								<?php echo '' !== $name['person'] ? '<span>' . esc_html( $name['film'] ) . '</span>' : ''; ?>
+								<?php echo $n === $race['call'] ? '<em>' . esc_html__( 'Your call', 'lunara-film' ) . '</em>' : ''; ?>
+							</button>
+						<?php endforeach; ?>
+						<p>
+							<button type="button" data-do="tie"><?php esc_html_e( 'It is a tie', 'lunara-film' ); ?></button>
+							<button type="button" data-do="clear"><?php esc_html_e( 'Take it back', 'lunara-film' ); ?></button>
+						</p>
+					</div>
+				</details>
+			<?php endforeach; ?>
+		</div>
+		<?php if ( $waiting ) : ?>
+			<p>
+				<?php
+				/* translators: %s: names of races */
+				printf( esc_html__( 'These races join the ballot when you make a call: %s.', 'lunara-film' ), esc_html( implode( ', ', $waiting ) ) );
+				?>
+				<a href="<?php echo esc_url( admin_url( 'post-new.php?post_type=lunara_oscar_pick' ) ); ?>"><?php esc_html_e( 'Add an Oscar Pick', 'lunara-film' ); ?></a>
+			</p>
 		<?php endif; ?>
-		<?php foreach ( $races as $slug => $race ) : ?>
-			<section data-race="<?php echo esc_attr( $slug ); ?>">
-				<h2><?php echo esc_html( $race['name'] ); ?></h2>
-				<div>
-					<?php foreach ( $race['names'] as $n => $name ) : ?>
-						<button type="button" data-key="<?php echo esc_attr( $name['key'] ); ?>" aria-pressed="<?php echo in_array( $name['key'], $winners[ $slug ] ?? array(), true ) ? 'true' : 'false'; ?>"<?php echo $n === $race['call'] ? ' class="is-call"' : ''; ?>>
-							<b><?php echo esc_html( '' !== $name['person'] ? $name['person'] : $name['film'] ); ?></b>
-							<?php echo '' !== $name['person'] ? '<span>' . esc_html( $name['film'] ) . '</span>' : ''; ?>
-							<?php echo $n === $race['call'] ? '<em>' . esc_html__( 'Your call', 'lunara-film' ) . '</em>' : ''; ?>
-						</button>
-					<?php endforeach; ?>
-				</div>
-				<p class="lunara-oscar-night-word" role="status"></p>
-			</section>
-		<?php endforeach; ?>
+		<p><a href="<?php echo esc_url( home_url( '/oscars/#ballot' ) ); ?>"><?php esc_html_e( 'See what readers see', 'lunara-film' ); ?></a></p>
+		<p class="lunara-oscar-night-word" role="status"></p>
 	</div>
 	<?php
 }
