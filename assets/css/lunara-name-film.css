@@ -541,7 +541,7 @@ body .lunara-home-section.lunara-name-film[data-lunara-name-film] {
 
 .lunara-name-film .lunara-name-film-told .lunara-name-film-verdict {
 	color: var(--film-gold);
-	font: 500 var(--film-verdict)/1.2 var(--film-display);
+	font: 500 calc(var(--film-verdict) * (1 + var(--long, 1)) / 2)/1.2 var(--film-display);
 	text-wrap: balance;
 }
 
@@ -549,13 +549,9 @@ body .lunara-home-section.lunara-name-film[data-lunara-name-film] {
 	--n: 1;
 	margin-top: .2em;
 	color: var(--film-ink);
-	font: 500 var(--film-name)/1.12 var(--film-display);
+	font: 500 calc(var(--film-name) * var(--long, 1))/1.12 var(--film-display);
 	overflow-wrap: break-word;
 	text-wrap: balance;
-}
-
-.lunara-name-film .lunara-name-film-told .lunara-name-film-name.is-long {
-	font-size: calc(var(--film-name) * .8);
 }
 
 .lunara-name-film .lunara-name-film-told .lunara-name-film-facts {
@@ -628,7 +624,6 @@ body .lunara-home-section.lunara-name-film[data-lunara-name-film] {
 	text-align: center;
 	text-decoration: none;
 	text-transform: none;
-	white-space: nowrap;
 	cursor: pointer;
 }
 

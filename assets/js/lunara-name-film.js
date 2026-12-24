@@ -147,13 +147,15 @@
             line.style.fontSize = low + 'px';
         }
 
-        /** The answer stands beside its poster. A long name gets smaller for it, and the sentence of the review goes when there is no place. */
+        /** The answer stands beside its poster. When it is too high, its type gets smaller, then the title of the review goes, and then the type gets smaller still. */
         function trim() {
             const high = function () { return verdict.getBoundingClientRect().top < stage.getBoundingClientRect().top - 1; };
-            name.classList.remove('is-long');
+            const size = function (part) { told.style.setProperty('--long', part); };
+            size(1);
             take.hidden = !puzzle.film[TAKE];
-            if (high()) name.classList.add('is-long');
+            if (high()) size(0.8);
             if (high()) take.hidden = true;
+            if (high()) size(0.66);
         }
 
         /** The names under the posters. A word that is wider than its place gets a hyphen. */

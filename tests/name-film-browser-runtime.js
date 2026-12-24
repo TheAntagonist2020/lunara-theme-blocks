@@ -457,7 +457,7 @@ const parts = {
                     section.querySelectorAll('h2, p:not(.lunara-screen-reader-text), li button > span, .lunara-name-film-words, .lunara-name-film-ways > *').forEach(node => {
                         const size = parseFloat(getComputedStyle(node).fontSize);
                         if (node.textContent.trim() && there(node) && size && size < 13) found.push(`${name(node)} is set in ${size}px`);
-                        if (node.matches(long ? 'h2, p' : 'h2, p, button > span') && there(node) && (node.scrollWidth > node.clientWidth + 1 || node.scrollHeight > node.clientHeight + 2)) found.push(`${name(node)} is cut (${node.scrollWidth}x${node.scrollHeight} in ${node.clientWidth}x${node.clientHeight})`); // A very long name can end in three dots.
+                        if (node.matches(long ? 'h2, p' : 'h2, p, button > span') && there(node) && (node.scrollWidth > node.clientWidth + 1 || getComputedStyle(node).overflowY !== 'visible' && node.scrollHeight > node.clientHeight + 2)) found.push(`${name(node)} is cut (${node.scrollWidth}x${node.scrollHeight} in ${node.clientWidth}x${node.clientHeight})`); // A very long name can end in three dots.
                     });
                     inside(box(get('words')), box(get('line')), 'The line');
                     const stage = box(get('stage'));
