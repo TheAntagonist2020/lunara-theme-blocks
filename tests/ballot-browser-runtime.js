@@ -440,6 +440,17 @@ const parts = {
         same(await told(none.page), [['You', 'Amber Harbor', ''], ['Lunara Film', 'Glass Orchard', '']], 'Without pictures the names are there, and a mark works');
         yes(await none.page.waitForFunction(() => ![...document.images].some(image => image.checkVisibility())).catch(() => false), 'And no sign of a broken picture stays beside them');
         await none.done();
+        for (const [name, marks] of [['that agrees with Lunara Film', CALLS], ['of my own', MINE]]) {
+            const sheet = await open('/oscars/', { without: /\.jpg$/, kept: ballot(marks) });
+            await awake(sheet.page);
+            yes(await sheet.page.waitForFunction(() => {
+                const tiles = [...document.querySelectorAll('.lunara-ballot-tile')].filter(tile => tile.checkVisibility());
+                const pictures = tiles.flatMap(tile => [...tile.querySelectorAll('img')]).filter(image => image.checkVisibility());
+                pictures.forEach(image => { image.loading = 'eager'; });
+                return tiles.length > 4 && !pictures.length;
+            }).catch(() => false), `Nor on the sheet of a ballot ${name}`);
+            await sheet.done();
+        }
     },
 
     async days() {

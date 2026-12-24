@@ -97,7 +97,7 @@ if ( ! function_exists( 'lunara_site_studio_safe_validation_fields' ) ) {
 			'presentation.winners_min_width', 'presentation.board_rhythm',
 			'labels.retention_kicker', 'labels.retention_title', 'labels.retention_copy',
 			'hero', 'metadata', 'hero.title_size', 'hero.image_fit', 'hero.image_position_x', 'hero.image_position_y', 'metadata.show_byline', 'metadata.show_date', 'metadata.show_reading_time',
-			'review.density', 'review.hero_scale', 'review.rail_mode', 'review.debrief_prominence', 'review.pairing_density', 'review.spoiler_treatment', 'review.trailer_prominence', 'review.section_gap', 'review.debrief_poster_width', 'review.related_count',
+			'review.hero_scale', 'review.rail_mode', 'review.debrief_prominence', 'review.pairing_density', 'review.spoiler_treatment', 'review.trailer_prominence', 'review.section_gap', 'review.debrief_poster_width', 'review.related_count',
 			'pairing.layout', 'pairing.text_depth', 'pairing.mobile_stack', 'pairing.image_focus', 'pairing.columns', 'pairing.thumb_width',
 			'focus.lead', 'focus.spotlight', 'geometry.section_gap', 'geometry.result_min_height', 'geometry.card_grid_min',
 			'brand.show_logo', 'brand.tagline', 'columns.editorial', 'columns.oscars', 'columns.utility', 'copyright.name',

@@ -32,9 +32,10 @@ there; `AGENTS.md` is the single canonical copy.)
   - The old grid had faults that a reader could see: on a phone the box with the stars broke into two rows and covered a third of each small poster, on a computer its left edge was cut, and five reviews left the sixth place empty.
   - A picture of the ballot that cannot load leaves the page. Before, the two posters after a mark showed the icon of a broken picture.
   - The tabs of the head-to-head pairs in the Oscar band of the homepage named "Array,Array" and wrote eight warnings each time an editor opened the page. They name the IMDb numbers now.
-  - A review with its Debrief on the stage no longer loads the script of the old pairing cards (8.5 KB). The three sizes of the old Debrief left the sidebar of the editor, because they change nothing on the stage; the Customizer still has them for a Debrief without a film.
+  - A review with its Debrief on the stage no longer loads the script of the old pairing cards (8.5 KB). Settings that change nothing any more are gone: the three sizes of the old Debrief in the sidebar of the editor, and the density of a review in Site Studio and in the Control Desk. An older saved version of the review settings can still be restored.
 - **Live:** Not deployed. Written before the merge of 5.12.0 (#405), on which this stands.
-- **Tested:** `tests/more-reviews-runtime.php` (16 checks: the reasons, the words, the picture, a review without facts, a full spoiler review) and `tests/more-reviews-browser-runtime.js` (284 checks at 13 screen sizes from 320px to 3840px, in the real review template, also in WebKit). They found three faults before the merge: the row pushed the page 74px to the side when the article had no width of its own, five posters slid by 12px at 1101px, and a phone on its side did not show that the row goes on.
+- **Tested:** `tests/more-reviews-runtime.php` (18 checks: the reasons, the words, the picture and its framing, a review without facts, a full spoiler review) and `tests/more-reviews-browser-runtime.js` (305 checks at 13 screen sizes from 320px to 3840px, in the real review template, also in WebKit). They found four faults before the merge: the row pushed the page 74px to the side when the article had no width of its own, five posters slid by 12px at 1101px, a phone on its side did not show that the row goes on, and in WebKit `scroll-snap` put the row at its end when the page opened.
+  - A second reading by another Claude found what the tests did not see: below a review without a stage, the column of the page cut the first and the last poster on a screen wider than 1,610px, and the crop of the review above would also have moved the posters of the row. Both have a test now.
 - **Holding:** Dalton's go-ahead for both releases.
 - **Next:** After the deployment, purge the edge cache once and look at the row below a new review and an old one.
 
@@ -56,6 +57,19 @@ there; `AGENTS.md` is the single canonical copy.)
 - **Not tested:** real answers of TMDB. The cloud container cannot reach its API; the answers in the tests have the documented form.
 - **Holding:** Dalton's go-ahead for the deployment.
 - **Next:** Deploy, then one edge cache purge. The first rounds of questions to TMDB take 20 to 30 minutes. Then look at real answers on the live site (`lunara_film_facts`, a new film, an old film, a film without a U.S. service), and purge once more. After that the pages of the Oscar predictions get their pictures (Theme 5.13.0).
+
+## 2026-12-24 — The AI helper with current models (AI Assistant Classic 0.6.4)
+
+- **Shipped:** AI Assistant Classic 0.6.4 (PR 20 of its repository, `47dd5cc`), with 0.6.3 (PR 15) in it.
+  - The default models are current: `gpt-6.1-terra` for OpenAI (`gpt-4o` stops on 2027-01-14) and `gemini-helium` for Gemini (`gemini-2.0-flash` is gone since 2026-06-01). Anthropic stays `claude-sonnet-5`.
+  - A site that saved the settings before can hold the old default names. The plugin reads them as the current default and does not rewrite the option. An empty model field means the recommended model.
+  - When a provider does not offer a typed model, the default model answers once, and the box in the editor says so.
+  - A reply that was cut off, was declined or holds no text is an error, for every provider. The editor does not show it, and the Control Desk does not store it.
+- **Live:** 0.6.4 since about 20:12 UTC on 2026-12-24, as an uploaded package. The GitHub connection of this plugin (7479) still names the old owner, so a deployment cannot start. Rollback: the package of 0.6.2 in commit `4279a63` of its repository.
+- **Tested:** 279 checks in three PHP tests and one Node test, with a stubbed HTTP layer. After the install: the version and the status in the plugin list, four public pages, a route that is closed to a visitor, an editor script that is equal to the release, and no PHP error or warning from the plugin in the log. Not tested: a real reply, because no API key was used.
+- **Holding:** Dalton's yes for a new GitHub connection of 7479 and of 7483 (IMDb Guard).
+- **Next:** Dalton clicks Generate once in a draft. PR 16 (a restyle of the box) stays a draft.
+- **Found, not fixed:** Dispatch and Journal Foundation name `gemini-2.5-pro` as the Gemini default. Google sends its requests to `gemini-3.8-flash` since 2026-12-01. Both also list `gpt-5.4-nano`, which stops on 2027-04-01.
 
 ## 2026-12-24 — The homepage stories beside their block (Theme 5.11.0)
 

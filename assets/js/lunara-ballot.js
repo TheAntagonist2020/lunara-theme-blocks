@@ -146,12 +146,18 @@
 
         /* ---- The pictures -------------------------------------------------- */
 
-        /** A picture without its file yet. One whose file does not come leaves the page. */
+        /** A picture whose file does not come leaves the page. */
+        function leaves(image) {
+            image.onerror = function () { image.remove(); };
+            return image;
+        }
+        races.forEach(function (race) { if (race.image) leaves(race.image); });
+
+        /** A picture without its file yet. */
         function blank() {
-            const image = new Image();
+            const image = leaves(new Image());
             image.alt = '';
             image.decoding = 'async';
-            image.onerror = function () { image.remove(); };
             return image;
         }
 

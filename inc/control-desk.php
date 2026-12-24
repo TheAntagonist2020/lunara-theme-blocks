@@ -1718,25 +1718,6 @@ add_action( 'admin_post_lunara_save_review_card_image_focus_controls', 'lunara_c
 
 function lunara_control_desk_review_single_select_specs() {
     return array(
-        'lunara_review_single_density'             => array(
-            'label'   => __( 'Review package density', 'lunara-film' ),
-            'default' => 'editorial',
-            'note'    => __( 'Controls the total single-review rhythm: body, rail, Debrief, and retention lanes.', 'lunara-film' ),
-            'options' => array(
-                'compact'   => array(
-                    'label' => __( 'Compact', 'lunara-film' ),
-                    'copy'  => __( 'A tighter criticism package when the review should move quickly.', 'lunara-film' ),
-                ),
-                'editorial' => array(
-                    'label' => __( 'Editorial', 'lunara-film' ),
-                    'copy'  => __( 'The default authority package: dense, readable, and visually held.', 'lunara-film' ),
-                ),
-                'feature'   => array(
-                    'label' => __( 'Feature', 'lunara-film' ),
-                    'copy'  => __( 'A roomier read for marquee reviews with stronger modules.', 'lunara-film' ),
-                ),
-            ),
-        ),
         'lunara_review_single_hero_scale'          => array(
             'label'   => __( 'Hero image scale', 'lunara-film' ),
             'default' => 'standard',
@@ -2074,7 +2055,6 @@ function lunara_control_desk_review_single_preset_specs() {
             'label'  => __( 'Editorial Balance', 'lunara-film' ),
             'copy'   => __( 'The default premium criticism package: readable, steady, and publication-grade.', 'lunara-film' ),
             'values' => array(
-                'lunara_review_single_density'            => 'editorial',
                 'lunara_review_single_hero_scale'         => 'standard',
                 'lunara_review_single_rail_mode'          => 'balanced',
                 'lunara_review_single_debrief_prominence' => 'standard',
@@ -2096,7 +2076,6 @@ function lunara_control_desk_review_single_preset_specs() {
             'label'  => __( 'Cinematic Feature', 'lunara-film' ),
             'copy'   => __( 'A stronger magazine-style package for marquee reviews with bigger visual and retention beats.', 'lunara-film' ),
             'values' => array(
-                'lunara_review_single_density'            => 'feature',
                 'lunara_review_single_hero_scale'         => 'wide-forward',
                 'lunara_review_single_rail_mode'          => 'metadata-forward',
                 'lunara_review_single_debrief_prominence' => 'signature-forward',
@@ -2118,7 +2097,6 @@ function lunara_control_desk_review_single_preset_specs() {
             'label'  => __( 'Compact Dispatch', 'lunara-film' ),
             'copy'   => __( 'A tighter trade-desk read when pace matters and the criticism should move fast.', 'lunara-film' ),
             'values' => array(
-                'lunara_review_single_density'            => 'compact',
                 'lunara_review_single_hero_scale'         => 'poster-forward',
                 'lunara_review_single_rail_mode'          => 'minimal',
                 'lunara_review_single_debrief_prominence' => 'standard',
@@ -2140,7 +2118,6 @@ function lunara_control_desk_review_single_preset_specs() {
             'label'  => __( 'Spoiler Shield', 'lunara-film' ),
             'copy'   => __( 'A protected full-spoiler package with a more unmistakable warning chamber.', 'lunara-film' ),
             'values' => array(
-                'lunara_review_single_density'            => 'editorial',
                 'lunara_review_single_hero_scale'         => 'wide-forward',
                 'lunara_review_single_rail_mode'          => 'balanced',
                 'lunara_review_single_debrief_prominence' => 'poster-forward',
@@ -9298,9 +9275,6 @@ function lunara_control_desk_review_single_key_label( $key ) {
 
 function lunara_control_desk_review_single_comparison_specs() {
     return array(
-        'lunara_review_single_density'              => array(
-            'label' => __( 'Package density', 'lunara-film' ),
-        ),
         'lunara_review_single_hero_scale'           => array(
             'label' => __( 'Hero scale', 'lunara-film' ),
         ),

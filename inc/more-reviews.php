@@ -69,6 +69,8 @@ function lunara_render_more_reviews( $reviews, $post_id, $args = array() ) {
 		<ul class="lunara-more-reviews-row" role="list">
 			<?php foreach ( $reviews as $review ) : ?>
 				<?php
+				$GLOBALS['post'] = $review; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- The framing that an editor saved for a picture is the one of the current post.
+
 				$row     = lunara_review_wall_row( $review );
 				$classes = array( 'class' => 'lunara-review-grid-poster--related', 'loading' => 'lazy', 'decoding' => 'async' );
 				$picture = lunara_get_review_card_image_data( $row['id'], 'lunara-review-card', $classes );
@@ -78,7 +80,9 @@ function lunara_render_more_reviews( $reviews, $post_id, $args = array() ) {
 				?>
 				<li>
 					<a class="lunara-more-reviews-card" href="<?php echo esc_url( get_permalink( $review ) ); ?>">
-						<span class="lunara-more-reviews-poster" aria-hidden="true"><?php echo $picture['html'] ?? ''; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></span>
+						<?php if ( ! empty( $picture['html'] ) ) : ?>
+							<span class="lunara-more-reviews-poster" aria-hidden="true"><?php echo $picture['html']; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></span>
+						<?php endif; ?>
 						<span class="lunara-more-reviews-reason"><?php echo esc_html( lunara_more_reviews_reason( $row, $here ) ); ?></span>
 						<h3 class="lunara-more-reviews-film"><?php echo esc_html( $row['film'] ); ?></h3>
 						<?php if ( '' !== $row['take'] ) : ?>
@@ -91,6 +95,7 @@ function lunara_render_more_reviews( $reviews, $post_id, $args = array() ) {
 		</ul>
 	</section>
 	<?php
+	$GLOBALS['post'] = $post; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited
 
 	return trim( ob_get_clean() );
 }

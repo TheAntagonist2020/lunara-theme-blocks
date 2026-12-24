@@ -64,11 +64,6 @@
 	clip-path: none;
 }
 
-/* A review stands in a column that cuts what is wider. The stage goes on to the sides of the screen. */
-html body.single-review .lunara-review-single-page.lunara-review-single-page {
-	overflow-x: visible !important;
-}
-
 .lunara-debrief-stage-screen {
 	position: relative;
 	margin-inline: var(--stage-side);

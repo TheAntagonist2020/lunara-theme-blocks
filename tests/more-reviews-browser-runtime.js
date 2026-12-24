@@ -16,6 +16,9 @@ const rows = php('tests/more-reviews-runtime.php', '--fixture');
 const review = php('tests/article-layout-runtime.php')['review-normal'];
 const styles = ['style.css', 'assets/css/lunara-shell.css', 'assets/css/lunara-granular-tokens.css', 'assets/css/lunara-review-components.css', 'assets/css/lunara-public-guardrails.css', 'assets/css/lunara-review-single.css'].map(file => fs.readFileSync(path.join(root, file), 'utf8')).join('\n');
 
+// The live page holds a review in this column (functions.php). The row goes over the full width of the screen all the same.
+const held = 'body.single-review .lunara-review-single-page{width:100%!important;max-width:min(1480px,calc(100vw - 48px))!important;margin-inline:auto!important;padding-inline:clamp(22px,3vw,54px)!important}';
+
 let browser;
 let checks = 0;
 const wrong = []; // A run names everything that is wrong, because a run in the engine of Safari needs GitHub.
@@ -35,7 +38,7 @@ async function open(row, width, height, { phone = width < 900, calm = false, mis
         if (missing.test(pathname)) return route.fulfill({ status: 404, body: '' });
         if (/\.(jpg|svg)$/.test(pathname)) return route.fulfill({ contentType: 'image/svg+xml', body: '<svg xmlns="http://www.w3.org/2000/svg" width="500" height="750"><rect width="500" height="750" fill="#47a"/></svg>' });
         if (pathname !== '/') return route.abort();
-        return route.fulfill({ contentType: 'text/html; charset=utf-8', body: `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>A review</title><style>*,*::before,*::after{box-sizing:border-box}body{margin:0}</style><style>${styles}</style>${review.authority}</head><body class="wp-singular review-template-default single single-review"><main>${html}</main></body></html>` });
+        return route.fulfill({ contentType: 'text/html; charset=utf-8', body: `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>A review</title><style>*,*::before,*::after{box-sizing:border-box}body{margin:0}</style><style>${styles}</style>${review.authority}<style>${held}</style></head><body class="wp-singular review-template-default single single-review"><main>${html}</main></body></html>` });
     });
     await page.goto('https://example.test/');
     await page.evaluate(async () => {
@@ -46,7 +49,7 @@ async function open(row, width, height, { phone = width < 900, calm = false, mis
 }
 
 /** What a reader sees of the row. */
-const look = page => page.evaluate(() => {
+const look = page => page.evaluate(async () => {
     const row = document.querySelector('.lunara-more-reviews-row'), box = node => { const { left, right, top, width, height } = node.getBoundingClientRect(); return { left, right, top, width, height }; };
     /** Words that stand in two lines, and lines that something cuts. */
     const faults = node => {
@@ -68,28 +71,38 @@ const look = page => page.evaluate(() => {
         probe.remove();
         return width;
     };
-    const cards = [...row.children].map(card => {
-        const poster = card.querySelector('.lunara-more-reviews-poster'), image = poster.querySelector('img');
-        return { card: box(card), poster: box(poster), image: image && box(image), slot: image && slot(image), faults: ['reason', 'film', 'take'].flatMap(part => { const node = card.querySelector('.lunara-more-reviews-' + part); return node ? faults(node) : []; }) };
+    /** How much of each poster the screen shows. A column that cuts the row does not change the place of a poster. */
+    const shares = await new Promise(done => {
+        const seen = new Map(), all = [...row.querySelectorAll('.lunara-more-reviews-poster')];
+        const watch = new IntersectionObserver(entries => { for (const entry of entries) seen.set(entry.target, Math.round(entry.intersectionRatio * 100)); if (seen.size === all.length) { watch.disconnect(); done(all.map(poster => seen.get(poster))); } });
+        all.forEach(poster => watch.observe(poster));
     });
-    return { page: document.documentElement.scrollWidth, wide: innerWidth, high: innerHeight, title: box(document.querySelector('.lunara-more-reviews h2')), all: box(document.querySelector('.lunara-more-reviews-all')), section: box(document.querySelector('.lunara-more-reviews')), row: { scroll: row.scrollWidth, width: row.clientWidth }, cards };
+    const cards = [...row.children].map(card => {
+        const poster = card.querySelector('.lunara-more-reviews-poster'), image = card.querySelector('img');
+        return { card: box(card), poster: poster && box(poster), image: image && box(image), slot: image && slot(image), faults: ['reason', 'film', 'take'].flatMap(part => { const node = card.querySelector('.lunara-more-reviews-' + part); return node ? faults(node) : []; }) };
+    });
+    return { page: document.documentElement.scrollWidth, wide: document.documentElement.clientWidth, high: innerHeight, shares, title: box(document.querySelector('.lunara-more-reviews h2')), all: box(document.querySelector('.lunara-more-reviews-all')), section: box(document.querySelector('.lunara-more-reviews')), row: { scroll: row.scrollWidth, width: row.clientWidth }, cards };
 });
 
 const near = (one, other, by = 1) => Math.abs(one - other) <= by;
 
 async function sizes() {
-    for (const [width, height] of [[320, 568], [390, 760], [430, 850], [768, 1024], [844, 390], [899, 700], [900, 430], [1024, 768], [1280, 660], [1440, 900], [1920, 1000], [2560, 1300], [3840, 2000]]) {
+    for (const [width, height] of [[320, 568], [390, 760], [430, 850], [768, 1024], [844, 390], [899, 700], [932, 430], [1024, 768], [1280, 660], [1440, 900], [1920, 1000], [2560, 1300], [3840, 2000]]) {
         for (const kind of ['five', 'three', 'one']) {
             const { page, close } = await open(kind, width, height), at = await look(page), where = `${kind} at ${width} by ${height}`;
+            at.cards.filter(card => !card.poster).forEach(card => yes(near(card.card.top, at.cards[0].card.top), `${where}: a card without a picture is only words`, card));
+            at.cards = at.cards.filter(card => card.poster);
             same(at.page, at.wide, `${where}: the page does not slide to the side`);
             yes(at.cards.every(({ poster }) => near(poster.width / poster.height, 2 / 3, .01) && poster.height <= at.high * .62 + 1), `${where}: each poster is complete, and lower than the screen`, at.cards.map(card => card.poster));
-            yes(at.cards.every(({ poster, image }) => !image || (near(poster.width, image.width) && near(poster.height, image.height))), `${where}: the picture fills its field`, at.cards.map(card => card.image));
+            yes(at.cards.every(({ poster, image }) => near(poster.width, image.width) && near(poster.height, image.height)), `${where}: the picture fills its field`, at.cards.map(card => card.image));
             same(at.cards.flatMap(card => card.faults), [], `${where}: no word is cut, and no word stands in two lines`);
             yes(near(at.cards[0].poster.left, at.title.left) && at.cards.every(card => near(card.poster.top, at.cards[0].poster.top)), `${where}: the posters start under the title, in one line`, [at.title.left, at.cards.map(card => card.poster)]);
             yes(at.all.right <= at.wide && at.all.height >= 44 && at.all.left >= at.title.right, `${where}: the link to all reviews is large enough for a finger, beside the title`, [at.title, at.all]);
             if (kind !== 'five') { await close(); continue; }
-            if (width >= 900) yes(at.row.scroll <= at.row.width + 1 && at.cards.every(({ poster }) => near(poster.width, at.cards[0].poster.width) && poster.right <= at.wide), `${where}: all posters stand on the screen, equally wide`, [at.row, at.cards.map(card => card.poster)]);
-            else {
+            if (at.wide >= 900) {
+                yes(at.row.scroll <= at.row.width + 1 && at.cards.every(({ poster }) => near(poster.width, at.cards[0].poster.width)), `${where}: all posters stand on the screen, equally wide`, [at.row, at.cards.map(card => card.poster)]);
+                same(at.shares, [100, 100, 100, 100, 100], `${where}: nothing cuts a poster`);
+            } else {
                 const hidden = at.cards.filter(({ poster }) => poster.right > at.wide);
                 yes(hidden.length && hidden[0].poster.left < at.wide - 12 || at.row.scroll <= at.row.width + 1, `${where}: a piece of the next poster says that the row goes on`, at.cards.map(card => card.poster));
                 yes(await page.evaluate(() => { const row = document.querySelector('.lunara-more-reviews-row'); row.scrollTo({ left: 9999, behavior: 'instant' }); return row.lastElementChild.getBoundingClientRect().right <= innerWidth; }), `${where}: the row slides to its last poster, complete`);
@@ -120,6 +133,14 @@ async function reader() {
     await keys.page.waitForFunction(() => { const box = document.activeElement.getBoundingClientRect(); return box.left >= 0 && box.right <= innerWidth; });
     yes(true, 'the row brings the card that a keyboard reaches');
     await keys.close();
+
+    const large = await open('five', 390, 760);
+    same(await large.page.evaluate(() => {
+        document.documentElement.style.fontSize = '200%';
+        document.querySelector('.lunara-more-reviews-film').textContent = 'Donaudampfschifffahrtsgesellschaft';
+        return [...document.querySelectorAll('.lunara-more-reviews-card')].flatMap(card => [...card.children].filter(part => part.getBoundingClientRect().right > card.getBoundingClientRect().right + 1).map(part => part.textContent));
+    }), [], 'large letters and a very long name stay in their card');
+    await large.close();
 
     const empty = await open('five', 390, 760, { missing: /\.jpg$/ }), at = await look(empty.page);
     yes(at.cards.every(({ poster }) => near(poster.width / poster.height, 2 / 3, .01)), 'a poster that does not come keeps its place', at.cards.map(card => card.poster));

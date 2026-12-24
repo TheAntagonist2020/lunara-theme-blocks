@@ -4199,12 +4199,6 @@ function lunara_output_review_single_studio_css() {
 
     $preview_values = lunara_get_review_single_preview_preset_values();
 
-    $density = lunara_get_review_single_studio_select_value(
-        $preview_values,
-        'lunara_review_single_density',
-        'editorial',
-        array( 'compact', 'editorial', 'feature' )
-    );
     $hero_scale = lunara_get_review_single_studio_select_value(
         $preview_values,
         'lunara_review_single_hero_scale',

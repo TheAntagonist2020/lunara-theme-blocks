@@ -11,9 +11,10 @@ require __DIR__ . '/debrief-stage-fixture.php';
 
 function wp_parse_args( $args, $defaults ) { return array_merge( $defaults, $args ); }
 function wp_kses_post( $html ) { return $html; }
-/** A review with a picture of its own for cards. */
+/** A review with a picture of its own for cards. The framing of a picture asks for the current post, so the test keeps which one it was. */
 function lunara_get_review_card_image_data( $id, $size, $attrs ) {
 	$own = get_post_meta( $id, '_lunara_review_card_image', true );
+	$GLOBALS['framed'][] = array( $id, $GLOBALS['post']->ID ?? 0 );
 	return array( 'html' => '' === $own ? '' : picture( $own, $attrs['class'] ) );
 }
 function lunara_get_review_remote_image_markup( $url, $attrs, $profile ) { return array( 'html' => picture( $url, $attrs['class'] ) ); }
@@ -91,6 +92,13 @@ same( array_column( $row['cards'], 2 ), array( 'What Walks Back Out', 'The Movie
 same( array_column( $row['cards'], 3 ), array( '★★★★★', '★★★½', '★★★★', '★★★★', '' ), 'A review without a score shows no stars.' );
 same( $row['cards'][0][4], get_permalink( get_post( 2 ) ), 'The entire card leads to the review.' );
 same( array_map( 'basename', array_column( $row['cards'], 5 ) ), array( 'annihilation.jpg', 'babylon-card.jpg', '', '', '' ), 'The picture that the desk chose for cards comes first, then the poster of the film.' );
+
+// The crop, the zoom and the point that an editor saved belong to one review.
+$GLOBALS['post']   = get_post( 1 );
+$GLOBALS['framed'] = array();
+row( 1, array( 2, 3 ) );
+same( array( array_unique( array_column( $GLOBALS['framed'], 0 ) ), array_filter( $GLOBALS['framed'], static fn( $one ) => $one[0] !== $one[1] ), $GLOBALS['post']->ID ), array( array( 0 => 1, 1 => 2, 3 => 3 ), array(), 1 ), 'Each picture gets the framing of its own review, and the review above stays the current one.' );
+same( read( row( 1, array( 2, 7 ) ) )['path']->evaluate( 'count(//span[@class="lunara-more-reviews-poster"])' ), 1.0, 'A review without a picture has no empty frame.' );
 
 // A review above that has no facts gives no reason that it cannot know.
 same( array_column( read( row( 7, array( 6, 1 ) ) )['cards'], 0 ), array( 'New on Lunara Film', 'New on Lunara Film' ), 'Two reviews without a director or without a year have nothing in common.' );

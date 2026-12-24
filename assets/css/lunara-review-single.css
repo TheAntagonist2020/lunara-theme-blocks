@@ -1380,6 +1380,13 @@ body.single-review .lunara-review-single-content blockquote {
 /* 5.12.1: the reviews below the Debrief are one row of complete posters, never
    higher than the screen allows. From 900px they share the width of the screen;
    below that the row slides under the finger. */
+
+/* A review stands in a column that cuts what is wider. This row and the Debrief
+   on its stage go on to the sides of the screen. */
+html body.single-review .lunara-review-single-page.lunara-review-single-page {
+	overflow-x: visible !important;
+}
+
 .lunara-more-reviews:not(#lunara) {
 	--more-ink: var(--lunara-canvas-heading, #f4efe3);
 	--more-muted: var(--lunara-canvas-body, #bcc5cf);
@@ -1444,7 +1451,6 @@ body.single-review .lunara-review-single-content blockquote {
 	overflow-x: auto;
 	overscroll-behavior-x: contain;
 	scroll-padding-inline: var(--more-gutter);
-	scroll-snap-type: x proximity;
 	scrollbar-width: none;
 	list-style: none !important;
 }
@@ -1460,7 +1466,6 @@ body.single-review .lunara-review-single-content blockquote {
 	margin: 0 !important;
 	padding: 0 !important;
 	list-style: none !important;
-	scroll-snap-align: start;
 }
 
 .lunara-more-reviews:not(#lunara) li::before,
@@ -1473,6 +1478,7 @@ body.single-review .lunara-review-single-content blockquote {
 	flex-direction: column;
 	align-items: flex-start;
 	color: var(--more-ink) !important;
+	overflow-wrap: anywhere;
 	text-align: left;
 	text-decoration: none !important;
 	-webkit-tap-highlight-color: transparent;
@@ -1496,6 +1502,10 @@ body.single-review .lunara-review-single-content blockquote {
 	max-height: none !important;
 	margin: 0 !important;
 	border: 0 !important;
+}
+
+/* A picture that an editor framed keeps its own point and fit (lunara-editorial-cinema.css). */
+.lunara-more-reviews:not(#lunara) .lunara-more-reviews-poster img:not([data-lunara-framed="1"]) {
 	object-fit: cover !important;
 	object-position: var(--lunara-review-related-image-focus, 50% 50%) !important;
 }
@@ -1513,7 +1523,6 @@ body.single-review .lunara-review-single-content blockquote {
 	text-align: left !important;
 	text-transform: none !important;
 	text-wrap: balance;
-	overflow-wrap: break-word;
 }
 
 .lunara-more-reviews:not(#lunara) .lunara-more-reviews-take {
@@ -1528,7 +1537,6 @@ body.single-review .lunara-review-single-content blockquote {
 	color: var(--more-gold) !important;
 	font: 400 clamp(.9375rem, 1vw, 1.75rem)/1 var(--more-ui) !important;
 	letter-spacing: .2em;
-	white-space: nowrap;
 }
 
 .lunara-more-reviews:not(#lunara) a:focus-visible {
