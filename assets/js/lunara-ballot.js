@@ -702,7 +702,7 @@
         context.on(stage, 'pointerover', function (event) { if (event.pointerType === 'mouse') point(event.target.closest('.lunara-ballot-names button')); });
         context.on(stage, 'pointerleave', function () { point(null); });
         context.on(stage, 'pointermove', function (event) { // The next race waits while the mouse is on the words. Words that come under a resting mouse send this too.
-            const now = event.screenX + ' ' + event.screenY;
+            const now = event.clientX + ' ' + event.clientY;
             if (event.pointerType !== 'mouse' || now === spot) return;
             spot = now;
             root.classList.toggle('is-held', phase === 'told' && told.contains(event.target));
