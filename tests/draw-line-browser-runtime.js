@@ -53,6 +53,8 @@ async function open(address, { width = 1440, height = 900, dense = 1, phone = fa
         addEventListener('lunara:page:error', event => { throw event.detail.error; });
         // A shadow or a poster that waits half dark would change the colours by which the checks know a poster.
         for (const what of ['shadowColor', 'globalAlpha']) Object.defineProperty(CanvasRenderingContext2D.prototype, what, { get: () => 1, set() {} });
+        // Safari clears a part of a pixel only in part. Here every browser does.
+        CanvasRenderingContext2D.prototype.clearRect = function (...box) { this.save(); this.globalCompositeOperation = 'destination-out'; this.fillRect(...box); this.restore(); };
         Object.defineProperty(navigator, 'clipboard', { value: { writeText: async text => { window.sent = text; } } });
         Object.defineProperty(navigator, 'share', { value: async data => { window.sent = data.text + '\n' + data.url; }, configurable: true });
         if (shut) Object.defineProperty(window, 'localStorage', { get() { throw new Error('This window keeps nothing'); } });
@@ -425,12 +427,14 @@ const parts = {
 
     /* Every size: nothing runs past the page, everything can be tapped and read, before and after the line of the site. */
     async sizes() {
-        for (const [where, width, height, dense] of [['/at-sea/', 320, 568], ['/at-sea/', 390, 844, 2], ['/many/', 390, 844], ['/column/', 390, 844], ['/at-sea/', 844, 390], ['/director/iris-vale/', 820, 1180], ['/column/', 1440, 900], ['/director/omar-reed/', 1440, 900], ['/many/', 1920, 940], ['/at-sea/', 2560, 1270, 1.5], ['/many/', 3840, 1990]]) {
+        for (const [where, width, height, dense, cut = 0] of [['/at-sea/', 320, 568], ['/at-sea/', 390, 844, 2], ['/many/', 390, 844], ['/column/', 390, 844], ['/at-sea/', 844, 390], ['/director/iris-vale/', 820, 1180], ['/column/', 1440, 900], ['/director/omar-reed/', 1440, 900], ['/director/omar-reed/', 1440, 900, 1, 0.37], ['/many/', 1920, 940], ['/at-sea/', 2560, 1270, 1.5], ['/many/', 3840, 1990]]) {
             const { page, done } = await open(where, { width, height, dense, phone: width < 900 });
             const list = filmsOf(where);
+            // A chart can end in the middle of a pixel.
+            if (cut) await part(page, 'stage').evaluate((stage, less) => { stage.style.width = `${Math.floor(stage.getBoundingClientRect().width) - less}px`; }, cut);
             await awake(page);
             for (const phase of ['before', 'after']) {
-                const name = `${where} at ${width}x${height}, ${phase}`;
+                const name = `${where} at ${width}x${height}${cut ? ` less ${cut}px` : ''}, ${phase}`;
                 const faults = await page.evaluate(() => {
                     const found = [], all = document.querySelector('.lunara-draw-line'), name = node => `${node.className || node.tagName} "${node.textContent.trim().slice(0, 30)}"`;
                     if (document.documentElement.scrollWidth > innerWidth) found.push(`the page is ${document.documentElement.scrollWidth}px wide`);

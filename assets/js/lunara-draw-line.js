@@ -217,7 +217,7 @@
 
         function paint(time, spread) {
             brush.setTransform(ratio, 0, 0, ratio, 0, 0);
-            brush.clearRect(0, 0, width, height);
+            brush.clearRect(0, 0, width + 1, height + 1); // The canvas can end in the middle of a pixel.
             const done = phase !== 'draw';
             const thick = clamp(height / 130, 3, 9);
 

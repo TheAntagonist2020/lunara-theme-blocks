@@ -239,7 +239,7 @@
             }
 
             brush.setTransform(ratio, 0, 0, ratio, 0, 0);
-            brush.clearRect(0, 0, width, height);
+            brush.clearRect(0, 0, width + 1, height + 1); // The canvas can end in the middle of a pixel.
             brush.imageSmoothingQuality = 'high';
             brush.lineCap = 'round';
             const there = grown ? 1 : born ? clamp((time - born - 500) / 700, 0, 1) : 0;
