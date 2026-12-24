@@ -87,9 +87,10 @@ const settle = page => page.evaluate(() => new Promise(done => setTimeout(() => 
 /** How often the page draws while nobody does anything. */
 const frames = async page => { await page.evaluate(() => { window.drawn = 0; }); await page.waitForTimeout(300); return page.evaluate(() => window.drawn); };
 
-/** Bring the chart to the middle of the screen, with its posters. */
+/** Bring the chart to the middle of the screen, with its posters. A click leaves the mouse where the button was, and the chart must not come under it: the poster under a mouse grows. */
 async function awake(page) {
     await page.waitForSelector('.lunara-draw-line.is-on');
+    await page.mouse.move(5, 5);
     await part(page, 'stage').evaluate(stage => stage.scrollIntoView({ block: 'center' }));
     await page.waitForTimeout(150);
     await settle(page);
