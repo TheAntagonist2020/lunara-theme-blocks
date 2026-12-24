@@ -152,6 +152,7 @@ article_fixture_function( $root . '/inc/frontend.php', 'lunara_output_journal_si
 foreach ( array( 'lunara_home_brand_number_setting', 'lunara_home_select_setting', 'lunara_get_review_single_preview_preset_values', 'lunara_get_review_single_studio_select_value', 'lunara_get_review_single_studio_number_value', 'lunara_output_review_single_studio_css', 'lunara_review_pair_with_image_focus_position', 'lunara_output_review_pair_it_with_controls_css' ) as $review_helper ) {
     article_fixture_function( $root . '/inc/frontend.php', $review_helper );
 }
+article_fixture_function( $root . '/functions.php', 'lunara_output_review_layout_guardrail_css' );
 require_once $root . '/inc/site-studio-journal-single.php';
 // The Review template splits its headline with the shared helper (3.2.119).
 if ( ! function_exists( 'lunara_split_review_headline' ) ) { require_once $root . '/inc/helpers.php'; }
@@ -188,7 +189,7 @@ foreach ( array( 'review', 'journal' ) as $type ) {
         $article_loop_done = false;
         ob_start(); include $root . '/single-' . $type . '.php'; $html = ob_get_clean();
         $GLOBALS['article_styles'] = array(); $GLOBALS['article_printed'] = array();
-        ob_start(); lunara_output_journal_single_guardrail_css(); lunara_output_review_single_studio_css(); lunara_output_review_pair_it_with_controls_css(); $authority = ob_get_clean();
+        ob_start(); lunara_output_journal_single_guardrail_css(); lunara_output_review_layout_guardrail_css(); lunara_output_review_single_studio_css(); lunara_output_review_pair_it_with_controls_css(); $authority = ob_get_clean();
         if ( $is_private && array() !== $article_mods ) { throw new RuntimeException( 'Private template read changed public settings.' ); }
         $fixtures[ $type . '-' . $scenario ] = array( 'type' => $type, 'scenario' => $scenario, 'title' => $article_case['title'], 'art' => $article_case['art'], 'html' => $html, 'authority' => $authority, 'mods' => $desired_mods, 'private' => $is_private, 'public_unchanged' => ! $is_private || array() === $article_mods );
     }

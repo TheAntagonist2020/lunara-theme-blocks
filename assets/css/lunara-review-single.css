@@ -328,10 +328,11 @@ body.single-review .lunara-review-single-meta > span::after {
     }
 
 /* lunara-review-reader-spine-css */
-/* Review reading frame: canonical replacement for the retired Additional CSS. */
+/* Review reading frame: canonical replacement for the retired Additional CSS.
+   The page supplies the gutters at every width. */
     body.single-review .lunara-review-single-hero,
     body.single-review .lunara-review-single-body {
-        width: min(760px, calc(100% - 48px)) !important;
+        width: min(760px, 100%) !important;
         max-width: 760px !important;
         margin: 0 auto !important;
     }
@@ -387,13 +388,6 @@ body.single-review .lunara-review-single-meta > span::after {
     body.single-review .lunara-review-single-content p:empty,
     body.single-review .lunara-review-single-body::before {
         display: none !important;
-    }
-
-    @media (max-width: 760px) {
-        body.single-review .lunara-review-single-hero,
-        body.single-review .lunara-review-single-body {
-            width: 100% !important;
-        }
     }
 
     @media (max-width: 640px) {
@@ -1687,7 +1681,7 @@ body.single-review .lunara-review-single-still {
     grid-template-columns: minmax(0, 1fr) !important;
     gap: 10px !important;
     min-width: 0 !important;
-    width: min(var(--lunara-review-single-hero-max, 980px), calc(100% - 48px)) !important;
+    width: min(var(--lunara-review-single-hero-max, 980px), 100%) !important;
     /* The article grid supplies the single gap after the title group. */
     margin: 0 auto !important;
 }
@@ -1782,13 +1776,6 @@ body.single-review .lunara-pair-card-title {
     font-size: clamp(1.5rem, 2.2vw, 2rem) !important;
     font-weight: 400 !important;
     line-height: 1.08 !important;
-}
-
-/* Phones: the page already supplies the 20px gutters. */
-@media (max-width: 760px) {
-    body.single-review .lunara-review-single-still {
-        width: 100% !important;
-    }
 }
 
 /* lunara-review-debrief-composition-css */

@@ -13,11 +13,8 @@ const engine = require('playwright-core')[process.env.LUNARA_BROWSER_ENGINE || '
 const root = path.resolve(__dirname, '..');
 const php = (...args) => JSON.parse(execFileSync('php', args, { cwd: root, encoding: 'utf8', maxBuffer: 1e7 }));
 const rows = php('tests/more-reviews-runtime.php', '--fixture');
-const review = php('tests/article-layout-runtime.php')['review-normal'];
+const review = php('tests/article-layout-runtime.php')['review-normal']; // Its `authority` holds the real rules of the head, also the column of at most 1480px. The row goes over the full width of the screen all the same.
 const styles = ['style.css', 'assets/css/lunara-shell.css', 'assets/css/lunara-granular-tokens.css', 'assets/css/lunara-review-components.css', 'assets/css/lunara-public-guardrails.css', 'assets/css/lunara-review-single.css'].map(file => fs.readFileSync(path.join(root, file), 'utf8')).join('\n');
-
-// The live page holds a review in this column (functions.php). The row goes over the full width of the screen all the same.
-const held = 'body.single-review .lunara-review-single-page{width:100%!important;max-width:min(1480px,calc(100vw - 48px))!important;margin-inline:auto!important;padding-inline:clamp(22px,3vw,54px)!important}';
 
 let browser;
 let checks = 0;
@@ -38,7 +35,7 @@ async function open(row, width, height, { phone = width < 900, calm = false, mis
         if (missing.test(pathname)) return route.fulfill({ status: 404, body: '' });
         if (/\.(jpg|svg)$/.test(pathname)) return route.fulfill({ contentType: 'image/svg+xml', body: '<svg xmlns="http://www.w3.org/2000/svg" width="500" height="750"><rect width="500" height="750" fill="#47a"/></svg>' });
         if (pathname !== '/') return route.abort();
-        return route.fulfill({ contentType: 'text/html; charset=utf-8', body: `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>A review</title><style>*,*::before,*::after{box-sizing:border-box}body{margin:0}</style><style>${styles}</style>${review.authority}<style>${held}</style></head><body class="wp-singular review-template-default single single-review"><main>${html}</main></body></html>` });
+        return route.fulfill({ contentType: 'text/html; charset=utf-8', body: `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>A review</title><style>*,*::before,*::after{box-sizing:border-box}body{margin:0}</style><style>${styles}</style>${review.authority}</head><body class="wp-singular review-template-default single single-review"><main>${html}</main></body></html>` });
     });
     await page.goto('https://example.test/');
     await page.evaluate(async () => {

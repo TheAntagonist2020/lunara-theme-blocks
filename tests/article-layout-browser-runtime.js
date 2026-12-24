@@ -80,10 +80,12 @@ const fullHeadingMetrics = (page, selector) => page.locator(selector).evaluateAl
                 const centered = box => box && Math.abs(box.left + box.width / 2 - width / 2) <= 1;
                 assert(centered(data.title) && data.titleAlign === 'center' && centered(data.content), `${label}: heading and readable column share the viewport center`, data);
                 assert(data.subheadings.every(heading=>centered(heading.box)&&heading.align==='center'), `${label}: article subheadings stay balanced inside the reading column`, data.subheadings);
+                // The page of a review keeps 24px free on both sides above 760px, stops at 1480px, and has a padding of 3% (22px to 54px). Nothing inside adds a second gutter.
+                const room=(width<=760?width:Math.min(1480,width-48))-2*Math.min(54,Math.max(22,width*.03));
                 if (fixture.type === 'review') {
                     const layout=data.reviewLayout, expectedCards=fixture.scenario==='with-two-rail'?2:fixture.scenario==='with-rail'?1:0;
                     assert(layout.studio===1, `${label}: the actual late Review Studio authority participates without Additional CSS`, layout);
-                    assert(centered(layout.body)&&Math.abs(layout.grid.width-Math.min(760,width-(width<=760?40:48)))<=1&&layout.columns.trim().split(/\s+/).length===1&&layout.rowGap===40, `${label}: one centered 760px reading grid keeps its fixed 40px row gap`, layout);
+                    assert(centered(layout.body)&&Math.abs(layout.grid.width-Math.min(760,room))<=1&&layout.columns.trim().split(/\s+/).length===1&&layout.rowGap===40, `${label}: one centered 760px reading grid keeps its fixed 40px row gap`, layout);
                     assert(layout.heroMarginBottom===0&&layout.bodyPaddingTop===0&&layout.bodyBefore==='none'&&layout.emptyParagraphs.length===1&&layout.emptyParagraphs.every(p=>p.display==='none'&&p.height===0), `${label}: no stacked opening gap, decorative pseudo-element or empty paragraph chamber`, layout);
                     assert(layout.railCards.length===expectedCards, `${label}: the real template renders exactly the available record cards`, layout);
                     if(expectedCards) {
@@ -97,7 +99,7 @@ const fullHeadingMetrics = (page, selector) => page.locator(selector).evaluateAl
                     // The complete title group precedes artwork in both the document
                     // and the painted layout. Landscape art keeps its wide frame; a
                     // poster stays in the reading column.
-                    const d = await page.evaluate(() => {
+                    const d = await page.evaluate(room => {
                         const still = document.querySelector('.lunara-review-single-still'), hero = document.querySelector('.lunara-review-single-hero');
                         const image = document.querySelector('.lunara-review-single-cinematic-hero img');
                         const body = document.querySelector('.lunara-review-single-body');
@@ -113,12 +115,12 @@ const fullHeadingMetrics = (page, selector) => page.locator(selector).evaluateAl
                             stillBeforeBody: !still || !!(still.compareDocumentPosition(body) & Node.DOCUMENT_POSITION_FOLLOWING),
                             stillBottom: stillBox && stillBox.bottom, bodyTop: bodyBox.top,
                             stillWidth: stillBox && stillBox.width,
-                            expectedStillWidth: Math.min(parseFloat(getComputedStyle(document.querySelector('.lunara-review-single-page')).getPropertyValue('--lunara-review-single-hero-max')) || 980, innerWidth - (innerWidth <= 760 ? 40 : 48)),
+                            expectedStillWidth: Math.min(parseFloat(getComputedStyle(document.querySelector('.lunara-review-single-page')).getPropertyValue('--lunara-review-single-hero-max')) || 980, room),
                             heroInColumn: !!document.querySelector('.lunara-review-single-content .lunara-review-single-cinematic-hero'),
                             film: film && film.textContent, take: take && take.textContent,
                             filmFont: film && getComputedStyle(film).fontFamily, takeStyle: take && getComputedStyle(take).fontStyle
                         };
-                    });
+                    }, room);
                     assert(d.titleBeforeImage && (d.imageTop === null || d.imageTop >= d.titleBottom - 1), `${label}: the complete title group precedes artwork in document and painted order`, d);
                     if (fixture.art === 'landscape') {
                         assert(d.still && !d.heroInColumn && d.stillBeforeBody && d.bodyTop >= d.stillBottom - 1, `${label}: landscape artwork follows the heading and precedes criticism`, d);
