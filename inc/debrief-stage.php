@@ -252,6 +252,32 @@ function lunara_debrief_stage_where( $review_id, $own ) {
 	return $now . $links;
 }
 
+/**
+ * The Oscars and the film page of the reviewed film, for a phone. On a wide screen both have a box beside the
+ * review. On a phone these boxes would stand between the review and its Debrief.
+ *
+ * @param array<string,mixed> $film      The reviewed film.
+ * @param int                 $review_id Review.
+ * @return string
+ */
+function lunara_debrief_stage_records( $film, $review_id ) {
+	$ways = array();
+	foreach ( lunara_debrief_stage_ways( $film['tt'], 0 ) as $way ) {
+		if ( ! $way[2] ) {
+			$ways[] = $way;
+		}
+	}
+	$movie = function_exists( 'lunara_entity_movie_for_review' ) ? lunara_entity_movie_for_review( $review_id ) : 0;
+	if ( $movie ) {
+		$ways[] = array( __( 'Film dossier', 'lunara-film' ), get_permalink( $movie ), false );
+	}
+	$links = '';
+	foreach ( $ways as $way ) {
+		$links .= lunara_debrief_stage_link( $way, $way[0] );
+	}
+	return '' === $links ? '' : '<p class="lunara-debrief-stage-links lunara-debrief-stage-records">' . $links . '</p>';
+}
+
 /** @return string The small words above the verdict: the ones from the settings, when an editor changed them. */
 function lunara_debrief_stage_kicker() {
 	$words = trim( (string) get_theme_mod( 'lunara_debrief_kicker_text', '' ) );
@@ -286,7 +312,7 @@ function lunara_debrief_stage_verdict( $film, $review_id, $args ) {
 		<div class="lunara-debrief-stage-own" data-film="<?php echo esc_attr( $film['key'] ); ?>" data-score="<?php echo esc_attr( (string) $film['score'] ); ?>" hidden><span class="lunara-debrief-stage-slide"><span class="lunara-debrief-stage-stars" style="--score:0"></span><input type="range" min="0" max="5" step="0.5" value="0" aria-label="<?php esc_attr_e( 'Your score', 'lunara-film' ); ?>"></span><span class="lunara-debrief-stage-say" role="status"><?php esc_html_e( 'Your score', 'lunara-film' ); ?></span></div>
 	</div>
 	<?php
-	return ob_get_clean() . lunara_debrief_stage_where( $review_id, $film );
+	return ob_get_clean() . lunara_debrief_stage_where( $review_id, $film ) . ( empty( $args['link'] ) ? lunara_debrief_stage_records( $film, $review_id ) : '' );
 }
 
 /**

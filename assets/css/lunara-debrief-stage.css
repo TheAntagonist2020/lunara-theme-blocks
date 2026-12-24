@@ -180,6 +180,21 @@ html body.single-review .lunara-review-single-page.lunara-review-single-page {
 	color: var(--stage-gold) !important;
 }
 
+/* Beside a review, the Oscars and the page of its film have a box each. On a phone these boxes would part the review from its Debrief. */
+.lunara-debrief-stage:not(#lunara) .lunara-debrief-stage-records {
+	display: none;
+}
+
+@media (max-width: 759px) {
+	.lunara-debrief-stage:not(#lunara) .lunara-debrief-stage-records {
+		display: flex;
+	}
+
+	body.single-review .lunara-review-single:has(.lunara-debrief-stage-records) .lunara-review-single-rail {
+		display: none !important;
+	}
+}
+
 /* ---- Where a film plays now: the services with their logos, and the stores as words ---- */
 
 .lunara-where {

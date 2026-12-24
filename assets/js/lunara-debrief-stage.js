@@ -10,6 +10,7 @@
     const TRACE = 0.11;             // How far an earlier companion makes room for the next one, on a wide screen.
     const PACE = 3.8;               // How fast the stage follows the reader. A dissolve takes most of a second, also after a quick scroll.
     const SLOW = 2.8;               // The same for the lens.
+    const LATE = 700;               // How long a picture takes to dissolve in after its words, in milliseconds.
     const LEAST = 450;              // A lower screen has no room for a picture and its words.
     const LOW = 620;                // Under this height the strip and the stars take less room.
     // The title gets smaller until the words leave room for the picture. In the end the text does too.
@@ -125,7 +126,7 @@
         const find = function (name) { return root.querySelector('.lunara-debrief-stage-' + name); };
         const screen = find('screen'), frame = find('parts'), thread = find('thread');
         const films = Array.from(root.querySelectorAll('.lunara-debrief-stage-part'), function (element) {
-            return { element: element, picture: element.querySelector('.lunara-debrief-stage-picture'), words: element.querySelector('.lunara-debrief-stage-words'), title: element.querySelector('.lunara-debrief-stage-film'), role: element.dataset.role };
+            return { element: element, picture: element.querySelector('.lunara-debrief-stage-picture'), image: element.querySelector('.lunara-debrief-stage-picture img'), words: element.querySelector('.lunara-debrief-stage-words'), title: element.querySelector('.lunara-debrief-stage-film'), role: element.dataset.role, came: false, here: 0 };
         });
         const buttons = Array.from(root.querySelectorAll('.lunara-debrief-stage-strip button')), last = films.length - 1;
         if (calm.matches || last < 1) return;
@@ -157,6 +158,22 @@
             }
             picture.after(svg);
             return { svg: svg, list: list };
+        }
+
+        /**
+         * The pictures load before the reader comes to the stage. The words of a film do not wait for its picture: until
+         * it is there, they stand on the picture before it, and then it dissolves in.
+         */
+        function load(film) {
+            const come = function () {
+                if (!film.image.naturalWidth) return;
+                film.came = true;
+                run();
+            };
+            film.image.loading = 'eager';
+            film.image.decoding = 'sync';
+            context.on(film.image, 'load', come);
+            film.image.decode().then(come, come);
         }
 
         /** One screen, or the plain parts one below the other. */
@@ -226,8 +243,11 @@
             run();
         }
 
+        /** How far the stage has turned to a film. */
+        function turned(film, k) { return !k ? 1 : iris && k === career ? part(at, k - 0.95, k - 0.05) : part(at, k - 0.85, k - 0.15); }
+
         function draw() {
-            const come = films.map(function (film, k) { return !k ? 1 : iris && k === career ? part(at, k - 0.95, k - 0.05) : part(at, k - 0.85, k - 0.15); });
+            const turns = films.map(turned), come = films.map(function (film, k) { return turns[k] * part(film.here, 0, 1); });
             let dim = 0, cover = covers[0];
             films.forEach(function (film, k) {
                 const opens = iris && k === career, w = sizes[k][0], h = sizes[k][1];
@@ -240,7 +260,7 @@
                     for (let next = k + 1; wide && next <= last; next += 1) edge -= TRACE * part(come[next], iris && next === career ? 0.85 : 0.5, 1);
                     film.picture.style.setProperty('--edge', (edge * w).toFixed(1) + 'px');
                     dim = Math.max(dim, come[k]);
-                    cover += (covers[k] - covers[k - 1]) * come[k];
+                    cover += (covers[k] - covers[k - 1]) * turns[k];
                     if (opens) turnLens(come[k], w, h, edge * w);
                 }
                 film.element.style.setProperty('--say', say.toFixed(3));
@@ -248,7 +268,7 @@
                 film.picture.style.visibility = k && (!come[k] || covered) ? 'hidden' : '';
                 film.words.style.visibility = say ? 'visible' : '';
             });
-            root.style.setProperty('--open', part(open, 0, 0.8).toFixed(3));
+            root.style.setProperty('--open', (part(open, 0, 0.8) * come[0]).toFixed(3));
             root.style.setProperty('--dim', dim.toFixed(3));
             root.style.setProperty('--stage-cover', cover.toFixed(1) + 'px');
 
@@ -286,8 +306,14 @@
             at = aim + (left + push) * fall;
             speed = (speed - pace * push) * fall;
             if (Math.abs(aim - at) < 0.002 && Math.abs(speed) < 0.02) { at = aim; speed = 0; }
+            let late = false;
+            films.forEach(function (film, k) {
+                if (!film.came || film.here === 1) return;
+                film.here = (k ? turned(film, k) : open) ? Math.min(1, film.here + passed / LATE) : 1;
+                late = late || film.here < 1;
+            });
             draw();
-            if (at !== aim) run();
+            if (at !== aim || late) run();
         }
         function run() { if (running === null) running = context.frame(tick); }
 
@@ -324,6 +350,12 @@
         const watch = context.observe(new ResizeObserver(measure));
         watch.observe(screen);
         films.forEach(function (film) { watch.observe(film.words); });
+        const near = context.observe(new IntersectionObserver(function (seen) {
+            if (!seen.some(function (entry) { return entry.isIntersecting; })) return;
+            near.disconnect();
+            films.forEach(function (film) { if (film.image) load(film); });
+        }, { rootMargin: '150% 0px' }));
+        near.observe(root);
         measure();
     }
 
