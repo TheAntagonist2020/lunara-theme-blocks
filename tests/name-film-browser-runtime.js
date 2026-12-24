@@ -212,7 +212,17 @@ const parts = {
         await settle(page);
         const gap = page.locator('.lunara-name-film-word .lunara-name-film-gap > span');
         same([await gap.textContent(), await gap.isVisible(), await part(page, 'line').locator('.lunara-screen-reader-text').textContent()], [harbor[NAME], false, harbor[LINE].replace(/\|[^|]+\|/, 'the film')], 'The line hides the name of its film, also from a screen reader');
-        await choose(page, harbor);
+        const half = await page.evaluate(name => {
+            const gap = document.querySelector('.lunara-name-film-word .lunara-name-film-gap');
+            Array.from(document.querySelectorAll('.lunara-name-film-four button')).find(button => button.getAttribute('aria-label') === name).click();
+            const moves = document.getAnimations().filter(move => gap.contains(move.effect.target));
+            moves.forEach(move => { move.pause(); move.currentTime = move.effect.getComputedTiming().delay + 250; });
+            const covered = [new DOMMatrix(getComputedStyle(gap, '::before').transform).a * 100, parseFloat(/([\d.]+)%/.exec(getComputedStyle(gap.firstChild).clipPath)[1])];
+            moves.forEach(move => move.play());
+            return covered;
+        }, harbor[NAME]);
+        yes(half[0] > 5 && half[0] < 95 && Math.abs(half[0] - half[1]) < 1, 'The bar uncovers the name from the left, and no letter shows above the bar: ' + half.join(', '));
+        await page.waitForSelector('.lunara-name-film.is-told');
         await settle(page);
         yes(await gap.isVisible(), 'The answer shows it');
         same([await text(page, 'count').catch(() => ''), await kept(page)], [`${words(harbor)} of ${inWords(words(harbor))}`, { had: [harbor[KEY]] }], 'A film of another day is no film of the day');

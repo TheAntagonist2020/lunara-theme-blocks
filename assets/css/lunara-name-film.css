@@ -240,12 +240,17 @@ body .lunara-home-section.lunara-name-film[data-lunara-name-film] {
 	transition-duration: .6s;
 }
 
+/* The name comes from the left as its bar leaves, so no tall letter shows above the bar. */
 .lunara-name-film-word .lunara-name-film-gap > span {
+	display: inline-block;
 	font: inherit;
+	clip-path: inset(-.3em 100% -.3em -.1em);
 	visibility: hidden;
+	transition: clip-path .6s cubic-bezier(.4, 0, .2, 1) var(--wait, 0s);
 }
 
 .is-told .lunara-name-film-word .lunara-name-film-gap > span {
+	clip-path: inset(-.3em -.06em -.3em -.1em);
 	visibility: visible;
 }
 
