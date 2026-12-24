@@ -72,7 +72,12 @@ lunara_test_assert( array() === lunara_test_find( $page, '//*[@data-ledger-doors
 lunara_test_assert( array( 'research' ) === lunara_test_find( lunara_test_page( array( 'query' => array( 'view' => 'table' ) ) ), $lunara_opened ), 'The table view opens its section, and only that one.' );
 lunara_test_assert( array( 'spotlights' ) === lunara_test_find( lunara_test_page( array( 'query' => array( 'view' => 'table' ), 'mods' => array( 'lunara_oscars_show_research' => false ) ) ), $lunara_opened ), 'A hidden section cannot be the open one.' );
 
-// 4. Without the live views the page is what it was.
+// 4. In the season the board is a ballot, in the same place and with the same name.
+$page = lunara_test_page( array( 'ballot' => true ) );
+lunara_test_assert( array( 'hero', 'navigator', 'board', 'doors', 'spotlights', 'titles', 'research', 'winners', 'deep-cuts', 'rotating-winners' ) === lunara_test_find( $page, $lunara_parts ), 'The Studio still owns the place.' );
+lunara_test_assert( array( 'Your Oscar ballot' ) === lunara_test_find( $page, '//*[@data-lunara-site-studio-section="board"]//h2' ) && 1 === substr_count( $page, 'id="oscars-board"' ) && false === strpos( $page, 'lunara-oscars-board-row' ), 'The ballot stands there alone, and the links to the board find it.' );
+
+// 5. Without the live views the page is what it was.
 $old = lunara_test_page( array( 'live' => false ) );
 lunara_test_assert( $old === lunara_test_page( array( 'empty' => true ) ), 'An empty ledger gets the same page as an older plugin.' );
 lunara_test_assert( array() === lunara_test_find( $old, '//details' ) && 1 === count( lunara_test_find( $old, '//section[contains(@class,"lunara-oscars-portal-hero")]' ) ) && 1 === count( lunara_test_find( $old, '//nav[contains(@class,"lunara-oscars-navigator")]' ) ) && false === strpos( $old, 'is-rail' ) && false === strpos( $old, ' 240px' ), 'An older plugin keeps the old hero, the navigator, the open sections and their poster widths.' );
@@ -102,23 +107,23 @@ $section = static function ( $title ) {
 };
 $markup = array( 'hero' => '<section>old hero</section>', 'titles' => $section( 'One' ), 'winners' => $section( 'Two' ), 'deep-cuts' => '<section><h2>No shared header</h2></section>' );
 
-// 5. A private preview shows everything: the Studio's preview script stops every click.
+// 6. A private preview shows everything: the Studio's preview script stops every click.
 $live = implode( '', lunara_oscars_portal_live_compose( $markup, array( 'preview' => true ) ) );
 lunara_test_assert( 2 === substr_count( $live, ' open>' ) && 2 === substr_count( $live, '<details' ), 'A private preview opens every section.' );
 lunara_test_assert( 1 === substr_count( $live, '<h2>No shared header</h2>' ), 'A section without the shared header stays as it is.' );
 lunara_test_assert( false === strpos( $live, 'lunara-home-section-kicker' ), 'The small line above a heading goes away with it.' );
 lunara_test_assert( false === strpos( $live, 'lunara-home-section-header' ), 'An empty header leaves no box.' );
 
-// 6. Copy is escaped, and an empty title leaves the Wall its own.
+// 7. Copy is escaped, and an empty title leaves the Wall its own.
 $live = implode( '', lunara_oscars_portal_live_compose( $markup, array( 'title' => '<b>T</b>', 'kicker' => '"K" & <i>', 'lines' => array( 'titles' => '<u>5</u>' ) ) ) );
 lunara_test_assert( false === strpos( $live, '<b>' ) && false === strpos( $live, '<i>' ) && false === strpos( $live, '<u>' ) && false !== strpos( $live, '&lt;b&gt;T' ) && false !== strpos( $live, '&lt;u&gt;5' ), 'The saved words are text, never markup.' );
 lunara_test_assert( false !== strpos( implode( '', lunara_oscars_portal_live_compose( $markup, array() ) ), '<h1>Own title</h1>' ), 'Without a saved title the Wall uses its own.' );
 
-// 7. The desk moved out of the old hero, so it goes with the hero.
+// 8. The desk moved out of the old hero, so it goes with the hero.
 unset( $markup['hero'] );
 lunara_test_assert( false === strpos( implode( '', lunara_oscars_portal_live_compose( $markup, array() ) ), '[desk]' ), 'A page without the hero has no desk either.' );
 
-// 8. The files load for what shows, on the portal only.
+// 9. The files load for what shows, on the portal only.
 lunara_oscars_portal_live_assets();
 lunara_test_assert( array( 'wall', 'doors' ) === $GLOBALS['t']['views'], 'The Wall and the previews load their files.' );
 $GLOBALS['t']['views'] = array(); $GLOBALS['t']['visible'] = array( 'hero' => false, 'navigator' => true );

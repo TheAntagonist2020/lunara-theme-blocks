@@ -144,7 +144,11 @@ function lunara_oscars_portal_live_compose( $markup, $page ) {
 	}
 
 	if ( $shows( 'board' ) ) {
-		$live['board'] = str_replace( 'class="lunara-home-section lunara-oscars-board ', 'class="lunara-home-section lunara-oscars-board is-rail ', $markup['board'] );
+		// In the season the board is a ballot (5.8.0); its links and "The Board" still find it.
+		$ballot        = lunara_render_ballot( array( 'anchor' => 'oscars-board' ) );
+		$live['board'] = '' !== $ballot
+			? '<div class="lunara-oscars-live lunara-oscars-portal-slot-board" data-lunara-site-studio-section="board">' . $ballot . '</div>'
+			: str_replace( 'class="lunara-home-section lunara-oscars-board ', 'class="lunara-home-section lunara-oscars-board is-rail ', $markup['board'] );
 	}
 
 	// Neighbours in the saved order share one list. The first section stands open,

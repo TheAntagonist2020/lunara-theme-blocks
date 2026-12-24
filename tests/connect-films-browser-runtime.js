@@ -85,6 +85,17 @@ const part = (page, name) => page.locator(`.lunara-connect-films-${name}`);
 const settle = page => page.evaluate(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done))));
 /** A pause, and then two more pictures of the page: a busy machine can draw none in a short time. */
 const pause = async (page, time) => { await page.waitForTimeout(time); await settle(page); };
+/** Wait for a second, and then until the map stands still: the same picture 10 times in a row. A busy machine draws few pictures, so the way takes longer there. */
+const rest = page => page.evaluate(async () => {
+    const canvas = document.querySelector('.lunara-connect-films-canvas'), different = new Set(), start = performance.now();
+    for (let before = '', equal = 0, passed = 0; (equal < 10 || passed < 1000) && passed < 20000; passed = performance.now() - start) {
+        await new Promise(requestAnimationFrame);
+        const now = canvas.toDataURL('image/jpeg', 0.4);
+        equal = now === before ? equal + 1 : 0;
+        different.add(before = now);
+    }
+    return different.size;
+});
 const answer = async page => (await part(page, 'answer').textContent()).trim();
 const opened = page => page.evaluate(() => window.opened || '');
 const typed = (page, name) => page.inputValue(`#connect-films-${name}`);
@@ -384,12 +395,8 @@ const parts = {
         const { page, done } = await open('/debrief/', { calm: false });
         await page.locator('.lunara-connect-films').scrollIntoViewIfNeeded();
         await page.waitForSelector('.lunara-connect-films.is-awake');
-        const pictures = await page.evaluate(async () => {
-            const canvas = document.querySelector('.lunara-connect-films-canvas'), different = new Set(), end = performance.now() + 3200;
-            document.querySelector('.lunara-connect-films').scrollIntoView();
-            while (performance.now() < end) { await new Promise(requestAnimationFrame); different.add(canvas.toDataURL('image/jpeg', 0.4)); }
-            return different.size;
-        });
+        await page.evaluate(() => document.querySelector('.lunara-connect-films').scrollIntoView());
+        const pictures = await rest(page);
         yes(pictures > 12, `The posters move (${pictures} different pictures)`);
         same(await lights(page), [...long].sort(), 'In the end the films of the thread are lit');
 
@@ -399,11 +406,11 @@ const parts = {
         const whole = (await posters(page)).size, eye = await page.evaluate(() => scrollY);
         for (let k = 0; k < 6; k++) { await page.mouse.wheel(0, 100); await pause(page, 30); }
         await page.waitForFunction(() => document.querySelector('.lunara-connect-films-answer').textContent.includes('Hollow Coast'), null, { timeout: 5000 }).catch(() => {});
-        await pause(page, 1200);
+        await rest(page);
         same([await answer(page), (await posters(page)).size < whole / 2], ['6 steps from Amber Harbor to Hollow Coast', true], 'The camera goes with the words, also when the mouse rests on a film');
         await page.mouse.move(5, 5);
         await page.evaluate(top => scrollTo(0, top), eye);
-        await pause(page, 1200);
+        await rest(page);
         await page.evaluate(() => document.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })));
         await page.locator('.lunara-connect-films-ask .lunara-connect-films-other').evaluate(button => button.click());
         await page.waitForTimeout(2200);

@@ -1,0 +1,247 @@
+/*
+ * The night of the Oscars, for the editor (5.8.0; inc/ballot-night.php): dark,
+ * large, and one thumb wide. All races stand as rows, so a phone shows them
+ * without much scrolling, and a row opens on its names.
+ */
+.lunara-oscar-night.wrap {
+	box-sizing: border-box;
+	min-height: calc(100vh - 32px);
+	margin: 0 0 -65px -20px;
+	padding: 28px clamp(16px, 3vw, 44px) 96px;
+	background: #050b12;
+	color: #f4efe3;
+	font-size: 16px;
+	line-height: 1.4;
+}
+
+.lunara-oscar-night header {
+	display: grid;
+	grid-template-columns: 1fr auto;
+	align-items: baseline;
+	gap: 2px 20px;
+	margin-bottom: 18px;
+}
+
+.lunara-oscar-night.wrap h1 {
+	padding: 0;
+	color: inherit;
+	font: 700 clamp(28px, 3vw, 44px)/1.15 Georgia, serif;
+}
+
+.lunara-oscar-night p {
+	margin: 0;
+	font-size: inherit;
+}
+
+.lunara-oscar-night > p:not(.lunara-oscar-night-word) {
+	max-width: 46em;
+	margin-top: 14px;
+	color: #bcc5cf;
+}
+
+.lunara-oscar-night-score {
+	color: #e0c481;
+	font-weight: 600;
+}
+
+.lunara-oscar-night-state {
+	grid-column: 1 / -1;
+	color: #bcc5cf;
+}
+
+/* What happened to the last tap. */
+.lunara-oscar-night .lunara-oscar-night-word {
+	position: fixed;
+	z-index: 2;
+	right: 16px;
+	bottom: calc(16px + env(safe-area-inset-bottom));
+	max-width: min(calc(100vw - 32px), 420px);
+	box-sizing: border-box;
+	padding: 12px 16px;
+	background: #e0c481;
+	color: #050b12;
+	font-weight: 600;
+	pointer-events: none; /* The rows under it still take a tap. */
+}
+
+.lunara-oscar-night .lunara-oscar-night-word:empty {
+	padding: 0;
+}
+
+.lunara-oscar-night .lunara-oscar-night-word.is-fault {
+	background: #ffb4a8;
+}
+
+.lunara-oscar-night a {
+	color: #e0c481;
+}
+
+.lunara-oscar-night-races {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+	align-items: start;
+	gap: 0 28px;
+	margin-bottom: 24px;
+}
+
+.lunara-oscar-night details {
+	border-top: 1px solid rgb(244 239 227 / .18);
+}
+
+.lunara-oscar-night summary {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0 16px;
+	min-height: 56px;
+	padding: 8px 2px;
+	box-sizing: border-box;
+	cursor: pointer;
+	list-style: none;
+	touch-action: manipulation;
+}
+
+.lunara-oscar-night summary::-webkit-details-marker {
+	display: none;
+}
+
+.lunara-oscar-night summary b {
+	color: #bcc5cf;
+	font: 700 18px/1.25 Georgia, serif;
+}
+
+.lunara-oscar-night details:not([open]) summary b:empty::after {
+	content: "\203a" / "";
+	font-weight: 400;
+}
+
+.lunara-oscar-night .is-right summary b {
+	color: #e0c481;
+}
+
+/* The sign of a right call, and of a wrong one. */
+.lunara-oscar-night .is-won summary b::after {
+	content: " \00d7" / "";
+}
+
+.lunara-oscar-night .is-won.is-right summary b::after {
+	content: " \2713" / "";
+}
+
+.lunara-oscar-night .is-saving summary b {
+	opacity: .5;
+}
+
+.lunara-oscar-night details[open] > summary span {
+	color: #e0c481;
+	font: 700 22px/1.25 Georgia, serif;
+}
+
+.lunara-oscar-night details > div {
+	padding-bottom: 18px;
+}
+
+.lunara-oscar-night button {
+	display: grid;
+	grid-template-columns: 1fr auto;
+	align-items: center;
+	gap: 0 12px;
+	box-sizing: border-box;
+	width: 100%;
+	min-height: 52px;
+	margin: 0 0 6px;
+	padding: 7px 14px;
+	border: 1px solid rgb(244 239 227 / .3);
+	border-radius: 0;
+	background: none;
+	color: inherit;
+	font: inherit;
+	text-align: left;
+	cursor: pointer;
+	touch-action: manipulation;
+}
+
+.lunara-oscar-night button b {
+	font: 700 18px/1.25 Georgia, serif;
+}
+
+.lunara-oscar-night button span {
+	grid-column: 1;
+	color: #bcc5cf;
+	font-size: 14px;
+}
+
+.lunara-oscar-night button em {
+	grid-column: 2;
+	grid-row: 1 / span 2;
+	color: #e0c481;
+	font-size: 14px;
+	font-style: normal;
+}
+
+.lunara-oscar-night button[aria-pressed="true"] {
+	border-color: #e0c481;
+	background: #e0c481;
+	color: #050b12;
+}
+
+.lunara-oscar-night button[aria-pressed="true"] :is(span, em) {
+	color: inherit;
+}
+
+.lunara-oscar-night details p {
+	display: flex;
+	gap: 10px;
+}
+
+.lunara-oscar-night details p button {
+	display: block;
+	width: auto;
+	min-height: 44px;
+	margin: 6px 0 0;
+	border-color: transparent;
+	color: #bcc5cf;
+	text-decoration: underline;
+	text-underline-offset: 4px;
+}
+
+.lunara-oscar-night [hidden] {
+	display: none;
+}
+
+.lunara-oscar-night :is(summary, button, a):focus-visible {
+	outline: 2px solid #e0c481;
+	outline-offset: 2px;
+	box-shadow: none;
+}
+
+@media (hover: hover) {
+	.lunara-oscar-night button:hover {
+		border-color: #e0c481;
+	}
+}
+
+/* The names lie over the rows below, so no row moves. */
+@media (min-width: 783px) {
+	.lunara-oscar-night details {
+		position: relative;
+	}
+
+	.lunara-oscar-night details > div {
+		position: absolute;
+		z-index: 1;
+		inset: 100% -14px auto;
+		padding: 2px 14px 14px;
+		background: #050b12;
+		box-shadow: 0 0 0 1px rgb(224 196 129 / .5), 0 30px 60px #000;
+	}
+}
+
+@media (max-width: 782px) {
+	.lunara-oscar-night.wrap {
+		min-height: calc(100vh - 46px);
+		margin: 0 0 -65px -10px;
+		padding-top: 18px;
+	}
+}
