@@ -55,6 +55,17 @@ function lunara_page_block_specs() {
 				'newest' => array( __( 'Show links to the newest reviews', 'lunara-film' ), 'toggle' ),
 			),
 		),
+		'lunara/connect-films'          => array(
+			'title'       => __( 'Connect Two Films', 'lunara-film' ),
+			'description' => __( 'A map of all films. A reader chooses two, and follows the thread that your Debriefs make between them.', 'lunara-film' ),
+			'icon'        => 'share-alt',
+			'render'      => 'lunara_section_connect_films',
+			'group'       => 'any',
+			'fields'      => array(
+				'title' => $title,
+				'copy'  => array( __( 'Introduction', 'lunara-film' ), 'textarea' ),
+			),
+		),
 		'lunara/home-masthead'          => array(
 			'title'       => __( 'Home: Masthead', 'lunara-film' ),
 			'description' => __( 'The top of the Home page: the lead story.', 'lunara-film' ),

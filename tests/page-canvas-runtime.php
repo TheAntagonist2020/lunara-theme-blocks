@@ -141,4 +141,15 @@ pc_assert( $archive( array() ) === lunara_render_archive_canvas( 'journal', $arc
 // The editor opens on canvas pages only.
 pc_assert( lunara_page_canvas_use_block_editor( false, get_post( 1 ) ) && ! lunara_page_canvas_use_block_editor( false, get_post( 8 ) ), 'Canvas pages open the block editor beside the Classic Editor plugin; reviews keep theirs.' );
 
+// The Debrief page opens there as its template prints it, before and after the site has its map of films.
+function get_permalink( $id ) { return 'https://example.test/debrief/'; }
+function lunara_debrief_method_settings() { return array( 'desk' => array( 'kicker' => 'Dalton Writes' ) ); }
+function lunara_connect_films_state() { return $GLOBALS['pc']['map'] ?? array(); }
+$GLOBALS['pc']['posts'][20] = new WP_Post( 20, 'page', 'debrief' );
+$debrief = lunara_page_canvas_editor_config( 20 );
+pc_assert( array( 'lunara/debrief-hero', 'lunara/debrief-constellation', 'lunara/debrief-moves', 'lunara/debrief-why' ) === $debrief['before'] && array( 'lunara/debrief-recent', 'lunara/debrief-next' ) === $debrief['after'] && 'Dalton Writes' === $debrief['words']['kicker'], 'Without the map, the Debrief page has its constellation and its recent Debriefs.' );
+$GLOBALS['pc']['map'] = array( 'list' => 'films.json' );
+$debrief = lunara_page_canvas_editor_config( 20 );
+pc_assert( array( 'lunara/debrief-hero', 'lunara/connect-films', 'lunara/debrief-moves', 'lunara/debrief-why' ) === $debrief['before'] && array( 'lunara/debrief-next' ) === $debrief['after'], 'The map takes the place of both.' );
+
 echo "Page canvas runtime passed: {$checks} checks.\n";

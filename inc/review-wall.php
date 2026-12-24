@@ -452,7 +452,7 @@ function lunara_review_wall_publish( $rows, $thumbs, $folder ) {
  * A page in a cache still asks for the files it was printed with, so replaced
  * files stay for a week.
  *
- * @param string $folder Folder of the Wall.
+ * @param string $folder Folder of the files.
  * @param mixed  $before The build until now.
  * @param array  $after  The new build.
  */
@@ -462,7 +462,7 @@ function lunara_review_wall_retire( $folder, $before, $after ) {
 	};
 	$current = $names( $after );
 	$last    = $names( $before );
-	foreach ( array_merge( (array) glob( $folder . '/reviews-*' ), (array) glob( $folder . '/posters-*' ) ) as $file ) {
+	foreach ( (array) glob( $folder . '/*-????????????.*' ) as $file ) {
 		$name = basename( $file );
 		if ( in_array( $name, $current, true ) ) {
 			continue;

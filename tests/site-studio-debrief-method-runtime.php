@@ -158,6 +158,7 @@ debrief_assert( false !== strpos( $bridge_js, "'debrief-method': ['" . implode( 
 // Inspector renders every control once, with no storage key exposed.
 utility_reset();
 $GLOBALS['debrief_page'] = new WP_Post( 33090, 'page', 'publish' );
+function lunara_connect_films_state() { return $GLOBALS['debrief_map'] ?? array(); }
 function lunara_site_studio_render_revisions( $revisions ) { echo '<div data-revisions></div>'; }
 if ( ! function_exists( 'esc_html__' ) ) { function esc_html__( $text ) { return esc_html( $text ); } }
 if ( ! function_exists( 'esc_attr__' ) ) { function esc_attr__( $text ) { return esc_attr( $text ); } }
@@ -166,6 +167,11 @@ ob_start(); lunara_site_studio_render_debrief_method_inspector( $adapter->read_s
 foreach ( $spec as $group => $fields ) { foreach ( $fields as $field => $definition ) { debrief_assert( 1 === substr_count( $inspector, 'data-field-path="' . $group . '.' . $field . '"' ), 'Inspector renders ' . $group . '.' . $field . ' once.' ); } }
 foreach ( $keys as $key ) { debrief_assert( false === strpos( $inspector, $key ), 'Inspector never exposes storage key ' . $key ); }
 debrief_assert( 1 === substr_count( $inspector, 'data-action="reset-candidate"' ), 'Inspector offers Reset candidate.' );
+$replaced = 'The map that connects any two films stands on the page now, in place of this section.';
+debrief_assert( 0 === substr_count( $inspector, $replaced ), 'Without a map, the featured and the recent Debriefs are on the page.' );
+$GLOBALS['debrief_map'] = array( 'list' => 'films.json' );
+ob_start(); lunara_site_studio_render_debrief_method_inspector( $adapter->read_state(), array() );
+debrief_assert( 2 === substr_count( ob_get_clean(), $replaced ), 'With a map, both groups say that it took their place.' );
 debrief_assert( false === strpos( $inspector, 'post.php?post=33090' ), 'The page-content handoff is withheld from a user who cannot edit that page.' );
 
 echo "Debrief page editor runtime passed: {$checks} checks.\n";

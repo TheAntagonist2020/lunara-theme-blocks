@@ -10,9 +10,10 @@
  * Every word, section and count is a setting (inc/debrief-method.php), edited
  * in Site Studio → Reviews → Debrief page with a private preview. The page's
  * own block content renders in the "From the Desk" seat. Everything else is
- * live: the totals, the animated constellation of Debriefs, and the recent
- * Debriefs are drawn from the reviews themselves. The Debrief Canon is private
- * (a dashboard widget, inc/debrief-method.php) and never renders here.
+ * live: the totals, and the map that connects any two films
+ * (inc/connect-films.php). Until its first build, the constellation and the
+ * recent Debriefs stand there. The Debrief Canon is private (a dashboard
+ * widget, inc/debrief-method.php) and never renders here.
  *
  * @package Lunara_Film
  */
@@ -29,6 +30,7 @@ if ( lunara_page_canvas_is_active( get_the_ID() ) ) {
 
 $debrief_settings = lunara_debrief_method_settings();
 $debrief_content  = trim( (string) apply_filters( 'the_content', get_the_content() ) );
+$debrief_connect  = lunara_section_connect_films();
 
 // phpcs:disable WordPress.Security.EscapeOutput.OutputNotEscaped -- the sections escape every value (inc/page-sections.php).
 ?>
@@ -36,7 +38,7 @@ $debrief_content  = trim( (string) apply_filters( 'the_content', get_the_content
 <div class="lunara-debrief-page">
 	<?php
 	echo lunara_section_debrief_hero();
-	echo lunara_section_debrief_constellation();
+	echo '' !== $debrief_connect ? $debrief_connect : lunara_section_debrief_constellation();
 	echo lunara_section_debrief_moves();
 	echo lunara_section_debrief_why();
 	?>
@@ -53,7 +55,7 @@ $debrief_content  = trim( (string) apply_filters( 'the_content', get_the_content
 	<?php endif; ?>
 
 	<?php
-	echo lunara_section_debrief_recent();
+	echo '' !== $debrief_connect ? '' : lunara_section_debrief_recent();
 	echo lunara_section_debrief_next();
 	?>
 </div>

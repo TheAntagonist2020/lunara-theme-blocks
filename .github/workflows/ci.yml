@@ -100,11 +100,11 @@ jobs:
           done
 
       # Every browser on an iPhone uses the engine of Safari, so the pages that a finger drives run in it too.
-      - name: Oscars front page and Review Wall in the engine of Safari
+      - name: Oscars front page, Review Wall and Connect two films in the engine of Safari
         run: |
           npm ci
           npx playwright-core install --with-deps webkit
-          LUNARA_BROWSER_ENGINE=webkit node --test tests/oscars-portal-live-browser.js tests/review-wall-browser-runtime.js
+          LUNARA_BROWSER_ENGINE=webkit node --test tests/oscars-portal-live-browser.js tests/review-wall-browser-runtime.js tests/connect-films-browser-runtime.js
 
   browser:
     name: Browser tests (${{ matrix.shard }}/6)
