@@ -23,6 +23,7 @@
 	--film-text: clamp(.9375rem, 4.3vw, 1.0625rem);
 	--film-small: 1rem;
 	position: relative;
+	order: var(--film-order); /* On Home it follows the Review Wall. */
 	box-sizing: border-box;
 	width: 100%;
 	margin: 0;
@@ -35,6 +36,12 @@
 /* The ground has its own space, so the section spacing of the Customizer does not add to it. */
 body .lunara-home-section.lunara-name-film[data-lunara-name-film] {
 	padding: clamp(28px, 3.2vw, 44px) 0 0;
+}
+
+@media (max-width: 820px) {
+	.lunara-name-film {
+		order: var(--film-order-phone);
+	}
 }
 
 @media (min-width: 1021px) {
@@ -330,15 +337,18 @@ body .lunara-home-section.lunara-name-film[data-lunara-name-film] {
 .lunara-name-film-four :is(a, button) > span {
 	position: relative;
 	display: -webkit-box;
-	margin-top: .45em;
+	margin: .45em calc(2px - var(--film-gap) / 2) 0; /* A little wider than the poster, for long words. */
 	overflow: hidden;
 	color: var(--film-ink);
 	font: inherit;
 	-webkit-box-orient: vertical;
 	-webkit-line-clamp: 4;
-	overflow-wrap: break-word;
 	text-wrap: balance;
 	transition: color .2s, transform .2s;
+}
+
+.lunara-name-film-four a > span {
+	overflow-wrap: break-word; /* The script finds a better place for the break. */
 }
 
 /* Each poster lights the ground behind it with its own colours. */
@@ -550,7 +560,13 @@ body .lunara-home-section.lunara-name-film[data-lunara-name-film] {
 
 .lunara-name-film .lunara-name-film-told .lunara-name-film-facts {
 	--n: 2;
+	position: relative;
+	display: flex;
+	flex: none;
+	flex-wrap: wrap;
+	column-gap: .8em;
 	margin-top: .5em;
+	overflow: hidden;
 	color: var(--film-muted);
 	font: 500 var(--film-facts)/1.35 var(--film-ui);
 }
@@ -560,6 +576,14 @@ body .lunara-home-section.lunara-name-film[data-lunara-name-film] {
 	font: inherit;
 	letter-spacing: .06em;
 	white-space: nowrap;
+}
+
+/* It stands in the gap. When the stars begin a line, it is outside. */
+.lunara-name-film-facts .lunara-stars::before {
+	content: "·";
+	position: absolute;
+	margin-left: -.54em;
+	color: var(--film-muted);
 }
 
 .lunara-name-film .lunara-name-film-told .lunara-name-film-take {
@@ -620,10 +644,13 @@ body .lunara-home-section.lunara-name-film[data-lunara-name-film] {
 }
 
 .lunara-name-film button.lunara-name-film-all {
+	position: relative; /* Above the place of the posters, which is under it on a phone. */
 	grid-area: 3 / 1;
+	align-items: end;
 	align-self: end;
 	justify-self: start;
-	padding-inline: 0;
+	margin-bottom: -10px; /* A name of four lines ends above it. */
+	padding: 0 0 8px;
 	border: 0;
 	background: none;
 	color: var(--film-muted);
@@ -698,6 +725,9 @@ body .lunara-home-section.lunara-name-film[data-lunara-name-film] {
 
 	.lunara-name-film button.lunara-name-film-all {
 		grid-area: 2 / 1;
+		align-items: center;
+		margin-bottom: 0;
+		padding: 0;
 	}
 
 	.lunara-name-film-stage {
@@ -805,8 +835,7 @@ body .lunara-home-section.lunara-name-film[data-lunara-name-film] {
 
 /* An answer from before is simply there. */
 .is-still :is(li, a, p, span, canvas, div),
-.is-still .lunara-name-film-word::before,
-.is-still .lunara-name-film-gap::before {
+.is-still :is(a, .lunara-name-film-word, .lunara-name-film-gap)::before {
 	animation-duration: 0s !important;
 	animation-delay: 0s !important;
 	transition: none !important;

@@ -104,7 +104,7 @@ function lunara_name_film_hide( $line, $film ) {
 		// One word: a long one in any case, a short one as it stands in the name.
 		$word   = $words[ $from ];
 		$length = (int) preg_match_all( '/./u', $word );
-		if ( $tells[ $from ] && ( $length > 3 || 1 === $count || ( $length > 2 && preg_match( '/^(?:\d+|\p{Lu}+)$/u', $word ) ) ) ) {
+		if ( $tells[ $from ] && ( $length > 3 || 1 === $count || ( $length > 2 && preg_match( '/^(?:\d+|[\p{Lu}.]+)$/u', $word ) ) ) ) {
 			$rules[] = $alone( preg_quote( $word, '/' ) ) . ( $length > 4 ? 'i' : '' );
 		}
 	}
@@ -195,7 +195,11 @@ function lunara_name_film_beside( $films ) {
 				- ( $film['year'] && $row['year'] ? min( 30, abs( $film['year'] - $row['year'] ) ) / 12 : 1 );
 		}
 		arsort( $fits );
-		$beside[ $key ] = array_slice( array_map( 'strval', array_keys( $fits ) ), 0, 3 );
+		$three = array();
+		foreach ( array_keys( $fits ) as $other ) {
+			$three += array( $films[ $other ]['film'] => (string) $other ); // Of two films with one name, one.
+		}
+		$beside[ $key ] = array_slice( array_values( $three ), 0, 3 );
 	}
 	return array_filter( $beside, static function ( $three ) { return 3 === count( $three ); } );
 }
@@ -209,32 +213,28 @@ function lunara_name_film_day( $from, $to ) {
 
 /**
  * The film of each day. A day that began keeps its film, and so does the next
- * one, which begins earlier in the east. A film has a second day only when
- * nearly all others had one.
+ * one, which begins earlier in the east. A new review has its day two to six
+ * weeks later. A film that had its day waits behind all others.
  *
  * @param string[] $keys  Films, newest review first.
  * @param string   $today Date.
  * @return array{start:string,order:string[]} The date of the first film, and a film for each day from then on.
  */
 function lunara_name_film_days( $keys, $today ) {
-	$days  = get_option( LUNARA_NAME_FILM_DAYS );
-	$plan  = is_array( $days ) ? $days['order'] : LUNARA_NAME_FILM_FIRST;
-	$now   = is_array( $days ) ? lunara_name_film_day( $days['start'], $today ) : 0;
-	$keep  = max( 0, count( $keys ) - 30 );
-	$past  = $keep ? array_slice( array_slice( $plan, 0, $now ), -$keep ) : array();
-	$next  = array_values( array_diff( array_intersect( array_slice( $plan, $now ), $keys ), $past ) );
-	$fixed = is_array( $days ) ? 2 : count( $next );
-	$new   = array_slice( $keys, 0, LUNARA_NAME_FILM_WAIT );
-	$free  = array_diff( $keys, $past, $next );
-	usort(
-		$free,
-		static function ( $a, $b ) use ( $new ) {
-			return in_array( $a, $new, true ) <=> in_array( $b, $new, true ) ?: lunara_name_film_luck( 'first', $a ) <=> lunara_name_film_luck( 'first', $b );
-		}
-	);
-	foreach ( $free as $key ) {
-		$from = min( count( $next ), max( $fixed, in_array( $key, $new, true ) ? LUNARA_NAME_FILM_WAIT : 0 ) );
-		array_splice( $next, $from + lunara_name_film_luck( 'day', $key ) % ( count( $next ) + 1 - $from ), 0, $key );
+	$days = get_option( LUNARA_NAME_FILM_DAYS );
+	$plan = is_array( $days ) ? $days['order'] : LUNARA_NAME_FILM_FIRST;
+	$now  = is_array( $days ) ? lunara_name_film_day( $days['start'], $today ) : 0;
+	$done = array_slice( $plan, 0, $now );
+	$keep = max( 0, count( $keys ) - 30 );
+	$past = $keep ? array_slice( $done, -$keep ) : array();
+	$next = array_values( array_diff( array_intersect( array_merge( array_slice( $plan, $now ), $done ), $keys ), $past ) );
+	$free = array_diff( $keys, $past, $next );
+	$new  = array_intersect( $free, array_slice( $keys, 0, LUNARA_NAME_FILM_WAIT ) );
+	$old  = array_diff( $free, $new );
+	usort( $old, static function ( $a, $b ) { return lunara_name_film_luck( 'first', $a ) <=> lunara_name_film_luck( 'first', $b ); } );
+	$next = array_merge( $next, $old );
+	foreach ( $new as $key ) {
+		array_splice( $next, min( count( $next ), LUNARA_NAME_FILM_WAIT + lunara_name_film_luck( 'day', $key ) % 30 ), 0, $key );
 	}
 	return array(
 		'start' => gmdate( 'Y-m-d', strtotime( $today . ' UTC' ) - count( $past ) * DAY_IN_SECONDS ),
@@ -379,12 +379,12 @@ function lunara_name_film_asked( $data ) {
  * @param array<string,mixed> $args {
  *     @type string $title Heading.
  *     @type string $copy  Introduction.
- *     @type int    $order Its place on a page that orders its sections.
+ *     @type int[]  $order Its place among the sections of Home, on a computer and on a phone.
  * }
  * @return string '' before the first build.
  */
 function lunara_render_name_film( $args = array() ) {
-	$args = wp_parse_args( $args, array( 'title' => '', 'copy' => '', 'order' => 0 ) );
+	$args = wp_parse_args( $args, array( 'title' => '', 'copy' => '', 'order' => array() ) );
 	$data = lunara_name_film_data();
 	if ( ! $data ) {
 		return '';
@@ -403,7 +403,7 @@ function lunara_render_name_film( $args = array() ) {
 
 	ob_start();
 	?>
-	<section class="lunara-home-section lunara-name-film" id="name-the-film"<?php echo $args['order'] ? ' style="order:' . (int) $args['order'] . ' !important;"' : ''; ?> data-lunara-name-film="<?php echo esc_url( $address . '/' . lunara_name_film_state()['list'] ); ?>" data-day="<?php echo esc_attr( $asked < 0 || $asked === $today ? wp_date( 'Y-m-d' ) : '' ); ?>" data-puzzle="<?php echo esc_attr( (string) wp_json_encode( $puzzle, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE ) ); ?>" aria-labelledby="<?php echo esc_attr( $heading ); ?>">
+	<section class="lunara-home-section lunara-name-film" id="name-the-film"<?php echo $args['order'] ? vsprintf( ' style="--film-order:%d;--film-order-phone:%d"', $args['order'] ) : ''; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- two numbers. ?> data-lunara-name-film="<?php echo esc_url( $address . '/' . lunara_name_film_state()['list'] ); ?>" data-day="<?php echo esc_attr( $asked < 0 || $asked === $today ? wp_date( 'Y-m-d' ) : '' ); ?>" data-puzzle="<?php echo esc_attr( (string) wp_json_encode( $puzzle, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE ) ); ?>" aria-labelledby="<?php echo esc_attr( $heading ); ?>">
 		<div class="lunara-name-film-inner"><div class="lunara-name-film-table">
 			<header class="lunara-name-film-head">
 				<h2 class="lunara-name-film-title" id="<?php echo esc_attr( $heading ); ?>"><?php echo esc_html( '' !== $args['title'] ? $args['title'] : __( 'Name the film', 'lunara-film' ) ); ?></h2>
@@ -469,7 +469,8 @@ function lunara_name_film_is_on_home() {
 
 /** @return string The section on Home, directly after the Review Wall. */
 function lunara_render_home_name_film() {
-	return lunara_name_film_is_on_home() ? lunara_render_name_film( array( 'order' => lunara_get_home_section_order_map()['featured'] ?? 0 ) ) : '';
+	$orders = array( lunara_get_home_section_order_map(), lunara_get_home_section_mobile_order_map() );
+	return lunara_name_film_is_on_home() ? lunara_render_name_film( array( 'order' => array_column( $orders, 'featured' ) ) ) : '';
 }
 
 /** @return bool Whether the page that starts now shows the section. */

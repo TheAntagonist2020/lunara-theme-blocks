@@ -41,7 +41,7 @@ function wp_filter_content_tags( $text ) { return $text; }
 function wpautop( $text ) { return '<p>' . trim( $text ) . '</p>'; }
 function lunara_home_front_page_id() { return 1; }
 function lunara_home_front_page_content( $id ) { return get_post( $id )->post_content; }
-function lunara_home_section_block_map() { return array( 'dispatch' => 'lunara/journal-lane' ); }
+function lunara_home_section_block_map() { return array( 'dispatch' => 'lunara/journal-lane', 'featured' => 'lunara/running-order' ); }
 
 /** Top-level blocks are enough here: `<!-- wp:name {"a":1} /-->` or `<!-- wp:name -->html<!-- /wp:name -->`. */
 function parse_blocks( $content ) {
@@ -151,6 +151,16 @@ pc_assert( array( 'lunara/debrief-hero', 'lunara/debrief-constellation', 'lunara
 $GLOBALS['pc']['map'] = array( 'list' => 'films.json' );
 $debrief = lunara_page_canvas_editor_config( 20 );
 pc_assert( array( 'lunara/debrief-hero', 'lunara/connect-films', 'lunara/debrief-moves', 'lunara/debrief-why' ) === $debrief['before'] && array( 'lunara/debrief-next' ) === $debrief['after'], 'The map takes the place of both.' );
+
+// On Home the Review Wall prints Name the film under it, so as blocks it brings it along; but not twice.
+const LUNARA_NAME_FILM_BLOCK = 'lunara/name-the-film';
+function lunara_name_film_state() { return $GLOBALS['pc']['film'] ?? array(); }
+function has_block( $name, $id ) { return false !== strpos( get_post( $id )->post_content, "<!-- wp:{$name} " ); }
+pc_assert( ! isset( lunara_page_canvas_editor_config( 1 )['brings'] ), 'Before the first build, Home has no film to name.' );
+$GLOBALS['pc']['film'] = array( 'list' => 'films.json' );
+pc_assert( array( 'lunara/running-order' => 'lunara/name-the-film' ) === lunara_page_canvas_editor_config( 1 )['brings'], 'The Review Wall brings Name the film along.' );
+$GLOBALS['pc']['posts'][1]->post_content .= '<!-- wp:lunara/name-the-film /-->';
+pc_assert( ! isset( lunara_page_canvas_editor_config( 1 )['brings'] ), 'A Home page that holds the block already gets no second one.' );
 
 // The editor gets each block with its fields, and a list to choose from with its choices.
 function wp_script_is() { return true; }

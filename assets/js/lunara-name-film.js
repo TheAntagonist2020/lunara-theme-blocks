@@ -37,6 +37,16 @@
         return element;
     }
 
+    /** A long word can break before the syllable that starts nearest to its middle. */
+    function soft(name) {
+        return name.replace(/\p{L}{9,}/gu, function (word) {
+            const starts = Array.from(word.matchAll(/(?:[bcfgpt][lr]|dr|[cpstw]h|s[cknpt]|[^aeiouy])[aeiouy]/gi), function (start) { return start.index; });
+            const far = function (at) { return Math.abs(at - word.length / 2); };
+            const at = starts.sort(function (a, b) { return far(a) - far(b); })[0];
+            return at > 2 ? word.slice(0, at) + '\u00AD' + word.slice(at) : word;
+        });
+    }
+
     /** A date as days, in the time of the reader. */
     function dayOf(date) { return Math.round(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / 864e5); }
     function dayFrom(text) { return Math.round(Date.parse(text + 'T00:00:00Z') / 864e5); }
@@ -146,9 +156,25 @@
             if (high()) take.hidden = true;
         }
 
+        /** The names under the posters. A word that is wider than its place gets a hyphen. */
+        function label() {
+            row.querySelectorAll('button').forEach(function (button) {
+                const film = button.getAttribute('aria-label'), place = button.lastChild;
+                const fits = function (words) {
+                    place.textContent = words;
+                    return place.scrollWidth <= place.clientWidth;
+                };
+                place.style.overflowWrap = '';
+                if (fits(film)) return;
+                place.textContent = film.split(' ').map(function (word) { return fits(word) ? word : soft(word); }).join(' ');
+                place.style.overflowWrap = 'break-word';
+            });
+        }
+
         function arrange() {
             if (words.length) fit();
             if (phase === 'told') trim();
+            else label();
         }
 
         /* ---- The posters -------------------------------------------------- */
@@ -187,13 +213,18 @@
                 image.decoding = 'async';
                 image.onload = function () { melt(glow, image); };
                 image.src = sharp(one[POSTER], width);
-                button.append(glow, image, make('span', '', one[NAME]));
-                context.on(button, 'click', function (event) { choose(n, !event.detail); });
+                button.setAttribute('aria-label', one[NAME]);
+                button.append(glow, image, document.createElement('span'));
+                context.on(button, 'click', function (event) {
+                    event.stopPropagation(); // The poster can become a link now, and this tap must not open it.
+                    choose(n, !event.detail);
+                });
                 context.on(button, 'pointermove', tilt);
                 context.on(button, 'pointerleave', flat);
                 item.append(button);
                 row.append(item);
             });
+            label();
         }
 
         /** A poster turns towards the mouse. */
@@ -285,7 +316,7 @@
                 stars.setAttribute('role', 'img');
                 stars.setAttribute('aria-label', film[SCORE] + ' out of 5 stars');
                 stars.textContent = '★'.repeat(Math.floor(film[SCORE])) + (film[SCORE] % 1 ? '½' : '');
-                facts.append(facts.textContent ? ' · ' : '', stars);
+                facts.append(stars);
             }
             take.textContent = film[TAKE];
             read.href = film[URL];
@@ -426,7 +457,7 @@
             } else if (friend) {
                 copy.textContent = Number(friend[1]) ? 'A friend named it after ' + inWords(Number(friend[1])) + '. Can you?' : 'A friend did not name this film. Can you?';
             }
-            play(200);
+            play(400);
         }
 
         plain.className = spoken.className = 'lunara-screen-reader-text';
@@ -438,7 +469,11 @@
         root.prepend(ground);
         root.classList.add('is-on');
 
-        context.on(all, 'click', function () { shown = words.length; tell(); finish(); });
+        context.on(all, 'click', function () {
+            finish();
+            shown = words.length;
+            tell();
+        });
         context.on(next, 'click', another);
         context.on(share, 'click', pass);
         context.on(document, 'visibilitychange', function () { play(300); });
