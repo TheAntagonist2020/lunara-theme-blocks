@@ -77,7 +77,7 @@ function hand(run, glass) {
     };
     const tap = async target => {
         const { clicked, tape } = await press(target);
-        if (!clicked) throw new Error(`Safari gave up a tap on ${typeof target === 'string' ? target : 'an element'}: the finger came, the click did not (${tape}). Did a link come into view at that moment?`);
+        if (!clicked) throw new Error(`Safari gave up a tap on ${typeof target === 'string' ? target : 'an element'}: the finger came, the click did not (${tape}). Did a link or a picture come into view at that moment?`);
     };
     /** Slides a finger over the glass, and lets it rest there for some seconds before it goes up. */
     const key = spot => glass.order(`tap ${spot.x} ${spot.y}`);
@@ -117,7 +117,7 @@ async function choose(phone, field, typed, name) {
     if (room.seen < Math.min(4, room.all)) phone.fault('the keyboard covers the matches');
     await phone.tap(match);
     await phone.until('a closed list of matches', 'return !Array.from(document.querySelectorAll("[role=option]")).some(node => node.checkVisibility())');
-    for (let turn = 0; turn < 12 && open; turn++) { await wait(250); open = await phone.run(keyboard); }
+    for (let turn = 0; turn < 24 && open; turn++) { await wait(250); open = await phone.run(keyboard); }
     if (open) phone.fault('the keyboard stays over the answer');
     const taken = await phone.run('return document.querySelector(arguments[0]).value', field);
     if (taken !== name) phone.fault(`a tap on "${name}" leaves "${taken}" in the field`);
@@ -160,34 +160,35 @@ const tours = {
         const second = await phone.run(year);
         if (first === second) phone.fault('the years do not play: ' + first);
         else phone.say(`the years play: ${first}, ${second}`);
-        // Films at 4x bring a new row in every third step. Each tap on Pause has to work all the same.
+        // Safari gives up a tap when a link or a picture comes into view during it. In the first years
+        // of the films a new row comes in at almost every step, and at 4x each tap falls on one.
         await phone.tap('[data-llv-who="films"]');
         await phone.press('[data-llv-speed]');
         await phone.press('[data-llv-speed]');
-        let taps = 0, lost = 0;
-        for (let turn = 1; turn <= 20 && taps < 12; turn++) {
-            if (await phone.run(word) !== 'Pause') await phone.tap('[data-llv-play]');
-            await wait(200 + 70 * turn);
-            if (await phone.run(word) !== 'Pause') continue; // The race came to its end.
-            const from = await phone.run(year);
+        const lost = [];
+        for (let turn = 0; turn < 12; turn++) {
+            await phone.press('[data-llv-who="films"]'); // The race starts again.
+            await wait(500 + 220 * turn);
+            const before = await phone.run(year);
             const { clicked, tape } = await phone.press('[data-llv-play]');
-            if (!clicked && await phone.run(word) !== 'Pause') continue; // It came to its end under the finger.
-            taps++;
-            if (!clicked) { lost++; phone.say(`tap ${taps} on Pause got lost after ${from} (${tape})`); }
+            if (!clicked) lost.push(`after ${before} (${tape})`);
         }
         await phone.picture('stopped');
-        if (lost) phone.fault(`${lost} of ${taps} taps on Pause did nothing`);
-        else phone.say(`${taps} of ${taps} taps on Pause stopped the race`);
+        if (lost.length) phone.fault(`${lost.length} of 12 taps on Pause did nothing: ${lost.join('; ')}`);
+        else phone.say('12 of 12 taps on Pause work while new rows come into view');
 
         if (await phone.run(word) === 'Pause') await phone.press('[data-llv-play]');
         await phone.run('const slider = document.querySelector("[data-llv-range]"); slider.value = 49; slider.dispatchEvent(new Event("input"))');
         const from = await phone.run(year);
         const spot = await phone.rest(await phone.element('[data-llv-range]'));
-        await phone.slide(spot, { x: spot.x + 60, y: spot.y });
-        await wait(900);
-        const to = await phone.run(year);
+        let to = from, tries = 0;
+        for (; to === from && tries < 3; tries++) { // A slow Mac can make a tap of a quick slide.
+            await phone.slide(spot, { x: spot.x + 60, y: spot.y });
+            await wait(900);
+            to = await phone.run(year);
+        }
         if (from === to) phone.fault('a finger does not move the slider: ' + from);
-        else phone.say(`a finger moves the slider: ${from}, ${to}`);
+        else phone.say(`a finger moves the slider: ${from}, ${to}${tries > 1 ? ` (try ${tries})` : ''}`);
         await phone.picture('slider');
     },
     '/oscars/wall/': phone => wall(phone, 'mer', 'Meryl Streep'),

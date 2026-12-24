@@ -18,15 +18,17 @@ jobs:
   iphone:
     name: iphone (${{ matrix.what }})
     runs-on: macos-26
-    timeout-minutes: 30
+    timeout-minutes: 40
     strategy:
       fail-fast: false
       matrix:
         include:
-          - what: branch
-            run: node tests/tools/lab.cjs plugin
-          - what: live
+          - what: taps, live
             run: node tests/tools/lab.cjs
+          - what: taps, branch
+            run: node tests/tools/lab.cjs plugin
+          - what: pages, branch
+            run: node tests/tools/lunara-iphone.cjs plugin
     steps:
       - uses: actions/checkout@v5
       - uses: actions/checkout@v5
@@ -41,5 +43,5 @@ jobs:
       - name: Use the pages with a finger
         env:
           LUNARA_PRINT: true
-          LUNARA_TAPS: 24
+          LUNARA_ROUNDS: 30
         run: ${{ matrix.run }}
