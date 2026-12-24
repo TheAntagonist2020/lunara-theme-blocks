@@ -535,7 +535,6 @@ body .lunara-home-section.lunara-ballot[data-lunara-ballot]:not(#lunara) {
 /* The poster under the mouse comes to the reader and gives its light to the stage. The others lose light. */
 .lunara-ballot-light {
 	position: absolute;
-	border-radius: 50%;
 	opacity: 0;
 	transform: scale(8);
 	transition: opacity .8s ease;
