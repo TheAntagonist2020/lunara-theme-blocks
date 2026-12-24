@@ -103,6 +103,17 @@ body:has(.lunara-calls) .lunara-footer {
 	text-wrap: balance;
 }
 
+/* The page of a call with a password shows only the form of WordPress. */
+.lunara-calls .post-password-form input {
+	min-height: 44px;
+	padding: 6px 16px;
+	border: 1px solid var(--calls-line);
+	border-radius: 0;
+	background: none;
+	color: inherit;
+	font: inherit;
+}
+
 .lunara-calls .lunara-calls-ways {
 	display: flex;
 	flex-wrap: wrap;
@@ -1073,6 +1084,10 @@ body:has(.lunara-calls) .lunara-header {
 
 	.lunara-call-text {
 		background: none;
+	}
+
+	.lunara-call-text :is(h1, h2, h3, h4, h5, h6) {
+		break-after: avoid;
 	}
 }
 

@@ -374,7 +374,7 @@ const parts = {
         await go(() => page.locator('.lunara-calls-tile[data-call="12"]').click(), '/oscar-picks/12/');
         await page.waitForTimeout(1200);
         same(await state(), [false, true, true], 'The picture of the tile stays until the large one is there');
-        yes((await discs(page, [[0, 67, 1440, 500]]))[0] > 60, 'With its face at the same place');
+        if (engine.name() === 'chromium') yes((await discs(page, [[0, 67, 1440, 500]]))[0] > 60, 'With its face at the same place'); // WebKit makes no screenshot before the last picture is there.
         free();
         await page.waitForFunction(() => document.querySelector('.lunara-call-picture').complete);
         close();
