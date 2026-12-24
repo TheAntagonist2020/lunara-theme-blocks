@@ -1003,6 +1003,10 @@ body:has(.lunara-calls) .lunara-header {
 	html:active-view-transition-type(lunara-alone)::view-transition-old(lunara-call-front) {
 		animation: lunara-page-out .22s cubic-bezier(.2, 0, .2, 1) both;
 	}
+
+	html:active-view-transition-type(lunara-alone)::view-transition-new(lunara-call-front) {
+		animation: none; /* The wall has no such words. Safari would wait for them all the same. */
+	}
 }
 
 @keyframes lunara-call-near {

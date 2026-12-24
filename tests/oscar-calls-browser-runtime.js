@@ -316,6 +316,7 @@ const parts = {
         const { page, done } = await open('/oscar-picks/');
         const watch = () => {
             Object.defineProperty(window, 'navigation', { value: undefined });
+            addEventListener('pagehide', () => { window.moved = undefined; }); // A browser can bring a page back as it was.
             addEventListener('pagereveal', event => {
                 const change = event.viewTransition;
                 const say = () => {
@@ -330,8 +331,8 @@ const parts = {
         };
         await page.addInitScript(watch);
         const plays = await page.evaluate(() => 'onpagereveal' in window && 'onpageswap' in window);
-        const PARTS = ['::view-transition-old(lunara-call)', '::view-transition-new(lunara-call)', '::view-transition-new(lunara-call-front)', '::view-transition-group(lunara-calls-header)', 'lunara-next', 'lunara-prev', 'lunara-alone'];
-        /** Go from one page to the next, and see what moves. A busy browser can leave a movement out, so it has 5 tries. */
+        const PARTS = ['::view-transition-new(root)', '::view-transition-old(lunara-call)', '::view-transition-new(lunara-call)', '::view-transition-new(lunara-call-front)', '::view-transition-group(lunara-calls-header)', 'lunara-next', 'lunara-prev', 'lunara-alone'];
+        /** Go from one page to the next, and see what moves: the page as one picture (0), and what goes alone. A busy browser can leave a movement out, so it has 5 tries. */
         const move = async (from, act, to, parts, message, on = page) => {
             let seen = [];
             for (let tries = 0; tries < 5 && !seen.length; tries++) {
@@ -343,7 +344,7 @@ const parts = {
             same(PARTS.filter(part => seen.includes(part)), parts.map(part => PARTS[part]), message);
         };
         const tile = page.locator('.lunara-calls-tile[data-call="13"]');
-        await move('/oscar-picks/', () => tile.click(), '/oscar-picks/13/', [0, 1, 2, 3], 'The picture of a tile grows into the page');
+        await move('/oscar-picks/', () => tile.click(), '/oscar-picks/13/', [0, 1, 2, 3, 4], 'The picture of a tile grows into the page');
         const layers = await page.evaluate(() => window.layers);
         if (layers) yes(layers.every((layer, n) => !n || layer > layers[n - 1]), `The picture is behind, then come its shade, the words and the header: ${layers}`);
         same(await page.evaluate(() => {
@@ -352,20 +353,20 @@ const parts = {
             near.currentTime = 0;
             return Math.round(picture.getBoundingClientRect().top - picture.closest('.lunara-call-screen').getBoundingClientRect().top);
         }), 0, 'The picture comes nearer, and never over its top');
-        await move('/oscar-picks/13/', () => page.locator('.lunara-call-turns .is-next').click(), '/oscar-picks/15/', [0, 1, 2, 3, 4], 'The next call comes from the right');
-        await move('/oscar-picks/15/', () => page.keyboard.press('ArrowLeft'), '/oscar-picks/13/', [0, 1, 2, 3, 5], 'The call before comes from the left');
-        await move('/oscar-picks/18/', () => page.locator('.lunara-call-all').click(), '/oscar-picks/', [0, 3, 6], 'A call goes to a wall that does not show its tile');
+        await move('/oscar-picks/13/', () => page.locator('.lunara-call-turns .is-next').click(), '/oscar-picks/15/', [0, 1, 2, 3, 4, 5], 'The next call comes from the right');
+        await move('/oscar-picks/15/', () => page.keyboard.press('ArrowLeft'), '/oscar-picks/13/', [0, 1, 2, 3, 4, 6], 'The call before comes from the left');
+        await move('/oscar-picks/18/', () => page.locator('.lunara-call-all').click(), '/oscar-picks/', [0, 1, 4, 7], 'A call goes to a wall that does not show its tile');
         if (plays) yes(await page.evaluate(() => window.goes) < 300, 'Then its picture goes at once');
         same(page.url(), 'https://example.test/oscar-picks/#oscars-2027', 'The way back leads to its show');
-        await move('/oscar-picks/', () => page.goBack(), '/oscar-picks/18/', [], 'From there the call comes back as one picture');
-        await move('/reviews/', () => page.evaluate(() => { location.href = '/oscar-picks/13/'; }), '/oscar-picks/13/', [], 'And from another part of the site');
+        await move('/oscar-picks/', () => page.evaluate(() => { history.back(); }), '/oscar-picks/18/', [0], 'From there the call comes back as one picture');
+        await move('/reviews/', () => page.evaluate(() => { location.href = '/oscar-picks/13/'; }), '/oscar-picks/13/', [0], 'And from another part of the site');
         await done();
 
         const strict = await open('/oscar-picks/');
         await strict.page.addInitScript(watch);
         await strict.page.addInitScript(() => Object.defineProperty(window, 'sessionStorage', { get() { throw new DOMException('Not here', 'SecurityError'); } }));
         await strict.page.reload();
-        await move('/oscar-picks/', () => strict.page.locator('.lunara-calls-tile[data-call="13"]').click(), '/oscar-picks/13/', [], 'A browser that keeps nothing changes the page as one picture', strict.page);
+        await move('/oscar-picks/', () => strict.page.locator('.lunara-calls-tile[data-call="13"]').click(), '/oscar-picks/13/', [0], 'A browser that keeps nothing changes the page as one picture', strict.page);
         await strict.done();
     },
 
@@ -437,7 +438,8 @@ const parts = {
             await page.goto('https://example.test/reviews/');
             await page.waitForTimeout(200);
             await go(() => page.evaluate(() => { location.href = '/oscar-picks/16/'; }), '/oscar-picks/16/');
-            plays = await (await page.waitForFunction(() => [window.plays].filter(one => one !== undefined))).evaluate(([one]) => one);
+            await page.waitForFunction(() => window.plays !== undefined);
+            plays = await page.evaluate(() => window.plays);
         }
         await page.waitForFunction(() => getComputedStyle(document.querySelector('.lunara-call-picture')).opacity === '0');
         free();

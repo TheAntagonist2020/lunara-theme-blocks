@@ -373,7 +373,10 @@ and links to the owning Review editor. This does not alter pairing content.
   screen are the call before and the call after, and then the wall of the others.
   A tile grows into its page. From one call to the next the picture dissolves and the
   words go to the side, with an arrow key or a finger. Under the finger the words
-  follow at once. A tap during a change ends the change and counts. On a slow connection
+  follow at once. Where the two pages share no picture (from another part of the site, or
+  a wall that does not show the tile), the page comes in one soft dissolve, like each page
+  of the site: its parts never come one after the other.
+  A tap during a change ends the change and counts. On a slow connection
   the picture of the tile stays until the large one is there. When a reader makes the page
   larger with two fingers, a finger moves the page and brings no other call. With less
   movement the pages only change; without JavaScript every link works. A browser without
