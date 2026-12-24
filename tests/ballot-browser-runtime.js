@@ -336,52 +336,71 @@ const parts = {
     async mouse() {
         const { page, done } = await open('/oscars/', {});
         await awake(page);
-        /** How wide each picture is, compared with the first one that the mouse is not on, and how much light it has. */
-        const wall = () => page.evaluate(() => {
-            const all = [...document.querySelectorAll('.is-open .lunara-ballot-film')], rest = all.find(one => !one.matches(':hover')).offsetWidth;
-            return all.map(one => [Math.round(one.offsetWidth / rest * 10) / 10, Number(getComputedStyle(one.querySelector('img') || one).opacity)]);
-        });
-        const lines = () => page.evaluate(() => [...document.querySelectorAll('.is-open .lunara-ballot-names b')].map(one => one.offsetHeight));
-        const before = await lines();
-        same(await wall(), [[1, 1], [1, 1], [1, 1], [1.5, 1], [1.5, 1]], 'Five names are three pictures and two pictures in a row, and all have their light');
+        /** How large each poster is, and how much light it has. */
+        const wall = () => page.evaluate(() => [...document.querySelectorAll('.is-open .lunara-ballot-film')].map(one => {
+            const style = getComputedStyle(one.querySelector('img') || one);
+            return [style.scale === 'none' ? 1 : Number(style.scale), Number(style.opacity)];
+        }));
+        const words = () => page.evaluate(() => [...document.querySelectorAll('.is-open .lunara-ballot-names b')].map(one => one.offsetHeight + ' ' + getComputedStyle(one).color));
+        const all = [[1, 1], [1, 1], [1, 1], [1, 1], [1, 1]];
+        await page.waitForFunction(() => document.querySelectorAll('.is-open .lunara-ballot-film img.is-here').length === 4);
+        await settle(page);
+        const before = await words(), heights = await page.evaluate(() => [...document.querySelectorAll('.is-open .lunara-ballot-film')].map(one => Math.round(one.getBoundingClientRect().top)));
+        same([await wall(), new Set(heights).size], [all, 5], 'Five posters hang at different heights, and all have their light');
         await name(page, 'Lantern Story').hover();
+        await page.clock.runFor(100);
         await settle(page);
-        same(await wall(), [[1, 0.5], [1, 0.5], [2, 1], [2, 0.5], [2, 1]], 'The picture under the mouse opens, and the others give way');
-        same(await lines(), before, 'No name changes its lines');
-        yes(await page.evaluate(() => { const all = [...document.querySelectorAll('.is-open .lunara-ballot-row')].map(row => row.offsetHeight); return all[0] > all[1] * 1.2; }), 'And its row gets taller');
+        same(await wall(), [[1, 0.5], [1, 0.5], [1.13, 1], [1, 0.5], [1, 1]], 'The poster under the mouse comes nearer, and the others lose light');
+        const now = await words();
+        same([now.map(one => one.split(' ')[0]), now.map((one, n) => one !== before[n])], [before.map(one => one.split(' ')[0]), [false, false, true, false, false]], 'Its name gets the light, and no name changes its lines');
+        const glow = () => page.evaluate(() => [...document.querySelectorAll('.lunara-ballot-light.is-on img')].map(image => image.src.replace(/.*\/t\/p/, '')));
+        same(await glow(), ['/w780/lantern.jpg'], 'The stage has the light of this poster');
+        await name(page, 'Amber Harbor').hover();
+        await page.clock.runFor(1000);
+        await settle(page);
+        same([await glow(), await page.locator('.lunara-ballot-light').count()], [['/w342/harbor-poster.jpg'], 1], 'Then that of the next one');
         await page.mouse.move(700, 5);
+        await page.clock.runFor(1000);
         await settle(page);
-        same(await wall(), [[1, 1], [1, 1], [1, 1], [1.5, 1], [1.5, 1]], 'It closes when the mouse leaves');
+        same([await wall(), await page.locator('.lunara-ballot-light').count()], [all, 0], 'All of it goes when the mouse leaves');
 
         // The next race waits while a reader reads.
         await mark(page, 'Amber Harbor');
         await page.clock.runFor(1000);
         await page.waitForSelector('.lunara-ballot.is-running');
-        const words = await part(page, 'note').boundingBox();
-        await page.mouse.move(words.x + 30, words.y + 8);
-        await page.mouse.move(words.x + 40, words.y + 10);
+        const note = await part(page, 'note').boundingBox();
+        await page.mouse.move(note.x + 30, note.y + 8);
+        await page.mouse.move(note.x + 40, note.y + 10);
         same(await page.evaluate(() => document.getAnimations().filter(one => one.effect.target.closest('.lunara-ballot-next')).map(one => one.playState)), ['paused'], 'With the mouse on the words, the next race waits');
-        await page.mouse.move(words.x + 700, words.y - 200);
-        await page.mouse.move(words.x + 710, words.y - 200);
+        await page.mouse.move(note.x + 700, note.y - 200);
+        await page.mouse.move(note.x + 710, note.y - 200);
         same(await page.evaluate(() => document.getAnimations().filter(one => one.effect.target.closest('.lunara-ballot-next')).map(one => one.playState)), ['running'], 'And then it goes on');
         await done();
 
-        // A finger has no place before it taps, so on a phone the row opens with the mark.
-        const phone = await open('/oscars/', { width: 390, height: 844, phone: true });
+        // On a phone a mark brings the two posters together.
+        const phone = await open('/oscars/', { width: 390, height: 844, phone: true, dense: 3 });
         await awake(phone.page);
-        const rows = () => phone.page.evaluate(() => [0, 2, 4].map(n => document.querySelectorAll('.is-open .lunara-ballot-film')[n].offsetHeight));
-        const [high, , low] = await rows();
-        await name(phone.page, 'Lantern Story').tap();
+        await phone.page.waitForFunction(() => document.querySelectorAll('.is-open .lunara-ballot-film img.is-here').length === 4);
+        await name(phone.page, 'Amber Harbor').tap();
         await phone.page.clock.runFor(20);
         await settle(phone.page);
-        const opened = await rows();
-        yes(Math.abs(high - low) < 2 && opened[1] > high * 1.3 && opened[0] < high, `The row of the mark gets taller (${high}, ${opened})`);
-        same(await phone.page.locator('.is-open .lunara-ballot-film').evaluateAll(all => all.map(one => one.classList.contains('is-out'))), [true, false, false, true, true], 'All names leave but the mark and the call');
+        same(await phone.page.locator('.is-open .lunara-ballot-film').evaluateAll(all => all.map(one => one.classList.contains('is-out'))), [false, false, true, true, true], 'All names leave but the mark and the call');
+        await phone.page.evaluate(() => {
+            const animate = Element.prototype.animate;
+            window.flown = [];
+            Element.prototype.animate = function (...all) { if (this.closest('.lunara-ballot-told') && !this.matches('.lunara-ballot-sign')) window.flown.push(this.textContent || `${this.srcset} in place of ${getComputedStyle(this).backgroundImage}`.replace(/[^ ]*\/|\).*|"/g, '')); return animate.apply(this, all); };
+        });
+        await phone.page.clock.runFor(1000);
+        await phone.page.waitForSelector('.lunara-ballot.is-told');
+        same((await phone.page.evaluate(() => window.flown)).sort(), ['Amber Harbor', 'Glass Orchard', 'harbor-poster.jpg 185w, harbor-poster.jpg 342w, harbor-poster.jpg 500w, harbor-poster.jpg 780w in place of harbor-poster.jpg', 'orchard-poster.jpg 185w, orchard-poster.jpg 342w, orchard-poster.jpg 500w, orchard-poster.jpg 780w in place of orchard-poster.jpg'], 'Their posters and their words move to their new place, and the small file stays until the large one is here');
+        await settle(phone.page);
+        const [one, two] = await phone.page.locator('.lunara-ballot-told img').evaluateAll(all => all.map(image => { const { left, top, width, height } = image.getBoundingClientRect(); return { left, top, width, shape: height / width }; }));
+        yes(one.top === two.top && two.left > one.left + one.width && one.width > 160 && Math.abs(one.shape - 1.5) < 0.01 && Math.abs(two.shape - 1.5) < 0.01, `They stand side by side, complete (${JSON.stringify([one, two])})`);
         await phone.done();
     },
 
     async pictures() {
-        // Each name stands on the picture of its film: a wide one, its poster, or the one of a call.
+        // Each name hangs under the poster of its film, or else under another picture of it.
         const { page, done } = await open('/far/', { width: 390, height: 844, phone: true, dense: 3 });
         await page.waitForSelector('.lunara-ballot.is-on');
         same(await page.locator('.lunara-ballot-stage img').count(), 0, 'Far below the screen no picture loads');
@@ -391,12 +410,27 @@ const parts = {
             return image ? [one.querySelector('b').textContent, image.currentSrc.replace(/.*\/t\/p/, ''), image.className].join(' ') : one.textContent;
         }));
         await page.waitForFunction(() => document.querySelectorAll('.is-open .lunara-ballot-film img.is-here').length === 4);
-        same(await films(), ['Amber Harbor /w780/harbor.jpg is-here', 'Glass Orchard /w780/orchard.jpg is-here', 'Lantern Story /w780/lantern.jpg is-here', 'Birch Station /w780/station.jpg is-tall is-here', 'Low Candle'], 'A phone loads small pictures, a poster is there too, and a film without one shows its name');
+        same(await films(), ['Amber Harbor /w500/harbor-poster.jpg is-poster is-here', 'Glass Orchard /w500/orchard-poster.jpg is-poster is-here', 'Lantern Story /w1280/lantern.jpg is-here', 'Birch Station /w500/station.jpg is-poster is-here', 'Low Candle'], 'A phone loads the posters that it needs. A film without one has the middle of its wide picture, and a film without any shows its name');
         same(await page.locator('.lunara-ballot-race').evaluateAll(all => all.map(one => one.querySelectorAll('.lunara-ballot-film img').length)), [4, 3, 0, 0, 0, 0, 0], 'The next race has its pictures already, and no other one');
+        same(await page.locator('.is-open .lunara-ballot-film').evaluateAll(all => all.map(one => { const at = one.querySelector('img') || one, style = getComputedStyle(at, at === one ? '::before' : null); return Math.round(parseFloat(style.height) / parseFloat(style.width) * 100) / 100; })), [1.5, 1.5, 1.5, 1.5, 1.5], 'All of them have the shape of a poster');
         for (let n = 0; n < 3; n++) await on(page);
-        same((await films()).map(one => one.replace(/ is-here/, '')), ['Björn Ek /w780/harbor.jpg', 'Paul North /w780/harbor.jpg is-part', 'Otto Vale /w780/station.jpg is-tall'], 'The second name of a film shows another part of the picture');
+        same((await films()).map(one => one.replace(/ is-here/, '')), ['Björn Ek /w500/harbor-poster.jpg is-poster', 'Paul North /w500/harbor-poster.jpg is-poster', 'Otto Vale /w500/station.jpg is-poster'], 'Two people of one film have its poster');
         same(await page.locator('.is-open .lunara-ballot-film img').evaluateAll(all => all.map(one => [one.alt, one.decoding])), [['', 'async'], ['', 'async'], ['', 'async']], 'A screen reader hears the names, and not the pictures');
         await done();
+
+        // A poster that the site has as an upload, and a page from a cache that does not know posters yet.
+        const upload = 'https://i0.wp.com/example.test/wp-content/uploads/harbor-tall.jpg?w=';
+        const own = await open('/oscars/', { facts: { posters: { tt1000001: [`${upload}342`, [185, 342, 500, 780].map(size => `${upload}${size} ${size}w`).join(', ')] } } });
+        await awake(own.page);
+        await own.page.waitForFunction(() => document.querySelectorAll('.is-open .lunara-ballot-film img.is-here').length === 4);
+        same(await own.page.locator('.is-open .lunara-ballot-film img').first().evaluate(image => [image.currentSrc.replace(/.*\//, ''), image.className]), ['harbor-tall.jpg?w=342', 'is-poster is-here'], 'An upload comes in the size that the page needs');
+        await own.done();
+        const old = await open('/oscars/', { facts: { posters: undefined } });
+        await awake(old.page);
+        await old.page.waitForFunction(() => document.querySelectorAll('.is-open .lunara-ballot-film img.is-here').length === 4);
+        await mark(old.page, 'Amber Harbor');
+        same(await told(old.page), [['You', 'Amber Harbor', ''], ['Lunara Film', 'Glass Orchard', '']], 'Without posters the wide pictures are there, and a mark works');
+        await old.done();
 
         // The connection brings no pictures.
         const none = await open('/oscars/', { without: /\.jpg$/ });
@@ -637,7 +671,7 @@ const parts = {
         });
         same(real.length, 20, 'All races of this year are there');
         const long = ballot(Object.fromEntries(real)), mates = 'a' + real.map(one => one[3]).join(''), still = '*,*::before,*::after{animation:none!important;transition:none!important}';
-        const phones = [[320, 568], [360, 740], [390, 844], [430, 932], [640, 360], [667, 375], [844, 390]], screens = [[768, 1024], [1024, 768], [1280, 720], [1440, 900], [1920, 940], [2560, 1270], [3840, 1990]];
+        const phones = [[320, 568], [360, 740], [390, 844], [430, 932], [640, 360], [667, 375], [844, 390]], screens = [[768, 1024], [1024, 768], [1280, 720], [1366, 641], [1440, 900], [1920, 940], [2560, 1270], [3840, 1990]];
         /** Everything that is wrong with what the section shows now. */
         const look = () => {
             const section = document.querySelector('.lunara-ballot'), wide = document.documentElement.clientWidth, found = [], range = document.createRange();
@@ -657,13 +691,20 @@ const parts = {
             });
             const texts = [...section.querySelectorAll('*')].filter(node => there(node) && [...node.childNodes].some(one => one.nodeType === 3 && one.data.trim()));
             texts.forEach(node => {
-                const own = node.closest('.lunara-ballot-tile, .lunara-ballot-names button, .lunara-ballot-told, .lunara-ballot-ways button'), holder = own ? box(own) : { left: 0, right: wide, top: box(section).top, bottom: box(section).bottom };
+                const own = node.closest('.lunara-ballot-tile, .lunara-ballot-film, .lunara-ballot-told, .lunara-ballot-ways button'), holder = own ? box(own) : { left: 0, right: wide, top: box(section).top, bottom: box(section).bottom };
+                const card = Boolean(own) && own.matches('.lunara-ballot-film'); // It can be next to the screen, where a swipe brings it. In 2 rows its words can be wider.
+                const left = card ? holder.left : Math.max(holder.left, 0), right = !card ? Math.min(holder.right, wide) : own.closest('.is-many') && get('inner').clientWidth >= 860 ? wide : holder.right;
                 if (parseFloat(getComputedStyle(node).fontSize) < 13) found.push(`${say(node)} is set in ${getComputedStyle(node).fontSize}`);
-                if (lines(node).some(at => at.left < Math.max(holder.left, 0) - 1 || at.right > Math.min(holder.right, wide) + 1 || at.top < holder.top - 1 || at.bottom > holder.bottom + 3)) found.push(`${say(node)} leaves its place`);
+                if (lines(node).some(at => at.left < left - 1 || at.right > right + 1 || at.top < holder.top - 1 || at.bottom > holder.bottom + 3)) found.push(`${say(node)} leaves its place`);
             });
-            section.querySelectorAll('.lunara-ballot-names button').forEach(node => { // The box is above the name.
-                const box = getComputedStyle(node, '::before'), low = node.getBoundingClientRect().top + parseFloat(box.top) + parseFloat(box.height), words = node.querySelector('b');
-                if (there(words) && lines(words)[0].top < low - 3) found.push(`${say(node)} lies ${Math.round(low - lines(words)[0].top)}px on its box`);
+            // Each poster is complete and legible, and nothing lies on it.
+            const posters = [...section.querySelectorAll('.lunara-ballot-film img, .lunara-ballot-told img')].filter(there);
+            posters.forEach((image, n) => {
+                const at = box(image), name = () => say(image.closest('.lunara-ballot-film, .lunara-ballot-told > *'));
+                if (Math.abs(at.height / at.width - 1.5) > 0.02) found.push(`the poster of ${name()} is ${Math.round(at.width)}x${Math.round(at.height)}px`);
+                if (at.width < 88) found.push(`the poster of ${name()} is only ${Math.round(at.width)}px wide`);
+                posters.slice(n + 1).forEach(other => { if (over(at, box(other), 2)) found.push(`the poster of ${name()} lies on ${say(other.closest('.lunara-ballot-film, .lunara-ballot-told > *'))}`); });
+                texts.forEach(node => { if (lines(node).some(one => over(at, one, 2))) found.push(`${say(node)} lies on the poster of ${name()}`); });
             });
             // No words lie on other words, on the foot or on the sign of a call.
             const parts = texts.filter(node => !node.contains(texts.find(other => other !== node && node.contains(other))));
@@ -672,7 +713,7 @@ const parts = {
         };
         /** The same for each race, with the call and with the names. */
         const each = look => {
-            const faults = [], high = new Set(), box = name => document.querySelector(name).getBoundingClientRect();
+            const faults = [], high = {}, box = name => document.querySelector(name).getBoundingClientRect();
             document.querySelectorAll('.lunara-ballot-door').forEach(door => ['told', 'ask'].forEach(state => {
                 (state === 'told' ? door : document.querySelector('.lunara-ballot-back')).click();
                 const race = document.querySelector('.lunara-ballot-race.is-open'), say = words => faults.push(`${race.dataset.race}, ${state}: ${words}`);
@@ -680,13 +721,25 @@ const parts = {
                 look().forEach(say);
                 const stage = box('.lunara-ballot-stage'), foot = box('.lunara-ballot-foot'), ground = box('.lunara-ballot-ground'), words = box(state === 'told' ? '.lunara-ballot-told' : '.lunara-ballot-race.is-open');
                 if (words.bottom > foot.top + 1) say(`it lies ${Math.round(words.bottom - foot.top)}px on the buttons`);
+                const line = box('.lunara-ballot-inner').width, poster = document.querySelector('.lunara-ballot-told img'); // Beside the picture, the posters after a mark take the room that the words leave.
+                if (state === 'told' && line >= 860 && innerHeight > 480 && foot.top - words.bottom > 24 && poster.offsetWidth < line * (poster.closest('.is-one') ? .24 : .21) - 2) say(`its posters are ${poster.offsetWidth}px wide, and ${Math.round(foot.top - words.bottom)}px under the words are free`);
                 if (ground.left > .5 || ground.right < document.documentElement.clientWidth - .5) say('the light ends before the screen does');
-                const wall = race.querySelector('.lunara-ballot-names').getBoundingClientRect(), last = [...race.querySelectorAll('.lunara-ballot-film')].map(one => one.getBoundingClientRect().right);
-                if (state === 'ask' && (wall.left > .5 || Math.max(...last) < document.documentElement.clientWidth - .5)) say('the pictures end before the screen does');
-                high.add(Math.round(stage.height));
+                if (state === 'ask') {
+                    const wide = document.documentElement.clientWidth, names = race.querySelector('.lunara-ballot-names'), cards = [...race.querySelectorAll('.lunara-ballot-film')].map(one => one.getBoundingClientRect());
+                    const swipe = names.scrollWidth > names.clientWidth + 1 && getComputedStyle(names).overflowX === 'auto', last = Math.max(...cards.map(one => one.right));
+                    if (innerHeight > 480 && swipe !== (wide < 550 && cards.length > 6)) say(swipe ? 'it needs a swipe' : 'it needs no swipe');
+                    if (swipe && !cards.some(one => one.left < wide - 12 && one.right > wide)) say('no poster at the edge of the screen says that there are more');
+                    if (!swipe && last > wide - 15) say(`the last poster ends ${Math.round(wide - last)}px before the edge of the screen`);
+                    names.scrollLeft = 1e5;
+                    if (swipe && Math.max(...[...race.querySelectorAll('.lunara-ballot-film')].map(one => one.getBoundingClientRect().right)) > wide - 15) say('a swipe does not bring the last poster');
+                    names.scrollLeft = 0;
+                }
+                high[`${race.dataset.race}, ${state}`] = Math.round(stage.height * 10) / 10;
             }));
-            return { faults, high: [...high] };
+            return { faults, high, whole: Math.round(box('.lunara-ballot').height) };
         };
+        /** The races that need more height than another one, so the page would move. */
+        const higher = high => Object.keys(high).filter(one => high[one] >= Math.min(...Object.values(high)) + 1).map(one => `${one}: ${high[one]}px`);
         for (const [width, height] of [...phones, ...screens]) {
             const { page, done } = await open('/all/', { width, height, phone: width < 900 && height < 1000, kept: { ...long, friend: height < 500 ? '' : mates }, fonts: still });
             await awake(page);
@@ -705,16 +758,29 @@ const parts = {
                 });
                 return found;
             }), [], `The places of the sheet ${size}`);
-            const { faults, high } = await page.evaluate(`(${each})(${look})`);
+            await page.evaluate(() => document.querySelectorAll('.lunara-ballot-door').forEach(door => { door.click(); document.querySelector('.lunara-ballot-back').click(); })); // The posters of all races.
+            await page.waitForFunction(() => document.querySelectorAll('.lunara-ballot-film').length === document.querySelectorAll('.lunara-ballot-film img.is-here').length);
+            const { faults, high, whole } = await page.evaluate(`(${each})(${look})`);
             same(faults, [], `All races ${size}`);
-            same(high.length, 1, `The stage keeps its height ${size} (${high})`);
-            yes(high[0] <= (height < 500 ? 460 : Math.max(height, 640)), `A race fits on the screen ${size} (${high}px)`);
+            const lowest = Math.min(...Object.values(high));
+            same(higher(high), [], `The stage keeps its height of ${lowest}px ${size}`);
+            yes(lowest <= (height < 500 ? 460 : Math.max(height, 640)), `A race fits on the screen ${size} (${lowest}px)`);
+            if (width >= 1140 && height >= 700) yes(whole <= height - 66, `The whole section fits under the header ${size} (${whole}px)`);
+            await done();
+        }
+
+        // Another computer has wider letters. The posters give the room for them.
+        for (const [width, height] of [phones[6], screens[2], screens[5]]) {
+            const { page, done } = await open('/all/', { width, height, phone: height < 500, kept: { ...long, friend: height < 500 ? '' : mates }, fonts: still + '.lunara-ballot-told *{letter-spacing:.08em!important}' });
+            await awake(page);
+            const { high } = await page.evaluate(`(${each})(${look})`);
+            same(higher(high), [], `The stage keeps its height with wider letters at ${width}x${height}`);
             await done();
         }
 
         // The night: a tie with the longest names, and three ballots.
         const winners = Object.fromEntries(real.map(([slug, own, call], n) => [slug, n % 4 ? [own] : [own, call]]));
-        for (const [width, height] of [phones[0], phones[2], phones[4], screens[1], screens[3], screens[5]]) {
+        for (const [width, height] of [phones[0], phones[2], phones[4], screens[1], screens[4], screens[6]]) {
             const { page, done } = await open('/all/', { width, height, phone: width < 900 && height < 1000, now: NIGHT, kept: { ...long, friend: 'a' + '0'.repeat(20) }, fonts: still, night: { winners, asked: 0 } });
             await awake(page);
             await page.waitForSelector('.lunara-ballot-tile.is-won');

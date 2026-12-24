@@ -898,6 +898,7 @@ if ( ! function_exists( 'lunara_title_poster_site_forget' ) ) {
         foreach ( array( LUNARA_TITLE_POSTER_SITE_CACHE, 'lunara_title_poster_site' ) as $group ) {
             wp_cache_delete( $tt, $group );
         }
+        do_action( 'lunara_title_poster_changed', $tt );
     }
 
     /**

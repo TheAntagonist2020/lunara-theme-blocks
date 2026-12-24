@@ -64,10 +64,12 @@ if ( '--request' === ( $argv[1] ?? '' ) ) {
 	/* WordPress, as far as the ballot uses it. */
 	function add_action( $hook, $callback, $priority = 10 ) { $GLOBALS['hooks'][ $hook ][ $priority ][] = $callback; }
 	function add_filter( ...$hook ) { add_action( ...$hook ); }
-	function do_action( $hook ) {
+	function do_action( $hook, ...$with ) {
 		$callbacks = $GLOBALS['hooks'][ $hook ] ?? array();
 		ksort( $callbacks );
-		array_map( 'call_user_func', array_merge( ...$callbacks ) );
+		foreach ( array_merge( ...$callbacks ) as $callback ) {
+			$callback( ...$with );
+		}
 	}
 	/** The names of the year: those of the site here, and nominations and a show that are so many seconds from now. */
 	function apply_filters( $hook, $value ) {
@@ -147,6 +149,11 @@ if ( '--request' === ( $argv[1] ?? '' ) ) {
 	function lunara_is_oscars_portal_route() { return 'oscars' === $GLOBALS['site']['page']; }
 	function lunara_oscars_portal_live_ready() { return $GLOBALS['site']['ledger']; }
 	function lunara_oscars_portal_live_shows( $part ) { return 'board' === $part && $GLOBALS['site']['board']; }
+	function lunara_get_title_poster_url_from_site( $tt ) { return $GLOBALS['site']['reviews'][ $tt ] ?? ''; }
+	function lunara_image_upload_size( $url ) {
+		$size = explode( 'x', (string) ( $GLOBALS['site']['uploads'][ basename( explode( '?', $url )[0] ) ] ?? '' ) );
+		return 2 === count( $size ) ? array( 'width' => (int) $size[0], 'height' => (int) $size[1] ) : array();
+	}
 	function lunara_oscars_pick_visuals( $rows ) { return array_intersect_key( $GLOBALS['site']['pictures'], array_column( $rows, null, 'id' ) ); }
 	function lunara_get_oscars_plugin() {
 		return $GLOBALS['site']['ledger'] ? new class() {
@@ -212,8 +219,8 @@ if ( '--request' === ( $argv[1] ?? '' ) ) {
 			do_action( LUNARA_BALLOT_EVENT );
 			return array_intersect_key( $GLOBALS['site']['options'][ LUNARA_BALLOT_STILLS ], array( 'stills' => 1, 'posters' => 1 ) );
 		},
-		'save'   => static function () {
-			do_action( 'save_post_lunara_oscar_pick' );
+		'happen' => static function ( ...$what ) {
+			do_action( ...$what );
 			return $GLOBALS['site']['planned'][ LUNARA_BALLOT_EVENT ] ?? null;
 		},
 		'rest'   => static function ( $method, $request = array() ) {
@@ -260,8 +267,8 @@ $GLOBALS['site'] = array(
 		'named'    => 28 * DAY_IN_SECONDS,
 		'nominees' => false,
 		'films'    => array(
-			'harbor'  => array( 'Amber Harbor', 'tt1000001' ),
-			'orchard' => array( 'Glass Orchard', 'tt1000002' ),
+			'harbor'  => array( 'Amber Harbor', 'tt1000001', '/harbor-poster.jpg' ),
+			'orchard' => array( 'Glass Orchard', 'tt1000002', '/orchard-poster.jpg' ),
 			'lantern' => array( 'Lantern Story', 'tt1000003' ),
 			'station' => array( 'Birch Station', 'tt1000004' ),
 			'candle'  => array( 'Low Candle', '' ),
@@ -295,6 +302,8 @@ $GLOBALS['site'] = array(
 	),
 	'tmdb'     => array(),
 	'asked'    => array(),
+	'reviews'  => array(),
+	'uploads'  => array(),
 	'can'      => array(),
 	'page'     => '',
 	'home'     => '',
@@ -413,6 +422,8 @@ foreach ( $year['races'] as $race => $names ) {
 same( array( array_diff( $used, array_keys( $year['films'] ) ), array_diff( array_keys( $year['films'] ), $used ) ), array( array(), array() ), 'Each name has its film, and each film a race' );
 $numbers = array_column( $year['films'], 1 );
 same( array( count( array_unique( $numbers ) ), preg_grep( '/^tt\d{7,8}$/', $numbers, PREG_GREP_INVERT ) ), array( count( $numbers ), array() ), 'Each film has an IMDb number of its own' );
+$posters = array_column( $year['films'], 2 );
+same( array( count( array_unique( $posters ) ), preg_grep( '#^/[A-Za-z0-9]{20,}\.jpg$#', $posters, PREG_GREP_INVERT ) ), array( count( $year['films'] ), array() ), 'And a poster of its own' );
 yes( 2027 === $year['year'] && '2027' === substr( $year['opens'], 0, 4 ) && $year['named'] < $year['opens'] && 1 === preg_match( '/^[a-z]$/', $year['letter'] ), 'The nominations come before the show, and the letter is one letter' );
 
 // 2. The races: those that the desk calls.
@@ -484,7 +495,7 @@ list( $html, $assets ) = ask( 'render' );
 $facts                 = json_decode( find( $html, '//section/@data-lunara-ballot' )[0], true );
 yes( abs( $facts['opens'] - time() - 80 * DAY_IN_SECONDS ) < 30, 'The script knows when the show begins' );
 unset( $facts['opens'] );
-same( $facts, array( 'year' => 2027, 'letter' => 'a', 'nominees' => false, 'winners' => array(), 'results' => 'https://example.test/wp-json/lunara/v1/ballot', 'send' => 'https://example.test/oscars/', 'stills' => array( 'tt1000002' => $GLOBALS['site']['pictures'][12]['src'], 'tt1000003' => $GLOBALS['site']['pictures'][14]['src'] ), 'tall' => array( 'tt1000003' ) ), 'And the rest of the facts' );
+same( $facts, array( 'year' => 2027, 'letter' => 'a', 'nominees' => false, 'winners' => array(), 'results' => 'https://example.test/wp-json/lunara/v1/ballot', 'send' => 'https://example.test/oscars/', 'stills' => array( 'tt1000001' => '/harbor-poster.jpg', 'tt1000002' => $GLOBALS['site']['pictures'][12]['src'], 'tt1000003' => $GLOBALS['site']['pictures'][14]['src'] ), 'tall' => array( 'tt1000001', 'tt1000003' ), 'posters' => array( 'tt1000001' => '/harbor-poster.jpg', 'tt1000002' => '/orchard-poster.jpg' ) ), 'And the rest of the facts' );
 yes( false !== strpos( $html, '&quot;winners&quot;:{}' ), 'No winners are an object, as later' );
 same( find( $html, '//h2' ), array( 'Your Oscar ballot' ), 'It has one heading' );
 same( find( $html, '//*[@class="lunara-ballot-copy"]' ), array( 'Mark 5 winners. Compare with Lunara Film.' ), 'The introduction counts the races' );
@@ -495,14 +506,15 @@ same( find( $html, '//*[@data-race="best-actor"]//button' ), array( 'Björn Ek A
 same( array_unique( find( $html, '//button/@aria-pressed' ) ), array( 'false' ), 'No name has a mark' );
 same( array( count( find( $html, '//li[contains(@class,"tile")]' ) ), find( $html, '//li[contains(@class,"tile")]/p[contains(@class,"name")]' ) ), array( 5, array( 'Glass Orchard', 'Omar Reed', 'Bjorn Ek', 'Sam Birch', 'Nora Bell' ) ), 'The sheet has all calls, with the person that the desk named' );
 same( find( $html, '//li[@data-race="best-director"]/p' ), array( 'Director', 'Omar Reed', 'Lantern Story', 'Lantern Story is the call of the desk – today.' ), 'A tile has the race, the call, the film and the words' );
-same( array( find( $html, '//li/img/@alt' ), array_unique( find( $html, '//li/img/@loading' ) ), find( $html, '//li/img/@class' ) ), array( array( '', '' ), array( 'lazy' ), array( 'is-tall' ) ), 'Two calls have a picture, and one of them is taller than wide' );
+same( array( find( $html, '//li/img/@alt' ), array_unique( find( $html, '//li/img/@loading' ) ), find( $html, '//li/img/@class' ) ), array( array( '', '', '' ), array( 'lazy' ), array( 'is-tall', 'is-tall' ) ), 'Three calls have a picture, and two of them are taller than wide' );
+same( array( find( $html, '//*[@data-race="best-actor"]//*[contains(@class,"names")]/@class' ), find( $html, '//*[@data-race="best-actor"]//*[contains(@class,"names")]/@style' ), array_map( 'count', array( find( $html, '//*[@data-race="best-picture"]//*[@class="lunara-ballot-pair"]' ), find( $html, '//*[@data-race="best-picture"]//*[@class="lunara-ballot-pair"][1]//button' ) ) ) ), array( array( 'lunara-ballot-names' ), array( '--all:3;--word:5' ), array( 3, 2 ) ), 'The names stand in pairs, and the page knows how many there are and how long the longest word is' );
 yes( false !== strpos( find( $html, '//li/img/@srcset' )[0], '420w' ) && false !== strpos( find( $html, '//li/img/@srcset' )[0], '2400w' ) && false !== strpos( find( $html, '//li/img/@sizes' )[0], '34vw' ), 'The picture has sizes for a phone and for a large screen' );
 $source = static function ( array $facts ) {
 	return find( ask_with( file_with( $facts ), 'render' )[0], '//*[@class="lunara-ballot-source"]/text()[1]' )[0];
 };
 $from = 'names from the Critics Choice Awards, the Golden Globes and Lunara Film.';
-same( $source( array() ), 'Until the nominations on ' . gmdate( 'F j', time() + 28 * DAY_IN_SECONDS ) . ': ' . $from, 'It says where the names come from' );
-same( $source( array( 'named' => 0 ) ), 'Until the nominations on ' . gmdate( 'F j' ) . ': ' . $from, 'Also on the day of the nominations' );
+same( $source( array() ), 'Until ' . gmdate( 'F j', time() + 28 * DAY_IN_SECONDS ) . ': ' . $from, 'It says where the names come from' );
+same( $source( array( 'named' => 0 ) ), 'Until ' . gmdate( 'F j' ) . ': ' . $from, 'Also on the day of the nominations' );
 same( $source( array( 'named' => -DAY_IN_SECONDS ) ), ucfirst( $from ), 'Without the nominees it names no day that is past' );
 same( find( $html, '//*[@class="lunara-ballot-source"]/a/@href' ), array( 'https://example.test/oscar-picks/' ), 'A reader finds all calls' );
 same( array( false === strpos( $html, 'data-home' ), false === strpos( $html, '--ballot-order' ), find( $html, '//section/span/@id' ) ), array( true, true, array() ), 'It has no place in an order, and no second name' );
@@ -552,46 +564,65 @@ foreach ( array( 'no ballot in the address' => array( 'page' => 'oscars' ), 'a p
 	same( ask_with( $changes, 'share', $tags ), $tags, "The preview stays as it is with {$name}" );
 }
 
-// 7. The pictures of the films: each name stands on one.
-$shown = static fn( array $changes = array() ) => array_intersect_key( json_decode( find( ask_with( $changes, 'render' )[0], '//section/@data-lunara-ballot' )[0], true ), array( 'stills' => 1, 'tall' => 1 ) );
+// 7. The pictures of the films: a poster above each name, and a wide picture for the stage and the sheet.
+$shown = static fn( array $changes = array() ) => array_intersect_key( json_decode( find( ask_with( $changes, 'render' )[0], '//section/@data-lunara-ballot' )[0], true ), array( 'stills' => 1, 'tall' => 1, 'posters' => 1 ) );
 same( ask( 'visit' ), 0, 'The first visit plans a look at once' );
 $tmdb                    = static fn( string $kind, string $file ) => "https://image.tmdb.org/t/p/{$kind}/{$file}";
 $GLOBALS['site']['tmdb'] = array(
-	'tt1000001' => array( 'title' => 'Amber Harbor', 'backdrop_url' => $tmdb( 'original', 'harbor.jpg' ), 'tmdb' => array( 'poster_full' => $tmdb( 'original', 'harbor-poster.jpg' ) ) ),
-	'tt1000002' => array( 'title' => 'Another Film', 'backdrop_url' => $tmdb( 'w1280', 'wrong.jpg' ), 'tmdb' => array( 'poster_full' => $tmdb( 'original', 'wrong-poster.jpg' ) ) ),
+	'tt1000001' => array( 'title' => 'Amber Harbor', 'backdrop_url' => $tmdb( 'original', 'harbor.jpg' ), 'tmdb' => array( 'poster_full' => $tmdb( 'original', 'harbor-other.jpg' ) ) ),
+	'tt1000002' => array( 'title' => 'Another Film', 'backdrop_url' => $tmdb( 'w1280', 'wrong.jpg' ) ),
 	'tt1000003' => array( 'title' => 'Historia de una linterna', 'tmdb' => array( 'title' => 'LANTERN STORY' ), 'backdrop_url' => $tmdb( 'w1280', 'lantern.jpg' ) ),
 	'tt1000004' => array( 'title' => 'Birch Station', 'backdrop_url' => '', 'tmdb' => array( 'poster_full' => $tmdb( 'original', 'station.jpg' ) ) ),
 );
-same( ask( 'look' ), array( 'stills' => array( 'tt1000001' => '/harbor.jpg', 'tt1000003' => '/lantern.jpg' ), 'posters' => array( 'tt1000004' => '/station.jpg' ) ), 'A look keeps the wide picture of a film, or else its poster, and never one of another film' );
+same( ask( 'look' ), array( 'stills' => array( 'tt1000001' => '/harbor.jpg', 'tt1000003' => '/lantern.jpg' ), 'posters' => array( 'tt1000001' => '/harbor-poster.jpg', 'tt1000002' => '/orchard-poster.jpg', 'tt1000004' => '/station.jpg' ) ), 'A look keeps the wide picture of a film, and the poster in the file or else the one at TMDB' );
 same( $GLOBALS['site']['asked'], array( 'tt1000001', 'tt1000002', 'tt1000003', 'tt1000004' ), 'It asks once for each film that has a number' );
 same( ask( 'visit' ), null, 'With fresh pictures a visit plans nothing' );
 same(
 	$shown(),
 	array(
-		'stills' => array( 'tt1000001' => '/harbor.jpg', 'tt1000002' => $GLOBALS['site']['pictures'][12]['src'], 'tt1000003' => '/lantern.jpg', 'tt1000004' => '/station.jpg' ),
-		'tall'   => array( 'tt1000004' ),
+		'stills'  => array( 'tt1000001' => '/harbor.jpg', 'tt1000002' => $GLOBALS['site']['pictures'][12]['src'], 'tt1000003' => '/lantern.jpg', 'tt1000004' => '/station.jpg' ),
+		'tall'    => array( 'tt1000004' ),
+		'posters' => array( 'tt1000001' => '/harbor-poster.jpg', 'tt1000002' => '/orchard-poster.jpg', 'tt1000004' => '/station.jpg' ),
 	),
-	'The page tells them to the script, and a film without one has the picture of its call'
+	'The page tells them to the script. Without a wide picture, a film has the picture of its call, or else its poster'
 );
 $sheet = static fn( array $changes = array() ) => preg_replace( '#^https://(?:i0\.wp\.com/)?|\?.*$#', '', find( ask_with( $changes, 'render' )[0], '//li/img/@src' ) );
 same( $sheet(), array( 'example.test/wp-content/uploads/orchard.jpg', 'example.test/wp-content/uploads/lantern.jpg', 'image.tmdb.org/t/p/original/harbor.jpg', 'image.tmdb.org/t/p/original/station.jpg' ), 'On the sheet a call has its own picture, or else the one of its film' );
 
+$wrong = array( 'tt1000004' => array( 'title' => 'Another Film', 'tmdb' => array( 'poster_full' => $tmdb( 'original', 'wrong.jpg' ) ) ) );
+same( ask_with( array( 'options' => array(), 'tmdb' => $wrong ), 'look' ), array( 'stills' => array(), 'posters' => array( 'tt1000001' => '/harbor-poster.jpg', 'tt1000002' => '/orchard-poster.jpg' ) ), 'A picture of another film is worse than none' );
 $GLOBALS['site']['tmdb'] = array( 'tt1000004' => array( 'title' => 'Birch Station', 'backdrop_url' => $tmdb( 'w1280', 'station.png' ) ), 'tt1000003' => array( 'title' => 'Lantern Story', 'tmdb' => array( 'poster_full' => $tmdb( 'original', 'lantern-poster.jpg' ) ) ) );
-same( ask( 'look' ), array( 'stills' => array( 'tt1000004' => '/station.png', 'tt1000001' => '/harbor.jpg' ), 'posters' => array( 'tt1000003' => '/lantern-poster.jpg' ) ), 'A new wide picture replaces the poster, and a film that does not answer keeps its last picture' );
+$kept                    = array( 'stills' => array( 'tt1000004' => '/station.png', 'tt1000001' => '/harbor.jpg', 'tt1000003' => '/lantern.jpg' ), 'posters' => array( 'tt1000001' => '/harbor-poster.jpg', 'tt1000002' => '/orchard-poster.jpg', 'tt1000003' => '/lantern-poster.jpg', 'tt1000004' => '/station.jpg' ) );
+same( ask( 'look' ), $kept, 'New pictures come, and a film that does not answer keeps its last ones' );
+
+// A review on this site says which poster a film has.
+$uploads = 'https://i0.wp.com/example.test/wp-content/uploads/';
+$own     = array(
+	'reviews' => array( 'tt1000001' => $tmdb( 'w500', 'harbor-review.jpg' ), 'tt1000002' => "{$uploads}orchard-tall.jpg?resize=683%2C1024&ssl=1", 'tt1000003' => "{$uploads}lantern-wide.jpg?ssl=1", 'tt1000004' => 'https://elsewhere.test/station.jpg' ),
+	'uploads' => array( 'orchard-tall.jpg' => '1000x1500', 'lantern-wide.jpg' => '1600x900' ),
+);
+$found   = ask_with( $own, 'look' )['posters'];
+same( array( $found['tt1000001'], $found['tt1000003'], $found['tt1000004'] ), array( '/harbor-review.jpg', '/lantern-poster.jpg', '/station.jpg' ), 'The poster of a review comes first, but not a wide picture, and not one without a known size' );
+same( preg_match_all( '#orchard-tall\.jpg\?w=(\d+)[^ ]* \1w#', $found['tt1000002'][1], $sizes ), 4, 'An upload has 4 sizes' );
+same( array( $sizes[1], 1 === substr_count( $found['tt1000002'][0], 'w=342&' ) ), array( array( '185', '342', '500', '780' ), true ), 'From a small phone to a large screen' );
+same( array( ask_with( array(), 'happen', 'lunara_title_poster_changed', 'tt1000002' ), ask_with( array(), 'happen', 'lunara_title_poster_changed', 'tt1000009' ) ), array( MINUTE_IN_SECONDS, null ), 'When it changes, the ballot looks again, but only for a film that it has' );
 
 // A call can bring a film that the file does not have.
 $new = array( 'picks' => $GLOBALS['site']['picks'] + array( 22 => pick( 'Best Director', 'Quiet Meadow', 'Ines Roth', 'watchlist', array( '_lunara_pick_imdb_id' => 'tt1000009' ) ) ) );
-same( ask_with( $new, 'save' ), MINUTE_IN_SECONDS, 'A call that comes or changes plans a look' );
-same( ask_with( $new + array( 'tmdb' => array( 'tt1000009' => array( 'title' => 'Quiet Meadow', 'backdrop_url' => $tmdb( 'w1280', 'meadow.jpg' ) ) ) ), 'look' )['stills']['tt1000009'] ?? '', '/meadow.jpg', 'And that look finds its picture' );
+same( ask_with( $new, 'happen', 'save_post_lunara_oscar_pick', 22 ), MINUTE_IN_SECONDS, 'A call that comes or changes plans a look' );
+$found = ask_with( $new + array( 'tmdb' => array( 'tt1000009' => array( 'title' => 'Quiet Meadow', 'backdrop_url' => $tmdb( 'w1280', 'meadow.jpg' ), 'tmdb' => array( 'poster_full' => $tmdb( 'original', 'meadow-poster.jpg' ) ) ) ) ), 'look' );
+same( array( $found['stills']['tt1000009'] ?? '', $found['posters']['tt1000009'] ?? '' ), array( '/meadow.jpg', '/meadow-poster.jpg' ), 'And that look finds its pictures' );
 
 $GLOBALS['site']['options']['lunara_ballot_stills']['seen'] -= WEEK_IN_SECONDS;
 same( ask_with( array(), 'visit' ), 0, 'A week later it looks again' );
 same( ask_with( file_with( array( 'opens' => -9 * DAY_IN_SECONDS ) ), 'visit' ), null, 'But not when the season is over' );
 $GLOBALS['site']['options']['lunara_ballot_stills']['seen'] += WEEK_IN_SECONDS;
-$films = array( 'harbor' => array( 'Amber Harbor', 'tt1000001' ), 'orchard' => array( 'Glass Orchard', 'tt1000002' ), 'lantern' => array( 'Lantern Story', 'tt2000003' ), 'station' => array( 'Birch Station', 'tt1000004' ), 'candle' => array( 'Low Candle', '' ) );
+$films                 = $GLOBALS['site']['file']['films'];
+$films['lantern'][1]   = 'tt2000003';
 same( ask_with( file_with( compact( 'films' ) ), 'visit' ), 0, 'And when the names change' );
-same( array_keys( $shown( file_with( compact( 'films' ) ) )['stills'] ), array( 'tt1000001', 'tt1000002', 'tt2000003', 'tt1000004' ), 'A film with another number has no picture of the old number, but it has the one of its call' );
-same( ask_with( array( 'ledger' => false ), 'look' ), array( 'stills' => array( 'tt1000004' => '/station.png', 'tt1000001' => '/harbor.jpg' ), 'posters' => array( 'tt1000003' => '/lantern-poster.jpg' ) ), 'Without the Oscars plugin all stays as it is' );
+$changed = $shown( file_with( compact( 'films' ) ) );
+same( array( $changed['stills']['tt2000003'], isset( $changed['posters']['tt2000003'] ) ), array( $GLOBALS['site']['pictures'][14]['src'], false ), 'A film with another number has no picture of the old number, but it has the one of its call' );
+same( ask_with( array( 'ledger' => false ), 'look' ), $kept, 'Without the Oscars plugin all stays as it is' );
 
 // 8. The night: an editor sets the winners.
 $won  = static fn( string $race, string ...$keys ) => array( 'race' => $race, 'keys' => $keys );

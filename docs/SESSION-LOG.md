@@ -25,6 +25,21 @@ there; `AGENTS.md` is the single canonical copy.)
 
 ---
 
+## 2026-12-24 — The ballot with real posters (Theme 5.10.0)
+
+- **Shipped:** Theme 5.10.0. Dalton asked for posters on the floating cards of the Oscar ballot ("if it could be the floating cards that are there, posters").
+  - Each name hangs under the complete poster of its film, in English and with the title. A phone shows three posters in a row, a tablet two rows, a computer one row at different heights (two rows from eight names on). The posters float, and the one under the mouse comes to the reader.
+  - After a mark the poster of the reader and the poster of Dalton's call stand side by side over the wide picture of the call. The final sheet and the Oscar night keep their wide pictures.
+  - All 38 films of the season have a poster, also those of the five races that Dalton did not call yet. The path of each one is the third value of a film in `inc/ballot-2027.php`. The order is: the poster of a review on the site, then that value, then TMDB for a film that only a call adds, then the wide picture, then a plate with the name.
+  - A poster that changes on a review plans a new look for the pictures of the ballot by itself (new action `lunara_title_poster_changed`).
+- **Live:** Not deployed. Written before the merge. Live now: Theme 5.9.0 (#402, `e8ab963`, run 339861, since 14:05 UTC).
+- **Tested:** 210 checks of the PHP part, and 349 checks in Chrome with a finger, a mouse and a keyboard. The 124 checks for the sizes cover 15 screens from 320px to 3840px, all twenty races with the longest names, and the state after a mark with the ballot of a friend. CI runs the browser checks in WebKit, too.
+- **Holding:** Dalton's go-ahead for the deployment. Dalton has a page to try and pictures for a phone and a computer.
+- **Next:** Deploy and make one edge cache purge. The changed list of films starts a new look for the pictures some minutes later; then purge once more, and read `posters` in `data-lunara-ballot` on `/` and `/oscars/`. With the same yes, the review of The Invite gets the poster with the title (field `_lunara_tmdb_poster_url`). **On January 21, 2027:** each new film in `inc/ballot-2027.php` needs its poster as the third value.
+- **Found and corrected before the merge:** The size checks found six faults: a long one-word name lay on the name beside it at 320px, long names of the first row lay on the posters of the second row on a tablet, a long name after a mark made the stage higher on a low screen and pushed the poster to the side on a phone on its side, the plate behind a poster showed as a thin line while the poster floats, and the section was 20px higher than a 1280×720 screen. The run in WebKit, which has wider letters, found a seventh: one race of twenty was 4px higher after a mark. The script now fits the two posters to the words, whatever font a reader has: they give the room that is missing, and take the room that is left. So they are also up to 80% larger on a laptop.
+
+---
+
 ## 2026-12-24 — Plan B complete: every setting beside the page (Theme 5.9.0)
 
 - **Shipped:** Theme 5.9.0. Dalton asked whether the whole plan for drag and drop was in the theme. Four parts were missing; this release adds them. The public pages stay the same, byte for byte, until somebody saves a change.
@@ -52,6 +67,7 @@ there; `AGENTS.md` is the single canonical copy.)
   - It takes the place of the prediction board on the front page of the Oscars, stands after Name the Film on Home, and is the block Oscar Ballot for any other page. Eight days after the show it leaves, and the board comes back.
   - The marks stay in the reader's browser. The site stores only the winners (`lunara_ballot_winners`) and the addresses of the film pictures (`lunara_ballot_stills`, asked once a week by a scheduled event).
 - **Live:** Not deployed. Written before the merge.
+  - **Correction (2026-12-24):** Theme 5.8.0 is live since 13:56 UTC (#400, `e1498af`, run 339849).
 - **Tested:** 203 checks of the PHP part, and 325 checks in Chrome with a finger, a mouse and a keyboard. All twenty races were measured at fourteen screen sizes from 320px to 3840px with the longest names and the longest sentence. CI runs the browser checks in WebKit, the engine of Safari, too. The screen for the night has its own checks, also for a tie, a lost connection and two quick taps.
 - **Holding:** Nothing. Dalton said yes on 2026-12-24, at 7:01 AM Central, on one decision card for 5.5.0 to 5.8.0.
 - **Next:** Deploy, one edge cache purge, and confirm that `/oscars/` and the homepage hold `data-lunara-ballot`. The pictures of the films come with the first scheduled event, some minutes later; then purge once more, and read `stills` in `data-lunara-ballot`: a film that is not in it has no picture yet. **On January 21, 2027:** put the nominees into `inc/ballot-2027.php`, set `nominees` to true and `letter` to `b`. A call that is not nominated leaves its race without a call, and that race leaves the ballot until Dalton makes a new one, so tell Dalton which calls these are.
