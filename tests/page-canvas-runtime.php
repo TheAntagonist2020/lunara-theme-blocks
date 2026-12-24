@@ -152,4 +152,15 @@ $GLOBALS['pc']['map'] = array( 'list' => 'films.json' );
 $debrief = lunara_page_canvas_editor_config( 20 );
 pc_assert( array( 'lunara/debrief-hero', 'lunara/connect-films', 'lunara/debrief-moves', 'lunara/debrief-why' ) === $debrief['before'] && array( 'lunara/debrief-next' ) === $debrief['after'], 'The map takes the place of both.' );
 
+// The editor gets each block with its fields, and a list to choose from with its choices.
+function wp_script_is() { return true; }
+function wp_enqueue_script() {}
+function wp_localize_script( $handle, $name, $data ) { $GLOBALS['pc']['editor'] = json_decode( json_encode( $data ), true ); }
+function lunara_draw_line_choices() { return array( '' => 'The newest', 'Iris Vale' => 'Iris Vale (4 films)' ); }
+require dirname( __DIR__ ) . '/inc/page-blocks.php';
+lunara_page_canvas_enqueue_editor();
+$line = $GLOBALS['pc']['editor']['blocks']['lunara/draw-your-line'];
+pc_assert( array( '' => 'The newest', 'Iris Vale' => 'Iris Vale (4 films)' ) === $line['fields']['whose'][2] && true === $line['home'] && '' !== $line['panel'], 'Draw Your Line offers the directors of the site, also on Home.' );
+pc_assert( ! isset( $line['render'] ) && array( 'title', 'description', 'icon', 'group', 'fields' ) === array_keys( $GLOBALS['pc']['editor']['blocks']['lunara/review-wall'] ), 'The editor gets only what it uses.' );
+
 echo "Page canvas runtime passed: {$checks} checks.\n";

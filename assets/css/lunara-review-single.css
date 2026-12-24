@@ -2765,3 +2765,70 @@ body.single-review .lunara-pair-card-title {
             column-gap: 28px;                                 /* The columns of the pairings above. */
         }
     }
+
+/* lunara-review-line-css */
+/* 5.6.0: from the end of a review to the line that a reader draws through the
+   films of its director (inc/draw-line.php). The small line draws itself under
+   a mouse. */
+    html body.single-review .lunara-review-single-page .lunara-review-single-debrief-section a.lunara-review-line {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr);
+        gap: 4px clamp(14px, 2vw, 24px);
+        align-items: end;
+        width: fit-content;
+        max-width: 100%;
+        margin: clamp(20px, 2.4vw, 32px) 0 0;
+        padding: 14px clamp(16px, 2vw, 24px) 14px 16px;
+        border: 1px solid color-mix(in srgb, var(--lunara-canvas-accent, #e0c481) 45%, transparent);
+        text-decoration: none !important;
+    }
+
+    html body.single-review .lunara-review-line-art {
+        grid-row: 1 / 3;
+        align-self: center;
+        width: clamp(88px, 9vw, 132px);
+        height: auto;
+        fill: #8fb5db;
+    }
+
+    html body.single-review .lunara-review-line-art path {
+        fill: none;
+        stroke: #8fb5db;
+        stroke-width: 4;
+        stroke-linecap: round;
+        stroke-dasharray: 1;
+    }
+
+    html body.single-review .lunara-review-line-title {
+        color: var(--lunara-canvas-heading, #f4efe3);
+        font: 500 clamp(1.25rem, 1.7vw, 1.6rem)/1.15 var(--lunara-font-display, Georgia, serif);
+    }
+
+    html body.single-review .lunara-review-line-copy {
+        align-self: start;
+        color: var(--lunara-canvas-body, #bcc5cf);
+        font: 400 1rem/1.35 var(--lunara-font-body, Georgia, serif);
+        text-wrap: pretty;
+    }
+
+    @keyframes lunara-review-line-draw {
+        from { stroke-dashoffset: 1; }
+        to { stroke-dashoffset: 0; }
+    }
+
+    @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+        html body.single-review a.lunara-review-line:hover path {
+            animation: lunara-review-line-draw .9s ease-in-out;
+        }
+    }
+
+    @media (hover: hover) {
+        html body.single-review .lunara-review-single-page .lunara-review-single-debrief-section a.lunara-review-line:hover {
+            border-color: var(--lunara-canvas-accent, #e0c481);
+        }
+
+        html body.single-review a.lunara-review-line:hover .lunara-review-line-title {
+            text-decoration: underline 1px;
+            text-underline-offset: 4px;
+        }
+    }

@@ -617,7 +617,12 @@ function lunara_page_canvas_enqueue_editor() {
 	$post   = get_post();
 	$blocks = array();
 	foreach ( lunara_page_block_specs() as $name => $spec ) {
-		$blocks[ $name ]           = array_intersect_key( $spec, array_flip( array( 'title', 'description', 'icon', 'group' ) ) );
+		foreach ( $spec['fields'] as $key => $field ) {
+			if ( 'select' === $field[1] ) {
+				$spec['fields'][ $key ][2] = call_user_func( $field[2] );
+			}
+		}
+		$blocks[ $name ]           = array_intersect_key( $spec, array_flip( array( 'title', 'description', 'icon', 'group', 'home', 'panel' ) ) );
 		$blocks[ $name ]['fields'] = (object) $spec['fields'];
 	}
 

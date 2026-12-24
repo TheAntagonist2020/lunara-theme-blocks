@@ -151,6 +151,21 @@ preg_match( '/id="wall" style="order:(\d+)".*?lunara-review-archive-utility[^>]*
 $opening_assert( isset( $wall_place[2] ) && $wall_place[1] === $wall_place[2], 'The Wall stands directly above the sort bar, wherever the Studio puts that bar.' );
 $opening_assert( ! str_contains( $render_opening( 'lunara-director-archive-page' )[0], 'id="wall"' ), 'The page of a director has no Wall of all reviews.' );
 
+// The page of a director with 3 films or more opens with the line that a reader
+// draws (inc/draw-line.php). It has every film in order, so the page needs no sort links.
+$line_on = false;
+eval( 'function lunara_render_director_line( $order ) { return $GLOBALS["line_on"] ? "<section id=\"line\" style=\"order:{$order}\"></section>" : ""; }' );
+$director_opening = static function () use ( $render_opening ) {
+	$html = $render_opening( 'lunara-director-archive-page' )[0];
+	preg_match( '/id="line" style="order:(\d+)"|lunara-review-archive-utility[^>]*style="order:(\d+)/', $html, $place );
+	return array( end( $place ), str_contains( $html, 'id="line"' ), str_contains( $html, 'lunara-review-archive-sort-link' ), str_contains( $html, 'More reviews' ) );
+};
+$without_line = $director_opening();
+$opening_assert( array( false, true, false ) === array_slice( $without_line, 1 ), 'A director with fewer films keeps the sort links and the title of the archive.' );
+$line_on = true;
+$opening_assert( array( $without_line[0], true, false, true ) === $director_opening(), 'The line takes the place of the sort links, and the other reviews follow it.' );
+$opening_assert( ! str_contains( $render_opening()[0], 'id="line"' ), 'The Reviews page has no line.' );
+
 // Execute the actual Classic labels loop, then submit only the labels it
 // exposes. Omitted retired keys must retain fresh canonical values, not reset.
 $config = $opening_defaults;

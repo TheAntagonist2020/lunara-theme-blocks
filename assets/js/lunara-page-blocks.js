@@ -47,11 +47,23 @@
         if ( field[ 1 ] === 'toggle' ) {
             return el( components.ToggleControl, { key: key, label: field[ 0 ], checked: props.attributes[ key ] !== false, onChange: set, __nextHasNoMarginBottom: true } );
         }
+        if ( field[ 1 ] === 'select' ) {
+            return el( components.SelectControl, {
+                key: key,
+                label: field[ 0 ],
+                value: props.attributes[ key ] || '',
+                options: Object.keys( field[ 2 ] ).map( function ( value ) { return { value: value, label: field[ 2 ][ value ] }; } ),
+                onChange: set,
+                __nextHasNoMarginBottom: true,
+                __next40pxDefaultSize: true
+            } );
+        }
         return el( field[ 1 ] === 'textarea' ? components.TextareaControl : components.TextControl, {
             key: key,
             label: field[ 0 ],
+            help: field[ 2 ],
             value: props.attributes[ key ] || '',
-            placeholder: __( 'Uses the page’s own words', 'lunara-film' ),
+            placeholder: field[ 2 ] ? '' : __( 'Uses the page’s own words', 'lunara-film' ),
             onChange: function ( value ) { set( value || '' ); },
             __nextHasNoMarginBottom: true,
             __next40pxDefaultSize: true
@@ -74,11 +86,11 @@
             category: 'lunara',
             attributes: attributes,
             // A section belongs to one page, and the inserter offers it there only, unless it is for any page.
-            supports: { html: false, reusable: false, multiple: false, inserter: spec.group === canvas.kind || ( canvas.kind !== 'home' && ( spec.group === 'any' || ( spec.group === 'page' && !! canvas.kind ) ) ) },
+            supports: { html: false, reusable: false, multiple: false, inserter: spec.group === canvas.kind || !! spec.home || ( canvas.kind !== 'home' && ( spec.group === 'any' || ( spec.group === 'page' && !! canvas.kind ) ) ) },
             edit: function ( props ) {
                 return [
                     el( wp.blockEditor.InspectorControls, { key: 'inspector' },
-                        keys.length ? el( components.PanelBody, { title: __( 'Words', 'lunara-film' ) }, keys.map( function ( key ) {
+                        keys.length ? el( components.PanelBody, { title: spec.panel || __( 'Words', 'lunara-film' ) }, keys.map( function ( key ) {
                             return fieldControl( key, fields[ key ], props );
                         } ) ) : null,
                         kit.inspector( props )

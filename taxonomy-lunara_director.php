@@ -11,7 +11,8 @@ $archive_copy = '';
 if ( $term instanceof WP_Term ) {
     $archive_copy = trim( wp_strip_all_tags( term_description( $term, $term->taxonomy ) ) );
 
-    if ( '' === $archive_copy ) {
+    // The line at the top says what the page holds (inc/draw-line.php).
+    if ( '' === $archive_copy && '' === lunara_draw_line_director() ) {
         $archive_copy = sprintf(
             /* translators: %s: Director name. */
             __( 'Every Lunara Film review currently filed under %s lives here, so the archive reads like a focused filmography rather than a scattershot tag page.', 'lunara-film' ),

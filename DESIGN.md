@@ -257,6 +257,29 @@ and links to the owning Review editor. This does not alter pairing content.
   The keyboard reaches every door, Enter goes on to the card, and Escape goes back
   to the text. Without JavaScript, or without the list, a name with a page of its
   own is a link to that page and the others are plain words.
+- Draw your line (5.6.0): the films of a director on one chart, from the oldest
+  to the newest. The posters wait on the floor. One movement of the hand from left
+  to right lifts them, and each one then stands on the score that the reader gave,
+  above the finger and never under it. Until somebody draws, the chart shows how,
+  three times. "Show the line of Lunara Film" draws the gold line through the same
+  films: every poster moves to the score of the site, a thin line measures each
+  gap, and a gold frame marks a film on which both agree, give or take half a
+  star. The page counts those films and leads to the review with the biggest gap.
+  The line of the reader is blue, the line of the site is gold, and the line of a
+  friend is ivory and dashed. The scores of the site stay hidden until the reader
+  asks for them. A shared link holds only scores.
+  A finger on a poster, or at the left edge of an empty chart, draws at once in any
+  direction. In other places a movement to the side draws, a movement up or down
+  moves the page, and a finger that rests for 0.22s draws. After the gold line the
+  page moves so far that the card, the chart and the result stand on one screen of
+  a phone. The stars, the arrow keys and the buttons reach every film too, and a
+  list under the chart has all scores in words.
+  The chart opens the page of a director with three films or more, in place of the
+  sort links, and each review of that director ends with a door to it. The block
+  Draw Your Line brings a director, Marvel, or films by name to any page outside
+  the Oscars, Home included. A Home that is not loaded into blocks shows it under
+  the masthead. Without JavaScript, and in the block editor, each poster stands on
+  the score of the site.
 - The Running Order holds Home's `featured` slot until the first build of the
   Review Wall, and where a server cannot build it: a gold letterspaced kicker,
   the GT Sectra line

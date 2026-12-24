@@ -25,6 +25,22 @@ there; `AGENTS.md` is the single canonical copy.)
 
 ---
 
+## 2026-12-23 — Draw your line (Theme 5.6.0)
+
+- **Shipped:** Theme 5.6.0, the fourth of the six ideas. It needs 5.3.0 first, because the films come from the list of the Review Wall.
+  - A reader scores all films of a director with one movement of a finger. The posters wait at the foot of the chart and rise to the line. Then "Show the line of Lunara Film" draws the scores of the site through the same films, and each poster moves there. The page counts the films on which both agree, names the biggest gap, and leads to that review.
+  - It opens the pages of 16 directors, those with three films or more that have a score and a year. Christopher Nolan and the Coens have 13. A page that has it needs no sort links, no filter bar and no introduction. The page of Christopher Nolan is 660px longer on a phone than before; with those parts it would be 1,100px longer.
+  - Each review of these directors ends with a small link to the line.
+  - The block Draw Your Line brings it to any page outside the Oscars, and to Home. Dalton chooses a director or Marvel (37 films) from a list, or names films, one on each line. Without a choice it shows the director of the newest review. The editor, and nobody else, reads which name finds no film.
+  - A reader can send their line to a friend. The friend draws first, and then sees all three lines. The scores stay in the browser of the reader; the site stores nothing.
+- **Live:** Not deployed. Written before the merge.
+- **Tested:** 55 checks of the PHP part, and 205 checks in Chrome with a finger, a mouse and a keyboard at eleven screen sizes from 320px to 3840px. Looked at with the real posters at six sizes. Not tested on a real phone or in the live editor. The step for WebKit is in CI and runs with the pull request.
+- **Holding:** Dalton's go-ahead for the deployment, after 5.4.1 and 5.5.0.
+- **Next:** Deploy and one edge cache purge. The list of the Review Wall is there already, so nothing has to be built. Confirm that `/director/christopher-nolan/` holds `data-lunara-draw-line`. Then idea five, Name the film.
+- **Found, not fixed:** The review of Once Upon a Time in Hollywood has no score, and five reviews have no release year. These films are in no line until the fields are filled.
+
+---
+
 ## 2026-12-23 — Live names (Theme 5.5.0)
 
 - **Shipped:** Theme 5.5.0, the third of the six ideas. It needs 5.3.0 and 5.4.0 first.
