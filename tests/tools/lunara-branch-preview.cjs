@@ -12,20 +12,28 @@ const types = { css: 'text/css', js: 'text/javascript', svg: 'image/svg+xml', pn
 /** Runs in the page. It asks for small scripts, and sends back what they return. */
 function listen() {
     if (window !== top) return;
-    const born = performance.timeOrigin, things = [];
+    let born = performance.timeOrigin, busy = false;
+    const things = [];
     const give = value => value instanceof Node ? { thing: things.push(value) - 1 } : value;
     const take = value => value && typeof value === 'object' && 'thing' in value ? things[value.thing] : value;
-    (async () => {
-        for (;;) {
+    const work = async () => {
+        for (busy = true; ;) {
             const answer = await fetch('/lunara-job?born=' + born, { cache: 'no-store' }).catch(() => null);
             if (!answer) { await new Promise(done => setTimeout(done, 500)); continue; }
-            if (answer.status === 410) return; // A newer page is open.
+            if (answer.status === 410) { busy = false; return; } // A newer page is open.
             if (answer.status !== 200) continue;
             const job = await answer.json(), report = { id: job.id };
             try { report.value = give(await new Function(job.script).apply(null, job.args.map(take))); } catch (error) { report.error = String(error.message || error); }
             await fetch('/lunara-job', { method: 'POST', body: JSON.stringify(report) }).catch(() => {});
         }
-    })();
+    };
+    work();
+    // A way back can show this page again as it was. Then it is the newest one.
+    addEventListener('pageshow', event => {
+        if (!event.persisted) return;
+        born = performance.timeOrigin + performance.now();
+        if (!busy) work();
+    });
 }
 
 /** `run(script, ...arguments)` runs a script in the newest open page, for a browser that no driver can reach. */
@@ -66,6 +74,11 @@ function preview(plugin, port = 8080) {
     const here = `http://localhost:${port}`;
     const assets = plugin && path.resolve(plugin, 'assets');
     const board = switchboard();
+    const files = new Map(); // The site gives each file once, also when a tour opens many pages.
+    const send = (response, { status, type, body }) => {
+        response.writeHead(status, { 'content-type': type, 'cache-control': /html|json/.test(type) ? 'no-cache' : 'max-age=600' });
+        response.end(body);
+    };
     return new Promise(ready => {
         const server = http.createServer(async (request, response) => {
             try {
@@ -79,13 +92,15 @@ function preview(plugin, port = 8080) {
                     return;
                 }
                 if (request.method !== 'GET') { response.writeHead(405).end(); return; }
+                if (files.has(url.href)) { send(response, files.get(url.href)); return; }
                 const answer = await fetch(url, { headers: { accept: request.headers.accept || '*/*', 'user-agent': 'Lunara branch preview' }, signal: AbortSignal.timeout(60000) });
                 const type = answer.headers.get('content-type') || 'application/octet-stream';
                 let body = Buffer.from(await answer.arrayBuffer());
                 if (/html|css|javascript|json/.test(type)) body = body.toString('utf8').replaceAll(site, here).replaceAll(site.replaceAll('/', '\\/'), here.replaceAll('/', '\\/'));
                 if (/html/.test(type)) body = body.replace(/<head[^>]*>/, tag => `${tag}<script>(${listen})()</script>`);
-                response.writeHead(answer.status, { 'content-type': type, 'cache-control': 'no-store' });
-                response.end(body);
+                const page = { status: answer.status, type, body };
+                if (answer.ok && !/html|json/.test(type)) files.set(url.href, page);
+                send(response, page);
             } catch (error) {
                 if (!response.headersSent) response.writeHead(502, { 'content-type': 'text/plain' });
                 response.end(String(error.message));

@@ -49,7 +49,9 @@ remains documentation-only.
 iPhone on a Mac of GitHub and uses the Oscars pages in its real Safari, with
 real taps and the real keyboard. It types names and takes the match, slides a
 finger along the Wall, taps Pause in The Race while new rows come into view,
-moves the slider, and answers a question of Beat the Academy.
+moves the slider, and answers a question of Beat the Academy. On the wall of the
+predictions (`/oscar-picks/`) it opens a call, goes from call to call with a
+finger, and takes each way back.
 
 Start it before a release of the Oscars Ledger, with the name of the plugin
 branch: it shows the live content with the files of that branch. Without a

@@ -161,8 +161,82 @@ async function wall(phone, typed, name) {
     else phone.say(`a finger that moves up on the Wall moves the page (by ${moved})`);
 }
 
+/** The Oscar predictions: a finger opens a call on the wall, goes from call to call, and takes each way back. */
+async function calls(phone) {
+    const look = `const image = document.querySelector('.lunara-call-picture'), box = image && image.getBoundingClientRect(), name = document.querySelector('.lunara-call-name, .lunara-calls-title');
+        return { path: location.pathname, name: name.innerText, page: Math.round(scrollY), sideways: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+            picture: image && (image.complete ? image.naturalWidth : 0), box: box && [box.left, box.top, box.right, box.bottom].map(Math.round), glass: [innerWidth, innerHeight],
+            held: Boolean(document.querySelector('.is-held')), lent: document.querySelectorAll('[style*="view-transition-name"]').length };`;
+    const ways = () => phone.run('return ["prev", "next"].map(way => new URL(document.querySelector(".lunara-call-turns .is-" + way).href).pathname)');
+    const side = (from, to, y, seconds = 0) => phone.slide({ x: from, y }, { x: to, y: y + 6 }, seconds);
+    /** Waits for a page, and says what is not as it should be. Without the page, the tour goes on there by its address. */
+    const comes = async (what, path) => {
+        const open = 'return document.readyState === "complete" && location.pathname === arguments[0]';
+        await phone.until(what, open, path).catch(async () => {
+            phone.fault(`${what} does not open ${path}, but ${await phone.run('return location.pathname')}`);
+            await phone.run('location.href = arguments[0]', path).catch(() => {});
+            await phone.until(path, open, path);
+        });
+        await wait(2000);
+        const now = await phone.run(look);
+        phone.say(`${what}: ${JSON.stringify(now)}`);
+        if (now.sideways) phone.fault(`${path} is ${now.sideways} too wide`);
+        if (now.held || now.lent) phone.fault(`after ${what} the words of ${path} do not stand still`);
+        if (now.box && (!now.picture || now.box[0] > 0 || now.box[2] < now.glass[0])) phone.fault(`the picture of ${path} does not fill the screen`);
+        return now;
+    };
+
+    phone.say(await phone.until('the tiles', 'const all = document.querySelectorAll(".lunara-calls-tile").length; return all > 9 && all + " calls"'));
+    for (let turn = 1; turn < 4; turn++) {
+        await phone.slide({ x: 200, y: 640 }, { x: 204, y: 220 }, 0);
+        await wait(2500);
+        await phone.picture('wall-' + turn);
+    }
+    const waits = await phone.run('return Array.from(document.querySelectorAll(".lunara-calls-tile img")).filter(image => { const box = image.getBoundingClientRect(); return box.bottom > 0 && box.top < innerHeight && !(image.complete && image.naturalWidth); }).length');
+    if (waits) phone.fault(`${waits} pictures on the screen are not there`);
+    const tile = await phone.run('return Array.from(document.querySelectorAll(".lunara-calls-tile")).find(node => node.getBoundingClientRect().top > innerHeight * 0.2)');
+    const first = await phone.run('return new URL(arguments[0].href).pathname', tile);
+    await phone.touch(await phone.rest(tile));
+    await comes('a tap on a tile', first);
+    await phone.picture('call');
+
+    let [, next] = await ways();
+    const held = side(320, 150, 300, 3);
+    held.catch(() => {}); // The page after it tells of a fault.
+    await wait(2000);
+    await phone.picture('held');
+    await held;
+    await comes('a finger to the left', next);
+    await phone.picture('next');
+    await side(80, 330, 300);
+    await comes('a finger to the right', first);
+    await side(330, 80, 600);
+    await comes('a finger to the left on the words', next);
+
+    await phone.slide({ x: 200, y: 640 }, { x: 206, y: 240 }, 0);
+    await wait(1800);
+    const down = await phone.run(look);
+    if (down.path !== next || down.page < 100) phone.fault(`a finger that moves up moves the page by ${down.page} on ${down.path}`);
+    await phone.picture('more');
+    await phone.run('scrollTo({ top: 0, behavior: "instant" })');
+
+    [, next] = await ways();
+    await phone.touch(await phone.rest(await phone.element('.lunara-call-turns .is-next')));
+    await comes('a tap on the next call', next);
+    await phone.touch(await phone.rest(await phone.element('.lunara-call-all')));
+    await comes('a tap on the way to the wall', '/oscar-picks/');
+    await phone.picture('wall-again');
+    await phone.run('history.back()').catch(() => {});
+    await comes('the way back', next);
+    const [last] = await ways();
+    await side(1, 320, 420, 0.1);
+    await comes('a finger from the edge of the phone', last);
+    await phone.picture('back');
+}
+
 /** What a visitor does on each page. */
 const tours = {
+    '/oscar-picks/': calls,
     '/oscars/race/': async phone => {
         const year = 'return document.querySelector("[data-llv-year]").innerText.trim()';
         const word = 'return document.querySelector("[data-llv-play]").innerText.trim()';
