@@ -270,6 +270,16 @@ $silent               = $answers;
 $silent['movie/102'] = null;
 $broken               = ask( array( 'answers' => $silent, 'facts' => $aged ) + $new, 'rounds' );
 same( array( $broken['facts']['films']['tt1000002']['at'] === $aged['films']['tt1000002']['at'], $broken['facts']['films']['tt1000002']['still'], $broken['planned'] ), array( true, '/film-2-wide.jpg', 3600 ), 'When TMDB does not answer, the last answers stay and get older, and it waits for an hour' );
+$stuck                    = $answers;
+$stuck['find/tt1000001'] = null;
+$held                     = ask( array( 'answers' => $stuck ) + $new, 'rounds' );
+same( array( array_keys( array_filter( $held['facts']['films'], static fn( $film ) => ! isset( $film['at'] ) ) ), count( $held['facts']['films'] ), $held['planned'] ), array( array( 'tt1000001' ), 8, 3600 ), 'One film without an answer does not hold the others' );
+$held['facts']['films']['tt1000001']['tried'] -= 3600;
+$held['facts']['films']['tt1000006']['at']    -= 21 * 3600;
+same( array_column( ask( array( 'facts' => $held['facts'] ) + $new, 'rounds' )['asked'], 0 ), array( 'movie/106', 'find/tt1000001', 'movie/101' ), 'An hour later it comes after them' );
+same( lines( ask( array( 'posts' => posts(), 'facts' => $held['facts'] ), 'lunara_render_film_where', 'tt1000001', 'Low Candle' ) ), array(), 'And until then nothing is said about it' );
+$down = ask( array( 'answers' => array_fill_keys( array_keys( $answers ), null ) ) + $new, 'rounds' );
+same( array( array_column( $down['asked'], 0 ), $down['planned'] ), array( array( 'find/tt1000001', 'find/tt1000002', 'find/tt1000003' ), 3600 ), 'When TMDB answers about no film, the round ends, and the next one comes an hour later' );
 same( array( ask( array( 'key' => '' ) + $new, 'rounds' )['asked'], ask( array( 'key' => null ) + $new, 'rounds' )['asked'] ), array( array(), array() ), 'Without a key, or without the plugin, it asks nothing' );
 $plan = static fn( array $planned ) => ask( array( 'planned' => $planned ) + $new, 'hook', 'init' )['lunara_film_facts_ask'];
 same( array( $plan( array() ), $plan( array( 'lunara_film_facts_ask' => 1500 ) ) ), array( 60, 1500 ), 'The first round starts by itself, and a planned one stays' );
@@ -335,6 +345,7 @@ same( $say( array( 'flatrate' => array( 386, 387, 8 ), 'ads' => array( 1796, 73 
 same( $say( array( 'free' => array( 73 ) ) ), array( 'Stream on [Tubi free]', $source ), 'A free service says so' );
 same( $say( array( 'ads' => array( 73 ), 'rent' => array( 10 ) ) ), array( 'Stream on [Tubi free with ads]', 'Rent on [Amazon]', $source ), 'One that shows ads says that too' );
 same( $say( array( 'buy' => array( 2 ) ) ), array( 'Buy on [Apple TV]', $source ), 'A film that one can only buy' );
+same( array( $say( array( 'rent' => array( 10, 2 ), 'buy' => array( 2, 7 ) ) )[0], $say( array( 'rent' => array( 10 ), 'buy' => array( 2 ) ) )[0] ), array( 'Rent or buy on [Apple TV] [2 more]', 'Rent on [Amazon] [1 more]' ), 'A store that only sells a film, or only rents it, is not named as one that does both' );
 same( $say( array() ), array( 'No U.S. service has it now', $source ), 'A film that nobody has' );
 same( $say( array( 'home' => array( day( 12 ) ) ) ), array( 'At home from ' . $long( 12 ), $source ), 'A film that comes home later' );
 same( array( $say( array( 'flatrate' => array( 8 ), 'rent' => array( 10 ) ), true ), $say( array( 'rent' => array( 10 ) ), true ), $say( array( 'theaters' => array( day( -5 ) => 3 ) ), true ) ), array( array( 'Stream on [Netflix]' ), array( 'Rent on [Amazon]' ), array() ), 'A companion has one line: the place that costs the least' );
@@ -367,8 +378,12 @@ same( find( $stage, part( 'debrief-stage-ways', '/p[last()]' ) ), array( 'Read t
 same( find( $stage, part( 'debrief-stage-part', '//h3/a/@href' ) ), array( 'https://example.test/reviews/film-19/', 'https://example.test/oscars/title/tt1000003/', 'https://www.imdb.com/title/tt1000004/' ), 'The name of a companion leads to the first of them' );
 same( find( $stage, '//h2/a' ), array(), 'The reviewed film does not lead to the page that a reader reads' );
 same( array( find( $stage, part( 'debrief-stage-verdict', '//@aria-label' ) ), find( $stage, '//@data-film' ), find( $stage, '//@data-score' ), find( $stage, part( 'debrief-stage-own', '/@hidden' ) ) ), array( array( '3.5 out of 5 stars', 'Your score' ), array( 'tt1000001' ), array( '3.5' ), array( '' ) ), 'The score of Lunara Film, and one for the reader, which waits for the script' );
-same( lines( ask( $site, 'lunara_debrief_stage_where', 20, array( 'tt' => 'tt1000001', 'film' => 'Low Candle' ) ) ), array( 'Stream on [Netflix]', $source, '[Tickets] Lunara Film may earn a commission from this link.' ), 'With an answer, only a link that the editor typed stays beside it' );
-same( lines( ask( site(), 'lunara_debrief_stage_where', 20, array( 'tt' => 'tt1000001', 'film' => 'Low Candle' ) ) ), array( 'Where to watch [Find Showtimes] [Tickets] Lunara Film may earn a commission from this link.' ), 'Without an answer the words of the editor stand there, and names in brackets stay together' );
+same( lines( ask( $site, 'lunara_debrief_stage_where', 20, array( 'tt' => 'tt1000001', 'film' => 'Low Candle' ) ) ), array( 'Stream on [Netflix]', $source, '[Tickets] Lunara Film may earn a commission from this link.' ), 'With an answer, only an address that the editor typed stays beside it' );
+$typed = static fn( int $days ) => lines( ask( array_replace_recursive( site(), array( 'posts' => array( 20 => array( 'days' => $days ) ) ) ), 'lunara_debrief_stage_where', 20, array( 'tt' => 'tt1000001', 'film' => 'Low Candle' ) ) );
+same( $typed( 13 ), array( 'Where to watch [Find Showtimes] [Tickets] Lunara Film may earn a commission from this link.' ), 'A new review without an answer says the words of the editor, and names in brackets stay together' );
+same( $typed( 15 ), array( 'Where to watch [Tickets] Lunara Film may earn a commission from this link.' ), 'On an older review these words can be wrong, so only the address stays' );
+$look = ask( site(), 'lunara_debrief_stage_where', 19, array( 'tt' => 'tt1000002', 'film' => 'The Long Echo' ) );
+same( array( lines( $look ), find( $look, '//a/@href' ) ), array( array( 'Where to watch [Look it up on JustWatch]' ), array( 'https://www.justwatch.com/us/search?q=The%20Long%20Echo' ) ), 'Without an answer and without an address, a link looks the film up' );
 same( find( $stage, part( 'debrief-stage-records' ) ), array( '1 Oscar' ), 'For a phone the Oscars of the film are a line' );
 same( substr_count( $stage, 'a key' ), 0, 'The key is not on the page' );
 
@@ -416,6 +431,8 @@ same( array( find( $desk, '//section/@class' )[0], find( $desk, '//h2' ), find( 
 $desk = ask( array( 'mods' => array( 'lunara_home_pairing_desk_review_id' => 18 ) ) + $site, 'lunara_render_home_pairing_desk' );
 same( array( find( $desk, '//section/@class' )[0], find( $desk, part( 'cards' ) ), count( find( $desk, part( 'pairing-desk-source' ) ) ), count( find( $desk, part( 'pairing-desk-backdrop' ) ) ) ), array( 'lunara-home-section lunara-home-slot-pairing-desk lunara-pairing-desk-section has-desk-backdrop', array( 'Three cards' ), 1, 1 ), 'A review that the stage cannot show keeps its cards' );
 
+same( ask( $site, 'lunara_debrief_stage_choices' ), array( '' => 'Your newest review', 20 => 'Low Candle – The House That Listens', 19 => 'The Long Echo – Two Rooms', 17 => 'Harbor – The Tide Keeps Time' ), 'The editor offers each review that names a companion' );
+
 /* The Debrief page explains its three moves with a real Debrief that has four stills. */
 $stills                                 = $site;
 $stills['facts']['films']['tt1000004'] += array( 'still' => '/first-wide.jpg' );
@@ -424,6 +441,12 @@ same( array( find( $method, '//section/@class' )[0], find( $method, '//h2' ), fi
 $words = find( $method, part( 'debrief-stage-words' ) );
 same( array( $words[0], 1 === preg_match( '/^Theme EchoWhat is this film really about.+Not a lookalike\..+Here: The Long Echo 1999$/u', $words[1] ) ), array( 'Every pairing answers a different question.Here: the Debrief of Low Candle 2026', true ), 'Each move says its question, what it is, what it is not, and names a real film' );
 same( array( find( $method, part( 'debrief-stage-words', '//a/@href' ) ), find( $method, part( 'debrief-stage-verdict' ) ), find( $method, part( 'debrief-stage-records' ) ) ), array( array( 'https://example.test/reviews/film-20/', 'https://example.test/reviews/film-19/', 'https://example.test/oscars/title/tt1000003/', 'https://www.imdb.com/title/tt1000004/' ), array(), array() ), 'Its films lead on, and it gives no verdict' );
+$roles = ask( $stills, 'lunara_debrief_method_roles' );
+foreach ( array( 'theme' => 'Who else said it?', 'counter' => '', 'career' => 'What came before?' ) as $slug => $question ) {
+	$roles[ $slug ]['question'] = $question;
+}
+$short = ask( $stills, 'lunara_render_debrief_stage', 20, array( 'method' => array( 'title' => 'Three moves', 'kicker' => '', 'id' => 'moves', 'roles' => $roles ) ) );
+same( array( find( $short, part( 'debrief-stage-film' ) ), find( $short, part( 'debrief-stage-role' ) ) ), array( array( 'Three moves', 'Who else said it?', 'Counter Program', 'What came before?' ), array( 'Theme Echo', 'Career Context' ) ), 'A move without its question has its name as the title' );
 $cards = ask( $site, 'lunara_section_debrief_moves' );
 same( array( find( $cards, '//section/@class' )[0], find( $cards, '//li/h3' ) ), array( 'lunara-debrief-moves', array( 'Theme Echo', 'Counter Program', 'Career Context' ) ), 'Without four stills the moves are three cards' );
 
