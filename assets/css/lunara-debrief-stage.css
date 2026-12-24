@@ -114,7 +114,7 @@ html body.single-review .lunara-review-single-page.lunara-review-single-page {
 
 .lunara-debrief-stage:not(#lunara) .lunara-debrief-stage-question {
 	margin-top: 2px;
-	color: var(--stage-muted) !important;
+	color: color-mix(in srgb, var(--stage-ink) 84%, var(--stage-ground)) !important;
 	font: italic 400 var(--stage-text)/1.4 var(--stage-serif) !important;
 	text-wrap: pretty;
 }
@@ -527,7 +527,7 @@ html body.single-review .lunara-review-single-page .lunara-debrief-stage-after a
 		pointer-events: none;
 		background:
 			linear-gradient(0deg, var(--stage-ground) 0, transparent 22%),
-			radial-gradient(130% 125% at 0 100%, var(--stage-ground) 0, color-mix(in srgb, var(--stage-ground) 90%, transparent) 30%, color-mix(in srgb, var(--stage-ground) 55%, transparent) 46%, transparent 62%);
+			radial-gradient(130% 150% at 0 100%, var(--stage-ground) 0, color-mix(in srgb, var(--stage-ground) 90%, transparent) 30%, color-mix(in srgb, var(--stage-ground) 55%, transparent) 46%, transparent 62%);
 	}
 
 	.is-live .lunara-debrief-stage-words {
@@ -537,6 +537,7 @@ html body.single-review .lunara-review-single-page .lunara-debrief-stage-after a
 		width: min(100%, calc(44% + var(--stage-gutter)));
 		padding: 0 0 clamp(18px, 2vw, 48px) var(--stage-gutter);
 		visibility: hidden;
+		text-shadow: 0 0 22px var(--stage-ground), 0 0 5px color-mix(in srgb, var(--stage-ground) 70%, transparent);
 	}
 
 	.is-live .is-on .lunara-debrief-stage-words {
@@ -578,6 +579,8 @@ html body.single-review .lunara-review-single-page .lunara-debrief-stage-after a
 	}
 
 	.lunara-debrief-stage-iris stop { stop-color: var(--stage-ground); }
+	.lunara-debrief-stage-iris stop:first-child { stop-color: #2b3b57; }
+	.lunara-debrief-stage-iris stop:nth-child(2) { stop-color: #14213a; }
 
 	.is-live .lunara-debrief-stage-strip {
 		position: relative;

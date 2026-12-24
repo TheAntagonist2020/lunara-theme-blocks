@@ -27,21 +27,32 @@
     }
 
     /**
-     * A lens, as in the sign of Lunara Film: five blades around a hole. The side of the hole that a blade makes
-     * goes on to the edge of the picture, and there the next blade lies over it.
+     * The lens of the sign of Lunara Film: curved blades around a hole. The edge of each blade makes one side of the
+     * hole, and goes on to the border of the picture. There it lies over the next blade.
      */
-    function lens(x, y, reach, turn) {
-        const far = 4000 + reach, hole = [0, 1, 2, 3, 4].map(function (k) {
-            const angle = (k * 72 - 90 - turn) * Math.PI / 180;
-            return [x + Math.cos(angle) * reach, y + Math.sin(angle) * reach];
-        });
-        const blades = hole.map(function (from, k) {
-            const to = hole[(k + 1) % 5], before = hole[(k + 4) % 5], side = Math.hypot(to[0] - from[0], to[1] - from[1]) || 1;
-            const ahead = [(to[0] - from[0]) / side, (to[1] - from[1]) / side], behind = [(from[0] - before[0]) / side, (from[1] - before[1]) / side];
-            const middle = [(from[0] + to[0]) / 2, (from[1] + to[1]) / 2], out = [ahead[1], -ahead[0]];
-            return { shape: [from, to, [to[0] + ahead[0] * far, to[1] + ahead[1] * far], [from[0] + behind[0] * far, from[1] + behind[1] * far]], light: [middle, [middle[0] + out[0] * 420, middle[1] + out[1] * 420]] };
-        });
-        return { hole: hole, blades: blades };
+    function lens(count, x, y, reach, turn, size) {
+        const angle = 2 * Math.PI / count, bow = 0.62 * (1 - Math.cos(angle / 2)) * reach, edges = [];
+        const corner = function (k) { return [x + Math.cos(turn + k * angle) * reach, y + Math.sin(turn + k * angle) * reach]; };
+        for (let k = 0; k < count; k += 1) {
+            const from = corner(k), to = corner(k + 1), chord = [to[0] - from[0], to[1] - from[1]], long = Math.hypot(chord[0], chord[1]) || 1;
+            const out = [chord[1] / long, -chord[0] / long], side = [], seam = [];
+            for (let n = 0; n < 12; n += 1) {
+                const t = n / 12, rise = 4 * t * (1 - t) * bow;
+                side.push([from[0] + chord[0] * t + out[0] * rise, from[1] + chord[1] * t + out[1] * rise]);
+            }
+            let here = to, way = Math.atan2(chord[1] - 4 * out[1] * bow, chord[0] - 4 * out[0] * bow);
+            for (let n = 0; n < 10; n += 1) {
+                seam.push(here);
+                here = [here[0] + Math.cos(way) * size / 8, here[1] + Math.sin(way) * size / 8];
+                way += 0.07;
+            }
+            seam.push([here[0] + Math.cos(way) * size * 4, here[1] + Math.sin(way) * size * 4]);
+            edges.push({ side: side, seam: seam, light: [side[6], [side[6][0] + out[0] * size * 0.5, side[6][1] + out[1] * size * 0.5]] });
+        }
+        return {
+            hole: [].concat.apply([], edges.map(function (edge) { return edge.side; })),
+            blades: edges.map(function (edge, k) { return { shape: edge.side.concat(edge.seam, edges[(k + count - 1) % count].seam.slice().reverse()), light: edge.light }; })
+        };
     }
     function points(list, unit) { return list.map(function (point) { return point[0].toFixed(1) + unit + ' ' + point[1].toFixed(1) + unit; }).join(','); }
 
@@ -130,11 +141,11 @@
             const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), list = [];
             svg.classList.add('lunara-debrief-stage-iris');
             svg.setAttribute('aria-hidden', 'true');
-            for (let k = 0; k < 5; k += 1) {
+            for (let k = 0; k < (Number(root.dataset.lens) || 5); k += 1) {
                 const light = make('linearGradient', svg), shape = make('polygon', svg);
                 light.id = 'lunara-debrief-blade-' + k;
                 light.setAttribute('gradientUnits', 'userSpaceOnUse');
-                [[0, 0.62], [1, 0.96]].forEach(function (stop) {
+                [[0, 0.8], [0.12, 0.84], [1, 0.97]].forEach(function (stop) {
                     const at = make('stop', light);
                     at.setAttribute('offset', stop[0]);
                     at.setAttribute('stop-opacity', stop[1]);
@@ -251,7 +262,7 @@
 
         /** The lens opens on the last film. Its blades come first, and leave the picture as it opens. */
         function turnLens(come, w, h, edge) {
-            const x = w * 0.64, y = h * 0.45, reach = Math.hypot(Math.max(x, w - x), h - y) / 0.809 * come * come, now = lens(x, y, reach, (1 - come) * 130);
+            const x = w * 0.64, y = h * 0.45, reach = Math.hypot(Math.max(x, w - x), h - y) / 0.809 * come * come, now = lens(iris.list.length, x, y, reach, -Math.PI / 2 - (1 - come) * 2.2, Math.hypot(w, h));
             films[career].picture.style.clipPath = come < 1 ? 'polygon(' + points(now.hole.map(function (point) { return [point[0] - edge, point[1]]; }), 'px') + ')' : '';
             iris.svg.style.visibility = come && come < 1 ? '' : 'hidden';
             iris.svg.style.opacity = part(come, 0, 0.3);

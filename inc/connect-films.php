@@ -108,7 +108,9 @@ add_action( 'init', 'lunara_connect_films_ensure', 111 );
 
 /** @return string A note without the title, the year and the IMDb number that some notes begin with. The film stands above its note already. */
 function lunara_connect_films_note( $note, $title ) {
-	return trim( (string) preg_replace( '/^\s*' . preg_quote( $title, '/' ) . '\s*\(?(?:[^()]*?\d{4})?\)?\s*[|,.:;\x{2013}\x{2014}-]*\s*(?:IMDb\s*:?\s*)?tt\d{6,10}\s*[|,.:;\x{2013}\x{2014}-]*\s*/iu', '', $note ) );
+	$film = '/^\s*' . preg_quote( $title, '/' );
+	$end  = '\s*[|,.:;\x{2013}\x{2014}-]*\s*';
+	return trim( (string) preg_replace( array( $film . '\s*\(?(?:[^()]*?\d{4})?\)?' . $end . '(?:IMDb\s*:?\s*)?tt\d{6,10}' . $end . '/iu', $film . '\s*\([^()]*\d{4}\)\s*[|.:]' . $end . '/iu' ), '', $note ) );
 }
 
 /**

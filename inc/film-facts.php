@@ -26,8 +26,13 @@ const LUNARA_FILM_FACTS_EVENT = 'lunara_film_facts_ask';
 const LUNARA_FILM_FACTS_EVERY = 20 * HOUR_IN_SECONDS;
 const LUNARA_FILM_FACTS_FRESH = 14 * DAY_IN_SECONDS;
 
-/** How many days after its first night a film counts as one in theaters, how many after it came back, and how far ahead a date is news. */
+/**
+ * How many days after its first night a film counts as one in theaters: when a
+ * reader can rent it at home, and while there is no place at home yet. Then how
+ * many days after it came back, and how far ahead a date is news.
+ */
 const LUNARA_FILM_RUN   = 45;
+const LUNARA_FILM_ALONE = 90;
 const LUNARA_FILM_AGAIN = 14;
 const LUNARA_FILM_AHEAD = 120;
 
@@ -224,12 +229,13 @@ function lunara_film_day( $day ) {
  * What can be said about theaters: when the film opens, or that it opened some
  * weeks ago. The source does not know whether it still plays.
  *
- * @param array<string,int> $days    U.S. days in theaters => 2 for a limited release, 3 for a wide one.
- * @param bool              $streams Whether a service has the film for its subscribers now. Then its weeks in theaters are over.
+ * @param array<string,int>   $days  U.S. days in theaters => 2 for a limited release, 3 for a wide one.
+ * @param array<string,array> $kinds Services that have the film now, by kind. When it is one for subscribers, the weeks in theaters are over.
  * @return string '' when the film is not one in theaters.
  */
-function lunara_film_theaters( $days, $streams ) {
+function lunara_film_theaters( $days, $kinds ) {
 	$today = wp_date( 'Y-m-d' );
+	$run   = empty( $kinds['stream'] ) ? ( $kinds ? LUNARA_FILM_RUN : LUNARA_FILM_ALONE ) : -1;
 	$shift = static function ( $day, $count ) { return gmdate( 'Y-m-d', strtotime( $day . ' UTC' ) + $count * DAY_IN_SECONDS ); };
 
 	// A limited release and a wide one some days later are one run. A run of its own begins when the film comes back after a long time.
@@ -266,7 +272,7 @@ function lunara_film_theaters( $days, $streams ) {
 	} else {
 		$first = '' !== $wide ? $wide : $limited;
 		/* translators: %s: day. */
-		$words = $streams || $shift( $first, LUNARA_FILM_RUN ) < $today ? '' : ( '' !== $wide ? __( 'Opened in U.S. theaters %s', 'lunara-film' ) : __( 'Opened in select U.S. theaters %s', 'lunara-film' ) );
+		$words = $run < 0 || $shift( $first, $run ) < $today ? '' : ( '' !== $wide ? __( 'Opened in U.S. theaters %s', 'lunara-film' ) : __( 'Opened in select U.S. theaters %s', 'lunara-film' ) );
 	}
 	return sprintf( $words, lunara_film_day( $first ), lunara_film_day( '' !== $wide ? $wide : $first ) );
 }
@@ -289,6 +295,8 @@ function lunara_film_service_name( $name ) {
 		'Apple TV Store'     => 'Apple TV',
 		'Fandango At Home'   => 'Fandango at Home',
 		'Google Play Movies' => 'Google Play',
+		'Tubi TV'            => 'Tubi',
+		'fuboTV'             => 'Fubo',
 	);
 	return $said[ $name ] ?? (string) preg_replace( '/ plus$/i', '+', $name );
 }
@@ -346,7 +354,7 @@ function lunara_film_where( $tt ) {
 	return array(
 		'at'       => (int) $film['at'],
 		'page'     => 'https://www.themoviedb.org/' . $film['id'] . '/watch?locale=US',
-		'theaters' => lunara_film_theaters( $film['theaters'] ?? array(), ! empty( $kinds['stream'] ) ),
+		'theaters' => lunara_film_theaters( $film['theaters'] ?? array(), $kinds ),
 		/* translators: %s: day on which a film comes out for the home. */
 		'home'     => $days && ! $kinds ? sprintf( __( 'At home from %s', 'lunara-film' ), lunara_film_day( min( $days ) ) ) : '',
 		'kinds'    => array_map( 'array_values', $kinds ),
@@ -368,44 +376,71 @@ function lunara_render_film_more( $count, $film, $page ) {
 }
 
 /**
+ * The services that one line has room for, in their order. A long name gives way
+ * to a short one behind it, and the last one can take the room of "1 more".
+ *
+ * @param array<int,array{0:string,1:string,2?:string}> $services Name, logo, and what it costs in words.
+ * @param int                                           $letters  Letters that fit.
+ * @return array<int,array{0:string,1:string,2?:string}>
+ */
+function lunara_film_services_that_fit( $services, $letters ) {
+	$fit = array();
+	foreach ( $services as $service ) {
+		$size = mb_strlen( $service[0] . ( $service[2] ?? '' ) ) + 2;
+		if ( ! $fit || $size <= $letters + ( count( $fit ) + 1 === count( $services ) ? 6 : 0 ) ) {
+			$fit[]    = $service;
+			$letters -= $size;
+		}
+	}
+	return $fit;
+}
+
+/**
  * The services that show a film to their subscribers, or for free: logo and name.
  *
- * @param array<string,array<int,array{0:string,1:string}>> $kinds Services by kind (lunara_film_where).
- * @param string                                            $film  Film.
- * @param string                                            $page  Its page at TMDB.
- * @param int                                               $room  How many the line can hold.
+ * @param array<string,array<int,array{0:string,1:string}>> $kinds   Services by kind (lunara_film_where).
+ * @param string                                            $film    Film.
+ * @param string                                            $page    Its page at TMDB.
+ * @param int                                               $letters How many letters the line can hold.
  * @return string
  */
-function lunara_render_film_streams( $kinds, $film, $page, $room ) {
+function lunara_render_film_streams( $kinds, $film, $page, $letters ) {
 	$list = array();
 	foreach ( array( 'stream' => '', 'free' => __( 'free', 'lunara-film' ), 'ads' => __( 'free with ads', 'lunara-film' ) ) as $kind => $pays ) {
 		foreach ( $kinds[ $kind ] ?? array() as $service ) {
-			$list[] = lunara_render_film_service(
-				$service,
-				$film,
-				$page,
-				( preg_match( '#^/[\w-]+\.(?:jpg|jpeg|png|webp)$#', $service[1] ) ? '<img src="' . esc_url( 'https://image.tmdb.org/t/p/w92' . $service[1] ) . '" srcset="' . esc_url( 'https://image.tmdb.org/t/p/w92' . $service[1] ) . ' 92w, ' . esc_url( 'https://image.tmdb.org/t/p/w154' . $service[1] ) . ' 154w" sizes="max(32px, 2.2vw)" alt="" width="92" height="92" loading="lazy" decoding="async">' : '' )
-					. '<b>' . esc_html( $service[0] ) . '</b>' . ( '' !== $pays ? '<small>' . esc_html( $pays ) . '</small>' : '' )
-			);
+			$list[] = array( $service[0], $service[1], $pays );
 		}
 	}
 	if ( ! $list ) {
 		return '';
 	}
-	return '<p class="lunara-where-streams"><span>' . esc_html__( 'Stream on', 'lunara-film' ) . '</span>' . implode( '', array_slice( $list, 0, $room ) ) . lunara_render_film_more( count( $list ) - $room, $film, $page ) . '</p>';
+	$fit  = lunara_film_services_that_fit( $list, $letters );
+	$html = '';
+	foreach ( $fit as $service ) {
+		$logo  = preg_match( '#^/[\w-]+\.(?:jpg|jpeg|png|webp)$#', $service[1] ) ? 'https://image.tmdb.org/t/p/%s' . $service[1] : '';
+		$html .= lunara_render_film_service(
+			$service,
+			$film,
+			$page,
+			( '' !== $logo ? '<img src="' . esc_url( sprintf( $logo, 'w92' ) ) . '" srcset="' . esc_url( sprintf( $logo, 'w92' ) ) . ' 92w, ' . esc_url( sprintf( $logo, 'w154' ) ) . ' 154w" sizes="max(32px, 2.2vw)" alt="" width="92" height="92" loading="lazy" decoding="async">' : '' )
+				. '<b>' . esc_html( $service[0] ) . '</b>' . ( '' !== $service[2] ? '<small>' . esc_html( $service[2] ) . '</small>' : '' )
+		);
+	}
+	return '<p class="lunara-where-streams"><span>' . esc_html__( 'Stream on', 'lunara-film' ) . '</span>' . $html . lunara_render_film_more( count( $list ) - count( $fit ), $film, $page ) . '</p>';
 }
 
-/** The stores that rent a film or sell it: two names, and the number of the others. */
+/** The stores that rent a film or sell it: the names that fit, and the number of the others. */
 function lunara_render_film_stores( $kinds, $film, $page ) {
 	foreach ( array( 'both' => __( 'Rent or buy on', 'lunara-film' ), 'rent' => __( 'Rent on', 'lunara-film' ), 'buy' => __( 'Buy on', 'lunara-film' ) ) as $kind => $words ) {
 		if ( empty( $kinds[ $kind ] ) ) {
 			continue;
 		}
 		$html = '';
-		foreach ( array_slice( $kinds[ $kind ], 0, 2 ) as $service ) {
+		$fit  = lunara_film_services_that_fit( $kinds[ $kind ], 20 );
+		foreach ( $fit as $service ) {
 			$html .= lunara_render_film_service( $service, $film, $page, esc_html( $service[0] ) );
 		}
-		return '<p class="lunara-where-stores"><span>' . esc_html( $words ) . '</span>' . $html . lunara_render_film_more( count( $kinds[ $kind ] ) - 2, $film, $page ) . '</p>';
+		return '<p class="lunara-where-stores"><span>' . esc_html( $words ) . '</span>' . $html . lunara_render_film_more( count( $kinds[ $kind ] ) - count( $fit ), $film, $page ) . '</p>';
 	}
 	return '';
 }
@@ -423,7 +458,7 @@ function lunara_render_film_where( $tt, $film, $line = false ) {
 	if ( ! $where ) {
 		return '';
 	}
-	$streams = lunara_render_film_streams( $where['kinds'], $film, $where['page'], $line ? 2 : 4 );
+	$streams = lunara_render_film_streams( $where['kinds'], $film, $where['page'], $line ? 22 : 30 );
 	$stores  = lunara_render_film_stores( $where['kinds'], $film, $where['page'] );
 	if ( $line ) {
 		$html = '' !== $streams ? $streams : $stores;
