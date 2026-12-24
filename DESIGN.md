@@ -204,6 +204,32 @@ and links to the owning Review editor. This does not alter pairing content.
   page prints a small sheet of posters (56 × 84 each); the script fetches the
   large one (112 × 168) where the posters show larger than that, so a 4K screen
   shows them sharp and a phone does not pay for it.
+- Connect two films (5.4.0): one map with every film that the reviews cover,
+  and the thread between any two of them. It stands on the Debrief page, where
+  the constellation and the recent Debriefs stood, and it is a block for any
+  other page; until the first build, and where a server cannot build it, those
+  two sections stay. A step of the thread is a Debrief pairing first, then a
+  sentence in which a review names the other film, then a director or a person,
+  and last a year. Each step says which review it comes from and prints the
+  critic's words as they were published; for a person or a year it states the
+  fact and nothing more.
+  The map stands still while the words run past it, and its camera goes to the
+  step that the reader reads: the two posters of that step are large and level,
+  the first film on the left. On a phone the words come out from under the map.
+  From 860px of room the map has one side of the screen, from under the header
+  to the lower edge. While the whole map shows, a mouse or a finger pulls the
+  thread to any film, and a click or the lifted finger takes it; a finger that
+  goes up or down at once scrolls the page. The keyboard and a screen reader
+  use the two search fields, and everything on the map also stands as words.
+  The steps have the colours of the Debrief: gold for Theme Echo, coral for
+  Counter Program, blue for Career Context, ivory for a sentence, grey for a
+  person or a year. The knots of the thread are round, as in "Pair It With".
+  "Two other films" is the one gold button.
+  A note from a review that tells the ending waits behind a tap, a thread takes
+  another way where one is as short, and the page offers no pair that needs one.
+  A review ends with three films that it leads to, each with the line of its
+  thread. Without JavaScript, or without the list, the thread stands there as
+  words. In the block editor the map is a picture and the words are cut short.
 - The Running Order holds Home's `featured` slot until the first build of the
   Review Wall, and where a server cannot build it: a gold letterspaced kicker,
   the GT Sectra line

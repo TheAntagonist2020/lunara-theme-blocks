@@ -453,6 +453,7 @@ if ( have_posts() ) :
                     <?php if ( '' !== trim( $pairings_markup ) ) : ?>
                         <?php echo $pairings_markup; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
                     <?php endif; ?>
+                    <?php echo lunara_render_connect_films_ends( $post_id ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
                 </section>
             <?php endif; ?>
 

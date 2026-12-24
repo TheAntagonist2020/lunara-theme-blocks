@@ -25,6 +25,24 @@ there; `AGENTS.md` is the single canonical copy.)
 
 ---
 
+## 2026-12-23 — Connect any two films (Theme 5.4.0)
+
+- **Shipped:** Theme 5.4.0, the second of the six ideas. It needs 5.3.0 first.
+  - Every review ends with three more films, so one thread runs through them all. The Debrief page now shows all of these films as one map of posters. A reader chooses two films, and the map shows the shortest thread between them. When the reader scrolls, the camera goes from film to film, and beside it stands the note from the Debrief that joins the two. Example: Memento, The Prestige, Amadeus, Maestro.
+  - The mouse shows the thread to the film under it before a click. A finger that holds or slides sideways pulls the thread to a different film; a finger that goes up or down scrolls the page. "Two other films" picks one of 173 pairs that make a good thread, and "Share this thread" gives a link to it.
+  - Under the Debrief of each review stand three films that it leads to, with their steps. A tap opens the map with that thread.
+  - A step is a Debrief note, a sentence of one review that names the other film, a shared director, a name that both reviews mention, or (as the last choice) the same year. Each step says which of these it is. A note from a review that tells the ending opens only after a tap.
+  - The map takes the place of "Featured Debrief" and "Recent Debriefs" on the Debrief page, so the page is 1,639px shorter on a phone (2,563px in place of 4,202px). It is also a block, "Connect Two Films", for every page except Oscars. A Debrief page that is saved as blocks does not change by itself: drag the block in.
+  - A scheduled event writes the list and one sheet of posters in two sizes to `uploads/lunara-connect/` (160 KB, 300 KB and 795 KB; a phone gets the small sheet only). It runs after a review changes. No visitor waits for it, and the section prints in less than 1 ms. Until the first build, the page looks as it did.
+  - On the live content of 2026-12-23 the map has 369 films (270 with a review), and each film has a thread to each other film, mostly 4 steps and at most 11.
+- **Live:** Not deployed. Written before the merge.
+- **Tested:** 83 checks of the PHP part, and 105 checks in Chrome at nine screen sizes from 320px to 3840px. The script takes 3 to 8 ms of the 16.7 ms of a frame on a processor that is four times slower than this one. CI runs the same checks in WebKit, the engine of every browser on an iPhone. The first run there found a fault: Safari throws an error at the 101st change of the address in 30 seconds. The address now follows when a choice rests. Not tested on a real phone. The block was not placed in the live editor.
+- **Holding:** Nothing. Dalton approved 5.3.0 and 5.4.0 with one answer on 2026-12-23 (9:58 PM Central).
+- **Next:** Deploy, one edge cache purge, and wait for the first build: it looks up 99 films and loads 369 posters, 20 seconds in each minute, so it takes about 5 minutes or more. Then purge once more, and confirm that the page source of `/debrief/` holds `data-lunara-connect-films`. When the shape of the list changes in a later release, raise `LUNARA_CONNECT_FILMS_FORMAT`. Then idea three, Live names.
+- **Found, not fixed:** Some review titles have no dash or colon between the film and the line ("The Uprising  What Could Have Been", "Toy Story 5 The Car Ride Home Was the Movie"), so the map and the Wall show the whole title as the name of the film. "Mission: Impossible — The Final Reckoning" shows as "Mission: Impossible", because its title has two dashes. A small change of these three titles corrects both.
+
+---
+
 ## 2026-12-23 — The Review Wall (Theme 5.3.0)
 
 - **Shipped:** Theme 5.3.0, the first of six ideas for a dynamic site. Dalton answered the list with "Keep it going".
@@ -37,6 +55,7 @@ there; `AGENTS.md` is the single canonical copy.)
   - It carries 5.2.2, which was not deployed by itself.
   - Two live pages were wider than a phone, so their right edge was cut off, and both now fit: the Debrief page (one long film name, 397px wide at 390px) and the Editorial Policy (the score table, 555px wide at 390px). On a phone, each score is now one entry with its meaning under the stars. Home, About, Contact, the Journal, two articles, the Reviews pages, a review, a search and the 404 page were measured too, and they fit.
 - **Live:** Not deployed. Written before the merge.
+  - Correction, 2026-12-24 UTC: live since 04:02 UTC (#394, `17c0918`, run 339204).
 - **Tested:** 108 checks of the Wall in a real browser, in Chrome and in WebKit (the engine of every browser on an iPhone). Not tested on a real phone or on a real 4K screen, and the block was not placed in the live editor.
 - **Holding:** Dalton's go-ahead for the deployment.
 - **Next:** Deploy, one edge cache purge, then confirm that the first build ran: the page source of Home and `/reviews/` holds `data-lunara-review-wall`. Look at both pages on a phone. Then idea two, Connect two films.
@@ -52,6 +71,7 @@ there; `AGENTS.md` is the single canonical copy.)
   - The Wikipedia picture lookup identifies itself with the site address only.
   - Measured on a copy of the live Home of 2026-12-23: 4,557px tall at 390px (before: 4,758px) and 2,700px at 1440px (before: 2,808px). The first Journal story starts 200px higher on a phone.
 - **Live:** Not deployed. Written before the merge.
+  - Correction, 2026-12-24 UTC: live with Theme 5.3.0 since 04:02 UTC (#394).
 - **Holding:** Dalton's go-ahead for the deployment.
 - **Next:** Merge, deploy after Theme 5.2.1, one edge cache purge, then look at Home at phone size.
 - **Found, not fixed:** The masthead image starts 11px under the header on a phone (the header is 67px tall, the masthead starts at 56px). It was so before this change, and the picture hides it.

@@ -7,7 +7,7 @@ const root = path.resolve(__dirname, '..');
 const privateStyles = new Set(['admin.css','lunara-carousel-admin.css','lunara-control-desk.css','lunara-customizer-controls.css','lunara-editor-controls.css','lunara-homepage-editor.css','lunara-site-studio.css','lunara-site-studio-carousels.css']);
 const files = fs.readdirSync(path.join(root, 'assets/css')).filter(file => file.endsWith('.css') && !privateStyles.has(file)).map(file => 'assets/css/' + file);
 if (fs.existsSync(path.join(root,'style.css'))) files.push('style.css');
-const allowed = ['.lunara-debrief-seal','.lunara-debrief-seal::before','.lunara-debrief-seal::after','.lunara-debrief-seal-inner','.lunara-debrief-orbit-plate-mark','.lunara-pair-thread-origin, .lunara-pair-thread-node'];
+const allowed = ['.lunara-debrief-seal','.lunara-debrief-seal::before','.lunara-debrief-seal::after','.lunara-debrief-seal-inner','.lunara-debrief-orbit-plate-mark','.lunara-pair-thread-origin, .lunara-pair-thread-node','.lunara-connect-films-pin::before','html body.single-review .lunara-review-leads-thread i::before, html body.single-review .lunara-review-leads-thread i:last-child::after'];
 (async () => {
     const executablePath = process.env.LUNARA_BROWSER_EXECUTABLE || process.env.CHROME_PATH || ['C:/Program Files/Google/Chrome/Application/chrome.exe','/usr/bin/google-chrome'].find(fs.existsSync);
     const browser = await chromium.launch({headless:true, ...(executablePath ? {executablePath} : {})});

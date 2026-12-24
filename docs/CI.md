@@ -23,10 +23,11 @@ Review the documentation diff and links as part of the normal PR review.
 ## Full route
 
 Any other path runs the existing checks and all six browser shards. The
-`checks` job also runs the live Oscars front page and the Review Wall in the
-engine of Safari (WebKit), which every browser on an iPhone uses. This
-includes runtime code, styles, templates, assets, configuration, dependencies,
-lockfiles, test fixtures (even Markdown fixtures), CI scripts and workflows.
+`checks` job also runs the live Oscars front page, the Review Wall and Connect
+two films in the engine of Safari (WebKit), which every browser on an iPhone
+uses. This includes runtime code, styles, templates, assets, configuration,
+dependencies, lockfiles, test fixtures (even Markdown fixtures), CI scripts and
+workflows.
 Adding documentation to a code change does not reduce its checks.
 
 Missing/invalid event data, unknown events, a new branch without a previous

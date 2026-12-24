@@ -1182,9 +1182,11 @@ if ( ! function_exists( 'lunara_parse_pair_it_with_value' ) ) {
      * @param string $value Raw meta value.
      * @param int    $post_id        Current review post ID.
      * @param bool   $resolve_poster Whether to resolve poster HTML.
+     * @param bool   $look_up        Whether to ask the database for links and Oscar counts.
+     *                               Without it, only what the text says comes back.
      * @return array<string,mixed>
      */
-    function lunara_parse_pair_it_with_value( $value, $post_id = 0, $resolve_poster = true ) {
+    function lunara_parse_pair_it_with_value( $value, $post_id = 0, $resolve_poster = true, $look_up = true ) {
         $raw      = trim( (string) $value );
         $warnings = array();
 
@@ -1254,7 +1256,8 @@ if ( ! function_exists( 'lunara_parse_pair_it_with_value' ) ) {
         if ( '' === $note && '' !== $tt ) {
             $tail_pattern = '/^(.*?)\b' . preg_quote( $tt, '/' ) . '\b(?:\s*[.:;\-\x{2013}\x{2014}]\s*|\s+)(.+)$/iu';
             if ( preg_match( $tail_pattern, $raw, $m3 ) ) {
-                $raw_title = trim( wp_strip_all_tags( $m3[1] ) );
+                // "Title (1982) () tt1234567": the empty parentheses are not part of the title.
+                $raw_title = trim( preg_replace( '/\(\s*\)/', '', wp_strip_all_tags( $m3[1] ) ) );
                 $raw_title = preg_replace( '/\s*(?:\||:|-|\x{2013}|\x{2014})\s*$/u', '', $raw_title );
                 $raw_title = preg_replace( '/\s{2,}/', ' ', (string) $raw_title );
                 $title     = trim( (string) $raw_title );
@@ -1306,7 +1309,7 @@ if ( ! function_exists( 'lunara_parse_pair_it_with_value' ) ) {
         $imdb_href     = '';
         if ( '' !== $tt ) {
             $imdb_href = 'https://www.imdb.com/title/' . $tt . '/';
-            if ( function_exists( 'lunara_get_internal_title_reference_url' ) ) {
+            if ( $look_up && function_exists( 'lunara_get_internal_title_reference_url' ) ) {
                 $internal_href = lunara_get_internal_title_reference_url( $tt, $post_id );
             }
         } elseif ( '' !== $title_base ) {
@@ -1327,7 +1330,7 @@ if ( ! function_exists( 'lunara_parse_pair_it_with_value' ) ) {
         }
 
         $counts = array( 'noms' => 0, 'wins' => 0 );
-        if ( '' !== $tt && function_exists( 'lunara_get_oscar_ledger_counts' ) ) {
+        if ( $look_up && '' !== $tt && function_exists( 'lunara_get_oscar_ledger_counts' ) ) {
             $counts = lunara_get_oscar_ledger_counts( $tt );
         }
 
@@ -1340,7 +1343,7 @@ if ( ! function_exists( 'lunara_parse_pair_it_with_value' ) ) {
         }
 
         $resolved_title = '';
-        if ( '' !== $tt && class_exists( 'Academy_Awards_Table' ) ) {
+        if ( $look_up && '' !== $tt && class_exists( 'Academy_Awards_Table' ) ) {
             $aat = Academy_Awards_Table::get_instance();
             if ( $aat && method_exists( $aat, 'get_title_visual_package' ) ) {
                 $visual = $aat->get_title_visual_package( $tt, 'thumbnail' );

@@ -113,6 +113,7 @@ function lunara_get_review_image_profile( $classes ) {
 
 function lunara_get_review_imdb_title_id() { return in_array( $GLOBALS['article_case']['scenario'], array( 'with-rail', 'with-two-rail' ), true ) ? 'tt0100001' : ''; }
 function lunara_entity_movie_for_review() { return 'with-two-rail' === $GLOBALS['article_case']['scenario'] ? 30 : 0; }
+function lunara_render_connect_films_ends() { return ''; } // tests/connect-films-runtime.php checks it.
 function lunara_render_review_where_links( $where ) { return esc_html( $where ); }
 function lunara_get_oscar_ledger_counts() { return array( 'nominations' => 3, 'wins' => 1 ); }
 function lunara_render_oscar_ledger_pill() { return '<a class="lunara-oscar-ledger" href="https://example.test/oscars/title/tt0100001/">3 nominations, 1 win</a>'; }

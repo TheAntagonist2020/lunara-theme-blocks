@@ -210,6 +210,8 @@ function has_post_thumbnail( $id ) { return false; }
 function _prime_post_caches( $ids, $terms = true, $meta = true ) { $GLOBALS['dm']['primed'] = $ids; }
 function lunara_render_pair_it_with_cards( $review_id ) { return '<section class="lunara-pair-cards" data-review="' . (int) $review_id . '"></section>'; }
 function lunara_get_title_poster_html( $tt, $size, $class, $title, $loading, $sizes = '' ) { return '<img class="' . esc_attr( $class ) . '" src="https://example.test/' . esc_attr( $tt ) . '.jpg" srcset="x 300w" sizes="' . esc_attr( $sizes ) . '" alt="' . esc_attr( $title ) . ' poster">'; }
+/** The map that connects any two films, once the site has built it (tests/connect-films-runtime.php). */
+function lunara_section_connect_films() { return $GLOBALS['dm']['connect'] ?? ''; }
 function dm_render() {
 	$GLOBALS['dm']['posts'][33090] = new WP_Post( 33090, 'page', 'publish', 'Lunara Debrief' );
 	$GLOBALS['post'] = $GLOBALS['dm']['posts'][33090];
@@ -285,5 +287,10 @@ dm_assert( 1 === preg_match( '/data-orbit-slide data-review="108".*data-orbit-sl
 dm_assert( 1 === substr_count( $html, 'data-orbit-controls hidden' ) && 2 === substr_count( $html, 'data-orbit-go=' ) && false !== strpos( $html, 'lunara-debrief-orbit-tab-name' ), 'Several Debriefs get named marquee tabs, hidden until the script runs.' );
 dm_assert( false !== strpos( $html, '>Dalton Writes</p>' ) && false !== strpos( $html, '<p>The manifesto.</p>' ), 'The desk seat uses its kicker and the page content.' );
 dm_assert( 2 === substr_count( $html, 'class="lunara-debrief-recent-item"' ), 'The recent count setting caps the list.' );
+
+$GLOBALS['dm']['connect'] = '<section data-lunara-site-studio-section="connect">The map</section>';
+preg_match_all( '/data-lunara-site-studio-section="([a-z-]+)"/', dm_render(), $markers );
+dm_assert( array( 'hero', 'connect', 'moves', 'desk' ) === $markers[1], 'The map of all films takes the place of the constellation and of the recent Debriefs.' );
+unset( $GLOBALS['dm']['connect'] );
 
 echo "Debrief Method runtime passed: {$checks} checks.\n";

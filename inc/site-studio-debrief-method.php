@@ -70,7 +70,7 @@ function lunara_site_studio_debrief_method_groups() {
 
 function lunara_site_studio_render_debrief_method_inspector( $state, $revisions ) {
 	$spec = lunara_site_studio_debrief_method_spec();
-	echo '<p>' . esc_html__( 'Edit the words, sections and counts of the Debrief page. The animated Debriefs and the recent Debriefs update themselves from the reviews. The Debrief Canon is private: it appears only on your WordPress dashboard, never on the public page.', 'lunara-film' ) . '</p>';
+	echo '<p>' . esc_html__( 'Edit the words, sections and counts of the Debrief page. What it shows of the films updates itself from the reviews. The Debrief Canon is private: it appears only on your WordPress dashboard, never on the public page.', 'lunara-film' ) . '</p>';
 	foreach ( lunara_site_studio_debrief_method_groups() as $group => $meta ) {
 		if ( ! isset( $spec[ $group ], $state[ $group ] ) ) { continue; }
 		lunara_site_studio_render_details_open( $group, $meta[0], $meta[1], $meta[2] );
@@ -78,6 +78,9 @@ function lunara_site_studio_render_debrief_method_inspector( $state, $revisions 
 			$page = get_page_by_path( 'debrief', OBJECT, 'page' );
 			echo '<p>' . esc_html__( 'The manifesto in this section is the Debrief page’s own content. Write it in the page editor; it appears only when the page has content.', 'lunara-film' ) . '</p>';
 			if ( $page instanceof WP_Post && current_user_can( 'edit_post', $page->ID ) ) { echo '<a class="button" data-workspace-navigation href="' . esc_url( admin_url( 'post.php?post=' . $page->ID . '&action=edit' ) ) . '">' . esc_html__( 'Edit the Debrief page content', 'lunara-film' ) . '</a>'; }
+		}
+		if ( in_array( $group, array( 'specimen', 'recent' ), true ) && lunara_connect_films_state() ) {
+			echo '<p>' . esc_html__( 'The map that connects any two films stands on the page now, in place of this section. These settings have an effect only while the site has no map.', 'lunara-film' ) . '</p>';
 		}
 		foreach ( $spec[ $group ] as $field => $definition ) { lunara_site_studio_render_control( $group . '.' . $field, $state[ $group ][ $field ], $definition ); }
 		lunara_site_studio_render_details_close();

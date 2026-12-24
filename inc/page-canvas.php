@@ -563,6 +563,8 @@ function lunara_page_canvas_editor_config( $post_id ) {
 		return $config;
 	}
 
+	// The map of all films takes the place of the constellation and the list of recent Debriefs.
+	$connect = (bool) lunara_connect_films_state();
 	$layouts = array(
 		'page'    => array( array( 'lunara/page-title' ), array(), null ),
 		'about'   => array(
@@ -576,8 +578,8 @@ function lunara_page_canvas_editor_config( $post_id ) {
 			),
 		),
 		'debrief' => array(
-			array( 'lunara/debrief-hero', 'lunara/debrief-constellation', 'lunara/debrief-moves', 'lunara/debrief-why' ),
-			array( 'lunara/debrief-recent', 'lunara/debrief-next' ),
+			array( 'lunara/debrief-hero', $connect ? 'lunara/connect-films' : 'lunara/debrief-constellation', 'lunara/debrief-moves', 'lunara/debrief-why' ),
+			$connect ? array( 'lunara/debrief-next' ) : array( 'lunara/debrief-recent', 'lunara/debrief-next' ),
 			array(
 				'section'     => 'lunara-debrief-words',
 				'kickerClass' => 'lunara-debrief-kicker',

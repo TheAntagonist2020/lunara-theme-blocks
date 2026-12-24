@@ -5,7 +5,7 @@ const source = fs.readFileSync(path.join(__dirname, '../assets/js/lunara-page-bl
 
 const spec = (group) => ({ title: 't', description: 'd', icon: 'i', group, fields: {} });
 const BLOCKS = {
-  'lunara/home-masthead': spec('home'), 'lunara/about-hero': spec('about'), 'lunara/about-method': spec('about'), 'lunara/page-title': spec('page'), 'lunara/review-wall': spec('any'),
+  'lunara/home-masthead': spec('home'), 'lunara/about-hero': spec('about'), 'lunara/about-method': spec('about'), 'lunara/page-title': spec('page'), 'lunara/review-wall': spec('any'), 'lunara/connect-films': spec('any'),
 };
 
 function editor(canvas, saved) {
@@ -64,8 +64,8 @@ const ids = (blocks) => blocks.flatMap((b) => [b.clientId, ...ids(b.innerBlocks)
   assert(!ids(state.blocks).some((id) => start.includes(id)), 'No replaced block sits inside its own replacement; that freezes the editor.');
 
   const offered = ({ registered }) => Object.entries(registered).filter(([, s]) => s.supports.inserter).map(([n]) => n);
-  assert.deepEqual(offered(state), ['lunara/about-hero', 'lunara/about-method', 'lunara/page-title', 'lunara/review-wall'], 'The inserter offers a page its own sections.');
-  assert.deepEqual(offered((await editor({}, [])).state), ['lunara/review-wall'], 'An article or a template gets the blocks for any page.');
+  assert.deepEqual(offered(state), ['lunara/about-hero', 'lunara/about-method', 'lunara/page-title', 'lunara/review-wall', 'lunara/connect-films'], 'The inserter offers a page its own sections.');
+  assert.deepEqual(offered((await editor({}, [])).state), ['lunara/review-wall', 'lunara/connect-films'], 'An article or a template gets the blocks for any page.');
   assert.deepEqual(offered((await editor(home, [])).state), ['lunara/home-masthead'], 'Home has its own Review Wall.');
 
   const lifted = state.filter({ edit: () => null }, 'academy-awards/leaders');
