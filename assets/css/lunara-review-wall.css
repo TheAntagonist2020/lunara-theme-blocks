@@ -191,8 +191,9 @@ body .lunara-home-section.lunara-review-wall[data-lunara-review-wall] {
 	animation: lunara-review-wall-sharp .2s ease-out;
 }
 
+/* It starts at 1%, because Safari on an iPhone gives up a tap when a hidden picture comes into view during that tap. */
 @keyframes lunara-review-wall-sharp {
-	from { opacity: 0; }
+	from { opacity: .01; }
 }
 
 .lunara-review-wall .lunara-review-wall-film,
