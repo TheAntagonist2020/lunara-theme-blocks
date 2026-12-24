@@ -754,9 +754,9 @@
 
     sectionBlock(
         'lunara/running-order',
-        __( 'Homepage: The Running Order', 'lunara-film' ),
+        __( 'Homepage: The Review Wall', 'lunara-film' ),
         'grid-view',
-        __( 'The poster wall: every review, newest first, after the three Now Showing carries.', 'lunara-film' )
+        __( 'All reviews as small posters: by score, by year or newest first, with a search, and links to the newest reviews.', 'lunara-film' )
     );
 
     sectionBlock(

@@ -59,7 +59,7 @@ if ( ! function_exists( 'lunara_skip_block_render_for_asset_scan' ) ) {
 		$name = isset( $parsed_block['blockName'] ) ? (string) $parsed_block['blockName'] : '';
 		$owned = array_values( lunara_home_section_block_map() );
 		if ( function_exists( 'lunara_page_block_names' ) ) {
-			$owned = array_merge( $owned, lunara_page_block_names() ); // 5.0.0: the page blocks enqueue nothing either.
+			$owned = array_merge( $owned, lunara_page_block_names() ); // 5.0.0: a scan learns nothing from a page block either. The Review Wall finds its stylesheet by page.
 		}
 		if ( '' === $name || ! in_array( $name, $owned, true ) ) {
 			return $pre_render;

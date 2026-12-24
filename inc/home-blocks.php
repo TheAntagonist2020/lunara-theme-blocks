@@ -62,9 +62,9 @@ if ( ! function_exists( 'lunara_register_direction_d_homepage_blocks' ) ) {
 
 		$blocks = array(
 			'lunara/running-order' => array(
-				'title'           => __( 'Homepage: The Running Order', 'lunara-film' ),
+				'title'           => __( 'Homepage: The Review Wall', 'lunara-film' ),
 				'icon'            => 'grid-view',
-				'description'     => __( 'The poster wall: every review, newest first, after the three Now Showing carries.', 'lunara-film' ),
+				'description'     => __( 'All reviews as small posters: by score, by year or newest first, with a search, and links to the newest reviews.', 'lunara-film' ),
 				'render_callback' => static function () {
 					return function_exists( 'lunara_render_home_running_order' ) ? (string) lunara_render_home_running_order() : '';
 				},

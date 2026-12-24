@@ -21,6 +21,8 @@ if ( ! defined( 'ABSPATH' ) ) {
  *
  * `fields` lists the sidebar controls: key => array( label, type ), with type
  * text, textarea or toggle. An empty text field prints the section's own words.
+ * `group` is the page a section belongs to; `any` is for every page but Home,
+ * whose sections have their own blocks.
  *
  * @return array<string,array<string,mixed>>
  */
@@ -41,9 +43,21 @@ function lunara_page_block_specs() {
 	$archive = array( 'showHeader' => array( __( 'Show the page title and introduction', 'lunara-film' ), 'toggle' ) );
 
 	return array(
+		'lunara/review-wall'            => array(
+			'title'       => __( 'The Review Wall', 'lunara-film' ),
+			'description' => __( 'All reviews as small posters: by score, by year or newest first, with a search.', 'lunara-film' ),
+			'icon'        => 'grid-view',
+			'render'      => 'lunara_section_review_wall',
+			'group'       => 'any',
+			'fields'      => array(
+				'title'  => $title,
+				'copy'   => array( __( 'Introduction', 'lunara-film' ), 'textarea' ),
+				'newest' => array( __( 'Show links to the newest reviews', 'lunara-film' ), 'toggle' ),
+			),
+		),
 		'lunara/home-masthead'          => array(
 			'title'       => __( 'Home: Masthead', 'lunara-film' ),
-			'description' => __( 'The top of the Home page: the live wire and the lead story.', 'lunara-film' ),
+			'description' => __( 'The top of the Home page: the lead story.', 'lunara-film' ),
 			'icon'        => 'cover-image',
 			'render'      => 'lunara_section_home_masthead',
 			'group'       => 'home',

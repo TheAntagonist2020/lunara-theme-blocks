@@ -2,7 +2,7 @@
 /**
  * Theme 4.9.0 behavioral runtime test:
  *   1. Publish guard never blocks publishing on Dispatch image subject-mismatch (stays advisory).
- *   2. Homepage masthead visibility Customizer toggles default cleanly (Live Wire ON; Hero Logo, Switcher, Doors OFF).
+ *   2. Homepage masthead visibility Customizer toggles default cleanly (Hero Logo, Switcher, Doors OFF).
  *   3. Reviews door uses real newest review even when a Journal story leads the Hero slide.
  *   4. Oscars Portal live console script is properly enqueued on /oscars/ route.
  *
@@ -71,7 +71,6 @@ $assert   = static function ( $cond, string $msg ) use ( &$failures, &$checks ):
 // 1. Granular Customizer Homepage Masthead visibility defaults (4.9.0)
 $schema = lunara_granular_customizer_schema();
 $assert( true === ( $schema['lunara_header_show_logo_on_home']['default'] ?? null ), 'Header logo on Home defaults to true.' );
-$assert( true === ( $schema['lunara_home_show_live_wire']['default'] ?? null ), 'Single-line Live Wire defaults to true.' );
 $assert( false === ( $schema['lunara_home_show_hero_logo']['default'] ?? null ), 'Duplicate Hero Masthead Logo defaults to false.' );
 $assert( false === ( $schema['lunara_home_show_cover_switcher']['default'] ?? null ), '3-tab Hero Story Switcher defaults to false.' );
 $assert( false === ( $schema['lunara_home_show_section_doors']['default'] ?? null ), '3-panel Section Doors banner defaults to false.' );

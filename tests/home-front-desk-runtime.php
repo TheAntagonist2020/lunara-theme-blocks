@@ -184,25 +184,24 @@ if ( in_array( '--fixture', $argv ?? array(), true ) ) {
 	exit( 0 );
 }
 
-// 4.9.0 Streamlined Default: single-line Live Wire + uncluttered Hero (no duplicate logo, switcher, or doors wall by default).
+lunara_test_assert( 11 === lunara_home_masthead_story_id(), 'the masthead records the story it prints, so the Journal section can skip it' );
+// 5.2.2 default: the page opens on the lead story (no dateline bar, duplicate logo, switcher, or doors wall).
 lunara_test_assert( 1 === substr_count( $default_html, 'is-streamlined-stage' ) && false !== strpos( $default_html, 'has-no-doors' ) && false !== strpos( $default_html, 'has-no-hero-logo' ), 'default Homepage renders the streamlined hero without duplicate masthead logo or section doors' );
-lunara_test_assert( false !== strpos( $default_html, 'lunara-home-cover-wire' ) && false === strpos( $default_html, 'lunara-home-masthead-identity' ) && false === strpos( $default_html, 'lunara-home-cover-desk' ) && false === strpos( $default_html, 'lunara-home-masthead-routes' ), 'default Homepage keeps the Live Wire and omits redundant hero logo, story switcher, and 3-photo doors wall' );
+lunara_test_assert( false === strpos( $default_html, 'lunara-home-program-dateline' ) && false === strpos( $default_html, 'lunara-home-masthead-identity' ) && false === strpos( $default_html, 'lunara-home-cover-desk' ) && false === strpos( $default_html, 'lunara-home-masthead-routes' ), 'default Homepage opens on the lead story and omits the dateline bar, hero logo, story switcher, and 3-photo doors wall' );
 lunara_test_assert( false !== strpos( $default_html, '<h1 id="lunara-home-masthead-title" class="screen-reader-text lunara-screen-reader-text">Lunara Film</h1>' ), 'default streamlined hero preserves semantic screen-reader H1' );
 
-// Opt-in Customizer mode: enabling all three masthead bands renders dateline, identity, Now Showing, switcher, and the three doors cleanly.
+// Opt-in Customizer mode: enabling all three masthead bands renders identity, Now Showing, switcher, and the three doors cleanly.
 $GLOBALS['lunara_test']['mods'] = array(
-	'lunara_home_show_live_wire'      => true,
 	'lunara_home_show_hero_logo'      => true,
 	'lunara_home_show_cover_switcher' => true,
 	'lunara_home_show_section_doors'  => true,
 );
 $html = lunara_render_home_front_door();
 
-// The cover opens with the dateline and mark, then the lead story and doors.
+// The cover opens with the mark, then the lead story and doors.
 lunara_test_assert( 1 === substr_count( $html, 'class="lunara-home-masthead lunara-home-front-desk lunara-home-program lunara-home-doors is-cover' ), 'one program masthead section, the three-doors masthead, and on Home it is the cover' );
 lunara_test_assert( false === strpos( $html, 'lunara-home-signal-bar' ) && false === strpos( $html, 'lunara-home-front-desk-signal' ) && false === strpos( $html, 'lunara-home-front-desk-search' ), 'the signal bar and signal cards are retired' );
-lunara_test_assert( strpos( $html, 'lunara-home-program-dateline' ) < strpos( $html, 'lunara-home-masthead-identity' ) && strpos( $html, 'lunara-home-masthead-identity' ) < strpos( $html, 'lunara-home-front-desk-grid' ) && strpos( $html, 'lunara-home-front-desk-grid' ) < strpos( $html, 'lunara-home-masthead-routes' ), 'reading and source order: dateline, identity, Now Showing, and then the doors' );
-lunara_test_assert( false !== strpos( $html, '<span>Dallas</span>' ) && false !== strpos( $html, '<span>October 2026</span>' ) && false !== strpos( $html, '<span>248 reviews</span>' ), 'the dateline carries place, month and the review count' );
+lunara_test_assert( strpos( $html, 'lunara-home-masthead-identity' ) < strpos( $html, 'lunara-home-front-desk-grid' ) && strpos( $html, 'lunara-home-front-desk-grid' ) < strpos( $html, 'lunara-home-masthead-routes' ), 'reading and source order: identity, Now Showing, and then the doors' );
 lunara_test_assert( false !== strpos( $html, '<p class="lunara-home-masthead-dek">Reviews, news, and the Oscars. One film desk in Dallas.</p>' ), 'the dek says what Lunara Film is in one plain line' );
 // The cover (3.2.130): the header keeps the search and drops its wordmark,
 // so the masthead prints no second Search; it is the one mark on the page.
@@ -229,7 +228,7 @@ lunara_test_assert( 3 === substr_count( $html, 'lunara-home-door-status' ) && 0 
 $GLOBALS['lunara_test']['journal'][0]['date'] = ( new DateTimeImmutable( 'now', new DateTimeZone( 'UTC' ) ) )->format( 'Y-m-d H:i:s' );
 $live_doors = lunara_render_home_front_door();
 $GLOBALS['lunara_test']['journal'][0]['date'] = '2026-10-05 15:00:00';
-lunara_test_assert( 1 === substr_count( $live_doors, 'lunara-home-door-status is-live' ) && false !== strpos( $live_doors, '<span class="lunara-home-door-status is-live"><span class="lunara-pillar-desk-mark" aria-hidden="true"></span>Updated today</span>' ) && false !== strpos( $live_doors, '<span>Updated today</span>' ), 'a Journal that moved today marks that door live and adds Updated today to the dateline' );
+lunara_test_assert( 1 === substr_count( $live_doors, 'lunara-home-door-status is-live' ) && false !== strpos( $live_doors, '<span class="lunara-home-door-status is-live"><span class="lunara-pillar-desk-mark" aria-hidden="true"></span>Updated today</span>' ), 'a Journal that moved today marks that door live and says Updated today' );
 
 // Lead story: first feature, with one priority still and a split headline.
 lunara_test_assert( 1 === preg_match( '#<article class="lunara-home-front-desk-lead has-image">.+?<a class="lunara-home-front-desk-lead-link" href="https://example.test/reviews/the-social-reckoning/">.+?Now Showing.+?</article>#s', $html, $lead_article ), 'Now Showing links to the lead review' );
@@ -247,6 +246,7 @@ $GLOBALS['lunara_test']['cover'] = false;
 $uncovered = lunara_render_home_front_door();
 $GLOBALS['lunara_test']['cover'] = true;
 lunara_test_assert( false === strpos( $uncovered, ' is-cover' ) && 1 === substr_count( $uncovered, 'class="lunara-home-program-search" data-lunara-search-open' ), 'with the cover off the masthead keeps its own Search button' );
+lunara_test_assert( strpos( $uncovered, 'lunara-home-program-dateline' ) < strpos( $uncovered, 'lunara-home-masthead-identity' ) && false !== strpos( $uncovered, '<span>Dallas</span>' ) && false !== strpos( $uncovered, '<span>October 2026</span>' ) && false !== strpos( $uncovered, '<span>248 reviews</span>' ), 'beside that Search the dateline still carries place, month and the review count' );
 
 // Sweep Watch: with an Oscar pick the Oscars door takes its artwork and names the film.
 $GLOBALS['lunara_test']['artwork'] = array( 3101 => 'https://example.test/wp-content/uploads/2026/07/The-Odyssey.jpg' );

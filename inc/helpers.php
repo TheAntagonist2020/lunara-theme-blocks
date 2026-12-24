@@ -80,10 +80,10 @@ function lunara_get_home_section_registry() {
             'aliases'      => array(),
         ),
         'featured' => array(
-            'label'        => __( 'The Running Order', 'lunara-film' ),
-            'toggle_label' => __( 'Show The Running Order', 'lunara-film' ),
+            'label'        => __( 'The Review Wall', 'lunara-film' ),
+            'toggle_label' => __( 'Show The Review Wall', 'lunara-film' ),
             'setting'      => 'lunara_home_show_featured',
-            'description'  => __( 'Every review, newest first: the poster wall under the masthead.', 'lunara-film' ),
+            'description'  => __( 'All reviews as small posters, by score, by year or newest first, with links to the newest ones.', 'lunara-film' ),
             'aliases'      => array( 'featured-reviews', 'featured-review' ),
         ),
         'dispatch' => array(

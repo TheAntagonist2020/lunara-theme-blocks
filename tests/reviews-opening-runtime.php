@@ -132,6 +132,25 @@ foreach ( $merge_xpath->query( '//*[@id="lunara-review-archive-run"]//*[contains
 $opening_assert( array_map( static function ( $id ) { return 'Archive film ' . $id; }, range(201,209) ) === $merge_titles, 'All nine non-lead films remain once, in order, across the retired companion boundary.' );
 foreach ( range(201,209) as $id ) { unset( $lunara_test_posts[ $id ] ); }
 
+// The Review Wall (inc/review-wall.php) opens the page: it stands above the sort
+// bar, and the picture of the lead, which was the first one, then waits.
+$config = $opening_defaults;
+$config['section_visibility']['hero'] = false;
+lunara_reviews_archive_studio_apply_config( $config );
+$render_opening = static function ( $classes = '' ) {
+	$html = lunara_render_review_archive_shell( array( 'classes' => $classes, 'posts' => array( new WP_Post( get_post( 12 ) ), new WP_Post( get_post( 11 ) ) ) ) );
+	preg_match( '/lunara-review-feature-card.*?<img\b[^>]*>/s', $html, $lead );
+	return array( $html, $lead[0] ?? '' );
+};
+list( , $lead_picture ) = $render_opening();
+$opening_assert( str_contains( $lead_picture, 'fetchpriority="high"' ), 'Without the introduction and the Wall, the picture of the lead loads first.' );
+eval( 'function lunara_render_archive_review_wall( $order ) { return "<section id=\"wall\" style=\"order:{$order}\"></section>"; }' );
+list( $wall_html, $lead_picture ) = $render_opening();
+$opening_assert( str_contains( $lead_picture, 'loading="lazy"' ) && ! str_contains( $lead_picture, 'fetchpriority="high"' ), 'Under the Wall, the picture of the lead waits.' );
+preg_match( '/id="wall" style="order:(\d+)".*?lunara-review-archive-utility[^>]*style="order:(\d+)/s', $wall_html, $wall_place );
+$opening_assert( isset( $wall_place[2] ) && $wall_place[1] === $wall_place[2], 'The Wall stands directly above the sort bar, wherever the Studio puts that bar.' );
+$opening_assert( ! str_contains( $render_opening( 'lunara-director-archive-page' )[0], 'id="wall"' ), 'The page of a director has no Wall of all reviews.' );
+
 // Execute the actual Classic labels loop, then submit only the labels it
 // exposes. Omitted retired keys must retain fresh canonical values, not reset.
 $config = $opening_defaults;

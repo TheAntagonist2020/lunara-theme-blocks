@@ -43,14 +43,14 @@
 		{
 			label: __( 'Homepage sections', 'lunara-film' ),
 			items: [
-				{ name: 'lunara/home-masthead', label: __( 'Masthead', 'lunara-film' ), desc: __( 'The top of Home: the live wire and the lead story.', 'lunara-film' ), icon: 'cover-image' },
+				{ name: 'lunara/home-masthead', label: __( 'Masthead', 'lunara-film' ), desc: __( 'The top of Home: the lead story.', 'lunara-film' ), icon: 'cover-image' },
 				{ name: 'lunara/cinematic-hero', label: __( 'Cinematic Hero', 'lunara-film' ), desc: __( 'The rotating cinematic lead section.', 'lunara-film' ), icon: 'cover-image' },
 				{ name: 'lunara/latest-reviews', label: __( 'Latest Reviews', 'lunara-film' ), desc: __( 'The curated or newest-first homepage Reviews shelf.', 'lunara-film' ), icon: 'star-filled' },
 				{ name: 'lunara/journal-lane', label: __( 'Journal Lane', 'lunara-film' ), desc: __( 'The homepage Journal lead and supporting cards.', 'lunara-film' ), icon: 'editor-ul' },
 				{ name: 'lunara/oscar-picks', label: __( 'Oscar Picks', 'lunara-film' ), desc: __( 'A horizontal carousel of Oscar picks.', 'lunara-film' ), icon: 'awards' },
 				{ name: 'lunara/oscar-facts', label: __( 'Oscar Facts', 'lunara-film' ), desc: __( 'Text-forward Oscar fact cards.', 'lunara-film' ), icon: 'lightbulb' },
 				{ name: 'lunara/pairing-desk', label: __( 'Stills that Rhyme', 'lunara-film' ), desc: __( 'The lead review\'s still beside its Theme Echo film\'s.', 'lunara-film' ), icon: 'screenoptions' },
-				{ name: 'lunara/running-order', label: __( 'The Running Order', 'lunara-film' ), desc: __( 'The poster wall, newest first.', 'lunara-film' ), icon: 'grid-view' },
+				{ name: 'lunara/running-order', label: __( 'The Review Wall', 'lunara-film' ), desc: __( 'All reviews, by score, year or newest.', 'lunara-film' ), icon: 'grid-view' },
 				{ name: 'lunara/ledger-band', label: __( 'The Oscar Ledger', 'lunara-film' ), desc: __( 'The intermission band and door to the Ledger.', 'lunara-film' ), icon: 'awards' }
 			]
 		}

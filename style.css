@@ -4,7 +4,7 @@ Theme URI: https://lunarafilm.com
 Author: Lunara Film
 Author URI: https://lunarafilm.com
 Description: Standalone Lunara Film Living Pulse theme — zero parent-theme dependency, live Customizer, Tiempos & Inter editorial system.
-Version: 5.2.1
+Version: 5.3.0
 Requires at least: 6.2
 Tested up to: 6.4
 Requires PHP: 7.4
@@ -13030,36 +13030,7 @@ body.home .lunara-journal-home-card.is-lead .lunara-journal-home-card-title {
     }
 }
 
-/* ---- Journal desk polish + Oscar Ledger affordances -------------------- */
-.lunara-journal-home-deskbar {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px 18px;
-    align-items: center;
-    margin: 18px 0 24px;
-    padding: 12px 0;
-    border-top: 1px solid rgba(201,169,97,.18);
-    border-bottom: 1px solid rgba(201,169,97,.18);
-    color: rgba(239,232,214,.82);
-}
-
-.lunara-journal-home-deskbar span {
-    display: inline-flex;
-    flex-wrap: wrap;
-    gap: 7px;
-    align-items: baseline;
-    min-width: 0;
-    font-size: .88rem;
-    line-height: 1.35;
-}
-
-.lunara-journal-home-deskbar strong {
-    color: rgba(224,196,129,.95);
-    font-size: 0.8125rem;
-    letter-spacing: 0;
-    text-transform: uppercase;
-}
-
+/* ---- Archive sort links + Oscar Ledger affordances --------------------- */
 .lunara-archive-sort {
     display: flex !important;
     flex-wrap: wrap !important;
@@ -13106,18 +13077,6 @@ body.home .lunara-journal-home-card.is-lead .lunara-journal-home-card-title {
 .lunara-review-grid-link:focus-visible {
     outline: 2px solid rgba(224,196,129,.9);
     outline-offset: 4px;
-}
-
-@media (max-width: 720px) {
-    .lunara-journal-home-deskbar {
-        align-items: stretch;
-        gap: 8px;
-    }
-
-    .lunara-journal-home-deskbar span {
-        width: 100%;
-        justify-content: space-between;
-    }
 }
 
 /* Journal single guardrails and current-release review surfacing - 2026-05-16 */

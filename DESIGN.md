@@ -64,10 +64,11 @@ and links to the owning Review editor. This does not alter pairing content.
   Career Context blue), which the role label shares, and nothing else painted.
   Neither layout uses a painted container inside another.
 - The Home masthead opens as a full-bleed (`100vw`) Widescreen Cinema Stage on
-  Deep Theater Obsidian (`#050b12`). A top Live Wire and dateline bar pairs
-  pulsing timestamped Journal dispatches on the left with the publication
-  dateline (place, month, review count, and "Updated today" when moved today)
-  on the right. Inside the stage, the brand signature sits top-left — pairing
+  Deep Theater Obsidian (`#050b12`). The lead story starts directly under the
+  header. Do not put a news ticker, a dateline bar or a status box above it or
+  above the Journal stories: the Live Wire and the Journal desk bar were
+  retired in 5.2.2 because they repeated the stories next to them. Inside the
+  stage, the brand signature sits top-left — pairing
   the bundled sculpted brushed-gold 5-blade crescent-aperture mark
   (`assets/images/lunara-film-icon-160.png` / `320.png`, overridden only by an
   intentional square/icon `custom_logo` upload and accompanied by the `#020611`
@@ -119,7 +120,8 @@ and links to the owning Review editor. This does not alter pairing content.
   Stage and the Living Oscar Ledger Command Stage sit on Deep Theater Obsidian
   (`--lunara-theater`, `#050b12`); the 60/40 Asymmetric Journal Newsroom Desk
   (60% `16:9` widescreen Lead Dispatch card beside a 40% stacked Breaking Wire
-  column with `16:10` thumbnails) and The Running Order sit on Midnight Navy
+  column with `16:10` thumbnails) and The Running Order (while the Review Wall
+  is not built; the Wall sits on Theater Obsidian) sit on Midnight Navy
   ground (`#0a1520`, `#07111d` on phones) or alternating surface-navy panels
   (`#0f1d2e`) out to both viewport edges. Single reviews follow the cohesive
   dark-cinema three-act arc: Theater Obsidian hero cover and widescreen still,
@@ -149,7 +151,7 @@ and links to the owning Review editor. This does not alter pairing content.
   alternative (`lunara_home_opener_style` = `cinematic`), not the default, and
   whichever opener renders, the lead story appears once: no second hero below.
 - Home runs in the program's order: the masthead, the Journal lane, the
-  Debrief showcase, the Oscar Ledger intermission, The Running Order, then the
+  Debrief showcase, the Oscar Ledger intermission, the Review Wall, then the
   Oscar lanes (3.2.167: the Journal leads below the masthead). The saved Section
   Order (a Studio preset, or a custom order) decides that order in PHP; no
   stylesheet reorders the sections. In block mode the section blocks print
@@ -174,7 +176,37 @@ and links to the owning Review editor. This does not alter pairing content.
 - A film's poster comes from what the site already holds first (a Lunara Film
   review of the film, the movie entity), then the Oscars Ledger, then TMDB. A
   failed lookup is never remembered as "no poster".
-- The Running Order: a gold letterspaced kicker, the GT Sectra line
+- The Review Wall (5.3.0): every published review as one small 2:3 poster, in
+  columns by score, in columns by release year with the best films on top, or
+  newest first. It stands in Home's `featured` slot and at the top of the
+  Reviews page, and it is a block for any other page. One card beside the
+  posters shows one review: poster, film, year and director, stars, take. "Read
+  the review" is the one gold button. One line under the Wall counts what is
+  shown. A finger slides from film to film and a second tap opens the review; a
+  finger that moves up or down scrolls the page. A mouse picks and a click opens.
+  The arrow keys move, Enter opens, and a spoken line names the film. What a
+  reader marks as seen stays in that browser.
+  The stage and the card have a fixed height, so the start of the script, a
+  search and a new film on the card move nothing on the page. The posters take
+  the largest size that fits; one that is missing is the first letter of its
+  film. Without JavaScript, or without the list of reviews, the newest review,
+  a picture of all posters and the links stay, and the tools are hidden.
+  On the Reviews page the Wall takes the place of the sort bar, on page 1 in the
+  usual order only; a sorted or filtered list keeps the bar. The ground is
+  Theater Obsidian; a surface chosen for the block or for the Home section sets
+  all its colours. The picked poster lifts above the others, with a gold frame
+  and a shadow; no number, frame or shadow marks another one, and no ticker or
+  counter runs above the Wall.
+  From 1,800px it leaves the column: it runs from edge to edge less the 4vw
+  gutter, the stage takes the height that the heading and one row of buttons
+  leave, and the card, the posters, the words on the canvas and the lifted
+  poster grow with it. Beside other blocks it keeps the sizes of a laptop. The
+  page prints a small sheet of posters (56 × 84 each); the script fetches the
+  large one (112 × 168) where the posters show larger than that, so a 4K screen
+  shows them sharp and a phone does not pay for it.
+- The Running Order holds Home's `featured` slot until the first build of the
+  Review Wall, and where a server cannot build it: a gold letterspaced kicker,
+  the GT Sectra line
   "Every review, newest first." and an "All N reviews" link over a wall of 2:3
   poster frames, newest first, skipping the three reviews Now Showing carries.
   Each poster is one link: film in GT Sectra Display at 18px (17px on
@@ -228,7 +260,8 @@ and links to the owning Review editor. This does not alter pairing content.
   Status has words as well as color. Long names and complete records remain usable.
 - Section headings use near-white ink; gold identifies links and small accents.
   Supporting theses use reading type, not a second competing display headline.
-  Archive sorting uses a visible underline for selection, retaining full touch
+  Archive sorting uses a visible underline for selection (the Review Wall fills
+  the chosen button instead, as the Oscars Wall does), retaining full touch
   targets and focus outlines. The Oscars portal has a centered masthead followed
   by its supporting Best Picture record, with no decorative light shafts.
 - Use whitespace, image proportions, typography and restrained separators for

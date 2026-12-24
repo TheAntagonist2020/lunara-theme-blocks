@@ -283,18 +283,21 @@ function contrastEvaluatorScript() {
 			const bulletLists = [...document.querySelectorAll('.lunara-front-page ul, .lunara-front-page ol, .lunara-front-page li')].filter(el => getComputedStyle(el).listStyleType !== 'none').length;
 			const headerRing = document.querySelector('.lunara-header-brand .lunara-brand-ring-crop.is-icon-mark')?.getBoundingClientRect();
 			const headerImg = document.querySelector('.lunara-header-brand .lunara-header-logo');
-			const wireBar = document.querySelector('.lunara-home-live-wire-bar')?.getBoundingClientRect();
+			const headerBox = document.querySelector('.lunara-header')?.getBoundingClientRect();
+			const stage = document.querySelector('.lunara-home-cinema-stage')?.getBoundingClientRect();
+			const deskHead = document.querySelector('.lunara-dispatches-section .lunara-home-section-head')?.getBoundingClientRect();
 			const leadCard = document.querySelector('.lunara-journal-home-card.is-lead')?.getBoundingClientRect();
 			const wireCol = document.querySelector('.lunara-journal-wire-column')?.getBoundingClientRect();
 			const debriefReview = document.querySelector('.lunara-home-stills-item.is-review')?.getBoundingClientRect();
 			const debriefThree = document.querySelector('.lunara-home-stills-three')?.getBoundingClientRect();
-			return { ivoryNodes, dimmedSections, bulletLists, headerRing, headerNatural: headerImg ? { w: headerImg.naturalWidth, h: headerImg.naturalHeight } : null, wireBar, leadCard, wireCol, debriefReview, debriefThree };
+			return { ivoryNodes, dimmedSections, bulletLists, headerRing, headerNatural: headerImg ? { w: headerImg.naturalWidth, h: headerImg.naturalHeight } : null, headerBox, stage, deskHead, leadCard, wireCol, debriefReview, debriefThree };
 		});
 		check(homeAudit.ivoryNodes >= 1, 'Warm ivory (#f3ede2) paper contrast band renders on Home (3.4.3)', homeAudit);
 		check(homeAudit.dimmedSections === 0, 'Zero opacity<1 or .lunara-cinema-reveal blacked-out sections on Home', homeAudit);
 		check(homeAudit.bulletLists === 0, 'Zero list bullets leak into any Home list or wire', homeAudit);
 		check(homeAudit.headerRing && homeAudit.headerRing.width >= 30 && Math.abs(homeAudit.headerRing.width - homeAudit.headerRing.height) <= 2 && homeAudit.headerNatural?.w === 320 && homeAudit.headerNatural?.h === 320, 'Header renders 1:1 authentic 320x320 crescent-aperture PNG cleanly on 1440px Home', homeAudit);
-		check(homeAudit.wireBar && homeAudit.wireBar.height <= 52, 'Live Wire renders as a single-line <=52px strip on 1440px desktop (4.9.0)', homeAudit);
+		check(homeAudit.stage && homeAudit.headerBox && Math.abs(homeAudit.stage.top - homeAudit.headerBox.bottom) <= 1.1, 'The lead story starts directly under the header, with no bar between them (5.2.2)', homeAudit);
+		check(homeAudit.leadCard && homeAudit.deskHead && homeAudit.leadCard.top - homeAudit.deskHead.bottom <= 40, 'The first Journal story follows its section title, with no status box between them (5.2.2)', homeAudit);
 		check(homeAudit.leadCard && homeAudit.wireCol && homeAudit.leadCard.right <= homeAudit.wireCol.left + 1 && homeAudit.leadCard.width > homeAudit.wireCol.width, '60/40 Asymmetric Journal Newsroom Desk places wider Lead card left of Breaking Wire stack at 1440px', homeAudit);
 		check(homeAudit.debriefReview && homeAudit.debriefThree && homeAudit.debriefReview.right <= homeAudit.debriefThree.left + 1, 'Horizontal 4-Up Widescreen Debrief Marquee places reviewed dossier left of 3 pairings at 1440px', homeAudit);
 
@@ -312,16 +315,13 @@ function contrastEvaluatorScript() {
 		for (const c of restContrasts) {
 			check(!c.missing && c.ratio >= 7, `Rest/active contrast >=7:1 (zero gold-on-gold) on ${c.sel} (got ${c.ratio})`, c);
 		}
-		const [deskLabel] = await homePage.evaluate(contrastEvaluatorScript(), ['.lunara-home-slot-dispatch .lunara-journal-home-deskbar strong']);
-		check(!deskLabel.missing && deskLabel.ratio >= 4.5, `Journal desk bar labels read on ivory >=4.5:1 (got ${deskLabel.ratio})`, deskLabel);
 		for (const sel of interactiveTargets) {
 			await homePage.locator(sel).first().hover();
 			const [hovered] = await homePage.evaluate(contrastEvaluatorScript(), [sel]);
 			check(!hovered.missing && hovered.ratio >= 7, `:hover contrast >=7:1 (zero gold-on-gold) on ${sel} (got ${hovered.ratio})`, hovered);
 		}
 
-		// Verify Live Wire present and streamlined Hero omits redundant cover-desk/doors clutter by default
-		check(await homePage.locator('.lunara-home-cover-wire').count() === 1, 'Live Wire renders on Cinema Stage');
+		// Verify streamlined Hero omits redundant cover-desk/doors clutter by default
 		check(await homePage.locator('.lunara-home-cover-desk').count() === 0 && await homePage.locator('.lunara-home-masthead-routes').count() === 0, 'Streamlined default omits redundant 3-tab switcher and 3-photo doors clutter (4.9.0)');
 
 		// Verify Home Debrief spotlighting

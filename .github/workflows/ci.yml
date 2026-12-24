@@ -59,6 +59,7 @@ jobs:
       - uses: shivammathur/setup-php@v2
         with:
           php-version: '8.2'
+          extensions: gd
 
       - uses: actions/setup-node@v5
         with:
@@ -98,12 +99,12 @@ jobs:
             php "$t"
           done
 
-      # Every browser on an iPhone uses the engine of Safari, so the live Oscars front page runs in it too.
-      - name: Oscars front page in the engine of Safari
+      # Every browser on an iPhone uses the engine of Safari, so the pages that a finger drives run in it too.
+      - name: Oscars front page and Review Wall in the engine of Safari
         run: |
           npm ci
           npx playwright-core install --with-deps webkit
-          LUNARA_BROWSER_ENGINE=webkit node --test tests/oscars-portal-live-browser.js
+          LUNARA_BROWSER_ENGINE=webkit node --test tests/oscars-portal-live-browser.js tests/review-wall-browser-runtime.js
 
   browser:
     name: Browser tests (${{ matrix.shard }}/6)
@@ -122,6 +123,7 @@ jobs:
       - uses: shivammathur/setup-php@v2
         with:
           php-version: '8.2'
+          extensions: gd
 
       - uses: actions/setup-node@v5
         with:

@@ -135,9 +135,10 @@ const assert = (ok, message, detail) => { checks++; if (!ok) { console.error(JSO
                 const runs = (x, from, to) => { let n = 0, inRule = false; for (let y = Math.max(0, Math.floor(from)); y <= Math.min(d.height - 1, Math.ceil(to)); y++) { const r = isRule(px(x, y)); if (r && !inRule) n++; inRule = r; } return n; };
                 const sections = d.list.slice(1);
 
-                // Masthead paints its Theater Obsidian top bar and full-bleed 100vw cinema stage out to both viewport edges.
-                const mastTopBar = d.list[0].top + 8;
-                assert([px(0, mastTopBar), px(1, mastTopBar), px(width - 2, mastTopBar), px(width - 1, mastTopBar)].every(p => dist(p, THEATER) <= 6), `${label}: masthead top bar paints Theater Obsidian to both viewport edges`);
+                // The full-bleed cinema stage opens the page: its picture reaches both viewport edges, and it closes on Theater Obsidian.
+                const edges = y => [px(0, y), px(1, y), px(width - 2, y), px(width - 1, y)];
+                assert(edges(d.list[0].top + 8).every(p => dist(p, GROUND) > 6), `${label}: the stage picture reaches both viewport edges at the top`);
+                assert(edges(d.list[0].bottom - 8).every(p => dist(p, THEATER) <= 6), `${label}: the stage closes on Theater Obsidian at both viewport edges`);
 
                 // The plan: panels alternate, the band is one, none touch.
                 sections.forEach((s, i) => {

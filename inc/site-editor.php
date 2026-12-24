@@ -111,6 +111,7 @@ function lunara_site_editor_templates() {
 			'required' => 'grid',
 			'sections' => array(
 				'hero'       => array( 'lunara-review-archive-hero', __( 'Reviews: Title and desk', 'lunara-film' ) ),
+				'wall'       => array( 'lunara-review-wall', __( 'Reviews: The Wall', 'lunara-film' ) ),
 				'utility'    => array( 'lunara-review-archive-utility', __( 'Reviews: Sort bar', 'lunara-film' ) ),
 				'grid'       => array( 'lunara-review-archive-shell', __( 'Reviews: The reviews', 'lunara-film' ) ),
 				'pagination' => array( 'lunara-archive-pagination', __( 'Reviews: Page numbers', 'lunara-film' ) ),

@@ -96,8 +96,7 @@ body.home .lunara-oscar-fact-card.is-cinematic-visible {
 	transition: none;
 }
 
-body.home .lunara-home-section-head,
-body.home .lunara-journal-home-deskbar {
+body.home .lunara-home-section-head {
 	backdrop-filter: none;
 }
 

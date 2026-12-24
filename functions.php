@@ -14210,7 +14210,7 @@ if ( ! function_exists( 'lunara_wikipedia_pageimage' ) ) {
 
 		$resp = wp_remote_get( $url, array(
 			'timeout'    => 8,
-			'user-agent' => 'LunaraFilm/1.0 (https://lunarafilm.com; daltino1@gmail.com)',
+			'user-agent' => 'LunaraFilm/1.0 (https://lunarafilm.com)',
 		) );
 		if ( is_wp_error( $resp ) || 200 !== (int) wp_remote_retrieve_response_code( $resp ) ) {
 			return '';
@@ -15929,6 +15929,19 @@ if ( ! function_exists( 'lunara_render_homepage_journal_lane' ) ) {
 			if ( ! empty( $carousel_settings['heading'] ) ) {
 				$heading = (string) $carousel_settings['heading'];
 			}
+			// The masthead above already shows its story, so the automatic list
+			// starts with the next one. A list arranged by hand stays as arranged.
+			$masthead_id = function_exists( 'lunara_home_masthead_story_id' ) ? lunara_home_masthead_story_id() : 0;
+			if ( $masthead_id > 0 && count( $adopted_slides ) > 1 && 'manual' !== ( $carousel_settings['mode'] ?? 'auto' ) ) {
+				$adopted_slides = array_values(
+					array_filter(
+						$adopted_slides,
+						static function ( $slide ) use ( $masthead_id ) {
+							return absint( $slide['post_id'] ?? 0 ) !== $masthead_id;
+						}
+					)
+				);
+			}
 			foreach ( array_slice( $adopted_slides, 0, 5 ) as $idx => $slide ) {
 				$pid           = absint( $slide['post_id'] ?? 0 );
 				$attachment_id = absint( $slide['attachment_id'] ?? 0 );
@@ -16056,29 +16069,8 @@ if ( ! function_exists( 'lunara_render_homepage_journal_lane' ) ) {
 			return '';
 		}
 
-		$lead_item     = $newsroom_items[0];
-		$wire_stack    = array_slice( $newsroom_items, 1 );
-		$latest_id     = (int) $lead_item['post_id'];
-		$latest_update = ( $latest_id > 0 && function_exists( 'get_the_modified_date' ) ) ? get_the_modified_date( 'M j, g:i A', $latest_id ) : $lead_item['date_label'];
-		$today_ymd     = function_exists( 'current_time' ) ? (string) current_time( 'Y-m-d' ) : gmdate( 'Y-m-d' );
-		$today_count   = 0;
-		$desk_types    = array();
-		foreach ( $newsroom_items as $ni ) {
-			if ( '' !== $ni['ymd'] && $ni['ymd'] === $today_ymd ) {
-				++$today_count;
-			}
-			if ( '' !== trim( $ni['type'] ) ) {
-				$desk_types[] = trim( $ni['type'] );
-			}
-		}
-		$desk_type_label = implode( ' / ', array_slice( array_values( array_unique( $desk_types ) ), 0, 3 ) );
-		if ( $today_count > 0 ) {
-			$today_label = function_exists( '_n' )
-				? sprintf( _n( '%d filed today', '%d filed today', $today_count, 'lunara-film' ), $today_count )
-				: sprintf( '%d filed today', $today_count );
-		} else {
-			$today_label = __( '3x daily cadence active', 'lunara-film' );
-		}
+		$lead_item  = $newsroom_items[0];
+		$wire_stack = array_slice( $newsroom_items, 1 );
 
 		ob_start();
 		?>
@@ -16089,14 +16081,6 @@ if ( ! function_exists( 'lunara_render_homepage_journal_lane' ) ) {
 					<h2 class="lunara-home-section-title"><?php echo esc_html( $heading ); ?></h2>
 				</div>
 				<a class="lunara-section-link" href="<?php echo esc_url( $button_url ); ?>"><?php echo esc_html( $button_label ); ?> <span aria-hidden="true">&rarr;</span></a>
-			</div>
-
-			<div class="lunara-journal-home-deskbar" aria-label="<?php esc_attr_e( 'Journal desk status', 'lunara-film' ); ?>">
-				<span class="lunara-pillar-desk-fresh<?php echo $today_count > 0 ? ' is-live' : ''; ?>"><span class="lunara-pillar-desk-mark" aria-hidden="true"></span><strong><?php esc_html_e( 'Latest file:', 'lunara-film' ); ?></strong> <?php echo esc_html( $latest_update ); ?></span>
-				<span><strong><?php esc_html_e( 'Cadence:', 'lunara-film' ); ?></strong> <?php echo esc_html( $today_label ); ?></span>
-				<?php if ( '' !== $desk_type_label ) : ?>
-					<span><strong><?php esc_html_e( 'Desk mix:', 'lunara-film' ); ?></strong> <?php echo esc_html( $desk_type_label ); ?></span>
-				<?php endif; ?>
 			</div>
 
 			<div class="lunara-journal-home-grid is-newsroom-split" aria-label="Lunara Film Journal homepage stories">

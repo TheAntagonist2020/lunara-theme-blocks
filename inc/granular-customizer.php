@@ -62,7 +62,6 @@ if ( ! function_exists( 'lunara_granular_customizer_schema' ) ) {
 			'lunara_border_width'           => array( 'type' => 'int', 'min' => 0, 'max' => 3, 'default' => 1, 'var' => '--lf-border-width', 'unit' => 'px' ),
 			'lunara_image_focal_preset'     => array( 'type' => 'enum', 'choices' => array( 'face-safe', 'center', 'top' ), 'default' => 'face-safe', 'var' => '--lf-image-focal', 'unit' => '' ),
 			'lunara_show_pillar_desk'       => array( 'type' => 'bool', 'default' => true, 'var' => '', 'unit' => '' ),
-			'lunara_home_show_live_wire'    => array( 'type' => 'bool', 'default' => true, 'var' => '', 'unit' => '' ),
 			'lunara_home_show_hero_logo'    => array( 'type' => 'bool', 'default' => false, 'var' => '', 'unit' => '' ),
 			'lunara_home_show_cover_switcher' => array( 'type' => 'bool', 'default' => false, 'var' => '', 'unit' => '' ),
 			'lunara_home_show_section_doors'  => array( 'type' => 'bool', 'default' => false, 'var' => '', 'unit' => '' ),
@@ -143,7 +142,6 @@ if ( ! function_exists( 'lunara_granular_has_overrides' ) ) {
 		$schema = lunara_granular_customizer_schema();
 		$non_css_keys = array(
 			'lunara_show_spatial_guides',
-			'lunara_home_show_live_wire',
 			'lunara_home_show_hero_logo',
 			'lunara_home_show_cover_switcher',
 			'lunara_home_show_section_doors',
@@ -423,10 +421,6 @@ if ( ! function_exists( 'lunara_register_granular_customizer' ) ) {
 		);
 
 		$home_masthead_toggles = array(
-			'lunara_home_show_live_wire'      => array(
-				'default' => true,
-				'label'   => __( 'Show single-line Live Wire bar at top of Homepage', 'lunara-film' ),
-			),
 			'lunara_home_show_hero_logo'      => array(
 				'default' => false,
 				'label'   => __( 'Show secondary LUNARA FILM logo inside Homepage Hero', 'lunara-film' ),

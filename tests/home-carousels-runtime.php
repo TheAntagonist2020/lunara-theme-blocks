@@ -28,6 +28,7 @@ function wp_localize_script( $handle, $name, $config ) { $GLOBALS['localized_blo
 function lunara_site_studio_admin_url( $surface ) { return '/wp-admin/admin.php?page=lunara-site-studio&surface=' . $surface; }
 function get_post( $id ) { return $GLOBALS['posts'][ $id ] ?? null; }
 function absint( $v ) { return abs( (int) $v ); }
+function lunara_home_masthead_story_id() { return $GLOBALS['masthead_story_id'] ?? 0; }
 function sanitize_text_field( $v ) { return trim( strip_tags( $v ) ); }
 function sanitize_key( $v ) { return preg_replace( '/[^a-z0-9_-]/', '', strtolower( $v ) ); }
 function wp_strip_all_tags( $v ) { return strip_tags( $v ); }
@@ -149,6 +150,16 @@ configure( 'journal', array( 'mode' => 'manual', 'slides' => $manual ) );
 check_delivery( array_column( lunara_home_carousel_slides( 'journal' ), 'post_id' ) === array( 3 ), 'Manual Journal must reject review sources too.' );
 $html = lunara_render_homepage_journal_lane();
 check_delivery( str_contains( $html, 'is-asymmetric-newsroom' ) && str_contains( $html, '<time datetime=' ) && str_contains( $html, 'is-full-frame' ), 'Live Journal entrypoint must emit asymmetric newsroom cards, dates and framing.' );
+// One page shows the masthead's story once: the automatic list starts with the next story; a manual list stays as arranged.
+$lane_order = static function () { preg_match_all( '#<h3 class="lunara-journal-home-card-title">Story (\d+)</h3>#', lunara_render_homepage_journal_lane(), $found ); return array_map( 'intval', $found[1] ); };
+$GLOBALS['masthead_story_id'] = 11;
+configure( 'journal', array( 'mode' => 'manual', 'slides' => array( array( 'post_id' => 11 ), array( 'post_id' => 9 ) ) ) );
+check_delivery( array( 11, 9 ) === $lane_order(), 'A Journal list arranged by hand must keep the masthead story.' );
+configure( 'journal', array() );
+check_delivery( array( 9, 7, 5, 3, 1 ) === $lane_order(), 'The automatic Journal list must skip the masthead story and still fill five places.' );
+$GLOBALS['masthead_story_id'] = 0;
+check_delivery( array( 11, 9, 7, 5, 3 ) === $lane_order(), 'Without a masthead story the automatic Journal list must start with the newest story.' );
+configure( 'journal', array( 'mode' => 'manual', 'slides' => $manual ) );
 $carousel_journal_html = lunara_render_home_journal_carousel();
 check_delivery( str_contains( $carousel_journal_html, 'data-lunara-journal-carousel' ) && str_contains( $carousel_journal_html, '<time datetime=' ) && str_contains( $carousel_journal_html, 'is-full-frame' ), 'Splide Journal carousel helper must emit cards, dates and framing.' );
 configure( 'hero', array( 'mode' => 'manual', 'slides' => array() ) );

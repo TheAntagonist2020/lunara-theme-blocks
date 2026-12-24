@@ -7,6 +7,9 @@
  * `featured` homepage slot (front-page.php). Owns its own stylesheet
  * (assets/css/lunara-home-running-order.css) and nothing outside this file.
  *
+ * Since 5.3.0 the Review Wall (inc/review-wall.php) takes this slot. These
+ * posters show while the Wall is not built, and where it can not be built.
+ *
  * Contract: lunara_render_home_running_order() returns a self-contained
  * <section class="lunara-home-section lunara-home-slot-featured …"> or '' when
  * there is nothing to show. Square corners, no ordinal numerals, 2:3 posters
@@ -181,11 +184,16 @@ function lunara_home_running_order_headline_html( $title ) {
 }
 
 /**
- * Render The Running Order poster wall.
+ * Render the `featured` slot: the Review Wall, or The Running Order without it.
  *
  * @return string
  */
 function lunara_render_home_running_order() {
+	$wall = function_exists( 'lunara_render_home_review_wall' ) ? lunara_render_home_review_wall() : '';
+	if ( '' !== $wall ) {
+		return $wall;
+	}
+
 	$reviews = lunara_get_home_running_order_reviews( lunara_home_running_order_count() );
 	if ( empty( $reviews ) ) {
 		return '';
@@ -242,11 +250,11 @@ function lunara_render_home_running_order() {
 }
 
 /**
- * The wall's stylesheet, printed on Home after the home modules (44) and the
- * masthead variables (45).
+ * The stylesheet of the posters, printed on Home after the home modules (44)
+ * and the masthead variables (45). The Review Wall prints its own.
  */
 function lunara_home_running_order_styles() {
-	if ( ! is_front_page() ) {
+	if ( ! is_front_page() || ( function_exists( 'lunara_review_wall_state' ) && lunara_review_wall_state() ) ) {
 		return;
 	}
 
