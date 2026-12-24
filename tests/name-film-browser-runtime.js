@@ -466,7 +466,7 @@ const parts = {
                         ['verdict', 'name', 'facts', 'take', 'ways'].forEach(part => { const node = get(part); if (there(node)) inside(box(node), stage, 'The ' + part); });
                         if (box(get('told')).left < box(poster).right) found.push('the answer covers the poster');
                     } else section.querySelectorAll('.lunara-name-film-four li').forEach(item => inside(box(item), stage, 'A poster'));
-                    if (!section.closest('.wp-block-group') && (box(get('ground')).left > 0.5 || box(get('ground')).right < innerWidth - 0.5)) found.push('the light ends before the screen does');
+                    if (!section.closest('.wp-block-group') && (box(get('ground')).left > 0.5 || box(get('ground')).right < document.documentElement.clientWidth - 0.5)) found.push('the light ends before the screen does');
                     if (box(section).height > innerHeight + (innerHeight < 600 ? 90 : 0)) found.push(`the section is ${Math.round(box(section).height)}px high`);
                     return found;
                 }, one[FOUR].includes(films.indexOf(keeper)));
