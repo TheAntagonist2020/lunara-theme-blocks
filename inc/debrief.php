@@ -793,13 +793,20 @@ if ( ! function_exists( 'lunara_title_poster_trace' ) ) {
     }
 }
 
+// The object cache group of the site's own posters. The first group held its
+// answers without an end time and nothing removed them, so a changed poster
+// stayed on the page. A new name leaves those answers behind.
+if ( ! defined( 'LUNARA_TITLE_POSTER_SITE_CACHE' ) ) {
+    define( 'LUNARA_TITLE_POSTER_SITE_CACHE', 'lunara_title_poster_site_2' );
+}
+
 if ( ! function_exists( 'lunara_get_title_poster_url_from_site' ) ) {
     /**
      * A poster the site already holds for an IMDb id (3.2.125): the TMDB
      * poster hydrated on a published Lunara review of the film, that review's
      * featured image, or the movie entity's poster meta or featured image.
-     * Local first: it is the site's own knowledge, costs no request and never
-     * goes stale behind a transient.
+     * Local first: it is the site's own knowledge and costs no request. The
+     * answer is remembered for a day, or until the review or the movie changes.
      *
      * @param string $tt Lowercase IMDb title id.
      * @return string Poster URL or ''.
@@ -813,7 +820,7 @@ if ( ! function_exists( 'lunara_get_title_poster_url_from_site' ) ) {
         $use_cache = function_exists( 'wp_cache_get' ) && function_exists( 'wp_cache_set' );
         if ( $use_cache ) {
             $found  = false;
-            $cached = wp_cache_get( $tt, 'lunara_title_poster_site', false, $found );
+            $cached = wp_cache_get( $tt, LUNARA_TITLE_POSTER_SITE_CACHE, false, $found );
             if ( $found && is_string( $cached ) ) {
                 return $cached;
             }
@@ -861,9 +868,75 @@ if ( ! function_exists( 'lunara_get_title_poster_url_from_site' ) ) {
         }
 
         if ( $use_cache ) {
-            wp_cache_set( $tt, $url, 'lunara_title_poster_site' );
+            wp_cache_set( $tt, $url, LUNARA_TITLE_POSTER_SITE_CACHE, DAY_IN_SECONDS );
         }
         return $url;
+    }
+}
+
+if ( ! function_exists( 'lunara_title_poster_site_forget' ) ) {
+    /**
+     * Forget the remembered poster of the film that a review or a movie names.
+     *
+     * @param int $post_id Post ID.
+     */
+    function lunara_title_poster_site_forget( $post_id ) {
+        $id_keys = array(
+            'review' => '_lunara_imdb_title_id',
+            'movie'  => 'imdb_title_id',
+        );
+        $post_id = (int) $post_id;
+        $type    = $post_id > 0 ? (string) get_post_type( $post_id ) : '';
+        if ( ! isset( $id_keys[ $type ] ) ) {
+            return;
+        }
+        $tt = strtolower( trim( (string) get_post_meta( $post_id, $id_keys[ $type ], true ) ) );
+        if ( '' === $tt ) {
+            return;
+        }
+        // The retired group too, so a rollback of the theme does not bring an old poster back.
+        foreach ( array( LUNARA_TITLE_POSTER_SITE_CACHE, 'lunara_title_poster_site' ) as $group ) {
+            wp_cache_delete( $tt, $group );
+        }
+    }
+
+    /**
+     * A poster, a featured image or the IMDb id changes, with or without a save
+     * of the post (importers, REST and the MCP tools write meta directly).
+     *
+     * @param mixed  $meta_ids Meta ID(s); unused.
+     * @param int    $post_id  Post ID.
+     * @param string $key      Meta key.
+     */
+    function lunara_title_poster_site_forget_on_meta( $meta_ids, $post_id, $key ) {
+        unset( $meta_ids );
+        $keys = array( '_lunara_tmdb_poster_url', 'tmdb_poster_url', 'poster_url', '_thumbnail_id', '_lunara_imdb_title_id', 'imdb_title_id' );
+        if ( in_array( (string) $key, $keys, true ) ) {
+            lunara_title_poster_site_forget( $post_id );
+        }
+    }
+
+    /**
+     * A review or a movie is published or taken down: only published ones answer.
+     *
+     * @param string  $new_status New status.
+     * @param string  $old_status Old status.
+     * @param WP_Post $post       Post.
+     */
+    function lunara_title_poster_site_forget_on_status( $new_status, $old_status, $post ) {
+        if ( $new_status !== $old_status && in_array( 'publish', array( $new_status, $old_status ), true ) ) {
+            lunara_title_poster_site_forget( $post->ID );
+        }
+    }
+
+    if ( function_exists( 'add_action' ) ) {
+        // update_ and delete_ run before the write: they forget the film that a changed IMDb id named until now.
+        foreach ( array( 'update_post_meta', 'delete_post_meta', 'added_post_meta', 'updated_post_meta', 'deleted_post_meta' ) as $lunara_title_poster_hook ) {
+            add_action( $lunara_title_poster_hook, 'lunara_title_poster_site_forget_on_meta', 10, 3 );
+        }
+        unset( $lunara_title_poster_hook );
+        add_action( 'transition_post_status', 'lunara_title_poster_site_forget_on_status', 10, 3 );
+        add_action( 'before_delete_post', 'lunara_title_poster_site_forget' );
     }
 }
 
@@ -1336,7 +1409,8 @@ if ( ! function_exists( 'lunara_parse_pair_it_with_value' ) ) {
 
         $poster_html = '';
         if ( $resolve_poster && '' !== $tt && function_exists( 'lunara_get_title_poster_html' ) ) {
-            $poster_html = lunara_get_title_poster_html( $tt, 'medium', 'lunara-pair-preview-thumb', $title );
+            // The card shows the poster 128px wide, 96px on phones. Without a width the whole file came down, up to 2 MB for one card.
+            $poster_html = lunara_get_title_poster_html( $tt, 'medium', 'lunara-pair-preview-thumb', $title, 'lazy', function_exists( 'lunara_image_sizes_for' ) ? lunara_image_sizes_for( 'pair-card' ) : '(max-width: 640px) 96px, 128px' );
             if ( '' === trim( $poster_html ) ) {
                 $warnings[] = __( 'No poster resolved for this IMDb ID yet.', 'lunara-film' );
             }

@@ -119,6 +119,14 @@ const assert = (ok, message, detail) => { checks++; if (!ok) { console.error(JSO
                 });
                 assert(d.scroll <= width + 1, `${label}: no document overflow`, d.scroll);
                 assert(d.body === 'rgb(10, 21, 32)' && (d.ground === 'rgb(10, 21, 32)' || (width <= 520 && d.ground === 'rgb(7, 17, 29)')), `${label}: the page ground is #0a1520 (#07111d on phones)`, d);
+                // An older rule for phones centres everything in a card. The line above the title of a wire row starts at the left.
+                if (width <= 760 && order.includes('dispatch')) {
+                    const lines = await page.evaluate(() => [...document.querySelectorAll('.is-wire-row .lunara-journal-card-topline')].map(line => {
+                        const boxes = [line, ...line.children].map(e => e.getBoundingClientRect());
+                        return boxes.slice(1).map((box, i) => Math.round(i && boxes[i].bottom > box.top ? box.left - boxes[i].right - 10 : box.left - boxes[0].left));
+                    }));
+                    assert(lines.length === 4 && lines.flat().every(gap => Math.abs(gap) <= 1), `${label}: the number, the kind and the date of a wire row follow each other from the left`, lines);
+                }
                 const GROUND = rgb(d.ground);
                 // A row is a rule when its colour is distinct from every section surface fill.
                 const isRule = p => dist(p, GROUND) > 12 && dist(p, NAVY) > 12 && dist(p, THEATER) > 12;

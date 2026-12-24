@@ -59,4 +59,14 @@ $GLOBALS['poster_site']['tt0000001'] = 'https://example.org/poster.jpg';
 $remote = lunara_get_title_poster_html( 'tt0000001', 'medium', 'lunara-pair-preview-thumb', 'Elsewhere', 'lazy', '(max-width: 640px) 96px, 128px' );
 poster_assert( false === strpos( $remote, 'srcset=' ) && false !== strpos( $remote, 'src="https://example.org/poster.jpg"' ), 'A remote poster keeps its one URL.' );
 
+// 5.5.0: a pairing that stands as text in the review ("Title (Year) | tt…") prints the same small crops, also when the site knows its poster as the whole file.
+poster_extract( 'inc/debrief.php', 'lunara_parse_pair_it_with_value' );
+$GLOBALS['poster_site']['tt0120324'] = 'https://image.tmdb.org/t/p/original/plan.jpg';
+$text = lunara_parse_pair_it_with_value( 'A Simple Plan (1998) | tt0120324', 0 );
+poster_assert( 'A Simple Plan' === $text['title_base'] && 'tt0120324' === $text['tt'], 'The text gives the film and its IMDb id.' );
+poster_assert( 1 === preg_match( '/ src="([^"]*)" srcset="([^"]*)" sizes="auto, \(max-width: 640px\) 96px, 128px"/', $text['poster_html'], $m ), 'A pairing from a text names the width of its card (got ' . $text['poster_html'] . ').' );
+poster_assert( false !== strpos( $m[1], 'resize=256%2C384' ) && false === strpos( $text['poster_html'], '"https://image.tmdb.org/' ), 'The whole file is not its source.' );
+poster_assert( array( 96, 128, 192, 256, 384 ) === array_map( static function ( $candidate ) { return (int) substr( strrchr( trim( $candidate ), ' ' ), 1 ); }, explode( ',', $m[2] ) ), 'It has the five pairing widths.' );
+poster_assert( '' === lunara_parse_pair_it_with_value( 'A Simple Plan (1998) | tt0120324', 0, false )['poster_html'], 'A caller that wants no poster gets none.' );
+
 echo "Debrief poster candidates: {$checks} checks passed.\n";

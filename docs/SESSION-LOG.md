@@ -71,11 +71,30 @@ there; `AGENTS.md` is the single canonical copy.)
   - A name alone is no proof of a person: the Chris Evans of the Oscar record made visual effects in 1988. The record shows only for a person whose film the site reviews, or whom the rule in `lunara_live_names_identity()` makes sure. Six wrong records stay out.
   - A page loads the list when its first name comes near the screen: 69 KB for the people and the films, 78 KB for the sentences. The build takes about half a second, and the marks of one text less than 1 ms. Until the first build, the texts look as they did.
   - It also corrects the film map of 5.4.0. When the mouse rested on a film of the map and the reader turned the wheel, the map kept the thread to that film, and the camera did not go with the words until the mouse moved. Now the words take the camera at once.
+  - It also corrects the Journal list of Home on a phone. An older rule for phones centres everything in a card, so the number and the date of a story stood somewhere in the middle. The number, the kind and the date now follow each other from the left.
+  - It also corrects "Pair It With" under a review. A pairing that stands as text in the review took the poster of the other review as the whole file from TMDB, for a card that shows it 96px wide on a phone. On 6 of 12 live reviews that was at least one file of 0.1 to 1.5 MB, and 2.8 MB on the review of A Simple Plan. Each card now names its width, as the pairings with a film record already did, and gets a crop of 96 to 384px.
 - **Live:** Not deployed. Written before the merge.
-- **Tested:** 85 checks of the PHP part, and 102 checks in Chrome at eight screen sizes from 320px to 3840px. The two new checks of the film map fail with the script of 5.4.0. The build ran on all 596 published texts, and every kind of name that it found was read by eye. Not tested on a real phone. The step for WebKit is in CI and runs with the pull request.
+  - *Correction, 2026-12-24 UTC:* live since 13:08 UTC (#396, `203be6c`, run 339766).
+- **Tested:** 85 checks of the PHP part, and 102 checks in Chrome at eight screen sizes from 320px to 3840px. The two new checks of the film map fail with the script of 5.4.0, and the new checks of the Journal list and of the pairing cards fail without their corrections. The build ran on all 596 published texts, and every kind of name that it found was read by eye. Not tested on a real phone. The step for WebKit is in CI and runs with the pull request.
 - **Holding:** Dalton's go-ahead for the deployment, after 5.3.0 and 5.4.0.
 - **Next:** Deploy, one edge cache purge, and wait two minutes for the first build. Then purge once more, and confirm that the page source of an article holds `data-lunara-live-names`. When the list or the index changes shape in a later release, raise `LUNARA_LIVE_NAMES_FORMAT`. Then idea four, Draw your line.
-- **Found, not fixed:** The "Pair It With" posters of a review come from TMDB in their original size (up to 2,000 × 3,000). A smaller size saves a phone several megabytes.
+
+---
+
+## 2026-12-23 — U.S. posters on all reviews (IMDb Guard 0.4.5, Theme 5.4.1)
+
+- **Shipped:**
+  - IMDb Guard 0.4.5 (PR 19 of its repository, `c162b11`). It asks TMDB for the English poster, and a save fills a poster field only when the field is empty. Before, each save took the first poster of a list in all languages, so 77 of 273 reviews had a foreign poster.
+  - Content: these 77 reviews have the U.S. poster now, in `_lunara_tmdb_poster_url` and, where it was set, in `_lunara_review_card_image`. Five reviews had the poster of a different film as their featured image, and they are correct now. Train Dreams has the U.S. poster on its review, its film page and the Oscars pages. No old file was deleted, and a list of all old and new values exists.
+  - Theme 5.4.1. The poster that the site holds for an IMDb id was stored in the object cache without an end time, and nothing removed it. After the change, 42 of the 77 reviews and the Debrief page still showed the old poster. The cache has a new name now, each answer ends after one day, and a new poster, featured image, IMDb id or status removes it at once.
+- **Live:** IMDb Guard 0.4.5 since 04:01 UTC on 2026-12-24, and the content since 04:11 UTC. Theme 5.4.1 is not deployed. Written before the merge.
+  - *Correction, 2026-12-24 UTC:* Theme 5.4.1 is live since 13:03 UTC (#397, `f1d9e0c`, run 339759).
+- **Tested:** `tests/title-poster-cache-runtime.php` runs the real `inc/debrief.php` with its hooks: 19 checks. Without the correction it stops at the first one. A review saved after the Guard update kept its U.S. poster.
+- **Holding:** Dalton's go-ahead for Theme 5.4.1.
+- **Next:** Deploy 5.4.1 and make one edge cache purge. Then read the 77 reviews and the Debrief page again: no page source may hold an old poster address.
+- **Found, not fixed:**
+  - WordPress.com cannot start a deployment of IMDb Guard, because the connected GitHub account lost its access to the repository. AI Assistant Classic has the same old connection. 0.4.5 went live as an uploaded package. The connection needs access to both repositories again.
+  - The film page of The Bolshoi Ballet has a German poster. No U.S. poster was found that the site may use.
 
 ---
 
