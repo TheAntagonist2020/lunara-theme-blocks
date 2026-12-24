@@ -7,8 +7,9 @@
  * `featured` homepage slot (front-page.php). Owns its own stylesheet
  * (assets/css/lunara-home-running-order.css) and nothing outside this file.
  *
- * Since 5.3.0 the Review Wall (inc/review-wall.php) takes this slot. These
- * posters show while the Wall is not built, and where it can not be built.
+ * Since 5.3.0 the Review Wall (inc/review-wall.php) takes this slot, and since
+ * 5.7.0 Name the film (inc/name-film.php) stands under it. These posters show
+ * while the Wall is not built, and where it can not be built.
  *
  * Contract: lunara_render_home_running_order() returns a self-contained
  * <section class="lunara-home-section lunara-home-slot-featured …"> or '' when
@@ -184,14 +185,15 @@ function lunara_home_running_order_headline_html( $title ) {
 }
 
 /**
- * Render the `featured` slot: the Review Wall, or The Running Order without it.
+ * Render the `featured` slot: the Review Wall with Name the film under it, or
+ * The Running Order without them.
  *
  * @return string
  */
 function lunara_render_home_running_order() {
 	$wall = function_exists( 'lunara_render_home_review_wall' ) ? lunara_render_home_review_wall() : '';
 	if ( '' !== $wall ) {
-		return $wall;
+		return $wall . lunara_render_home_name_film();
 	}
 
 	$reviews = lunara_get_home_running_order_reviews( lunara_home_running_order_count() );
