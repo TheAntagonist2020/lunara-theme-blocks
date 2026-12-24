@@ -25,6 +25,22 @@ there; `AGENTS.md` is the single canonical copy.)
 
 ---
 
+## 2026-12-23 — Draw your line (Theme 5.6.0)
+
+- **Shipped:** Theme 5.6.0, the fourth of the six ideas. It needs 5.3.0 first, because the films come from the list of the Review Wall.
+  - A reader scores all films of a director with one movement of a finger. The posters wait at the foot of the chart and rise to the line. Then "Show the line of Lunara Film" draws the scores of the site through the same films, and each poster moves there. The page counts the films on which both agree, names the biggest gap, and leads to that review.
+  - It opens the pages of 16 directors, those with three films or more that have a score and a year. Christopher Nolan and the Coens have 13. A page that has it needs no sort links, no filter bar and no introduction. The page of Christopher Nolan is 660px longer on a phone than before; with those parts it would be 1,100px longer.
+  - Each review of these directors ends with a small link to the line.
+  - The block Draw Your Line brings it to any page outside the Oscars, and to Home. Dalton chooses a director or Marvel (37 films) from a list, or names films, one on each line. Without a choice it shows the director of the newest review. The editor, and nobody else, reads which name finds no film.
+  - A reader can send their line to a friend. The friend draws first, and then sees all three lines. The scores stay in the browser of the reader; the site stores nothing.
+- **Live:** Not deployed. Written before the merge.
+- **Tested:** 55 checks of the PHP part, and 219 checks in Chrome with a finger, a mouse and a keyboard at eleven screen sizes from 320px to 3840px. CI runs the same checks in WebKit, the engine of Safari. There they found three small faults before the merge: a quick second tap left a streak between the two places, a wide font cut the last year at the edge, and a chart that ends in the middle of a pixel kept a trace of the picture before (Safari clears such a pixel only in part). The Review Wall and the film map clear their whole edge now too. Looked at with the real posters at six sizes. Not tested on a real phone or in the live editor.
+- **Holding:** Dalton's go-ahead for the deployment, after 5.4.1 and 5.5.0.
+- **Next:** Deploy and one edge cache purge. The list of the Review Wall is there already, so nothing has to be built. Confirm that `/director/christopher-nolan/` holds `data-lunara-draw-line`. Then idea five, Name the film.
+- **Found, not fixed:** The review of Once Upon a Time in Hollywood has no score, and five reviews have no release year. These films are in no line until the fields are filled.
+
+---
+
 ## 2026-12-23 — Live names (Theme 5.5.0)
 
 - **Shipped:** Theme 5.5.0, the third of the six ideas. It needs 5.3.0 and 5.4.0 first.
@@ -39,6 +55,7 @@ there; `AGENTS.md` is the single canonical copy.)
   - It also corrects the Journal list of Home on a phone. An older rule for phones centres everything in a card, so the number and the date of a story stood somewhere in the middle. The number, the kind and the date now follow each other from the left.
   - It also corrects "Pair It With" under a review. A pairing that stands as text in the review took the poster of the other review as the whole file from TMDB, for a card that shows it 96px wide on a phone. On 6 of 12 live reviews that was at least one file of 0.1 to 1.5 MB, and 2.8 MB on the review of A Simple Plan. Each card now names its width, as the pairings with a film record already did, and gets a crop of 96 to 384px.
 - **Live:** Not deployed. Written before the merge.
+  - *Correction, 2026-12-24 UTC:* live since 13:08 UTC (#396, `203be6c`, run 339766).
 - **Tested:** 85 checks of the PHP part, and 102 checks in Chrome at eight screen sizes from 320px to 3840px. The two new checks of the film map fail with the script of 5.4.0, and the new checks of the Journal list and of the pairing cards fail without their corrections. The build ran on all 596 published texts, and every kind of name that it found was read by eye. Not tested on a real phone. The step for WebKit is in CI and runs with the pull request.
 - **Holding:** Dalton's go-ahead for the deployment, after 5.3.0 and 5.4.0.
 - **Next:** Deploy, one edge cache purge, and wait two minutes for the first build. Then purge once more, and confirm that the page source of an article holds `data-lunara-live-names`. When the list or the index changes shape in a later release, raise `LUNARA_LIVE_NAMES_FORMAT`. Then idea four, Draw your line.
@@ -52,6 +69,7 @@ there; `AGENTS.md` is the single canonical copy.)
   - Content: these 77 reviews have the U.S. poster now, in `_lunara_tmdb_poster_url` and, where it was set, in `_lunara_review_card_image`. Five reviews had the poster of a different film as their featured image, and they are correct now. Train Dreams has the U.S. poster on its review, its film page and the Oscars pages. No old file was deleted, and a list of all old and new values exists.
   - Theme 5.4.1. The poster that the site holds for an IMDb id was stored in the object cache without an end time, and nothing removed it. After the change, 42 of the 77 reviews and the Debrief page still showed the old poster. The cache has a new name now, each answer ends after one day, and a new poster, featured image, IMDb id or status removes it at once.
 - **Live:** IMDb Guard 0.4.5 since 04:01 UTC on 2026-12-24, and the content since 04:11 UTC. Theme 5.4.1 is not deployed. Written before the merge.
+  - *Correction, 2026-12-24 UTC:* Theme 5.4.1 is live since 13:03 UTC (#397, `f1d9e0c`, run 339759).
 - **Tested:** `tests/title-poster-cache-runtime.php` runs the real `inc/debrief.php` with its hooks: 19 checks. Without the correction it stops at the first one. A review saved after the Guard update kept its U.S. poster.
 - **Holding:** Dalton's go-ahead for Theme 5.4.1.
 - **Next:** Deploy 5.4.1 and make one edge cache purge. Then read the 77 reviews and the Debrief page again: no page source may hold an old poster address.

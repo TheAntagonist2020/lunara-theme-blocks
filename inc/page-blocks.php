@@ -20,9 +20,11 @@ if ( ! defined( 'ABSPATH' ) ) {
  * The page blocks.
  *
  * `fields` lists the sidebar controls: key => array( label, type ), with type
- * text, textarea or toggle. An empty text field prints the section's own words.
+ * text, textarea, toggle or select. An empty text field prints the section's own
+ * words, unless a third entry says what an empty one means. The third entry of a
+ * select is the function that returns its choices, which only the editor calls.
  * `group` is the page a section belongs to; `any` is for every page but Home,
- * whose sections have their own blocks.
+ * whose sections have their own blocks. `home` offers such a block there too.
  *
  * @return array<string,array<string,mixed>>
  */
@@ -62,6 +64,21 @@ function lunara_page_block_specs() {
 			'render'      => 'lunara_section_connect_films',
 			'group'       => 'any',
 			'fields'      => array(
+				'title' => $title,
+				'copy'  => array( __( 'Introduction', 'lunara-film' ), 'textarea' ),
+			),
+		),
+		'lunara/draw-your-line'         => array(
+			'title'       => __( 'Draw Your Line', 'lunara-film' ),
+			'description' => __( 'A reader scores films with one movement of the hand, and then sees your scores on the same chart.', 'lunara-film' ),
+			'icon'        => 'chart-line',
+			'render'      => 'lunara_section_draw_line',
+			'group'       => 'any',
+			'home'        => true,
+			'panel'       => __( 'Films and words', 'lunara-film' ),
+			'fields'      => array(
+				'whose' => array( __( 'Which films', 'lunara-film' ), 'select', 'lunara_draw_line_choices' ),
+				'films' => array( __( 'Or name the films, one on each line', 'lunara-film' ), 'textarea', __( '“Thor” is every film whose title starts with Thor. “Thor (2011)” is one film.', 'lunara-film' ) ),
 				'title' => $title,
 				'copy'  => array( __( 'Introduction', 'lunara-film' ), 'textarea' ),
 			),

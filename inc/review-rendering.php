@@ -3724,6 +3724,12 @@ if ( ! function_exists( 'lunara_render_review_archive_shell' ) ) {
         // the first review is no longer the first picture on the screen.
         $wall_markup    = ! $is_director_archive && function_exists( 'lunara_render_archive_review_wall' ) ? lunara_render_archive_review_wall( (int) $lane_orders['utility'] ) : '';
         $lead_is_first  = ! $show_hero && '' === $wall_markup;
+        // 5.6.0: the page of a director opens with the line that a reader draws through the films.
+        $line_markup    = $is_director_archive && function_exists( 'lunara_render_director_line' ) ? lunara_render_director_line( (int) $lane_orders['utility'] ) : '';
+        if ( '' !== $line_markup ) {
+            $sort_options        = array(); // The line has every film in order, and a list of all scores.
+            $labels['run_title'] = __( 'More reviews', 'lunara-film' );
+        }
         $show_pagination = $is_director_archive || ( function_exists( 'lunara_reviews_archive_section_is_enabled' )
             ? lunara_reviews_archive_section_is_enabled( 'pagination' )
             : true );
@@ -3848,7 +3854,7 @@ if ( ! function_exists( 'lunara_render_review_archive_shell' ) ) {
             </section>
             <?php endif; ?>
 
-            <?php echo $wall_markup; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- lunara_render_review_wall() escapes. ?>
+            <?php echo $wall_markup . $line_markup; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- lunara_render_review_wall() and lunara_render_draw_line() escape. ?>
 
             <?php if ( $show_grid && ! empty( $sort_options ) ) : ?>
             <section class="lunara-home-section lunara-review-archive-utility lunara-review-archive-slot-utility" data-lunara-section="utility" data-lunara-site-studio-section="grid" style="order:<?php echo esc_attr( (string) $lane_orders['utility'] ); ?> !important;">

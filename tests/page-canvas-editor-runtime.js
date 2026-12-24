@@ -6,6 +6,7 @@ const source = fs.readFileSync(path.join(__dirname, '../assets/js/lunara-page-bl
 const spec = (group) => ({ title: 't', description: 'd', icon: 'i', group, fields: {} });
 const BLOCKS = {
   'lunara/home-masthead': spec('home'), 'lunara/about-hero': spec('about'), 'lunara/about-method': spec('about'), 'lunara/page-title': spec('page'), 'lunara/review-wall': spec('any'), 'lunara/connect-films': spec('any'),
+  'lunara/draw-your-line': { ...spec('any'), home: true, panel: 'Films', fields: { whose: ['Which films', 'select', { '': 'The newest', marvel: 'Marvel' }], films: ['Names', 'textarea', 'One on each line'], title: ['Title', 'text'] } },
 };
 
 function editor(canvas, saved) {
@@ -24,7 +25,7 @@ function editor(canvas, saved) {
     'core/notices': { createInfoNotice: (text, o) => state.notices.push(o), createSuccessNotice: () => {} },
   };
   const wp = {
-    element: { createElement: () => ({}) }, i18n: { __: (s) => s }, components: {}, plugins: null, blockEditor: {},
+    element: { createElement: (type, props, ...children) => ({ type, props, children }) }, i18n: { __: (s) => s }, components: { SelectControl: 'select', TextareaControl: 'textarea', TextControl: 'text', PanelBody: 'panel' }, plugins: null, blockEditor: {},
     hooks: { addFilter: (hook, ns, fn) => { state.filter = fn; } },
     data: { select: (s) => stores[s], dispatch: (s) => actions[s], subscribe: (fn) => { queueMicrotask(fn); return () => {}; }, useSelect: () => false },
     blocks: { createBlock, cloneBlock }, domReady: (fn) => fn(),
@@ -64,9 +65,18 @@ const ids = (blocks) => blocks.flatMap((b) => [b.clientId, ...ids(b.innerBlocks)
   assert(!ids(state.blocks).some((id) => start.includes(id)), 'No replaced block sits inside its own replacement; that freezes the editor.');
 
   const offered = ({ registered }) => Object.entries(registered).filter(([, s]) => s.supports.inserter).map(([n]) => n);
-  assert.deepEqual(offered(state), ['lunara/about-hero', 'lunara/about-method', 'lunara/page-title', 'lunara/review-wall', 'lunara/connect-films'], 'The inserter offers a page its own sections.');
-  assert.deepEqual(offered((await editor({}, [])).state), ['lunara/review-wall', 'lunara/connect-films'], 'An article or a template gets the blocks for any page.');
-  assert.deepEqual(offered((await editor(home, [])).state), ['lunara/home-masthead'], 'Home has its own Review Wall.');
+  assert.deepEqual(offered(state), ['lunara/about-hero', 'lunara/about-method', 'lunara/page-title', 'lunara/review-wall', 'lunara/connect-films', 'lunara/draw-your-line'], 'The inserter offers a page its own sections.');
+  assert.deepEqual(offered((await editor({}, [])).state), ['lunara/review-wall', 'lunara/connect-films', 'lunara/draw-your-line'], 'An article or a template gets the blocks for any page.');
+  assert.deepEqual(offered((await editor(home, [])).state), ['lunara/home-masthead', 'lunara/draw-your-line'], 'Home has its own Review Wall, and takes a line to draw.');
+
+  const chosen = {};
+  const sidebar = state.registered['lunara/draw-your-line'].edit({ attributes: { whose: 'marvel' }, setAttributes: (change) => Object.assign(chosen, change) }).flatMap((node) => node ? node.children : []).find((node) => node && node.type === 'panel');
+  const [whose, films, title] = sidebar.children[0];
+  assert.equal(sidebar.props.title, 'Films', 'The panel says what it holds.');
+  assert.deepEqual([whose.type, whose.props.value, JSON.stringify(whose.props.options)], ['select', 'marvel', '[{"value":"","label":"The newest"},{"value":"marvel","label":"Marvel"}]'], 'The editor chooses the films from a list.');
+  whose.props.onChange('');
+  assert.deepEqual(chosen, { whose: '' }, 'A choice changes the block.');
+  assert.deepEqual([films.props.help, films.props.placeholder, title.props.help, title.props.placeholder], ['One on each line', '', undefined, 'Uses the page’s own words'], 'A field says how to fill it, or what an empty one means.');
 
   const lifted = state.filter({ edit: () => null }, 'academy-awards/leaders');
   assert.equal(lifted.apiVersion, 3, 'A plugin block joins the iframe canvas.');

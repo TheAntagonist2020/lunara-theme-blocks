@@ -616,8 +616,8 @@
 		var scopeRoot = root || document;
 		var archive = scopeRoot.querySelector('.lunara-review-archive-page') || document.querySelector('.lunara-review-archive-page');
 		if (!archive || archive.querySelector('.lunara-archive-command-bar')) return;
-		// The Review Wall searches and orders every review, not only the cards of this page.
-		if (document.querySelector('[data-lunara-review-wall]')) return;
+		// The Review Wall searches and orders every review, not only the cards of this page. The line of a director shows every score.
+		if (document.querySelector('[data-lunara-review-wall], .lunara-review-archive-slot-line')) return;
 		var grid = archive.querySelector('.lunara-review-grid');
 		if (!grid) return;
 		var cards = Array.prototype.slice.call(grid.querySelectorAll('.lunara-review-grid-card'));
