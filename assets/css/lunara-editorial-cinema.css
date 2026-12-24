@@ -144,7 +144,6 @@ body.home .lunara-home-cinema-stage {
 
 body.home .lunara-home-cinema-stage.is-streamlined-stage {
 	grid-template-rows: minmax(0, 1fr);
-	min-height: clamp(380px, 50vh, var(--lf-hero-height, 480px));
 }
 
 body.home .lunara-home-cinema-stage.is-streamlined-stage .lunara-home-front-desk-text {
@@ -325,7 +324,7 @@ body.home .lunara-home-cinema-stage .lunara-home-front-desk-frame::after {
 	pointer-events: none;
 	background:
 		linear-gradient(90deg, rgba(5, 11, 18, 0.94) 0%, rgba(5, 11, 18, 0.72) 44%, rgba(5, 11, 18, 0.16) 78%, rgba(5, 11, 18, 0.42) 100%),
-		linear-gradient(180deg, rgba(5, 11, 18, 0.72) 0%, rgba(5, 11, 18, 0.14) 36%, rgba(5, 11, 18, 0.88) 84%, rgba(5, 11, 18, 0.98) 100%) !important;
+		linear-gradient(180deg, rgba(5, 11, 18, 0.34) 0%, rgba(5, 11, 18, 0.1) 30%, rgba(5, 11, 18, 0.84) 86%, rgba(5, 11, 18, 0.98) 100%) !important;
 }
 
 body.home .lunara-home-cinema-stage .lunara-home-front-desk-lead-media {
@@ -1823,12 +1822,6 @@ img {
 	body.home .lunara-home-masthead.is-cinema-stage .lunara-home-program-dateline-items {
 		display: none;
 	}
-	body.home .lunara-home-cinema-stage {
-		min-height: 460px;
-	}
-	body.home .lunara-home-cinema-stage.is-streamlined-stage {
-		min-height: 360px;
-	}
 }
 
 /* ---------------------------------------------------------------------------
@@ -2016,4 +2009,49 @@ body.lunara-cinema-reading-mode :is(.lunara-review-single-body, .lunara-journal-
 	}
 }
 
+/* ---------------------------------------------------------------------------
+ * The opening of Home (inc/home-opening.php prints the values). The hero takes
+ * a share of the screen, and never more than its 16:9 image can fill. A phone
+ * shows the whole height of the image anyway, so it takes less of the screen.
+ * ------------------------------------------------------------------------ */
+html body.home {
+	--lunara-home-panel-pad: clamp(min(24px, var(--lunara-panel-space, 36px)), 5vw, var(--lunara-panel-space, 36px));
+	--lunara-home-gap-now: clamp(min(24px, var(--lunara-section-space, 40px)), 4vw, var(--lunara-section-space, 40px));
+}
 
+body.home .lunara-home-masthead.lunara-home-doors .lunara-home-cinema-stage {
+	min-height: clamp(380px, calc(var(--lunara-hero-screen, 66) * 1vh), max(380px, 56.25vw));
+}
+
+@media (max-width: 820px) {
+	body.home .lunara-home-masthead.lunara-home-doors .lunara-home-cinema-stage {
+		min-height: max(340px, calc(var(--lunara-hero-screen, 66) * 0.64vh));
+		min-height: max(340px, calc(var(--lunara-hero-screen, 66) * 0.64svh));
+	}
+}
+
+body.home .lunara-home-masthead.lunara-home-doors .lunara-home-cinema-stage .lunara-home-front-desk-lead.has-image .lunara-home-front-desk-lead-media {
+	object-position: var(--lunara-hero-focus, 50% 4%) !important;
+}
+
+/* A large screen gets words that fit the size of the picture. */
+@media (min-width: 2000px) {
+	body.home .lunara-home-cinema-stage.is-streamlined-stage .lunara-home-front-desk-film {
+		font-size: clamp(4.1rem, 3.3vw, 8rem);
+	}
+	body.home .lunara-home-masthead.lunara-home-doors .is-streamlined-stage .lunara-home-front-desk-take {
+		font-size: clamp(2rem, 1.6vw, 4rem) !important;
+	}
+	body.home .lunara-home-masthead.lunara-home-doors .is-streamlined-stage .lunara-home-front-desk-copy {
+		font-size: clamp(1.15rem, 0.9vw, 2.2rem) !important;
+	}
+}
+
+html body.home :is(#primary, .lunara-front-page).lunara-front-page.lunara-front-page {
+	gap: var(--lunara-home-gap-now) !important;
+}
+
+/* The space under the hero has its own size, so no empty band stands there. */
+html body.home :is(#primary, .lunara-front-page) > .lunara-home-masthead.is-cinema-stage.lunara-home-doors {
+	margin-bottom: calc(var(--lunara-hero-gap, 0px) - var(--lunara-home-gap-now)) !important;
+}

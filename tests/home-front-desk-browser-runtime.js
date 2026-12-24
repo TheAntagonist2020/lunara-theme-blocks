@@ -25,8 +25,9 @@ const assert = (ok, message, detail) => { checks++; if (!ok) { console.error(JSO
 (async () => {
     const browser = await chromium.launch({ headless: true, executablePath });
     try {
-        for (const width of [320, 390, 640, 641, 820, 821, 1100, 1440]) {
-            const page = await browser.newPage({ viewport: { width, height: 1000 }, javaScriptEnabled: false });
+        for (const width of [320, 390, 640, 641, 820, 821, 1100, 1440, 1920, 3840]) {
+            const height = width === 3840 ? 1990 : 1000;
+            const page = await browser.newPage({ viewport: { width, height }, javaScriptEnabled: false });
             // Exercise the bundled authentic 1:1 brushed-gold 5-blade crescent-aperture PNG inside .lunara-masthead-ring-crop.is-icon-mark.
             const aperturePng = 'data:image/png;base64,' + fs.readFileSync(path.join(root, 'assets/images/lunara-film-icon-320.png')).toString('base64');
             const withLogo = masthead
@@ -64,6 +65,12 @@ const assert = (ok, message, detail) => { checks++; if (!ok) { console.error(JSO
                     }
                     return null;
                 };
+                const crop = (() => {
+                    const image = document.querySelector('.lunara-home-front-desk-lead-media');
+                    const scale = Math.max(image.offsetWidth / 1920, image.offsetHeight / 1080);
+                    const cut = 1 - image.offsetHeight / (1080 * scale);
+                    return { cropShown: 1 - cut, cropTop: cut * parseFloat(getComputedStyle(image).objectPosition.split(' ')[1]) / 100 };
+                })();
                 const film = document.querySelector('.lunara-home-front-desk-title .lunara-home-front-desk-film'), take = document.querySelector('.lunara-home-front-desk-title .lunara-home-front-desk-take');
                 const lead = r('.lunara-home-front-desk-lead');
                 const doors = [...document.querySelectorAll('.lunara-home-door')].map(e => {
@@ -87,6 +94,7 @@ const assert = (ok, message, detail) => { checks++; if (!ok) { console.error(JSO
                 const wordPrimary = document.querySelector('.lunara-masthead-word-primary');
                 const wordSecondary = document.querySelector('.lunara-masthead-word-secondary');
                 return {
+                    ...crop,
                     scroll: document.documentElement.scrollWidth,
                     masthead: r('.lunara-home-masthead'),
                     stage: r('.lunara-home-cinema-stage'),
@@ -117,7 +125,10 @@ const assert = (ok, message, detail) => { checks++; if (!ok) { console.error(JSO
             assert(Math.abs(d.masthead.width - width) <= 1, `${label}: masthead spans 100vw`, d);
             assert(d.dateline === null && Math.abs(d.stage.top - d.header.bottom) <= 1.1, `${label}: the lead story starts directly under the header, with no bar between them`, { stage: d.stage, header: d.header, dateline: d.dateline });
             assert(d.identity === null && d.coverDesk === null && d.routes === null && d.doors.length === 0, `${label}: streamlined default omits duplicate hero logo, 3-tab story switcher, and 3-photo doors wall`, { identity: d.identity, coverDesk: d.coverDesk, routes: d.routes });
-            assert(d.stage.height >= 340 && d.stage.height <= 580, `${label}: streamlined hero stays compact and balanced (${Math.round(d.stage.height)}px)`, d.stage);
+            assert(d.stage.height >= 340 && d.stage.height <= (width > 820 ? Math.max(480, Math.min(height * .66, width * .5625)) : 580) + 1, `${label}: the hero takes no more than two thirds of the screen, nor more than its 16:9 image can fill (${Math.round(d.stage.height)}px)`, d.stage);
+            // The live hero of 5.4 showed a fifth of the image on a 4K screen and began below the actor's eyes.
+            assert(d.cropTop <= .03 && d.cropShown >= .55, `${label}: the hero shows the top of the image, where heads stand, and more than half of its height`, { cropTop: d.cropTop, cropShown: d.cropShown });
+            assert(Math.abs(d.mastheadToSection) <= 1, `${label}: no empty band stands between the hero and the next section`, d.mastheadToSection);
             assert(d.emptyFrames === 0, `${label}: zero empty media frames`, d);
             assert(Math.abs(d.leadFrame.width - width) <= 1 && Math.abs(d.leadFrame.height - d.stage.height) <= 1, `${label}: lead art spans the full-bleed 100vw cinema stage`, d);
             assert(Math.abs(d.leadFrame.width - d.leadMediaWidth) <= 2, `${label}: the lead source size (100vw) matches its full-bleed frame`, d);
