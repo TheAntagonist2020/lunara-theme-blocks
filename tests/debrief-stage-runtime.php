@@ -204,6 +204,7 @@ if ( '--fixture' === ( $argv[1] ?? '' ) ) {
 			'block'   => ask( $known, 'lunara_section_debrief_stage', array( 'review' => 20, 'copy' => 'Three films, each chosen by hand.' ) ),
 			'reviews' => ask( $known + array( 'mods' => array( 'lunara_home_pairing_desk_review_id' => 20 ) ), 'lunara_render_home_pairing_desk' ),
 			'end'     => ask( $known, 'lunara_debrief_stage_end', 20 ),
+			'asks'    => ask( array_replace_recursive( site(), array( 'posts' => array( 20 => array( 'days' => 400 ) ) ) ), 'lunara_render_debrief_stage', 20, array( 'way' => 'scroll' ) ),
 		)
 	);
 	exit;
