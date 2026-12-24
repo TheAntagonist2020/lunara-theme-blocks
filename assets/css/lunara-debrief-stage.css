@@ -94,6 +94,11 @@ html body.single-review .lunara-review-single-page.lunara-review-single-page {
 	object-position: 50% 30%;
 }
 
+/* A poster has its faces above, and its title below. */
+.lunara-debrief-stage-picture.is-poster img {
+	object-position: 50% 5%;
+}
+
 .lunara-debrief-stage-words {
 	padding: 22px var(--stage-gutter) 40px;
 }
@@ -231,6 +236,7 @@ html body.single-review .lunara-review-single-page.lunara-review-single-page {
 	padding: 0 1.2em;
 	background: var(--stage-gold);
 	color: var(--stage-ground) !important;
+	text-shadow: none;
 }
 
 .lunara-debrief-stage:not(#lunara) .lunara-where .lunara-where-source {
@@ -391,6 +397,7 @@ html body.single-review .lunara-review-single-page.lunara-review-single-page {
 	margin-top: 2px;
 	color: color-mix(in srgb, var(--stage-ink) 78%, var(--stage-ground));
 	font: 500 clamp(1rem, .85rem + .4vw, 2rem)/1.15 var(--stage-display);
+	text-wrap: balance;
 	transition: color .35s;
 }
 
@@ -567,7 +574,7 @@ html body.single-review .lunara-review-single-page .lunara-debrief-stage-after a
 		position: absolute;
 		inset: 0 0 0 22%;
 		width: 78%;
-		transform: translateX(calc(var(--edge, 100%) * -1 + var(--far, 0) * -3%)) scale(1.07);
+		transform: translateX(calc(var(--back, -100%) + var(--far, 0) * -3%)) scale(1.07);
 	}
 
 	/* The lens: its blades cover the other films while it opens on the last one. */

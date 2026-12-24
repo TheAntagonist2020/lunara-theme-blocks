@@ -8,6 +8,8 @@
     const QUIET = 140;              // A reader who does not scroll for this long has stopped.
     const EDGE = 0.3;               // Where the soft edge of a companion comes to rest, from the left of the picture.
     const TRACE = 0.11;             // How far an earlier companion makes room for the next one, on a wide screen.
+    const PACE = 3.8;               // How fast the stage follows the reader. A dissolve takes most of a second, also after a quick scroll.
+    const SLOW = 2.8;               // The same for the lens.
     const LEAST = 450;              // A lower screen has no room for a picture and its words.
     const LOW = 620;                // Under this height the strip and the stars take less room.
     // The title gets smaller until the words leave room for the picture. In the end the text does too.
@@ -23,7 +25,7 @@
     /** From film to film. A film stays for most of a step, and the change takes the rest. */
     function rests(way) {
         const film = Math.floor(way);
-        return film + part(way - film, 0.3, 0.7);
+        return film + part(way - film, 0.25, 0.75);
     }
 
     /**
@@ -132,7 +134,7 @@
         const career = films.findIndex(function (film) { return film.role === 'career'; });
         let live = false, top = 0, step = 1, sizes = [], covers = [], beads = []; // What the layout gives.
         let way = 0, aim = 0, at = -1, open = 0, now = -1;                        // Where the reader is, where the stage goes, where it is, and how far it has come in.
-        let running = null, before = 0, quiet = null, glide = null, wide = true;
+        let running = null, before = 0, quiet = null, speed = 0, wide = true;
         const iris = root.dataset.lens !== undefined && career > 0 ? blades(films[career].picture) : null;
 
         /** The blades of the lens stand between the pictures and the words. */
@@ -225,7 +227,7 @@
         }
 
         function draw() {
-            const come = films.map(function (film, k) { return k ? part(at, k - 0.85, k - 0.15) : 1; });
+            const come = films.map(function (film, k) { return !k ? 1 : iris && k === career ? part(at, k - 0.95, k - 0.05) : part(at, k - 0.85, k - 0.15); });
             let dim = 0, cover = covers[0];
             films.forEach(function (film, k) {
                 const opens = iris && k === career, w = sizes[k][0], h = sizes[k][1];
@@ -234,7 +236,8 @@
                 if (k) {
                     // The soft edge of the film comes from the right. When the next film comes, it moves on a little.
                     let edge = opens ? EDGE : 1 - (1 - EDGE) * come[k];
-                    for (let next = k + 1; wide && next <= last; next += 1) edge -= TRACE * come[next];
+                    film.picture.style.setProperty('--back', (-edge * w).toFixed(1) + 'px');
+                    for (let next = k + 1; wide && next <= last; next += 1) edge -= TRACE * part(come[next], iris && next === career ? 0.85 : 0.5, 1);
                     film.picture.style.setProperty('--edge', (edge * w).toFixed(1) + 'px');
                     dim = Math.max(dim, come[k]);
                     cover += (covers[k] - covers[k - 1]) * come[k];
@@ -262,10 +265,10 @@
 
         /** The lens opens on the last film. Its blades come first, and leave the picture as it opens. */
         function turnLens(come, w, h, edge) {
-            const x = w * 0.64, y = h * 0.45, reach = Math.hypot(Math.max(x, w - x), h - y) / 0.809 * come * come, now = lens(iris.list.length, x, y, reach, -Math.PI / 2 - (1 - come) * 2.2, Math.hypot(w, h));
+            const x = w * 0.64, y = h * 0.45, reach = Math.hypot(Math.max(x, w - x), h - y) / 0.809 * Math.pow(clamp((come - 0.12) / 0.88, 0, 1), 1.4), now = lens(iris.list.length, x, y, reach, -Math.PI / 2 - (1 - come) * 2.2, Math.hypot(w, h));
             films[career].picture.style.clipPath = come < 1 ? 'polygon(' + points(now.hole.map(function (point) { return [point[0] - edge, point[1]]; }), 'px') + ')' : '';
             iris.svg.style.visibility = come && come < 1 ? '' : 'hidden';
-            iris.svg.style.opacity = part(come, 0, 0.3);
+            iris.svg.style.opacity = part(come, 0, 0.12);
             iris.list.forEach(function (blade, k) {
                 const light = now.blades[k].light;
                 blade.shape.setAttribute('points', points(now.blades[k].shape, ''));
@@ -278,15 +281,13 @@
             running = null;
             before = time;
             if (!live) return;
-            if (glide) {
-                const t = clamp((time - (glide.start = glide.start || time)) / glide.time, 0, 1);
-                at = glide.from + (glide.to - glide.from) * part(t, 0, 1);
-                if (t === 1) glide = null;
-            } else {
-                at = Math.abs(aim - at) < 0.002 ? aim : at + (aim - at) * (1 - Math.exp(-passed / 90));
-            }
+            // A soft start and a soft end, and no turn back: the stage follows the reader like a camera on wheels.
+            const pace = iris && Math.max(at, aim) > last - 1 ? SLOW : PACE, seconds = passed / 1000, left = at - aim, push = (speed + pace * left) * seconds, fall = Math.exp(-pace * seconds);
+            at = aim + (left + push) * fall;
+            speed = (speed - pace * push) * fall;
+            if (Math.abs(aim - at) < 0.002 && Math.abs(speed) < 0.02) { at = aim; speed = 0; }
             draw();
-            if (glide || at !== aim) run();
+            if (at !== aim) run();
         }
         function run() { if (running === null) running = context.frame(tick); }
 
@@ -297,7 +298,6 @@
                 window.scrollTo({ top: window.scrollY + root.getBoundingClientRect().top - top + step * k, behavior: 'smooth' });
                 return;
             }
-            glide = { from: at, to: k, time: 700 + 350 * Math.min(2, Math.abs(k - at)) };
             aim = k;
             run();
         }
