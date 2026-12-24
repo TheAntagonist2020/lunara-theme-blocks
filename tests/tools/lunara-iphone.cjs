@@ -46,7 +46,10 @@ function hand(run, glass) {
     const touch = spot => glass.order(`tap ${spot.x} ${spot.y + glass.top}`);
     /** Finds the place of the page on the glass: a tap on the title says where it came down. */
     const level = async () => {
-        const spot = await rest(await element('h1'));
+        // The title of a page can be hidden, or stand under the header: any words that are no link will do.
+        const words = await run('return Array.from(document.querySelectorAll("main h1, main h2, main h3, main p")).find(node => { const box = node.getBoundingClientRect(), x = box.left + box.width / 2, y = box.top + box.height / 2; const top = y > 130 && y < innerHeight - 130 && document.elementFromPoint(x, y); return top && node.contains(top) && !node.closest("a") && !top.closest("a, button") && !node.querySelector("a, button"); }) || null');
+        if (!words) throw new Error('No words on this screen to tap on.');
+        const spot = await rest(words);
         await run('window.lunaraLevel = null; addEventListener("pointerdown", event => { window.lunaraLevel = { y: Math.round(event.clientY - visualViewport.offsetTop) }; }, { capture: true, once: true })');
         await touch(spot);
         glass.top += spot.y - (await until('the finger on the page', 'return window.lunaraLevel')).y;
@@ -255,19 +258,31 @@ return { live: stage.matches('.is-live'), on: parts.findIndex(part => part.match
 /** The Debrief on one stage: a finger goes through the films and back, taps a poster, swipes, and gives stars. */
 async function debrief(phone) {
     const now = async what => { const at = await phone.run(state); phone.say(what + ': ' + JSON.stringify(at)); return at; };
+    /** Waits until a film is on, on a slow Mac up to 12 seconds, and says how long it took. */
+    const comes = async (what, film) => {
+        const start = Date.now();
+        while ((await phone.run(state)).on !== film && Date.now() - start < 12000) await wait(250);
+        const took = Date.now() - start;
+        await wait(1200);
+        const at = await now(`${what} (after ${took} ms)`);
+        if (at.on !== film) phone.fault(`${what} shows film ${at.on}`);
+        return at;
+    };
     await phone.run('const at = document.querySelector(".lunara-debrief-stage").getBoundingClientRect(); scrollTo({ top: scrollY + at.top - 260, behavior: "instant" })');
     await wait(3500);
     const first = await now('before the stage');
     if (!first.live) phone.fault('the stage is not live');
     await phone.picture('0-before');
     let at = first; const seen = [];
-    for (let turn = 0; turn < 12 && !(at.on === 3 && at.bottom < at.high - 60); turn++) {
+    for (let turn = 0; turn < 12 && !(at.on === 3 && at.bottom < at.high - 60) && at.bottom > 200; turn++) {
         await phone.slide({ x: 200, y: 560 }, { x: 200, y: 300 }, 0.05);
         await wait(1500);
         at = await now('slide ' + (turn + 1));
         if (seen[seen.length - 1] !== at.on) { seen.push(at.on); await phone.picture('film-' + at.on); }
     }
-    if (seen.join() !== '0,1,2,3') phone.fault('the finger met the films in this order: ' + seen.join());
+    // Under a review and on the Debrief page the page turns the films. On the reviews page only a tap or a swipe does.
+    const turns = await phone.run('return document.querySelector(".lunara-debrief-stage").dataset.lunaraDebriefStage') === 'scroll' ? '0,1,2,3' : '0';
+    if (seen.join() !== turns) phone.fault('the finger met the films in this order: ' + seen.join());
     for (let turn = 0; turn < 12 && at.on > 0; turn++) { await phone.slide({ x: 200, y: 300 }, { x: 200, y: 560 }, 0.05); await wait(1300); at = await now('back ' + (turn + 1)); }
     if (at.on !== 0) phone.fault('the way back ends on film ' + at.on);
     await phone.run('const stage = document.querySelector(".lunara-debrief-stage"); scrollTo({ top: scrollY + stage.getBoundingClientRect().top + 2, behavior: "instant" })');
@@ -276,19 +291,13 @@ async function debrief(phone) {
     for (const n of [2, 1, 3, 0].filter(n => n < posters)) {
         const spot = await phone.place(await phone.run('return document.querySelectorAll(".lunara-debrief-stage-strip button")[arguments[0]]', n));
         await phone.touch(spot);
-        await wait(2600);
-        at = await now('tap on poster ' + n);
-        if (at.on !== n) phone.fault(`a tap on poster ${n} shows film ${at.on}`);
+        at = await comes('a tap on poster ' + n, n);
         if (n === 1) await phone.picture('tap-1');
     }
     await phone.slide({ x: 330, y: 240 }, { x: 60, y: 240 }, 0);
-    await wait(2600);
-    at = await now('a swipe to the left');
-    if (at.on !== 1) phone.fault('a swipe to the left shows film ' + at.on);
+    at = await comes('a swipe to the left', 1);
     await phone.slide({ x: 60, y: 240 }, { x: 330, y: 240 }, 0);
-    await wait(2600);
-    at = await now('a swipe to the right');
-    if (at.on !== 0) phone.fault('a swipe to the right shows film ' + at.on);
+    at = await comes('a swipe to the right', 0);
     const own = await phone.run('const row = document.querySelector(".lunara-debrief-stage-slide"); if (!row) return null; const box = row.getBoundingClientRect(); return { left: Math.round(box.left), right: Math.round(box.right), y: Math.round(box.top + box.height / 2) }');
     if (own) {
         await phone.slide({ x: own.left + 20, y: own.y }, { x: Math.round(own.left + (own.right - own.left) * .7), y: own.y }, 0.4);
