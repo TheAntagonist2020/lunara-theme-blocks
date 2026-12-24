@@ -137,6 +137,9 @@ function lunara_site_editor_templates() {
 		'single-person'   => $whole,
 		'archive-movie'   => $whole,
 		'archive-person'  => $whole,
+		'single-lunara_oscar_pick'     => $whole,
+		'archive-lunara_oscar_pick'    => $whole,
+		'taxonomy-oscar_pick_category' => $whole,
 		'archive'         => $whole,
 		'search'          => $whole,
 		'404'             => $whole,
@@ -179,6 +182,9 @@ function lunara_site_editor_template_names( $types ) {
 		'archive-journal' => array( __( 'Journal page', 'lunara-film' ), __( 'The list of all Journal articles.', 'lunara-film' ) ),
 		'archive-movie'   => array( __( 'Film Index', 'lunara-film' ), __( 'The list of all films.', 'lunara-film' ) ),
 		'archive-person'  => array( __( 'Talent list', 'lunara-film' ), __( 'The list of all people.', 'lunara-film' ) ),
+		'single-lunara_oscar_pick'     => array( __( 'Oscar prediction', 'lunara-film' ), __( 'One Oscar prediction, with its picture over the whole screen.', 'lunara-film' ) ),
+		'archive-lunara_oscar_pick'    => array( __( 'Oscar predictions', 'lunara-film' ), __( 'The wall of all Oscar predictions.', 'lunara-film' ) ),
+		'taxonomy-oscar_pick_category' => array( __( 'Oscar predictions of a race', 'lunara-film' ), __( 'The same wall for one race.', 'lunara-film' ) ),
 	);
 	foreach ( $names as $slug => $name ) {
 		$types[ $slug ] = array(

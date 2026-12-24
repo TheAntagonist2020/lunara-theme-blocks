@@ -1,0 +1,878 @@
+/*
+ * The pages of the Oscar predictions (5.13.0): one wall of pictures with every call,
+ * and a page for each call with its picture over the whole screen.
+ *
+ * A picture covers its place around the point that must stay in view. Each image has
+ * three numbers for that: its shape (--r, width through height) and the point (--x
+ * from the left and --y from the top, from 0 to 1).
+ */
+.lunara-calls {
+	--calls-ground: var(--lunara-canvas-bg, #050b12);
+	--calls-ink: var(--lunara-canvas-heading, #f4efe3);
+	--calls-muted: var(--lunara-canvas-body, #c3cbd4);
+	--calls-gold: var(--lunara-canvas-accent, #e0c481);
+	--calls-line: color-mix(in srgb, var(--calls-ink) 22%, transparent);
+	--calls-shade: color-mix(in srgb, var(--calls-ground) 88%, transparent);
+	--calls-ui: var(--lunara-font-ui, "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif);
+	--calls-display: var(--lunara-font-display, Georgia, serif);
+	--calls-serif: var(--lunara-font-body, Georgia, serif);
+	--calls-gutter: max(16px, 4vw, env(safe-area-inset-left), env(safe-area-inset-right));
+	--calls-soft: cubic-bezier(.2, .7, .2, 1);
+	position: relative;
+	box-sizing: border-box;
+	background: var(--calls-ground);
+	color: var(--calls-ink);
+}
+
+/* The dark ground goes on to the footer. */
+.lunara-calls + *,
+body:has(.lunara-calls) .lunara-footer {
+	margin-top: 0;
+}
+
+.lunara-calls *,
+.lunara-calls *::before,
+.lunara-calls *::after {
+	box-sizing: border-box;
+}
+
+.lunara-calls :is(h1, h2, p, ul, b) {
+	margin: 0;
+	padding: 0;
+	letter-spacing: 0;
+	text-transform: none;
+}
+
+.lunara-calls a:not(#lunara) { /* The theme gives every link the gold. Here it is the accent. */
+	color: inherit !important;
+	font-family: inherit;
+	text-decoration: none;
+	-webkit-tap-highlight-color: transparent;
+}
+
+.lunara-calls a:focus-visible {
+	outline: 3px solid var(--calls-gold);
+	outline-offset: 3px;
+}
+
+.lunara-calls :is(.lunara-calls-tile img, .lunara-call-picture) {
+	--wide: max(100cqw, 100cqh * var(--r));
+	--high: max(100cqh, 100cqw / var(--r));
+	position: absolute;
+	inset: 0;
+	display: block;
+	width: 100%;
+	height: 100%;
+	max-width: none;
+	margin: 0;
+	border: 0;
+	border-radius: 0;
+	object-fit: cover;
+	object-position: 50% 30%;
+	object-position:
+		clamp(100cqw - var(--wide), 50cqw - var(--x) * var(--wide), 0px)
+		clamp(100cqh - var(--high), var(--sight, 40) * 1cqh - var(--y) * var(--high), 0px);
+}
+
+/* ---- The head of the wall ---- */
+
+.lunara-calls-head,
+.lunara-calls-year-head {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: 0 clamp(16px, 2.4vw, 56px);
+	padding: 0 var(--calls-gutter);
+}
+
+.lunara-calls-head {
+	row-gap: 6px;
+	padding-top: clamp(20px, 2.2vw, 56px);
+}
+
+.lunara-calls .lunara-calls-head .lunara-calls-title {
+	color: var(--calls-ink);
+	font: 500 clamp(2.375rem, 1.35rem + 3.6vw, 7.5rem)/1.04 var(--calls-display);
+	text-wrap: balance;
+}
+
+.lunara-calls .lunara-calls-ways {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0 clamp(18px, 1.8vw, 40px);
+	color: var(--calls-ink);
+	font: 500 clamp(1rem, .9rem + .3vw, 1.5rem)/1.2 var(--calls-ui);
+}
+
+.lunara-calls :is(.lunara-calls-ways, .lunara-call-links) a:not(#lunara) {
+	display: inline-flex;
+	align-items: center;
+	gap: .5em;
+	min-width: 44px;
+	min-height: 44px;
+	text-decoration: underline;
+	text-decoration-color: var(--calls-line);
+	text-decoration-thickness: 1px;
+	text-underline-offset: .35em;
+	transition: text-decoration-color .3s ease;
+}
+
+.lunara-calls a.lunara-calls-button:not(#lunara) {
+	display: inline-flex;
+	align-items: center;
+	min-height: 44px;
+	padding: .3em 1.15em;
+	background: var(--calls-gold);
+	color: var(--calls-ground) !important;
+	font: 600 clamp(1rem, .9rem + .3vw, 1.5rem)/1.2 var(--calls-ui);
+	text-decoration: none;
+}
+
+.lunara-calls-year {
+	position: relative;
+	scroll-margin-top: 0;
+}
+
+.lunara-calls-year-head {
+	padding-block: clamp(14px, 1.3vw, 32px) clamp(10px, .9vw, 22px);
+}
+
+.lunara-calls-year + .lunara-calls-year .lunara-calls-year-head {
+	padding-top: clamp(48px, 6vw, 140px);
+}
+
+.lunara-calls .lunara-calls-year-head h2 {
+	color: var(--calls-ink);
+	font: 500 clamp(1.375rem, 1.05rem + 1.15vw, 3rem)/1.15 var(--calls-display);
+}
+
+.lunara-calls .lunara-calls-year-head p,
+.lunara-calls .lunara-calls-none {
+	color: var(--calls-muted);
+	font: 400 clamp(1rem, .9rem + .35vw, 1.625rem)/1.3 var(--calls-serif);
+}
+
+.lunara-calls .lunara-calls-none {
+	padding: 24px var(--calls-gutter) 40vh;
+}
+
+/* ---- The wall ---- */
+
+.lunara-calls .lunara-calls-wall {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	list-style: none;
+}
+
+.lunara-calls .lunara-calls-wall > li {
+	min-width: 0;
+	margin: 0;
+	padding: 0;
+	aspect-ratio: 4 / 5;
+}
+
+.lunara-calls .lunara-calls-wall > li::before,
+.lunara-calls .lunara-calls-wall > li::marker {
+	content: none;
+}
+
+@media (max-width: 599px) {
+	.lunara-calls .lunara-calls-wall > .one-wide {
+		grid-column: 1 / -1;
+		aspect-ratio: 3 / 2.1;
+	}
+}
+
+@media (min-width: 600px) {
+	.lunara-calls .lunara-calls-wall > li {
+		aspect-ratio: 3 / 2;
+	}
+}
+
+@media (min-width: 600px) and (max-width: 899px) {
+	.lunara-calls .lunara-calls-wall > .two-wide {
+		grid-column: 1 / -1;
+		aspect-ratio: 16 / 9;
+	}
+}
+
+@media (min-width: 900px) {
+	.lunara-calls .lunara-calls-wall {
+		grid-template-columns: repeat(12, minmax(0, 1fr));
+	}
+}
+
+@media (min-width: 900px) and (max-width: 1799px) {
+	.lunara-calls .lunara-calls-wall > :is(.mid-3, .mid-by-2) { grid-column: span 4; }
+	.lunara-calls .lunara-calls-wall > .mid-2 { grid-column: span 6; aspect-ratio: 16 / 9; }
+	.lunara-calls .lunara-calls-wall > .mid-1 { grid-column: span 12; aspect-ratio: 2.35; }
+	.lunara-calls .lunara-calls-wall > .mid-lead-2 { grid-column: span 8; grid-row: span 2; aspect-ratio: auto; }
+}
+
+@media (min-width: 1800px) {
+	.lunara-calls .lunara-calls-wall > :is(.big-4, .big-by-4) { grid-column: span 3; }
+	.lunara-calls .lunara-calls-wall > :is(.big-3, .big-by-2) { grid-column: span 4; }
+	.lunara-calls .lunara-calls-wall > .big-2 { grid-column: span 6; aspect-ratio: 16 / 9; }
+	.lunara-calls .lunara-calls-wall > .big-1 { grid-column: span 12; aspect-ratio: 2.35; }
+	.lunara-calls .lunara-calls-wall > .big-lead-4 { grid-column: span 6; grid-row: span 2; aspect-ratio: auto; }
+	.lunara-calls .lunara-calls-wall > .big-lead-2 { grid-column: span 8; grid-row: span 2; aspect-ratio: auto; }
+}
+
+.lunara-calls a.lunara-calls-tile:not(#lunara) {
+	container: lunara-tile / size;
+	position: relative;
+	display: block;
+	width: 100%;
+	height: 100%;
+	overflow: hidden;
+	overflow: clip; /* No place to scroll, so a picture can follow the scroll of the page. */
+	isolation: isolate;
+}
+
+.lunara-calls a.lunara-calls-tile:not(#lunara):focus-visible {
+	z-index: 1;
+	outline-offset: -3px;
+}
+
+.lunara-calls .lunara-calls-tile img {
+	opacity: .9 !important; /* The theme shows a lazy picture with an opacity of its own. */
+	transition: transform 1.2s var(--calls-soft), opacity .6s ease, filter .6s ease;
+}
+
+.lunara-calls-tile::before {
+	content: "";
+	position: absolute;
+	z-index: 1;
+	inset: 0;
+	background: linear-gradient(to top, rgb(4 9 15 / .94) 0, rgb(4 9 15 / .74) 26%, rgb(4 9 15 / .3) 54%, transparent 80%);
+	transition: opacity .6s ease;
+}
+
+.lunara-calls-words {
+	position: absolute;
+	z-index: 2;
+	inset: auto 0 0;
+	display: grid;
+	justify-items: start;
+	padding: clamp(12px, 4.4cqw, 44px);
+	color: var(--calls-ink);
+	transition: transform .7s var(--calls-soft);
+}
+
+.lunara-calls .lunara-calls-race {
+	color: var(--calls-gold);
+	font: 600 clamp(.8125rem, 1.4cqw + .55rem, 1.5rem)/1.25 var(--calls-ui);
+}
+
+.lunara-calls .lunara-calls-name {
+	margin-top: .12em;
+	color: var(--calls-ink);
+	font: 500 clamp(1.25rem, 7.2cqw, 5.5rem)/1.06 var(--calls-display);
+	text-wrap: balance;
+	overflow-wrap: break-word;
+}
+
+.lunara-calls-under {
+	margin-top: .3em;
+	color: var(--calls-muted);
+	font: 400 clamp(.875rem, 1.7cqw + .5rem, 1.75rem)/1.3 var(--calls-serif);
+}
+
+/* A dot stands between 2 parts of a line. Where a part starts a new line, its dot is
+   in the strip at the left that is cut away. */
+.lunara-calls :is(.lunara-calls-under, .lunara-call-under) {
+	display: flex;
+	flex-wrap: wrap;
+	margin-left: -1.1em;
+	clip-path: inset(-.2em -1em -.2em 1.1em);
+}
+
+.lunara-calls :is(.lunara-calls-under, .lunara-call-under) > span {
+	position: relative;
+	padding-left: 1.1em;
+}
+
+.lunara-calls :is(.lunara-calls-under, .lunara-call-under) > span::before {
+	content: "·";
+	position: absolute;
+	left: .42em;
+	color: var(--calls-muted);
+}
+
+.is-won .lunara-calls-status {
+	color: var(--calls-gold);
+}
+
+.lunara-calls .is-lost img {
+	filter: saturate(.35);
+}
+
+/* The sentence of the call waits under the name. */
+.lunara-calls-note {
+	display: grid;
+	grid-template-rows: 0fr;
+	max-width: 46em;
+	color: var(--calls-ink);
+	font: 400 clamp(.9375rem, 1.5cqw + .5rem, 1.625rem)/1.42 var(--calls-serif);
+	opacity: .01;
+	transition: grid-template-rows .7s var(--calls-soft), opacity .5s ease;
+}
+
+.lunara-calls-note > span {
+	min-height: 0;
+	overflow: hidden;
+}
+
+.lunara-calls-note > span::before {
+	content: "";
+	display: block;
+	height: .55em;
+}
+
+/* The large tile has room for it from the start. */
+@container lunara-tile (min-width: 760px) {
+	.lunara-calls-note {
+		grid-template-rows: 1fr;
+		opacity: 1;
+	}
+}
+
+@media (hover: hover) and (pointer: fine) {
+	.lunara-calls .lunara-calls-wall:has(.lunara-calls-tile:hover) .lunara-calls-tile:not(:hover) img {
+		opacity: .42 !important;
+	}
+
+	.lunara-calls .lunara-calls-tile:hover img {
+		opacity: 1 !important;
+		transform: scale(1.05);
+	}
+
+	.lunara-calls-tile:hover .lunara-calls-note {
+		grid-template-rows: 1fr;
+		opacity: 1;
+		transition-delay: .12s;
+	}
+}
+
+.lunara-calls-tile:focus-visible .lunara-calls-note {
+	grid-template-rows: 1fr;
+	opacity: 1;
+}
+
+/* A picture comes a little nearer than it is, and settles while the page moves. */
+@media (prefers-reduced-motion: no-preference) {
+	@supports (animation-timeline: view()) {
+		.lunara-calls .lunara-calls-tile img {
+			animation: lunara-calls-settle linear both;
+			animation-timeline: view();
+			animation-range: entry 0% cover 55%;
+		}
+	}
+}
+
+@keyframes lunara-calls-settle {
+	from { scale: 1.16; }
+	to { scale: 1; }
+}
+
+/* ---- The page of one call ---- */
+
+.lunara-call {
+	--call-high: max(calc(100svh - 67px), 520px);
+}
+
+.lunara-call-stage {
+	position: relative;
+}
+
+.lunara-call-screen {
+	container: lunara-screen / size;
+	position: sticky;
+	top: 0;
+	height: var(--call-high);
+	overflow: hidden;
+	overflow: clip;
+	background: var(--calls-ground);
+}
+
+.lunara-calls .lunara-call-picture {
+	opacity: 1 !important;
+}
+
+.lunara-call-shade {
+	position: absolute;
+	inset: 0;
+	background:
+		linear-gradient(to bottom, rgb(4 9 15 / .55), transparent 18%),
+		linear-gradient(to bottom, transparent calc(var(--shade) - 46%), rgb(5 11 18 / .3) calc(var(--shade) - 30%), rgb(5 11 18 / .84) calc(var(--shade) - 12%), var(--calls-ground) calc(var(--shade) - .5%));
+}
+
+.lunara-call-front {
+	position: relative;
+	z-index: 1;
+	touch-action: pan-y pinch-zoom; /* Up and down is for the page. A finger to the side brings the next call. */
+	translate: var(--held, 0) 0;
+	transition: translate .45s var(--calls-soft);
+	display: grid;
+	min-height: var(--call-high);
+	margin-top: calc(-1 * var(--call-high));
+	padding: 0 var(--calls-gutter);
+	--picture: min(var(--call-high) * .38, 200px); /* On a small phone the page is a little longer, so that the words never cover the face. */
+	grid-template: "all all" minmax(var(--picture), 1fr) "name name" auto "under under" auto "poster note" auto "links links" auto "turns turns" auto / 104px minmax(0, 1fr);
+	column-gap: 16px;
+}
+
+.lunara-call.is-long .lunara-call-front {
+	grid-template: "all all" minmax(var(--picture), 1fr) "name name" auto "poster under" auto "poster links" auto "turns turns" auto / 104px minmax(0, 1fr);
+}
+
+/* The words beside the poster stand together, at its middle. */
+.lunara-call.is-long .lunara-call-under {
+	align-self: end;
+}
+
+.lunara-call.is-long .lunara-call-links {
+	align-self: start;
+}
+
+.lunara-call-words {
+	display: contents;
+}
+
+.lunara-calls a.lunara-call-all:not(#lunara) {
+	grid-area: all;
+	align-self: start;
+	justify-self: start;
+	display: inline-flex;
+	align-items: center;
+	min-height: 48px;
+	font: 500 clamp(.9375rem, .85rem + .25vw, 1.375rem)/1.2 var(--calls-ui);
+	text-shadow: 0 0 12px rgb(4 9 15 / .8);
+}
+
+.lunara-call-all::before {
+	content: "";
+	width: .62em;
+	height: .62em;
+	margin: 0 .7em 0 .15em;
+	border: solid currentcolor;
+	border-width: 0 0 2px 2px;
+	transform: rotate(45deg);
+	transition: transform .4s var(--calls-soft);
+}
+
+.lunara-call h1 {
+	grid-area: name;
+	color: var(--calls-ink);
+}
+
+.lunara-calls .lunara-call-race {
+	display: block;
+	color: var(--calls-gold);
+	font: 600 clamp(1.0625rem, min(1.5vw, 2.6vh), 2.25rem)/1.25 var(--calls-ui);
+}
+
+.lunara-calls .lunara-call-name {
+	display: block;
+	margin-top: .06em;
+	font: 500 clamp(1.75rem, min((100vw - 2 * var(--calls-gutter)) / var(--letters) * 1.7, 9vh), 3.5rem)/1.02 var(--calls-display);
+	letter-spacing: -.012em;
+	text-wrap: balance;
+	overflow-wrap: break-word;
+}
+
+.lunara-calls .lunara-call-under {
+	grid-area: under;
+	margin-top: .5em;
+	color: var(--calls-ink);
+	font: 400 clamp(1.0625rem, min(1.7vw, 3vh), 2.625rem)/1.3 var(--calls-serif);
+}
+
+.lunara-call-status {
+	color: var(--calls-muted);
+}
+
+.lunara-call-status.is-won {
+	color: var(--calls-gold);
+}
+
+.lunara-calls .lunara-call-poster {
+	grid-area: poster;
+	display: block;
+	width: 100%;
+	height: auto;
+	aspect-ratio: 2 / 3;
+	margin: 14px 0 0;
+	border-radius: 0;
+	object-fit: contain;
+	opacity: 1 !important;
+	box-shadow: 0 10px 40px rgb(0 0 0 / .5);
+}
+
+.lunara-call-note {
+	grid-area: note;
+	margin-top: 12px;
+}
+
+.lunara-calls .lunara-call-note p {
+	color: var(--calls-ink);
+	font: 400 clamp(1rem, min(1.35vw, 2.4vh), 2rem)/1.46 var(--calls-serif);
+	text-align: left;
+}
+
+.lunara-calls .lunara-call-links {
+	grid-area: links;
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0 clamp(18px, 2vw, 44px);
+	margin-top: 8px;
+	color: var(--calls-ink);
+	font: 500 clamp(.9375rem, min(1.2vw, 2.1vh), 1.75rem)/1.2 var(--calls-ui);
+}
+
+.lunara-calls .lunara-call-links .lunara-stars {
+	color: var(--calls-gold);
+	font-size: 1em;
+	letter-spacing: .04em;
+}
+
+.lunara-call:not(.is-long) .lunara-call-links:empty {
+	display: none;
+}
+
+.lunara-calls .lunara-call-photo {
+	display: none; /* A phone has it at the top. */
+	grid-area: photo;
+	height: auto;
+	border-radius: 0;
+	opacity: 1 !important;
+}
+
+.lunara-call-turns {
+	grid-area: turns;
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	margin-top: 12px;
+	border-top: 1px solid var(--calls-line);
+}
+
+.lunara-calls .lunara-call-turns a:not(#lunara) {
+	display: grid;
+	align-content: center;
+	min-height: 64px;
+	padding: 10px 0 12px;
+	transition: transform .5s var(--calls-soft);
+}
+
+.lunara-call-turns .is-next {
+	text-align: right;
+}
+
+.lunara-calls .lunara-call-turns span {
+	color: var(--calls-muted);
+	font: 500 clamp(.8125rem, .75rem + .2vw, 1.125rem)/1.3 var(--calls-ui);
+}
+
+.lunara-calls .lunara-call-turns b {
+	color: var(--calls-ink);
+	font: 500 clamp(1.0625rem, .9rem + .6vw, 2rem)/1.2 var(--calls-display);
+}
+
+/* The text comes up over the picture, which stays where it is. */
+.lunara-call-text {
+	position: relative;
+	z-index: 1;
+	padding: clamp(32px, 5vw, 110px) var(--calls-gutter) clamp(48px, 7vw, 150px);
+	background: linear-gradient(to bottom, rgb(5 11 18 / 0), rgb(5 11 18 / .9) clamp(90px, 9vw, 200px));
+}
+
+.lunara-call-text > * {
+	max-width: 34em;
+}
+
+.lunara-calls .lunara-call-text :is(p, li) {
+	color: var(--calls-ink);
+	font: 400 clamp(1.125rem, .98rem + .55vw, 2rem)/1.62 var(--calls-serif);
+	text-align: left;
+}
+
+.lunara-calls .lunara-call-text p + p {
+	margin-top: 1em;
+}
+
+.lunara-calls .lunara-call-text h2 {
+	max-width: 24em;
+	margin: 1.4em 0 .5em;
+	color: var(--calls-ink);
+	font: 500 clamp(1.5rem, 1.2rem + 1.1vw, 3.25rem)/1.15 var(--calls-display);
+	text-wrap: balance;
+}
+
+.lunara-calls .lunara-call-text h2:first-child {
+	margin-top: 0;
+}
+
+.lunara-calls .lunara-call-text :is(b, strong, em, i) {
+	color: inherit;
+	font-size: inherit;
+}
+
+.lunara-call > .lunara-calls-year {
+	background: var(--calls-ground);
+	padding-top: clamp(20px, 2.4vw, 56px);
+}
+
+@media (max-width: 899px) {
+	.lunara-call-screen {
+		--sight: 27; /* The face stands in the upper part, over the words. */
+		--shown: 68cqh;
+		--shade: 68%; /* The same height, for the shade. */
+	}
+
+	/* The call's own picture is here, and never much larger than it is. */
+	.lunara-call.has-photo .lunara-call-screen {
+		--shown: min(68cqh, var(--tall) * 1.15px);
+		--shade: min(68%, var(--tall) * 1.15px);
+	}
+
+	.lunara-calls .lunara-call-screen .lunara-call-picture {
+		--high: max(var(--shown), 100cqw / var(--r));
+		--wide: max(100cqw, var(--shown) * var(--r));
+		height: var(--shown);
+		object-position:
+			clamp(100cqw - var(--wide), 50cqw - var(--x) * var(--wide), 0px)
+			clamp(var(--shown) - var(--high), var(--sight) * 1cqh - var(--y) * var(--high), 0px);
+	}
+
+	.lunara-calls.has-photo .lunara-call-screen .lunara-call-picture {
+		--r: var(--photo-r) !important;
+		--x: var(--photo-x) !important;
+		--y: var(--photo-y) !important;
+	}
+}
+
+/* A tablet has room for a larger poster and larger words. */
+@media (min-width: 600px) and (max-width: 899px) and (min-height: 700px) {
+	.lunara-call-front,
+	.lunara-call.is-long .lunara-call-front {
+		grid-template-columns: 168px minmax(0, 1fr);
+		column-gap: 24px;
+	}
+
+	.lunara-calls .lunara-call-name {
+		font-size: clamp(3rem, min((100vw - 2 * var(--calls-gutter)) / var(--letters) * 1.7, 9vh), 6rem);
+	}
+
+	.lunara-calls .lunara-call-note p {
+		font-size: 1.25rem;
+	}
+}
+
+@media (min-width: 900px) {
+	.lunara-call-screen {
+		--sight: 32;
+	}
+
+	.lunara-call-shade {
+		background:
+			linear-gradient(to bottom, rgb(4 9 15 / .5), transparent 16%),
+			radial-gradient(ellipse 78% 86% at 0 100%, rgb(4 9 15 / .86) 20%, rgb(4 9 15 / .5) 58%, transparent),
+			linear-gradient(to top, rgb(4 9 15 / .95) 0, rgb(4 9 15 / .78) 14%, rgb(4 9 15 / .3) 44%, transparent 66%);
+	}
+
+	/* No picture is large enough: its colors fill the page, and it stands beside the words. */
+	.lunara-calls .is-soft .lunara-call-picture {
+		filter: blur(3vw) saturate(1.15);
+		scale: 1.15;
+	}
+
+	.lunara-call-front,
+	.lunara-call.is-long .lunara-call-front {
+		grid-template: "all all all" 1fr "poster words photo" auto "turns turns turns" auto / clamp(140px, min(15.5vw, 27vh), 460px) minmax(0, 1fr) auto;
+		column-gap: clamp(24px, 2.6vw, 64px);
+		align-items: end;
+	}
+
+	.lunara-call-words {
+		grid-area: words;
+		display: block;
+	}
+
+	.lunara-calls .lunara-call-name {
+		font-size: clamp(2.75rem, min(7.4vw, 13.5vh), 13rem);
+		line-height: 1;
+	}
+
+	.lunara-calls .lunara-call-name.is-long {
+		font-size: clamp(2.375rem, min(5.7vw, 11vh), 10rem);
+	}
+
+	.lunara-calls .lunara-call-poster {
+		margin: 0;
+	}
+
+	.lunara-call-note {
+		max-width: 38em;
+		margin-top: clamp(10px, .9vw, 22px);
+	}
+
+	.lunara-calls .lunara-call-note p {
+		max-width: 38em;
+	}
+
+	.lunara-calls .lunara-call-links {
+		margin-top: clamp(4px, .5vw, 14px);
+		margin-bottom: -10px; /* The words end where the poster ends. */
+	}
+
+	.lunara-calls .lunara-call-photo {
+		display: block;
+		width: min(clamp(260px, 32vw, 1000px), var(--w) * 1px); /* Never larger than it is. */
+		margin: 0;
+		box-shadow: 0 10px 40px rgb(0 0 0 / .5);
+	}
+
+	.lunara-calls .lunara-call-photo.is-tall {
+		width: auto;
+		height: min(clamp(240px, 46vh, 700px), var(--w) / var(--r) * 1px);
+	}
+
+	.lunara-call-turns {
+		margin-top: clamp(20px, 3.4vh, 56px);
+	}
+
+	.lunara-call-text > * {
+		margin-inline-start: calc(clamp(140px, min(15.5vw, 27vh), 460px) + clamp(24px, 2.6vw, 64px));
+	}
+}
+
+@media (min-width: 1021px) {
+	.lunara-call-screen {
+		top: 67px; /* The header stays on the screen. */
+	}
+
+	.lunara-calls-year {
+		scroll-margin-top: 67px;
+	}
+}
+
+@media (hover: hover) and (pointer: fine) {
+	.lunara-calls :is(.lunara-calls-ways, .lunara-call-links) a:not(#lunara):hover {
+		text-decoration-color: var(--calls-gold);
+	}
+
+	.lunara-calls .lunara-call-all:hover::before {
+		transform: translateX(-.3em) rotate(45deg);
+	}
+
+	.lunara-calls .lunara-call-turns a.is-prev:not(#lunara):hover {
+		transform: translateX(-8px);
+	}
+
+	.lunara-calls .lunara-call-turns a.is-next:not(#lunara):hover {
+		transform: translateX(8px);
+	}
+}
+
+/* ---- The movement of a page ---- */
+
+/* The words follow the finger, and the picture a little less. */
+.lunara-call-screen picture {
+	position: absolute;
+	inset: 0;
+	display: block;
+	translate: calc(var(--held, 0px) * .3) 0;
+	transition: translate .45s var(--calls-soft);
+}
+
+.lunara-call.is-held :is(.lunara-call-front, .lunara-call-screen picture) {
+	transition: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	.lunara-calls .lunara-call-picture {
+		animation: lunara-call-near 4.6s var(--calls-soft) both;
+		view-transition-name: lunara-call;
+	}
+
+	.lunara-call-shade {
+		view-transition-name: lunara-call-shade;
+	}
+
+	.lunara-call-front {
+		view-transition-name: lunara-call-front;
+	}
+
+	body:has(.lunara-calls) .lunara-header {
+		view-transition-name: lunara-calls-header;
+	}
+
+	/* The picture of a tile grows into the page of its call, and its words go along.
+	   From one call to the next, the picture dissolves and the words go to the side. */
+	::view-transition-group(lunara-call),
+	::view-transition-group(lunara-call-front) {
+		animation-duration: .8s;
+		animation-timing-function: cubic-bezier(.3, 0, .15, 1);
+	}
+
+	::view-transition-old(lunara-call),
+	::view-transition-new(lunara-call) {
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+		overflow: clip;
+		animation-duration: .8s;
+		animation-timing-function: ease;
+	}
+
+	::view-transition-old(lunara-call-shade),
+	::view-transition-new(lunara-call-shade) {
+		animation-duration: .8s;
+	}
+
+	::view-transition-old(lunara-call-front),
+	::view-transition-new(lunara-call-front) {
+		width: 100%;
+		height: 100%;
+		object-fit: none;
+		object-position: 0 100%;
+	}
+
+	::view-transition-old(lunara-call-front) {
+		animation: lunara-call-go .3s ease-in both;
+	}
+
+	::view-transition-new(lunara-call-front) {
+		animation: lunara-call-come .55s .12s ease-out both;
+	}
+
+	html:active-view-transition-type(lunara-next) {
+		--lunara-turn: 7vw;
+	}
+
+	html:active-view-transition-type(lunara-prev) {
+		--lunara-turn: -7vw;
+	}
+}
+
+@keyframes lunara-call-near {
+	from { transform: scale(1.07); }
+	to { transform: scale(1); }
+}
+
+@keyframes lunara-call-go {
+	to {
+		opacity: 0;
+		translate: calc(-1 * var(--lunara-turn, 0px)) 0;
+	}
+}
+
+@keyframes lunara-call-come {
+	from {
+		opacity: 0;
+		translate: var(--lunara-turn, 0px) 0;
+	}
+}
