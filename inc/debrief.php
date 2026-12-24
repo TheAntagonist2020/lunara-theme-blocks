@@ -1336,7 +1336,8 @@ if ( ! function_exists( 'lunara_parse_pair_it_with_value' ) ) {
 
         $poster_html = '';
         if ( $resolve_poster && '' !== $tt && function_exists( 'lunara_get_title_poster_html' ) ) {
-            $poster_html = lunara_get_title_poster_html( $tt, 'medium', 'lunara-pair-preview-thumb', $title );
+            // The card shows the poster 128px wide, 96px on phones. Without a width the whole file came down, up to 2 MB for one card.
+            $poster_html = lunara_get_title_poster_html( $tt, 'medium', 'lunara-pair-preview-thumb', $title, 'lazy', function_exists( 'lunara_image_sizes_for' ) ? lunara_image_sizes_for( 'pair-card' ) : '(max-width: 640px) 96px, 128px' );
             if ( '' === trim( $poster_html ) ) {
                 $warnings[] = __( 'No poster resolved for this IMDb ID yet.', 'lunara-film' );
             }

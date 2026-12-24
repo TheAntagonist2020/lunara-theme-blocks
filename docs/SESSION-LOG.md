@@ -37,11 +37,11 @@ there; `AGENTS.md` is the single canonical copy.)
   - A page loads the list when its first name comes near the screen: 69 KB for the people and the films, 78 KB for the sentences. The build takes about half a second, and the marks of one text less than 1 ms. Until the first build, the texts look as they did.
   - It also corrects the film map of 5.4.0. When the mouse rested on a film of the map and the reader turned the wheel, the map kept the thread to that film, and the camera did not go with the words until the mouse moved. Now the words take the camera at once.
   - It also corrects the Journal list of Home on a phone. An older rule for phones centres everything in a card, so the number and the date of a story stood somewhere in the middle. The number, the kind and the date now follow each other from the left.
+  - It also corrects "Pair It With" under a review. A pairing that stands as text in the review took the poster of the other review as the whole file from TMDB, for a card that shows it 96px wide on a phone. On 6 of 12 live reviews that was at least one file of 0.1 to 1.5 MB, and 2.8 MB on the review of A Simple Plan. Each card now names its width, as the pairings with a film record already did, and gets a crop of 96 to 384px.
 - **Live:** Not deployed. Written before the merge.
-- **Tested:** 85 checks of the PHP part, and 102 checks in Chrome at eight screen sizes from 320px to 3840px. The two new checks of the film map fail with the script of 5.4.0, and the new check of the Journal list fails with its stylesheet. The build ran on all 596 published texts, and every kind of name that it found was read by eye. Not tested on a real phone. The step for WebKit is in CI and runs with the pull request.
+- **Tested:** 85 checks of the PHP part, and 102 checks in Chrome at eight screen sizes from 320px to 3840px. The two new checks of the film map fail with the script of 5.4.0, and the new checks of the Journal list and of the pairing cards fail without their corrections. The build ran on all 596 published texts, and every kind of name that it found was read by eye. Not tested on a real phone. The step for WebKit is in CI and runs with the pull request.
 - **Holding:** Dalton's go-ahead for the deployment, after 5.3.0 and 5.4.0.
 - **Next:** Deploy, one edge cache purge, and wait two minutes for the first build. Then purge once more, and confirm that the page source of an article holds `data-lunara-live-names`. When the list or the index changes shape in a later release, raise `LUNARA_LIVE_NAMES_FORMAT`. Then idea four, Draw your line.
-- **Found, not fixed:** The "Pair It With" posters of a review come from TMDB in their original size (up to 2,000 × 3,000). A smaller size saves a phone several megabytes.
 
 ---
 
