@@ -117,16 +117,16 @@ async function discs(page, boxes) {
     }, [shot, boxes]);
 }
 
-/** The dots of a small part of the page: red, green, blue and alpha, one after the other. */
-const dots = async (page, shot) => page.evaluate(async data => {
+/** The dots of a screenshot, or of a box in it: red, green and blue, one after the other. */
+const dots = async (page, shot, box = []) => page.evaluate(async ([data, [x = 0, y = 0, width, height]]) => {
     const image = new Image(), pen = document.createElement('canvas').getContext('2d');
     image.src = 'data:image/png;base64,' + data;
     await image.decode();
     pen.canvas.width = image.width;
     pen.canvas.height = image.height;
     pen.drawImage(image, 0, 0);
-    return [...pen.getImageData(0, 0, image.width, image.height).data];
-}, (await shot).toString('base64'));
+    return [...pen.getImageData(x, y, width || image.width, height || image.height).data].filter((dot, n) => n % 4 < 3);
+}, [(await shot).toString('base64'), box]);
 
 const parts = {
     /* The wall on every screen. */
@@ -315,10 +315,10 @@ const parts = {
         await bright.page.waitForFunction(() => window.ready);
         await load(bright.page);
         await slide(bright.page, [300, 400], [[280, 400], [180, 402]], false);
-        const y = await bright.page.locator('.lunara-call-race').evaluate(race => Math.round(race.getBoundingClientRect().top)), width = 70;
-        const row = await dots(bright.page, bright.page.screenshot({ clip: { x: 390 - width, y, width, height: 1 } }));
-        const step = Math.max(...row.slice(0, -4).map((dot, n) => Math.abs(dot - row[n + 4])));
-        yes(row[0] < 200 && step < 5, `No edge of the shade comes into the picture: ${step}`);
+        const y = await bright.page.locator('.lunara-call-race').evaluate(race => Math.round(race.getBoundingClientRect().top));
+        const row = await dots(bright.page, bright.page.screenshot(), [320, y, 60, 1]); // Without the last dots: there WebKit shows a scroll bar.
+        const step = Math.max(...row.slice(3).map((dot, n) => Math.abs(dot - row[n])));
+        yes(row[0] < 200 && step < 5, `No edge of the shade comes into the picture: ${step} in ${row}`);
         await bright.done();
         white = false;
     },
