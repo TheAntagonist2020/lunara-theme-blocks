@@ -15,6 +15,7 @@
     var __ = wp.i18n.__;
     var components = wp.components;
     var SETTING = 'lunara_design';
+    var STORIES = 'lunara_home_stories';
     var FLAT = { __nextHasNoMarginBottom: true, __next40pxDefaultSize: true };
 
     /*
@@ -129,6 +130,134 @@
         } );
     }
 
+    /*
+     * The stories of a homepage section. They come by themselves, newest
+     * first, until somebody arranges them. The list moves by drag and drop,
+     * and with buttons for the keyboard.
+     */
+    function Stories( props ) {
+        var kind = props.kind;
+        var route = '/lunara-site-studio/v1/surfaces/' + kind + '-carousel/';
+        var useState = wp.element.useState;
+        var property = wp.coreData.useEntityProp( 'root', 'site', STORIES );
+        var choice = ( property[ 0 ] || {} )[ kind ];
+        var known = useState( {} );
+        var automatic = useState( null );
+        var search = useState( '' );
+        var results = useState( null );
+        var held = wp.element.useRef( null );
+        var over = useState( null );
+        var asked = choice ? choice.ids.join( ',' ) : null;
+
+        function learn( items ) {
+            known[ 1 ]( function ( before ) {
+                var next = Object.assign( {}, before );
+                Object.keys( items ).forEach( function ( key ) { next[ items[ key ].id ] = items[ key ]; } );
+                return next;
+            } );
+        }
+
+        // The titles, and the stories that would come by themselves.
+        wp.element.useEffect( function () {
+            var current = true;
+            if ( asked === null || ( automatic[ 0 ] && choice.ids.every( function ( id ) { return known[ 0 ][ id ]; } ) ) ) { return; }
+            wp.apiFetch( { path: route + 'metadata?ids=' + asked } ).then( function ( answer ) {
+                if ( ! current ) { return; }
+                learn( answer.items );
+                automatic[ 1 ]( answer.automatic );
+            } ).catch( function () { if ( current ) { automatic[ 1 ]( [] ); } } );
+            return function () { current = false; };
+        }, [ asked ] );
+
+        wp.element.useEffect( function () {
+            var words = search[ 0 ].trim();
+            var current = true;
+            if ( ! words ) { results[ 1 ]( null ); return; }
+            var timer = window.setTimeout( function () {
+                wp.apiFetch( { path: route + 'search?search=' + encodeURIComponent( words ) } ).then( function ( answer ) {
+                    if ( ! current ) { return; }
+                    learn( answer.items );
+                    results[ 1 ]( answer.items.map( function ( item ) { return item.id; } ) );
+                } ).catch( function () { if ( current ) { results[ 1 ]( [] ); } } );
+            }, 300 );
+            return function () { current = false; window.clearTimeout( timer ); };
+        }, [ search[ 0 ] ] );
+
+        if ( ! choice || ! automatic[ 0 ] ) { return el( components.Spinner ); }
+
+        function change( next ) {
+            var all = Object.assign( {}, property[ 0 ] );
+            all[ kind ] = Object.assign( {}, choice, next );
+            property[ 1 ]( all );
+        }
+        function arrange( ids ) { change( { manual: ids.length > 0, ids: ids } ); }
+        function move( from, to ) {
+            var ids = choice.ids.slice();
+            if ( to < 0 || to >= ids.length || from === to ) { return; }
+            ids.splice( to, 0, ids.splice( from, 1 )[ 0 ] );
+            arrange( ids );
+        }
+        function title( id ) {
+            var box = document.createElement( 'textarea' );
+            box.innerHTML = known[ 0 ][ id ] ? known[ 0 ][ id ].title : '#' + id;
+            return box.value;
+        }
+        function line( id, extra ) {
+            var item = known[ 0 ][ id ] || {};
+            return [
+                el( 'span', { key: 'title', style: { flex: 1, minWidth: 0, lineHeight: 1.4 } }, title( id ),
+                    item.date_label ? el( 'span', { style: { display: 'block', opacity: 0.7 } }, item.date_label ) : null,
+                    item.id && ! item.available ? el( 'strong', { style: { display: 'block' } }, __( 'Not published: the page leaves it out.', 'lunara-film' ) ) : null ),
+                extra
+            ];
+        }
+        function button( key, icon, label, action, disabled ) {
+            return el( components.Button, { key: key, icon: icon, label: label, size: 'small', disabled: disabled, accessibleWhenDisabled: true, onClick: action } );
+        }
+        var row = { display: 'flex', alignItems: 'center', gap: '4px', padding: '8px 0', margin: 0, borderBottom: '1px solid #ddd' };
+        var list = { listStyle: 'none', margin: '0 0 16px', padding: 0 };
+
+        return el( 'div', { 'data-lunara-stories': kind, style: { marginBottom: '20px' } },
+            config.headed.indexOf( kind ) !== -1 ? el( 'div', { style: { marginBottom: '20px' } }, el( components.TextControl, Object.assign( { label: __( 'Heading', 'lunara-film' ), value: choice.heading, onChange: function ( value ) { change( { heading: value } ); } }, FLAT ) ) ) : null,
+            el( components.BaseControl.VisualLabel, null, kind === 'hero' ? __( 'Story in the top image', 'lunara-film' ) : __( 'Stories in this section', 'lunara-film' ) ),
+            el( 'p', null, choice.manual ?
+                ( kind === 'hero' ? __( 'The first story is the top image. Drag a story to move it.', 'lunara-film' ) : __( 'Drag a story to move it. The page shows the first five.', 'lunara-film' ) ) :
+                ( kind === 'hero' ? __( 'The newest story comes here by itself.', 'lunara-film' ) : __( 'The newest stories come here by themselves. The story of the top image is left out.', 'lunara-film' ) ) ),
+            choice.manual ? el( 'ol', { style: list }, choice.ids.map( function ( id, index ) {
+                return el( 'li', {
+                    key: id,
+                    draggable: true,
+                    style: Object.assign( {}, row, { cursor: 'grab' }, over[ 0 ] === index ? { background: '#f0f0f0' } : {} ),
+                    onDragStart: function ( event ) { held.current = index; event.dataTransfer.effectAllowed = 'move'; event.dataTransfer.setData( 'text/plain', title( id ) ); event.stopPropagation(); },
+                    onDragOver: function ( event ) { if ( held.current !== null ) { event.preventDefault(); if ( over[ 0 ] !== index ) { over[ 1 ]( index ); } } },
+                    onDrop: function ( event ) { event.preventDefault(); event.stopPropagation(); if ( held.current !== null ) { move( held.current, index ); } held.current = null; over[ 1 ]( null ); },
+                    onDragEnd: function () { held.current = null; over[ 1 ]( null ); }
+                }, line( id, [
+                    button( 'up', 'arrow-up-alt2', __( 'Move up:', 'lunara-film' ) + ' ' + title( id ), function () { move( index, index - 1 ); }, index === 0 ),
+                    button( 'down', 'arrow-down-alt2', __( 'Move down:', 'lunara-film' ) + ' ' + title( id ), function () { move( index, index + 1 ); }, index === choice.ids.length - 1 ),
+                    button( 'remove', 'no-alt', __( 'Take out:', 'lunara-film' ) + ' ' + title( id ), function () { arrange( choice.ids.filter( function ( other ) { return other !== id; } ) ); } )
+                ] ) );
+            } ) ) : null,
+            el( components.SearchControl, { label: __( 'Find a story to add', 'lunara-film' ), placeholder: __( 'Find a story to add', 'lunara-film' ), value: search[ 0 ], onChange: search[ 1 ], __nextHasNoMarginBottom: true } ),
+            results[ 0 ] ? el( 'ul', { style: list, 'aria-live': 'polite' }, results[ 0 ].length ? results[ 0 ].map( function ( id ) {
+                var there = choice.manual && choice.ids.indexOf( id ) !== -1;
+                return el( 'li', { key: id, style: row }, line( id, el( components.Button, {
+                    key: 'add',
+                    variant: 'secondary',
+                    size: 'small',
+                    disabled: there,
+                    'aria-label': __( 'Add:', 'lunara-film' ) + ' ' + title( id ),
+                    // A new story goes first: that is the place that shows it.
+                    onClick: function () { arrange( [ id ].concat( choice.manual ? choice.ids : [] ) ); }
+                }, there ? __( 'Added', 'lunara-film' ) : __( 'Add', 'lunara-film' ) ) ) );
+            } ) : el( 'li', null, __( 'No published story has these words.', 'lunara-film' ) ) ) : null,
+            el( 'div', { style: { marginTop: '12px' } }, choice.manual ?
+                el( components.Button, { variant: 'secondary', onClick: function () { change( { manual: false } ); }, __next40pxDefaultSize: true }, __( 'Show the newest by itself', 'lunara-film' ) ) :
+                el( components.Button, { variant: 'secondary', onClick: function () { arrange( choice.ids.length ? choice.ids : automatic[ 0 ] ); }, disabled: ! choice.ids.length && ! automatic[ 0 ].length, __next40pxDefaultSize: true }, choice.ids.length ? __( 'Use my own selection again', 'lunara-film' ) : __( 'Arrange the stories myself', 'lunara-film' ) )
+            )
+        );
+    }
+
     /** The page kind, or the template, that is open. */
     function openPage( select ) {
         var editor = select( 'core/editor' );
@@ -161,9 +290,12 @@
                 var found = group.settings.filter( function ( setting ) {
                     return ! words || ( group.title + ' ' + config.fields[ setting ].label ).toLowerCase().indexOf( words ) !== -1;
                 } );
-                if ( ! found.length ) { return null; }
+                var kind = config.stories[ name ];
+                var stories = kind && ( ! words || ( group.title + ' ' + __( 'Stories', 'lunara-film' ) ).toLowerCase().indexOf( words ) !== -1 );
+                if ( ! found.length && ! stories ) { return null; }
                 // The key opens the groups again when the search or the page changes.
                 return el( components.PanelBody, { key: name + ( words ? '?' : page ), title: group.title, initialOpen: !! words || here[ 0 ] === name },
+                    stories ? el( Stories, { kind: kind } ) : null,
                     el( Fields, { names: found } ) );
             } )
         );
@@ -174,7 +306,7 @@
         var state = wp.data.useSelect( function ( select ) {
             var core = select( 'core' );
             var edits = core.getEntityRecordNonTransientEdits( 'root', 'site' ) || {};
-            return { edited: edits[ SETTING ], saving: core.isSavingEntityRecord( 'root', 'site' ) };
+            return { edited: edits[ SETTING ], stories: edits[ STORIES ], saving: core.isSavingEntityRecord( 'root', 'site' ) };
         }, [] );
         // After a save the public page has the values; a new address reads it again.
         var saved = wp.element.useRef( 0 );
@@ -182,17 +314,17 @@
             var current = true;
             var set = wp.data.dispatch( 'lunara/design' ).setDraft;
             if ( state.saving ) { return; }
-            if ( ! state.edited ) {
+            if ( ! state.edited && ! state.stories ) {
                 if ( wp.data.select( 'lunara/design' ).getDraft() ) { saved.current += 1; set( 'saved-' + saved.current ); }
                 return;
             }
             var timer = window.setTimeout( function () {
-                wp.apiFetch( { path: '/lunara/v1/design-draft', method: 'POST', data: { values: state.edited } } ).then( function ( answer ) {
+                wp.apiFetch( { path: '/lunara/v1/design-draft', method: 'POST', data: { values: state.edited || {}, stories: state.stories || {} } } ).then( function ( answer ) {
                     if ( current ) { set( answer.key || 'same' ); }
                 } ).catch( function () {} );
             }, 350 );
             return function () { current = false; window.clearTimeout( timer ); };
-        }, [ state.edited, state.saving ] );
+        }, [ state.edited, state.stories, state.saving ] );
         return null;
     }
 
@@ -216,7 +348,9 @@
             if ( ! props.isSelected ) { return edit; }
             var groups = Object.keys( config.groups ).filter( function ( name ) { return ( config.groups[ name ].blocks || [] ).indexOf( props.name ) !== -1; } );
             return groups.length ? el( wp.element.Fragment, null, edit, el( wp.blockEditor.InspectorControls, null, groups.map( function ( name ) {
-                return el( components.PanelBody, { key: name, title: config.groups[ name ].title, initialOpen: false }, el( Fields, { names: config.groups[ name ].settings } ) );
+                return el( components.PanelBody, { key: name, title: config.groups[ name ].title, initialOpen: false },
+                    config.stories[ name ] ? el( Stories, { kind: config.stories[ name ] } ) : null,
+                    el( Fields, { names: config.groups[ name ].settings } ) );
             } ) ) ) : edit;
         };
     }, 'withLunaraDesign' ) );

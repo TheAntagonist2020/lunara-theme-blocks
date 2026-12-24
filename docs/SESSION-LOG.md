@@ -25,6 +25,20 @@ there; `AGENTS.md` is the single canonical copy.)
 
 ---
 
+## 2026-12-24 — The homepage stories beside their block (Theme 5.11.0)
+
+- **Shipped:** Theme 5.11.0. The top image and the Journal section of Home took their stories from the homepage carousels, and only Site Studio could change them. The sidebar "Lunara Film design" and the two blocks have them now.
+  - The newest stories come by themselves until somebody arranges them. A list moves by drag and drop or with buttons, a search adds a published story, and the canvas shows the choice before the save. The first story of the top list is the top image.
+  - The choice is the same stored setting that Site Studio writes (`inc/editor-stories.php`), so both places agree, Site Studio keeps the previous choice as a revision, and the words and framing that it stores with a story stay. An empty selection means the newest stories, not an empty section.
+  - The label and the button of the Journal section can be edited again. They disappeared from the Customizer when the Journal carousel was applied, although the page still prints them.
+- **Live:** Not deployed. Written before the merge. Live now: Theme 5.10.0 (`a33d7c7`, run 340192, since 2026-12-24, 17:41 UTC). Before it, Theme 5.9.0 went live at 14:05 UTC (`e8ab963`, run 339861); the HTML of eight public pages did not change, and Home, the Review template and the smaller Customizer open in the live wp-admin (nothing saved).
+- **Tested:** `tests/editor-stories-runtime.php` and `tests/editor-settings-runtime.php`. On a WordPress 7.2 test site with the carousel settings of the live site: a story dragged to the first place, one moved, one taken out, one added by a search, the heading changed, seen in the canvas, saved, and read back after a reload.
+- **Holding:** Dalton's go-ahead for the deployment.
+- **Next:** Deploy and make one edge cache purge.
+- **Found, not fixed:** The Latest Reviews block of Home prints nothing on the live site, because the Review Wall took its place. The editor shows "Block rendered as empty" for it.
+
+---
+
 ## 2026-12-24 — The ballot with real posters (Theme 5.10.0)
 
 - **Shipped:** Theme 5.10.0. Dalton asked for posters on the floating cards of the Oscar ballot ("if it could be the floating cards that are there, posters").
