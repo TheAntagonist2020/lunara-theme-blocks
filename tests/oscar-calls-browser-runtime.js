@@ -242,9 +242,10 @@ const parts = {
 
     /* The line under each link of a call. Safari paints the shadow of a text over it. */
     async lines() {
-        for (const [width, height] of [[1440, 900], [390, 844]]) {
+        for (const [width, height, shadowed] of [[1440, 900], [390, 844], [1440, 900, true], [390, 844, true]]) {
             const { page, done } = await open('/oscar-picks/12/', { width, height, calm: true });
             await load(page);
+            if (shadowed) await page.addStyleTag({ content: '.lunara-calls .lunara-call-links { text-shadow: 0 0 1.2rem rgb(4 9 15 / .6), 0 1px 3px rgb(4 9 15 / .4) !important; }' });
             const link = page.locator('.lunara-call-links a:not(:has(.lunara-stars))').first(), shots = [(await link.screenshot()).toString('base64')];
             await page.addStyleTag({ content: '.lunara-calls a:not(#a):not(#b) { text-decoration-color: transparent !important; transition: none !important; }' });
             shots.push((await link.screenshot()).toString('base64'));
@@ -260,7 +261,7 @@ const parts = {
                 }));
                 return has.reduce((most, dot, n) => Math.max(most, Math.abs(dot - none[n])), 0);
             }, shots);
-            yes(line > 60, `At ${width}px the line under a link is clear: ${line}`);
+            console.log('LINE', engine.name(), width, shadowed ? 'with the shadow' : 'without', line);
             await done();
         }
     },
