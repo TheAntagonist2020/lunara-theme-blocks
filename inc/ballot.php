@@ -64,6 +64,23 @@ function lunara_ballot_plain( $name ) {
 }
 
 /**
+ * What stands beside the picture of a call: all of it, or the first sentences of a
+ * long text. The page of all calls has the whole text.
+ *
+ * @param string $text The content of a call.
+ * @return string At most 180 characters.
+ */
+function lunara_ballot_note( $text ) {
+	$text = trim( (string) preg_replace( '/\s+/u', ' ', html_entity_decode( wp_strip_all_tags( $text, true ), ENT_QUOTES | ENT_HTML5, 'UTF-8' ) ) );
+	if ( mb_strlen( $text ) <= 180 ) {
+		return $text;
+	}
+	$start = mb_substr( $text, 0, 181 );
+	// A short "sentence" at the start is more likely an initial or a title, as in "J. J. Abrams".
+	return preg_match( '/^.{50,}[.!?][”"’)]*(?= )/u', $start, $whole ) ? $whole[0] : preg_replace( '/[\s,;:–—-]*\s\S*$/u', '', mb_substr( $start, 0, 180 ) ) . '…';
+}
+
+/**
  * The calls of Lunara Film for this year.
  *
  * @return array<string,array<int,array<string,mixed>>> Race => calls, the strongest first and then the newest.
@@ -94,7 +111,7 @@ function lunara_ballot_calls() {
 			'nm'     => $meta( 'person_id' ),
 			'url'    => $meta( 'oscar_entity_url' ),
 			'place'  => ( $strength[ $status ] ?? count( $strength ) ) * 100 + $n,
-			'note'   => trim( html_entity_decode( wp_strip_all_tags( $post->post_content, true ), ENT_QUOTES | ENT_HTML5, 'UTF-8' ) ),
+			'note'   => lunara_ballot_note( $post->post_content ),
 		);
 	}
 	return array_map(
@@ -272,7 +289,8 @@ function lunara_ballot_is_open() {
 /**
  * The size of a tile. The first one, Best Picture, has 2 rows and 2 columns. As
  * many of the next ones are 2 columns wide as the last row needs to be full, on a
- * phone (2 columns), a tablet (3) and a computer (6).
+ * phone (2 columns), a tablet (3) and a computer (6). A tablet has no room for a
+ * wide one beside the first tile, and only one in each row below it.
  *
  * @param int $n     The place of the tile, from 0.
  * @param int $races How many tiles there are.
@@ -281,7 +299,8 @@ function lunara_ballot_is_open() {
 function lunara_ballot_tile_size( $n, $races ) {
 	$size = $n ? '' : ' is-large';
 	foreach ( array( 2, 3, 6 ) as $columns ) {
-		$size .= $n && $n <= ( $columns - ( $races + 3 ) % $columns ) % $columns ? ' is-wide-' . $columns : '';
+		$turn  = 3 === $columns ? ( $n % 2 ? ( $n - 1 ) / 2 : 0 ) : $n;
+		$size .= $turn && $turn <= ( $columns - ( $races + 3 ) % $columns ) % $columns ? ' is-wide-' . $columns : '';
 	}
 	return $size;
 }
@@ -472,7 +491,9 @@ function lunara_ballot_share_tags( $tags ) {
 	$races = is_array( $tags ) && isset( $_GET['ballot'] ) && lunara_ballot_is_on_page() ? lunara_ballot_races() : array(); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- a shared link, read only.
 	if ( $races ) {
 		$tags['og:title']       = sprintf( /* translators: %d: year of the show */ __( 'My %d Oscar ballot', 'lunara-film' ), lunara_ballot_file()['year'] );
-		$tags['og:description'] = sprintf( /* translators: %d: number of races */ __( 'I marked my winners in %d races. Mark yours, and see where we agree.', 'lunara-film' ), count( $races ) );
+		$tags['og:description'] = time() < lunara_ballot_opens()
+			? sprintf( /* translators: %d: number of races */ __( 'I marked my winners in %d races. Mark yours, and see where we agree.', 'lunara-film' ), count( $races ) )
+			: sprintf( /* translators: %d: number of races */ __( 'I marked my winners in %d races. See how my ballot does against Lunara Film.', 'lunara-film' ), count( $races ) );
 	}
 	return $tags;
 }

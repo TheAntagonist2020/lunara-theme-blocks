@@ -183,6 +183,7 @@ if ( '--request' === ( $argv[1] ?? '' ) ) {
 	$answers = array(
 		'races'  => static fn() => lunara_ballot_races(),
 		'places' => static fn( $calls, $names ) => array_map( static fn( $call ) => lunara_ballot_place( $call, $names ), $calls ),
+		'note'   => static fn( $text ) => lunara_ballot_note( $text ),
 		'sizes'  => static fn( $races ) => array_map( static fn( $n ) => lunara_ballot_tile_size( $n, $races ), range( 0, $races - 1 ) ),
 		'render' => static fn( $args = array() ) => array( lunara_render_ballot( $args ), $GLOBALS['assets'] ),
 		'block'  => static fn( $attrs ) => lunara_section_ballot( $attrs ),
@@ -340,6 +341,12 @@ if ( '--fixture' === ( $argv[1] ?? '' ) ) {
 		19 => pick( 'Best Editing', 'Lantern Story', 'Ida North' ),
 		20 => pick( 'Best Original Song', 'Amber Harbor', '“The Tide”' ),
 	);
+	// One film stands in 13 races, and the desk calls it in all of them.
+	$terms  = array_slice( array_keys( $real['races'] ), 0, 13 );
+	$record = array(
+		'file'  => array( 'races' => array_fill_keys( $terms, array( 'harbor', 'orchard', 'lantern' ) ) ) + $GLOBALS['site']['file'],
+		'picks' => array_map( static fn( $slug ) => pick( ucwords( str_replace( '-', ' ', $slug ) ), 'Amber Harbor' ), $terms ),
+	);
 	$GLOBALS['site']['options']['lunara_ballot_stills'] = array( 'films' => '', 'seen' => time(), 'stills' => array( 'tt1000001' => '/harbor.jpg', 'tt1000002' => '/orchard.jpg', 'tt1000003' => '/lantern.jpg' ) );
 	$home = array( 'page' => 'home' );
 	echo json_encode(
@@ -348,6 +355,7 @@ if ( '--fixture' === ( $argv[1] ?? '' ) ) {
 			'page'     => ask( 'render', array( 'anchor' => 'oscars-board' ) )[0],
 			'nominees' => ask_with( file_with( array( 'nominees' => true, 'letter' => 'b' ) ) + array( 'picks' => $GLOBALS['site']['picks'] + array( 21 => pick( 'Best Sound', 'Amber Harbor' ) ) ), 'render' )[0],
 			'real'     => ask_with( array( 'file' => $real + array( 'opens' => 80 * DAY_IN_SECONDS ), 'picks' => $calls, 'pictures' => $photos ), 'render' )[0],
+			'record'   => ask_with( $record, 'render' )[0],
 			'screen'   => ask_with( array( 'can' => array( 'publish_posts' ) ), 'screen' ),
 		)
 	);
@@ -402,6 +410,13 @@ same( array_column( $races['best-picture']['names'], 'key' ), array( 'tt1000001'
 same( $races['best-director']['names'][2], array( 'film' => 'Lantern Story', 'tt' => 'tt1000003', 'person' => 'Iris Vale and Omar Reed', 'key' => 'tt1000003:iris-vale-and-omar-reed' ), 'Two people stand for one film' );
 same( array( count( $races['best-sound']['names'] ), end( $races['best-sound']['names'] )['key'] ), array( 4, 'low-candle:nora-bell' ), 'Before the nominations a call joins its race' );
 same( $races['best-sound']['pick']['note'], 'Low Candle is the call of the desk – today.', 'The words of the call, without its markup' );
+$whole = 'The first sentence of this call says why the film is the one to beat this year. The second one has a number in it, 1.5, and it ends with a word in quotes, “home.”';
+$one   = 'J. J. Vale made a film of one sentence that goes on and on, ' . str_repeat( 'and on, ', 20 ) . 'until it ends.';
+same(
+	array( ask( 'note', "<p>{$whole}</p>" ), ask( 'note', "<p>{$whole}</p>\n<p>" . str_repeat( 'More words follow here. ', 40 ) . '</p>' ), ask( 'note', $one ) ),
+	array( $whole, $whole, substr( $one, 0, 178 ) . '…' ),
+	'A long text gives its first sentences, or as many whole words as there is room for'
+);
 
 $editing = $GLOBALS['site']['picks'] + array( 19 => pick( 'Best Editing', 'Lantern Story', 'Ida North' ) );
 same( count( ask_with( array( 'picks' => $editing ), 'races' )['best-editing']['names'] ), 3, 'With its call, a race of 2 names is long enough' );
@@ -427,12 +442,25 @@ same(
 	'A call finds its name by the film and the last name, with other signs and accents too'
 );
 
-// 3. The sheet has no gap.
+// 3. The sheet has no gap, when a browser puts one tile after the other in its rows.
 foreach ( range( 5, 24 ) as $count ) {
 	$sizes = ask( 'sizes', $count );
 	foreach ( array( 2, 3, 6 ) as $columns ) {
-		$wide = count( preg_grep( "/ is-wide-{$columns}\b/", $sizes ) );
-		yes( ' is-large' === $sizes[0] && 0 === ( 4 + $count - 1 + $wide ) % $columns && $wide < min( $count, $columns ), "{$count} tiles fill all rows of {$columns} columns" );
+		$taken = array();
+		$at    = 0;
+		foreach ( $sizes as $size ) {
+			$large = false !== strpos( $size, 'is-large' );
+			$wide  = $large || preg_match( "/ is-wide-{$columns}\b/", $size ) ? 2 : 1;
+			while ( $at % $columns + $wide > $columns || array_intersect( range( $at, $at + $wide - 1 ), $taken ) ) {
+				++$at;
+			}
+			foreach ( $large ? array( $at, $at + $columns ) : array( $at ) as $from ) {
+				array_push( $taken, ...range( $from, $from + $wide - 1 ) );
+			}
+			$at += $wide;
+		}
+		sort( $taken );
+		same( array( $taken, count( $taken ) % $columns ), array( range( 0, count( $taken ) - 1 ), 0 ), "{$count} tiles fill all rows of {$columns} columns" );
 	}
 }
 
@@ -497,6 +525,7 @@ same( array( find( $home, '//section/@style' ), 1 === substr_count( $home, ' dat
 // 6. The preview of a link that a reader sends.
 $tags = array( 'og:title' => 'LUNARA FILM', 'og:url' => 'https://example.test/oscars/' );
 same( ask_with( array( 'page' => 'oscars', 'address' => array( 'ballot' => 'a-1' ) ), 'share', $tags ), array( 'og:title' => 'My 2027 Oscar ballot', 'og:url' => 'https://example.test/oscars/', 'og:description' => 'I marked my winners in 5 races. Mark yours, and see where we agree.' ), 'It says what the link is' );
+same( ask_with( file_with( array( 'opens' => -60 ) ) + array( 'page' => 'oscars', 'address' => array( 'ballot' => 'a-1' ) ), 'share', $tags )['og:description'], 'I marked my winners in 5 races. See how my ballot does against Lunara Film.', 'After the start nobody can mark, so it does not ask for that' );
 foreach ( array( 'no ballot in the address' => array( 'page' => 'oscars' ), 'a page without the section' => array( 'page' => '', 'address' => array( 'ballot' => 'a-1' ) ) ) as $name => $changes ) {
 	same( ask_with( $changes, 'share', $tags ), $tags, "The preview stays as it is with {$name}" );
 }

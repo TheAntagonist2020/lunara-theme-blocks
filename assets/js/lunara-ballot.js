@@ -256,7 +256,7 @@
         }
 
         function clear() {
-            root.classList.remove('is-told', 'is-marked', 'is-leaving', 'is-running', 'is-held', 'is-sheet', 'is-short');
+            root.classList.remove('is-told', 'is-marked', 'is-leaving', 'is-running', 'is-held', 'is-tight', 'is-sheet', 'is-short');
         }
 
         /** Put a race on the stage. */
@@ -335,6 +335,11 @@
             return (winners[race.slug] || []).map(function (key) { return nameOf(race, key); }).filter(Boolean);
         }
 
+        /** The film of the winners, or both films after a tie. */
+        function filmsBy(won) {
+            return Array.from(new Set(won.map(second))).filter(Boolean).join(' and ');
+        }
+
         /** Who has one of these names on the ballot: "You, your friend and Lunara Film". A tile has less room. */
         function who(race, names, short) {
             const all = [[mine, 'you'], [theirs, 'your friend'], [house, 'Lunara Film']].filter(function (one) { return names.includes(nameOf(race, one[0](race))); }).map(function (one) { return one[1]; });
@@ -346,8 +351,9 @@
         /** The mark and the call, side by side, and the picture. After the show began, the winner is first. */
         function tell(name, byKey, moving) {
             const race = races[at], agree = name === race.call, won = wonBy(race), mate = nameOf(race, theirs(race));
-            const main = won.length ? side('house', 'Winner', won.map(first).join(' and '), second(won[0])) : side('house', who(race, [race.call]), race.said, race.film);
+            const main = won.length ? side('house', 'Winner', won.map(first).join(' and '), filmsBy(won)) : side('house', who(race, [race.call]), race.said, race.film);
             const sign = won.length ? null : main.insertBefore(make('span', 'sign'), main.firstChild);
+            const high = stage.offsetHeight;
             const others = won.length ? [[name, 'You'], [mate, 'Your friend'], [race.call, 'Lunara Film']] : mate && mate !== name && mate !== race.call ? [[mate, 'Your friend']] : [];
             told.textContent = '';
             if (name && !agree && !won.length) told.append(side('you', who(race, [name]), first(name), second(name)));
@@ -359,6 +365,7 @@
             phase = 'told';
             root.style.setProperty('--stay', 2400 + race.note.length * 32 + 'ms'); // The time to read it.
             root.classList.add('is-told', 'is-marked');
+            root.classList.toggle('is-tight', stage.offsetHeight > high); // Long words get smaller type, so the page does not move.
             back.hidden = locked();
             back.textContent = 'Change';
             next.hidden = false;
@@ -415,9 +422,10 @@
             const picture = called || !shown ? '' : stillOf(shown.dataset.key, tile.classList.contains('is-large') ? 1280 : 780);
             const line = function (what, words) { race.lines[what].hidden = !words; race.lines[what].textContent = words; };
             race.lines.name.textContent = won.length > 1 ? won.map(first).join(' and ') : !shown ? 'Not marked' : called && !won.length ? race.said : first(shown);
-            line('film', !shown ? '' : called && !won.length ? race.film : second(shown));
-            line('right', won.length ? who(race, won, true) || 'No one called it' : night ? who(race, [shown], true) : '');
+            line('film', won.length ? filmsBy(won) : !shown ? '' : called ? race.film : second(shown));
             line('house', won.length || !own || called ? '' : race.said);
+            line('right', won.length ? who(race, won, true) || 'No one called it' : night && race.lines.house.hidden ? who(race, [shown], true) : '');
+            tile.classList.toggle('is-full', !race.lines.house.hidden || !race.lines.right.hidden);
             tile.classList.toggle('is-same', won.length ? won.includes(race.call) : called && !night);
             tile.classList.toggle('is-blank', !shown);
             tile.classList.toggle('is-waiting', night && !won.length);
@@ -542,7 +550,8 @@
 
         async function pass() {
             const label = share.textContent, top = most(), url = facts.send + '?ballot=' + pack() + '#ballot';
-            const message = 'My ' + facts.year + ' Oscar ballot' + (locked() ? ': ' + score.textContent + ' right.' : (top ? ': ' + top.film + ' wins ' + top.wins + '.' : '.') + ' Mark yours, and see where we agree.');
+            const line = locked() && !score.hidden ? ': ' + score.textContent + ' right.' : top ? ': ' + top.film + ' wins ' + top.wins + ' Oscars.' : '.';
+            const message = 'My ' + facts.year + ' Oscar ballot' + line + (locked() ? '' : ' Mark yours, and see where we agree.');
             const say = function (answer) {
                 share.textContent = answer;
                 share.classList.add('is-said');
@@ -603,7 +612,8 @@
             if (nameOf(race, kept.marks[race.slug])) marked[race.slug] = kept.marks[race.slug];
             marks.append(document.createElement('li'));
         });
-        const code = new URLSearchParams(window.location.search).get('ballot'), lost = Object.keys(kept.marks).length - Object.keys(marked).length;
+        const code = new URLSearchParams(window.location.search).get('ballot');
+        const lost = races.filter(function (race) { return kept.marks[race.slug] && !marked[race.slug]; }).length; // Names that are not on the ballot now.
         letter = [code, kept.friend].find(function (one) { return unpack(one) && one !== pack(); }) || '';
         friend = unpack(letter);
         if (friend && letter === code) {
