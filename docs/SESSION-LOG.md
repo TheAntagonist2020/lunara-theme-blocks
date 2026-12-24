@@ -42,6 +42,23 @@ there; `AGENTS.md` is the single canonical copy.)
 
 ---
 
+## 2026-12-24 — The opening of Home: image position, height and spacing (Theme 5.7.1)
+
+- **Shipped:** Theme 5.7.1. Dalton marked two faults on a screenshot of Home: the hero cut off the top of Clint Eastwood's head, and an empty band stood under it.
+  - The cause of the cut: the hero stopped at 480px on every screen, and the image stood at 42% of its height. A 4K screen showed 22% of the image, and the whole head was above it. The hero now takes 66% of the screen, up to the full 16:9 image, and an image that nobody placed shows its top. On a large screen the title and the text are larger too.
+  - The empty band: the space between the sections (up to 64px) also stood under the hero, and the section below added up to 64px of its own. Now there is no space under the hero, 24 to 36px inside a colored section, and 24 to 40px between sections.
+  - Controls, with the same values in two places: in the block editor (Pages, Home; the "Top image and spacing" panel of the page and of the Home masthead block), and in the Customizer (Lunara Film Homepage, Top image and spacing). A point to drag on the image, the height of the hero, the space under it, the space inside a section, and the space between sections. The canvas and the preview show each change at once, and it saves with the normal Save.
+  - The image position belongs to the story. It is the "Hero Banner" position of the Image Framing Studio in Lunara Core, so both places agree, and the next featured review brings its own.
+- **Live:** Not deployed. Written before the merge.
+- **Tested:** `tests/home-opening-runtime.php` (20 checks) and the browser test of the hero at ten widths from 320px to 3840px, which now fails if the hero hides the top of the image or leaves a band below. On a WordPress 6.9 test site: a drag in the block editor and in the Customizer, saved, and read back from the page. The live Home of 5.7.0 with the new styles was read by eye at 390, 1565, 2560 and 3840px. Not tested in the live wp-admin.
+- **Holding:** Dalton's go-ahead for the deployment.
+- **Next:** Deploy and make one edge cache purge. Then complete Plan B: open the pages as blocks without the extra step, let a block layout win over the old switches, and move the remaining Customizer settings into the editor.
+- **Found, not fixed:**
+  - The older Customizer fields "Homepage Section Gap" and "Hero min-height (px)" have no effect on Home. They go away when the settings move into the editor.
+  - The hero image from TMDB is 1920px wide, so a 4K screen enlarges it.
+
+---
+
 ## 2026-12-24 — Name the film (Theme 5.7.0)
 
 - **Shipped:** Theme 5.7.0, the fifth of the six ideas. It needs 5.4.0 and 5.6.0 first, because it uses the links of the film map and the list of the Marvel films.

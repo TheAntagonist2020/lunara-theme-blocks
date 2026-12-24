@@ -163,7 +163,7 @@ const assert = (ok, message, detail) => { checks++; if (!ok) { console.error(JSO
                     const isIvory = ivorySet.has(s.slot);
                     const expectedRgb = isIvory ? IVORY : s.band ? THEATER : s.panel ? NAVY : GROUND;
                     assert(fill.every(p => dist(p, expectedRgb) <= (isIvory ? 12 : 2)), `${label}: ${s.slot} paints its expected ${isIvory ? 'warm ivory' : 'dark cinema'} surface to both viewport edges`, { fill, expectedRgb, s });
-                    if (s.panel && !s.band) assert(s.padTop >= 40 && s.padBottom >= 40 && Math.abs(s.padTop - s.padBottom) < 1, `${label}: the ${s.slot} panel pads its top and bottom alike`, s);
+                    if (s.panel && !s.band) assert(s.padTop >= 24 && s.padTop <= 40 && Math.abs(s.padTop - s.padBottom) < 1, `${label}: the ${s.slot} panel pads its top and bottom alike, and holds no wide empty area`, s);
                     // A plate keeps a colour that differs from the surface under it.
                     const surface = s.band ? 'rgb(5, 11, 18)' : s.panel ? 'rgb(15, 29, 46)' : d.ground;
                     assert(s.plates.every(c => c !== surface), `${label}: no plate in ${s.slot} takes the colour of its surface`, s.plates);
@@ -180,7 +180,8 @@ const assert = (ok, message, detail) => { checks++; if (!ok) { console.error(JSO
                     const from = (a.panel || isMastheadSeam) ? a.bottom - 8 : a.bottom + 1;
                     const to = b.panel ? b.top + 8 : b.hairline ? b.top + 4 : b.top - 1;
                     const seam = `${a.slot} → ${b.slot}`;
-                    assert(b.top - a.bottom >= 34, `${label}: ${seam} keeps the program's breathing room`, { a, b });
+                    const gap = b.top - a.bottom;
+                    assert(isMastheadSeam ? Math.abs(gap) <= 1 : gap >= 24 && gap <= 40, `${label}: ${seam} ${isMastheadSeam ? 'leaves no empty band under the hero' : 'keeps a small space'}`, { a, b });
                     const ivorySlots = new Set(['dispatch', 'latest-reviews', 'featured']);
                     const isIvorySeam = ivorySlots.has(a.slot) || ivorySlots.has(b.slot);
                     if (isMastheadSeam || isIvorySeam) {
