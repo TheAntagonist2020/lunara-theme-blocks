@@ -59,7 +59,8 @@ if ( have_posts() ) :
         }
         $review_tt        = function_exists( 'lunara_get_review_imdb_title_id' ) ? lunara_get_review_imdb_title_id( $post_id ) : '';
         $ledger_counts    = '' !== $review_tt ? lunara_get_oscar_ledger_counts( $review_tt ) : array();
-        $ledger_pill      = '' !== $review_tt ? lunara_render_oscar_ledger_pill( $review_tt, $ledger_counts ) : '';
+        $oscar_named      = (int) ( $ledger_counts['noms'] ?? 0 );
+        $oscar_won        = (int) ( $ledger_counts['wins'] ?? 0 );
         $dossier_movie_id = function_exists( 'lunara_entity_movie_for_review' ) ? lunara_entity_movie_for_review( $post_id ) : 0;
         // 5.12.0: a Debrief that names films stands on its stage. Without a
         // pairing it keeps the layout below.
@@ -198,7 +199,7 @@ if ( have_posts() ) :
         );
         $show_where_card = $has_where && ! $hide_where_card && $show_where_default;
         $show_detail_card = ! empty( $detail_items ) && ! $hide_detail_card && $show_details_default;
-        $show_ledger_card = '' !== $ledger_pill;
+        $show_ledger_card = $oscar_named > 0;
         $display_label    = '' !== $review_label ? $review_label : $default_label;
         // Direction D (3.2.118): the headline reads "Film – The take". The film
         // name carries the display face and the take sits beneath it; the
@@ -359,9 +360,19 @@ if ( have_posts() ) :
                                 <?php if ( $show_ledger_card ) : ?>
                                     <div class="lunara-journal-rail-card lunara-review-single-ledger-card">
                                         <p class="lunara-home-section-kicker"><?php esc_html_e( 'Oscar Ledger', 'lunara-film' ); ?></p>
-                                        <div class="lunara-review-single-ledger-pill-wrap">
-                                            <?php echo wp_kses_post( $ledger_pill ); ?>
-                                        </div>
+                                        <a class="lunara-review-dossier-link" href="<?php echo esc_url( home_url( '/oscars/title/' . $review_tt . '/' ) ); ?>">
+                                            <span class="lunara-review-dossier-copy">
+                                                <strong>
+                                                    <?php
+                                                    /* translators: %s: number of nominations. */
+                                                    echo esc_html( sprintf( _n( '%s nomination', '%s nominations', $oscar_named, 'lunara-film' ), number_format_i18n( $oscar_named ) ) . ', ' );
+                                                    /* translators: %s: number of Oscars. */
+                                                    echo esc_html( $oscar_won ? sprintf( _n( '%s Oscar', '%s Oscars', $oscar_won, 'lunara-film' ), number_format_i18n( $oscar_won ) ) : __( 'no Oscar', 'lunara-film' ) );
+                                                    ?>
+                                                </strong>
+                                                <span><?php esc_html_e( 'The races, and who won them', 'lunara-film' ); ?> &rarr;</span>
+                                            </span>
+                                        </a>
                                     </div>
                                 <?php endif; ?>
 

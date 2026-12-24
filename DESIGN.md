@@ -416,6 +416,9 @@ and links to the owning Review editor. This does not alter pairing content.
   centered on the line below. Each pairing card states its Method question beneath
   the role name.
 - Single Reviews own a centered 760px reading frame and below-article navigation.
+  The two boxes with the record of the film (the Oscars and its page) stand below
+  the text in one form: a heading, the fact as the link, and where it leads. Only
+  the fact is underlined.
   The page alone supplies the gutters; nothing inside adds a second one. The
   column is the measure of the text: from 761px the letters have 18.4px to 20px,
   so a line holds about 78 of them, and every part starts at the same edge.

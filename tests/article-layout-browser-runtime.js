@@ -35,6 +35,12 @@ const fullHeadingMetrics = (page, selector) => page.locator(selector).evaluateAl
     const parentBox=parent.getBoundingClientRect();
     return {text:el.textContent.trim().replace(/\s+/g,' '),visible:box.width>0&&box.height>0&&style.visibility!=='hidden'&&Number(style.opacity)>0,clamp:style.webkitLineClamp,align:style.textAlign,fontSize:parseFloat(style.fontSize),centerDelta:Math.abs(box.left+box.width/2-parentBox.left-parentBox.width/2),fits:ranges.length>0&&ranges.every(r=>r.left>=box.left-1&&r.right<=box.right+1&&clips.every(clip=>(!clip.x||(r.left>=clip.left-1&&r.right<=clip.right+1))&&(!clip.y||(r.top>=clip.top-1&&r.bottom<=clip.bottom+1))))&&el.scrollWidth<=el.clientWidth+1};
 }));
+// The words of the Oscar box: one nomination, many, and a film that the Academy never named.
+for (const [oscars, words] of [['1,0', '1 nomination, no Oscar'], ['8,2', '8 nominations, 2 Oscars'], ['0,0', '']]) {
+    const html = JSON.parse(execFileSync('php', [path.join(__dirname, 'article-layout-runtime.php')], { encoding: 'utf8', env: { ...process.env, LUNARA_TEST_OSCARS: oscars } }))['review-with-rail'].html;
+    const box = (html.match(/lunara-review-single-ledger-card[^]*?<strong>([^]*?)<\/strong>/) || ['', ''])[1].replace(/\s+/g, ' ').trim();
+    assert(box === words, `The Oscar box of a film with ${oscars}`, { box });
+}
 (async () => {
     const browser = await chromium.launch({ headless: true, executablePath });
     try {
@@ -95,6 +101,9 @@ const fullHeadingMetrics = (page, selector) => page.locator(selector).evaluateAl
                         assert(layout.railColumns.trim().split(/\s+/).length===(width<=640?1:2)&&layout.railGap===12, `${label}: rail changes from two columns to one exactly at640px`, layout);
                         if(expectedCards===1) assert(layout.hiddenRailCards>=2&&centered(layout.railCards[0])&&Math.abs(layout.railCards[0].width-data.rail.width)<=1, `${label}: one visible record spans the centered rail despite hidden Where/Details siblings`, layout);
                         if(expectedCards===2) assert(width<=640?layout.railCards[1].top>=layout.railCards[0].bottom:Math.abs(layout.railCards[1].top-layout.railCards[0].top)<=1, `${label}: both record cards follow the expected visual reading order`, layout);
+                        // Both boxes have one form. Only the fact is underlined, and side by side the words of both have one middle.
+                        const boxes = await page.evaluate(() => [...document.querySelectorAll('.lunara-review-single-rail .lunara-review-dossier-link')].filter(link => link.getClientRects().length).map(link => { const fact = link.querySelector('strong'), copy = link.querySelector('.lunara-review-dossier-copy').getBoundingClientRect(); return { words: fact.textContent.replace(/\s+/g, ' ').trim(), middle: copy.top + copy.height / 2, lines: [getComputedStyle(link).textDecorationLine, getComputedStyle(link).borderBottomWidth, getComputedStyle(fact).textDecorationLine].join(' ') }; }));
+                        assert(boxes.length === expectedCards && boxes[0].words === '3 nominations, 1 Oscar' && boxes.every(box => box.lines === 'none 0px underline') && (width <= 640 || Math.abs(boxes[0].middle - boxes[boxes.length - 1].middle) <= 12), `${label}: the boxes of the record have one form`, boxes);
                     } else assert(data.rail===null, `${label}: no empty rail is emitted`, layout);
                 }
                 if (fixture.type === 'review') {

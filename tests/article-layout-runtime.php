@@ -6,6 +6,8 @@ $article_loop_done = false;
 $article_mods = array();
 $article_filters = array();
 function __( $text, $domain = '' ) { return $text; }
+if ( ! function_exists( '_n' ) ) { function _n( $one, $many, $number, $domain = '' ) { return 1 === (int) $number ? $one : $many; } }
+if ( ! function_exists( 'number_format_i18n' ) ) { function number_format_i18n( $number ) { return number_format( (float) $number ); } }
 function esc_html( $value ) { return htmlspecialchars( (string) $value, ENT_QUOTES, 'UTF-8' ); }
 function esc_attr( $value ) { return esc_html( $value ); }
 function esc_url( $value ) { return esc_attr( $value ); }
@@ -128,8 +130,8 @@ function lunara_render_debrief_stage() { return 'stage' === getenv( 'LUNARA_TEST
 function lunara_debrief_stage_end() { return ''; }
 if ( 'layout' === getenv( 'LUNARA_TEST_DEBRIEF' ) ) { function lunara_get_review_debrief_render_parts( $id ) { return array( 'has_content' => true, 'signature_html' => '<p>The verdict</p>' ); } }
 function lunara_render_review_where_links( $where ) { return esc_html( $where ); }
-function lunara_get_oscar_ledger_counts() { return array( 'nominations' => 3, 'wins' => 1 ); }
-function lunara_render_oscar_ledger_pill() { return '<a class="lunara-oscar-ledger" href="https://example.test/oscars/title/tt0100001/">3 nominations, 1 win</a>'; }
+// LUNARA_TEST_OSCARS="1,0" gives the film one nomination and no Oscar.
+function lunara_get_oscar_ledger_counts() { $oscars = explode( ',', getenv( 'LUNARA_TEST_OSCARS' ) ?: '3,1' ); return array( 'noms' => (int) $oscars[0], 'wins' => (int) $oscars[1] ); }
 
 // Extract a real named function, respecting braces inside quoted strings.
 function article_fixture_function( $file, $name ) {

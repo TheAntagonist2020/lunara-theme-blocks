@@ -444,6 +444,13 @@ body.single-review .lunara-review-single-meta .lunara-review-single-credits-part
         }
     }
 
+    /* Side by side, the words of the first box stand beside the words of the second one, which has a poster. */
+    @media (min-width: 641px) {
+        body.single-review .lunara-review-single-rail-sticky.has-two-records .lunara-review-dossier-link {
+            min-height: 84px;
+        }
+    }
+
     body.single-review .lunara-review-single-hero-inner {
         margin-inline: auto !important;
         justify-items: center !important;
@@ -522,18 +529,25 @@ body.single-review .lunara-review-single-meta .lunara-review-single-credits-part
         object-fit: contain !important;
     }
 
-    body.single-review .lunara-review-single-ledger-card .lunara-oscar-ledger {
-        display: grid !important;
-        gap: 8px !important;
-        justify-items: start !important;
+    /* The two boxes with the record of the film have one form: a heading, the
+       fact as the link, and where it leads. Only the fact has an underline. */
+    body.single-review .lunara-review-single-rail .lunara-journal-rail-card {
+        align-content: start;
+        gap: 14px;
+    }
+
+    body.single-review .lunara-review-single-rail .lunara-home-section-kicker {
+        margin: 0;
+    }
+
+    body.single-review .lunara-review-single-rail .lunara-review-dossier-link:not(#lunara) {
+        padding: 0;
         text-decoration: none !important;
     }
 
-    body.single-review .lunara-review-single-ledger-card .lunara-oscar-ledger-counts {
-        display: block !important;
-        color: rgba(244, 239, 227, 0.86) !important;
-        font-size: 0.88rem !important;
-        line-height: 1.4 !important;
+    body.single-review .lunara-review-single-rail .lunara-review-dossier-copy strong {
+        text-decoration: underline 1px rgba(224, 196, 129, 0.54);
+        text-underline-offset: 0.18em;
     }
 
 /* lunara-review-desktop-editorial-repair-css */
