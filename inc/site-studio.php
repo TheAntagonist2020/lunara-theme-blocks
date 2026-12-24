@@ -309,7 +309,7 @@ if ( ! function_exists( 'lunara_site_studio_render_mod_surface_inspector' ) ) {
 	function lunara_site_studio_render_mod_surface_inspector( $surface_id, $state, $revisions, $classic_url ) {
 		if ( 'review-single' === $surface_id ) {
 			$spec = lunara_site_studio_review_single_spec();
-			lunara_site_studio_render_details_open( 'essentials', __( 'Essentials', 'lunara-film' ), true, array( 'hero', 'criticism', 'debrief' ) ); lunara_site_studio_render_spec_paths( $state, $spec, array( 'review.hero_scale', 'review.debrief_prominence', 'review.related_count' ) ); lunara_site_studio_render_details_close();
+			lunara_site_studio_render_details_open( 'essentials', __( 'Essentials', 'lunara-film' ), true, array( 'hero', 'criticism', 'debrief' ) ); lunara_site_studio_render_spec_paths( $state, $spec, array( 'review.density', 'review.hero_scale', 'review.debrief_prominence', 'review.related_count' ) ); lunara_site_studio_render_details_close();
 			lunara_site_studio_render_details_open( 'fine-tune', __( 'Fine Tune', 'lunara-film' ), false, array( 'criticism', 'debrief', 'pair-it-with' ) ); lunara_site_studio_render_spec_paths( $state, $spec, array( 'review.rail_mode', 'review.pairing_density', 'review.spoiler_treatment', 'review.trailer_prominence', 'review.section_gap', 'review.debrief_poster_width', 'pairing.layout', 'pairing.text_depth' ) ); lunara_site_studio_render_details_close();
 			lunara_site_studio_render_details_open( 'mobile', __( 'Mobile', 'lunara-film' ), false, array( 'pair-it-with' ) ); lunara_site_studio_render_spec_paths( $state, $spec, array( 'pairing.mobile_stack', 'pairing.image_focus', 'pairing.columns', 'pairing.thumb_width' ) ); lunara_site_studio_render_details_close();
 		} elseif ( 'journal-single' === $surface_id ) {

@@ -1026,8 +1026,7 @@ if ( ! function_exists( 'lunara_image_sizes_for' ) ) {
             'oscars-hero'          => '120px',
             'debrief-poster'       => '(max-width: 420px) 88px, (max-width: 640px) 104px, (max-width: 900px) 128px, 220px',
             'pair-card'            => '(max-width: 640px) 96px, 128px',
-            // 5.12.1: the posters below a review. They slide up to 899px, then five share the width.
-            'related-grid'         => '(max-width: 460px) max(148px, 41vw), (max-width: 899px) 190px, 18vw',
+            'related-grid'         => '(max-width: 640px) 96px, 112px',
             'front-desk-companion' => '(max-width: 820px) calc(100vw - 64px), (max-width: 1100px) 440px, (max-width: 1280px) 340px, 420px',
             'front-desk-lead'      => '100vw',
             // Edge-to-edge 3-pillar marquee strip: 100vw to 640px, 2-up to 820px, 3-up above,

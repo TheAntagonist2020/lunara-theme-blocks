@@ -61,10 +61,7 @@ if ( have_posts() ) :
         $ledger_counts    = '' !== $review_tt ? lunara_get_oscar_ledger_counts( $review_tt ) : array();
         $ledger_pill      = '' !== $review_tt ? lunara_render_oscar_ledger_pill( $review_tt, $ledger_counts ) : '';
         $dossier_movie_id = function_exists( 'lunara_entity_movie_for_review' ) ? lunara_entity_movie_for_review( $post_id ) : 0;
-        // 5.12.0: a Debrief that names films stands on its stage. Without a
-        // pairing it keeps the layout below.
-        $debrief_stage    = lunara_render_debrief_stage( $post_id, array( 'way' => 'scroll' ) );
-        $debrief_render   = '' === $debrief_stage && function_exists( 'lunara_get_review_debrief_render_parts' )
+        $debrief_render   = function_exists( 'lunara_get_review_debrief_render_parts' )
             ? lunara_get_review_debrief_render_parts( $post_id )
             : array(
                 'has_content'    => false,
@@ -423,14 +420,7 @@ if ( have_posts() ) :
                     </div>
                 </section>
 
-                <?php if ( '' !== $debrief_stage ) : ?>
-                <section class="lunara-debrief-stage-section lunara-review-part-debrief<?php echo $is_full_spoiler ? ' lunara-spoiler-protected-content lunara-spoiler-protected-content--module' : ''; ?>" aria-label="<?php esc_attr_e( 'Lunara Film Debrief', 'lunara-film' ); ?>" data-lunara-site-studio-section="debrief"<?php echo $is_full_spoiler ? ' data-lunara-spoiler-protected data-lunara-spoiler-post="' . esc_attr( $post_id ) . '"' : ''; ?>>
-                    <?php echo $debrief_stage; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
-                    <div class="lunara-debrief-stage-after">
-                        <?php echo lunara_render_connect_films_ends( $post_id ) . lunara_render_draw_line_door( $post_id ) . lunara_debrief_stage_end( $post_id ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
-                    </div>
-                </section>
-                <?php elseif ( ! empty( $debrief_render['has_content'] ) ) : ?>
+                <?php if ( ! empty( $debrief_render['has_content'] ) ) : ?>
                 <?php
                 // 3.2.148: the Debrief sits on a band of the review's own
                 // imagery: the hero still, or the reviewed poster when there
@@ -448,7 +438,7 @@ if ( have_posts() ) :
                     $debrief_backdrop = lunara_image_blur_backdrop_url( $debrief_backdrop );
                 }
                 ?>
-                <section class="lunara-review-single-debrief-section lunara-review-part-debrief lunara-review-single-debrief-shell<?php echo '' !== $debrief_backdrop ? ' has-backdrop' : ''; ?><?php echo $is_full_spoiler ? ' lunara-spoiler-protected-content lunara-spoiler-protected-content--module' : ''; ?>" data-lunara-site-studio-section="debrief"<?php echo $is_full_spoiler ? ' data-lunara-spoiler-protected data-lunara-spoiler-post="' . esc_attr( $post_id ) . '"' : ''; ?>>
+                <section class="lunara-review-single-debrief-section lunara-review-single-debrief-shell<?php echo '' !== $debrief_backdrop ? ' has-backdrop' : ''; ?><?php echo $is_full_spoiler ? ' lunara-spoiler-protected-content lunara-spoiler-protected-content--module' : ''; ?>" data-lunara-site-studio-section="debrief"<?php echo $is_full_spoiler ? ' data-lunara-spoiler-protected data-lunara-spoiler-post="' . esc_attr( $post_id ) . '"' : ''; ?>>
                     <?php if ( '' !== $debrief_backdrop ) : ?>
                         <img class="lunara-review-debrief-backdrop" src="<?php echo esc_url( $debrief_backdrop ); ?>" alt="" aria-hidden="true" loading="lazy" decoding="async" width="320" height="180">
                     <?php endif; ?>
@@ -467,22 +457,36 @@ if ( have_posts() ) :
                 </section>
             <?php endif; ?>
 
-                <?php
-                if ( $related_query instanceof WP_Query ) {
-                    $related_kicker = trim( (string) get_theme_mod( 'lunara_review_related_kicker', '' ) );
-                    echo lunara_render_more_reviews( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
-                        $related_query->posts,
-                        $post_id,
-                        array(
-                            'title'   => get_theme_mod( 'lunara_review_related_title', __( 'More Lunara Film Criticism', 'lunara-film' ) ),
-                            // The two old defaults say what the title says.
-                            'kicker'  => in_array( $related_kicker, array( 'Further Reading', 'Continue Watching' ), true ) ? '' : $related_kicker,
-                            'url'     => $archive_url,
-                            'spoiler' => $is_full_spoiler,
-                        )
-                    );
-                }
-                ?>
+                <?php if ( $related_query instanceof WP_Query && $related_query->have_posts() ) : ?>
+                    <?php
+                    $related_kicker = trim( (string) get_theme_mod( 'lunara_review_related_kicker', __( 'Further Reading', 'lunara-film' ) ) );
+                    if ( '' === $related_kicker || 'Continue Watching' === $related_kicker ) {
+                        $related_kicker = __( 'Further Reading', 'lunara-film' );
+                    }
+                    ?>
+                    <section class="lunara-home-section lunara-review-related lunara-review-related--retention<?php echo $is_full_spoiler ? ' lunara-spoiler-protected-content lunara-spoiler-protected-content--module' : ''; ?>"<?php echo $is_full_spoiler ? ' data-lunara-spoiler-protected data-lunara-spoiler-post="' . esc_attr( $post_id ) . '"' : ''; ?>>
+                        <div class="lunara-home-section-head">
+                            <div>
+                                <h2 class="lunara-section-title"><?php echo esc_html( get_theme_mod( 'lunara_review_related_title', __( 'More Lunara Film Criticism', 'lunara-film' ) ) ); ?></h2>
+                                <p class="lunara-home-section-kicker"><?php echo esc_html( $related_kicker ); ?></p>
+                            </div>
+                            <a class="lunara-section-link" href="<?php echo esc_url( $archive_url ); ?>">
+                                <?php esc_html_e( 'Open Reviews', 'lunara-film' ); ?>
+                            </a>
+                        </div>
+
+                        <div class="lunara-review-grid lunara-review-related-grid" data-count="<?php echo esc_attr( (string) (int) $related_query->post_count ); ?>">
+                            <?php
+                            while ( $related_query->have_posts() ) :
+                                $related_query->the_post();
+                                // 3.2.152: the Related poster column is 112px (96px on phones).
+                                echo lunara_render_review_grid_card( get_the_ID(), null, array( 'poster_class' => 'lunara-review-grid-poster--related' ) );
+                            endwhile;
+                            wp_reset_postdata();
+                            ?>
+                        </div>
+                    </section>
+                <?php endif; ?>
             </article>
             <?php
             if ( function_exists( 'lunara_render_newsletter_signup' ) ) {

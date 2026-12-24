@@ -7,23 +7,6 @@ const http = require('node:http');
 const path = require('node:path');
 
 const site = 'https://lunarafilm.com';
-// Temporary: the live pages with the new Debrief, and with the files of this branch.
-const theme = path.resolve(__dirname, '../..'), sections = JSON.parse(fs.readFileSync(path.join(theme, 'look/sections.json'), 'utf8'));
-const cut = (page, from, to, html, after = 0) => { const i = page.indexOf(from, after), j = page.indexOf(to, i); if (i < 0 || j < 0) throw new Error('Not in the page: ' + from + ' … ' + to); return page.slice(0, i) + html + page.slice(j); };
-const swaps = {
-    '/reviews/men-one-face-every-man/': page => {
-        page = cut(page, '<section class="lunara-review-single-debrief-section', '<section class="lunara-home-section lunara-review-related', sections.review);
-        const i = page.indexOf('<section class="lunara-home-section lunara-review-related'), j = page.indexOf('</section>', i) + 10;
-        return page.slice(0, i) + sections.more + page.slice(j);
-    },
-    '/debrief/': page => { const i = page.indexOf('<section class="lunara-debrief-moves"'), j = page.indexOf('</section>', i) + 10; return page.slice(0, i) + sections.debrief + page.slice(j); },
-    '/reviews/': page => {
-        const i = page.indexOf('<div class="lunara-pair-cards', page.indexOf('id="pairing-desk"')), j = page.indexOf('</section>', i), k = page.lastIndexOf('</div>', j);
-        page = (page.slice(0, i) + sections.reviews + page.slice(k)).replace('lunara-pairing-desk-section"', 'lunara-pairing-desk-section has-stage"');
-        return cut(page, '<p class="lunara-pairing-desk-source">', '</p>', '<p>');
-    }
-};
-const stage = '<link rel="stylesheet" href="/wp-content/themes/t/assets/css/lunara-debrief-stage.css"><script src="/wp-content/themes/t/assets/js/lunara-debrief-stage.js" defer></script></body>';
 const types = { css: 'text/css', js: 'text/javascript', svg: 'image/svg+xml', png: 'image/png', webp: 'image/webp', woff2: 'font/woff2' };
 
 /** Runs in the page. It asks for small scripts, and sends back what they return. */
@@ -95,18 +78,11 @@ function preview(plugin, port = 8080) {
                     response.end(fs.readFileSync(file));
                     return;
                 }
-                const ours = decodeURIComponent(url.pathname).match(/\/themes\/[^/]+\/(assets\/.+|style\.css)$/), mine = ours && path.join(theme, ours[1]);
-                if (mine && mine.startsWith(theme + path.sep) && fs.existsSync(mine)) {
-                    response.writeHead(200, { 'content-type': types[mine.split('.').pop()] || 'application/octet-stream', 'cache-control': 'no-store' });
-                    response.end(fs.readFileSync(mine));
-                    return;
-                }
                 if (request.method !== 'GET') { response.writeHead(405).end(); return; }
                 const answer = await fetch(url, { headers: { accept: request.headers.accept || '*/*', 'user-agent': 'Lunara branch preview' }, signal: AbortSignal.timeout(60000) });
                 const type = answer.headers.get('content-type') || 'application/octet-stream';
                 let body = Buffer.from(await answer.arrayBuffer());
                 if (/html|css|javascript|json/.test(type)) body = body.toString('utf8').replaceAll(site, here).replaceAll(site.replaceAll('/', '\\/'), here.replaceAll('/', '\\/'));
-                if (/html/.test(type) && swaps[url.pathname]) body = swaps[url.pathname](body).replace('</body>', stage).replaceAll(site, here);
                 if (/html/.test(type)) body = body.replace(/<head[^>]*>/, tag => `${tag}<script>(${listen})()</script>`);
                 response.writeHead(answer.status, { 'content-type': type, 'cache-control': 'no-store' });
                 response.end(body);

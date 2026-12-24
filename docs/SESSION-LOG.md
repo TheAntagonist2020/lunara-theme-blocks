@@ -25,52 +25,6 @@ there; `AGENTS.md` is the single canonical copy.)
 
 ---
 
-## 2026-12-24 — The reviews below a Debrief are one row of posters (Theme 5.12.1)
-
-- **Shipped:** Theme 5.12.1.
-  - "More Lunara Film Criticism" below each Debrief is one row of complete posters (`inc/more-reviews.php`). A gold line says why a review is there: the same director, the same year, the same film, or new on the site. From 900px all posters stand on the screen; below that the row slides under the finger. On a phone the section needs 507px now, before 1,150px.
-  - The old grid had faults that a reader could see: on a phone the box with the stars broke into two rows and covered a third of each small poster, on a computer its left edge was cut, and five reviews left the sixth place empty.
-  - A picture of the ballot that cannot load leaves the page. Before, the two posters after a mark showed the icon of a broken picture.
-  - The tabs of the head-to-head pairs in the Oscar band of the homepage named "Array,Array" and wrote eight warnings each time an editor opened the page. They name the IMDb numbers now.
-  - A review with its Debrief on the stage no longer loads the script of the old pairing cards (8.5 KB). Settings that change nothing any more are gone: the three sizes of the old Debrief in the sidebar of the editor, and the density of a review in Site Studio and in the Control Desk. An older saved version of the review settings can still be restored.
-- **Live:** Not deployed. Written before the merge of 5.12.0 (#405), on which this stands.
-- **Tested:** `tests/more-reviews-runtime.php` (18 checks: the reasons, the words, the picture and its framing, a review without facts, a full spoiler review) and `tests/more-reviews-browser-runtime.js` (305 checks at 13 screen sizes from 320px to 3840px, in the real review template, also in WebKit). They found four faults before the merge: the row pushed the page 74px to the side when the article had no width of its own, five posters slid by 12px at 1101px, a phone on its side did not show that the row goes on, and in WebKit `scroll-snap` put the row at its end when the page opened.
-  - A second reading by another Claude found what the tests did not see: below a review without a stage, the column of the page cut the first and the last poster on a screen wider than 1,610px, and the crop of the review above would also have moved the posters of the row. Both have a test now.
-- **Holding:** Dalton's go-ahead for both releases.
-- **Next:** After the deployment, purge the edge cache once and look at the row below a new review and an old one.
-
-## 2026-12-24 — The Debrief on one stage, with the places where a film plays (Theme 5.12.0)
-
-- **Shipped:** Theme 5.12.0. Dalton asked that "the entirety of the debrief module" gets the dynamism of the site, and that each Debrief shows "where the movie is playing and its availability". Dalton saw it under four complete reviews first and chose the soft dissolve for all three companions, because "every film is in conversation with one another". A second version (a lens that opens on the last film) was built, shown and removed.
-  - Under a review the verdict and the three companions share one screen. The reader scrolls, and each film dissolves into the one before it. The strip with the four posters, a swipe and a keyboard go to a film, too.
-  - The verdict says where the film plays: services for streaming, renting and buying, and "Opened in U.S. theaters" with the day and a link to showtimes. Each companion has one line. The day of the check stands under it. The reader can slide a score of their own and compare it.
-  - The same stage shows the three moves on the Debrief page (another review each day), the newest Debrief on the reviews page, and it is a block (`lunara/debrief-stage`, "Debrief Stage") for any page outside the Oscars.
-  - `inc/film-facts.php` asks TMDB in the background about each film that a Debrief names (about 870), once a day, with the key that the Oscars plugin already has. The services come from JustWatch through TMDB. An answer from more than 14 days ago is not shown.
-  - The typed words of a review ("Max", "VOD") are no fact of today, and nearly every review has some. They show only on a review from the last 14 days that has no answer yet. An address that an editor typed always stays, and without both a link looks the film up on JustWatch.
-  - Faults of the old Debrief that this corrects: "Theatrical [GKIDS, Toho]" was split at the comma, the Fandango link searched for `&#8211;`, notes repeated the title, the year and the IMDb number, and one nomination read "1 nominations".
-- **Live:** Not deployed. Written before the merge. Live now: Theme 5.11.0 (#403, `1fa8374`, run 340250, since 18:37 UTC).
-- **Tested:** 126 checks of the PHP part (tests/debrief-stage-runtime.php) and 270 in Chrome (tests/debrief-stage-browser-runtime.js): 13 screen sizes from 320px to 3840px, scroll, tap, swipe, stars, keyboard, a late picture, less movement, no JavaScript, and the stage in a narrow column. CI runs the browser checks in WebKit, too.
-- **Found and corrected before the merge:** The first runs in WebKit ended with a crash of the page. The cause was one line, `transition: filter`, on the four posters of the strip: the compositor of WebKit on Linux reads an animation that is not there (the same address in 17 crashes; without that transition none). Each rule was switched off alone, on ten machines at the same time. The stage now darkens its pictures with `opacity`, which looks the same (0.01% of the screen differs by more than 12 of 255) and costs a phone less. The stage also measures itself one frame after a change of size, because WebKit reports a change in the same frame as an error of the page.
-  - A second reading of the whole change found six more faults. One film that TMDB never answers about stopped the questions about all films behind it, in each round; now three silent films in a row end a round, and such a film goes to the end. Old typed words stood there like a fact of today. The editor read the pairings of all reviews one by one at each opening. A move whose question an editor had emptied broke the script of the Debrief page. The change of pages by script did not know the new script. "Rent or buy on" could name a store that only sells the film.
-  - The Site Editor looked for the Debrief by the name of the old layout. So with the stage, an editor could neither move nor delete the section "Review: The Debrief". Both forms carry one name now (`lunara-review-part-debrief`), and `tests/site-editor-runtime.php` moves and deletes both on a real review page.
-  - For an editor who was logged in, the page scripts did not load, because WordPress leaves out a script whose dependency is unknown (`lunara-page-lifecycle` was known only on pages for readers without an account). So the new Debrief, and since 5.4.0 the Review Wall, the film map, the live names, Draw your line, Name the film and the ballot, stood still for Dalton. The thread of the Oscar predictions found it; its correction (7213bc1) is in this release.
-- **Not tested:** real answers of TMDB. The cloud container cannot reach its API; the answers in the tests have the documented form.
-- **Holding:** Dalton's go-ahead for the deployment.
-- **Next:** Deploy, then one edge cache purge. The first rounds of questions to TMDB take 20 to 30 minutes. Then look at real answers on the live site (`lunara_film_facts`, a new film, an old film, a film without a U.S. service), and purge once more. After that the pages of the Oscar predictions get their pictures (Theme 5.13.0).
-
-## 2026-12-24 — The AI helper with current models (AI Assistant Classic 0.6.4)
-
-- **Shipped:** AI Assistant Classic 0.6.4 (PR 20 of its repository, `47dd5cc`), with 0.6.3 (PR 15) in it.
-  - The default models are current: `gpt-6.1-terra` for OpenAI (`gpt-4o` stops on 2027-01-14) and `gemini-helium` for Gemini (`gemini-2.0-flash` is gone since 2026-06-01). Anthropic stays `claude-sonnet-5`.
-  - A site that saved the settings before can hold the old default names. The plugin reads them as the current default and does not rewrite the option. An empty model field means the recommended model.
-  - When a provider does not offer a typed model, the default model answers once, and the box in the editor says so.
-  - A reply that was cut off, was declined or holds no text is an error, for every provider. The editor does not show it, and the Control Desk does not store it.
-- **Live:** 0.6.4 since about 20:12 UTC on 2026-12-24, as an uploaded package. The GitHub connection of this plugin (7479) still names the old owner, so a deployment cannot start. Rollback: the package of 0.6.2 in commit `4279a63` of its repository.
-- **Tested:** 279 checks in three PHP tests and one Node test, with a stubbed HTTP layer. After the install: the version and the status in the plugin list, four public pages, a route that is closed to a visitor, an editor script that is equal to the release, and no PHP error or warning from the plugin in the log. Not tested: a real reply, because no API key was used.
-- **Holding:** Dalton's yes for a new GitHub connection of 7479 and of 7483 (IMDb Guard).
-- **Next:** Dalton clicks Generate once in a draft. PR 16 (a restyle of the box) stays a draft.
-- **Found, not fixed:** Dispatch and Journal Foundation name `gemini-2.5-pro` as the Gemini default. Google sends its requests to `gemini-3.8-flash` since 2026-12-01. Both also list `gpt-5.4-nano`, which stops on 2027-04-01.
-
 ## 2026-12-24 — The homepage stories beside their block (Theme 5.11.0)
 
 - **Shipped:** Theme 5.11.0. The top image and the Journal section of Home took their stories from the homepage carousels, and only Site Studio could change them. The sidebar "Lunara Film design" and the two blocks have them now.
@@ -82,7 +36,6 @@ there; `AGENTS.md` is the single canonical copy.)
 - **Holding:** Dalton's go-ahead for the deployment.
 - **Next:** Deploy and make one edge cache purge.
 - **Found, not fixed:** The Latest Reviews block of Home prints nothing on the live site, because the Review Wall took its place. The editor shows "Block rendered as empty" for it.
-- **Correction (2026-12-24, 18:40 UTC):** Live since 18:37 UTC (#403, `1fa8374`, run 340250) with Dalton's yes, and purged.
 
 ---
 
@@ -94,7 +47,6 @@ there; `AGENTS.md` is the single canonical copy.)
   - All 38 films of the season have a poster, also those of the five races that Dalton did not call yet. The path of each one is the third value of a film in `inc/ballot-2027.php`. The order is: the poster of a review on the site, then that value, then TMDB for a film that only a call adds, then the wide picture, then a plate with the name.
   - A poster that changes on a review plans a new look for the pictures of the ballot by itself (new action `lunara_title_poster_changed`).
 - **Live:** Not deployed. Written before the merge. Live now: Theme 5.9.0 (#402, `e8ab963`, run 339861, since 14:05 UTC).
-  - **Correction (17:55 UTC the same day):** LIVE since 17:41 UTC with Dalton's yes: #404, `a33d7c7`, run 340192. Rollback point: 5.9.0 = `e8ab963`. Two edge cache purges. All 28 posters of the live ballot were read from the live page and looked at. One was wrong: the review of The Odyssey still held a Russian poster in `_lunara_tmdb_poster_url`, although its card uses the English one. Dalton chose the English one on a card, and the field holds it now. The Invite has the poster with its title. Both old values are in `/mnt/project-files/posters/poster-changes.csv`.
 - **Tested:** 210 checks of the PHP part, and 349 checks in Chrome with a finger, a mouse and a keyboard. The 124 checks for the sizes cover 15 screens from 320px to 3840px, all twenty races with the longest names, and the state after a mark with the ballot of a friend. CI runs the browser checks in WebKit, too.
 - **Holding:** Dalton's go-ahead for the deployment. Dalton has a page to try and pictures for a phone and a computer.
 - **Next:** Deploy and make one edge cache purge. The changed list of films starts a new look for the pictures some minutes later; then purge once more, and read `posters` in `data-lunara-ballot` on `/` and `/oscars/`. With the same yes, the review of The Invite gets the poster with the title (field `_lunara_tmdb_poster_url`). **On January 21, 2027:** each new film in `inc/ballot-2027.php` needs its poster as the third value.

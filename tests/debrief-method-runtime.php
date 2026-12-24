@@ -212,12 +212,6 @@ function lunara_render_pair_it_with_cards( $review_id ) { return '<section class
 function lunara_get_title_poster_html( $tt, $size, $class, $title, $loading, $sizes = '' ) { return '<img class="' . esc_attr( $class ) . '" src="https://example.test/' . esc_attr( $tt ) . '.jpg" srcset="x 300w" sizes="' . esc_attr( $sizes ) . '" alt="' . esc_attr( $title ) . ' poster">'; }
 /** The map that connects any two films, once the site has built it (tests/connect-films-runtime.php). */
 function lunara_section_connect_films() { return $GLOBALS['dm']['connect'] ?? ''; }
-/** The stage of a real Debrief, once its films have stills (tests/debrief-stage-runtime.php). */
-function lunara_debrief_stage_example() { return $GLOBALS['dm']['example'] ?? 0; }
-function lunara_render_debrief_stage( $review_id, $args = array() ) {
-	$GLOBALS['dm']['stage_args'] = $args;
-	return $review_id ? '<h2 id="' . esc_attr( $args['method']['id'] ) . '">' . esc_html( $args['method']['title'] ) . '</h2>' : '';
-}
 function dm_render() {
 	$GLOBALS['dm']['posts'][33090] = new WP_Post( 33090, 'page', 'publish', 'Lunara Debrief' );
 	$GLOBALS['post'] = $GLOBALS['dm']['posts'][33090];
@@ -298,13 +292,5 @@ $GLOBALS['dm']['connect'] = '<section data-lunara-site-studio-section="connect">
 preg_match_all( '/data-lunara-site-studio-section="([a-z-]+)"/', dm_render(), $markers );
 dm_assert( array( 'hero', 'connect', 'moves', 'desk' ) === $markers[1], 'The map of all films takes the place of the constellation and of the recent Debriefs.' );
 unset( $GLOBALS['dm']['connect'] );
-
-// 5.12.0: a real Debrief shows the three moves in place of the three cards, with the words of the settings.
-$GLOBALS['dm']['example'] = 110;
-$html = dm_render();
-preg_match_all( '/data-lunara-site-studio-section="([a-z-]+)"/', $html, $markers );
-dm_assert( array( 'hero', 'specimen', 'moves', 'desk', 'recent' ) === $markers[1], 'The stage stands in the section of the three moves.' );
-dm_assert( false === strpos( $html, 'lunara-debrief-moves-list' ) && 1 === substr_count( $html, 'id="lunara-debrief-moves-title"' ) && false !== strpos( $html, 'class="lunara-debrief-moves has-stage" aria-labelledby="lunara-debrief-moves-title"' ), 'The cards leave, and the section keeps its heading.' );
-dm_assert( array( 'theme', 'counter', 'career' ) === array_keys( $GLOBALS['dm']['stage_args']['method']['roles'] ) && 'What wound does it share? alert(1)' === $GLOBALS['dm']['stage_args']['method']['roles']['theme']['question'], 'The stage gets the three moves with the words of the settings.' );
 
 echo "Debrief Method runtime passed: {$checks} checks.\n";

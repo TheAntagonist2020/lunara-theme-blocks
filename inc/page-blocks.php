@@ -95,20 +95,6 @@ function lunara_page_block_specs() {
 				'copy'  => array( __( 'Introduction', 'lunara-film' ), 'textarea' ),
 			),
 		),
-		'lunara/debrief-stage'          => array(
-			'title'       => __( 'The Debrief', 'lunara-film' ),
-			'description' => __( 'The Debrief of one review on a stage: the verdict, where the film plays now, and the three films that speak with it.', 'lunara-film' ),
-			'icon'        => 'format-video',
-			'render'      => 'lunara_section_debrief_stage',
-			'group'       => 'any',
-			'home'        => true,
-			'panel'       => __( 'Review and words', 'lunara-film' ),
-			'fields'      => array(
-				'review' => array( __( 'Which review', 'lunara-film' ), 'select', 'lunara_debrief_stage_choices' ),
-				'title'  => $title,
-				'copy'   => array( __( 'Introduction', 'lunara-film' ), 'textarea' ),
-			),
-		),
 		'lunara/oscar-ballot'           => array(
 			'title'       => __( 'Oscar Ballot', 'lunara-film' ),
 			'description' => __( 'A reader marks a winner in each race that you called, and sees your call after each mark. On the night of the show, both ballots score.', 'lunara-film' ),

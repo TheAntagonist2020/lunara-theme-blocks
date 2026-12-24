@@ -212,42 +212,6 @@ lunara_test_assert( false === strpos( $sparse, 'lunara-home-ledger-band-strip' )
 lunara_test_assert( false !== strpos( $sparse, 'Walk 98 ceremonies through their posters.' ) && false !== strpos( $sparse, 'Open the Ledger' ), 'the copy and the door remain without the strip' );
 $GLOBALS['lunara_test']['transients'] = array();
 
-// Two pairs, as the Oscars plugin gives them: each entry is a card. The tabs name the IMDb numbers.
-if ( ! class_exists( 'AAT_Read_API' ) ) {
-	class AAT_Read_API {
-		public static array $asked = array();
-		private static function card( string $id, string $name ): array {
-			return array( 'id' => $id, 'name' => $name, 'wins' => 11, 'nominations' => 14 );
-		}
-		public static function homepage_showcase_data( $limit = 8 ): array {
-			$titanic = self::card( 'tt0120338', 'Titanic' );
-			$ben_hur = self::card( 'tt0052618', 'Ben-Hur' );
-			$streep  = self::card( 'nm0000658', 'Meryl Streep' );
-			$hepburn = self::card( 'nm0000031', 'Katharine Hepburn' );
-			return array(
-				'matchups' => array(
-					array( 'slug' => 'films', 'label' => 'Titanic and Ben-Hur', 'left' => $titanic, 'right' => $ben_hur, 'entities' => array( $titanic, $ben_hur ) ),
-					array( 'slug' => 'people', 'label' => 'Streep and Hepburn', 'left' => $streep, 'right' => $hepburn, 'entities' => array( $streep, $hepburn ) ),
-				),
-			);
-		}
-		public static function head_to_head_data( array $ids = array() ): array {
-			self::$asked = $ids;
-			return array( 'left' => self::card( 'tt0120338', 'Titanic' ), 'right' => self::card( 'tt0052618', 'Ben-Hur' ) );
-		}
-	}
-}
-$warned = array();
-set_error_handler( static function ( $level, $message ) use ( &$warned ) { $warned[] = $message; return true; } );
-$paired = lunara_render_home_ledger_band();
-restore_error_handler();
-preg_match_all( '/data-lunara-matchup-entities="([^"]*)"/', $paired, $pairs );
-lunara_test_assert( array( 'tt0120338,tt0052618', 'nm0000658,nm0000031' ) === $pairs[1], 'each tab of a pair names its two IMDb numbers' );
-lunara_test_assert( array( 'tt0120338', 'tt0052618' ) === AAT_Read_API::$asked, 'the first comparison asks for the numbers, not for the cards' );
-lunara_test_assert( array() === $warned, 'the pairs write nothing into the log of the server' );
-lunara_test_assert( array( 'tt0111161' ) === lunara_home_ledger_pair_ids( array( 'tt0111161', '', null, array( 'name' => 'No number' ) ) ) && array() === lunara_home_ledger_pair_ids( null ), 'an entry without a number is left out' );
-$GLOBALS['lunara_test']['transients'] = array();
-
 // Zero ceremonies: nothing renders and nothing is cached.
 $GLOBALS['lunara_test']['snapshot'] = false;
 lunara_test_assert( '' === lunara_render_home_ledger_band() && array() === $GLOBALS['lunara_test']['transients'], 'with no ceremonies the band renders nothing and caches nothing' );

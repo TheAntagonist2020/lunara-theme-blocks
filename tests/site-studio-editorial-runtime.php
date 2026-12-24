@@ -27,6 +27,7 @@ function lunara_editorial_state_has_technical_keys( $value ) {
 
 function lunara_editorial_expected_review_keys() {
 	return array(
+		'lunara_review_single_density',
 		'lunara_review_single_hero_scale',
 		'lunara_review_single_rail_mode',
 		'lunara_review_single_debrief_prominence',
@@ -81,18 +82,18 @@ $review_adapter = lunara_site_studio_review_single_adapter();
 $review_state   = $review_adapter->read_state();
 lunara_editorial_assert( array( 'review', 'pairing' ) === array_keys( $review_state ), 'Review Single state must use the exact two plain-language groups.' );
 lunara_editorial_assert( ! lunara_editorial_state_has_technical_keys( $review_state ), 'Review Single public state must not expose theme-mod or storage keys.' );
-lunara_editorial_assert( lunara_editorial_expected_review_keys() === lunara_site_studio_review_single_keys(), 'Review Single must own exactly the existing fifteen presentation mods.' );
+lunara_editorial_assert( lunara_editorial_expected_review_keys() === lunara_site_studio_review_single_keys(), 'Review Single must own exactly the existing sixteen presentation mods.' );
 
 $invalid_review = $review_state;
-$invalid_review['review']['hero_scale'] = 'injected';
+$invalid_review['review']['density'] = 'injected';
 $review_before = $lunara_pilot_theme_mods;
 $review_invalid_result = $review_adapter->save_state( $invalid_review );
 lunara_editorial_assert( is_wp_error( $review_invalid_result ) && $review_before === $lunara_pilot_theme_mods, 'Invalid Review Single state must produce zero canonical mutation.' );
 
-$review_state['review']['hero_scale'] = 'wide-forward';
+$review_state['review']['density'] = 'compact';
 $review_state['pairing']['columns'] = 2;
 $review_save = $review_adapter->save_state( $review_state );
-lunara_editorial_assert( ! is_wp_error( $review_save ) && 'wide-forward' === get_theme_mod( 'lunara_review_single_hero_scale' ) && 2 === get_theme_mod( 'lunara_review_pair_with_columns' ), 'Review Single save must write only normalized canonical values.' );
+lunara_editorial_assert( ! is_wp_error( $review_save ) && 'compact' === get_theme_mod( 'lunara_review_single_density' ) && 2 === get_theme_mod( 'lunara_review_pair_with_columns' ), 'Review Single save must write only normalized canonical values.' );
 lunara_editorial_assert( array() === array_diff( array_keys( $lunara_pilot_theme_mods ), lunara_editorial_expected_review_keys() ), 'Review Single save must not write outside its exact allowlist.' );
 lunara_editorial_assert( array( 'hero', 'criticism', 'debrief', 'pair-it-with' ) === $review_save['changed_sections'], 'Review Single save must report its exact recognizable sections.' );
 
@@ -134,7 +135,7 @@ $field_error = new WP_Error(
 	'Invalid editorial state.',
 	array(
 		'fields' => array(
-			'review.hero_scale'    => 'Choose a valid scale.',
+			'review.density'       => 'Choose a valid density.',
 			'geometry.section_gap' => 'Choose a valid gap.',
 			'section_visibility'   => 'Choose visible sections.',
 			'lunara_secret'        => 'Do not expose me.',
@@ -145,7 +146,7 @@ $field_error = new WP_Error(
 $safe_fields = lunara_site_studio_safe_validation_fields( $field_error );
 $safe_field_keys = array_keys( $safe_fields );
 sort( $safe_field_keys );
-lunara_editorial_assert( array( 'geometry.section_gap', 'review.hero_scale', 'section_visibility' ) === $safe_field_keys, 'Exact dotted UI errors must survive redaction while technical and secret-looking fields remain hidden.' );
+lunara_editorial_assert( array( 'geometry.section_gap', 'review.density', 'section_visibility' ) === $safe_field_keys, 'Exact dotted UI errors must survive redaction while technical and secret-looking fields remain hidden.' );
 
 // Known preview-storage failures need operational guidance rather than field-error copy.
 $preview_write_response = lunara_site_studio_rest_adapter_error_response( new WP_Error( 'reviews_archive_preview_write_failed', 'Untrusted provider copy.' ) );
@@ -196,16 +197,6 @@ lunara_editorial_assert( 12 === count( $footer_revisions ), 'Footer history must
 $restore_id = $footer_revisions[11]['id'];
 $restored = $footer_adapter->restore_revision( $restore_id );
 lunara_editorial_assert( ! is_wp_error( $restored ) && ! empty( $restored['safety_revision_id'] ) && 'restore-safety' === $footer_adapter->list_revisions()[0]['action'], 'Footer restore must create and retain a safety revision before applying the target.' );
-
-// A review version from before Theme 5.12.1 holds one more value, the density that no rule used. It still comes back.
-lunara_pilot_reset();
-$review_adapter = lunara_site_studio_review_single_adapter();
-set_theme_mod( 'lunara_review_single_hero_scale', 'poster-forward' );
-$older = array_merge( array( 'lunara_review_single_density' => array( 'present' => true, 'value' => 'feature' ) ), lunara_site_studio_raw_mod_snapshot( lunara_site_studio_review_single_keys() ) );
-$older_id = lunara_site_studio_private_revision( 'review-single', array( 'mods' => $older ), 'save' );
-set_theme_mod( 'lunara_review_single_hero_scale', 'wide-forward' );
-$restored = $review_adapter->restore_revision( $older_id );
-lunara_editorial_assert( ! is_wp_error( $restored ) && 'poster-forward' === $restored['state']['review']['hero_scale'] && false === get_theme_mod( 'lunara_review_single_density', false ), 'An older Review version must come back without the density.' );
 
 // Artwork ownership adds only canonical media families and the continuation heading leaves.
 foreach ( array( 'reviews', 'journal' ) as $kind ) {

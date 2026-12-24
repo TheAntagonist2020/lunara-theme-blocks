@@ -4149,6 +4149,7 @@ if ( ! function_exists( 'lunara_render_newsletter_signup' ) ) {
 
 // Review share strip script retired in 3.2.94 with the share card.
 
+// lunara-review-related-retention-css moved to assets/css/lunara-review-single.css.
 
 // lunara-review-full-scroll-rhythm-css moved to assets/css/lunara-review-single.css.
 
@@ -4199,6 +4200,12 @@ function lunara_output_review_single_studio_css() {
 
     $preview_values = lunara_get_review_single_preview_preset_values();
 
+    $density = lunara_get_review_single_studio_select_value(
+        $preview_values,
+        'lunara_review_single_density',
+        'editorial',
+        array( 'compact', 'editorial', 'feature' )
+    );
     $hero_scale = lunara_get_review_single_studio_select_value(
         $preview_values,
         'lunara_review_single_hero_scale',
@@ -4238,6 +4245,7 @@ function lunara_output_review_single_studio_css() {
 
     $section_gap          = lunara_get_review_single_studio_number_value( $preview_values, 'lunara_review_single_section_gap', 48, 24, 96 );
     $debrief_poster_width = lunara_get_review_single_studio_number_value( $preview_values, 'lunara_review_single_debrief_poster_width', 300, 220, 360 );
+    $related_count        = lunara_get_review_single_studio_number_value( $preview_values, 'lunara_review_related_count', 4, 2, 6 );
 
     $hero_max_map = array(
         'standard'       => 980,
@@ -4249,9 +4257,21 @@ function lunara_output_review_single_studio_css() {
         'editorial' => 20,
         'showcase'  => 28,
     );
+    $related_card_min_map = array(
+        'compact'   => 160,
+        'editorial' => 188,
+        'feature'   => 220,
+    );
+    $related_excerpt_clamp_map = array(
+        'compact'   => 2,
+        'editorial' => 3,
+        'feature'   => 4,
+    );
 
-    $hero_max    = $hero_max_map[ $hero_scale ];
-    $pairing_gap = $pairing_gap_map[ $pairing_density ];
+    $hero_max              = $hero_max_map[ $hero_scale ];
+    $pairing_gap           = $pairing_gap_map[ $pairing_density ];
+    $related_card_min      = $related_card_min_map[ $density ];
+    $related_excerpt_clamp = $related_excerpt_clamp_map[ $density ];
 
     if ( 'signature-forward' === $debrief_prominence ) {
         // Signature-forward gives the editorial data more room instead of
@@ -4263,6 +4283,9 @@ function lunara_output_review_single_studio_css() {
         $debrief_poster_width = min( 320, $debrief_poster_width );
     }
 
+    if ( $related_count <= 3 ) {
+        $related_card_min = max( $related_card_min, 212 );
+    }
     // Reading-frame and rail geometry live in lunara-review-single.css.
     ?>
     <style id="lunara-review-single-studio-css">
@@ -4271,6 +4294,8 @@ function lunara_output_review_single_studio_css() {
         --lunara-review-single-hero-max: <?php echo absint( $hero_max ); ?>px;
         --lunara-review-single-debrief-poster-width: <?php echo absint( $debrief_poster_width ); ?>px;
         --lunara-review-single-pairing-gap: <?php echo absint( $pairing_gap ); ?>px;
+        --lunara-review-single-related-card-min: <?php echo absint( $related_card_min ); ?>px;
+        --lunara-review-single-related-excerpt-clamp: <?php echo absint( $related_excerpt_clamp ); ?>;
     }
 
     body.single-review .lunara-review-single-page {
@@ -4316,6 +4341,19 @@ function lunara_output_review_single_studio_css() {
 
     body.single-review .lunara-review-single-debrief--pairings {
         margin-top: var(--lunara-review-single-pairing-gap) !important;
+    }
+
+    body.single-review .lunara-review-related {
+        margin-top: 0 !important;
+    }
+
+    body.single-review .lunara-review-related .lunara-review-related-grid {
+        grid-template-columns: repeat(auto-fit, minmax(var(--lunara-review-single-related-card-min), 1fr)) !important;
+    }
+
+    body.single-review .lunara-review-related .lunara-review-grid-excerpt {
+        -webkit-line-clamp: var(--lunara-review-single-related-excerpt-clamp) !important;
+        line-clamp: var(--lunara-review-single-related-excerpt-clamp) !important;
     }
 
     <?php if ( 'metadata-forward' === $rail_mode ) : ?>

@@ -17,11 +17,7 @@ function wp_scripts() { return (object) array( 'registered' => array( 'lunara-li
 function lunara_resolve_theme_asset( $file ) { return array( 'path' => ABSPATH . $file, 'uri' => '/' . $file ); }
 function lunara_theme_asset_version( $file ) { return filemtime( $file ); }
 function wp_enqueue_script( $handle, $uri, $deps, $version, $footer ) { $GLOBALS['nav_test']['enqueued'][ $handle ] = compact( 'uri', 'deps', 'version', 'footer' ); }
-function wp_register_script( $handle, $uri, $deps, $version, $footer ) { $GLOBALS['nav_test']['registered'][ $handle ] = compact( 'uri', 'deps', 'version', 'footer' ); }
-function wp_script_add_data( $handle, $name, $value ) {
-    $list = isset( $GLOBALS['nav_test']['enqueued'][ $handle ] ) ? 'enqueued' : 'registered';
-    $GLOBALS['nav_test'][ $list ][ $handle ][ $name ] = $value;
-}
+function wp_script_add_data( $handle, $name, $value ) { $GLOBALS['nav_test']['enqueued'][ $handle ][ $name ] = $value; }
 require ABSPATH . 'inc/navigation-runtime.php';
 ob_start(); lunara_navigation_manifest(); $html = ob_get_clean();
 preg_match( '~<script[^>]*>(.*)</script>~s', $html, $match );
@@ -53,14 +49,9 @@ verify( ! lunara_navigation_keep_assets_separate( true, 'lunara-page-lifecycle' 
 $GLOBALS['nav_test']['enabled'] = true;
 foreach ( array( 'admin', 'feed', 'preview', 'logged', 'customize' ) as $flag ) {
     $GLOBALS['nav_test'][ $flag ] = true;
-    $GLOBALS['nav_test']['enqueued'] = $GLOBALS['nav_test']['registered'] = array(); lunara_navigation_enqueue();
+    $GLOBALS['nav_test']['enqueued'] = array(); lunara_navigation_enqueue();
     ob_start(); lunara_navigation_manifest(); $disabled = ob_get_clean();
     verify( empty( $GLOBALS['nav_test']['enqueued'] ) && '' === $disabled, $flag . ' keeps ordinary navigation.' );
-    // WordPress drops a script that needs an unknown one, so an editor would see a page without its movement.
-    $known = $GLOBALS['nav_test']['registered']['lunara-page-lifecycle'] ?? array();
-    $page  = ! in_array( $flag, array( 'admin', 'feed' ), true );
-    verify( $page === ( false === ( $known['footer'] ?? null ) && 'defer' === ( $known['strategy'] ?? '' ) ), $flag . ( $page ? ' knows the registry, for the page scripts that need it.' : ' has no page scripts.' ) );
-    verify( ! $page || false !== strpos( lunara_navigation_script_tag( $unknown, 'lunara-page-lifecycle' ), 'data-jetpack-boost="ignore"' ), $flag . ': the registry stays before the page scripts.' );
     $GLOBALS['nav_test'][ $flag ] = false;
 }
 echo json_encode( array( 'test' => 'navigation-runtime', 'checks' => $checks ) ) . PHP_EOL;

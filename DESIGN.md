@@ -347,45 +347,6 @@ and links to the owning Review editor. This does not alter pairing content.
   opens it, one tap sets the winner and closes it. What happened to the last tap
   stands at the lower edge. A tie has a button of its own, so two quick taps never
   make one. Before the show the same screen is for practice and saves nothing.
-- The Debrief stage (5.12.0): the verdict on a film and the three films that speak
-  with it, on one screen. Under a review the stage stays on the screen while the
-  reader scrolls. First the still of the reviewed film fills the frame, with the
-  verdict, the score and the places where the film plays now. Then each companion
-  dissolves into it from the right with a soft edge, for all three in the same way:
-  every film is in conversation with the others (Dalton, 2026-12-24). Nothing else
-  moves, gold is the only color, and nothing has a frame or a card. A still from
-  900px on fills the frame, and then a poster from 480px on. A smaller poster gives
-  only its colors: it is blurred, and the strip shows it complete.
-  The strip under the picture holds the four posters and the thread between them. A
-  tap on a poster, a swipe to the side and a keyboard go to a film, too. A reader who
-  stops between two films gets the nearer one, never half of both.
-  A phone shows a square picture above the words, with the film before it at the
-  left edge. A wide screen shows the words over the still, and a trace of each
-  earlier film stays. The title gets smaller until the words leave room for the
-  picture. Where that is not enough (a phone on its side, a window lower than 450px,
-  a very long note at 320px), with less movement, on paper and without JavaScript,
-  the four parts stand one below the other, complete.
-  A reader slides a finger or the mouse over the second row of stars and reads how
-  far that score is from the one of Lunara Film. Draw Your Line knows the same score.
-  On a phone the record at the Oscars and the film page are a line of the verdict,
-  because their boxes would stand between the review and its Debrief.
-  It has the same look in four places: under each review whose Debrief names a film;
-  on the Debrief page, where the Debrief of a new review each day shows the three
-  moves; on the reviews page, for the newest review; and as the block Debrief
-  Stage on any page outside the Oscars. In the last two places the reader taps from
-  film to film and the page does not hold.
-- Where a film plays (5.12.0): "Stream on", "Rent or buy on" and "Opened in U.S.
-  theaters" with the day, each a link, from the last answer of TMDB about the film.
-  A companion has one line, the place that costs the least. The day of the check
-  and the credit for JustWatch and TMDB always stand under it; TMDB asks for both.
-  The site asks in the background once a day, never while a page loads. An answer
-  from more than 14 days ago is not shown. The words that an editor typed were true
-  on the day of the review, so they stand there only on a review from the last 14
-  days that has no answer yet. An address that an editor typed always stays, and
-  without both a link looks the film up. TMDB knows the first day in theaters, not
-  the showtimes of today, so the page never says "now in theaters". That line
-  leaves when a service has the film for its subscribers, after 45 days when one
-  can rent it, and after 90 days in any case.
 - The Running Order holds Home's `featured` slot until the first build of the
   Review Wall, and where a server cannot build it: a gold letterspaced kicker,
   the GT Sectra line
@@ -413,17 +374,14 @@ and links to the owning Review editor. This does not alter pairing content.
   the title ("Directed by …"), never as a side rail. Each pairing card states
   its Method question beneath the role name.
 - Single Reviews own a centered 760px reading frame and below-article navigation.
-  A Debrief that names a film stands on its stage, over the full width of the
-  screen. A Debrief without a film is one composed module in a 1060px frame, on a
-  band of the review's own imagery (the hero still, else the poster; blurred, darkened,
+  The Debrief is one composed module in a 1060px frame, on a band of the
+  review's own imagery (the hero still, else the poster; blurred, darkened,
   drifting slowly where motion is allowed, flat on phones): the reviewed
   film's poster beside its signature data as a dossier row (no cells), then
   the pairing cards across the same width, one article-grid gap from the
-  reading column. The reviews below a Debrief are one row of complete posters
-  over the full width of the screen. A gold line on each says why it is there:
-  the same director, the same year, or new here. From 900px all posters stand on
-  the screen; below that the row slides under the finger. A poster is never
-  higher than 62% of the screen, and no word is cut or broken.
+  reading column and from Related. Related cards show the whole title with no
+  word broken: three across from 901px (two for two or four cards), two to
+  641px, one on phones, the poster beside the copy.
   Route CSS owns that geometry; late
   Studio output may change supported presentation choices without restoring a
   side rail. Additional CSS must not be required to hold this layout together.
@@ -559,8 +517,6 @@ variables, Customizer output and first-paint styles can win over a static file.
 | Adopted Home carousel presentation | `inc/home-carousels.php`, `assets/css/lunara-home-carousels.css` |
 | Home Method/forecast and legacy sections | Live renderers in `functions.php`, `assets/css/lunara-home-modules.css`, `inc/debrief.php` |
 | Shared film arguments and review components | `inc/debrief.php`, `assets/css/lunara-review-components.css` |
-| Debrief stage and the places where a film plays | `inc/debrief-stage.php`, `inc/film-facts.php`, `assets/css/lunara-debrief-stage.css`, `assets/js/lunara-debrief-stage.js` |
-| Reviews below a Debrief | `inc/more-reviews.php`, `assets/css/lunara-review-single.css` |
 | Single Review geometry and saved presentation | `assets/css/lunara-review-single.css`, Review Studio emitter in `inc/frontend.php` |
 | Journal archive | `archive-journal.php`, `inc/journal-archive-studio.php`, `assets/css/lunara-journal-archive.css`, `inc/journal-archive-critical.php` |
 | Footer and shared public inline output | `inc/frontend.php`, `assets/css/lunara-public-guardrails.css` |

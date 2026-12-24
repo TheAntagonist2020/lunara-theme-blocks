@@ -12399,6 +12399,12 @@ function lunara_output_review_layout_guardrail_css() {
         margin-right: auto !important;
     }
 
+    html body.single-review .lunara-review-single-page .lunara-review-related {
+        max-width: min(100%, 1120px) !important;
+        margin-left: auto !important;
+        margin-right: auto !important;
+    }
+
     @media (min-width: 760px) {
         body.single-review .lunara-review-single-body-grid {
             display: grid !important;
@@ -15342,13 +15348,7 @@ if ( ! function_exists( 'lunara_render_home_pairing_desk' ) ) {
 			return "\n<!-- lunara-pairing-desk: no published review with pairings found -->\n";
 		}
 
-		// 5.12.0: the four films stand on the Debrief stage. Three cards stay for a review that the stage cannot show.
-		$stage = function_exists( 'lunara_render_debrief_stage' )
-			? lunara_render_debrief_stage( $review_id, array( 'link' => true, 'level' => 3, 'kicker' => __( 'Fresh from the debrief of', 'lunara-film' ) ) )
-			: '';
-		$cards = '' !== $stage
-			? $stage . '<div class="lunara-debrief-stage-after">' . lunara_debrief_stage_end( $review_id ) . '</div>'
-			: trim( (string) lunara_render_pair_it_with_cards( $review_id ) );
+		$cards = trim( (string) lunara_render_pair_it_with_cards( $review_id ) );
 		if ( '' === $cards ) {
 			return "\n<!-- lunara-pairing-desk: review " . (int) $review_id . " produced no cards -->\n";
 		}
@@ -15373,13 +15373,12 @@ if ( ! function_exists( 'lunara_render_home_pairing_desk' ) ) {
 		$review_title = get_the_title( $review_id );
 		$review_url   = get_permalink( $review_id );
 
-		// The stage fills the screen with pictures of its own.
 		$framing = lunara_method_backdrop_settings();
-		$backdrop = '' !== $stage ? '' : lunara_method_backdrop_url( $review_id, absint( get_theme_mod( 'lunara_home_pairing_desk_backdrop_id', 0 ) ), $framing, null === get_theme_mod( 'lunara_home_pairing_desk_review_mode', null ) );
+		$backdrop = lunara_method_backdrop_url( $review_id, absint( get_theme_mod( 'lunara_home_pairing_desk_backdrop_id', 0 ) ), $framing, null === get_theme_mod( 'lunara_home_pairing_desk_review_mode', null ) );
 
 		ob_start();
 		?>
-		<section id="pairing-desk" class="lunara-home-section lunara-home-slot-pairing-desk lunara-pairing-desk-section<?php echo '' !== $stage ? ' has-stage' : ''; ?><?php echo '' !== $backdrop ? ' has-desk-backdrop' : ''; ?>" data-lunara-site-studio-section="pairing-desk" aria-label="<?php esc_attr_e( 'Pair It With showcase', 'lunara-film' ); ?>">
+		<section id="pairing-desk" class="lunara-home-section lunara-home-slot-pairing-desk lunara-pairing-desk-section<?php echo '' !== $backdrop ? ' has-desk-backdrop' : ''; ?>" data-lunara-site-studio-section="pairing-desk" aria-label="<?php esc_attr_e( 'Pair It With showcase', 'lunara-film' ); ?>">
 			<?php if ( '' !== $backdrop ) : ?>
 				<div class="lunara-pairing-desk-backdrop<?php echo 'full' === $framing['fit'] ? ' is-full-image' : ''; ?>" style="<?php echo esc_attr( lunara_method_backdrop_style( $framing ) ); ?>background-image:url('<?php echo esc_url( $backdrop ); ?>');" aria-hidden="true"></div>
 				<div class="lunara-pairing-desk-overlay" aria-hidden="true"></div>
@@ -15393,12 +15392,10 @@ if ( ! function_exists( 'lunara_render_home_pairing_desk' ) ) {
 					</div>
 					<div class="lunara-pairing-desk-intro">
 						<p class="lunara-pairing-desk-copy"><?php echo esc_html( $copy ); ?></p>
-						<?php if ( '' === $stage ) : // The stage names the review itself. ?>
 						<p class="lunara-pairing-desk-source">
 							<?php esc_html_e( 'Fresh from the debrief of', 'lunara-film' ); ?>
 							<a href="<?php echo esc_url( $review_url ); ?>"><?php echo esc_html( $review_title ); ?></a>
 						</p>
-						<?php endif; ?>
 					</div>
 				</div>
 				<?php echo $cards; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- module renderer escapes internally. ?>
