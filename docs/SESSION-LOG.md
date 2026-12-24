@@ -25,6 +25,22 @@ there; `AGENTS.md` is the single canonical copy.)
 
 ---
 
+## 2026-12-23 — U.S. posters on all reviews (IMDb Guard 0.4.5, Theme 5.4.1)
+
+- **Shipped:**
+  - IMDb Guard 0.4.5 (PR 19 of its repository, `c162b11`). It asks TMDB for the English poster, and a save fills a poster field only when the field is empty. Before, each save took the first poster of a list in all languages, so 77 of 273 reviews had a foreign poster.
+  - Content: these 77 reviews have the U.S. poster now, in `_lunara_tmdb_poster_url` and, where it was set, in `_lunara_review_card_image`. Five reviews had the poster of a different film as their featured image, and they are correct now. Train Dreams has the U.S. poster on its review, its film page and the Oscars pages. No old file was deleted, and a list of all old and new values exists.
+  - Theme 5.4.1. The poster that the site holds for an IMDb id was stored in the object cache without an end time, and nothing removed it. After the change, 42 of the 77 reviews and the Debrief page still showed the old poster. The cache has a new name now, each answer ends after one day, and a new poster, featured image, IMDb id or status removes it at once.
+- **Live:** IMDb Guard 0.4.5 since 04:01 UTC on 2026-12-24, and the content since 04:11 UTC. Theme 5.4.1 is not deployed. Written before the merge.
+- **Tested:** `tests/title-poster-cache-runtime.php` runs the real `inc/debrief.php` with its hooks: 19 checks. Without the correction it stops at the first one. A review saved after the Guard update kept its U.S. poster.
+- **Holding:** Dalton's go-ahead for Theme 5.4.1.
+- **Next:** Deploy 5.4.1 and make one edge cache purge. Then read the 77 reviews and the Debrief page again: no page source may hold an old poster address.
+- **Found, not fixed:**
+  - WordPress.com cannot start a deployment of IMDb Guard, because the connected GitHub account lost its access to the repository. AI Assistant Classic has the same old connection. 0.4.5 went live as an uploaded package. The connection needs access to both repositories again.
+  - The film page of The Bolshoi Ballet has a German poster. No U.S. poster was found that the site may use.
+
+---
+
 ## 2026-12-23 — Connect any two films (Theme 5.4.0)
 
 - **Shipped:** Theme 5.4.0, the second of the six ideas. It needs 5.3.0 first.
