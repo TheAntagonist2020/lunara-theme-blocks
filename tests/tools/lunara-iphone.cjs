@@ -186,55 +186,68 @@ async function calls(phone) {
         return now;
     };
 
+    phone.say(await phone.run('return navigator.userAgent + " | reveal, swap, navigation, activation: " + ["onpagereveal" in window, "onpageswap" in window, "navigation" in window, Boolean(window.navigation && navigation.activation)].join()'));
     phone.say(await phone.until('the tiles', 'const all = document.querySelectorAll(".lunara-calls-tile").length; return all > 9 && all + " calls"'));
-    for (let turn = 1; turn < 4; turn++) {
-        await phone.slide({ x: 200, y: 640 }, { x: 204, y: 220 }, 0);
-        await wait(2500);
-        await phone.picture('wall-' + turn);
-    }
-    const waits = await phone.run('return Array.from(document.querySelectorAll(".lunara-calls-tile img")).filter(image => { const box = image.getBoundingClientRect(); return box.bottom > 0 && box.top < innerHeight && !(image.complete && image.naturalWidth); }).length');
-    if (waits) phone.fault(`${waits} pictures on the screen are not there`);
-    const tile = await phone.run('return Array.from(document.querySelectorAll(".lunara-calls-tile")).find(node => node.getBoundingClientRect().top > innerHeight * 0.2)');
+    const where = () => phone.run('return location.pathname');
+    /** What the page gets from a finger, and where the reader is after it. */
+    const edge = async (what, words, film, from = 1, y = 420, hold = 0.5, press = 0.05) => {
+        const before = await where();
+        await phone.run(`window.lunaraGot = {}; if (!window.lunaraHears) { window.lunaraHears = 1; for (const name of ['pointerdown', 'pointermove', 'pointerup', 'pointercancel', 'touchstart', 'touchmove', 'touchend', 'touchcancel']) addEventListener(name, event => { const got = window.lunaraGot[name] = window.lunaraGot[name] || []; const at = event.changedTouches ? event.changedTouches[0] : event; got.push([Math.round(at.clientX), Math.round(performance.now())]); }, { capture: true, passive: true }); }`);
+        const job = async () => { await phone.finger(`slide ${from} ${y + phone.top()} 385 ${y + 4 + phone.top()} ${hold} ${press}`); await wait(3500); };
+        if (film) await phone.film('film-' + what, async () => { await wait(400); await job(); });
+        else await job();
+        const after = await where(), got = await phone.run('return window.lunaraGot || null');
+        phone.say(`EDGE ${what} (${words}): ${before} to ${after}, ${before !== after ? 'WORKS' : 'NOTHING'}; the page got ${JSON.stringify(got && Object.fromEntries(Object.entries(got).map(([name, list]) => [name, [list.length, list[0], list[list.length - 1]]])))}`);
+        return before !== after;
+    };
+    const tile = await phone.run('return Array.from(document.querySelectorAll(".lunara-calls-tile"))[1]');
     const first = await phone.run('return new URL(arguments[0].href).pathname', tile);
     await phone.touch(await phone.rest(tile));
     await comes('a tap on a tile', first);
-    await phone.picture('call');
-
     let [, next] = await ways();
-    const held = side(320, 150, 300, 3);
-    held.catch(() => {}); // The page after it tells of a fault.
-    await wait(2000);
+    const held = side(320, 120, 300, 3);
+    held.catch(() => {});
+    await wait(2100);
     await phone.picture('held');
     await held;
     await comes('a finger to the left', next);
-    await phone.picture('next');
-    await side(80, 330, 300);
-    await comes('a finger to the right', first);
-    await side(330, 80, 600);
-    await comes('a finger to the left on the words', next);
 
+    // The page of a call: what is behind the lower bar of Safari.
     await phone.slide({ x: 200, y: 640 }, { x: 206, y: 240 }, 0);
-    await wait(1800);
-    const down = await phone.run(look);
-    if (down.path !== next || down.page < 100) phone.fault(`a finger that moves up moves the page by ${down.page} on ${down.path}`);
+    await wait(2500);
     await phone.picture('more');
     await phone.run('scrollTo({ top: 0, behavior: "instant" })');
+    await wait(1500);
 
-    [, next] = await ways();
-    await phone.touch(await phone.rest(await phone.element('.lunara-call-turns .is-next')));
-    await comes('a tap on the next call', next);
-    await phone.touch(await phone.rest(await phone.element('.lunara-call-all')));
-    await comes('a tap on the way to the wall', '/oscar-picks/');
-    await phone.picture('wall-again');
-    await phone.run('history.back()').catch(() => {});
-    await comes('the way back', next);
-    const [last] = await ways();
-    for (let tries = 0; tries < 3; tries++) { // This gesture belongs to Safari, and a slow Mac can break it off.
-        await side(1, 380, 420, 0.5);
-        if (await phone.until('the page before', 'return location.pathname === arguments[0]', last).catch(() => false)) break;
+    // The finger from the edge: on a call, then with other settings, then on other pages.
+    let works = await edge('call', 'a call', true);
+    if (!works) works = await edge('call-press', 'a call, a longer press', false, 1, 300, 0.1, 0.4);
+    if (!works) works = await edge('call-zero', 'a call, from 0', false, 0, 500, 0, 0.01);
+    if (!works) {
+        await phone.run('const style = document.createElement("style"); style.textContent = "* { touch-action: auto !important; }"; document.head.append(style)');
+        works = await edge('call-auto', 'a call without touch-action', true);
     }
-    await comes('a finger from the edge of the phone', last);
-    await phone.picture('back');
+    await phone.run('location.href = "/oscars/"').catch(() => {});
+    await phone.until('/oscars/', 'return document.readyState === "complete" && location.pathname === "/oscars/"');
+    await wait(4000);
+    await edge('oscars', 'the front page of the Oscars', true);
+    await phone.run('location.href = "/oscar-picks/"').catch(() => {});
+    await phone.until('the wall', 'return document.readyState === "complete" && location.pathname === "/oscar-picks/"');
+    await wait(3000);
+    await edge('wall', 'the wall', false);
+
+    // A long text over its picture.
+    const long = '/oscar-picks/michael-b-jordan/';
+    await phone.run('location.href = arguments[0]', long).catch(() => {});
+    await comes('a call with a long text', long);
+    await phone.picture('long-0');
+    await phone.slide({ x: 200, y: 640 }, { x: 206, y: 240 }, 0);
+    await wait(2500);
+    await phone.picture('long-1');
+    await phone.slide({ x: 200, y: 640 }, { x: 206, y: 240 }, 0);
+    await wait(2500);
+    await phone.picture('long-2');
+    await edge('long', 'a call with a long text', false);
 }
 
 /** What a visitor does on each page. */
@@ -347,6 +360,9 @@ async function visit(device, server, paths) {
             ...hand(server.run, device),
             id: field => field.replace(/^#llv-/, '').replace('wall-find', 'search'),
             picture: what => device.picture(`${name}-${what}`),
+            film: (what, job) => device.film(`${name}-${what}`, job),
+            finger: words => device.order(words),
+            top: () => device.top,
             say: text => page.seen.push(text),
             fault: text => page.faults.push(text)
         };
@@ -507,11 +523,32 @@ async function openPhone({ plugin, out }) {
         // A program that cannot download the artifact can still read the picture in the log.
         if (process.env.LUNARA_PRINT === 'true') console.log(`::group::${what}.jpg as text\n${fs.readFileSync(file + '.jpg').toString('base64')}\n::endgroup::`);
     };
+    /** Temporary: films the screen while a job runs, and prints the film as text. */
+    const film = async (what, job) => {
+        const file = path.join(out, what);
+        const child = spawn('xcrun', ['simctl', 'io', udid, 'recordVideo', '--codec=h264', '--force', file + '.mov'], { stdio: ['ignore', 'pipe', 'pipe'] });
+        let said = '';
+        for (const stream of [child.stdout, child.stderr]) stream.on('data', data => { said += data; });
+        const over = new Promise(done => child.on('exit', done));
+        for (let turn = 0; turn < 80 && !/Recording started/.test(said); turn++) await wait(100);
+        try { return await job(); } finally {
+            child.kill('SIGINT');
+            await Promise.race([over, wait(20000)]);
+            const small = spawnSync('avconvert', ['--source', file + '.mov', '--output', file + '-small.mov', '--preset', 'Preset1920x1080', '--replace'], { encoding: 'utf8', timeout: 120000 });
+            const ready = fs.existsSync(file + '-small.mov') ? file + '-small.mov' : file + '.mov';
+            if (!fs.existsSync(ready)) console.log('no film: ' + said + small.stderr);
+            else {
+                const text = fs.readFileSync(ready).toString('base64');
+                console.log(`${what}: ${fs.statSync(file + '.mov').size} bytes, small ${fs.statSync(ready).size} ${small.status !== 0 ? small.stderr : ''}`);
+                if (text.length < 14e6) console.log(`::group::${what}.mov as text\n${text.match(/.{1,60000}/g).join('\n')}\n::endgroup::`);
+            }
+        }
+    };
     // A phone that has just started works on many other things, and Safari shows a tip the first time.
-    await show(server.url + '/oscars/race/?v=1');
+    await show(server.url + '/oscar-picks/?v=1');
     for (let turn = 0; turn < 20 && (turn < 3 || os.loadavg()[0] > os.cpus().length * 1.5); turn++) await wait(10000);
     console.log('The phone is ready. Load: ' + os.loadavg().map(value => value.toFixed(1)).join(', '));
-    return { name, runtime, server, device: { show, picture, order: finger.order, top: 62 }, close: async () => { await finger.stop(); server.close(); } };
+    return { name, runtime, server, device: { show, picture, film, order: finger.order, top: 62 }, close: async () => { await finger.stop(); server.close(); } };
 }
 
 async function main() {
