@@ -446,6 +446,21 @@ function lunara_editor_settings_changes( $values ) {
 
 /* ---------------------------------------------------- Read and save ---- */
 
+/** @return array<string,array{type:string}> The type of each value, so that the REST API does not read a 1 as "yes". */
+function lunara_editor_settings_schema() {
+	$types = array(
+		'checkbox' => 'boolean',
+		'range'    => 'number',
+		'number'   => 'number',
+	);
+	return array_map(
+		static function ( $field ) use ( $types ) {
+			return array( 'type' => $types[ $field['type'] ] ?? 'string' );
+		},
+		lunara_editor_settings_fields()
+	);
+}
+
 /** The settings as one property of the site, in the REST settings. */
 function lunara_editor_settings_register() {
 	register_setting(
@@ -456,15 +471,15 @@ function lunara_editor_settings_register() {
 			'label'        => __( 'Lunara Film design', 'lunara-film' ),
 			'show_in_rest' => array(
 				'schema' => array(
-					'type'                 => 'object',
-					'properties'           => array(),
-					'additionalProperties' => array( 'type' => array( 'boolean', 'number', 'string' ) ),
+					'type'       => 'object',
+					'properties' => lunara_editor_settings_schema(),
 				),
 			),
 		)
 	);
 }
-add_action( 'init', 'lunara_editor_settings_register' );
+// Not on `init`: only the REST API needs the list of all settings.
+add_action( 'rest_api_init', 'lunara_editor_settings_register' );
 
 /** Answer with the theme mods; no option of this name exists. */
 function lunara_editor_settings_read( $result, $name ) {

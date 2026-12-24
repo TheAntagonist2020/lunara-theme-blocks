@@ -101,6 +101,9 @@ $values = apply_filters( 'rest_pre_get_setting', null, 'lunara_design' );
 $same( array( 'Reviews', 40, true ), array( $values['lunara_reviews_archive_title'], $values['lunara_logo_size'], $values['lunara_show_pillar_desk'] ), 'With nothing stored, the editor shows the defaults.' );
 $same( null, apply_filters( 'rest_pre_get_setting', null, 'blogname' ), 'Other settings pass.' );
 
+$types = lunara_editor_settings_schema();
+$same( array( 'number', 'boolean', 'string' ), array( $types['lunara_logo_size']['type'], $types['lunara_show_pillar_desk']['type'], $types['lunara_header_logo_mode']['type'] ), 'Each value has one type: a 1 is a number, not "yes".' );
+
 // What a save stores.
 $write( $values );
 $same( array(), $GLOBALS['t_mods'], 'Unchanged values store nothing.' );
