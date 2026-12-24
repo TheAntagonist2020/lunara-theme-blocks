@@ -115,7 +115,10 @@ function lunara_get_review_imdb_title_id() { return in_array( $GLOBALS['article_
 function lunara_entity_movie_for_review() { return 'with-two-rail' === $GLOBALS['article_case']['scenario'] ? 30 : 0; }
 function lunara_render_connect_films_ends() { return ''; } // tests/connect-films-runtime.php checks it.
 function lunara_render_draw_line_door() { return ''; } // tests/draw-line-runtime.php checks it.
-function lunara_render_debrief_stage() { return ''; } // tests/debrief-stage-runtime.php checks it. Here the review has no pairing, or keeps the layout below.
+// tests/debrief-stage-runtime.php checks it. Here the review has no pairing, or keeps the layout below; tests/site-editor-runtime.php asks for the stage.
+function lunara_render_debrief_stage() { return 'stage' === getenv( 'LUNARA_TEST_DEBRIEF' ) ? '<div class="lunara-debrief-stage">The stage</div>' : ''; }
+function lunara_debrief_stage_end() { return ''; }
+if ( 'layout' === getenv( 'LUNARA_TEST_DEBRIEF' ) ) { function lunara_get_review_debrief_render_parts( $id ) { return array( 'has_content' => true, 'signature_html' => '<p>The verdict</p>' ); } }
 function lunara_render_review_where_links( $where ) { return esc_html( $where ); }
 function lunara_get_oscar_ledger_counts() { return array( 'nominations' => 3, 'wins' => 1 ); }
 function lunara_render_oscar_ledger_pill() { return '<a class="lunara-oscar-ledger" href="https://example.test/oscars/title/tt0100001/">3 nominations, 1 win</a>'; }
