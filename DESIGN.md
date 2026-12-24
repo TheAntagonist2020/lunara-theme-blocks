@@ -347,6 +347,30 @@ and links to the owning Review editor. This does not alter pairing content.
   opens it, one tap sets the winner and closes it. What happened to the last tap
   stands at the lower edge. A tie has a button of its own, so two quick taps never
   make one. Before the show the same screen is for practice and saves nothing.
+- The pages of the Oscar predictions (5.13.0): `/oscar-picks/` is one wall with
+  every call of Lunara Film, each with a film picture. The pictures touch each other
+  and the edges of the screen, and no row has a gap: a phone has two columns, a
+  computer three, a large screen four, and a row with fewer calls gets larger
+  pictures. The next show comes first, its races in the order of the Oscars, and in a
+  race the strongest call first; then each older show with its winners. The first
+  call of a show is four times as large. The race is gold, the name large, then the
+  film and what the call says about it. A pointer brings the first sentence and lets the
+  other pictures step back. The wall of one race is the same wall.
+  The page of a call has its picture over the whole screen under the header, and the
+  words at its lower left beside the complete poster of the film. A small poster and
+  a name over the full width stand on a phone. The picture is never cut through a
+  face: `inc/oscar-calls-focus.php` holds the point that stays in view, an editor's
+  focal point wins, and the words begin under it on every screen.
+  A picture never grows past its own pixels: a call whose own picture is under 1400px
+  has the still of its film over the whole screen, and its own picture stands at the
+  right in its real size. On a phone that own picture is the one at the top.
+  A long text comes up over the picture, which stays behind it. At the end of the
+  screen are the call before and the call after, and then the wall of the others.
+  A tile grows into its page. From one call to the next the picture dissolves and the
+  words go to the side, with an arrow key or a finger. Under the finger the words
+  follow at once. With less movement the pages only change; without JavaScript every
+  link works. A browser without view transitions between pages shows the next page
+  at once.
 - The Running Order holds Home's `featured` slot until the first build of the
   Review Wall, and where a server cannot build it: a gold letterspaced kicker,
   the GT Sectra line

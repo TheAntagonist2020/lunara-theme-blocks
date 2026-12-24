@@ -25,6 +25,22 @@ there; `AGENTS.md` is the single canonical copy.)
 
 ---
 
+## 2026-12-24 — A picture for every Oscar prediction (Theme 5.13.0)
+
+- **Shipped:** Theme 5.13.0. Dalton asked for a poster or a backdrop on every Oscar prediction, also on the single pages and the archive ("All of them. That's what it needs to look like.").
+  - `/oscar-picks/` is one wall with all 29 calls. Before, it was the general archive: small cards, cut text, 10 of the 29 calls on the first page. The addresses of the second and third page lead to the wall. The page of a race (`/oscar-picks/category/<race>/`) is the same wall.
+  - Each call has its own page: the picture over the whole screen, the race, the name, the film, the complete English poster, the text, links to the review, the ballot and the Oscar record, then the wall of the other calls. Before, each of these pages had the title "Archive" and a cut text.
+  - 8 calls have an own picture under 1400px. There the still of the film fills a computer screen, and the own picture stands beside the words in its real size. On a phone the own picture is at the top.
+  - The face stays in view: `inc/oscar-calls-focus.php` holds a point for 28 pictures and 8 film stills, found by eye. A focal point that an editor sets wins.
+  - A tile grows into its page, and the pictures of two calls dissolve (view transitions between pages, no library). An arrow key or a finger to the side brings the next call.
+- **Live:** Not deployed. Written before the merge. Live now: Theme 5.11.0 (`1fa8374`, run 340250, since 2026-12-24, 18:37 UTC).
+- **Tested:** 69 checks of the data, the order, the pictures, the pages and the share tags; 293 checks in Chrome on nine screens from 320px to 3840px with a finger, a mouse and a keyboard. CI runs the browser checks in WebKit, too. All 29 real calls were looked at by eye in the saved live pages, on a phone and on a computer.
+- **Holding:** Dalton's look at the pages, and Dalton's go-ahead for the deployment. It goes live after 5.12.0.
+- **Next:** Deploy and make one edge cache purge. Then look at the wall, three single pages and `/oscar-picks/page/2/` (it must lead to the wall).
+- **Found, not fixed:** The call for Best Actress says "Jesse Buckley" in its title and its person field; the name is Jessie Buckley. "Michael B Jordan" has no period after the B. Two calls of the 98th (30903, 31461) have no ceremony year; the pages use the year of their date.
+
+---
+
 ## 2026-12-24 — The homepage stories beside their block (Theme 5.11.0)
 
 - **Shipped:** Theme 5.11.0. The top image and the Journal section of Home took their stories from the homepage carousels, and only Site Studio could change them. The sidebar "Lunara Film design" and the two blocks have them now.

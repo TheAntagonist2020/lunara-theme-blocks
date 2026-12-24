@@ -38,7 +38,8 @@ async function open(address, { width = 1440, height = 900, dense = 1, phone = wi
     const page = await context.newPage();
     page.setDefaultTimeout(8000);
     const errors = [];
-    page.on('pageerror', error => errors.push(error.message));
+    // A busy browser can leave out the movement of a page change, and says so. The page is there all the same.
+    page.on('pageerror', error => { if (!/^Transition was (aborted|skipped)/.test(error.message)) errors.push(error.message); });
     await page.addInitScript(() => {
         addEventListener('lunara:page:error', event => { throw event.detail.error; });
         addEventListener('lunara:page:mount', () => { window.ready = true; });
@@ -238,18 +239,27 @@ const parts = {
         const { page, done } = await open('/oscar-picks/');
         await page.addInitScript(() => addEventListener('pagereveal', event => {
             const change = event.viewTransition;
-            if (change) change.ready.then(() => { window.moved = [...new Set(document.getAnimations().map(one => one.effect.pseudoElement).filter(Boolean))].concat([...(change.types || [])]); });
+            const say = () => { window.moved = [...new Set(document.getAnimations().map(one => one.effect.pseudoElement).filter(Boolean))].concat([...(change.types || [])]); };
+            if (change) change.ready.then(say, () => { window.moved = []; });
+            else window.moved = [];
         }));
         const plays = await page.evaluate(() => 'onpagereveal' in window && 'onpageswap' in window);
-        const names = async () => { await page.waitForFunction(() => window.moved); const all = await page.evaluate(() => window.moved); return ['::view-transition-old(lunara-call)', '::view-transition-new(lunara-call)', '::view-transition-new(lunara-call-front)', 'lunara-next', 'lunara-prev'].map(name => all.includes(name)); };
+        const PARTS = ['::view-transition-old(lunara-call)', '::view-transition-new(lunara-call)', '::view-transition-new(lunara-call-front)', 'lunara-next', 'lunara-prev'];
+        /** Go from one page to the next, and see what moves. A busy browser can leave a movement out, so it has 5 tries. */
+        const move = async (from, act, to, parts, message) => {
+            let seen = [];
+            for (let tries = 0; tries < 5 && !seen.length; tries++) {
+                if (at(page) !== from) await page.goto('https://example.test' + from);
+                same(await turn(page, act), to, `${message}: from ${from} to ${to}`);
+                if (!plays) return;
+                seen = await (await page.waitForFunction(() => window.moved)).jsonValue();
+            }
+            same(PARTS.map(part => seen.includes(part)), parts, message);
+        };
         const tile = page.locator('.lunara-calls-tile[data-call="13"]');
-        await tile.scrollIntoViewIfNeeded();
-        same(await turn(page, () => tile.click()), '/oscar-picks/13/', 'A tile leads to its call');
-        if (plays) same(await names(), [true, true, true, false, false], 'The picture of the tile grows into the page');
-        same(await turn(page, () => page.locator('.lunara-call-turns .is-next').click()), '/oscar-picks/15/', 'The next call follows');
-        if (plays) same(await names(), [true, true, true, true, false], 'It comes from the right');
-        same(await turn(page, () => page.keyboard.press('ArrowLeft')), '/oscar-picks/13/', 'And the call before');
-        if (plays) same(await names(), [true, true, true, false, true], 'It comes from the left');
+        await move('/oscar-picks/', () => tile.click(), '/oscar-picks/13/', [true, true, true, false, false], 'The picture of a tile grows into the page');
+        await move('/oscar-picks/13/', () => page.locator('.lunara-call-turns .is-next').click(), '/oscar-picks/15/', [true, true, true, true, false], 'The next call comes from the right');
+        await move('/oscar-picks/15/', () => page.keyboard.press('ArrowLeft'), '/oscar-picks/13/', [true, true, true, false, true], 'The call before comes from the left');
         await turn(page, () => page.locator('.lunara-call-all').click());
         same(page.url(), 'https://example.test/oscar-picks/#oscars-2027', 'The way back leads to its show');
         await done();

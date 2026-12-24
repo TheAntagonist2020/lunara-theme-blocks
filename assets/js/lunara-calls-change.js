@@ -21,7 +21,7 @@
     }
 
     /** A browser can stop a change, for example when the bar of a phone moves. Then the page is just there. */
-    function calm(change) { if (change) [change.ready, change.finished].forEach(function (end) { end.catch(function () {}); }); }
+    function calm(change) { if (change) [change.ready, change.finished, change.updateCallbackDone].forEach(function (end) { if (end) end.catch(function () {}); }); }
 
     window.addEventListener('pageswap', function (event) {
         const to = event.viewTransition && event.activation && event.activation.entry;
