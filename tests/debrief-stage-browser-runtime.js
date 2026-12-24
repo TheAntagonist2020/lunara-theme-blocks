@@ -234,6 +234,7 @@ const parts = {
         await fetched(page);
         same(await page.evaluate(look), [], 'The parts on a phone on its side');
         await page.setViewportSize({ width: 390, height: 844 });
+        await settle(page, false);
         await page.waitForSelector('.lunara-debrief-stage.is-live');
         await settle(page);
         await to(page, 1);
@@ -399,6 +400,7 @@ const parts = {
         // The stage of a review with spoilers stands behind a gate, and finds its sizes when the gate opens.
         const { page, done } = await open('/hidden/', { width: 390, height: 844 });
         await page.evaluate(() => { const gate = document.querySelector('.lunara-debrief-stage-section'); gate.hidden = false; gate.style.display = ''; });
+        await settle(page, false);
         await page.waitForSelector('.lunara-debrief-stage.is-live');
         await to(page, 2);
         same([...await on(page), await page.evaluate(look)], [FILMS[2], FILMS[2], []], 'Behind a gate');

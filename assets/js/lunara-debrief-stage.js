@@ -103,7 +103,7 @@
         const scrolls = root.dataset.lunaraDebriefStage === 'scroll' && stays(root);
         let live = false, top = 0, step = 1, widths = [], covers = [], beads = []; // What the layout gives.
         let way = 0, aim = 0, at = -1, open = 0, now = -1;                        // Where the reader is, where the stage goes, where it is, and how far it has come in.
-        let running = null, before = 0, quiet = null, speed = 0, wide = true;
+        let running = null, waits = null, before = 0, quiet = null, speed = 0, wide = true;
 
         /**
          * The pictures load before the reader comes to the stage. The words of a film do not wait for its picture: until
@@ -277,7 +277,10 @@
         }, { passive: true });
 
         context.on(window, 'scroll', follow, { passive: true });
-        const watch = context.observe(new ResizeObserver(measure));
+        // In the next frame: the stage gives these boxes their size, and a browser reports a change in the same frame as an error.
+        const watch = context.observe(new ResizeObserver(function () {
+            if (waits === null) waits = context.frame(function () { waits = null; measure(); });
+        }));
         watch.observe(screen);
         films.forEach(function (film) { watch.observe(film.words); });
         const near = context.observe(new IntersectionObserver(function (seen) {
