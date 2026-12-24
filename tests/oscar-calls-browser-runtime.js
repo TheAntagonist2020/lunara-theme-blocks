@@ -117,6 +117,17 @@ async function discs(page, boxes) {
     }, [shot, boxes]);
 }
 
+/** The dots of a small part of the page: red, green, blue and alpha, one after the other. */
+const dots = async (page, shot) => page.evaluate(async data => {
+    const image = new Image(), pen = document.createElement('canvas').getContext('2d');
+    image.src = 'data:image/png;base64,' + data;
+    await image.decode();
+    pen.canvas.width = image.width;
+    pen.canvas.height = image.height;
+    pen.drawImage(image, 0, 0);
+    return [...pen.getImageData(0, 0, image.width, image.height).data];
+}, (await shot).toString('base64'));
+
 const parts = {
     /* The wall on every screen. */
     async wall(screens = SCREENS, old = false) {
@@ -245,21 +256,9 @@ const parts = {
         for (const [width, height] of [[1440, 900], [390, 844]]) {
             const { page, done } = await open('/oscar-picks/12/', { width, height, calm: true });
             await load(page);
-            const link = page.locator('.lunara-call-links a:not(:has(.lunara-stars))').first(), shots = [(await link.screenshot()).toString('base64')];
+            const link = page.locator('.lunara-call-links a:not(:has(.lunara-stars))').first(), has = await dots(page, link.screenshot());
             await page.addStyleTag({ content: '.lunara-calls a:not(#a):not(#b) { text-decoration-color: transparent !important; transition: none !important; }' });
-            shots.push((await link.screenshot()).toString('base64'));
-            const line = await page.evaluate(async shots => {
-                const [has, none] = await Promise.all(shots.map(async data => {
-                    const image = new Image(), pen = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
-                    image.src = 'data:image/png;base64,' + data;
-                    await image.decode();
-                    pen.canvas.width = image.width;
-                    pen.canvas.height = image.height;
-                    pen.drawImage(image, 0, 0);
-                    return pen.getImageData(0, 0, image.width, image.height).data;
-                }));
-                return has.reduce((most, dot, n) => Math.max(most, Math.abs(dot - none[n])), 0);
-            }, shots);
+            const none = await dots(page, link.screenshot()), line = Math.max(...has.map((dot, n) => Math.abs(dot - none[n])));
             yes(line > 60, `At ${width}px the line under a link is clear: ${line}`);
             await done();
         }
@@ -309,6 +308,19 @@ const parts = {
         same(await turn(page, () => drag([100, 400], [[140, 400], [220, 396]])), '/oscar-picks/13/', 'To the right comes the call before');
         yes(/pan-y/.test(await page.locator('.lunara-call-front').evaluate(front => getComputedStyle(front).touchAction)), 'The page still scrolls under a finger');
         await done();
+
+        // The words move on a white picture. Their shade is as wide as the screen, and has no edge in it.
+        white = true;
+        const bright = await open('/oscar-picks/13/', { width: 390, height: 844 });
+        await bright.page.waitForFunction(() => window.ready);
+        await load(bright.page);
+        await slide(bright.page, [300, 400], [[280, 400], [180, 402]], false);
+        const y = await bright.page.locator('.lunara-call-race').evaluate(race => Math.round(race.getBoundingClientRect().top)), width = 70;
+        const row = await dots(bright.page, bright.page.screenshot({ clip: { x: 390 - width, y, width, height: 1 } }));
+        const step = Math.max(...row.slice(0, -4).map((dot, n) => Math.abs(dot - row[n + 4])));
+        yes(row[0] < 200 && step < 5, `No edge of the shade comes into the picture: ${step}`);
+        await bright.done();
+        white = false;
     },
 
     /* From the wall to a call and back. Safari before 26.2 does not say where a reader comes from. */
@@ -534,6 +546,13 @@ const parts = {
             yes(before[1] >= height - 2, 'The text begins under the first screen');
             await done();
         }
+        const { page, done } = await open('/oscar-picks/12/', { width: 320, height: 568 });
+        same(await page.evaluate(() => {
+            const box = name => document.querySelector(name).getBoundingClientRect(), before = box('.lunara-call-screen').top, more = Math.floor(box('.lunara-call-front').bottom - box('.lunara-call-screen').bottom);
+            scrollTo({ top: more, behavior: 'instant' });
+            return [more > 20, Math.round(before - box('.lunara-call-screen').top - more)];
+        }), [true, 0], 'On a phone, a picture without a long text moves with its page');
+        await done();
     },
 
     /* A pointer on the wall, less movement, and no script. */

@@ -505,7 +505,8 @@ body:has(.lunara-calls) .lunara-footer {
 	text-shadow: 0 0 1.2rem rgb(4 9 15 / .6), 0 1px 3px rgb(4 9 15 / .4); /* A dress can be as white as the words. */
 }
 
-/* A soft shade goes with the words, however many there are. */
+/* A soft shade is behind the words, however many there are. It is as wide as the screen, so
+   it stays when a finger moves the words: its edge would come into the picture. */
 .lunara-call-words::before {
 	content: "";
 	z-index: -1;
@@ -513,6 +514,8 @@ body:has(.lunara-calls) .lunara-footer {
 	margin: -64px calc(-1 * var(--calls-gutter)) 0;
 	background: linear-gradient(to bottom, transparent, rgb(4 9 15 / .62) 84px);
 	pointer-events: none;
+	translate: calc(-1 * var(--held, 0px)) 0;
+	transition: translate .45s var(--calls-soft);
 }
 
 .lunara-calls a.lunara-call-all:not(#lunara) {
@@ -720,6 +723,12 @@ body:has(.lunara-calls) .lunara-footer {
 		--shade: 68%; /* The same height, for the shade. */
 	}
 
+	/* Only a long text moves over its picture. On a page with a part that stays, an iPhone
+	   shows nothing behind the lower bar of Safari. */
+	.lunara-call:not(.is-long) .lunara-call-screen {
+		position: relative;
+	}
+
 	/* The call's own picture is here, and never much larger than it is. */
 	.lunara-call.has-photo .lunara-call-screen {
 		--shown: min(68cqh, var(--tall) * 1.15px);
@@ -810,6 +819,7 @@ body:has(.lunara-calls) .lunara-footer {
 		position: absolute;
 		inset: -8px -28px -14px;
 		margin: 0;
+		translate: none;
 		background: rgb(4 9 15 / .44);
 		filter: blur(30px);
 	}
@@ -906,7 +916,8 @@ body:has(.lunara-calls) .lunara-header {
 	display: block;
 }
 
-.lunara-call.is-held :is(.lunara-call-front, .lunara-call-picture) {
+.lunara-call.is-held :is(.lunara-call-front, .lunara-call-picture),
+.lunara-call.is-held .lunara-call-words::before {
 	transition: none;
 }
 
