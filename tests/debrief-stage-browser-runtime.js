@@ -122,13 +122,15 @@ const finger = (page, dx, dy = 0, on = '.is-on .lunara-debrief-stage-words') => 
 /** What is wrong with the film on the stage, or with the plain parts one below the other. */
 const look = () => {
     const found = [], stage = document.querySelector('.lunara-debrief-stage'), live = stage.matches('.is-live'), wide = document.documentElement.clientWidth, high = innerHeight;
+    // A scroll bar that takes room is part of 100vw, so the stage goes under it. Every page of the site cuts what is wider than the screen.
+    const bar = (innerWidth - wide) / 2;
     const box = node => node.getBoundingClientRect(), say = node => `"${node.textContent.trim().replace(/\s+/g, ' ').slice(0, 24)}"`;
     const there = node => node.checkVisibility({ checkVisibilityCSS: true }) && box(node).width > 1 && box(node).height > 1;
     const lines = node => { const range = document.createRange(); range.selectNodeContents(node); return [...range.getClientRects()].filter(at => at.width > 1); };
     const over = (one, other, much) => Math.min(one.right, other.right) - Math.max(one.left, other.left) > much && Math.min(one.bottom, other.bottom) - Math.max(one.top, other.top) > much;
-    if (document.documentElement.scrollWidth > wide) found.push(`the page is ${document.documentElement.scrollWidth}px wide`);
+    if (document.documentElement.scrollWidth > Math.ceil(wide + bar)) found.push(`the page is ${document.documentElement.scrollWidth}px wide`);
     const screen = box(stage.firstElementChild), strip = stage.querySelector('.lunara-debrief-stage-strip'), head = box(document.querySelector('.lunara-header')), top = Math.max(0, head.bottom > 0 && getComputedStyle(document.querySelector('.lunara-header')).position === 'fixed' ? head.bottom : 0);
-    if (Math.abs(screen.left) > 1 || Math.abs(screen.right - wide) > 1) found.push('it ends before the screen does');
+    if (Math.abs(screen.left + bar) > 1 || Math.abs(screen.right - wide - bar) > 1) found.push('it ends before the screen does');
     const parts = [...stage.querySelectorAll('.lunara-debrief-stage-part')], shown = live ? parts.filter(part => part.matches('.is-on')) : parts;
     if (live && shown.length !== 1) found.push(`${shown.length} films are on`);
     if (live && (Math.abs(screen.top - top) > 1.5 || Math.abs(screen.bottom - high) > 1.5)) found.push(`the stage goes from ${Math.round(screen.top)} to ${Math.round(screen.bottom)}px`);
@@ -171,7 +173,8 @@ const parts = {
         const reviews = screens.flatMap(size => ['/review/', '/long/'].map(address => async () => {
             const [width, height] = size, { page, done } = await open(address, { width, height });
             const live = await page.locator('.lunara-debrief-stage.is-live').count();
-            if (address === '/review/' && height >= 600) yes(live, `The Debrief stands on one screen at ${width}x${height}`);
+            // The letters of another machine can be wider: from this height on, every one has room.
+            if (address === '/review/' && height > 640) yes(live, `The Debrief stands on one screen at ${width}x${height}`);
             for (const film of live ? [0, 1, 2, 3] : [0]) {
                 await (live ? to(page, film) : fetched(page));
                 same(await page.evaluate(look), [], `${address} ${FILMS[film]} at ${width}x${height}${live ? '' : ', one below the other'}`);
