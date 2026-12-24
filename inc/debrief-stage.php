@@ -4,9 +4,8 @@
  * it plays now, and then the three films that speak with it.
  *
  * Under a review the stage stays on the screen while the reader scrolls, and
- * each companion comes to the reviewed film in its own way: the Theme Echo melts
- * into it, the Counter Program cuts against it, and the Career Context opens
- * inside it like an aperture. As a block on another page the reader taps from
+ * each companion dissolves into the film before it, because every film is in
+ * conversation with the others. As a block on another page the reader taps from
  * film to film.
  *
  * The films and the notes are those of the review, the stills come from the

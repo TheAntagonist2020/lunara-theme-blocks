@@ -25,6 +25,23 @@ there; `AGENTS.md` is the single canonical copy.)
 
 ---
 
+## 2026-12-24 — The Debrief on one stage, with the places where a film plays (Theme 5.12.0)
+
+- **Shipped:** Theme 5.12.0. Dalton asked that "the entirety of the debrief module" gets the dynamism of the site, and that each Debrief shows "where the movie is playing and its availability". Dalton saw it under four complete reviews first and chose the soft dissolve for all three companions, because "every film is in conversation with one another". A second version (a lens that opens on the last film) was built, shown and removed.
+  - Under a review the verdict and the three companions share one screen. The reader scrolls, and each film dissolves into the one before it. The strip with the four posters, a swipe and a keyboard go to a film, too.
+  - The verdict says where the film plays: services for streaming, renting and buying, and "Opened in U.S. theaters" with the day and a link to showtimes. Each companion has one line. The day of the check stands under it. The reader can slide a score of their own and compare it.
+  - The same stage shows the three moves on the Debrief page (another review each day), the newest Debrief on the reviews page, and it is a block (`lunara/debrief-stage`, "Debrief Stage") for any page outside the Oscars.
+  - `inc/film-facts.php` asks TMDB in the background about each film that a Debrief names (about 870), once a day, with the key that the Oscars plugin already has. The services come from JustWatch through TMDB. An answer from more than 14 days ago is not shown.
+  - Faults of the old Debrief that this corrects: "Theatrical [GKIDS, Toho]" was split at the comma, the Fandango link searched for `&#8211;`, notes repeated the title, the year and the IMDb number, and one nomination read "1 nominations".
+- **Live:** Not deployed. Written before the merge. Live now: Theme 5.10.0 (#404, `a33d7c7`, run 340192, since 17:41 UTC).
+- **Version:** 5.11.0 belongs to #403 (the homepage stories beside their block), which waits for its own yes. If this release goes first, #403 takes the next number.
+- **Tested:** 114 checks of the PHP part (tests/debrief-stage-runtime.php) and 268 in Chrome (tests/debrief-stage-browser-runtime.js): 13 screen sizes from 320px to 3840px, scroll, tap, swipe, stars, keyboard, a late picture, less movement, no JavaScript, and the stage in a narrow column. CI runs the browser checks in WebKit, too.
+- **Not tested:** real answers of TMDB. The cloud container cannot reach its API; the answers in the tests have the documented form.
+- **Holding:** Dalton's go-ahead for the deployment.
+- **Next:** Deploy, then one edge cache purge. The first rounds of questions to TMDB take 20 to 30 minutes. Then look at real answers on the live site (`lunara_film_facts`, a new film, an old film, a film without a U.S. service), and purge once more. After that the pages of the Oscar predictions get their pictures (Theme 5.13.0).
+
+---
+
 ## 2026-12-24 — The ballot with real posters (Theme 5.10.0)
 
 - **Shipped:** Theme 5.10.0. Dalton asked for posters on the floating cards of the Oscar ballot ("if it could be the floating cards that are there, posters").
@@ -33,6 +50,7 @@ there; `AGENTS.md` is the single canonical copy.)
   - All 38 films of the season have a poster, also those of the five races that Dalton did not call yet. The path of each one is the third value of a film in `inc/ballot-2027.php`. The order is: the poster of a review on the site, then that value, then TMDB for a film that only a call adds, then the wide picture, then a plate with the name.
   - A poster that changes on a review plans a new look for the pictures of the ballot by itself (new action `lunara_title_poster_changed`).
 - **Live:** Not deployed. Written before the merge. Live now: Theme 5.9.0 (#402, `e8ab963`, run 339861, since 14:05 UTC).
+  - **Correction (17:55 UTC the same day):** LIVE since 17:41 UTC with Dalton's yes: #404, `a33d7c7`, run 340192. Rollback point: 5.9.0 = `e8ab963`. Two edge cache purges. All 28 posters of the live ballot were read from the live page and looked at. One was wrong: the review of The Odyssey still held a Russian poster in `_lunara_tmdb_poster_url`, although its card uses the English one. Dalton chose the English one on a card, and the field holds it now. The Invite has the poster with its title. Both old values are in `/mnt/project-files/posters/poster-changes.csv`.
 - **Tested:** 210 checks of the PHP part, and 349 checks in Chrome with a finger, a mouse and a keyboard. The 124 checks for the sizes cover 15 screens from 320px to 3840px, all twenty races with the longest names, and the state after a mark with the ballot of a friend. CI runs the browser checks in WebKit, too.
 - **Holding:** Dalton's go-ahead for the deployment. Dalton has a page to try and pictures for a phone and a computer.
 - **Next:** Deploy and make one edge cache purge. The changed list of films starts a new look for the pictures some minutes later; then purge once more, and read `posters` in `data-lunara-ballot` on `/` and `/oscars/`. With the same yes, the review of The Invite gets the poster with the title (field `_lunara_tmdb_poster_url`). **On January 21, 2027:** each new film in `inc/ballot-2027.php` needs its poster as the third value.

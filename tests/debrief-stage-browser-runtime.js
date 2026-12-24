@@ -162,28 +162,27 @@ const look = () => {
 const parts = {
     async sizes() {
         const screens = [[320, 568], [360, 640], [390, 844], [430, 932], [768, 1024], [820, 1180], [1024, 768], [1280, 600], [1280, 720], [1440, 900], [1920, 940], [2560, 1270], [3840, 1990]];
-        for (const [width, height] of screens) {
-            for (const address of ['/review/', '/long/']) {
-                const { page, done } = await open(address, { width, height });
-                const live = await page.locator('.lunara-debrief-stage.is-live').count();
-                if (address === '/review/' && height >= 600) yes(live, `The Debrief stands on one screen at ${width}x${height}`);
-                for (const film of live ? [0, 1, 2, 3] : [0]) {
-                    if (live) await to(page, film);
-                    same(await page.evaluate(look), [], `${address} ${FILMS[film]} at ${width}x${height}${live ? '' : ', one below the other'}`);
-                }
-                await done();
+        const reviews = screens.flatMap(size => ['/review/', '/long/'].map(address => async () => {
+            const [width, height] = size, { page, done } = await open(address, { width, height });
+            const live = await page.locator('.lunara-debrief-stage.is-live').count();
+            if (address === '/review/' && height >= 600) yes(live, `The Debrief stands on one screen at ${width}x${height}`);
+            for (const film of live ? [0, 1, 2, 3] : [0]) {
+                if (live) await to(page, film);
+                same(await page.evaluate(look), [], `${address} ${FILMS[film]} at ${width}x${height}${live ? '' : ', one below the other'}`);
             }
-        }
+            await done();
+        }));
         // The other pages: the heading above the stage begins where the words of the stage do.
-        for (const [width, height] of [[390, 844], [1440, 900], [2560, 1270]]) {
-            for (const address of ['/method/', '/block/', '/reviews/']) {
-                const { page, done } = await open(address, { width, height });
-                await to(page, 0);
-                same(await page.evaluate(look), [], `${address} at ${width}x${height}`);
-                if (address !== '/method/') same(await page.evaluate(() => { const left = name => document.querySelector(name).getBoundingClientRect().left + parseFloat(getComputedStyle(document.querySelector(name)).paddingLeft); return Math.abs(left('.lunara-debrief-desk-head, .lunara-pairing-desk-head') - left('.lunara-debrief-stage-words')) < 1.5; }), true, `The heading of ${address} at ${width}x${height}`);
-                await done();
-            }
-        }
+        const others = [[390, 844], [1440, 900], [2560, 1270]].flatMap(([width, height]) => ['/method/', '/block/', '/reviews/'].map(address => async () => {
+            const { page, done } = await open(address, { width, height });
+            await to(page, 0);
+            same(await page.evaluate(look), [], `${address} at ${width}x${height}`);
+            if (address !== '/method/') same(await page.evaluate(() => { const left = name => document.querySelector(name).getBoundingClientRect().left + parseFloat(getComputedStyle(document.querySelector(name)).paddingLeft); return Math.abs(left('.lunara-debrief-desk-head, .lunara-pairing-desk-head') - left('.lunara-debrief-stage-words')) < 1.5; }), true, `The heading of ${address} at ${width}x${height}`);
+            await done();
+        }));
+        // These pages wait for frames most of the time, so 4 of them wait together.
+        const rest = [...reviews, ...others];
+        await Promise.all([0, 1, 2, 3].map(async () => { while (rest.length) await rest.shift()(); }));
     },
 
     async scroll() {
@@ -328,7 +327,7 @@ const parts = {
             await settle(page, false);
             const [name, seen] = await page.evaluate(() => {
                 const node = document.activeElement, part = node.closest('.lunara-debrief-stage-part'), at = node.getBoundingClientRect();
-                return [part ? part.dataset.role : node.closest('.lunara-debrief-stage-strip') ? 'poster' : 'end', !part || (part.matches('.is-on') && Number(getComputedStyle(part.querySelector('.lunara-debrief-stage-film')).opacity) > .98 && at.top >= 67 && at.bottom <= innerHeight)];
+                return [part ? ['own', 'theme', 'counter', 'career'].find(role => part.matches(`.is-${role}`)) : node.closest('.lunara-debrief-stage-strip') ? 'poster' : 'end', !part || (part.matches('.is-on') && Number(getComputedStyle(part.querySelector('.lunara-debrief-stage-film')).opacity) > .98 && at.top >= 67 && at.bottom <= innerHeight)];
             });
             if (name === 'end') break;
             if (!seen) hidden.push(name);
