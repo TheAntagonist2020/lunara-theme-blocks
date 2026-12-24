@@ -317,7 +317,7 @@ function lunara_register_page_blocks() {
 		wp_register_script(
 			'lunara-page-blocks',
 			$asset['uri'],
-			array( 'lunara-blocks', 'wp-blocks', 'wp-block-editor', 'wp-components', 'wp-data', 'wp-dom-ready', 'wp-editor', 'wp-element', 'wp-hooks', 'wp-i18n', 'wp-notices', 'wp-plugins', 'wp-server-side-render' ),
+			array( 'lunara-blocks', 'wp-api-fetch', 'wp-blocks', 'wp-block-editor', 'wp-components', 'wp-data', 'wp-dom-ready', 'wp-editor', 'wp-element', 'wp-hooks', 'wp-i18n', 'wp-notices', 'wp-plugins', 'wp-server-side-render' ),
 			lunara_theme_asset_version( $asset['path'] ),
 			true
 		);

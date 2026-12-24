@@ -25,6 +25,7 @@ function get_post( $id = 0 ) { return $GLOBALS['pc']['posts'][ (int) $id ] ?? nu
 function get_post_field( $field, $id ) { $post = get_post( $id ); return $post ? $post->$field : ''; }
 function get_post_ancestors( $post ) { $ids = array(); while ( $post && $post->post_parent ) { $ids[] = $post->post_parent; $post = get_post( $post->post_parent ); } return $ids; }
 function get_post_meta( $id, $key ) { return $GLOBALS['pc']['meta'][ $id ][ $key ] ?? ''; }
+function metadata_exists( $type, $id, $key ) { return isset( $GLOBALS['pc']['meta'][ $id ][ $key ] ); }
 function get_option( $key, $default = false ) { return $GLOBALS['pc']['options'][ $key ] ?? $default; }
 function get_page_template_slug() { return ''; }
 function locate_template( $file ) { return is_file( dirname( __DIR__ ) . '/' . $file ) ? $file : ''; }
@@ -52,6 +53,8 @@ function parse_blocks( $content ) {
 			'blockName'   => false === strpos( $match[1], '/' ) ? 'core/' . $match[1] : $match[1],
 			'attrs'       => (array) json_decode( trim( $match[2] ?? '' ) ?: '{}', true ),
 			'innerHTML'   => $match[3] ?? '',
+			'innerBlocks' => array(),
+			'innerContent' => isset( $match[3] ) ? array( $match[3] ) : array(),
 			'innerBlocks' => array(),
 		);
 	}
@@ -176,5 +179,49 @@ lunara_page_canvas_enqueue_editor();
 $line = $GLOBALS['pc']['editor']['blocks']['lunara/draw-your-line'];
 pc_assert( array( '' => 'The newest', 'Iris Vale' => 'Iris Vale (4 films)' ) === $line['fields']['whose'][2] && true === $line['home'] && '' !== $line['panel'], 'Draw Your Line offers the directors of the site, also on Home.' );
 pc_assert( ! isset( $line['render'] ) && array( 'title', 'description', 'icon', 'group', 'fields' ) === array_keys( $GLOBALS['pc']['editor']['blocks']['lunara/review-wall'] ), 'The editor gets only what it uses.' );
+
+// A page that never had a canvas opens in the editor as the blocks it already shows; the stored page does not change.
+function wp_strip_all_tags( $text ) { return strip_tags( $text ); }
+function serialize_block( $block ) {
+	$inner = '';
+	$next  = 0;
+	foreach ( $block['innerContent'] as $piece ) {
+		$inner .= null === $piece ? serialize_block( $block['innerBlocks'][ $next++ ] ) : $piece;
+	}
+	$name = str_replace( 'core/', '', $block['blockName'] ) . ( $block['attrs'] ? ' ' . json_encode( $block['attrs'] ) : '' );
+	return '' === $inner ? "<!-- wp:{$name} /-->" : "<!-- wp:{$name} -->{$inner}<!-- /wp:" . strtok( $name, ' ' ) . ' -->';
+}
+function is_admin() { return $GLOBALS['pc']['admin']; }
+function add_post_meta( $id, $key, $value ) { $GLOBALS['pc']['meta'][ $id ][ $key ] = $value; }
+class PC_Response {
+	public $data;
+	public function get_data() { return $this->data; }
+	public function set_data( $data ) { $this->data = $data; }
+}
+$GLOBALS['pc']['posts'][21] = new WP_Post( 21, 'page', 'about', '<!-- wp:paragraph --><p>Mine</p><!-- /wp:paragraph -->' );
+$GLOBALS['pc']['posts'][1]  = new WP_Post( 1, 'page', 'home', '<!-- wp:lunara/cinematic-hero /--><!-- wp:lunara/running-order {"surface":"dark"} /--><!-- wp:heading --><h2>Mine</h2><!-- /wp:heading --><!-- wp:lunara/journal-lane /-->' );
+unset( $GLOBALS['pc']['meta'][1], $GLOBALS['pc']['film'] );
+$open = static function ( $id, $context = 'edit' ) {
+	$response       = new PC_Response();
+	$response->data = array( 'content' => array( 'raw' => 'stored' ), 'meta' => array( LUNARA_PAGE_CANVAS_META => false ) );
+	return lunara_page_canvas_open_as_blocks( $response, get_post( $id ), array( 'context' => $context ) )->data;
+};
+$GLOBALS['pc']['admin'] = true;
+$_GET['post']           = '21';
+$about = $open( 21 );
+pc_assert( true === $about['meta'][ LUNARA_PAGE_CANVAS_META ], 'The editor sees a page whose blocks are its layout.' );
+$order = array_map( static function ( $text ) use ( $about ) { return strpos( $about['content']['raw'], $text ); }, array( 'lunara/about-hero', 'lunara/about-pillars', '<section class="wp-block-group lunara-about-words"><!-- wp:paragraph', 'In Their Words', '<div class="wp-block-group lunara-about-words-body">', '<p>Mine</p>', 'lunara/about-method' ) );
+$sorted = $order;
+sort( $sorted );
+pc_assert( ! in_array( false, $order, true ) && $order === $sorted, 'The sections stand in the order of the page, with the page\'s words in their seat.' );
+$_GET['post'] = '1';
+$content      = $open( 1 )['content']['raw'];
+pc_assert( 0 === strpos( $content, '<!-- wp:lunara/home-masthead /-->' ) && false === strpos( $content, 'cinematic-hero' ) && false !== strpos( $content, '{"surface":"dark"}' ) && 1 === substr_count( $content, 'lunara/journal-lane' ), 'Home opens with its masthead and its own sections, with their settings.' );
+pc_assert( 'stored' === $open( 1, 'view' )['content']['raw'] && 'stored' === $open( 21 )['content']['raw'], 'Only the page on the edit screen, in its edit view, is changed.' );
+$GLOBALS['pc']['admin'] = false;
+pc_assert( 'stored' === $open( 1 )['content']['raw'], 'The REST API tells other programs what is stored.' );
+$GLOBALS['pc']['admin'] = true;
+lunara_page_canvas_keep_off( get_post( 1 ), array( 'meta' => array( LUNARA_PAGE_CANVAS_META => false ) ) );
+pc_assert( 'stored' === $open( 1 )['content']['raw'], 'A page whose blocks were turned off keeps its fixed layout.' );
 
 echo "Page canvas runtime passed: {$checks} checks.\n";

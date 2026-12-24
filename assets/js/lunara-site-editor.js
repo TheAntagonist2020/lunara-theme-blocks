@@ -72,8 +72,10 @@
     }
 
     /** HTML from the sample page. */
-    function usePublicHtml( url, find ) {
+    function usePublicHtml( page, find ) {
         var state = useState( null );
+        // A design draft gives the page another address.
+        var url = data.useSelect( function () { return publicPage.address( page ); }, [ page ] );
         useEffect( function () {
             var current = true;
             publicPage.read( url ).then( function ( result ) {
@@ -365,7 +367,9 @@
             var store = data.select( 'core/editor' );
             var type = store && store.getCurrentPostType();
             if ( type !== 'wp_template' && type !== 'wp_template_part' ) { return; }
-            publicPage.read( sampleUrl( openTemplate( data.select ) ) ).then( function ( result ) {
+            var url = publicPage.address( sampleUrl( openTemplate( data.select ) ) );
+            publicPage.read( url ).then( function ( result ) {
+                if ( url !== publicPage.address( sampleUrl( openTemplate( data.select ) ) ) ) { return; }
                 publicPage.dress( result, [ 'lunara-site-canvas' ], true );
             } );
         }, 800 );

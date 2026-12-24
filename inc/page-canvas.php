@@ -9,8 +9,8 @@
  *
  * The state is the page's own `_lunara_canvas` meta. It is revisioned, so
  * WordPress Revisions restore the layout and the state together, and turning
- * it off returns the classic page at once. The editor offers one button that
- * loads the current layout into blocks (assets/js/lunara-page-blocks.js);
+ * it off returns the classic page at once. A page that never had the canvas
+ * opens in the editor with its current layout already in blocks (5.9.0);
  * nothing changes on the site until the page is saved.
  *
  * The Reviews and Journal archives are not Pages in WordPress. Each gets one
@@ -537,6 +537,8 @@ function lunara_page_canvas_editor_config( $post_id ) {
 		'words'     => null,
 	);
 
+	$config['opens'] = lunara_page_canvas_opens_as_blocks( $post_id );
+
 	if ( 'home' === $kind ) {
 		$map   = lunara_home_section_block_map();
 		$order = function_exists( 'lunara_get_home_section_order_map' ) ? lunara_get_home_section_order_map() : array();
@@ -620,6 +622,172 @@ function lunara_page_canvas_editor_config( $post_id ) {
 	}
 	return $config;
 }
+
+/* --------------------------------------------- A page opens as its blocks ---- */
+
+/**
+ * Whether the page opens in the editor with its fixed layout already in
+ * blocks. A page whose canvas someone turned off keeps its fixed layout: its
+ * meta exists and says so.
+ *
+ * @param int $post_id Post ID.
+ * @return bool
+ */
+function lunara_page_canvas_opens_as_blocks( $post_id ) {
+	return in_array( lunara_page_canvas_kind( $post_id ), array( 'home', 'about', 'debrief', 'policy' ), true )
+		&& ! metadata_exists( 'post', $post_id, LUNARA_PAGE_CANVAS_META );
+}
+
+/** One parsed block without content of its own. */
+function lunara_page_canvas_make_block( $name ) {
+	return array(
+		'blockName'    => $name,
+		'attrs'        => array(),
+		'innerBlocks'  => array(),
+		'innerHTML'    => '',
+		'innerContent' => array(),
+	);
+}
+
+/**
+ * A group around blocks, in the markup the group block saves.
+ *
+ * @param array   $attrs  Attributes; className is required.
+ * @param array[] $blocks Inner blocks.
+ * @return array Parsed block.
+ */
+function lunara_page_canvas_make_group( $attrs, $blocks ) {
+	$tag    = isset( $attrs['tagName'] ) ? $attrs['tagName'] : 'div';
+	$before = '<' . $tag . ' class="wp-block-group ' . esc_attr( $attrs['className'] ) . '">';
+	$after  = '</' . $tag . '>';
+	return array(
+		'blockName'    => 'core/group',
+		'attrs'        => $attrs,
+		'innerBlocks'  => $blocks,
+		'innerHTML'    => $before . $after,
+		'innerContent' => array_merge( array( $before ), array_fill( 0, count( $blocks ), null ), array( $after ) ),
+	);
+}
+
+/**
+ * The page as it looks now, as block content. The same rules as "Load this
+ * page into blocks" in assets/js/lunara-page-blocks.js: blocks the page
+ * already placed keep their settings, and its words keep their seat.
+ *
+ * @param int $post_id Page ID.
+ * @return string
+ */
+function lunara_page_canvas_layout_content( $post_id ) {
+	$config = lunara_page_canvas_editor_config( $post_id );
+	$own    = array();
+	foreach ( lunara_page_block_specs() as $name => $spec ) {
+		if ( 'any' !== $spec['group'] ) {
+			$own[] = $name;
+		}
+	}
+
+	$placed = array();
+	$rest   = array();
+	foreach ( parse_blocks( (string) get_post_field( 'post_content', $post_id ) ) as $block ) {
+		$name = (string) $block['blockName'];
+		$text = trim( wp_strip_all_tags( (string) $block['innerHTML'] ) );
+		if ( ( '' === $name && '' === trim( (string) $block['innerHTML'] ) )
+			|| ( 'core/paragraph' === $name && '' === $text && false === strpos( (string) $block['innerHTML'], '<img' ) )
+			|| in_array( $name, isset( $config['replaced'] ) ? $config['replaced'] : array(), true ) ) {
+			continue;
+		}
+		if ( '' === $name ) {
+			// Words from the classic editor stay one block, also inside a group.
+			$block = array_merge( lunara_page_canvas_make_block( 'core/freeform' ), array( 'innerHTML' => $block['innerHTML'], 'innerContent' => array( $block['innerHTML'] ) ) );
+		}
+		if ( in_array( $name, $own, true ) && ! isset( $placed[ $name ] ) ) {
+			$placed[ $name ] = $block;
+		} else {
+			$rest[] = $block;
+		}
+	}
+	$place = static function ( $name ) use ( $placed ) {
+		return isset( $placed[ $name ] ) ? $placed[ $name ] : lunara_page_canvas_make_block( $name );
+	};
+
+	$blocks = array_map( $place, $config['before'] );
+	if ( 'home' === $config['kind'] ) {
+		$order    = array_flip( $config['order'] );
+		$sections = array();
+		foreach ( $rest as $block ) {
+			if ( isset( $order[ $block['blockName'] ] ) ) {
+				$sections[] = $block;
+			} else {
+				$blocks[] = $block;
+			}
+		}
+		usort(
+			$sections,
+			static function ( $a, $b ) use ( $order ) {
+				return $order[ $a['blockName'] ] <=> $order[ $b['blockName'] ];
+			}
+		);
+		foreach ( $sections ? $sections : array_map( 'lunara_page_canvas_make_block', $config['sections'] ) as $section ) {
+			$blocks[] = $section;
+			// Some sections print another one under them; as blocks they are two.
+			foreach ( (array) ( $config['brings'][ $section['blockName'] ] ?? array() ) as $name ) {
+				$blocks[] = lunara_page_canvas_make_block( $name );
+			}
+		}
+	} else {
+		$words = $config['words'];
+		if ( $rest && $words ) {
+			$rest = '' !== $words['body'] ? array( lunara_page_canvas_make_group( array( 'className' => $words['body'] ), $rest ) ) : $rest;
+			if ( '' !== $words['kicker'] ) {
+				$html = '<p class="' . esc_attr( $words['kickerClass'] ) . '">' . esc_html( $words['kicker'] ) . '</p>';
+				array_unshift( $rest, array_merge( lunara_page_canvas_make_block( 'core/paragraph' ), array( 'attrs' => array( 'className' => $words['kickerClass'] ), 'innerHTML' => $html, 'innerContent' => array( $html ) ) ) );
+			}
+			$rest = array( lunara_page_canvas_make_group( array( 'tagName' => 'section', 'className' => $words['section'] ), $rest ) );
+		}
+		$blocks = array_merge( $blocks, $rest, array_map( $place, $config['after'] ) );
+	}
+
+	return implode( "\n\n", array_map( 'serialize_block', $blocks ) );
+}
+
+/**
+ * Open the page with its layout in blocks. Only the copy that the edit screen
+ * loads is changed; the stored page and every other REST answer stay as they
+ * are.
+ *
+ * @param WP_REST_Response $response Response.
+ * @param WP_Post          $post     Page.
+ * @param WP_REST_Request  $request  Request.
+ * @return WP_REST_Response
+ */
+function lunara_page_canvas_open_as_blocks( $response, $post, $request ) {
+	if ( ! is_admin() || 'edit' !== $request['context'] || ! isset( $_GET['post'] ) || (int) $_GET['post'] !== (int) $post->ID || ! lunara_page_canvas_opens_as_blocks( $post->ID ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- a read-only view.
+		return $response;
+	}
+	$data = $response->get_data();
+	if ( isset( $data['content']['raw'], $data['meta'] ) ) {
+		$data['content']['raw']                  = lunara_page_canvas_layout_content( $post->ID );
+		$data['meta'][ LUNARA_PAGE_CANVAS_META ] = true;
+		$response->set_data( $data );
+	}
+	return $response;
+}
+add_filter( 'rest_prepare_page', 'lunara_page_canvas_open_as_blocks', 10, 3 );
+
+/**
+ * Store "off" when someone turns the canvas off before the first save. The
+ * REST API skips a value that equals the default, and then nothing says that
+ * the fixed layout is a choice.
+ *
+ * @param WP_Post         $post    Page.
+ * @param WP_REST_Request $request Request.
+ */
+function lunara_page_canvas_keep_off( $post, $request ) {
+	if ( isset( $request['meta'][ LUNARA_PAGE_CANVAS_META ] ) && ! $request['meta'][ LUNARA_PAGE_CANVAS_META ] && ! metadata_exists( 'post', $post->ID, LUNARA_PAGE_CANVAS_META ) ) {
+		add_post_meta( $post->ID, LUNARA_PAGE_CANVAS_META, false, true );
+	}
+}
+add_action( 'rest_after_insert_page', 'lunara_page_canvas_keep_off', 10, 2 );
 
 /** Hand the block registry and the page's layout to the editor script. */
 function lunara_page_canvas_enqueue_editor() {

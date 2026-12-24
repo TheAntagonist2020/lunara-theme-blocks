@@ -935,6 +935,7 @@ if ( ! function_exists( 'lunara_site_studio_homepage_structure_save_state' ) ) {
 }
 if ( ! function_exists( 'lunara_site_studio_homepage_structure_restore_revision' ) ) {
 	function lunara_site_studio_homepage_structure_restore_revision( $revision_id ) {
+		if ( function_exists( 'lunara_home_canvas_is_active' ) && lunara_home_canvas_is_active() ) { return new WP_Error( 'site_studio_homepage_canvas', __( 'The Home page is now edited in the block editor. Open Pages, then Home, and move the blocks there.', 'lunara-film' ), array( 'status' => 409 ) ); }
 		$target = lunara_site_studio_private_revision_target( 'homepage-structure', $revision_id ); if ( is_wp_error( $target ) ) { return $target; }
 		$current = lunara_site_studio_homepage_snapshot();
 		if ( ! lunara_site_studio_valid_homepage_revision_config( $target ) ) { return new WP_Error( 'site_studio_revision_invalid', __( 'The selected Homepage revision is invalid.', 'lunara-film' ) ); }

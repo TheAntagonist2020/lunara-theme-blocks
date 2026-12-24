@@ -32,7 +32,7 @@ const cases = [
 		value: 'Updated Reviews',
 		marker: 'hero',
 		markers: ['hero', 'grid', 'pagination', 'pairing-desk'],
-		handoff: 'Open full archive controls',
+		handoff: 'Open in the Site Editor',
 		archive: true,
 		expectedOrder: ['pagination', 'grid', 'hero', 'pairing-desk']
 	},
@@ -46,7 +46,7 @@ const cases = [
 		value: 'Updated Journal',
 		marker: 'deskbar',
 		markers: ['hero', 'deskbar', 'filters', 'toolbar', 'grid', 'retention', 'pagination'],
-		handoff: 'Open full archive controls',
+		handoff: 'Open in the Site Editor',
 		archive: true,
 		expectedOrder: ['filters', 'deskbar', 'hero', 'toolbar', 'grid', 'retention', 'pagination']
 	},

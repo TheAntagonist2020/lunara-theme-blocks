@@ -118,4 +118,21 @@ foreach ( lunara_site_editor_templates() as $slug => $spec ) {
 	se_assert( isset( $spec['sections'][ $spec['required'] ] ), "{$slug} names a section that always prints." );
 }
 
+// A section that a later release adds is new, not deleted: it prints in its shipped place.
+$body = lunara_site_editor_add_new_sections( $mark( 'grid' ) . $mark( 'hero' ), array( 'hero', 'wall', 'grid', 'extra' ), array( 'hero', 'grid' ) );
+se_assert( $mark( 'grid' ) . $mark( 'extra' ) . $mark( 'hero' ) . $mark( 'wall' ) === $body, 'Each new section follows the section that stands before it in the theme.' );
+se_assert( $mark( 'grid' ) === lunara_site_editor_add_new_sections( $mark( 'grid' ), array( 'hero', 'grid' ), array( 'hero', 'grid' ) ), 'A section that someone deleted stays away.' );
+
+// Blocks decide what a saved layout prints; a switch decides only for a layout that nobody saved.
+class WP_Block_Template { public $source = 'theme'; public $type = 'wp_template'; public $slug = 'archive-journal'; public $content; }
+function get_theme_mod( $name, $default ) { return $GLOBALS['se']['mods'][ $name ] ?? $default; }
+$GLOBALS['se']['mods'] = array( 'lunara_journal_archive_show_deskbar' => false );
+$template              = new WP_Block_Template();
+$template->content     = file_get_contents( $theme . '/templates/archive-journal.html' );
+$content               = lunara_site_editor_without_hidden( $template )->content;
+se_assert( false === strpos( $content, '"deskbar"' ) && false !== strpos( $content, '"toolbar"' ) && false !== strpos( $content, '"grid"' ), 'The editor opens the Journal without the section that a switch hides.' );
+se_assert( ! lunara_site_editor_layout_decides(), 'Without a saved layout the switches decide.' );
+$GLOBALS['lunara_site_editor_page'] = array();
+se_assert( lunara_site_editor_layout_decides(), 'With a saved layout the blocks decide.' );
+
 echo "site-editor-runtime: {$checks} checks passed\n";

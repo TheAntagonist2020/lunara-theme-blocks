@@ -141,6 +141,7 @@ require_once $lunara_inc . 'page-blocks.php';
 require_once $lunara_inc . 'page-canvas.php';
 require_once $lunara_inc . 'html-slices.php'; // Splits rendered HTML into sections.
 require_once $lunara_inc . 'site-editor.php'; // Appearance > Editor: header, footer and templates (5.1.0).
+require_once $lunara_inc . 'editor-settings.php'; // The design settings in both editors, and what the Customizer keeps (5.9.0).
 // 3.2.142: a Home section block does not render for an asset scan (GutenKit
 // renders the whole page twice in the head to find its own blocks).
 require_once $lunara_inc . 'block-scan-guard.php';

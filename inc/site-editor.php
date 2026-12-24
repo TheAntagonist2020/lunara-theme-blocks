@@ -270,6 +270,112 @@ function lunara_site_editor_wants_shipped() {
 	return isset( $_GET['lunara-layout'] ) && 'shipped' === $_GET['lunara-layout']; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- a read-only view.
 }
 
+/**
+ * The Customizer switch of a section, for the sections that have one.
+ *
+ * @return array<string,array<string,string>> Template slug => section => theme mod.
+ */
+function lunara_site_editor_switches() {
+	return array(
+		'archive-review'  => array(
+			'hero'       => 'lunara_reviews_archive_show_hero',
+			'pagination' => 'lunara_reviews_archive_show_pagination',
+			'pairing'    => 'lunara_reviews_archive_show_pairing_desk',
+		),
+		'archive-journal' => array(
+			'hero'       => 'lunara_journal_archive_show_hero',
+			'deskbar'    => 'lunara_journal_archive_show_deskbar',
+			'toolbar'    => 'lunara_journal_archive_show_toolbar',
+			'retention'  => 'lunara_journal_archive_show_retention',
+			'pagination' => 'lunara_journal_archive_show_pagination',
+		),
+	);
+}
+
+/**
+ * Whether the blocks alone decide which sections print. Then the Customizer
+ * switches have no say: a section is there because its block is there. The
+ * shipped view answers the same, so the editor can show a section that a
+ * switch hides from visitors.
+ *
+ * @return bool
+ */
+function lunara_site_editor_layout_decides() {
+	return isset( $GLOBALS['lunara_site_editor_page'] ) || lunara_site_editor_wants_shipped();
+}
+
+/**
+ * A template that nobody changed opens in the editor as visitors see it: a
+ * section that a switch hides has no block. It can be added from the inserter.
+ *
+ * @param WP_Block_Template|null $template Template.
+ * @return WP_Block_Template|null
+ */
+function lunara_site_editor_without_hidden( $template ) {
+	$switches = $template instanceof WP_Block_Template && 'theme' === $template->source && 'wp_template' === $template->type ? lunara_site_editor_switches() : array();
+	foreach ( isset( $switches[ $template->slug ?? '' ] ) ? $switches[ $template->slug ] : array() as $section => $mod ) {
+		if ( ! get_theme_mod( $mod, true ) ) {
+			$template->content = preg_replace( '~<!-- wp:lunara/template-section \{"section":"' . $section . '"[^>]*/-->\s*~', '', $template->content );
+		}
+	}
+	return $template;
+}
+add_filter( 'get_block_file_template', 'lunara_site_editor_without_hidden' );
+add_filter(
+	'get_block_templates',
+	static function ( $templates ) {
+		return array_map( 'lunara_site_editor_without_hidden', $templates );
+	}
+);
+
+const LUNARA_SITE_EDITOR_KNOWN = '_lunara_known_sections';
+
+/**
+ * Remember which sections the theme had when a template was saved. A section
+ * that a later release adds is then new, not deleted.
+ *
+ * @param int     $post_id Template post.
+ * @param WP_Post $post    Template post.
+ */
+function lunara_site_editor_remember_sections( $post_id, $post ) {
+	$templates = lunara_site_editor_templates();
+	if ( 'wp_template' === $post->post_type && isset( $templates[ $post->post_name ]['root'] ) ) {
+		update_post_meta( $post_id, LUNARA_SITE_EDITOR_KNOWN, array_keys( $templates[ $post->post_name ]['sections'] ) );
+	}
+}
+add_action( 'wp_after_insert_post', 'lunara_site_editor_remember_sections', 11, 2 );
+
+/**
+ * Give each new section its shipped place: after the section that stands
+ * before it in the theme, or first.
+ *
+ * @param string   $body  Saved blocks, with a mark for each section.
+ * @param string[] $names Sections of the template, in the shipped order.
+ * @param mixed    $known Sections the theme had when the template was saved.
+ * @return string
+ */
+function lunara_site_editor_add_new_sections( $body, $names, $known ) {
+	if ( ! is_array( $known ) || ! $known ) {
+		return $body;
+	}
+	foreach ( $names as $i => $name ) {
+		$mark = lunara_site_editor_mark( $name );
+		if ( in_array( $name, $known, true ) || false !== strpos( $body, $mark ) ) {
+			continue;
+		}
+		$at = 0;
+		for ( $before = $i - 1; $before >= 0; $before-- ) {
+			$found = strpos( $body, lunara_site_editor_mark( $names[ $before ] ) );
+			if ( false !== $found ) {
+				$at = $found + strlen( lunara_site_editor_mark( $names[ $before ] ) );
+				break;
+			}
+		}
+		$body = substr_replace( $body, $mark, $at, 0 );
+	}
+	return $body;
+}
+
 /* ------------------------------------------------------------- Which template ---- */
 
 /** Record the names WordPress looks for; the last list belongs to the page. */
@@ -341,6 +447,7 @@ function lunara_site_editor_template( $php ) {
 		$GLOBALS['lunara_site_editor_page'] = array(
 			'php'      => $php,
 			'slug'     => $slug,
+			'known'    => get_post_meta( lunara_site_editor_saved()[ 'wp_template:' . $slug ] ?? 0, LUNARA_SITE_EDITOR_KNOWN, true ),
 			'sections' => lunara_page_canvas_sections( serialize_blocks( lunara_site_editor_without_parts( $blocks ) ) ),
 		);
 		$php = get_theme_file_path( 'inc/site-editor-page.php' );
@@ -443,9 +550,10 @@ function lunara_site_editor_mark( $section ) {
  * @param string  $html     The page the PHP template printed.
  * @param string  $slug     Template slug.
  * @param array[] $sections lunara_page_canvas_sections() of the saved blocks.
+ * @param mixed   $known    Sections the theme had when the blocks were saved.
  * @return string The arranged page, or $html unchanged when its sections can not be found.
  */
-function lunara_site_editor_arrange( $html, $slug, $sections ) {
+function lunara_site_editor_arrange( $html, $slug, $sections, $known = null ) {
 	$templates = lunara_site_editor_templates();
 	$spec      = $templates[ $slug ];
 	$slices    = lunara_html_children( $html, isset( $spec['root'] ) ? $spec['root'] : '<main\b[^>]*\sid="main"[^>]*>' );
@@ -464,6 +572,7 @@ function lunara_site_editor_arrange( $html, $slug, $sections ) {
 	if ( false === strpos( $body, lunara_site_editor_mark( $spec['required'] ) ) ) {
 		$body .= lunara_site_editor_mark( $spec['required'] );
 	}
+	$body = lunara_site_editor_add_new_sections( $body, array_keys( $spec['sections'] ), $known );
 	foreach ( array_keys( $spec['sections'] ) as $name ) {
 		$mark = lunara_site_editor_mark( $name );
 		$at   = strpos( $body, $mark );
