@@ -101,10 +101,10 @@ async function chart(page, list = films) {
     const seen = await page.evaluate(known => {
         const canvas = document.querySelector('.lunara-draw-line-canvas'), at = canvas.getBoundingClientRect();
         const ratio = canvas.width / at.width, data = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height).data;
-        const rows = [], boxes = {}, solid = 4;
+        const rows = [], inks = [], boxes = {}, solid = 4;
         for (let y = 0, before = false; y < canvas.height; y++) {
             const ink = data[(y * canvas.width + canvas.width - 1) * 4 + 3] > 60; // A canvas can end in the middle of a pixel.
-            if (ink && !before) rows.push(y / ratio);
+            if (ink && !before) { rows.push(y / ratio); inks.push(`${Math.round(y / ratio)}px rgb(${data.slice((y * canvas.width + canvas.width - 1) * 4, (y * canvas.width + canvas.width) * 4)})`); }
             before = ink;
         }
         const name = (x, y) => {
@@ -118,9 +118,9 @@ async function chart(page, list = films) {
             const box = boxes[id] = boxes[id] || [x, y, x, y];
             box[0] = Math.min(box[0], x); box[1] = Math.min(box[1], y); box[2] = Math.max(box[2], x + solid); box[3] = Math.max(box[3], y + solid);
         }
-        return { left: at.left, top: at.top, width: at.width, height: at.height, rows, boxes: Object.fromEntries(Object.entries(boxes).map(([id, box]) => [id, box.map(value => value / ratio)])) };
+        return { left: at.left, top: at.top, width: at.width, height: at.height, rows, inks, boxes: Object.fromEntries(Object.entries(boxes).map(([id, box]) => [id, box.map(value => value / ratio)])) };
     }, list.map(film => [film.id, colours.get(film.id)]));
-    same(seen.rows.length, 5, 'The chart has 5 lines, from 5 stars to 1');
+    same(seen.rows.length, 5, `The chart of ${page.url()} (${Math.round(seen.width)}x${Math.round(seen.height)}px) has 5 lines, from 5 stars to 1: ${seen.inks.join(', ')}`);
     const star = (seen.rows[4] - seen.rows[0]) / 4;
     const boxes = list.map(film => seen.boxes[film.id]);
     return {
@@ -227,7 +227,7 @@ const parts = {
         hold = now.on(11);
         await touch(page, path_(hold, [hold[0], hold[1] + now.star * 3]));
         mine[11] = 0;
-        same([await stands(page), await text(page, 'say')], [mine, 'Tap a film to change it. 1 film has no score.'], 'A poster on the floor has no score');
+        same([await stands(page), await text(page, 'say')], [mine, '1 film has no score. Tap it.'], 'A poster on the floor has no score');
         same(await page.evaluate(() => scrollY), still, 'The page stays where it is while a finger draws');
 
         // The line of the site.
@@ -369,7 +369,7 @@ const parts = {
         await done();
         ({ page, done } = await open('/at-sea/', { stored: { 'lunara-lines': { 'films-at-sea': [11, 11, 4] }, 'lunara-scores': Object.fromEntries(films.slice(0, 11).map(film => [film.key, 4])) } }));
         await awake(page);
-        same([await stands(page), await text(page, 'say'), ...await shown(page, 'result')], [films.map((film, i) => i < 11 ? 4 : 0), 'Tap a film to change it. 1 film has no score.', false], 'After a new review the line waits for a score of the new film');
+        same([await stands(page), await text(page, 'say'), ...await shown(page, 'result')], [films.map((film, i) => i < 11 ? 4 : 0), '1 film has no score. Tap it.', false], 'After a new review the line waits for a score of the new film');
         await done();
         ({ page, done } = await open('/at-sea/', { closed: true }));
         await awake(page);
@@ -413,6 +413,14 @@ const parts = {
         await sees(page, theirs, 'The way back to the page shows the line again');
         same(await page.locator('.lunara-draw-line-own').count(), 12, 'And writes each score once');
         await done();
+        const fresh = await open('/at-sea/', { width: 390, height: 844, phone: true, calm: false });
+        await awake(fresh.page);
+        await fresh.page.waitForTimeout(900);
+        const held = await chart(fresh.page), lines = await part(fresh.page, 'say').evaluate(say => say.getClientRects().length && say.offsetHeight);
+        await touch(fresh.page, [held.on(0)]);
+        same([held.scores[0] > 0, (await kept(fresh.page))[0]], [true, held.scores[0]], 'A finger can take a poster that the example holds up. It stays where it stands');
+        same([await text(fresh.page, 'say'), await part(fresh.page, 'say').evaluate(say => say.offsetHeight)], ['11 films have no score. Tap one.', lines], 'The words under the chart keep their height while a finger draws');
+        await fresh.done();
     },
 
     /* Every size: nothing runs past the page, everything can be tapped and read, before and after the line of the site. */

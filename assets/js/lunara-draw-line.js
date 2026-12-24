@@ -234,12 +234,13 @@
                 brush.fillText(s + '★', 0, level(s));
             }
             const every = Math.ceil(letter * 2.9 / step), lit = hand || hover >= 0 || done ? Math.round(focus) : -1;
+            const half = brush.measureText('2026').width / 2 + 2; // The first and the last year stay on the chart in every font.
             brush.textAlign = 'center';
             films.forEach(function (one, i) {
                 const near = lit >= 0 && Math.abs(i - lit) < every && i !== lit;
                 if (i !== lit && (i % every || near || (i !== n - 1 && n - 1 - i < every && !((n - 1) % every)))) return;
                 brush.fillStyle = i === lit ? colours.ink : colours.muted;
-                brush.fillText(one.year, clamp(xOf(i), letter * 1.3, width - letter * 1.3), floor + letter * 1.15);
+                brush.fillText(one.year, clamp(xOf(i), half, width - half), floor + letter * 1.15);
             });
 
             // The posters, the one in focus on top.
@@ -419,7 +420,7 @@
             show.disabled = n - left < LEAST;
             say.textContent = left === n
                 ? (friend ? 'A friend sent you a line. Draw yours first, then see both.' : 'Each poster stands on your score.')
-                : left ? 'Tap a film to change it. ' + left + (left === 1 ? ' film has' : ' films have') + ' no score.' : 'Tap a film to change its score.';
+                : left ? left + (left === 1 ? ' film has no score. Tap it.' : ' films have no score. Tap one.') : 'Tap a film to change its score.';
         }
 
         function give(i, value) {
@@ -484,7 +485,7 @@
         function down(event) {
             if (event.button || hand || phase === 'show') return;
             const point = spot(event), one = phase === 'draw' ? posterAt(point) : -1;
-            hand = { id: event.pointerId, x: point.x, y: point.y, startX: point.x, startY: point.y, at: -1, one: one, lift: one < 0 ? 0 : level(mine[one]) - point.y, foot: point.y, from: point.y, draws: false, timer: 0 };
+            hand = { id: event.pointerId, x: point.x, y: point.y, startX: point.x, startY: point.y, at: -1, one: one, lift: one < 0 ? 0 : y[one] - point.y, foot: point.y, from: point.y, draws: false, timer: 0 };
             hover = -1;
             ink = []; // A quick second touch leaves no mark from where the first one ended.
             // A finger on a poster, or where the first line begins, means the chart. In other places it can also move the page.
