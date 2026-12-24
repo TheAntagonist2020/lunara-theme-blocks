@@ -25,7 +25,7 @@ const LUNARA_CALLS_TYPE = 'lunara_oscar_pick';
 const LUNARA_CALLS_RACE = 'oscar_pick_category';
 
 /** From this size, in pixels, the picture of a call fills a screen. */
-const LUNARA_CALLS_WIDE = 1400;
+const LUNARA_CALLS_WIDE = 1200;
 const LUNARA_CALLS_HIGH = 640;
 
 /** Below this width the page of a call has its picture above the words. */
@@ -98,8 +98,7 @@ function lunara_call_of_post( $post ) {
 		'record'  => $meta( 'oscar_entity_url' ),
 		'status'  => $status,
 		'decided' => $decided,
-		// The year is an optional field. A decided call was written in the year of its show.
-		'year'    => $year ? $year : ( $decided ? (int) get_post_time( 'Y', false, $post ) : lunara_home_oscar_picks_ceremony_year() ),
+		'year'    => $year ? $year : lunara_oscar_pick_year( $post, $status ),
 		'text'    => $post->post_content,
 		'place'   => array( $order[ $slug ] ?? 99, isset( $order[ $slug ] ) ? '' : $slug, $strength[ $status ] ),
 	);
@@ -128,11 +127,12 @@ function lunara_call_title( $call ) {
 function lunara_calls_film( $call ) {
 	static $kept = array();
 	$plain = lunara_ballot_plain( $call['film'] );
-	if ( ! isset( $kept[ $plain ] ) ) {
+	$key   = $plain . ' ' . $call['tt']; // Only one of 2 calls can have the number, and a title in other letters is empty here.
+	if ( ! isset( $kept[ $key ] ) ) {
 		$tt = $call['tt'];
 		if ( '' === $tt ) {
 			foreach ( lunara_ballot_file()['films'] as $film ) {
-				$tt = lunara_ballot_plain( $film[0] ) === $plain ? $film[1] : $tt;
+				$tt = '' !== $plain && lunara_ballot_plain( $film[0] ) === $plain ? $film[1] : $tt;
 			}
 		}
 		if ( '' === $tt && '' !== $plain ) {
@@ -141,9 +141,9 @@ function lunara_calls_film( $call ) {
 		$movies = '' !== $tt && post_type_exists( 'movie' )
 			? get_posts( array( 'post_type' => 'movie', 'post_status' => 'publish', 'numberposts' => 1, 'fields' => 'ids', 'meta_key' => 'imdb_title_id', 'meta_value' => $tt ) ) // phpcs:ignore WordPress.DB.SlowDBQuery -- once for each film.
 			: array();
-		$kept[ $plain ] = array( 'tt' => $tt, 'movie' => (int) ( $movies[0] ?? 0 ) );
+		$kept[ $key ] = array( 'tt' => $tt, 'movie' => (int) ( $movies[0] ?? 0 ) );
 	}
-	return $kept[ $plain ];
+	return $kept[ $key ];
 }
 
 /** @return int The newest review of a film, 0 without one. */
@@ -164,7 +164,7 @@ function lunara_calls_review( $tt ) {
  * @param int    $height Its height.
  * @param float  $ratio  Width through height when the size is not known.
  * @param int    $id     Attachment, 0 for a picture at TMDB.
- * @return array{src:string,width:int,height:int,ratio:float,x:float,y:float}|array{}
+ * @return array{src:string,width:int,height:int,ratio:float,x:float,y:float,near:bool}|array{}
  */
 function lunara_calls_art( $src, $width = 0, $height = 0, $ratio = 1.778, $id = 0 ) {
 	$src = (string) $src;
@@ -173,14 +173,15 @@ function lunara_calls_art( $src, $width = 0, $height = 0, $ratio = 1.778, $id = 
 	}
 	$path = lunara_ballot_path( '/' === $src[0] ? '/t/p/w1' . $src : $src );
 	$src  = '' !== $path ? 'https://image.tmdb.org/t/p/original' . $path : $src;
-	list( $x, $y ) = lunara_calls_focus( $src, $id );
+	$point = lunara_calls_focus( $src, $id );
 	return array(
 		'src'    => $src,
 		'width'  => (int) $width,
 		'height' => (int) $height,
 		'ratio'  => $width && $height ? round( $width / $height, 3 ) : $ratio,
-		'x'      => $x,
-		'y'      => $y,
+		'x'      => $point[0],
+		'y'      => $point[1],
+		'near'   => ! empty( $point[2] ),
 	);
 }
 
@@ -196,18 +197,18 @@ function lunara_calls_upload( $id ) {
  *
  * @param string $src Address.
  * @param int    $id  Attachment.
- * @return array{0:float,1:float} From the left, and from the top.
+ * @return array{0:float,1:float,2?:bool} From the left, and from the top. The last one is
+ *                                        true for a face that is too near to fill a page.
  */
 function lunara_calls_focus( $src, $id = 0 ) {
 	static $known = null;
 	$known  = $known ?? require __DIR__ . '/oscar-calls-focus.php';
-	$chosen = $id ? lunara_get_post_image_framing( 0, '', $id ) : array();
-	if ( ! empty( $chosen['has_custom'] ) ) {
-		return array( $chosen['focal_x'] / 100, $chosen['focal_y'] / 100 );
-	}
 	// WordPress adds "-scaled", and a number to a second copy.
-	$file = preg_replace( '/(?:-scaled|-\d+x\d+|-e\d{9,})*$/', '', pathinfo( (string) wp_parse_url( $src, PHP_URL_PATH ), PATHINFO_FILENAME ) );
-	return $known[ $file ] ?? array( .5, .3 );
+	$file   = preg_replace( '/(?:-scaled|-\d+x\d+|-e\d{9,})*$/', '', pathinfo( (string) wp_parse_url( $src, PHP_URL_PATH ), PATHINFO_FILENAME ) );
+	$point  = $known[ $file ] ?? array( .5, .3 );
+	$chosen = $id ? lunara_get_post_image_framing( 0, '', $id ) : array();
+	$chosen = ! empty( $chosen['has_custom'] ) ? array( $chosen['focal_x'] / 100, $chosen['focal_y'] / 100 ) : array();
+	return $chosen && array( .5, .3 ) !== $chosen ? $chosen + $point : $point; // Each save of a picture in the library stores these 2 as well. They are nobody's choice.
 }
 
 /**
@@ -237,9 +238,13 @@ function lunara_calls_film_art( $film ) {
 		$still  = lunara_calls_art( (string) reset( $paths ) );
 	}
 	$poster = '' !== $tt ? lunara_ballot_own_poster( $tt ) : '';
+	$size   = array();
+	if ( is_array( $poster ) ) { // An upload. The ballot has a small copy of it, and a page has room for more.
+		$poster = lunara_get_title_poster_url_from_site( $tt );
+		$size   = lunara_image_upload_size( $poster );
+	}
 	$poster = $poster ? $poster : ( $seen['posters'][ $tt ] ?? array_column( lunara_ballot_file()['films'], 2, 1 )[ $tt ] ?? '' );
-	$poster = (array) $poster; // An upload has its address and its sizes.
-	$poster = lunara_calls_art( (string) ( $poster[0] ?? '' ), 0, 0, .667 );
+	$poster = lunara_calls_art( (string) ( ( (array) $poster )[0] ?? '' ), $size['width'] ?? 0, $size['height'] ?? 0, .667 );
 
 	$kept[ $tt ] = array( 'still' => $still, 'poster' => $poster );
 	return $kept[ $tt ];
@@ -264,7 +269,7 @@ function lunara_call_pictures( $call ) {
 	$own    = lunara_calls_upload( get_post_thumbnail_id( $call['id'] ) );
 	$film   = lunara_calls_film_art( lunara_calls_film( $call ) );
 	$own    = $own && $own['ratio'] >= 2.4 && $own['height'] < LUNARA_CALLS_HIGH && $film['still'] ? array() : $own; // A narrow strip says less than the wide picture of the film.
-	$is_big = $own && $own['ratio'] >= 1.2 && $own['width'] >= LUNARA_CALLS_WIDE && $own['height'] >= LUNARA_CALLS_HIGH;
+	$is_big = $own && ! $own['near'] && $own['ratio'] >= 1.2 && $own['width'] >= LUNARA_CALLS_WIDE && $own['height'] >= LUNARA_CALLS_HIGH;
 	$poster = $own && abs( $own['ratio'] - .667 ) < .035 && $call['name'] === $call['film']; // The call for a film has its poster.
 
 	$screen = $is_big ? $own : ( $film['still'] ? $film['still'] : ( $own ? $own : $film['poster'] ) );
@@ -372,6 +377,31 @@ function lunara_calls_tile_sizes( $classes, $ratio ) {
 }
 
 /**
+ * The picture of a tile. A tile over the whole width, or the large one of a year, takes
+ * the picture of the page of its call when the call's own one is too small for it.
+ *
+ * @param array<string,mixed> $pictures lunara_call_pictures().
+ * @param string              $classes  The size of the tile.
+ * @return array<string,mixed>
+ */
+function lunara_calls_tile_art( $pictures, $classes ) {
+	$needs = preg_match( '/(?:^| )(?:mid|big)-1(?: |$)/', $classes ) ? LUNARA_CALLS_WIDE : ( preg_match( '/(?:^| )(?:mid|big)-lead-/', $classes ) ? 900 : 0 );
+	$own   = $pictures['tile'];
+	return $own && $own['width'] && $own['width'] < $needs ? $pictures['screen'] : $own;
+}
+
+/**
+ * The first sentence of a call for its tile, without the headings between its paragraphs.
+ *
+ * @param string $text The text as the editor saved it.
+ * @return string
+ */
+function lunara_calls_sentence( $text ) {
+	$plain = (string) preg_replace( '#<h([1-6])\b[^>]*>(?:(?!</h\1>).){0,200}</h\1>#is', ' ', $text );
+	return lunara_ballot_note( '' !== trim( wp_strip_all_tags( $plain ) ) ? $plain : $text );
+}
+
+/**
  * A wall of pictures: each one leads to the page of its call.
  *
  * @param array<int,array<string,mixed>> $calls The calls.
@@ -386,7 +416,7 @@ function lunara_render_calls_wall( $calls, $first = false ) {
 	<ul class="lunara-calls-wall" role="list"<?php echo $first ? ' id="lunara-calls-first"' : ''; ?>>
 		<?php foreach ( $calls as $n => $call ) : ?>
 			<?php
-			$art   = lunara_call_pictures( $call )['tile'];
+			$art   = lunara_calls_tile_art( lunara_call_pictures( $call ), $sizes[ $n ] );
 			$load  = ! $first || $n > 2 ? ' loading="lazy"' : ( $n ? '' : ' fetchpriority="high"' );
 			$image = $art ? '<img' . lunara_calls_image( $art, lunara_calls_tile_sizes( $sizes[ $n ], $art['ratio'] ), array( 420, 640, 960, 1280, 1800, 2400 ) ) . $load . ' alt="">' : '';
 			?>
@@ -402,7 +432,7 @@ function lunara_render_calls_wall( $calls, $first = false ) {
 							<?php endif; ?>
 							<span class="lunara-calls-status"><?php echo esc_html( lunara_oscar_pick_status_label( $call['status'] ) ); ?></span>
 						</span>
-						<span class="lunara-calls-note" aria-hidden="true"><span><?php echo esc_html( lunara_ballot_note( $call['text'] ) ); ?></span></span>
+						<span class="lunara-calls-note" aria-hidden="true"><span><?php echo esc_html( lunara_calls_sentence( $call['text'] ) ); ?></span></span>
 					</span>
 				</a>
 			</li>
@@ -429,20 +459,22 @@ function lunara_calls_by_year( $calls ) {
  * @return string
  */
 function lunara_calls_line( $year, $calls ) {
+	// A race with 3 calls has only one winner, so the races count and not the calls.
+	$races   = static function ( $calls ) { return count( array_unique( array_column( $calls, 'slug' ) ) ); };
 	$decided = array_filter( $calls, static function ( $call ) { return $call['decided']; } );
 	$won     = array_filter( $calls, static function ( $call ) { return 'won' === $call['status']; } );
 	if ( $decided && count( $won ) === count( $calls ) ) {
 		return __( 'The winners', 'lunara-film' );
 	}
 	if ( $decided ) {
-		return sprintf( /* translators: 1: number of calls that won, 2: number of calls that are decided */ __( '%1$d of %2$d calls won', 'lunara-film' ), count( $won ), count( $decided ) );
+		return sprintf( /* translators: 1: number of races that were called right, 2: number of races that are decided */ __( '%1$d of %2$d races called right', 'lunara-film' ), $races( $won ), $races( $decided ) );
 	}
 	return LUNARA_BALLOT_YEAR === $year ? wp_date( 'F j, Y', lunara_ballot_opens(), new DateTimeZone( 'America/Los_Angeles' ) ) : '';
 }
 
-/** @return string The link to the ballot of a reader, '' when it is closed. */
+/** @return string The link to the ballot of a reader, '' when it is closed or not on the page of the Oscars. */
 function lunara_calls_ballot_link( $class ) {
-	return lunara_ballot_is_open()
+	return lunara_ballot_is_open() && lunara_oscars_portal_live_ready() && lunara_oscars_portal_live_shows( 'board' )
 		? '<a class="' . esc_attr( $class ) . '" href="' . esc_url( home_url( '/oscars/#ballot' ) ) . '">' . esc_html__( 'Mark your ballot', 'lunara-film' ) . '</a>'
 		: '';
 }
@@ -457,12 +489,12 @@ function lunara_render_calls_archive( $slug = '' ) {
 	$all   = lunara_calls();
 	$calls = '' === $slug ? $all : array_filter( $all, static function ( $call ) use ( $slug ) { return $slug === $call['slug']; } );
 	$years = lunara_calls_by_year( $calls );
-	$races = wp_list_pluck( $calls, 'race' );
+	$race  = '' !== $slug ? get_term_by( 'slug', $slug, LUNARA_CALLS_RACE ) : false;
 	ob_start();
 	?>
 	<div id="primary" class="site-main lunara-calls" data-lunara-calls>
 		<header class="lunara-calls-head">
-			<h1 class="lunara-calls-title"><?php echo esc_html( '' !== $slug && $races ? reset( $races ) : __( 'Oscar predictions', 'lunara-film' ) ); ?></h1>
+			<h1 class="lunara-calls-title"><?php echo esc_html( $race ? $race->name : __( 'Oscar predictions', 'lunara-film' ) ); ?></h1>
 			<p class="lunara-calls-ways">
 				<?php if ( '' !== $slug ) : ?>
 					<a href="<?php echo esc_url( (string) get_post_type_archive_link( LUNARA_CALLS_TYPE ) ); ?>"><?php esc_html_e( 'All predictions', 'lunara-film' ); ?></a>
@@ -475,7 +507,7 @@ function lunara_render_calls_archive( $slug = '' ) {
 			</p>
 		</header>
 		<?php if ( ! $calls ) : ?>
-			<p class="lunara-calls-none"><?php esc_html_e( 'The first predictions come soon.', 'lunara-film' ); ?></p>
+			<p class="lunara-calls-none" id="lunara-calls-first"><?php esc_html_e( 'The first predictions come soon.', 'lunara-film' ); ?></p>
 		<?php endif; ?>
 		<?php foreach ( $years as $year => $of_year ) : ?>
 			<section class="lunara-calls-year" id="oscars-<?php echo (int) $year; ?>" aria-labelledby="oscars-<?php echo (int) $year; ?>-name">
@@ -526,7 +558,7 @@ function lunara_call_screens( $call ) {
 	$screens  = array();
 	foreach ( array( LUNARA_CALLS_PHONE => $pictures['photo'] ? $pictures['photo'] : $pictures['screen'], '' => $pictures['screen'] ) as $media => $art ) {
 		if ( $art ) {
-			$set       = lunara_image_cdn_width_srcset( $art['src'], array( 640, 960, 1280, 1800, 2400, 3200 ), 960, array_filter( array( 'width' => $art['width'], 'height' => $art['height'] ) ) );
+			$set       = lunara_image_cdn_width_srcset( $art['src'], $media ? array( 640, 960, 1280, 1800, 2400 ) : array( 640, 960, 1280, 1800, 2400, 3200 ), 960, array_filter( array( 'width' => $art['width'], 'height' => $art['height'] ) ) );
 			$screens[] = array(
 				'media'  => $media,
 				'srcset' => '' !== $set['srcset'] ? $set['srcset'] : $art['src'],
@@ -557,8 +589,11 @@ function lunara_call_letters( $name ) {
  */
 function lunara_call_turns( $call ) {
 	$calls = array_values( array_filter( lunara_calls(), static function ( $other ) use ( $call ) { return $other['year'] === $call['year']; } ) );
-	$at    = (int) array_search( $call['id'], array_column( $calls, 'id' ), true );
+	$at    = array_search( $call['id'], array_column( $calls, 'id' ), true );
 	$count = count( $calls );
+	if ( false === $at ) { // Only an editor sees it. After it comes the first one.
+		return $calls ? array( 'prev' => $calls[ $count - 1 ], 'next' => $calls[0] ) : array();
+	}
 	return $count > 1 ? array( 'prev' => $calls[ ( $at + $count - 1 ) % $count ], 'next' => $calls[ ( $at + 1 ) % $count ] ) : array();
 }
 
@@ -579,9 +614,9 @@ function lunara_render_call( $call, $html = '' ) {
 	$record   = $call['decided'] ? $record : ''; // A film of the next show has no record yet.
 	$ordinal  = lunara_oscar_ceremony_ordinal_from_year( $call['year'] );
 	$plain    = trim( (string) preg_replace( '/\s+/u', ' ', wp_strip_all_tags( $html ) ) );
-	$is_long  = mb_strlen( html_entity_decode( $plain, ENT_QUOTES | ENT_HTML5, 'UTF-8' ) ) > 260;
-	$screens = lunara_call_screens( $call );
-	$photo   = $pictures['photo'];
+	$is_long  = mb_strlen( html_entity_decode( $plain, ENT_QUOTES | ENT_HTML5, 'UTF-8' ) ) > 260 || preg_match( '/<(?:iframe|video|audio|img|table)\b/i', $html ); // A film has no room beside the poster.
+	$screens  = lunara_call_screens( $call );
+	$photo    = $pictures['photo'];
 	ob_start();
 	?>
 	<div id="primary" class="site-main lunara-calls lunara-call<?php echo $is_long ? ' is-long' : ''; ?><?php echo $pictures['photo'] ? ' has-photo' : ''; ?>" data-lunara-calls="<?php echo (int) $call['id']; ?>">
@@ -612,7 +647,7 @@ function lunara_render_call( $call, $html = '' ) {
 						<span class="lunara-call-status is-<?php echo esc_attr( $call['status'] ); ?>"><?php echo esc_html( lunara_oscar_pick_status_label( $call['status'] ) ); ?></span>
 					</p>
 					<?php if ( ! $is_long && '' !== $plain ) : ?>
-						<div class="lunara-call-note"><?php echo wp_kses_post( lunara_call_text( $html ) ); ?></div>
+						<div class="lunara-call-note"><?php echo lunara_call_text( $html ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- the content of the post, as the_content() prints it. ?></div>
 					<?php endif; ?>
 					<p class="lunara-call-links">
 						<?php if ( $review ) : ?>
@@ -639,7 +674,7 @@ function lunara_render_call( $call, $html = '' ) {
 				<?php endif; ?>
 			</div>
 			<?php if ( $is_long ) : ?>
-				<div class="lunara-call-text"><?php echo wp_kses_post( lunara_call_text( $html ) ); ?></div>
+				<div class="lunara-call-text"><?php echo lunara_call_text( $html ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- the content of the post, as the_content() prints it. ?></div>
 			<?php endif; ?>
 		</article>
 		<?php if ( $others ) : ?>
@@ -657,6 +692,18 @@ function lunara_render_call( $call, $html = '' ) {
 }
 
 /* ------------------------------------------------------ In WordPress ---- */
+
+/** @return string The page of the call in the loop. With a password, it is only the form for it. */
+function lunara_render_call_in_loop() {
+	return post_password_required()
+		? '<div id="primary" class="site-main lunara-calls"><div class="lunara-calls-head" id="lunara-call-front">' . get_the_password_form() . '</div></div>'
+		: lunara_render_call( lunara_call( get_the_ID() ), (string) apply_filters( 'the_content', get_the_content() ) );
+}
+
+/** @return array<string,mixed> The call whose page this is, empty on another page and before its password is there. */
+function lunara_calls_shown() {
+	return is_singular( LUNARA_CALLS_TYPE ) && ! post_password_required( get_queried_object_id() ) ? lunara_call( get_queried_object_id() ) : array();
+}
 
 /** @return bool Whether this is the page of all calls, of one race, or of one call. */
 function lunara_calls_is_page() {
@@ -692,12 +739,12 @@ function lunara_calls_head() {
 		return;
 	}
 	lunara_print_cacheable_stylesheet( 'lunara-calls', 'assets/css/lunara-calls.css' );
-	$shown = is_singular( LUNARA_CALLS_TYPE ) ? lunara_call( get_queried_object_id() ) : array();
+	$shown = lunara_calls_shown();
 	foreach ( $shown ? lunara_call_turns( $shown ) : array() as $way => $call ) {
 		printf( '<link rel="%s" href="%s">' . "\n", esc_attr( $way ), esc_url( $call['url'] ) );
 	}
-	// The page shows when its words are there too, so that the picture and the words come together.
-	$first = $shown ? 'lunara-call-front' : 'lunara-calls-first';
+	// The page shows when its words are there. Without them a change has nothing to bring.
+	$first = is_singular( LUNARA_CALLS_TYPE ) ? 'lunara-call-front' : 'lunara-calls-first';
 	echo '<link rel="expect" href="#' . esc_attr( $first ) . '" blocking="render">' . "\n";
 	$change = lunara_resolve_theme_asset( 'assets/js/lunara-calls-change.js' );
 	if ( ! empty( $change['path'] ) ) {
@@ -726,8 +773,8 @@ add_action( 'wp_enqueue_scripts', 'lunara_calls_assets', 116 );
 function lunara_calls_document_title( $parts ) {
 	if ( is_post_type_archive( LUNARA_CALLS_TYPE ) ) {
 		$parts['title'] = __( 'Oscar predictions', 'lunara-film' );
-	} elseif ( is_singular( LUNARA_CALLS_TYPE ) && lunara_call( get_queried_object_id() ) ) {
-		$parts['title'] = lunara_call_title( lunara_call( get_queried_object_id() ) );
+	} elseif ( lunara_calls_shown() ) {
+		$parts['title'] = lunara_call_title( lunara_calls_shown() );
 	}
 	return $parts;
 }
@@ -740,16 +787,20 @@ add_filter( 'document_title_parts', 'lunara_calls_document_title', 20 );
  * @return array<string,mixed>
  */
 function lunara_calls_share_tags( $tags ) {
-	$call = is_array( $tags ) && is_singular( LUNARA_CALLS_TYPE ) ? lunara_call( get_queried_object_id() ) : array();
+	$call = is_array( $tags ) ? lunara_calls_shown() : array();
 	if ( $call ) {
-		$tags['og:title'] = lunara_call_title( $call );
+		$tags['og:title']           = lunara_call_title( $call );
+		$tags['twitter:text:title'] = $tags['og:title'];
 		$art              = lunara_call_pictures( $call )['screen'];
 		$picture          = $art && $art['ratio'] >= 1.2 ? lunara_image_cdn_crop_url( $art['src'], 1200, 630 ) : '';
 		if ( '' !== $picture ) {
-			$tags['og:image']        = $picture;
-			$tags['og:image:width']  = 1200;
-			$tags['og:image:height'] = 630;
-			$tags['og:image:alt']    = $tags['og:title'];
+			$tags['og:image']          = $picture;
+			$tags['og:image:width']    = 1200;
+			$tags['og:image:height']   = 630;
+			$tags['og:image:alt']      = $tags['og:title'];
+			$tags['twitter:card']      = 'summary_large_image';
+			$tags['twitter:image']     = $picture; // Jetpack has the picture of the call here, which can be a tall poster.
+			$tags['twitter:image:alt'] = $tags['og:title'];
 		}
 	}
 	return $tags;

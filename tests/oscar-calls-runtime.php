@@ -113,7 +113,23 @@ if ( '--request' === ( $argv[1] ?? '' ) ) {
 	function wp_parse_args( $args, $defaults ) { return $args + $defaults; }
 	function wp_parse_url( $url, $part = -1 ) { return parse_url( $url, $part ); }
 	function wp_list_pluck( $list, $key ) { return array_map( static fn( $item ) => $item[ $key ], $list ); }
-	function wp_kses_post( $html ) { return $html; }
+	function get_the_ID() { return get_queried_object_id(); }
+	function get_the_content() { return $GLOBALS['site']['posts'][ get_the_ID() ]['text']; }
+	function post_password_required( $post = null ) { return isset( $GLOBALS['site']['posts'][ get_post( $post ?? get_the_ID() )->ID ]['password'] ); }
+	function get_the_password_form() { return '<form class="post-password-form"><input type="password"></form>'; }
+	function get_term_by( $field, $slug, $taxonomy ) {
+		$races = array_merge( array_column( $GLOBALS['site']['posts'], 'race' ), $GLOBALS['site']['races'] );
+		$found = array_filter( $races, static fn( $race ) => sanitize_title( $race ) === $slug );
+		return $found ? (object) array( 'name' => reset( $found ), 'slug' => $slug ) : false;
+	}
+	/* The form of a call. */
+	function wp_verify_nonce( $nonce ) { return 'good' === $nonce; }
+	function current_user_can() { return true; }
+	function wp_unslash( $value ) { return $value; }
+	function sanitize_text_field( $text ) { return trim( strip_tags( $text ) ); }
+	function esc_url_raw( $url ) { return $url; }
+	function update_post_meta( $id, $key, $value ) { $GLOBALS['site']['posts'][ $id ]['meta'][ $key ] = $value; }
+	function delete_post_meta( $id, $key ) { unset( $GLOBALS['site']['posts'][ $id ]['meta'][ $key ] ); }
 	function add_query_arg( $args, $url ) { return $url . '?' . http_build_query( $args ); }
 	function remove_query_arg( $keys, $url ) { return strtok( $url, '?' ); }
 	function wp_date( $format, $time = null, $zone = null ) { return ( new DateTimeImmutable( '@' . ( $time ?? time() ) ) )->setTimezone( $zone ?? new DateTimeZone( 'America/Chicago' ) )->format( $format ); }
@@ -138,7 +154,16 @@ if ( '--request' === ( $argv[1] ?? '' ) ) {
 	function lunara_theme_asset_version( $path ) { return '1'; }
 	function lunara_print_cacheable_stylesheet( $name ) { $GLOBALS['assets'][] = "{$name} in the head"; }
 	function lunara_get_title_poster_url_from_site( $tt ) { return $GLOBALS['site']['posters'][ $tt ] ?? ''; }
-	function lunara_image_upload_size( $url ) { return array(); }
+	function lunara_image_upload_size( $url ) {
+		foreach ( $GLOBALS['site']['uploads'] as list( $file, $width, $height ) ) {
+			if ( basename( $url ) === $file ) {
+				return compact( 'width', 'height' );
+			}
+		}
+		return array();
+	}
+	function lunara_oscars_portal_live_ready() { return true; }
+	function lunara_oscars_portal_live_shows( $slot ) { return ! in_array( $slot, $GLOBALS['site']['hidden'], true ); }
 	function lunara_oscars_pick_id_from_text( $text, $prefix ) { return preg_match( "/\b{$prefix}\d+\b/", (string) $text, $m ) ? $m[0] : ''; }
 	function lunara_get_oscars_plugin() {
 		return $GLOBALS['site']['tmdb'] ? new class() {
@@ -208,6 +233,12 @@ if ( '--request' === ( $argv[1] ?? '' ) ) {
 			return $pages;
 		},
 		'points'   => static fn() => array_map( static fn( $upload ) => lunara_calls_focus( $upload[0] ), array_column( $GLOBALS['site']['uploads'], null, 0 ) ),
+		'loop'     => static fn() => lunara_render_call_in_loop(),
+		'save'     => static function ( $id, $form ) {
+			$_POST = $form + array( 'lunara_oscar_pick_nonce' => 'good' );
+			lunara_oscar_pick_save_meta( $id );
+			return lunara_call( $id )['year'] . ', ' . get_post_meta( $id, '_lunara_pick_ceremony_year', true );
+		},
 		'names'    => static fn() => array( lunara_calls_document_title( array( 'title' => 'Old', 'site' => 'Lunara Film' ) ), lunara_calls_share_tags( array( 'og:title' => 'Old', 'og:image' => 'old.jpg' ) ) ),
 	);
 	echo json_encode( $answers[ $question ]( ...$with ), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES );
@@ -241,6 +272,8 @@ $GLOBALS['site'] = array(
 	'home'    => 'https://example.test',
 	'page'    => '',
 	'paged'   => 0,
+	'races'   => array( 'Best Song' ), // It has no call.
+	'hidden'  => array(),
 	'file'    => array(
 		'opens'    => gmdate( 'Y-m-d H:i:s', time() + 80 * DAY_IN_SECONDS ),
 		'nominees' => false,
@@ -361,7 +394,10 @@ $calls = ask( 'calls' );
 $ids   = array_column( $calls, 'id' );
 same( $ids, array( 12, 11, 19, 13, 15, 14, 16, 17, 18, 21, 22, 23, 24 ), 'The newest show is first. Its races stand in the order of the ballot, the strongest call first, and a race that the ballot does not have is last' );
 $call = array_combine( $ids, $calls );
-same( array( $call[21]['year'], $call[12]['year'] ), array( 2026, 2027 ), 'A decided call without a year belongs to the show of the year in which it was written' );
+$year = static fn( $status, $date ) => ask_with( array( 'posts' => array( 21 => array( 'date' => $date, 'meta' => array( '_lunara_pick_status' => $status ) ) ) ), 'pictures', 21 ) ? array_column( ask_with( array( 'posts' => array( 21 => array( 'date' => $date, 'meta' => array( '_lunara_pick_status' => $status ) ) ) ), 'calls' ), 'year', 'id' )[21] : 0;
+same( array( $year( 'won', '2026-03-20 10:00:00' ), $year( 'won', '2026-08-06 10:00:00' ), $year( 'lost', '2027-02-01 10:00:00' ), $year( 'contender', '2026-02-01 10:00:00' ), $year( 'contender', '2026-08-06 10:00:00' ) ), array( 2026, 2027, 2027, 2026, 2027 ), 'A call without a year belongs to the show that its date is about, before the show and after it' );
+$empty = array( 'posts' => array( 14 => array( 'meta' => array( '_lunara_pick_ceremony_year' => '' ) ) ) );
+same( array( ask_with( $empty, 'save', 14, array( 'lunara_pick_status' => 'contender' ) ), ask( 'save', 14, array( 'lunara_pick_status' => 'won', 'lunara_pick_ceremony_year' => '2028' ) ) ), array( '2027, 2027', '2028, 2028' ), 'When it is saved, the year is written down, so it stays in its show on the day it is decided' );
 same( array( $call[12]['name'], $call[12]['with'] ), array( 'Amber Harbor', '' ), 'Best Picture has the name of the film' );
 same( array( $call[21]['name'], $call[21]['with'] ), array( 'Old Harbor', 'Mia Snow, Otto Vale and Sam Birch' ), 'Its producers stand under it' );
 same( array( $call[14]['name'], $call[14]['with'] ), array( 'Björn Ek', 'Amber Harbor' ), 'Another race has the name of the person, and the film under it' );
@@ -426,6 +462,10 @@ $soft = ask_with( $bare, 'pictures', 22 );
 same( array( $soft['soft'], $art( $soft['screen'] ), $art( $soft['photo'] ) ), array( true, 'rosa-tall.jpg', 'rosa-tall.jpg' ), 'With only a small picture, its colors fill the page and it stands beside the words' );
 $only = ask_with( array( 'options' => array( 'lunara_ballot_stills' => array( 'posters' => array( 'tt2000001' => '/old-poster.jpg' ) ) ) ) + $bare, 'pictures', 23 );
 same( array( $only['soft'], $art( $only['tile'] ), $art( $only['screen'] ), $art( $only['poster'] ) ), array( true, 'old-poster.jpg', 'old-poster.jpg', 'old-poster.jpg' ), 'With only a poster, the poster is there' );
+$big = ask_with( array( 'posters' => array( 'tt1000001' => 'https://example.test/wp-content/uploads/harbor-poster-big.jpg' ), 'uploads' => array( 511 => array( 'harbor-poster-big.jpg', 1000, 1500 ) ) ), 'pictures', 12 )['poster'];
+same( array( $big['src'], $big['width'] ), array( 'https://example.test/wp-content/uploads/harbor-poster-big.jpg', 1000 ), 'A poster that was uploaded comes in its full size' );
+$twice = array( 'posts' => array( 27 => call( 'Best Sound', 'Quiet Field', '', 'contender', array( 'date' => '2026-08-01 00:00:00' ) ), 28 => call( 'Best Actor', 'Quiet Field', 'Eva Lund', 'contender', array( 'tt' => 'tt2000001', 'date' => '2026-07-01 00:00:00' ) ) ) );
+same( find( ask_with( $twice, 'archive' ), '//a[@data-call="28"]//img/@width' ), array( '960' ), 'When only one of 2 calls knows the number of the film, that call has the picture of the film' );
 $plugin = $GLOBALS['site'];
 unset( $plugin['options']['lunara_ballot_stills'] );
 $kept            = $GLOBALS['site'];
@@ -438,23 +478,37 @@ $point = static fn( $picture ) => array( $picture['x'], $picture['y'] );
 same( $point( ask( 'pictures', 16 )['tile'] ), array( .2, .7 ), 'The point that an editor chose for a picture wins' );
 same( $point( ask( 'pictures', 12 )['tile'] ), array( .5, .3 ), 'A picture that nobody looked at has its middle, near the top' );
 $known = require dirname( __DIR__ ) . '/inc/oscar-calls-focus.php';
-yes( ! array_filter( $known, static fn( $at ) => min( $at ) < 0 || max( $at ) > 1 || 2 !== count( $at ) ), 'Each point that was measured lies in its picture' );
+yes( ! array_filter( $known, static fn( $at ) => min( $at[0], $at[1] ) < 0 || max( $at[0], $at[1] ) > 1 || ! in_array( array_slice( $at, 2 ), array( array(), array( true ) ), true ) ), 'Each point that was measured lies in its picture' );
 $name = array_key_first( $known );
 foreach ( array( '.jpg', '-scaled.jpg', '-1024x576.jpg' ) as $end ) {
 	same( $point( ask_with( array( 'uploads' => array( 501 => array( $name . $end ) ) ), 'pictures', 12 )['tile'] ), array_map( 'floatval', $known[ $name ] ), "It counts for {$name}{$end}" );
 }
+foreach ( array( 'A picture fills the page' => false, 'A face that fills its picture stands beside the words, on the picture of the film' => true ) as $what => $near ) {
+	$file = array_key_first( array_filter( $known, static fn( $at ) => isset( $at[2] ) === $near ) );
+	if ( null !== $file ) {
+		$seen = ask_with( array( 'uploads' => array( 501 => array( $file . '.jpg', 1800, 1200 ) ) ), 'pictures', 12 );
+		same( array( $art( $seen['tile'] ), $art( $seen['screen'] ), $art( $seen['photo'] ) ), array( $file . '.jpg', $near ? 'harbor-film.jpg' : $file . '.jpg', $near ? $file . '.jpg' : '' ), $what );
+	}
+}
+
+$saved = array( 'uploads' => array( 505 => array( $name . '.jpg' ) ), 'posts' => array( 505 => array( 'meta' => array( '_lunara_focal_x' => '50', '_lunara_focal_y' => '30' ) ) ) );
+same( $point( ask_with( $saved, 'pictures', 16 )['tile'] ), array_map( 'floatval', $known[ $name ] ), 'The middle that each save of a picture stores is not the choice of an editor' );
 
 // 5. The page of all calls.
 $page  = ask( 'archive' );
 $tiles = '//ul/li/a[' . has( 'lunara-calls-tile' ) . ']';
 same( find( $page, '//h1' ), array( 'Oscar predictions' ), 'It has a name' );
 same( find( $page, '//h2' ), array( '99th Academy Awards', '98th Academy Awards', '97th Academy Awards' ), 'Each show has its part' );
-same( find( $page, '//section/header/p' ), array( gmdate( 'F j, Y', time() + 80 * DAY_IN_SECONDS - 8 * HOUR_IN_SECONDS ), 'The winners', '1 of 2 calls won' ), 'A show says its day, or how the calls did' );
+same( find( $page, '//section/header/p' ), array( gmdate( 'F j, Y', time() + 80 * DAY_IN_SECONDS - 8 * HOUR_IN_SECONDS ), 'The winners', '1 of 2 races called right' ), 'A show says its day, or how the calls did' );
+$night = array( 'posts' => array_map( static fn( $status ) => array( 'meta' => array( '_lunara_pick_status' => $status ) ), array( 12 => 'won', 11 => 'lost', 19 => 'lost', 13 => 'won', 15 => 'lost', 14 => 'won', 16 => 'lost', 17 => 'won', 18 => 'won' ) ) );
+same( find( ask_with( $night, 'archive' ), '//section/header/p' )[0], '5 of 6 races called right', 'After the show the races count: one with 3 calls has only one winner' );
 same( array_map( 'intval', find( $page, $tiles . '/@data-call' ) ), $ids, 'Every call is on this one page' );
 same( find( $page, '//header/p/a' ), array( '99th', '98th', '97th', 'Mark your ballot' ), 'It leads to each show and to the ballot' );
 $first = '(' . $tiles . ')[4]';
 same( array( find( $page, $first . '/@href' )[0], find( $page, $first . '//*[' . has( 'lunara-calls-race' ) . ']' )[0], find( $page, $first . '//b' )[0], find( $page, $first . '//*[' . has( 'lunara-calls-film' ) . ']' )[0], find( $page, $first . '//*[' . has( 'lunara-calls-status' ) . ']' )[0] ), array( 'https://example.test/oscar-picks/13/', 'Best Director', 'Lena Holm', 'Glass Orchard', 'Predicted' ), 'A tile has the race, the name, the film and the state, and leads to its page' );
+$note = static fn( $text ) => find( ask_with( array( 'posts' => array( 13 => array( 'text' => $text ) ) ), 'archive' ), $first . '//*[' . has( 'lunara-calls-note' ) . ']' )[0];
 yes( false !== strpos( find( $page, $first . '//*[' . has( 'lunara-calls-note' ) . ']' )[0], 'Glass Orchard is the call of the desk' ), 'Its sentence waits in it' );
+same( array( $note( "<h2>Lena Holm as herself</h2>\n<p>There is a moment.</p>" ), $note( '<h3>Only this.</h3>' ) ), array( 'There is a moment.', 'Only this.' ), 'A heading does not run into it, but it is there when the text has nothing else' );
 same( count( find( $page, $tiles . '//img[@alt=""]' ) ), count( $ids ) - 1, 'Each call with a picture shows it, and the words beside it are enough for a reader who hears the page' );
 same( array( count( find( $page, $tiles . '//img[not(@loading)]' ) ), count( find( $page, $tiles . '//img[@fetchpriority="high"]' ) ) ), array( 2, 1 ), 'Only the first pictures load at once' );
 foreach ( find( $page, $tiles . '//img[contains(@src, "lena-small")]/@srcset' ) as $set ) {
@@ -462,12 +516,15 @@ foreach ( find( $page, $tiles . '//img[contains(@src, "lena-small")]/@srcset' ) 
 	yes( max( array_map( 'intval', $widths[1] ) ) <= 640, 'No copy of a picture is larger than the picture' );
 }
 same( ask_with( array( 'file' => array( 'opens' => '2026-01-01 00:00:00' ) ), 'archive' ) === $page, false, 'After the show, the page is another one' );
-same( find( ask_with( array( 'file' => array( 'opens' => '2026-01-01 00:00:00' ) ), 'archive' ), '//a[contains(@href, "#ballot")]' ), array(), 'A ballot that is closed has no link' );
+foreach ( array( 'closed' => array( 'file' => array( 'opens' => '2026-01-01 00:00:00' ) ), 'hidden on the page of the Oscars' => array( 'hidden' => array( 'board' ) ) ) as $how => $change ) {
+	same( find( ask_with( $change, 'archive' ), '//a[contains(@href, "#ballot")]' ), array(), "A ballot that is {$how} has no link" );
+}
 
 $race = ask( 'archive', 'best-picture' );
 same( array( find( $race, '//h1' ), array_map( 'intval', find( $race, $tiles . '/@data-call' ) ), find( $race, '//header/p/a[1]/@href' ) ), array( array( 'Best Picture' ), array( 12, 11, 19, 21 ), array( 'https://example.test/oscar-picks/' ) ), 'The page of a race has only its calls, and leads to all' );
-$none = ask( 'archive', 'best-nothing' );
-same( array( find( $none, '//h1' ), find( $none, '//ul' ), count( find( $none, '//p[' . has( 'lunara-calls-none' ) . ']' ) ) ), array( array( 'Oscar predictions' ), array(), 1 ), 'A race without a call says so' );
+$none = ask( 'archive', 'best-song' );
+same( array( find( $none, '//h1' ), find( $none, '//ul' ), count( find( $none, '//p[' . has( 'lunara-calls-none' ) . ']' ) ) ), array( array( 'Best Song' ), array(), 1 ), 'A race without a call has its name, and says so' );
+same( array( $art( ask( 'pictures', 13 )['tile'] ), strpos( find( ask( 'archive', 'best-director' ), $tiles . '//img/@src' )[0], 'orchard-still.jpg' ) > 0 ), array( 'lena-small.jpg', true ), 'A call that fills the whole width shows the large picture of its film, not a small one that is blown up' );
 
 // 6. The page of one call.
 $page  = ask( 'call', 13 );
@@ -483,6 +540,12 @@ same( count( find( $page, '//section' . $tiles ) ), 8, 'And those are all of the
 same( find( $page, $front . '//p[' . has( 'lunara-call-links' ) . ']/a' ), array( 'Mark your ballot' ), 'Without a review and before the show, only the ballot is there' );
 same( array( find( ask( 'call', 12 ), '//nav/a[@rel="prev"]/b' ), find( ask( 'call', 18 ), '//nav/a[@rel="next"]/b' ) ), array( array( 'Tom Frost' ), array( 'Amber Harbor' ) ), 'After the last call comes the first' );
 
+$new = ask( 'call', 25 );
+same( array( find( $new, '//nav/a[@rel="prev"]/b' ), find( $new, '//nav/a[@rel="next"]/b' ) ), array( array( 'Tom Frost' ), array( 'Amber Harbor' ) ), 'A call that is not published yet leads to the last one and to the first one' );
+preg_match_all( '/ (\d+)w/', find( ask( 'call', 12 ), '//picture/source/@srcset' )[0], $phone );
+preg_match_all( '/ (\d+)w/', find( ask( 'call', 14 ), '//picture//img/@srcset' )[0], $wide );
+same( array( max( array_map( 'intval', $phone[1] ) ), max( array_map( 'intval', $wide[1] ) ) ), array( 2400, 3200 ), 'A phone does not load the picture of a large screen' );
+
 $page = ask( 'call', 16 );
 same( find( $page, $front . '//p[' . has( 'lunara-call-links' ) . ']/a[1]' ), array( 'Read the review ★★★★½' ), 'A film with a review leads to it, with its stars' );
 same( find( $page, $front . '//a[contains(., "Oscar record")]' ), array(), 'A call for the next show has no record yet' );
@@ -496,6 +559,10 @@ same( find( ask( 'call', 22 ), $front . '//p[' . has( 'lunara-call-links' ) . ']
 same( array( find( ask( 'call', 25 ), '//h1//span' ), find( ask( 'call', 19 ), '//picture' ) ), array( array( 'Best Director', 'Ida North' ), array() ), 'An editor sees a call before it is published, and a call without a picture has a page' );
 $frame = '<figure class="wp-block-embed"><iframe src="https://example.test/film" style="width:100%"></iframe></figure>';
 same( ask( 'text', '<p style="color:red" class="x">One<br>two</p><p>&nbsp;</p>' . $frame ), '<p>One<br>two</p>' . $frame, 'A film in a text keeps its frame, and an empty line goes' );
+foreach ( array( $frame, '<p>One sentence.</p>' . $frame ) as $text ) {
+	$page = ask_with( array( 'posts' => array( 13 => array( 'text' => $text ) ) ), 'call', 13 );
+	same( array( find( $page, '//div[' . has( 'lunara-call-text' ) . ']//iframe/@src' ), find( $page, $front . '//iframe' ) ), array( array( 'https://example.test/film' ), array() ), 'It plays under the picture, also when the text is short or has only the film' );
+}
 
 // 7. In WordPress.
 $visit = static fn( $page, $paged = 0 ) => ask_with( array( 'page' => $page, 'paged' => $paged ), 'visit' );
@@ -506,7 +573,10 @@ same( array( $visit( 'best-actor' )['query'], $visit( 'best-actor', 3 )['sent'] 
 $one = $visit( 13 );
 same( array( $one['query'], $one['assets'] ), array( array(), array( 'lunara-calls script after lunara-page-lifecycle', 'lunara-calls strategy defer', 'lunara-calls in the head' ) ), 'The page of a call has its script' );
 same( find( $one['head'], '//link[@rel="prev" or @rel="next"]/@href' ), array( 'https://example.test/oscar-picks/19/', 'https://example.test/oscar-picks/15/' ), 'A browser knows the calls beside it' );
-foreach ( array( array( $one['head'], ask( 'call', 13 ) ), array( $all['head'], ask( 'archive' ) ) ) as list( $head, $html ) ) {
+$locked = ask_with( array( 'page' => 26 ), 'loop' );
+same( array( count( find( $locked, '//form//input' ) ), false !== strpos( $locked, 'Secret Film' ), find( $visit( 26 )['head'], '//link[@rel="next"]' ) ), array( 1, false, array() ), 'A call with a password shows only the form for it' );
+same( ask_with( array( 'page' => 13 ), 'loop' ), ask( 'call', 13 ), 'Each other call shows its page' );
+foreach ( array( array( $one['head'], ask( 'call', 13 ) ), array( $all['head'], ask( 'archive' ) ), array( $visit( 'best-song' )['head'], $none ), array( $visit( 26 )['head'], $locked ) ) as list( $head, $html ) ) {
 	$until = ltrim( find( $head, '//link[@rel="expect"]/@href' )[0], '#' );
 	same( array( count( find( $html, "//*[@id='{$until}']" ) ), find( $head, '//script/@data-jetpack-boost' ) ), array( 1, array( 'ignore' ) ), 'The page waits only for a part that it has, and no optimizer moves the script that must be first' );
 }
@@ -518,6 +588,8 @@ $told = static fn( $page ) => ask_with( array( 'page' => $page ), 'names' );
 same( array_map( static fn( $page ) => $told( $page )[0]['title'], array( 13, 12, 'lunara_oscar_pick archive', 41 ) ), array( 'Best Director: Lena Holm, Glass Orchard', 'Best Picture: Amber Harbor', 'Oscar predictions', 'Old' ), 'The name says the race, the person and the film' );
 $share = $told( 13 )[1];
 same( array( $share['og:title'], strpos( $share['og:image'], 'orchard-still.jpg' ) > 0, $share['og:image:width'], $share['og:image:height'] ), array( 'Best Director: Lena Holm, Glass Orchard', true, 1200, 630 ), 'A shared call has the wide picture of its page' );
+same( array( $share['twitter:image'], $share['twitter:text:title'] ), array( $share['og:image'], $share['og:title'] ), 'It is the same on X' );
 same( $told( 41 )[1], array( 'og:title' => 'Old', 'og:image' => 'old.jpg' ), 'Another page keeps its own' );
+same( array( $told( 26 )[0]['title'], $told( 26 )[1]['og:title'] ), array( 'Old', 'Old' ), 'A call with a password tells nothing about itself' );
 
 echo "Oscar calls: {$checks} checks passed.\n";

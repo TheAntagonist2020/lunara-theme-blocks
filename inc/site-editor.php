@@ -886,6 +886,10 @@ function lunara_site_editor_sample_url( $slug ) {
 		}
 	} elseif ( 'archive' === $parts[0] && isset( $parts[1] ) ) {
 		$url = (string) get_post_type_archive_link( $type );
+	} elseif ( 'taxonomy' === $parts[0] && isset( $parts[1] ) ) {
+		$terms = get_terms( array( 'taxonomy' => $type, 'number' => 1 ) );
+		$link  = is_array( $terms ) && $terms ? get_term_link( reset( $terms ) ) : '';
+		$url   = is_string( $link ) ? $link : '';
 	} elseif ( 'search' === $slug ) {
 		$url = add_query_arg( 's', 'film', home_url( '/' ) );
 	} elseif ( '404' === $slug ) {

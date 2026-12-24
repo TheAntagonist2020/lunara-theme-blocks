@@ -135,4 +135,14 @@ se_assert( ! lunara_site_editor_layout_decides(), 'Without a saved layout the sw
 $GLOBALS['lunara_site_editor_page'] = array();
 se_assert( lunara_site_editor_layout_decides(), 'With a saved layout the blocks decide.' );
 
+// Each template shows a page that it is for.
+function home_url( $path = '' ) { return 'https://example.test' . $path; }
+function add_query_arg( $key, $value, $url ) { return $url . ( false === strpos( $url, '?' ) ? '?' : '&' ) . $key . '=' . $value; }
+function get_post_type_archive_link( $type ) { return home_url( "/{$type}/" ); }
+function get_terms( $args ) { return $GLOBALS['se']['terms'][ $args['taxonomy'] ] ?? array(); }
+function get_term_link( $term ) { return home_url( "/{$term->slug}/" ); }
+$GLOBALS['se']['terms'] = array( 'oscar_pick_category' => array( (object) array( 'slug' => 'best-actor' ) ) );
+$shown                  = array_map( 'lunara_site_editor_sample_url', array( 'archive-journal', 'taxonomy-oscar_pick_category', 'taxonomy-empty', 'search' ) );
+se_assert( array( 'https://example.test/journal/?lunara-layout=shipped', 'https://example.test/best-actor/?lunara-layout=shipped', 'https://example.test/?lunara-layout=shipped', 'https://example.test/?s=film&lunara-layout=shipped' ) === $shown, 'The template of a race shows the page of a race, and one without a page shows the homepage.' );
+
 echo "site-editor-runtime: {$checks} checks passed\n";

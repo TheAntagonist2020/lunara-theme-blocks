@@ -30,14 +30,16 @@ there; `AGENTS.md` is the single canonical copy.)
 - **Shipped:** Theme 5.13.0. Dalton asked for a poster or a backdrop on every Oscar prediction, also on the single pages and the archive ("All of them. That's what it needs to look like.").
   - `/oscar-picks/` is one wall with all 29 calls. Before, it was the general archive: small cards, cut text, 10 of the 29 calls on the first page. The addresses of the second and third page lead to the wall. The page of a race (`/oscar-picks/category/<race>/`) is the same wall.
   - Each call has its own page: the picture over the whole screen, the race, the name, the film, the complete English poster, the text, links to the review, the ballot and the Oscar record, then the wall of the other calls. Before, each of these pages had the title "Archive" and a cut text.
-  - 8 calls have an own picture under 1400px. There the still of the film fills a computer screen, and the own picture stands beside the words in its real size. On a phone the own picture is at the top.
+  - Each picture shows the film of its call, and the person or the work of its race. Dalton: "Make sure all the Oscar pictures correlate to the right film and specific artisan." All 29 were compared by eye with the film, the race and the name, and 14 got another featured image on the live site (2026-12-24, about 20:55 UTC): real stills and photos only, no poster art.
+  - On a computer 8 own pictures stand beside the words, and the still of the film fills the screen: 6 are under 1200px, 1 is a square, and 1 is a face that would be too near. On a phone the own picture is at the top.
   - The face stays in view: `inc/oscar-calls-focus.php` holds a point for 28 pictures and 8 film stills, found by eye. A focal point that an editor sets wins.
   - A tile grows into its page, and the pictures of two calls dissolve (view transitions between pages, no library). An arrow key or a finger to the side brings the next call.
 - **Live:** Not deployed. Written before the merge. Live now: Theme 5.11.0 (`1fa8374`, run 340250, since 2026-12-24, 18:37 UTC).
-- **Tested:** 69 checks of the data, the order, the pictures, the pages and the share tags; more than 300 checks in Chrome on nine screens from 320px to 3840px with a finger, a mouse and a keyboard, also with white pictures behind the words. CI runs the browser checks in WebKit, too. All 29 real calls were looked at by eye in the saved live pages, on a phone and on a computer.
-- **Holding:** Dalton's look at the pages, and Dalton's go-ahead for the deployment. It goes live after 5.12.0.
+- **Tested:** 89 checks of the data, the order, the pictures, the pages and the share tags; 374 checks in Chrome on nine screens from 320px to 3840px with a finger, a mouse and a keyboard, also with white pictures behind the words, on a slow connection, on paper, and without the newest CSS units. CI runs the browser checks in WebKit, too. All 29 real calls were looked at by eye in the saved live pages, on a phone and on a computer. Two second readings found more than 20 faults, and all of them are corrected. For the browser, 20 parts of the corrections were taken away one at a time, and a check failed each time.
+- **Holding:** Nothing. Dalton said yes on 2026-12-24, 20:39 UTC: "Go live and correct both names". It goes live after 5.12.0.
 - **Next:** Deploy and make one edge cache purge. Then look at the wall, three single pages and `/oscar-picks/page/2/` (it must lead to the wall).
-- **Found, not fixed:** The call for Best Actress says "Jesse Buckley" in its title and its person field; the name is Jessie Buckley. "Michael B Jordan" has no period after the B. Two calls of the 98th (30903, 31461) have no ceremony year; the pages use the year of their date.
+- **Corrected on the live site, with Dalton's yes:** "Jesse Buckley" is now "Jessie Buckley", and "Michael B Jordan" is "Michael B. Jordan" (title and person field of 30902 and 30903; the address of each page stayed).
+- **Found, not fixed:** Two calls of the 98th (30903, 31461) have no ceremony year. The pages use the year of their date, and the next save of the call stores it.
 
 ---
 

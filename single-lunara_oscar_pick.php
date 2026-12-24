@@ -6,6 +6,6 @@
 get_header();
 while ( have_posts() ) {
 	the_post();
-	echo lunara_render_call( lunara_call( get_the_ID() ), (string) apply_filters( 'the_content', get_the_content() ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped there.
+	echo lunara_render_call_in_loop(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped there.
 }
 get_footer();

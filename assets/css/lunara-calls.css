@@ -18,6 +18,7 @@
 	--calls-serif: var(--lunara-font-body, Georgia, serif);
 	--calls-gutter: max(16px, 4vw, env(safe-area-inset-left), env(safe-area-inset-right));
 	--calls-soft: cubic-bezier(.2, .7, .2, 1);
+	--head: calc(var(--lf-header-height, 66px) + 1px + var(--wp-admin--admin-bar--height, 0px)); /* The header with its line. Its height is a setting. */
 	position: relative;
 	box-sizing: border-box;
 	background: var(--calls-ground);
@@ -25,7 +26,10 @@
 }
 
 /* The dark ground goes on to the footer. */
-.lunara-calls + *,
+.lunara-calls + * {
+	margin-top: 0;
+}
+
 body:has(.lunara-calls) .lunara-footer {
 	margin-top: 0;
 }
@@ -67,11 +71,13 @@ body:has(.lunara-calls) .lunara-footer {
 	margin: 0;
 	border: 0;
 	border-radius: 0;
+	scale: 1.006; /* Some photos have a thin white line at their edge. */
 	object-fit: cover;
-	object-position: 50% 30%;
-	object-position:
+	--at:
 		clamp(100cqw - var(--wide), 50cqw - var(--x) * var(--wide), 0px)
 		clamp(100cqh - var(--high), var(--sight, 40) * 1cqh - var(--y) * var(--high), 0px);
+	object-position: var(--at);
+	background: var(--at) / cover no-repeat; /* lunara-calls-change.js puts the picture of the tile here until the large one comes. */
 }
 
 /* ---- The head of the wall ---- */
@@ -407,13 +413,13 @@ body:has(.lunara-calls) .lunara-footer {
 
 @keyframes lunara-calls-settle {
 	from { scale: 1.16; }
-	to { scale: 1; }
+	to { scale: 1.006; }
 }
 
 /* ---- The page of one call ---- */
 
 .lunara-call {
-	--call-high: max(calc(100svh - 67px), 520px);
+	--call-high: max(calc(100svh - var(--head)), 520px);
 }
 
 .lunara-call-stage {
@@ -433,6 +439,11 @@ body:has(.lunara-calls) .lunara-footer {
 .lunara-calls .lunara-call-picture {
 	opacity: calc(1 - var(--far, 0) * .85) !important;
 	transition: opacity .45s ease;
+}
+
+.lunara-calls .lunara-call-picture.is-late {
+	opacity: 0 !important;
+	transition: none;
 }
 
 .lunara-call-shade {
@@ -458,6 +469,11 @@ body:has(.lunara-calls) .lunara-footer {
 	--picture: min(var(--call-high) * .38, 200px); /* On a small phone the page is a little longer, so that the words never cover the face. */
 	grid-template: "all all" minmax(var(--picture), 1fr) "name name" auto "under under" auto "poster note" auto "links links" auto "turns turns" auto / 104px minmax(0, 1fr);
 	column-gap: 16px;
+}
+
+/* A reader made the page larger with 2 fingers. Now one finger moves it to every side. */
+.lunara-call.is-near .lunara-call-front {
+	touch-action: auto;
 }
 
 .lunara-call.is-long .lunara-call-front {
@@ -668,6 +684,18 @@ body:has(.lunara-calls) .lunara-footer {
 	font-size: inherit;
 }
 
+.lunara-calls .lunara-call-text :is(iframe, video, img) {
+	display: block;
+	max-width: 100%;
+	height: auto;
+	border: 0;
+}
+
+.lunara-calls .lunara-call-text :is(iframe, video) {
+	width: 100%;
+	aspect-ratio: 16 / 9;
+}
+
 .lunara-call > .lunara-calls-year {
 	background: var(--calls-ground);
 	padding-top: clamp(20px, 2.4vw, 56px);
@@ -690,7 +718,7 @@ body:has(.lunara-calls) .lunara-footer {
 		--high: max(var(--shown), 100cqw / var(--r));
 		--wide: max(100cqw, var(--shown) * var(--r));
 		height: var(--shown);
-		object-position:
+		--at:
 			clamp(100cqw - var(--wide), 50cqw - var(--x) * var(--wide), 0px)
 			clamp(var(--shown) - var(--high), var(--sight) * 1cqh - var(--y) * var(--high), 0px);
 	}
@@ -824,11 +852,11 @@ body:has(.lunara-calls) .lunara-footer {
 
 @media (min-width: 1021px) {
 	.lunara-call-screen {
-		top: 67px; /* The header stays on the screen. */
+		top: var(--head); /* The header stays on the screen. */
 	}
 
 	.lunara-calls-year {
-		scroll-margin-top: 67px;
+		scroll-margin-top: var(--head);
 	}
 }
 
@@ -885,6 +913,26 @@ body:has(.lunara-calls) .lunara-header {
 
 	body:has(.lunara-calls) .lunara-header {
 		view-transition-name: lunara-calls-header;
+	}
+
+	/* During a change the browser gives a finger to the page itself. A movement to the side
+	   still brings the next call. */
+	html:active-view-transition {
+		touch-action: pan-y pinch-zoom;
+	}
+
+	/* From the back to the front. Only the page of a call has a shade, and without an order
+	   the browser puts it over the words. */
+	::view-transition-group(lunara-call-shade) {
+		z-index: 1;
+	}
+
+	::view-transition-group(lunara-call-front) {
+		z-index: 2;
+	}
+
+	::view-transition-group(lunara-calls-header) {
+		z-index: 3;
 	}
 
 	/* The picture of a tile grows into the page of its call, and its words go along.
@@ -951,5 +999,120 @@ body:has(.lunara-calls) .lunara-header {
 	from {
 		opacity: 0;
 		translate: var(--lunara-turn, 0px) 0;
+	}
+}
+
+/* ---- On paper ---- */
+
+/* A printer leaves out every shade. The words are dark there, and stand under the pictures. */
+@media print {
+	.lunara-calls {
+		--calls-ground: #fff;
+		--calls-ink: #111;
+		--calls-muted: #444;
+		--calls-gold: #6b5416;
+		--calls-line: #aaa;
+	}
+
+	.lunara-calls * {
+		text-shadow: none !important;
+		box-shadow: none !important;
+	}
+
+	.lunara-calls-tile::before,
+	.lunara-calls-tile::after,
+	.lunara-call-words::before,
+	.lunara-call-shade,
+	.lunara-calls-ways,
+	.lunara-call-turns,
+	.lunara-call > .lunara-calls-year {
+		display: none !important;
+	}
+
+	.lunara-calls .lunara-calls-wall > li:not(#lunara) {
+		aspect-ratio: auto;
+		break-inside: avoid;
+	}
+
+	.lunara-calls a.lunara-calls-tile:not(#lunara) {
+		container-type: inline-size;
+		height: auto;
+	}
+
+	.lunara-calls .lunara-calls-tile img {
+		position: relative;
+		height: auto;
+		aspect-ratio: 3 / 2;
+		object-position: calc(var(--x) * 100%) calc(var(--y) * 100%);
+		opacity: 1 !important;
+	}
+
+	.lunara-calls-words {
+		position: static;
+		padding: 6px 8px 14px;
+		background: none;
+	}
+
+	.lunara-call-screen {
+		position: relative;
+		top: 0;
+		height: 88mm;
+		background: none;
+	}
+
+	.lunara-calls .lunara-call-screen .lunara-call-picture {
+		height: 100%;
+		object-position: calc(var(--x) * 100%) calc(var(--y) * 100%);
+	}
+
+	.lunara-call .lunara-call-front:not(#lunara) {
+		min-height: 0;
+		margin-top: 0;
+		--picture: 0;
+	}
+
+	.lunara-call-text {
+		background: none;
+	}
+}
+
+/* ---- Older browsers ---- */
+
+/* Safari 15.0 to 15.3 */
+@supports not (height: 1svh) {
+	.lunara-call {
+		--call-high: max(calc(100vh - var(--head)), 520px);
+	}
+}
+
+/* Safari 15 has no units for the size of a tile. The point of a picture stays in view here too. */
+@supports not (width: 1cqw) {
+	.lunara-calls :is(.lunara-calls-tile img, .lunara-call-picture),
+	.lunara-calls .lunara-call-screen .lunara-call-picture {
+		--at: calc(var(--x) * 100%) calc(var(--y) * 100%);
+	}
+
+	.lunara-calls-words {
+		--pad: 14px;
+		--fade: 56px;
+	}
+
+	.lunara-calls .lunara-calls-race {
+		font: 600 .875rem/1.25 var(--calls-ui);
+	}
+
+	.lunara-calls .lunara-calls-name {
+		font: 500 clamp(1.25rem, 1rem + 1vw, 2.5rem)/1.06 var(--calls-display);
+	}
+
+	.lunara-calls-under,
+	.lunara-calls-note {
+		font: 400 1rem/1.35 var(--calls-serif);
+	}
+
+	@media (max-width: 899px) {
+		.lunara-calls .lunara-call-screen .lunara-call-picture {
+			height: 68%;
+		}
 	}
 }

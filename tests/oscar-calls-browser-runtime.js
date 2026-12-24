@@ -1,8 +1,8 @@
 'use strict';
 /* The pages of the Oscar predictions in a real browser: the wall without a gap on
  * every screen, a picture that never loses its face, the page of a call from a small
- * phone to a 4K screen, the arrow keys, a finger, and the change from a tile to its
- * page. The markup comes from the real code (tests/oscar-calls-runtime.php
+ * phone to a 4K screen, the arrow keys, a finger, the change from a tile to its page,
+ * a slow connection, a quick reader, paper, and an older browser. The markup comes from the real code (tests/oscar-calls-runtime.php
  * --fixture); the styles and the scripts are the shipped files. Each picture has a
  * magenta disc at the point that must stay in view. */
 const assert = require('node:assert/strict');
@@ -17,7 +17,7 @@ const read = file => fs.readFileSync(path.join(root, file), 'utf8');
 const made = JSON.parse(execFileSync('php', ['tests/oscar-calls-runtime.php', '--fixture'], { cwd: root, encoding: 'utf8', maxBuffer: 1e7 }));
 const styles = ['style.css', 'assets/css/lunara-shell.css', 'assets/css/lunara-granular-tokens.css', 'assets/css/lunara-public-guardrails.css', 'assets/css/lunara-editorial-cinema.css', 'assets/css/lunara-calls.css'].map(read).join('\n');
 // The header as on the live pages: over the content, and on a computer it stays.
-const header = 'body{--lf-header-height:67px}.lunara-header{position:absolute;z-index:9;inset:0 0 auto;height:67px}@media(min-width:1021px){.lunara-header{position:fixed}}';
+const header = ':root{--lf-header-height:66px}.lunara-header{position:absolute;z-index:9;inset:0 0 auto;height:67px}@media(min-width:1021px){.lunara-header{position:fixed}}';
 const scripts = ['lunara-page-lifecycle', 'lunara-calls'].map(name => `<script>${read(`assets/js/${name}.js`)}</script>`).join('');
 const sizes = Object.fromEntries(made.uploads.map(([file, width, height]) => [file, [width, height]]));
 
@@ -34,7 +34,7 @@ function picture(url) {
     return `<svg xmlns="http://www.w3.org/2000/svg" width="${wide}" height="${Math.round(wide * height / width)}" viewBox="0 0 ${width} ${height}"><rect width="${width}" height="${height}" fill="${white ? '#fff' : '#3a5a6a'}"/>${white ? '' : `<circle cx="${x * width}" cy="${y * height}" r="${height * .05}" fill="#f0f"/>`}</svg>`;
 }
 
-async function open(address, { width = 1440, height = 900, dense = 1, phone = width < 900, calm = false, javaScriptEnabled = true } = {}) {
+async function open(address, { width = 1440, height = 900, dense = 1, phone = width < 900, calm = false, javaScriptEnabled = true, old = false, slow = null } = {}) {
     const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: dense, hasTouch: phone, isMobile: phone, reducedMotion: calm ? 'reduce' : 'no-preference', javaScriptEnabled });
     const page = await context.newPage();
     page.setDefaultTimeout(8000);
@@ -47,11 +47,12 @@ async function open(address, { width = 1440, height = 900, dense = 1, phone = wi
     });
     await page.route('**/*', route => {
         const url = new URL(route.request().url()), one = made.pages[url.pathname];
-        if (/\.jpg$/.test(url.pathname)) return route.fulfill({ contentType: 'image/svg+xml', body: picture(url) });
+        if (/\.jpg$/.test(url.pathname)) return (slow ? slow(url) : Promise.resolve()).then(() => route.fulfill({ contentType: 'image/svg+xml', body: picture(url) })).catch(() => 0);
+        if (url.pathname === '/reviews/') return route.fulfill({ contentType: 'text/html; charset=utf-8', body: '<!doctype html><title>Reviews</title><style>@view-transition{navigation:auto}</style><h1>Reviews</h1>' });
         if (!one) return route.abort();
         // Many rules of the theme look at the class of the body, as on the live pages.
         const kind = /^\/oscar-picks\/\d+\/$/.test(url.pathname) ? 'wp-singular single single-lunara_oscar_pick' : 'archive post-type-archive post-type-archive-lunara_oscar_pick';
-        return route.fulfill({ contentType: 'text/html; charset=utf-8', body: `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Calls</title><style>${styles}${header}</style>${one.head}</head><body class="${kind} lunara-header-takeover lunara-has-granular-tokens"><header class="lunara-header"><input aria-label="Search" style="width:90px"></header><main id="main" class="site-main">${one.main}</main><footer class="lunara-footer"><p>Lunara Film</p></footer>${scripts}</body></html>` });
+        return route.fulfill({ contentType: 'text/html; charset=utf-8', body: `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Calls</title><style>${old ? styles.replace(/\b1svh\b|\b100svh\b/g, '1xvh').replace(/([\d.])cq([wh])/g, '$1xq$2') : styles}${header}</style>${one.head}</head><body class="${kind} lunara-header-takeover lunara-has-granular-tokens"><header class="lunara-header"><input aria-label="Search" style="width:90px"></header><main id="main" class="site-main">${one.main}</main><footer class="lunara-footer"><p>Lunara Film</p></footer>${scripts}</body></html>` });
     });
     await page.goto('https://example.test' + address);
     return { page, done: async () => { same(errors, [], `${address} has no script errors`); await context.close(); } };
@@ -78,6 +79,14 @@ async function stay(page, act) {
     await page.waitForTimeout(200);
     return at(page);
 }
+
+/** Move a finger, or a pen, over the page of a call. */
+const slide = (page, from, moves, up = true, kind = 'touch') => page.evaluate(([begin, all, end, pointerType]) => {
+    const stage = document.querySelector('.lunara-call-front'), send = (type, [x, y]) => stage.dispatchEvent(new PointerEvent(type, { pointerId: 5, pointerType, isPrimary: true, bubbles: true, cancelable: true, clientX: x, clientY: y }));
+    send('pointerdown', begin);
+    all.forEach(point => send('pointermove', point));
+    if (end) send('pointerup', all[all.length - 1]);
+}, [from, moves, up, kind]);
 
 /** Wait for each picture, also for the ones that a reader has not come to. */
 async function load(page) {
@@ -110,10 +119,10 @@ async function discs(page, boxes) {
 
 const parts = {
     /* The wall on every screen. */
-    async wall() {
-        await each(SCREENS, async (width, height) => {
-            for (const address of width === 1440 || width === 390 ? ['/oscar-picks/', '/oscar-picks/category/best-picture/', '/oscar-picks/category/best-sound/'] : ['/oscar-picks/']) {
-                const { page, done } = await open(address, { width, height, calm: true }), where = `${address} at ${width}x${height}`;
+    async wall(screens = SCREENS, old = false) {
+        await each(screens, async (width, height) => {
+            for (const address of !old && (width === 1440 || width === 390) ? ['/oscar-picks/', '/oscar-picks/category/best-picture/', '/oscar-picks/category/best-sound/'] : ['/oscar-picks/']) {
+                const { page, done } = await open(address, { width, height, calm: true, old }), where = `${address} at ${width}x${height}${old ? ' in an old browser' : ''}`;
                 await load(page);
                 const found = await page.evaluate(() => {
                     const say = [], box = node => node.getBoundingClientRect(), wide = document.documentElement.clientWidth;
@@ -127,7 +136,7 @@ const parts = {
                     tiles.forEach(tile => {
                         const own = box(tile), image = tile.querySelector('img'), name = tile.querySelector('.lunara-calls-name'), words = box(tile.querySelector('.lunara-calls-words'));
                         const what = name.textContent;
-                        if (image && ['left', 'top', 'right', 'bottom'].some(side => Math.abs(box(image)[side] - own[side]) > 1)) say.push(`the picture of ${what} does not fill its tile`);
+                        if (image && (box(image).left > own.left + .5 || box(image).top > own.top + .5 || box(image).right < own.right - .5 || box(image).bottom < own.bottom - .5)) say.push(`the picture of ${what} does not fill its tile`);
                         if (words.top < own.top || words.right > own.right + 1 || name.scrollWidth > name.clientWidth + 1) say.push(`${what} does not fit in its tile`);
                     });
                     document.querySelectorAll('.lunara-calls *').forEach(node => {
@@ -145,10 +154,10 @@ const parts = {
     },
 
     /* The page of a call on every screen: a small picture, a large one, a long text, a tall picture, no picture, a long name. */
-    async call() {
-        await each(SCREENS, async (width, height) => {
-            for (const id of [13, 12, 21, 22, 19, 61]) {
-                const { page, done } = await open(`/oscar-picks/${id}/`, { width, height, calm: true }), where = `call ${id} at ${width}x${height}`;
+    async call(screens = SCREENS, calls = [13, 12, 21, 22, 19, 61], old = false) {
+        await each(screens, async (width, height) => {
+            for (const id of calls) {
+                const { page, done } = await open(`/oscar-picks/${id}/`, { width, height, calm: true, old }), where = `call ${id} at ${width}x${height}${old ? ' in an old browser' : ''}`;
                 await load(page);
                 const found = await page.evaluate(() => {
                     const say = [], box = node => { const b = node.getBoundingClientRect(); return { left: b.left, top: b.top + scrollY, right: b.right, bottom: b.bottom + scrollY, width: b.width, height: b.height }; }, wide = document.documentElement.clientWidth, header = document.querySelector('.lunara-header').getBoundingClientRect().bottom + scrollY;
@@ -172,8 +181,8 @@ const parts = {
                     if (Math.abs(screen.width - wide) > 1 || Math.abs(screen.top - header) > 2) say.push(`the picture begins at ${Math.round(screen.top)}px, and the header ends at ${Math.round(header)}px`);
                     if (photo && photo.checkVisibility() && box(photo).width > Number(photo.getAttribute('width')) + 1) say.push('the small picture is larger than it is');
                     const at = image && box(image);
-                    if (at && (Math.abs(at.width - wide) > 1 || Math.abs(at.top - screen.top) > 1)) say.push('the picture is not as wide as the screen');
-                    if (at && wide >= 900 && Math.abs(at.height - screen.height) > 1) say.push('the picture does not fill the screen');
+                    if (at && (at.left > .5 || at.right < wide - .5 || at.top > screen.top + .5)) say.push('the picture is not as wide as the screen');
+                    if (at && wide >= 900 && at.bottom < screen.bottom - .5) say.push('the picture does not fill the screen');
                     return { say, src: image ? new URL(image.currentSrc).pathname.split('/').pop() : '', photo: Boolean(seen.photo), free: at ? [0, screen.top, wide, Math.max(60, (wide < 900 ? seen.race.top : at.bottom) - screen.top)].map(Math.round) : null };
                 });
                 same(found.say, [], where);
@@ -261,12 +270,7 @@ const parts = {
     /* A finger. */
     async finger() {
         const { page, done } = await open('/oscar-picks/13/', { width: 390, height: 844, dense: 3 });
-        const drag = (from, moves, up = true) => page.evaluate(([begin, all, end]) => {
-            const stage = document.querySelector('.lunara-call-front'), send = (type, [x, y]) => stage.dispatchEvent(new PointerEvent(type, { pointerId: 5, pointerType: 'touch', isPrimary: true, bubbles: true, cancelable: true, clientX: x, clientY: y }));
-            send('pointerdown', begin);
-            all.forEach(point => send('pointermove', point));
-            if (end) send('pointerup', all[all.length - 1]);
-        }, [from, moves, up]);
+        const drag = (...way) => slide(page, ...way);
         await page.waitForFunction(() => window.ready);
         const moved = () => page.evaluate(() => [Math.round(parseFloat(getComputedStyle(document.querySelector('.lunara-call-front')).translate)) || 0, Number(getComputedStyle(document.querySelector('.lunara-call-picture')).opacity) < .95, document.querySelector('.lunara-call').classList.contains('is-held')]);
         same(await stay(page, () => drag([300, 400], [[298, 380], [290, 250]])), '/oscar-picks/13/', 'Up and down is for the page');
@@ -287,7 +291,10 @@ const parts = {
         const { page, done } = await open('/oscar-picks/');
         await page.addInitScript(() => addEventListener('pagereveal', event => {
             const change = event.viewTransition;
-            const say = () => { window.moved = [...new Set(document.getAnimations().map(one => one.effect.pseudoElement).filter(Boolean))].concat([...(change.types || [])]); };
+            const say = () => {
+                window.moved = [...new Set(document.getAnimations().map(one => one.effect.pseudoElement).filter(Boolean))].concat([...(change.types || [])]);
+                window.layers = ['call', 'call-shade', 'call-front', 'calls-header'].map(name => Number(getComputedStyle(document.documentElement, `::view-transition-group(lunara-${name})`).zIndex) || 0);
+            };
             if (change) change.ready.then(say, () => { window.moved = []; });
             else window.moved = [];
         }));
@@ -306,11 +313,151 @@ const parts = {
         };
         const tile = page.locator('.lunara-calls-tile[data-call="13"]');
         await move('/oscar-picks/', () => tile.click(), '/oscar-picks/13/', [true, true, true, false, false], 'The picture of a tile grows into the page');
+        const layers = await page.evaluate(() => window.layers);
+        if (layers) yes(layers.every((layer, n) => !n || layer > layers[n - 1]), `The picture is behind, then come its shade, the words and the header: ${layers}`);
         await move('/oscar-picks/13/', () => page.locator('.lunara-call-turns .is-next').click(), '/oscar-picks/15/', [true, true, true, true, false], 'The next call comes from the right');
         await move('/oscar-picks/15/', () => page.keyboard.press('ArrowLeft'), '/oscar-picks/13/', [true, true, true, false, true], 'The call before comes from the left');
         await turn(page, () => page.locator('.lunara-call-all').click());
         same(page.url(), 'https://example.test/oscar-picks/#oscars-2027', 'The way back leads to its show');
         await done();
+    },
+
+    /* A reader who does not wait for the end of a change. */
+    async quick() {
+        if (engine.name() !== 'chromium') return; // Only there a test can touch the glass.
+        const { page, done } = await open('/oscar-picks/', { width: 390, height: 844 });
+        const glass = await page.context().newCDPSession(page), touch = (type, ...at) => glass.send('Input.dispatchTouchEvent', { type, touchPoints: at.length ? [{ x: at[0], y: at[1] }] : [] });
+        await page.addInitScript(() => addEventListener('pagereveal', event => {
+            const change = event.viewTransition, say = plays => () => { window.plays = plays; };
+            if (change) { change.ready.then(say(true), say(false)); change.finished.then(say(false), say(false)); }
+        }));
+        const begins = () => page.waitForFunction(() => window.ready && window.plays !== undefined);
+        const tile = await page.locator('.lunara-calls-tile[data-call="13"]').boundingBox();
+        await turn(page, async () => { await touch('touchStart', tile.x + 60, tile.y + 60); await touch('touchEnd'); });
+        await begins();
+        const next = await page.locator('.lunara-call-turns .is-next').boundingBox();
+        same(await turn(page, async () => {
+            await touch('touchStart', next.x + 90, next.y + 30);
+            await touch('touchEnd');
+        }), '/oscar-picks/15/', 'A tap during a change opens the next call');
+        const seen = [];
+        for (let turns = 0; turns < 3; turns++) {
+            await begins();
+            seen.push(await turn(page, async () => {
+                await touch('touchStart', 300, 420);
+                for (const x of [280, 240, 190, 130]) await touch('touchMove', x, 424);
+                await touch('touchEnd');
+            }));
+        }
+        same(seen, ['/oscar-picks/14/', '/oscar-picks/16/', '/oscar-picks/17/'], 'Each quick movement of a finger brings the next call');
+        await done();
+
+        const desk = await open('/oscar-picks/13/');
+        await desk.page.addInitScript(() => addEventListener('pagereveal', event => { if (event.viewTransition) event.viewTransition.ready.then(() => { window.plays = true; }); }));
+        same(await turn(desk.page, () => desk.page.keyboard.press('ArrowRight')), '/oscar-picks/15/', 'An arrow key brings the next call');
+        await desk.page.waitForFunction(() => window.ready && window.plays);
+        const link = await desk.page.locator('.lunara-call-turns .is-next').boundingBox();
+        same(await turn(desk.page, () => desk.page.mouse.click(link.x + 90, link.y + 30)), '/oscar-picks/14/', 'And a click during a change the one after it');
+        await desk.done();
+    },
+
+    /* A slow connection: the large picture comes after its page. */
+    async late() {
+        let free = () => 0, gate = Promise.resolve();
+        const close = () => { gate = new Promise(end => { free = end; }); };
+        const { page, done } = await open('/oscar-picks/', { slow: url => Number(url.searchParams.get('w')) > 1500 ? gate : Promise.resolve() });
+        if (!await page.evaluate(() => 'onpagereveal' in window && 'onpageswap' in window)) return done();
+        const go = async (act, to) => { await act(); await page.waitForURL('**' + to, { waitUntil: 'commit' }); await page.waitForSelector('.lunara-call-turns'); };
+        const state = () => page.evaluate(() => { const image = document.querySelector('.lunara-call-picture'), style = getComputedStyle(image); return [image.complete, /harbor-wide/.test(style.backgroundImage), Number(style.opacity) > .9]; });
+        await load(page);
+        close();
+        await go(() => page.locator('.lunara-calls-tile[data-call="12"]').click(), '/oscar-picks/12/');
+        await page.waitForTimeout(1200);
+        same(await state(), [false, true, true], 'The picture of the tile stays until the large one is there');
+        yes((await discs(page, [[0, 67, 1440, 500]]))[0] > 60, 'With its face at the same place');
+        free();
+        await page.waitForFunction(() => document.querySelector('.lunara-call-picture').complete);
+        close();
+        const to = await page.locator('.lunara-call-turns .is-next').evaluate(link => new URL(link.href).pathname);
+        await go(() => page.keyboard.press('ArrowRight'), to);
+        await page.waitForFunction(() => getComputedStyle(document.querySelector('.lunara-call-picture')).opacity === '0');
+        free();
+        await page.waitForFunction(() => getComputedStyle(document.querySelector('.lunara-call-picture')).opacity === '1');
+        same(await state(), [true, false, true], 'From one call to the next, a late picture comes up softly');
+        await done();
+    },
+
+    /* What belongs to the reader, and not to the calls. */
+    async others() {
+        const { page, done } = await open('/oscar-picks/13/', { width: 390, height: 844 }), here = '/oscar-picks/13/';
+        const key = () => page.keyboard.press('ArrowRight'), finger = kind => () => slide(page, [300, 400], [[260, 400], [180, 404]], true, kind);
+        const body = (act, name) => page.evaluate(([act, name]) => document.body.classList[act](name), [act, name]);
+        const zoom = scale => page.evaluate(value => { Object.defineProperty(visualViewport, 'scale', { value, configurable: true }); visualViewport.dispatchEvent(new Event('resize')); return getComputedStyle(document.querySelector('.lunara-call-front')).touchAction; }, scale);
+        await page.waitForFunction(() => window.ready);
+        for (const name of ['lunara-search-open', 'lunara-nav-open']) {
+            await body('add', name);
+            same(await stay(page, key), here, `The arrow keys belong to what is open: ${name}`);
+            await body('remove', name);
+        }
+        same(await stay(page, () => page.evaluate(() => document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', repeat: true, bubbles: true, cancelable: true })))), here, 'A key that is held down does not run through the calls');
+        same(await stay(page, finger('pen')), here, 'A pen marks words');
+        same(await zoom(2), 'auto', 'A finger moves a page that a reader made larger');
+        same([await stay(page, key), await stay(page, finger('touch'))], [here, here], 'And it brings no other call');
+        yes(/pan-y/.test(await zoom(1)), 'In its own size the page turns again');
+        same(await turn(page, finger('touch')), '/oscar-picks/15/', 'With a finger');
+        await done();
+    },
+
+    /* To another part of the site, and with less movement: the page changes, and nothing flies. */
+    async leave() {
+        for (const [calm, from, act, to] of [
+            [false, '/oscar-picks/13/', page => page.evaluate(() => { location.href = '/reviews/'; }), '/reviews/'],
+            [true, '/oscar-picks/', page => page.locator('.lunara-calls-tile[data-call="13"]').click(), '/oscar-picks/13/']
+        ]) {
+            const { page, done } = await open(from, { calm });
+            await page.addInitScript(() => addEventListener('pagereveal', event => {
+                const change = event.viewTransition, say = () => { window.moved = document.getAnimations().map(one => one.effect.pseudoElement || '').filter(name => /lunara-call/.test(name)); };
+                if (change) change.ready.then(say, () => { window.moved = []; });
+                else window.moved = [];
+            }));
+            await act(page);
+            await page.waitForURL('**' + to);
+            if (await page.evaluate(() => 'onpagereveal' in window)) same(await (await page.waitForFunction(() => window.moved)).jsonValue(), [], `From ${from} to ${to} no part of a call flies over the page${calm ? ', with less movement' : ''}`);
+            await done();
+        }
+    },
+
+    /* On paper there is no shade: dark words, and none of them on a picture. */
+    async paper() {
+        for (const address of ['/oscar-picks/', '/oscar-picks/12/', '/oscar-picks/21/']) {
+            const { page, done } = await open(address, { width: 760, height: 1000, phone: false, calm: true });
+            await page.emulateMedia({ media: 'print' });
+            await load(page);
+            const found = await page.evaluate(() => {
+                const say = [], pictures = [...document.querySelectorAll('.lunara-calls img')].filter(image => image.checkVisibility() && !image.matches('.lunara-call-photo')).map(image => (image.closest('.lunara-call-screen') || image).getBoundingClientRect());
+                const write = document.createTreeWalker(document.querySelector('.lunara-calls'), NodeFilter.SHOW_TEXT);
+                let words = 0;
+                while (write.nextNode()) {
+                    const text = write.currentNode, node = text.parentElement, range = document.createRange();
+                    if (!text.data.trim() || !node.checkVisibility() || node.closest('.lunara-calls-note')) continue;
+                    range.selectNodeContents(text);
+                    const box = range.getBoundingClientRect();
+                    words++;
+                    if (Math.max(...getComputedStyle(node).color.match(/[\d.]+/g).slice(0, 3).map(Number)) > 140) say.push(`"${text.data.trim().slice(0, 20)}" is light`);
+                    if (pictures.some(one => Math.min(one.right, box.right) - Math.max(one.left, box.left) > 2 && Math.min(one.bottom, box.bottom) - Math.max(one.top, box.top) > 4)) say.push(`"${text.data.trim().slice(0, 20)}" is on a picture`);
+                }
+                return [words > 4, say];
+            });
+            same(found, [true, []], `${address} on paper`);
+            await done();
+        }
+    },
+
+    /* Safari 15: no unit for the size of a tile, and none for the free part of a phone's screen. */
+    async old() {
+        const screens = [[390, 844], [1440, 900]];
+        await parts.wall(screens, true);
+        await parts.call(screens, [13, 12, 21], true);
     },
 
     /* A long text comes over the picture, which stays. */
