@@ -319,11 +319,17 @@ const parts = {
         await page.mouse.click(x, y);
         same([await words(page), await address(page)], [thread('Amber Harbor', 'Old Mill'), ['tt1000101', 'tt2000001']], 'A click takes the thread');
 
-        // 6. The mouse on a large poster.
+        // 6. The mouse on a large poster. While the words start to run, it rests on a film: a browser sends a
+        // move for a mouse that rests, and that move can arrive before the first picture of the new place.
         await page.fill('#connect-films-to', 'hollow');
         await page.keyboard.press('Enter');
-        await page.evaluate(() => { const stop = document.querySelectorAll('.lunara-connect-films-stop')[2]; scrollBy(0, stop.getBoundingClientRect().top - innerHeight * 0.23 - 60); });
+        await page.evaluate(([x, y]) => {
+            const stop = document.querySelectorAll('.lunara-connect-films-stop')[2];
+            scrollBy(0, stop.getBoundingClientRect().top - innerHeight * 0.23 - 60);
+            document.elementFromPoint(x, y).dispatchEvent(new PointerEvent('pointermove', { pointerType: 'mouse', clientX: x, clientY: y, bubbles: true }));
+        }, [x, y]);
         await pause(page, 100);
+        same([await answer(page), await typed(page, 'to')], ['6 steps from Amber Harbor to Hollow Coast', 'Hollow Coast'], 'When the words run, a mouse that rests on a film gives the thread back');
         const at = await part(page, 'canvas').boundingBox();
         await page.mouse.click(at.x + at.width * 0.75, at.y + at.height / 2);
         same(await opened(page), '/reviews/film-105/', 'A click on a large poster opens its review');
@@ -386,6 +392,18 @@ const parts = {
         });
         yes(pictures > 12, `The posters move (${pictures} different pictures)`);
         same(await lights(page), [...long].sort(), 'In the end the films of the thread are lit');
+
+        // A reader turns the wheel, and the mouse rests on a film of the map: no browser tells the page about it.
+        await page.mouse.move(...await place(page, 'Old Mill'), { steps: 4 });
+        await page.waitForFunction(() => document.querySelector('.lunara-connect-films-answer').textContent.includes('Old Mill'));
+        const whole = (await posters(page)).size, eye = await page.evaluate(() => scrollY);
+        for (let k = 0; k < 6; k++) { await page.mouse.wheel(0, 100); await pause(page, 30); }
+        await page.waitForFunction(() => document.querySelector('.lunara-connect-films-answer').textContent.includes('Hollow Coast'), null, { timeout: 5000 }).catch(() => {});
+        await pause(page, 1200);
+        same([await answer(page), (await posters(page)).size < whole / 2], ['6 steps from Amber Harbor to Hollow Coast', true], 'The camera goes with the words, also when the mouse rests on a film');
+        await page.mouse.move(5, 5);
+        await page.evaluate(top => scrollTo(0, top), eye);
+        await pause(page, 1200);
         await page.evaluate(() => document.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })));
         await page.locator('.lunara-connect-films-ask .lunara-connect-films-other').evaluate(button => button.click());
         await page.waitForTimeout(2200);

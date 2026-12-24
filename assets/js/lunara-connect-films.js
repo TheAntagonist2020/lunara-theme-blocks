@@ -182,7 +182,6 @@
         function tick(time) {
             running = 0;
             const passed = calm.matches ? 1000 : clamp(time - last, 1, 60);
-            const steps = pulled ? pulled.steps : route;
             let busy = false;
             last = time;
 
@@ -191,6 +190,9 @@
             const most = Math.max(1.9, Math.abs(gap) * 2.4) * passed / 1000;
             pos = Math.abs(gap) < 0.002 || calm.matches ? goal : pos + clamp(gap * (1 - Math.exp(-passed / 110)), -most, most);
             if (pos !== goal) busy = true;
+            // The words run: a mouse that rests on the map holds no film any more.
+            if (pulled && pulled.hand && !pulled.hand.finger && !whole()) release();
+            const steps = pulled ? pulled.steps : route;
 
             // The light runs along the thread, and each film that it reaches lights up.
             const spent = born ? time - born : 0;
@@ -780,7 +782,8 @@
 
         /* ---- Hands on the map ---------------------------------------------- */
 
-        function whole() { return pos < 0.3 || pos > route.length + 0.7; }
+        /** The camera shows the whole map, and the words do not call it away. */
+        function whole() { return [pos, aim].every(function (t) { return t < 0.3 || t > route.length + 0.7; }); }
 
         function spot(event) {
             const box = canvas.getBoundingClientRect();
