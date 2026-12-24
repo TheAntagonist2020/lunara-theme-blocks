@@ -30,6 +30,7 @@ const pages = {
     '/oscars/': () => oscars(made.page),
     '/nominees/': () => oscars(made.nominees),
     '/all/': () => oscars(made.real),
+    '/far/': () => `<div id="primary" class="site-main"><div style="height:4000px"></div>${around(made.page)}</div>`,
     '/record/': () => `<div id="primary" class="site-main">${around(made.record)}</div>`,
     '/column/': () => `<div id="primary" class="site-main"><div class="wp-block-group" style="max-width:560px;margin:0 auto">${around(made.page)}</div></div>`
 };
@@ -335,22 +336,22 @@ const parts = {
     async mouse() {
         const { page, done } = await open('/oscars/', {});
         await awake(page);
-        const still = () => page.evaluate(() => [...document.querySelectorAll('.lunara-ballot-still.is-on img')].map(image => image.src.replace(/.*\/t\/p/, '')));
-        await name(page, 'Amber Harbor').hover();
-        await page.clock.runFor(60);
+        /** How wide each picture is, compared with the first one that the mouse is not on, and how much light it has. */
+        const wall = () => page.evaluate(() => {
+            const all = [...document.querySelectorAll('.is-open .lunara-ballot-film')], rest = all.find(one => !one.matches(':hover')).offsetWidth;
+            return all.map(one => [Math.round(one.offsetWidth / rest * 10) / 10, Number(getComputedStyle(one.querySelector('img') || one).opacity)]);
+        });
+        const lines = () => page.evaluate(() => [...document.querySelectorAll('.is-open .lunara-ballot-names b')].map(one => one.offsetHeight));
+        const before = await lines();
+        same(await wall(), [[1, 1], [1, 1], [1, 1], [1.5, 1], [1.5, 1]], 'Five names are three pictures and two pictures in a row, and all have their light');
         await name(page, 'Lantern Story').hover();
-        await page.clock.runFor(60);
-        same(await still(), [], 'A mouse that passes a name shows nothing');
-        await page.clock.runFor(100);
-        same(await still(), ['/w1280/lantern.jpg'], 'A mouse that rests on a name shows its film');
-        await name(page, 'Low Candle').hover();
-        await page.clock.runFor(200);
-        same(await still(), [], 'A film without a picture shows none, and never the one before');
-        await name(page, 'Amber Harbor').hover();
-        await page.clock.runFor(200);
+        await settle(page);
+        same(await wall(), [[1, 0.5], [1, 0.5], [2, 1], [2, 0.5], [2, 1]], 'The picture under the mouse opens, and the others give way');
+        same(await lines(), before, 'No name changes its lines');
+        yes(await page.evaluate(() => { const all = [...document.querySelectorAll('.is-open .lunara-ballot-row')].map(row => row.offsetHeight); return all[0] > all[1] * 1.2; }), 'And its row gets taller');
         await page.mouse.move(700, 5);
-        await page.clock.runFor(1200);
-        same([await still(), await part(page, 'still').count()], [[], 0], 'It leaves with the mouse');
+        await settle(page);
+        same(await wall(), [[1, 1], [1, 1], [1, 1], [1.5, 1], [1.5, 1]], 'It closes when the mouse leaves');
 
         // The next race waits while a reader reads.
         await mark(page, 'Amber Harbor');
@@ -365,12 +366,45 @@ const parts = {
         same(await page.evaluate(() => document.getAnimations().filter(one => one.effect.target.closest('.lunara-ballot-next')).map(one => one.playState)), ['running'], 'And then it goes on');
         await done();
 
+        // A finger has no place before it taps, so on a phone the row opens with the mark.
         const phone = await open('/oscars/', { width: 390, height: 844, phone: true });
         await awake(phone.page);
-        await phone.page.evaluate(() => document.querySelector('.lunara-ballot-names button').dispatchEvent(new PointerEvent('pointerover', { bubbles: true, pointerType: 'mouse' })));
-        await phone.page.clock.runFor(400);
-        same(await part(phone.page, 'still').count(), 0, 'A phone loads no picture for a finger');
+        const rows = () => phone.page.evaluate(() => [0, 2, 4].map(n => document.querySelectorAll('.is-open .lunara-ballot-film')[n].offsetHeight));
+        const [high, , low] = await rows();
+        await name(phone.page, 'Lantern Story').tap();
+        await phone.page.clock.runFor(20);
+        await settle(phone.page);
+        const opened = await rows();
+        yes(Math.abs(high - low) < 2 && opened[1] > high * 1.3 && opened[0] < high, `The row of the mark gets taller (${high}, ${opened})`);
+        same(await phone.page.locator('.is-open .lunara-ballot-film').evaluateAll(all => all.map(one => one.classList.contains('is-out'))), [true, false, false, true, true], 'All names leave but the mark and the call');
         await phone.done();
+    },
+
+    async pictures() {
+        // Each name stands on the picture of its film: a wide one, its poster, or the one of a call.
+        const { page, done } = await open('/far/', { width: 390, height: 844, phone: true, dense: 3 });
+        await page.waitForSelector('.lunara-ballot.is-on');
+        same(await page.locator('.lunara-ballot-stage img').count(), 0, 'Far below the screen no picture loads');
+        await awake(page);
+        const films = () => page.evaluate(() => [...document.querySelectorAll('.is-open .lunara-ballot-film')].map(one => {
+            const image = one.querySelector('img');
+            return image ? [one.querySelector('b').textContent, image.currentSrc.replace(/.*\/t\/p/, ''), image.className].join(' ') : one.textContent;
+        }));
+        await page.waitForFunction(() => document.querySelectorAll('.is-open .lunara-ballot-film img.is-here').length === 4);
+        same(await films(), ['Amber Harbor /w780/harbor.jpg is-here', 'Glass Orchard /w780/orchard.jpg is-here', 'Lantern Story /w780/lantern.jpg is-here', 'Birch Station /w780/station.jpg is-tall is-here', 'Low Candle'], 'A phone loads small pictures, a poster is there too, and a film without one shows its name');
+        same(await page.locator('.lunara-ballot-race').evaluateAll(all => all.map(one => one.querySelectorAll('.lunara-ballot-film img').length)), [4, 3, 0, 0, 0, 0, 0], 'The next race has its pictures already, and no other one');
+        for (let n = 0; n < 3; n++) await on(page);
+        same((await films()).map(one => one.replace(/ is-here/, '')), ['Björn Ek /w780/harbor.jpg', 'Paul North /w780/harbor.jpg is-part', 'Otto Vale /w780/station.jpg is-tall'], 'The second name of a film shows another part of the picture');
+        same(await page.locator('.is-open .lunara-ballot-film img').evaluateAll(all => all.map(one => [one.alt, one.decoding])), [['', 'async'], ['', 'async'], ['', 'async']], 'A screen reader hears the names, and not the pictures');
+        await done();
+
+        // The connection brings no pictures.
+        const none = await open('/oscars/', { without: /\.jpg$/ });
+        await awake(none.page);
+        await none.page.waitForFunction(() => !document.querySelector('.is-open .lunara-ballot-film img'));
+        await mark(none.page, 'Amber Harbor');
+        same(await told(none.page), [['You', 'Amber Harbor', ''], ['Lunara Film', 'Glass Orchard', '']], 'Without pictures the names are there, and a mark works');
+        await none.done();
     },
 
     async days() {
@@ -596,7 +630,7 @@ const parts = {
 
     async sizes() {
         // All races of this year, with the longest name as the mark: a race, the call beside it, and the sheet.
-        const real = [...made.real.matchAll(/data-race="([^"]+)" data-place="\d+" data-call="(\d+)">([\s\S]*?)<\/ul>/g)].map(([, slug, call, names]) => {
+        const real = [...made.real.matchAll(/data-race="([^"]+)" data-place="\d+" data-call="(\d+)">([\s\S]*?)(?=<div class="lunara-ballot-race|<ol)/g)].map(([, slug, call, names]) => {
             const all = [...names.matchAll(/data-key="([^"]+)"[^>]*><b>([^<]*)/g)].map(([, key, words], n) => ({ key, words, n }));
             const [own, mate] = all.filter(({ n }) => n !== Number(call)).sort((a, b) => b.words.length - a.words.length);
             return [slug, own.key, all[Number(call)].key, LETTERS[mate.n]];
@@ -627,6 +661,10 @@ const parts = {
                 if (parseFloat(getComputedStyle(node).fontSize) < 13) found.push(`${say(node)} is set in ${getComputedStyle(node).fontSize}`);
                 if (lines(node).some(at => at.left < Math.max(holder.left, 0) - 1 || at.right > Math.min(holder.right, wide) + 1 || at.top < holder.top - 1 || at.bottom > holder.bottom + 3)) found.push(`${say(node)} leaves its place`);
             });
+            section.querySelectorAll('.lunara-ballot-names button').forEach(node => { // The box is above the name.
+                const box = getComputedStyle(node, '::before'), low = node.getBoundingClientRect().top + parseFloat(box.top) + parseFloat(box.height), words = node.querySelector('b');
+                if (there(words) && lines(words)[0].top < low - 3) found.push(`${say(node)} lies ${Math.round(low - lines(words)[0].top)}px on its box`);
+            });
             // No words lie on other words, on the foot or on the sign of a call.
             const parts = texts.filter(node => !node.contains(texts.find(other => other !== node && node.contains(other))));
             parts.forEach((node, n) => parts.slice(n + 1).forEach(other => { if (lines(node).some(at => lines(other).some(one => over(at, one, 3)))) found.push(`${say(node)} lies on ${say(other)}`); }));
@@ -643,6 +681,8 @@ const parts = {
                 const stage = box('.lunara-ballot-stage'), foot = box('.lunara-ballot-foot'), ground = box('.lunara-ballot-ground'), words = box(state === 'told' ? '.lunara-ballot-told' : '.lunara-ballot-race.is-open');
                 if (words.bottom > foot.top + 1) say(`it lies ${Math.round(words.bottom - foot.top)}px on the buttons`);
                 if (ground.left > .5 || ground.right < document.documentElement.clientWidth - .5) say('the light ends before the screen does');
+                const wall = race.querySelector('.lunara-ballot-names').getBoundingClientRect(), last = [...race.querySelectorAll('.lunara-ballot-film')].map(one => one.getBoundingClientRect().right);
+                if (state === 'ask' && (wall.left > .5 || Math.max(...last) < document.documentElement.clientWidth - .5)) say('the pictures end before the screen does');
                 high.add(Math.round(stage.height));
             }));
             return { faults, high: [...high] };

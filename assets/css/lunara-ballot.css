@@ -80,13 +80,14 @@ body .lunara-home-section.lunara-ballot[data-lunara-ballot] {
 	--ballot-race: 1.75rem;    /* The name of the race. */
 	--ballot-name: clamp(1.0625rem, 7.14vw - 5.9px, 1.375rem); /* A name on its picture. With more names it gets smaller. */
 	--ballot-lines: 3;         /* A long name has smaller type, so that it stays at about this number of lines. */
-	--ballot-film: .9375rem;   /* The film under it. */
+	--ballot-least: 1rem;      /* But not smaller than this. */
+	--ballot-film: clamp(.8125rem, 3.9vw, .9375rem); /* The film under it. */
 	--ballot-call: 2.125rem;   /* A name beside the picture. */
 	--ballot-said: 1rem;       /* The sentence of the call. */
 	--ballot-pad: 10px;        /* The space around a name on its picture. */
 	--ballot-wall: 56vh;       /* The height of all pictures. */
 	--ballot-gap: 12px;        /* The space between the mark, the call and the sentence. */
-	--ballot-box: 20px;
+	--ballot-box: clamp(18px, 5.2vw, 20px);
 	--ballot-high: 72.5cqw;    /* The height of the picture. */
 	--ballot-tile: 1rem;       /* A name on the sheet. */
 }
@@ -129,8 +130,10 @@ body .lunara-home-section.lunara-ballot[data-lunara-ballot] {
 @media (max-height: 480px) and (min-width: 600px) {
 	.lunara-ballot-inner > * { /* A phone on its side. */
 		--ballot-race: 1.5rem;
-		--ballot-name: 1.25rem;
+		--ballot-name: clamp(1rem, 2.35vw, 1.25rem);
 		--ballot-lines: 2;
+		--ballot-least: .875rem;
+		--ballot-film: .8125rem;
 		--ballot-call: 1.75rem;
 		--ballot-said: .9375rem;
 		--ballot-gap: 6px;
@@ -366,13 +369,13 @@ body .lunara-home-section.lunara-ballot[data-lunara-ballot] {
 	border-radius: 0;
 	object-fit: cover;
 	object-position: 50% 30%;
-	opacity: .01;
+	opacity: .01 !important; /* The front page of the Oscars gives all light to every picture. */
 	transform: translate(-50%, -50%);
 	transition: opacity .5s ease;
 }
 
 .lunara-ballot .lunara-ballot-film img.is-here {
-	opacity: 1;
+	opacity: 1 !important;
 }
 
 .lunara-ballot .lunara-ballot-film img.is-part {
@@ -390,7 +393,7 @@ body .lunara-home-section.lunara-ballot[data-lunara-ballot] {
 	width: 100%;
 	padding: var(--ballot-pad);
 	background: linear-gradient(to top, color-mix(in srgb, var(--ballot-ground) 90%, transparent) 4%, color-mix(in srgb, var(--ballot-ground) 62%, transparent) 46%, color-mix(in srgb, var(--ballot-ground) 8%, transparent) 92%);
-	font: 500 max(1rem, min(var(--ballot-name), var(--most), var(--tile) / var(--word) / .53, var(--tile) * var(--ballot-lines) / var(--long) / .57))/1.14 var(--ballot-display);
+	font: 500 max(var(--ballot-least), min(var(--ballot-name), var(--most), var(--tile) / var(--word) / .53, var(--tile) * var(--ballot-lines) / var(--long) / .57))/1.14 var(--ballot-display);
 }
 
 .lunara-ballot-names button:focus-visible {
@@ -410,7 +413,7 @@ body .lunara-home-section.lunara-ballot[data-lunara-ballot] {
 
 .lunara-ballot-names i {
 	color: color-mix(in srgb, var(--ballot-ink) 82%, transparent);
-	font: 400 var(--ballot-film)/1.3 var(--ballot-ui);
+	font: 400 var(--ballot-film)/1.22 var(--ballot-ui);
 }
 
 /* The box. */
@@ -506,7 +509,7 @@ body .lunara-home-section.lunara-ballot[data-lunara-ballot] {
 	}
 
 	.lunara-ballot .lunara-ballot-names:hover .lunara-ballot-film:not(:hover) img.is-here {
-		opacity: .5;
+		opacity: .5 !important;
 	}
 
 	.lunara-ballot-names button :is(b, i) {
@@ -880,7 +883,7 @@ body .lunara-home-section.lunara-ballot[data-lunara-ballot] {
 	margin: 0;
 	border-radius: 0;
 	object-fit: cover;
-	opacity: .82 !important; /* The front page of the Oscars gives all light to every picture. */
+	opacity: .82 !important;
 }
 
 .lunara-ballot .lunara-ballot-tile.is-same img {
