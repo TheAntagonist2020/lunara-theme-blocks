@@ -560,6 +560,10 @@ function lunara_page_canvas_editor_config( $post_id ) {
 				ARRAY_FILTER_USE_KEY
 			)
 		);
+		// The Review Wall brings Name the film along, until that is a block of its own.
+		if ( lunara_name_film_state() && ! has_block( LUNARA_NAME_FILM_BLOCK, $post_id ) ) {
+			$config['brings'] = array( $map['featured'] => LUNARA_NAME_FILM_BLOCK );
+		}
 		return $config;
 	}
 

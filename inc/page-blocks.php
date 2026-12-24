@@ -83,6 +83,18 @@ function lunara_page_block_specs() {
 				'copy'  => array( __( 'Introduction', 'lunara-film' ), 'textarea' ),
 			),
 		),
+		'lunara/name-the-film'          => array(
+			'title'       => __( 'Name the Film', 'lunara-film' ),
+			'description' => __( 'The first words of a review come one after the other, and a reader names the film from four posters. A new film each day.', 'lunara-film' ),
+			'icon'        => 'format-quote',
+			'render'      => 'lunara_section_name_film',
+			'group'       => 'any',
+			'home'        => true,
+			'fields'      => array(
+				'title' => $title,
+				'copy'  => array( __( 'Introduction', 'lunara-film' ), 'textarea' ),
+			),
+		),
 		'lunara/home-masthead'          => array(
 			'title'       => __( 'Home: Masthead', 'lunara-film' ),
 			'description' => __( 'The top of the Home page: the lead story.', 'lunara-film' ),

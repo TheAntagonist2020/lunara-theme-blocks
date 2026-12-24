@@ -25,6 +25,25 @@ there; `AGENTS.md` is the single canonical copy.)
 
 ---
 
+## 2026-12-24 — Name the film (Theme 5.7.0)
+
+- **Shipped:** Theme 5.7.0, the fifth of the six ideas. It needs 5.4.0 and 5.6.0 first, because it uses the links of the film map and the list of the Marvel films.
+  - A reader sees the first words of a review, one after the other, and names the film from four posters. Fewer words are better. Then the answer comes with the stars, the director and the title of the review, and one gold button leads to the review.
+  - Each day has one film, the same for everybody, and the page counts the days in a row. "Another film" goes on through all 270 films. No film comes back to a reader before all others had their turn.
+  - The words are the published opening of each review; nothing is written for this. 36 of the 270 lines name their film. There a bar hides the name until the answer.
+  - The three other posters make a reader think: films from the same years, films that a review links to this one, and, where the line names the director, films by the same director.
+  - The films of the first fourteen days were chosen by hand, beginning with The Holdovers. After that chance decides. A new review has its day two to six weeks later.
+  - It stands under the Review Wall on Home and follows it when Dalton moves that section, also on a phone. It is 544px high on a phone of 390px, before the answer and after it. The block Name the Film brings it to any page outside the Oscars.
+  - "Send to a friend" sends the line and a link. The friend reads how many words were needed, gets the same film, and then sees both numbers. The preview of that link asks "Which film is it?" and does not tell the name.
+  - A scheduled event writes one list (38 KB) to `uploads/lunara-film/` after the Review Wall or the film map was built. A page loads it after the first answer, or when the cache kept the page of another day. The site stores nothing about a reader; the days in a row stay in the browser.
+- **Live:** Not deployed. Written before the merge.
+- **Tested:** 121 checks of the PHP part, and 239 checks in Chrome with a finger, a mouse and a keyboard at fourteen screen sizes from 320px to 3840px. The lines and the names of all 270 films were measured on the saved homepage at up to 22 sizes, and all fit. CI runs the browser checks in WebKit, the engine of Safari, too. Its first run, with the wide fonts of that machine, found that the three buttons of the answer can be wider than a phone of 320px. Their words now take two lines when one is too short. Not tested on a real phone or in the live editor.
+- **Holding:** Dalton's go-ahead for the deployment, after 5.4.1, 5.5.0 and 5.6.0.
+- **Next:** Deploy, one edge cache purge, and wait for the build (one to ten minutes). Then purge once more, and confirm that the homepage holds `data-lunara-name-film`. When the list changes shape in a later release, raise `LUNARA_NAME_FILM_FORMAT`. Then idea six, the 2027 ballot, which has to be live before the nominations on January 21, 2027.
+- **Found and corrected before the merge:** A tap on the right poster could open the review at once. The page navigation (Swup) looks at the click when it reaches the document, and by then the poster stood in a link. An element that goes into a link during its own click has to stop that click.
+
+---
+
 ## 2026-12-23 — Draw your line (Theme 5.6.0)
 
 - **Shipped:** Theme 5.6.0, the fourth of the six ideas. It needs 5.3.0 first, because the films come from the list of the Review Wall.
@@ -34,6 +53,7 @@ there; `AGENTS.md` is the single canonical copy.)
   - The block Draw Your Line brings it to any page outside the Oscars, and to Home. Dalton chooses a director or Marvel (37 films) from a list, or names films, one on each line. Without a choice it shows the director of the newest review. The editor, and nobody else, reads which name finds no film.
   - A reader can send their line to a friend. The friend draws first, and then sees all three lines. The scores stay in the browser of the reader; the site stores nothing.
 - **Live:** Not deployed. Written before the merge.
+  - *Correction, 2026-12-24 UTC:* live since 13:14 UTC (#398, `c3e3c0c`, run 339774).
 - **Tested:** 55 checks of the PHP part, and 219 checks in Chrome with a finger, a mouse and a keyboard at eleven screen sizes from 320px to 3840px. CI runs the same checks in WebKit, the engine of Safari. There they found three small faults before the merge: a quick second tap left a streak between the two places, a wide font cut the last year at the edge, and a chart that ends in the middle of a pixel kept a trace of the picture before (Safari clears such a pixel only in part). The Review Wall and the film map clear their whole edge now too. Looked at with the real posters at six sizes. Not tested on a real phone or in the live editor.
 - **Holding:** Dalton's go-ahead for the deployment, after 5.4.1 and 5.5.0.
 - **Next:** Deploy and one edge cache purge. The list of the Review Wall is there already, so nothing has to be built. Confirm that `/director/christopher-nolan/` holds `data-lunara-draw-line`. Then idea five, Name the film.

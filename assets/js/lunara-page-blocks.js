@@ -289,6 +289,11 @@
             var others = rest.filter( function ( block ) { return order.indexOf( block.name ) === -1; } );
             sections.sort( function ( a, b ) { return order.indexOf( a.name ) - order.indexOf( b.name ); } );
             if ( ! sections.length ) { sections = ( canvas.sections || [] ).map( create ); }
+            // A section can bring another one along; as blocks, they are two.
+            sections = sections.reduce( function ( all, block ) {
+                var brings = ( canvas.brings || {} )[ block.name ];
+                return all.concat( block, brings ? create( brings ) : [] );
+            }, [] );
             return canvas.before.map( place ).concat( others, sections );
         }
 

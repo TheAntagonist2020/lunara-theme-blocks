@@ -280,6 +280,30 @@ and links to the owning Review editor. This does not alter pairing content.
   the Oscars, Home included. A Home that is not loaded into blocks shows it under
   the masthead. Without JavaScript, and in the block editor, each poster stands on
   the score of the site.
+- Name the film (5.7.0): the first words of a review, and four posters. The line
+  waits as grey bars, and its words come one after the other in the display face,
+  each in gold for a moment. The four posters float a little on the light of their
+  own colours and turn toward the mouse. A tap on one names the film, at any time;
+  fewer words are better. There is no clock and no score to collect. The page says
+  how many words the reader needed, and from the second day on how many days in a
+  row were right.
+  A wrong poster shakes once, turns grey and leaves. The right one takes the place
+  of the others, its colours go through the whole section up to both edges of the
+  screen, and beside it stand the name, the director, the stars and the title of
+  the review. "Read the review" is the one gold button. The section has the same
+  height before and after the answer, so nothing under it moves.
+  Where the line says the name of its film, a longer bar hides it until the
+  answer. The type of the line is as large as its place allows, for every line on
+  every screen. A name under a poster breaks between syllables, never in the
+  middle of one. On a phone the words stand above the posters, on its side and on
+  a wide screen beside them.
+  Each day has one film, the same for everybody. "Another film" goes on through
+  all reviews. A link to a friend holds the film and the number of words, and the
+  friend reads that number first.
+  It stands under the Review Wall on Home, also on a phone, where the sections
+  have another order. The block Name the Film brings it to any page outside the
+  Oscars. With less movement all words are there at once. Without JavaScript, and
+  in the block editor, the line stands above four links.
 - The Running Order holds Home's `featured` slot until the first build of the
   Review Wall, and where a server cannot build it: a gold letterspaced kicker,
   the GT Sectra line
