@@ -421,8 +421,9 @@ and links to the owning Review editor. This does not alter pairing content.
   the fact is underlined.
   A notice about spoilers also has one form: a title, one sentence and the buttons, all
   centered in the column. Before a full spoiler review it is a gate: the text, the
-  Debrief and the reviews below wait for one tap on the gold button. Below a review
-  without spoilers it leads to the full one, and there no button is gold.
+  Debrief and the reviews below wait for one tap on the gold button. A picture stands
+  above it. Below a review without spoilers it leads to the full one, and there no
+  button is gold.
   The page alone supplies the gutters; nothing inside adds a second one. The
   column is the measure of the text: from 761px the letters have 18.4px to 20px,
   so a line holds about 78 of them, and every part starts at the same edge.

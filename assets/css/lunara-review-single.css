@@ -7,9 +7,10 @@
  */
 
 /* The credits are one text with two parts: the film, and who wrote about it.
-   They share one line on a wide screen, and have a line each below 901px. Each
-   slash belongs to the words before it, so no line can begin with one. The
-   stars and the button for the reading light stand on the line below. */
+   They share one line on a wide screen when there is room, and have a line each
+   below 901px. Each slash belongs to the words before it, so no line can begin
+   with one. The stars and the button for the reading light stand on the line
+   below. */
 body.single-review .lunara-review-single-meta .lunara-review-single-credits {
     display: block !important;
     flex: 0 0 100%;
@@ -17,12 +18,16 @@ body.single-review .lunara-review-single-meta .lunara-review-single-credits {
     text-wrap: balance;
 }
 
-body.single-review .lunara-review-single-credits .lunara-review-single-credits-part,
+body.single-review .lunara-review-single-credits .lunara-review-single-credits-part {
+    display: inline-block !important;
+}
+
 body.single-review .lunara-review-single-credits .lunara-review-single-credits-part > span {
     display: inline !important;
 }
 
-body.single-review .lunara-review-single-credits-part > span:not(.lunara-review-single-credit) {
+/* A year and a date stay in one piece. A long name can break. */
+body.single-review .lunara-review-single-credits-part > span:not(.lunara-review-single-credit, .lunara-review-single-byline) {
     white-space: nowrap;
 }
 
@@ -505,6 +510,11 @@ body.single-review .lunara-review-single-meta .lunara-review-single-credits-part
     body.single-review .lunara-review-single-cinematic-hero {
         margin: 0 auto clamp(28px, 3vw, 42px) !important;
         max-width: min(100%, 820px) !important;
+    }
+
+    /* A poster is the first part of the reading column, and the gap of the column stands below it. */
+    body.single-review .lunara-review-single-body-grid > .lunara-review-single-cinematic-hero {
+        margin-bottom: 0 !important;
     }
 
     body.single-review .lunara-review-single-cinematic-hero .lunara-review-visual--poster-hero {
@@ -1277,7 +1287,8 @@ body.single-review .lunara-review-single-meta .lunara-review-single-credits-part
     }
 
 /* A notice about spoilers has one form. Before a full spoiler review it is a gate, and everything behind it waits for
-   the reader's word. Below a spoiler-free review it is the way to the other text. */
+   the reader's word (the rule for that stands with the notice, in inc/review-rendering.php). Below a spoiler-free
+   review it is the way to the other text. */
     body.single-review .lunara-spoiler-notice:not([hidden]) {
         box-sizing: border-box;
         display: grid !important;
@@ -1291,8 +1302,8 @@ body.single-review .lunara-review-single-meta .lunara-review-single-credits-part
         text-align: center;
     }
 
-    /* The notice after the reader's word, and its button where no script can answer. */
-    body.single-review :is(.lunara-spoiler-notice, .lunara-spoiler-notice-way)[hidden] {
+    /* The button, where no script can answer. */
+    body.single-review .lunara-spoiler-notice-way[hidden] {
         display: none !important;
     }
 
@@ -1362,6 +1373,7 @@ body.single-review .lunara-review-single-meta .lunara-review-single-credits-part
         }
 
         body.single-review .lunara-spoiler-notice-way.is-gold:not(#lunara):hover {
+            border-color: #fff6dc !important;
             background: #fff6dc;
             color: #0a1520 !important;
         }
@@ -1375,20 +1387,17 @@ body.single-review .lunara-review-single-meta .lunara-review-single-credits-part
         }
     }
 
-    body.has-lunara-spoiler-gate .lunara-spoiler-protected-content:not(.is-revealed) {
-        display: none !important;
-    }
-
-    body.has-lunara-spoiler-gate .lunara-spoiler-protected-content.is-revealed {
+    body.is-past-lunara-spoiler-gate .lunara-spoiler-protected-content,
+    body.is-past-lunara-spoiler-gate .lunara-spoiler-protected-content :target {
         scroll-margin-top: clamp(88px, 12vh, 148px);
     }
 
-    body.has-lunara-spoiler-gate .lunara-spoiler-protected-content:focus {
+    body.is-past-lunara-spoiler-gate .lunara-spoiler-protected-content:focus {
         outline: none;
     }
 
     @media (prefers-reduced-motion: no-preference) {
-        body.has-lunara-spoiler-gate .lunara-spoiler-protected-content.is-revealed {
+        body.is-past-lunara-spoiler-gate .lunara-spoiler-protected-content {
             animation: lunara-spoiler-reveal 420ms ease-out backwards;
         }
     }

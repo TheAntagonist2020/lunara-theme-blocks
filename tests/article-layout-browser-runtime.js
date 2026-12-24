@@ -35,11 +35,12 @@ const fullHeadingMetrics = (page, selector) => page.locator(selector).evaluateAl
     const parentBox=parent.getBoundingClientRect();
     return {text:el.textContent.trim().replace(/\s+/g,' '),visible:box.width>0&&box.height>0&&style.visibility!=='hidden'&&Number(style.opacity)>0,clamp:style.webkitLineClamp,align:style.textAlign,fontSize:parseFloat(style.fontSize),centerDelta:Math.abs(box.left+box.width/2-parentBox.left-parentBox.width/2),fits:ranges.length>0&&ranges.every(r=>r.left>=box.left-1&&r.right<=box.right+1&&clips.every(clip=>(!clip.x||(r.left>=clip.left-1&&r.right<=clip.right+1))&&(!clip.y||(r.top>=clip.top-1&&r.bottom<=clip.bottom+1))))&&el.scrollWidth<=el.clientWidth+1};
 }));
-// The words of the Oscar box: one nomination, many, and a film that the Academy never named.
-for (const [oscars, words] of [['1,0', '1 nomination, no Oscar'], ['8,2', '8 nominations, 2 Oscars'], ['0,0', '']]) {
-    const html = JSON.parse(execFileSync('php', [path.join(__dirname, 'article-layout-runtime.php')], { encoding: 'utf8', env: { ...process.env, LUNARA_TEST_OSCARS: oscars } }))['review-with-rail'].html;
+// The words of the Oscar box: one nomination, many, and a film that the Academy never named. Before the show, a new film can still win.
+for (const [oscars, words, year = '2026', today = '2026-09-13'] of [['1,0', '1 nomination, no Oscar'], ['8,2', '8 nominations, 2 Oscars'], ['0,0', ''],
+    ['8,0', '8 nominations', '2026', '2027-02-10'], ['8,0', '8 nominations, no Oscar', '2026', '2027-05-01'], ['8,0', '8 nominations, no Oscar', '2019', '2027-02-10']]) {
+    const html = JSON.parse(execFileSync('php', [path.join(__dirname, 'article-layout-runtime.php')], { encoding: 'utf8', env: { ...process.env, LUNARA_TEST_OSCARS: oscars, LUNARA_TEST_YEAR: year, LUNARA_TEST_TODAY: today } }))['review-with-rail'].html;
     const box = (html.match(/lunara-review-single-ledger-card[^]*?<strong>([^]*?)<\/strong>/) || ['', ''])[1].replace(/\s+/g, ' ').trim();
-    assert(box === words, `The Oscar box of a film with ${oscars}`, { box });
+    assert(box === words, `The Oscar box of a film of ${year} with ${oscars}, read on ${today}`, { box });
 }
 (async () => {
     const browser = await chromium.launch({ headless: true, executablePath });
@@ -127,7 +128,7 @@ for (const [oscars, words] of [['1,0', '1 nomination, no Oscar'], ['8,2', '8 nom
                             stillBottom: stillBox && stillBox.bottom, bodyTop: bodyBox.top,
                             stillWidth: stillBox && stillBox.width,
                             expectedStillWidth: Math.min(parseFloat(getComputedStyle(document.querySelector('.lunara-review-single-page')).getPropertyValue('--lunara-review-single-hero-max')) || 980, room),
-                            heroInColumn: !!document.querySelector('.lunara-review-single-content .lunara-review-single-cinematic-hero'),
+                            heroInColumn: !!document.querySelector('.lunara-review-single-body-grid > .lunara-review-single-cinematic-hero:first-child'),
                             film: film && film.textContent, take: take && take.textContent,
                             filmFont: film && getComputedStyle(film).fontFamily, takeStyle: take && getComputedStyle(take).fontStyle
                         };
@@ -154,8 +155,25 @@ for (const [oscars, words] of [['1,0', '1 nomination, no Oscar'], ['8,2', '8 nom
                     assert(Math.abs(head.all.off) < 9 && head.all.left >= head.left - 1 && head.all.right <= head.right + 1, `${label}: the credits stand in the middle, complete`, head);
                     assert(Math.abs(head.group) <= 1 && head.top >= head.all.bottom - 1, `${label}: the stars and the button stand in the middle, on a line below the credits`, head);
                     if (width <= 900) assert(head.parts[1].top >= head.parts[0].bottom - 1 && head.parts.every(part => Math.abs(part.off) < 9) && head.slashes[0] === (year ? '/|' : '') && head.slashes[1] === '/|', `${label}: the film and the author have a line each`, head);
-                    else assert(head.slashes[0] === (year ? '/|/' : '/') && head.slashes[1] === '/|' && (fixture.scenario === 'with-two-rail' || Math.abs(head.parts[1].top - head.parts[0].top) <= 1), `${label}: the film and the author share one line on a wide screen`, head);
+                    else assert(head.slashes[0] === (year ? '/|/' : '/') && head.slashes[1] === '/|' && (Math.abs(head.parts[1].top - head.parts[0].top) <= 1 || (fixture.scenario === 'with-two-rail' && head.parts[1].top >= head.parts[0].bottom - 1)), `${label}: the film and the author share one line on a wide screen`, head);
                     assert(head.links.length === (named ? 3 : 1) && head.links.every(link => link === 'underline 0px'), `${label}: each name in the credits has one underline`, head);
+                    if (year) {
+                        // Three directors, and an author with a long name whose reader wants large letters.
+                        const long = await page.evaluate(width => {
+                            const lines = node => { const range = document.createRange(); range.selectNodeContents(node); return [...range.getClientRects()].filter(line => line.width); };
+                            const [film, author] = document.querySelectorAll('.lunara-review-single-credits-part'), names = [film.querySelector('a'), author.querySelector('a')], short = names.map(node => node.textContent);
+                            names[0].textContent = 'Joaquim Dos Santos, Kemp Powers, Justin K. Thompson';
+                            const mixed = Math.max(...lines(film).map(line => line.bottom)) > Math.min(...lines(author).map(line => line.top)) + 1;
+                            names[1].textContent = 'Alexandria Montgomery-Fitzgerald';
+                            const root = document.documentElement;
+                            root.style.fontSize = width < 390 ? '130%' : '200%';
+                            const cut = lines(document.querySelector('.lunara-review-single-hero')).filter(line => line.left < 0 || line.right > width).length;
+                            root.style.fontSize = '';
+                            names.forEach((node, index) => { node.textContent = short[index]; });
+                            return { mixed, cut };
+                        }, width);
+                        assert(!long.mixed && !long.cut, `${label}: with many or long names, the film and the author keep their own lines and nothing leaves the screen`, long);
+                    }
                     if (fixture.art === 'landscape') {
                         assert(d.still && !d.heroInColumn && d.stillBeforeBody && d.bodyTop >= d.stillBottom - 1, `${label}: landscape artwork follows the heading and precedes criticism`, d);
                         assert(Math.abs(d.stillWidth - d.expectedStillWidth) <= 1 && Math.abs(d.stillGap - d.sectionGap) <= 1, `${label}: landscape artwork retains its Studio width with one opening gap`, d);

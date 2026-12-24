@@ -66,16 +66,20 @@ function get_post_meta( $id, $key, $single = true ) {
     if ( '_lunara_screening_note' === $key ) { return in_array( $GLOBALS['article_case']['scenario'], array( 'spoiler', 'with-rail' ), true ) ? 'Seen at a press screening, courtesy of the studio.' : ''; }
     if ( '_lunara_director' === $key ) { return $credits[ $GLOBALS['article_case']['scenario'] ] ?? ''; }
     if ( '_lunara_score' === $key ) { return isset( $credits[ $GLOBALS['article_case']['scenario'] ] ) ? '4.5' : ''; }
-    if ( 'with-rail' === $GLOBALS['article_case']['scenario'] && in_array( $key, array( '_lunara_year', '_lunara_where' ), true ) ) { return '_lunara_year' === $key ? '2026' : 'Cinema'; }
+    if ( 'with-rail' === $GLOBALS['article_case']['scenario'] && in_array( $key, array( '_lunara_year', '_lunara_where' ), true ) ) { return '_lunara_year' === $key ? ( getenv( 'LUNARA_TEST_YEAR' ) ?: '2026' ) : 'Cinema'; }
     if ( '_wp_attachment_image_alt' === $key ) { return 'A film scene with a bright window on the left'; }
-    if ( '_lunara_review_standfirst' === $key ) { return 'A close reading of the film, its choices, and the details that stay with us.'; }
+    if ( '_lunara_review_standfirst' === $key ) { return article_spoiler_poster() ? '' : 'A close reading of the film, its choices, and the details that stay with us.'; }
     if ( '_lunara_journal_carousel_ids' === $key && 'journal' === $GLOBALS['article_case']['type'] && 'normal' === $GLOBALS['article_case']['scenario'] ) { $gallery_count = getenv( 'LUNARA_TEST_GALLERY_COUNT' ); return '0' === $gallery_count ? array() : ( '1' === $gallery_count ? array( 102 ) : array( 102, 103 ) ); }
     return '';
 }
 function get_the_content() {
     return '<p>The camera stays with the room long enough for us to notice the details. Light at the window gives the scene its shape, while the conversation leaves room for a different reading.</p><h2>A scene worth returning to</h2><p>Good criticism makes an argument in ordinary language. It connects a film to the world around it without losing the images, performances, or surprises that first held our attention.</p><p>For further context, read <a href="https://example.test/context">https://example.test/' . str_repeat( 'cinema', 20 ) . '</a> and return to the film.</p><p>The ending rewards another look. Its last image asks us to reconsider what came before, making the familiar feel strange again.</p>' . ( 'review' === $GLOBALS['article_case']['type'] ? '<p></p>' : '' );
 }
-function has_excerpt() { return true; }
+// LUNARA_TEST_SPOILER="poster": the full spoiler review has a poster in place of a still, and nobody wrote a line for its head.
+function article_spoiler_poster() { return 'poster' === getenv( 'LUNARA_TEST_SPOILER' ) && 'spoiler' === $GLOBALS['article_case']['scenario']; }
+function lunara_card_excerpt() { return 'The first words of the text'; }
+function has_excerpt() { return ! article_spoiler_poster(); }
+function current_time( $format ) { return gmdate( $format, strtotime( getenv( 'LUNARA_TEST_TODAY' ) ?: '2026-09-13' ) ); }
 function get_the_excerpt() { return 'A close reading of the film and its place in the current conversation.'; }
 function lunara_get_post_reading_time() { return '6 min read'; }
 function has_shortcode() { return false; }
@@ -188,7 +192,7 @@ foreach ( array( 'review', 'journal' ) as $type ) {
         $article_filters = array();
         // A real Review headline: the film, a spaced en dash, then the take.
         if ( 'review' === $type && 'with-rail' === $scenario ) { $article_case['title'] = 'The Social Reckoning – A Procedural Without a Pulse'; $article_case['art'] = 'landscape'; }
-        if ( 'spoiler' === $scenario ) { $article_case['title'] = 'The Social Reckoning – The Full Spoiler'; $article_case['art'] = 'landscape'; }
+        if ( 'spoiler' === $scenario ) { $article_case['title'] = 'The Social Reckoning – The Full Spoiler'; $article_case['art'] = article_spoiler_poster() ? 'poster' : 'landscape'; }
         if ( 'with-two-rail' === $scenario ) { $article_mods = array( 'lunara_review_single_rail_mode' => 'metadata-forward', 'lunara_review_single_pairing_density' => 'showcase' ); }
         if ( 'long-title' === $scenario ) { $article_case['title'] = 'A late summer conversation about the films that surprise us, the stories we revisit, and ' . str_repeat( 'Cinema', 14 ); $article_case['art'] = 'landscape'; }
         if ( 'missing' === $scenario ) { $article_case['art'] = 'missing'; }

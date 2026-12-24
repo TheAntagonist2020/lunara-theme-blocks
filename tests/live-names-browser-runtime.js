@@ -32,7 +32,8 @@ const layout = `
 const rail = '<aside class="lunara-review-single-rail"><div class="lunara-review-single-rail-sticky"><div class="test-box"></div><div class="test-box"></div></div></aside>';
 const pages = Object.fromEntries(Object.entries(texts).map(([id, { type, url, text }]) => {
     const spoils = id === '108';
-    const body = spoils ? `<div class="lunara-spoiler-protected-content">${text}</div>` : text;
+    // The rule that stands with the real notice.
+    const body = spoils ? `${fs.readFileSync(path.join(__dirname, '../inc/review-rendering.php'), 'utf8').match(/<style id="lunara-spoiler-gate-css">.*?<\/style>/)[0]}<div class="lunara-spoiler-protected-content">${text}</div>` : text;
     return [url, {
         body: `single single-${type}${spoils ? ' has-lunara-spoiler-gate' : ''}`,
         main: `<article><div style="height:2400px"></div><div class="${type === 'review' ? 'test-review' : ''}"><div class="lunara-review-single-content test-text">${body}</div>${type === 'review' ? rail : ''}</div></article>`
@@ -408,7 +409,7 @@ const parts = {
         await other.page.evaluate(() => scrollTo(0, 1100));
         await other.page.waitForTimeout(300);
         same([await beside(other.page), other.asked], ['', []], 'Behind the gate no card stands, and nothing loads');
-        await other.page.evaluate(() => document.querySelector('.lunara-spoiler-protected-content').classList.add('is-revealed'));
+        await other.page.evaluate(() => document.body.classList.replace('has-lunara-spoiler-gate', 'is-past-lunara-spoiler-gate'));
         await scroll(other.page, 0);
         await shows(other.page, 'Ruth Calder');
         await settle(other.page);

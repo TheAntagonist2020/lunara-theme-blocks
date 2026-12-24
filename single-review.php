@@ -54,13 +54,16 @@ if ( have_posts() ) :
             if ( '' !== $standfirst ) {
                 $excerpt = $standfirst;
             } elseif ( $show_standfirst_default ) {
-                $excerpt = has_excerpt( $post_id ) ? get_the_excerpt() : lunara_card_excerpt( $post_id, 42 );
+                // The first words of a full spoiler review wait with its text.
+                $excerpt = has_excerpt( $post_id ) ? get_the_excerpt() : ( $is_full_spoiler ? '' : lunara_card_excerpt( $post_id, 42 ) );
             }
         }
         $review_tt        = function_exists( 'lunara_get_review_imdb_title_id' ) ? lunara_get_review_imdb_title_id( $post_id ) : '';
         $ledger_counts    = '' !== $review_tt ? lunara_get_oscar_ledger_counts( $review_tt ) : array();
         $oscar_named      = (int) ( $ledger_counts['noms'] ?? 0 );
         $oscar_won        = (int) ( $ledger_counts['wins'] ?? 0 );
+        // Between the nominations in January and the show in spring, a new film without an Oscar can still win one.
+        $oscar_open       = (int) current_time( 'n' ) < 5 && ( (int) $year ?: 9999 ) > (int) current_time( 'Y' ) - 3;
         $dossier_movie_id = function_exists( 'lunara_entity_movie_for_review' ) ? lunara_entity_movie_for_review( $post_id ) : 0;
         // 5.12.0: a Debrief that names films stands on its stage. Without a
         // pairing it keeps the layout below.
@@ -293,6 +296,12 @@ if ( have_posts() ) :
 
                 <section class="lunara-review-single-body" data-lunara-site-studio-section="criticism">
                     <div class="lunara-review-single-body-grid">
+                        <?php // A poster stands first, before a word about the screening or about spoilers. ?>
+                        <?php if ( '' !== trim( $hero_visual ) && ! $has_landscape_hero ) : ?>
+                            <div class="lunara-review-single-cinematic-hero">
+                                <?php echo $hero_visual; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+                            </div>
+                        <?php endif; ?>
                         <?php
                         $screening_note = trim( (string) get_post_meta( $post_id, '_lunara_screening_note', true ) );
                         if ( '' !== $screening_note ) :
@@ -302,11 +311,6 @@ if ( have_posts() ) :
                         <?php echo function_exists( 'lunara_render_full_spoiler_review_warning' ) ? lunara_render_full_spoiler_review_warning( $post_id ) : ''; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
                         <?php // Everything with this class waits behind that notice until the reader wants to know the ending. ?>
                         <div id="lunara-review-text" class="lunara-review-single-content<?php echo $is_full_spoiler ? ' lunara-spoiler-protected-content' : ''; ?>">
-                            <?php if ( '' !== trim( $hero_visual ) && ! $has_landscape_hero ) : ?>
-                                <div class="lunara-review-single-cinematic-hero">
-                                    <?php echo $hero_visual; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
-                                </div>
-                            <?php endif; ?>
                             <?php
                             $review_raw_content = get_the_content();
 
@@ -344,9 +348,13 @@ if ( have_posts() ) :
                                                 <strong>
                                                     <?php
                                                     /* translators: %s: number of nominations. */
-                                                    echo esc_html( sprintf( _n( '%s nomination', '%s nominations', $oscar_named, 'lunara-film' ), number_format_i18n( $oscar_named ) ) . ', ' );
-                                                    /* translators: %s: number of Oscars. */
-                                                    echo esc_html( $oscar_won ? sprintf( _n( '%s Oscar', '%s Oscars', $oscar_won, 'lunara-film' ), number_format_i18n( $oscar_won ) ) : __( 'no Oscar', 'lunara-film' ) );
+                                                    echo esc_html( sprintf( _n( '%s nomination', '%s nominations', $oscar_named, 'lunara-film' ), number_format_i18n( $oscar_named ) ) );
+                                                    if ( $oscar_won ) {
+                                                        /* translators: %s: number of Oscars. */
+                                                        echo esc_html( ', ' . sprintf( _n( '%s Oscar', '%s Oscars', $oscar_won, 'lunara-film' ), number_format_i18n( $oscar_won ) ) );
+                                                    } elseif ( ! $oscar_open ) {
+                                                        echo esc_html( ', ' . __( 'no Oscar', 'lunara-film' ) );
+                                                    }
                                                     ?>
                                                 </strong>
                                                 <span><?php esc_html_e( 'The races, and who won them', 'lunara-film' ); ?> &rarr;</span>

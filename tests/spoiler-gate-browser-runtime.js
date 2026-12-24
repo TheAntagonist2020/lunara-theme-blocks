@@ -10,23 +10,33 @@ const { execFileSync } = require('node:child_process');
 const engine = require('playwright-core')[process.env.LUNARA_BROWSER_ENGINE || 'chromium'];
 
 const root = path.resolve(__dirname, '..');
-const reviews = JSON.parse(execFileSync('php', ['tests/article-layout-runtime.php'], { cwd: root, encoding: 'utf8', env: { ...process.env, LUNARA_TEST_DEBRIEF: 'stage' } }));
+const read = more => JSON.parse(execFileSync('php', ['tests/article-layout-runtime.php'], { cwd: root, encoding: 'utf8', env: { ...process.env, LUNARA_TEST_DEBRIEF: 'stage', ...more } }));
+const reviews = read();
 // The files and the order of the live page. lunara-base.css gives every aside `display: block`, also a hidden one.
 const css = ['lunara-block-canvas.css', 'lunara-base.css', 'generated/style-reviews.css', 'lunara-review-components.css', 'lunara-granular-tokens.css', 'lunara-shell-non-portal.css', 'lunara-review-single.css', 'generated/guardrails-reviews.css', 'lunara-editorial-cinema.css'].map(file => `assets/css/${file}`);
 const document_ = review => `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>A review</title><style>*,*::before,*::after{box-sizing:border-box}body{margin:0}.test-header{position:sticky;top:0;height:68px;z-index:9}</style>${css.map(file => `<link rel="stylesheet" href="/${file}">`).join('')}${review.authority}</head><body class="single single-review"><header class="test-header"></header><main id="main">${review.html}</main><div style="height:900px"></div></body></html>`;
+const whole = document_(reviews['review-spoiler']);
+const pages = {
+    'with-spoilers': whole,
+    without: document_(reviews['review-with-rail']),
+    'with-poster': document_(read({ LUNARA_TEST_SPOILER: 'poster' })['review-spoiler']),
+    // An optimizer lets the page show before its stylesheets are there.
+    late: whole.replaceAll('<link rel="stylesheet"', '<link rel="stylesheet" media="print" onload="this.media=\'all\'"'),
+    long: whole.replace('<h2>', `${'<p>A long way to the part that the address names.</p>'.repeat(40)}<h2 id="the-turn">`),
+    empty: '<!doctype html><title>Empty</title>',
+};
 
 let browser;
 let checks = 0;
 const yes = (value, message, seen) => { checks++; assert.ok(value, `${message}${seen === undefined ? '' : `: ${JSON.stringify(seen)}`}`); };
 
-async function context(width, more = {}) {
+async function context(width, { arrive, ...more } = {}) {
     const room = await browser.newContext({ viewport: { width, height: 760 }, hasTouch: width < 900, ...more });
-    await room.route('**/*', route => {
-        const url = new URL(route.request().url());
-        if (url.pathname === '/with-spoilers/') return route.fulfill({ contentType: 'text/html; charset=utf-8', body: document_(reviews['review-spoiler']) });
-        if (url.pathname === '/without/') return route.fulfill({ contentType: 'text/html; charset=utf-8', body: document_(reviews['review-with-rail']) });
-        if (css.includes(url.pathname.slice(1))) return route.fulfill({ contentType: 'text/css', body: fs.readFileSync(path.join(root, url.pathname), 'utf8') });
-        if (url.pathname.endsWith('.svg')) return route.fulfill({ contentType: 'image/svg+xml', body: '<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080"><rect width="100%" height="100%" fill="#47a"/></svg>' });
+    await room.route('**/*', async route => {
+        const url = new URL(route.request().url()), page = pages[url.pathname.slice(1, -1)];
+        if (page) return route.fulfill({ contentType: 'text/html; charset=utf-8', body: page });
+        if (css.includes(url.pathname.slice(1))) { await arrive; return route.fulfill({ contentType: 'text/css', body: fs.readFileSync(path.join(root, url.pathname), 'utf8') }); }
+        if (url.pathname.endsWith('.svg')) return route.fulfill({ contentType: 'image/svg+xml', body: `<svg xmlns="http://www.w3.org/2000/svg" ${url.pathname.endsWith('poster.svg') ? 'width="1000" height="1500"' : 'width="1920" height="1080"'}><rect width="100%" height="100%" fill="#47a"/></svg>` });
         return route.fulfill({ status: 404, body: '' });
     });
     return room;
@@ -35,7 +45,7 @@ async function open(room, address) {
     const page = await room.newPage();
     page.faults = [];
     page.on('pageerror', error => page.faults.push(String(error)));
-    await page.goto(`https://example.test/${address}/`);
+    await page.goto(`https://example.test/${address.replace(/(#|$)/, '/$1')}`, { waitUntil: address === 'late' ? 'domcontentloaded' : 'load' });
     return page;
 }
 const seen = page => page.evaluate(() => {
@@ -135,6 +145,56 @@ const form = (page, selector) => page.evaluate(selector => {
         await strict.locator('#lunara-spoiler-gate button').tap();
         yes((await seen(strict)).text && strict.faults.length === 0, 'without storage the button works', strict.faults);
         await closedStore.close();
+
+        // The stylesheets come after the page: the text waits, and the notice leaves after the tap.
+        let release;
+        const slow = await context(390, { arrive: new Promise(resolve => { release = resolve; }) });
+        const bare = await open(slow, 'late');
+        const waits = await seen(bare);
+        yes(waits.notice && !waits.text && !waits.debrief, 'the text also waits while the stylesheets are not there', waits);
+        await bare.locator('#lunara-spoiler-gate button').tap();
+        release();
+        await bare.waitForFunction(() => getComputedStyle(document.querySelector('.lunara-review-single-content > p'), '::first-letter').fontSize !== getComputedStyle(document.querySelector('.lunara-review-single-content > p')).fontSize);
+        const dressed = await seen(bare);
+        yes(!dressed.notice && dressed.text && dressed.debrief, 'the notice stays away when the stylesheets come', dressed);
+        await slow.close();
+
+        // A reader who is faster than the page: what comes after the tap is open too.
+        for (const [place, mark] of [['the text', '<div id="lunara-review-text"'], ['the Debrief', '<section class="lunara-debrief-stage-section']]) {
+            const fast = await context(390), half = await open(fast, 'empty'), cut = whole.indexOf(mark);
+            await half.evaluate(part => { document.open(); document.write(part); }, whole.slice(0, cut));
+            await half.locator('#lunara-spoiler-gate button').tap();
+            await half.evaluate(part => { document.write(part); document.close(); }, whole.slice(cut));
+            await half.waitForFunction(() => document.readyState === 'complete');
+            const all = await seen(half);
+            yes(cut > 0 && !all.notice && all.text && all.debrief && !half.faults.length, `a tap before ${place} has arrived opens the whole page`, [all, half.faults]);
+            await fast.close();
+        }
+
+        // An address that names a part of the text leads there after the reader's word.
+        const visit = await context(1440);
+        const named = await open(visit, 'long#the-turn');
+        await named.locator('#lunara-spoiler-gate button').hover();
+        const colors = await named.locator('#lunara-spoiler-gate button').evaluate(node => { const style = getComputedStyle(node); return [style.borderTopColor, style.backgroundColor]; });
+        yes(colors[0] === colors[1] && colors[0] === 'rgb(255, 246, 220)', 'the gold button changes its color as one piece', colors);
+        await named.locator('#lunara-spoiler-gate button').click();
+        await named.waitForFunction(() => { const top = document.querySelector('#the-turn').getBoundingClientRect().top; return top >= 68 && top < 200; });
+        checks++;
+        await visit.close();
+
+        // A poster is no secret: it stands above the notice. The first words of the text are one, so they do not stand in its head.
+        for (const width of [390, 1440]) {
+            const room = await context(width), page = await open(room, 'with-poster');
+            const art = await page.evaluate(() => {
+                const [image, word, notice] = ['.lunara-review-single-cinematic-hero figure', '.lunara-review-single-disclosure', '#lunara-spoiler-gate'].map(part => document.querySelector(part).getBoundingClientRect());
+                return { height: image.height, off: Math.abs(image.left + image.right - notice.left - notice.right) / 2, gaps: [word.top - image.bottom, notice.top - word.bottom], excerpt: document.querySelectorAll('.lunara-review-single-excerpt').length, top: notice.top + scrollY };
+            });
+            yes(art.height > 400 && art.off <= 1 && art.gaps.every(gap => Math.abs(gap - 40) < 1) && art.excerpt === 0, `${width}: a poster stands above the notice, and no words of the text do`, art);
+            await (width < 900 ? page.locator('#lunara-spoiler-gate button').tap() : page.locator('#lunara-spoiler-gate button').click());
+            const start = await page.evaluate(() => document.querySelector('.lunara-review-single-content').getBoundingClientRect().top + scrollY);
+            yes(Math.abs(start - art.top) < 2, `${width}: below a poster, the text comes where the notice stood too`, { start, art });
+            await room.close();
+        }
 
         const plain = await context(390, { javaScriptEnabled: false });
         const still = await open(plain, 'with-spoilers');

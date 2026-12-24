@@ -75,7 +75,7 @@ same( count( $asked ), 0, 'A review without spoilers asks the database nothing f
 $gate = read( lunara_render_full_spoiler_review_warning( 7 ) );
 same( $gate->evaluate( 'string(//aside[@id="lunara-spoiler-gate"]//a/@href)' ), 'https://example.test/reviews/8/', 'The link leads to the review of the same film without spoilers, never to another full spoiler review.' );
 same( array( $gate->evaluate( 'count(//button[@hidden and @type="button"])' ), $gate->evaluate( 'string(//button/@aria-controls)' ) ), array( 1.0, 'lunara-review-text' ), 'Without a script no button shows, because it could do nothing.' );
-same( $gate->evaluate( 'name(//aside/following-sibling::*[1])' ), 'script', 'The script stands directly after the notice, before the text.' );
+same( array( $gate->evaluate( 'name(//aside/following-sibling::*[1])' ), $gate->evaluate( 'name(//aside/following-sibling::*[2])' ), $gate->evaluate( 'count(//aside/following-sibling::*)' ) ), array( 'style', 'script', 2.0 ), 'The rule and the script stand directly after the notice, before the text.' );
 same( $gate->evaluate( 'count(//script[@data-jetpack-boost="ignore"])' ), 1.0, 'No optimizer moves the script to the end of the page.' );
 
 $asked = array();

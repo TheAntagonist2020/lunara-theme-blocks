@@ -2764,9 +2764,9 @@ function lunara_get_spoiler_free_review( $post_id ) {
 /**
  * Render the notice before a full spoiler review. Its text, its Debrief and the reviews below it wait behind it.
  *
- * The script stands directly after the notice, so the text never shows for a moment before it waits. Without
- * JavaScript the text is open and the notice has no button, because the button could do nothing. One word of the
- * reader counts for the whole visit.
+ * The rule and the script stand directly after the notice, so the text never shows for a moment before it waits,
+ * also when an optimizer brings the stylesheets late. Without JavaScript the text is open and the notice has no
+ * button, because the button could do nothing. One word of the reader counts for the whole visit.
  */
 if ( ! function_exists( 'lunara_render_full_spoiler_review_warning' ) ) {
     function lunara_render_full_spoiler_review_warning( $post_id ) {
@@ -2788,21 +2788,24 @@ if ( ! function_exists( 'lunara_render_full_spoiler_review_warning' ) ) {
                 <?php endif; ?>
             </div>
         </aside>
+        <style id="lunara-spoiler-gate-css">body.has-lunara-spoiler-gate .lunara-spoiler-protected-content, .lunara-spoiler-notice[hidden] { display: none !important; }</style>
         <script id="lunara-spoiler-gate-js" data-jetpack-boost="ignore">
         (function () {
-            var gate = document.getElementById('lunara-spoiler-gate'), button = gate.querySelector('button'), said = 'lunaraSpoilers<?php echo intval( $post_id ); ?>';
+            var gate = document.getElementById('lunara-spoiler-gate'), button = gate.querySelector('button'), page = document.body.classList, said = 'lunaraSpoilers<?php echo intval( $post_id ); ?>';
             try { if (sessionStorage.getItem(said)) { gate.hidden = true; return; } } catch (error) { /* No storage: the notice asks on each page view. */ }
-            document.body.classList.add('has-lunara-spoiler-gate');
+            page.add('has-lunara-spoiler-gate'); // On the body, so it counts for the parts of the page that arrive after the reader's word too.
             button.hidden = false;
             button.addEventListener('click', function () {
-                var text = document.getElementById('lunara-review-text');
+                var text = document.getElementById('lunara-review-text'), goal = document.querySelector('.lunara-spoiler-protected-content:target, .lunara-spoiler-protected-content :target');
                 try { sessionStorage.setItem(said, '1'); } catch (error) { /* As above. */ }
-                document.querySelectorAll('.lunara-spoiler-protected-content').forEach(function (part) { part.classList.add('is-revealed'); });
+                page.replace('has-lunara-spoiler-gate', 'is-past-lunara-spoiler-gate');
                 gate.hidden = true;
+                if (!text) { return; } // The reader was faster than the page.
                 // The text takes the place of the notice, so the page does not jump. The keyboard and a screen reader go on there.
                 text.tabIndex = -1;
                 text.focus({ preventScroll: true });
-                if (text.getBoundingClientRect().top < 96) { text.scrollIntoView(); }
+                if (goal) { goal.scrollIntoView(); } // The address names a part of the text, and the browser could not go there before.
+                else if (text.getBoundingClientRect().top < 96) { text.scrollIntoView(); }
             });
         })();
         </script>
