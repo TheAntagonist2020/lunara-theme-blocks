@@ -25,6 +25,24 @@ there; `AGENTS.md` is the single canonical copy.)
 
 ---
 
+## 2026-12-23 — Live names (Theme 5.5.0)
+
+- **Shipped:** Theme 5.5.0, the third of the six ideas. It needs 5.3.0 and 5.4.0 first.
+  - The reviews and the articles name the same people and films again and again, but the texts had only 34 links. Now each name that leads somewhere is live: 789 people and 288 films in 596 texts, old and new. Nobody types anything for it. A scheduled event reads all texts after a piece is published or changed.
+  - A tap on a name opens a card with what the site has: the portrait, the number of reviews with the average, one of Dalton's own sentences about that person, the posters of the reviews with their scores, the Oscar record, and the Journal articles by date. A tap on a poster shows the sentence of that review.
+  - On a computer the card stands beside the text and follows the reader from name to name. A review that says "Roger Deakins" once and then "Deakins" moves the card both times, and each time a name comes back, the card shows a different sentence. On a large screen the names of the text also roll along on the left, like the credits of a film.
+  - On a phone and a tablet the card comes from below. Its lower edge shows the name before and the name after, and the text moves along. No bar stays on the screen.
+  - On a review with an Oscar record, the Oscar Ledger and the Film Dossier no longer follow the reader down the page on a computer. They stay at the top, and the card has the place below them.
+  - A name alone is no proof of a person: the Chris Evans of the Oscar record made visual effects in 1988. The record shows only for a person whose film the site reviews, or whom the rule in `lunara_live_names_identity()` makes sure. Six wrong records stay out.
+  - A page loads the list when its first name comes near the screen: 69 KB for the people and the films, 78 KB for the sentences. The build takes about half a second, and the marks of one text less than 1 ms. Until the first build, the texts look as they did.
+- **Live:** Not deployed. Written before the merge.
+- **Tested:** 85 checks of the PHP part, and 102 checks in Chrome at eight screen sizes from 320px to 3840px. The build ran on all 596 published texts, and every kind of name that it found was read by eye. Not tested on a real phone. The step for WebKit is in CI and runs with the pull request.
+- **Holding:** Dalton's go-ahead for the deployment, after 5.3.0 and 5.4.0.
+- **Next:** Deploy, one edge cache purge, and wait two minutes for the first build. Then purge once more, and confirm that the page source of an article holds `data-lunara-live-names`. When the list or the index changes shape in a later release, raise `LUNARA_LIVE_NAMES_FORMAT`. Then idea four, Draw your line.
+- **Found, not fixed:** The "Pair It With" posters of a review come from TMDB in their original size (up to 2,000 × 3,000). A smaller size saves a phone several megabytes.
+
+---
+
 ## 2026-12-23 — Connect any two films (Theme 5.4.0)
 
 - **Shipped:** Theme 5.4.0, the second of the six ideas. It needs 5.3.0 first.

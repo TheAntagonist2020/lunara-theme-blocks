@@ -91,6 +91,7 @@ require_once $lunara_inc . 'home-front-desk.php'; // The Home masthead as a prin
 require_once $lunara_inc . 'home-running-order.php';
 require_once $lunara_inc . 'review-wall.php'; // 5.3.0: every review as a poster, by score, by year or newest first.
 require_once $lunara_inc . 'connect-films.php'; // 5.4.0: the thread that the Debriefs make between any two films.
+require_once $lunara_inc . 'live-names.php'; // 5.5.0: the people and the films that a text names, and what the site holds about them.
 require_once $lunara_inc . 'home-stills-that-rhyme.php';
 require_once $lunara_inc . 'home-ledger-band.php';
 require_once $lunara_inc . 'home-panels.php'; // 3.2.136: which sections sit on the Ledger navy.

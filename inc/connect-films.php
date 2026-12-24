@@ -181,6 +181,11 @@ function lunara_connect_films_paragraphs( $post ) {
 	return array_values( array_filter( array_map( 'lunara_connect_films_plain', $found[1] ), 'strlen' ) );
 }
 
+/** @return bool Whether a review tells the ending: it is marked so, or its headline or first paragraphs say it. */
+function lunara_connect_films_spoils( $row, $paragraphs ) {
+	return lunara_is_full_spoiler_review( $row['id'] ) || false !== stripos( $row['take'] . ' ' . implode( ' ', array_slice( $paragraphs, 0, 3 ) ), 'full spoiler' );
+}
+
 /**
  * The web of the reviews: films, the links between them, and the people that
  * hold two of them together.
@@ -201,7 +206,7 @@ function lunara_connect_films_web() {
 		}
 		$film       = $index[ $row['key'] ];
 		$paragraphs = lunara_connect_films_paragraphs( get_post( $row['id'] ) );
-		$spoils     = lunara_is_full_spoiler_review( $row['id'] ) || false !== stripos( $row['take'] . ' ' . implode( ' ', array_slice( $paragraphs, 0, 3 ) ), 'full spoiler' );
+		$spoils     = lunara_connect_films_spoils( $row, $paragraphs );
 		// A film with two reviews leads to the one that does not tell the ending.
 		if ( ! $spoils && $films[ $film ]['reviews'] && ! $films[ $film ]['open'] ) {
 			$films[ $film ] = $row + $films[ $film ];
@@ -322,8 +327,6 @@ function lunara_connect_films_sentences( $films, $reviewed ) {
 		}
 	);
 	$named = '/(?<![\w\'-])(?:' . implode( '|', array_map( static function ( $title ) { return preg_quote( $title, '/' ); }, $words ) ) . ')(?![\w\'-]|:| \d| (?:II|III|IV|V)\b)/u';
-	// Where a sentence ends: not after an initial or a short form of a word.
-	$stop = '/(?<!\b[A-Z]|\bMr|\bMs|\bMrs|\bDr|\bSt|\bJr|\bSr|\bvs|\bVol|\bNo)[.!?]["”\')\]]*\s+(?=["“\'(\[]*[\p{Lu}\d])/u';
 
 	$links = array();
 	for ( $film = 0; $film < $reviewed; ++$film ) {
@@ -333,24 +336,12 @@ function lunara_connect_films_sentences( $films, $reviewed ) {
 			if ( ! preg_match_all( $named, $text, $found, PREG_OFFSET_CAPTURE ) ) {
 				continue;
 			}
-			preg_match_all( $stop, $text, $stops, PREG_OFFSET_CAPTURE );
 			foreach ( $found[0] as $match ) {
 				$other = $titles[ $match[0] ][0];
 				if ( $other === $film || isset( $seen[ $other ] ) || 0 === strpos( $own, $match[0] ) ) {
 					continue;
 				}
-				$from = 0;
-				$to   = strlen( $text );
-				foreach ( $stops[0] as $end ) {
-					$next = $end[1] + strlen( $end[0] );
-					if ( $next <= $match[1] ) {
-						$from = $next;
-					} else {
-						$to = $next;
-						break;
-					}
-				}
-				$sentence = trim( substr( $text, $from, $to - $from ) );
+				$sentence = lunara_connect_films_sentence( $text, $match[1] );
 				// A sentence that runs on is a paragraph, and the thread shows one thought at a time.
 				if ( strlen( $sentence ) <= 480 ) {
 					$seen[ $other ] = true;
@@ -360,6 +351,41 @@ function lunara_connect_films_sentences( $films, $reviewed ) {
 		}
 	}
 	return $links;
+}
+
+/**
+ * The sentence around a place in a paragraph.
+ *
+ * @param string $text Paragraph, plain.
+ * @param int    $at   Place in it.
+ * @return string
+ */
+function lunara_connect_films_sentence( $text, $at ) {
+	// Where a sentence ends: not after an initial or a short form of a word.
+	preg_match_all( '/(?<!\b[A-Z]|\bMr|\bMs|\bMrs|\bDr|\bSt|\bJr|\bSr|\bvs|\bVol|\bNo)[.!?]["”\')\]]*\s+(?=["“\'(\[]*[\p{Lu}\d])/u', $text, $stops, PREG_OFFSET_CAPTURE );
+	$from = 0;
+	foreach ( $stops[0] as $end ) {
+		$next = $end[1] + strlen( $end[0] );
+		if ( $next > $at ) {
+			return trim( substr( $text, $from, $next - $from ) );
+		}
+		$from = $next;
+	}
+	return trim( substr( $text, $from ) );
+}
+
+/**
+ * The people in the director field of a review.
+ *
+ * @param string $field Such as "Joel Coen, Ethan Coen".
+ * @return string[] "Anthony & Joe Russo" are two Russos.
+ */
+function lunara_connect_films_directors( $field ) {
+	$names = preg_split( '/\s*(?:,|&|\band\b)\s*/u', lunara_connect_films_plain( $field ), -1, PREG_SPLIT_NO_EMPTY );
+	foreach ( $names as $n => $name ) {
+		$names[ $n ] = $name . ( strpos( $name, ' ' ) ? '' : strrchr( $names[ $n + 1 ] ?? '', ' ' ) );
+	}
+	return $names;
 }
 
 /**
@@ -374,10 +400,8 @@ function lunara_connect_films_sentences( $films, $reviewed ) {
 function lunara_connect_films_people( $films, $texts, $reviewed ) {
 	$directed = array();
 	for ( $film = 0; $film < $reviewed; ++$film ) {
-		$names = preg_split( '/\s*(?:,|&|\band\b)\s*/u', lunara_connect_films_plain( $films[ $film ]['director'] ), -1, PREG_SPLIT_NO_EMPTY );
-		foreach ( $names as $n => $name ) {
-			// "Anthony & Joe Russo" are two Russos.
-			$directed[ $name . ( strpos( $name, ' ' ) ? '' : strrchr( $names[ $n + 1 ] ?? '', ' ' ) ) ][] = $film;
+		foreach ( lunara_connect_films_directors( $films[ $film ]['director'] ) as $name ) {
+			$directed[ $name ][] = $film;
 		}
 	}
 	$known = array_fill_keys( array_filter( array_keys( $directed ), static function ( $name ) { return (bool) strpos( (string) $name, ' ' ); } ), true ) + lunara_connect_films_oscar_names();

@@ -230,6 +230,33 @@ and links to the owning Review editor. This does not alter pairing content.
   A review ends with three films that it leads to, each with the line of its
   thread. Without JavaScript, or without the list, the thread stands there as
   words. In the block editor the map is a picture and the words are cut short.
+- Live names (5.5.0): the people and the films that a review or an article
+  names. The first mention of each one is a door with a thin gold line under it,
+  and a name is live only while it leads somewhere else than the page it stands
+  on. Its card holds what the site has: the portrait or the poster, the number
+  of reviews with their average, a sentence of the critic with the name in gold,
+  the posters of those reviews with their scores, the Oscar record, and the
+  articles by date. The card writes no opinion of its own, and a review that
+  tells the ending gives it no sentence.
+  Beside the text the card has no box. One thin line stands between the two, with
+  a tick for each mention and a small gold diamond at the one that the reader has
+  come to, 44% down the screen. A card stays for at least 0.9s while the page
+  moves. After a full name the last name alone counts too, and each time a name
+  comes back another review speaks about it. The card comes with the first line of
+  the text and leaves with the last one, gives up its lesser parts on a low screen,
+  and fades before anything wide in the text. On a review with an Oscar record the
+  two boxes of the rail stay at the top, and the card starts under them. Where the
+  other side of the text has 380px of room, the names of the text stand there and
+  roll along like the credits of a film. The arrows move the text to the next
+  name; the cross puts the card away on every page until the reader asks for it.
+  Everywhere else a tap opens the same card from below. The text moves so that the
+  name stands above it, the lower edge holds the name before and the name after
+  within reach of a thumb, and the sheet goes down under a finger. Nothing of this
+  stays on the screen of a phone. A name on the card opens the card of that
+  person, with a way back.
+  The keyboard reaches every door, Enter goes on to the card, and Escape goes back
+  to the text. Without JavaScript, or without the list, a name with a page of its
+  own is a link to that page and the others are plain words.
 - The Running Order holds Home's `featured` slot until the first build of the
   Review Wall, and where a server cannot build it: a gold letterspaced kicker,
   the GT Sectra line
