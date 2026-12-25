@@ -73,15 +73,25 @@
         }
 
         /**
+         * How much of a list went by a line at two thirds of the screen. At the start and at the end of a page there is
+         * less way than that, so the turns use the way that is there.
+         */
+        function passed(box) {
+            const page = document.documentElement.scrollHeight - window.innerHeight, at = window.innerHeight * 0.66, high = box.top + window.scrollY;
+            const first = Math.min(at, high), last = Math.max(at - box.height, high - page);
+            return first > last ? (first - box.top) / (first - last) : 0;
+        }
+
+        /**
          * The headline at the line where a reader reads. That line goes from the first headline to the last one while
-         * the picture stays on the screen, so each headline has its turn.
+         * the picture is on the screen, so each headline has its turn. Beside a long list the picture stands still from
+         * the first turn to the last one.
          */
         function read() {
             const box = list.getBoundingClientRect(), frame = screen.getBoundingClientRect(), beside = Math.abs(frame.width - box.width) > 2 || frame.height > window.innerHeight * 0.6;
-            const start = beside ? top : top + frame.height, room = window.innerHeight - start, way = box.height - room;
-            // A list that is lower than the screen has its turns while it crosses the middle of the screen.
-            const part = way > room * 0.25 ? clamp((start - box.top) / way, 0, 1) : clamp((window.innerHeight * 0.62 - box.top) / (box.height + window.innerHeight * 0.12), 0, 1);
-            const line = places[0].middle + (places[places.length - 1].middle - places[0].middle) * part;
+            const room = window.innerHeight - top, way = box.height - room;
+            const part = beside && way > room * 0.6 ? (top - box.top) / way : passed(box);
+            const line = places[0].middle + (places[places.length - 1].middle - places[0].middle) * clamp(part, 0, 1);
             let k = 0;
             places.forEach(function (place, i) { if (place.top <= line) k = i; });
             show(k);

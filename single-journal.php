@@ -405,9 +405,7 @@ if ( have_posts() ) :
 		$kicker      = function_exists( 'lunara_get_journal_kicker' )
 			? lunara_get_journal_kicker( $post_id )
 			: __( 'Journal', 'lunara-film' );
-		$signal_note = function_exists( 'lunara_get_journal_signal_note' )
-			? lunara_get_journal_signal_note( $post_id )
-			: '';
+		$signal_note = lunara_article_deck( $post_id );
 
 		$published    = get_the_date( 'F j, Y', $post_id );
 		$author_name  = get_the_author_meta( 'display_name', get_post_field( 'post_author', $post_id ) );

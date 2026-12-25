@@ -105,19 +105,34 @@ function lunara_headline_sentences( $text, $most ) {
 }
 
 /**
- * The lines under a headline: the excerpt that the author wrote, or the first sentences
- * of the text. They are always whole sentences.
+ * The words that an author wrote for a place, or their first whole sentences when they are too long for it or when a
+ * program cut them.
+ *
+ * @param string $html The words.
+ * @param int    $most The most letters.
+ * @return string
+ */
+function lunara_headline_lines( $html, $most ) {
+	$words = lunara_headline_words( $html );
+	$whole = (string) preg_replace( '/\s*(?:…|\.\.\.|\[…\])$/u', '', $words );
+	return $whole === $words && mb_strlen( $words ) <= $most ? $words : lunara_headline_sentences( $whole, $most );
+}
+
+/**
+ * The lines under a headline: the ones that also stand under the title of the article, the excerpt, or the start of the
+ * text. They are always whole sentences.
  *
  * @param WP_Post $post Article.
  * @return string
  */
 function lunara_headline_deck( $post ) {
-	$own = lunara_headline_words( $post->post_excerpt );
-	if ( '' !== $own && mb_strlen( $own ) <= LUNARA_HEADLINES_DECK && ! preg_match( '/(?:…|\.\.\.|\[…\])$/u', $own ) ) {
-		return $own;
+	foreach ( array( lunara_get_journal_field_value( $post->ID, 'journal_deck', '_lunara_journal_signal_note' ), $post->post_excerpt, lunara_headline_text( $post ) ) as $words ) {
+		$lines = lunara_headline_lines( $words, LUNARA_HEADLINES_DECK );
+		if ( '' !== $lines ) {
+			return $lines;
+		}
 	}
-	$text = '' !== $own ? lunara_headline_sentences( $own, LUNARA_HEADLINES_DECK ) : '';
-	return '' !== $text ? $text : lunara_headline_sentences( lunara_headline_text( $post ), LUNARA_HEADLINES_DECK );
+	return '';
 }
 
 /** @return string The paragraphs of an article as one plain text. */

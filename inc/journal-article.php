@@ -35,6 +35,18 @@ function lunara_article_art( $id ) {
 }
 
 /**
+ * The lines under the title of an article, as its editor wrote them.
+ *
+ * @param int $id Article.
+ * @return string '' without them, and when they are only the start of the text, because a reader reads that next.
+ */
+function lunara_article_deck( $id ) {
+	$note = lunara_get_journal_signal_note( $id );
+	$deck = lunara_headline_lines( $note, mb_strlen( $note ) );
+	return '' === $deck || 0 === mb_stripos( lunara_headline_text( get_post( $id ) ), $deck ) ? '' : $deck;
+}
+
+/**
  * The subjects of an article as one line of links.
  *
  * @param int $id Article.
