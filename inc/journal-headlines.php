@@ -43,7 +43,6 @@ function lunara_headline( $post ) {
 		'url'   => (string) get_permalink( $post ),
 		'date'  => (string) get_the_date( lunara_headline_year( $post, 'F j', 'F j, Y' ), $post ),
 		'day'   => (string) get_the_date( 'Y-m-d', $post ),
-		'stars' => '',
 	);
 	if ( 'review' === $post->post_type ) {
 		$score = lunara_get_review_display_meta( $id, '_lunara_score' );
@@ -57,6 +56,7 @@ function lunara_headline( $post ) {
 	}
 	return $line + array(
 		'notes' => lunara_headline_notes( $id ),
+		'stars' => '',
 		'deck'  => lunara_headline_deck( $post ),
 		'art'   => lunara_headline_art( $id ),
 	);

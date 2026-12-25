@@ -315,7 +315,7 @@
 	font: inherit;
 }
 
-.lunara-headlines-facts > time {
+.lunara-headlines-facts > :is(time, .lunara-stars) {
 	color: var(--lines-gold);
 }
 

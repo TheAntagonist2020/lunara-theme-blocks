@@ -153,6 +153,7 @@ if ( '--request' === ( $argv[1] ?? '' ) ) {
 	function post_class( $class ) { echo 'class="' . $class . '"'; }
 	function has_shortcode( $text, $name ) { return false !== strpos( $text, '[' . $name ); }
 	function add_shortcode() {}
+	function wp_print_inline_script_tag( $code, $with ) { echo '<script ' . key( $with ) . '="' . current( $with ) . '">' . strlen( $code ) . '</script>'; }
 	function wp_link_pages() {}
 	function get_the_tags( $id ) { return get_the_terms( $id, 'post_tag' ); }
 	function get_term_link( $term ) { return home_url( "/{$term->taxonomy}/{$term->slug}/" ); }
@@ -229,10 +230,13 @@ if ( '--request' === ( $argv[1] ?? '' ) ) {
 	require dirname( __DIR__ ) . '/inc/journal-stories.php';
 	require dirname( __DIR__ ) . '/inc/journal-article.php';
 
-	/** Build the stories first, as the scheduled event does. */
+	/** Build the stories first, as the scheduled event does, unless the site has its own. */
 	$built = static function ( $answer ) {
 		return static function ( ...$with ) use ( $answer ) {
 			$folder = $GLOBALS['site']['folder'];
+			if ( isset( $GLOBALS['site']['options'][ LUNARA_STORIES_OPTION ] ) && empty( $GLOBALS['site']['again'] ) ) {
+				return $answer( ...$with );
+			}
 			wp_mkdir_p( $folder . '/lunara-names' );
 			file_put_contents( $folder . '/lunara-names/names-1.json', json_encode( $GLOBALS['site']['names'] ) );
 			update_option( LUNARA_LIVE_NAMES_OPTION, array( 'format' => LUNARA_LIVE_NAMES_FORMAT, 'list' => 'names-1.json' ) );
@@ -262,14 +266,389 @@ if ( '--request' === ( $argv[1] ?? '' ) ) {
 		),
 		'archive'   => $built(
 			static function ( $story = '' ) {
-				$_GET['story']            = $story;
-				$GLOBALS['wp_query']      = (object) array( 'posts' => lunara_headlines_newest( 8 ) );
+				$_GET['story']       = $story;
+				$GLOBALS['wp_query'] = (object) array( 'posts' => lunara_headlines_newest( 8 ) );
 				ob_start();
 				require dirname( __DIR__ ) . '/archive-journal.php';
 				return ob_get_clean();
 			}
 		),
+		'end'       => $built( static fn( $id ) => lunara_render_journal_end( get_post( $id ) ) ),
+		'block'     => $built( static fn( $attrs ) => lunara_section_journal_headlines( $attrs ) ),
+		'choices'   => $built( static fn() => lunara_headlines_choices() ),
+		'title'     => $built(
+			static function ( $story ) {
+				$_GET['story'] = $story;
+				return lunara_stories_document_title( array( 'title' => 'Journal', 'site' => 'Lunara Film' ) )['title'];
+			}
+		),
+		// What a build stores, what stands in its file, and which files are there after it.
+		'build'     => $built(
+			static function () {
+				$state = lunara_stories_state();
+				$files = array_map( 'basename', glob( lunara_stories_folder()[0] . '/*' ) );
+				return array( $state, json_decode( file_get_contents( lunara_stories_folder()[0] . '/' . $state['list'] ), true ), $files );
+			}
+		),
+		'opens'     => static fn() => lunara_headlines_open_archive(),
+		'plans'     => static function ( ...$hooks ) {
+			foreach ( $hooks as $hook ) {
+				do_action( $hook );
+			}
+			return $GLOBALS['site']['planned'] ?? array();
+		},
+		'head'      => static function () {
+			ob_start();
+			do_action( 'wp_head' );
+			return array( $GLOBALS['assets'], ob_get_clean() );
+		},
+		'assets'    => static function () {
+			lunara_render_headlines( array( 'groups' => array( array( 'posts' => lunara_headlines_newest( 2 ) ) ) ) );
+			return $GLOBALS['assets'];
+		},
 	);
 	echo json_encode( $answers[ $question ]( ...$with ), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES );
 	exit;
 }
+
+/* --------------------------------------------------------------- The site ---- */
+
+/** An article of the Journal, as the editor and the database keep it. */
+function article( string $day, string $title, string $text, array $more = array() ): array {
+	return array( 'date' => $day . ' 09:30:00', 'title' => $title, 'text' => $text ) + $more;
+}
+
+/** The list of Live names (inc/live-names.php) for the articles and the reviews of the site. */
+function names( array $people, array $films, array $faces ): array {
+	$of = static function ( string $type ): array {
+		$posts = array_filter( $GLOBALS['site']['posts'], static fn( $post ) => ( $post['type'] ?? 'journal' ) === $type && ! isset( $post['status'], $post['password'] ) );
+		uasort( $posts, static fn( $a, $b ) => $b['date'] <=> $a['date'] );
+		return $posts;
+	};
+	list( $articles, $reviews ) = array( $of( 'journal' ), $of( 'review' ) );
+	$at   = static fn( array $ids, array $posts ) => array_values( array_filter( array_map( static fn( $id ) => array_search( $id, array_keys( $posts ), true ), $ids ), 'is_int' ) );
+	$list = array( 'reviews' => array(), 'articles' => array(), 'people' => array(), 'films' => array(), 'faces' => $faces );
+	foreach ( $articles as $id => $post ) {
+		$list['articles'][] = array( $post['title'], '/journal/article-' . $id . '/', substr( $post['date'], 0, 10 ) );
+	}
+	foreach ( $reviews as $id => $post ) {
+		$list['reviews'][] = array( $post['film'], $post['year'], 4, '/reviews/' . $post['slug'] . '/', '', '', '', $post['meta']['_lunara_imdb_title_id'] );
+	}
+	foreach ( $people as $name => list( $made, $told, $number ) ) {
+		$list['people'][ $name ] = array( $at( $made, $reviews ), array(), $at( $told, $articles ), '', $number, array() );
+	}
+	foreach ( $films as $number => list( $seen, $told, $title ) ) {
+		$list['films'][ $number ] = array( $at( $seen, $reviews ), array(), $at( $told, $articles ), array() ) + ( $title ? array( 4 => $title ) : array() );
+	}
+	return $list;
+}
+
+$folder          = sys_get_temp_dir() . '/lunara-headlines-' . getmypid();
+$GLOBALS['site'] = array(
+	'home'    => 'https://example.test',
+	'page'    => 'journal archive',
+	'today'   => '2026-12-25',
+	'folder'  => $folder,
+	'posts'   => array(
+		120 => article( '2026-12-20', 'Ada Coal Builds a "Harbor" in a Studio', '<p>The first tank of Ada Coal is full.</p>', array( 'picture' => 501, 'meta' => array( 'journal_deck' => 'She had 3 tanks, "no sea" and a plan. Nobody gets wet.' ), 'excerpt' => 'Another text.' ) ),
+		121 => article( '2026-12-10', "Coal's Next Film Has a Name", '<p>Ada Coal has a new film. It is a film about J. R. Holm and the sea.</p><p>It has no date.</p>' ),
+		122 => article( '2026-11-30', 'The Trailer for Amber Harbor Is Here', '<p>Two minutes of Amber Harbor, and no sea.</p>', array( 'excerpt' => 'Two minutes, and no sea.', 'meta' => array( '_lunara_trailer_url' => 'https://example.test/trailer' ), 'terms' => array( 'journal_topic' => array( 'Trailers' ), 'post_tag' => array( 'The sea' ) ) ) ),
+		123 => article( '2026-10-01', 'Björn Ek Says No to a Sequel', '<p>Björn Ek said no. He said it 2 times.</p>' ),
+		124 => article( '2026-09-03', 'A Quiet Week', '<p>Nobody came.</p>', array( 'excerpt' => 'The cinemas were empty. Nobody came to the sea and&hellip;' ) ),
+		125 => article( '2026-08-20', 'Coal Pictures Opens an Office', '<p>The company has nothing to do with Ada Coal.</p>' ),
+		126 => article( '2025-11-05', 'Old News From a Festival', '<p>It rained.</p>', array( 'picture' => 502 ) ),
+		127 => article( '2026-12-24', 'Ada Coal Writes a Draft', '<p>Ada Coal.</p>', array( 'status' => 'draft' ) ),
+		128 => article( '2026-12-23', 'Ada Coal Has a Secret', '<p>Ada Coal.</p>', array( 'password' => 'x' ) ),
+		130 => article( '2026-07-02', 'Sonny Vale Buys a Cinema', '<p>Sonny Vale buys it for his town.</p>' ),
+		131 => article( '2026-07-01', 'Sonny Finds a Home', '<p>The film Sonny has one. It opens in May.</p><p><img src="https://example.test/wp-content/uploads/icon.png"><img src="https://i0.wp.com/example.test/wp-content/uploads/sonny-inside.jpg?w=900"></p>' ),
+		201 => array( 'type' => 'review', 'film' => 'The Amber Harbor', 'year' => 2026, 'title' => 'The Amber Harbor &#8211; Salt', 'slug' => 'amber-harbor', 'date' => '2026-12-12 10:00:00', 'meta' => array( '_lunara_imdb_title_id' => 'tt1000001', '_lunara_score' => '4.5' ) ),
+		202 => array( 'type' => 'review', 'film' => 'Paper Street', 'year' => 2019, 'title' => 'Paper Street &#8211; Folds', 'slug' => 'paper-street', 'date' => '2026-06-01 10:00:00', 'meta' => array( '_lunara_imdb_title_id' => 'tt1000002', '_lunara_score' => '3' ) ),
+		203 => array( 'type' => 'review', 'film' => 'Sonny', 'year' => 2026, 'title' => 'Sonny &#8211; Alone', 'slug' => 'sonny', 'date' => '2026-07-20 10:00:00', 'meta' => array( '_lunara_imdb_title_id' => 'tt1000003', '_lunara_score' => '' ) ),
+	),
+	'uploads' => array( // File, width, height, fields.
+		501 => array( 'tank-wide.jpg', 2400, 1350, array( '_wp_attachment_image_alt' => 'A large tank in a studio' ) ),
+		502 => array( 'rain-tall.jpg', 1200, 1800 ),
+		503 => array( 'poster-small.jpg', 600, 900 ),
+	),
+	'stills'  => array( 201 => array( 'src' => 'https://image.tmdb.org/t/p/w1280/harbor-still.jpg', 'width' => 1920, 'height' => 1080 ) ),
+	'sizes'   => array( 'ada.jpg' => array( 800, 1200 ), 'bjorn.jpg' => array( 300, 450 ), 'icon.png' => array( 64, 64 ), 'sonny-inside.jpg' => array( 1600, 900 ) ),
+);
+$GLOBALS['site']['names'] = names(
+	array(
+		'Ada Coal' => array( array( 201, 202 ), array( 120, 121, 125 ), 'nm1' ),
+		'Björn Ek' => array( array(), array( 123 ), 'nm2' ),
+	),
+	array(
+		'tt1000001' => array( array( 201 ), array( 122 ), '' ),
+		'tt1000002' => array( array( 202 ), array(), '' ),
+		'tt1000003' => array( array( 203 ), array(), '' ),
+		'tt1000004' => array( array(), array( 123 ), 'A Sequel' ),
+	),
+	array( 'nm1' => 'https://i0.wp.com/example.test/wp-content/uploads/ada.jpg?fit=200%2C300&ssl=1', 'nm2' => 'https://example.test/wp-content/uploads/bjorn.jpg' )
+);
+
+/**
+ * Send a request.
+ *
+ * @return mixed What the question answers.
+ */
+function ask( string $question, ...$with ) {
+	$pipes   = array();
+	$process = proc_open( array( PHP_BINARY, __FILE__, '--request' ), array( array( 'pipe', 'r' ), array( 'pipe', 'w' ), array( 'pipe', 'w' ) ), $pipes );
+	fwrite( $pipes[0], (string) json_encode( array( $question, $with, $GLOBALS['site'] ) ) );
+	fclose( $pipes[0] );
+	$said   = (string) stream_get_contents( $pipes[1] );
+	$faults = (string) stream_get_contents( $pipes[2] );
+	proc_close( $process );
+	$answer = json_decode( $said, true );
+	if ( JSON_ERROR_NONE !== json_last_error() || '' !== $faults ) {
+		throw new RuntimeException( "{$question}: {$faults}{$said}" );
+	}
+	return $answer;
+}
+
+/** Ask with a change of the site that lasts for one question. */
+function ask_with( array $changes, string $question, ...$with ) {
+	$kept            = $GLOBALS['site'];
+	$GLOBALS['site'] = array_replace_recursive( $kept, $changes );
+	try {
+		return ask( $question, ...$with );
+	} finally {
+		$GLOBALS['site'] = $kept;
+	}
+}
+
+/* ---------------------------------------------------------------- Checks ---- */
+
+$checks = 0;
+function same( $actual, $expected, string $message ): void {
+	if ( $actual !== $expected ) {
+		throw new RuntimeException( $message . "\nExpected: " . var_export( $expected, true ) . "\nActual:   " . var_export( $actual, true ) );
+	}
+	++$GLOBALS['checks'];
+}
+function yes( bool $value, string $message ): void { same( $value, true, $message ); }
+
+/** Text or attributes for an XPath. */
+function find( string $html, string $path ): array {
+	$document = new DOMDocument();
+	@$document->loadHTML( '<?xml encoding="utf-8"?><body>' . $html ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- HTML5 tags are unknown to libxml.
+	$found = array();
+	foreach ( ( new DOMXPath( $document ) )->query( $path ) as $node ) {
+		$found[] = trim( (string) preg_replace( '/\s+/', ' ', $node->nodeValue ) );
+	}
+	return $found;
+}
+/** @return string A class that an element has, for find(). */
+function has( string $class ): string { return "contains(concat(' ', @class, ' '), ' {$class} ')"; }
+
+register_shutdown_function(
+	static function () use ( $folder ) {
+		foreach ( is_dir( $folder ) ? new RecursiveIteratorIterator( new RecursiveDirectoryIterator( $folder, FilesystemIterator::SKIP_DOTS ), RecursiveIteratorIterator::CHILD_FIRST ) : array() as $file ) {
+			$file->isDir() ? rmdir( $file->getPathname() ) : unlink( $file->getPathname() );
+		}
+		is_dir( $folder ) && rmdir( $folder );
+	}
+);
+
+$at = static fn( string $class ) => '//*[' . has( $class ) . ']';
+
+// 1. What a headline says.
+$line = static fn( $id, $part, $changes = array() ) => ask_with( $changes, 'headline', $id )[ $part ];
+$text = static fn( $meta, $excerpt, $body ) => $line( 124, 'deck', array( 'posts' => array( 124 => array( 'text' => $body, 'excerpt' => $excerpt, 'meta' => array( 'journal_deck' => $meta ) ) ) ) );
+same( array( $line( 120, 'title' ), $line( 121, 'title' ) ), array( 'Ada Coal Builds a “Harbor” in a Studio', 'Coal’s Next Film Has a Name' ), 'Its marks are those of a book' );
+same( array( $line( 120, 'date' ), $line( 126, 'date' ) ), array( 'December 20', 'November 5, 2025' ), 'Its date has the year only when that is another year' );
+same( $line( 120, 'date', array( 'today' => '2027-01-02' ) ), 'December 20, 2026', 'After New Year the articles of December have their year' );
+same( array( $line( 122, 'notes' ), $line( 124, 'notes' ), $line( 201, 'notes' ) ), array( array( 'Trailer' ), array(), array( 'Review' ) ), 'It says what waits behind it: a trailer, or a review' );
+same( find( $line( 201, 'stars' ), '//span/@aria-label' ), array( '4.5 out of 5 stars' ), 'A review has its stars' );
+same( $line( 203, 'stars' ), '', 'A review without stars has none' );
+same( $line( 120, 'deck' ), 'She had 3 tanks, “no sea” and a plan. Nobody gets wet.', 'Below it stand the lines that the article has under its title' );
+same( $line( 122, 'deck' ), 'Two minutes, and no sea.', 'Without them, its excerpt' );
+same( $line( 121, 'deck' ), 'Ada Coal has a new film. It is a film about J. R. Holm and the sea. It has no date.', 'Without both, the start of its text' );
+same( $line( 124, 'deck' ), 'The cinemas were empty.', 'Words that a program cut end with their last whole sentence' );
+$long = str_repeat( 'The film holds its quiet rooms for a long time. ', 6 );
+same( $text( $long, '', '' ), trim( str_repeat( 'The film holds its quiet rooms for a long time. ', 4 ) ), 'Lines that are too long for the place end with a whole sentence' );
+same( $text( 'A line that a program cut in its first sentence...', 'Mr. Vale met Dr. J. Holm at No. 5 St. James. “Good.” (Really.) 3 films…', '' ), 'Mr. Vale met Dr. J. Holm at No. 5 St. James. “Good.” (Really.)', 'A short form of a word does not end a sentence. Lines without one whole sentence make place for the next ones' );
+same( $text( '', '', '<p>It rained. Mr. ' . str_repeat( 'Vale and Mr. ', 40 ) . 'Holm stood there.</p>' ), 'It rained.', 'So the lines never stop at one' );
+same( $text( '', '', '<p>https://example.test/video</p><p>[lunara_trailer]</p><h2>Not this</h2><p>But <em>this</em>.</p>' ), 'But this.', 'An address, a short code and a heading are not its text' );
+same( $text( '', '', "First line.\n\nSecond line." ), 'First line. Second line.', 'A text without tags has its paragraphs too' );
+same( $text( '', '', '' ), '', 'An article without a word says nothing' );
+
+// 2. The picture that an editor gave it.
+$art    = static fn( $id, $changes = array() ) => array_intersect_key( $line( $id, 'art', $changes ), array_flip( array( 'src', 'x', 'y', 'zoom', 'whole' ) ) );
+$fields = static fn( $meta ) => array( 'posts' => array( 120 => array( 'meta' => $meta ) ) );
+$wide   = array( 'src' => 'https://example.test/wp-content/uploads/tank-wide.jpg', 'x' => .5, 'y' => .3, 'whole' => false, 'zoom' => 1 );
+same( $art( 120 ), $wide, 'It comes in its full size' );
+same( $art( 120, $fields( array( '_lunara_focal_x' => '50', '_lunara_focal_y' => '30' ) ) ), $wide, 'The middle that each save stores is not a choice' );
+same( $art( 120, $fields( array( '_lunara_focal_x' => '20', '_lunara_focal_y' => '70', '_lunara_image_zoom' => '150' ) ) ), array( 'src' => $wide['src'], 'x' => .2, 'y' => .7, 'whole' => false, 'zoom' => 1.5 ), 'The point and the size that an editor chose count' );
+$crop = array( 'src' => 'https://example.test/wp-content/uploads/tank-crop.jpg', 'x' => .5, 'y' => .3, 'whole' => false );
+same( $art( 120, $fields( array( '_lunara_image_framing_slots' => array( 'journal_hero' => array( 'crop_url' => $crop['src'], 'crop_width' => 1600, 'crop_height' => 900 ) ) ) ) ), $crop, 'A part that an editor cut out is the picture' );
+yes( $art( 120, $fields( array( '_lunara_image_fit' => 'contain' ) ) )['whole'], 'A picture that must not be cut stays whole' );
+
+// 3. A picture for an article that has none.
+list( $state, $looks, $files ) = ask( 'build' );
+same(
+	$state['pictures'],
+	array(
+		121 => array( 'https://example.test/wp-content/uploads/ada.jpg', 800, 1200, 'Ada Coal', 'face' ),
+		122 => array( 'https://image.tmdb.org/t/p/w1280/harbor-still.jpg', 1920, 1080, 'The Amber Harbor', 'film' ),
+		131 => array( 'https://example.test/wp-content/uploads/sonny-inside.jpg', 1600, 900, '', 'text' ),
+	),
+	'A headline that names a person has the portrait, one that names a film has its still, and a large picture in the text goes before both. A small portrait, a company and a first name bring nothing, and a picture of an editor stays'
+);
+same( array( $files, array_keys( $looks ) ), array( array( $state['list'] ), array( 120, 121, 122, 123, 124, 125, 130, 131, 126, 201, 203 ) ), 'One file has the picture of each article and of each review in a story, and nothing of a draft or of an article with a password' );
+yes( ! array_diff_key( $state, array_flip( array( 'format', 'stories', 'of', 'pictures', 'list' ) ) ), 'Only numbers and pictures are stored, so a new headline shows at once' );
+$known = array( 'options' => array( 'lunara_journal_stories' => $state ) );
+$last  = array( 'again' => true, 'posts' => array( 124 => array( 'excerpt' => 'Everybody came.' ) ) ) + $known;
+same( count( ask_with( $last, 'build' )[2] ), 2, 'After a change the file of before stays for the pages in a cache' );
+
+// 4. How a picture stands beside the words.
+$shape = static fn( $id, $changes = array() ) => find( ask_with( $changes + $known, 'headlines', array(), 9 ), '(//*[' . has( 'lunara-headlines-picture' ) . '])[' . ( 1 + array_search( $id, array( 120, 121, 122, 123, 124, 125, 130, 131, 126 ), true ) ) . ']/@class' )[0];
+same( $shape( 120 ), 'lunara-headlines-picture is-wide is-on is-near', 'A large wide picture fills the screen. The first one is there when the page opens' );
+same( array_map( $shape, array( 126, 121, 123 ) ), array( 'lunara-headlines-picture is-tall', 'lunara-headlines-picture is-face', 'lunara-headlines-picture is-words' ), 'An upright one has its whole height, a portrait of a list stands alone, and without a picture the words are there' );
+yes( false !== strpos( find( ask_with( $known, 'headlines', array(), 2 ), '(//img)[2]/@style' )[0], '--y:0.36' ), 'In a portrait the eyes stay in view' );
+same( $shape( 126, array( 'posts' => array( 126 => array( 'picture' => 503 ) ) ) ), 'lunara-headlines-picture is-print', 'A small one keeps its size' );
+same( $shape( 120, $fields( array( '_lunara_image_fit' => 'contain' ) ) ), 'lunara-headlines-picture is-print is-on is-near', 'One that must stay whole is not cut' );
+
+// 5. A list of headlines.
+$page   = ask_with( $known, 'headlines', array( 'first' => true, 'class' => 'is-page', 'slot' => 'grid' ), 9 );
+$images = $at( 'lunara-headlines-screen' ) . '/*[' . has( 'lunara-headlines-picture' ) . ']';
+$words  = $at( 'lunara-headlines-words' );
+same( find( $page, $words ), array( 'Ada Coal Builds a “Harbor” in a Studio', 'Coal’s Next Film Has a Name', 'The Trailer for Amber Harbor Is Here', 'Björn Ek Says No to a Sequel', 'A Quiet Week', 'Coal Pictures Opens an Office', 'Sonny Vale Buys a Cinema', 'Sonny Finds a Home', 'Old News From a Festival' ), 'Every headline is complete, and the newest is first' );
+same( array( count( find( $page, $images ) ), count( find( $page, '//ol/li[a]' ) ) ), array( 9, 9 ), 'Each has one link and one picture' );
+same( find( $page, '//li[' . has( 'is-on' ) . ']//h2' ), array( 'Ada Coal Builds a “Harbor” in a Studio' ), 'It opens on the first' );
+same( array( find( $page, '//img/@loading' ), find( $page, '//img/@fetchpriority' ), find( $page, '//img/@decoding' ) ), array( array( 'eager', 'lazy', 'lazy', 'lazy', 'lazy' ), array( 'high' ), array( 'sync', 'async', 'async', 'async', 'async' ) ), 'Only the first picture of a page comes at once, together with its words' );
+same( array_unique( find( $page, '//img/@alt' ) ), array( '' ), 'A picture says nothing more than the headline beside it' );
+same( array( find( $page, '(' . $images . ')[4]' ), count( find( $page, '(//li)[4]' . $at( 'lunara-headlines-deck' ) ) ) ), array( array( 'Björn Ek said no. He said it 2 times.' ), 0 ), 'Without a picture its first sentences stand in that place, and only there' );
+same( find( $page, '//section/@aria-label' ), array( 'Newest articles' ), 'A list without a heading has a name' );
+$named = ask_with( $known, 'headlines', array( 'groups' => array( array( 'title' => '', 'posts' => array() ) ) ) );
+same( $named, '', 'A list without an article is not there' );
+same( find( ask_with( $known, 'headlines', array(), 2 ), '//img/@loading' ), array( 'lazy', 'lazy' ), 'Further down on a page no picture comes at once' );
+
+// 6. The stories.
+same(
+	array( $state['stories'], $state['of'] ),
+	array(
+		array(
+			'ada-coal' => array( 'Ada Coal', array( 120, 121, 122 ), array( 201 ), 120 ),
+			'sonny'    => array( 'Sonny', array( 131 ), array( 203 ), 131 ),
+		),
+		array( 120 => 'ada-coal', 121 => 'ada-coal', 122 => 'ada-coal', 131 => 'sonny' ),
+	),
+	'A story has the articles whose headline names the person, the articles about the film, and its review. Not in it: a company with that name, a review of an older film, somebody whose first name is a film. One article alone is no story, and no story is there twice'
+);
+$found = static function ( array $people, array $films, array $posts = array() ): array {
+	$kept                     = $GLOBALS['site'];
+	$GLOBALS['site']['posts'] = array_replace_recursive( $kept['posts'], $posts );
+	$GLOBALS['site']['names'] = names( $people, $films, array() );
+	$stories                  = ask( 'stories' )['stories'];
+	$GLOBALS['site']          = $kept;
+	return array_map( static fn( $story ) => array_merge( $story[1], $story[2] ), $stories );
+};
+$harbor = array( 'tt1000001' => array( array( 201 ), array( 122 ), '' ) );
+same( $found( array( 'Ada Coal' => array( array( 201 ), array( 120 ), 'nm1' ) ), $harbor ), array( 'ada-coal' => array( 120, 122, 201 ) ), 'A last name alone counts only when the article has the whole name' );
+same( $found( array(), $harbor ), array( 'the-amber-harbor' => array( 122, 201 ) ), 'A film has its own story when nobody knows who made it' );
+$sonny = static fn( $body ) => $found( array(), array( 'tt1000003' => array( array( 203 ), array(), '' ) ), array( 131 => array( 'text' => $body ) ) );
+same( array( $sonny( '<p>Sonny opens in May. Sonny has no star.</p>' ), $sonny( '<p>Sonny opens in May. Sonny is what a sonny is.</p>' ), $sonny( '<p>Sonny Vale is there. Sonny Vale is not.</p>' ) ), array( array( 'sonny' => array( 131, 203 ) ), array(), array() ), 'A title of one word counts when the text has it alone and never without its capital' );
+
+// 7. The parts of a story on a page.
+$parts = static fn( $changes, ...$with ) => array_column( ask_with( $changes + $known, 'parts', ...$with ), 'ID' );
+same( $parts( array(), 'ada-coal' ), array( 122, 121, 201, 120 ), 'They stand in the order of time' );
+same( $parts( array( 'posts' => array( 121 => array( 'status' => 'draft' ), 201 => array( 'password' => 'x' ) ) ), 'ada-coal' ), array( 122, 120 ), 'A part that went offline is not there, also before the next build' );
+same( $parts( array( 'posts' => array( 131 => array( 'status' => 'draft' ) ) ), 'sonny' ), array(), 'A story with one part left is not there' );
+$many = array();
+for ( $n = 0; $n < 12; $n++ ) {
+	$many[ 300 + $n ] = article( sprintf( '2026-05-%02d', 28 - $n ), "Part {$n}", '' );
+}
+$saga = array_replace_recursive( $known, array( 'posts' => $many, 'options' => array( 'lunara_journal_stories' => array( 'stories' => array( 'saga' => array( 'Saga', array_keys( $many ), array(), 300 ) ) ) ) ) );
+same( array_column( ask_with( $saga, 'parts', 'saga' ), 'ID' ), array( 307, 306, 305, 304, 303, 302, 301, 300 ), 'A long story has its 8 newest parts' );
+same( array_column( ask_with( $saga, 'parts', 'saga', 311 ), 'ID' ), array( 311, 306, 305, 304, 303, 302, 301, 300 ), 'The article that is open is always one of them' );
+
+// 8. Every headline.
+$index = ask_with( $known, 'index' );
+same( find( $index, '//details/summary' ), array( 'December2', 'November1', 'October1', 'September1', 'August1', 'July2', 'November 20251' ), 'They stand by month, with the year when that is another one' );
+same( array( find( $index, '(//h2)[2]' ), count( find( $index, '//details//li/a[@href]' ) ), count( find( $index, '//details[@open]' ) ) ), array( array( 'All 9 headlines' ), 9, 7 ), 'All are there, and the newest 20 are open' );
+same( array( find( $index, '(//h2)[1]' ), find( $index, '//ul/li/a' ), find( $index, '//ul/li/a/@href' ), find( $index, '//ul/li/a/@data-look' ) ), array( array( 'Follow a story' ), array( 'Ada Coal 4' ), array( 'https://example.test/journal/?story=ada-coal' ), array( '120' ) ), 'A story with 3 parts or more has its name there, with an address and a picture' );
+same( array( find( $index, '//section/@data-looks' ), find( $index, '//form/@action' ), find( $index, '//form//input/@name' ), find( $index, '//form//input[@type="hidden"]/@value' ) ), array( array( 'https://example.test/wp-content/uploads/lunara-journal/' . $state['list'] ), array( 'https://example.test/' ), array( 's', 'post_type' ), array( 'journal' ) ), 'It knows its pictures, and its search is the one of the site for a reader without the script' );
+same( find( ask_with( $known, 'index', 'ada-coal' ), '//h2' ), array( 'All 9 headlines' ), 'The page of a story does not offer that story' );
+same( find( ask_with( array( 'options' => array( 'lunara_journal_stories' => array( 'format' => 0 ) ) ), 'index' ), '//h2' ), array( 'All 9 headlines' ), 'Before the first build the headlines are there without the stories' );
+$long = $known;
+for ( $n = 0; $n < 20; $n++ ) {
+	$long['posts'][ 400 + $n ] = article( sprintf( '2026-%02d-10', 1 + $n % 6 ), "More {$n}", '' );
+
+	$long['options']['lunara_journal_stories']['stories'][ "name-{$n}" ] = array( "Name {$n}", array( 120, 121, 122 ), array(), 120 );
+}
+$index = ask_with( $long, 'index' );
+same( array( count( find( $index, '//ul[1][not(ancestor::details)]/li' ) ), count( find( $index, '//details[summary="Older stories"]//li' ) ) ), array( 12, 9 ), 'After 12 names the older ones wait for a tap' );
+same( find( $index, '//details[' . has( 'lunara-index-month' ) . '][not(@open)]/summary/h3' ), array( 'February', 'January', 'November 2025' ), 'A month after the first 20 headlines waits for a tap' );
+
+// 9. The page of the Journal.
+$page = ask_with( $known, 'archive' );
+same( array( count( find( $page, '//h1' ) ), find( $page, '//section/@class' ) ), array( 1, array( 'lunara-headlines is-page lunara-journal-list', 'lunara-headlines is-index is-page' ) ), 'It has one title, the newest headlines, and every headline' );
+same( find( ask_with( $known + array( 'archive' => array( 'section_visibility' => array( 'hero' => false ) ) ), 'archive' ), '//h1/@class' ), array( 'screen-reader-text' ), 'When Site Studio hides the title, a screen reader still has it' );
+$story = ask_with( $known, 'archive', 'ada-coal' );
+same( array( find( $story, '//h1[not(' . has( 'lunara-archive-hero-title' ) . ')]' ), find( $story, $at( 'lunara-headlines-note' ) ), find( $story, '//ol[' . has( 'is-thread' ) . ']/li//time' ), find( $story, '(//li)[3]' . $at( 'lunara-headlines-facts' ) ) ), array( array( 'Ada Coal' ), array( 'From November 30 to December 20' ), array( 'November 30', 'December 10', 'December 12', 'December 20' ), array( 'December 12Review★★★★½' ) ), 'A story has its page: a name, its days, and its parts from the first to the last' );
+same( ask_with( $known, 'archive', 'nobody' ), $page, 'An address with another word is the Journal page' );
+same( array( ask_with( $known, 'title', 'ada-coal' ), ask_with( $known, 'title', '' ) ), array( 'Ada Coal – Journal', 'Journal' ), 'The browser shows the name of the story' );
+same(
+	array( ask( 'opens' ), ask_with( array( 'paged' => 2 ), 'opens' ), ask_with( array( 'sort' => 'date_asc' ), 'opens' ), ask_with( array( 'page' => 'review archive' ), 'opens' ), ask_with( array( 'canvas' => array( 'journal' => 900 ), 'posts' => array( 900 => article( '2026-01-01', '', '<!-- wp:lunara/journal-headlines /-->' ) + array( 'type' => 'page' ) ) ), 'opens' ) ),
+	array( true, false, false, false, false ),
+	'Page 2, another order and other archives keep their cards. Headlines that an editor put on the page do not come twice'
+);
+
+// 10. The list on Home.
+$home = ask_with( $known, 'home' );
+same( array( find( $home, '//h2' ), count( find( $home, '//h3' ) ), find( $home, $at( 'lunara-headlines-more' ) ), find( $home, $at( 'lunara-headlines-more' ) . '/a/@href' ) ), array( array( 'Fresh movement from the Lunara Film Journal' ), 5, array( 'Open the Journal' ), array( 'https://example.test/journal/' ) ), 'It has a title, 5 headlines, and the way to the Journal' );
+same( find( $home, '//section/@class' ), array( 'lunara-headlines is-home lunara-home-section lunara-home-slot-dispatch' ), 'It stands in the place that the order of Home knows' );
+$title = static fn( $words ) => find( ask_with( $known + array( 'mods' => array( 'lunara_home_dispatch_heading' => $words ) ), 'home' ), '//h2' )[0];
+same( array( $title( 'From the desk' ), $title( 'News, Reactions, and the Lunara Journal' ) ), array( 'From the desk', 'Fresh movement from the Lunara Film Journal' ), 'An editor can give it another title. The first default of that setting has an old name' );
+$studio = static fn( $more ) => ask_with( $known + array( 'top' => 120, 'studio' => $more + array( 'adopted' => true, 'mode' => 'auto', 'heading' => '', 'slides' => array() ) ), 'home' );
+yes( ! in_array( 'Ada Coal Builds a “Harbor” in a Studio', find( $studio( array() ), '//h3' ), true ), 'The article at the top of Home is not in the list again' );
+$slide = array( 'post_id' => 124, 'headline' => 'A week, "quiet"', 'kicker' => 'Essay', 'excerpt' => '', 'image_id' => 501, 'focal_x' => 20, 'focal_y' => 70, 'zoom' => 150, 'fit' => 'cover' );
+$own   = $studio( array( 'mode' => 'manual', 'heading' => 'Chosen', 'slides' => array( $slide, array( 'post_id' => 120, 'headline' => '', 'kicker' => '', 'image_id' => 0 ) + $slide ) ) );
+same( array( find( $own, '//h2' ), find( $own, '//h3' ), find( $own, '(//li)[1]' . $at( 'lunara-headlines-facts' ) ), find( $own, '(//li)[1]/a/@href' ) ), array( array( 'Chosen' ), array( 'A week, “quiet”', 'Ada Coal Builds a “Harbor” in a Studio' ), array( 'September 3Essay' ), array( 'https://example.test/journal/article-124/' ) ), 'In Carousel Studio an editor chooses the articles, their order and their words' );
+yes( 2 === substr_count( $own, '--x:0.2;--y:0.7;--zoom:1.5;transform-origin:20% 70%' ), 'And the point of view and the size of their pictures' );
+
+// 11. The page of an article.
+$read = static fn( $id, $changes = array() ) => ask_with( array( 'page' => $id ) + $changes + $known, 'article' );
+$open = '//section[' . has( 'lunara-journal-opening' ) . ']';
+$page = $read( 122 );
+same( array( find( $page, '//h1' ), find( $page, $open . '//img/@alt' ), find( $page, $open . '//img/@fetchpriority' ), find( $page, $open . '/@class' ) ), array( array( 'The Trailer for Amber Harbor Is Here' ), array( 'The Amber Harbor' ), array( 'high' ), array( 'lunara-headlines lunara-journal-opening is-wide' ) ), 'It opens with its picture, and says what that shows' );
+same( find( $page, $open . '//img/@srcset' ), find( ask_with( $known, 'headlines', array(), 3 ), '(//img)[3]/@srcset' ), 'That is the picture of its headline' );
+same( find( $read( 120 ), $open . '//img/@alt' ), array( 'A large tank in a studio' ), 'The picture of an editor has the words of the library' );
+$signal = $open . $at( 'lunara-journal-single-signal' );
+same( array( find( $read( 120 ), $signal ), find( $read( 124, array( 'posts' => array( 124 => array( 'meta' => array( 'journal_deck' => 'Nobody came.' ) ) ) ) ), $signal ) ), array( array( 'She had 3 tanks, “no sea” and a plan. Nobody gets wet.' ), array() ), 'Its lines stand under the title, unless they are only the start of the text' );
+same( array( find( $read( 131 ), $open . '/@class' ), count( find( $read( 131 ), $open . '//img' ) ) ), array( array( 'lunara-headlines lunara-journal-opening is-words' ), 0 ), 'A picture that stands in the text does not come twice' );
+$trailer = $read( 122, array( 'posts' => array( 122 => array( 'meta' => array( '_lunara_trailer_placement' => 'replace_hero' ) ) ) ) );
+same( array( find( $trailer, $open . '/@class' ), count( find( $trailer, $open . '//img' ) ), count( find( $trailer, $open . $at( 'lunara-trailer-module' ) ) ) ), array( array( 'lunara-headlines lunara-journal-opening is-trailer' ), 0, 1 ), 'A trailer that an editor put at the top stands in the place of the picture' );
+same( find( $page, '//nav//a/@href' ), array( 'https://example.test/journal_topic/trailers/', 'https://example.test/post_tag/the-sea/' ), 'Its subjects are links' );
+$chosen = static fn( $mods, $id = 122 ) => find( $read( $id, array( 'mods' => $mods ) ), $open . '//figure/@class | ' . $open . '//img/@style' );
+yes( false !== strpos( $chosen( array( 'lunara_journal_single_image_fit' => 'contain' ) )[0], 'is-print' ), 'Site Studio can show every picture whole' );
+yes( false !== strpos( $chosen( array( 'lunara_journal_single_image_position_x' => 20, 'lunara_journal_single_image_position_y' => 80 ) )[1], '--x:0.2;--y:0.8' ), 'And it can move the point of view' );
+yes( false !== strpos( find( $read( 120, array_replace_recursive( $fields( array( '_lunara_focal_x' => '10', '_lunara_focal_y' => '60' ) ), array( 'mods' => array( 'lunara_journal_single_image_position_x' => 20 ) ) ) ), $open . '//img/@style' )[0], '--x:0.1;--y:0.6' ), 'The point of the article itself wins' );
+
+// 12. The end of an article.
+$end = ask_with( $known, 'end', 122 );
+same( array( find( $end, '//h2' ), find( $end, '//ol[1]/li//h3' ), find( $end, '//ol[2]/li//h3' ) ), array( array( 'The story so far', 'Keep reading' ), array( 'The Trailer for Amber Harbor Is Here', 'Coal’s Next Film Has a Name', 'The Amber Harbor – Salt', 'Ada Coal Builds a “Harbor” in a Studio' ), array( 'Björn Ek Says No to a Sequel', 'A Quiet Week', 'Coal Pictures Opens an Office' ) ), 'It has the story, and then the 3 articles before this one that are not in it' );
+same( array( find( $end, '//*[@aria-current="page"]//h3' ), count( find( $end, '//ol[1]//a' ) ), find( $end, '//*[@aria-current="page"]/*[' . has( 'lunara-headlines-facts' ) . ']/span' ) ), array( array( 'The Trailer for Amber Harbor Is Here' ), 3, array( 'You are here' ) ), 'In the story the reader sees where this article stands' );
+same( find( ask_with( $known, 'end', 120 ), '//ol[2]/li//h3' ), array( 'Björn Ek Says No to a Sequel', 'A Quiet Week', 'Coal Pictures Opens an Office' ), 'What the story has does not come again' );
+same( array( find( ask_with( $known, 'end', 126 ), '//h2' ), find( ask_with( $known, 'end', 126 ), '//h3' ) ), array( array( 'Keep reading' ), array( 'Ada Coal Builds a “Harbor” in a Studio', 'Coal’s Next Film Has a Name', 'The Trailer for Amber Harbor Is Here' ) ), 'After the oldest article the newest ones follow' );
+
+// 13. The block.
+$block = static fn( $attrs ) => ask_with( $known, 'block', $attrs );
+same( array( find( $block( array() ), '//h2' ), count( find( $block( array() ), '//li' ) ) ), array( array( 'New in the Journal' ), 5 ), 'It shows the newest articles' );
+same( array( find( $block( array( 'story' => 'ada-coal' ) ), '//h2' ), count( find( $block( array( 'story' => 'ada-coal' ) ), '//ol[' . has( 'is-thread' ) . ']/li' ) ), find( $block( array( 'story' => 'ada-coal', 'title' => 'The harbor' ) ), '//h2' ) ), array( array( 'Ada Coal' ), 4, array( 'The harbor' ) ), 'Or one story, with a title of its own' );
+same( find( $block( array( 'story' => 'nobody' ) ), '//h2' ), array( 'New in the Journal' ), 'A story that is not there any more makes place for the newest articles' );
+same( ask_with( $known, 'choices' ), array( '' => 'The newest articles', 'ada-coal' => 'Ada Coal (4 parts)', 'sonny' => 'Sonny (2 parts)' ), 'An editor chooses it by name' );
+
+// 14. Its files on a page, and the time of a build.
+$head = static fn( $changes ) => ask_with( $changes, 'head' );
+$with = static fn( $changes ) => array( $head( $changes )[0], count( find( $head( $changes )[1], '//script[@data-jetpack-boost="ignore"]' ) ), find( $head( $changes )[1], '//link[@rel="expect"]/@href' ) );
+same( array( $with( array() ), $with( array( 'page' => 'home' ) ), $with( array( 'page' => 122 ) ) ), array( array( array( 'lunara-headlines in the head' ), 1, array() ), array( array( 'lunara-headlines in the head' ), 1, array() ), array( array( 'lunara-headlines in the head' ), 1, array( '#lunara-journal-opening' ) ) ), 'The Journal, Home and an article have the styles in the head, and an article shows when its first words are there' );
+same( array( $with( array( 'paged' => 2 ) ), $with( array( 'page' => 201 ) ) ), array( array( array(), 0, array() ), array( array(), 0, array() ) ), 'A page without headlines has nothing of them' );
+same( $with( array( 'page' => 201, 'posts' => array( 201 => array( 'text' => '<!-- wp:lunara/journal-headlines {"story":"ada-coal"} /-->' ) ) ) )[0], array( 'lunara-headlines in the head' ), 'A page with the block has them' );
+same( ask( 'assets' ), array( 'lunara-headlines style', 'lunara-headlines script after lunara-page-lifecycle', 'lunara-headlines strategy defer' ), 'The script comes when headlines are printed' );
+$names = array( 'options' => array( 'lunara_live_names' => array( 'format' => 1, 'list' => 'names-1.json' ) ) );
+same( array( ask( 'plans', 'lunara_live_names_build' ), ask_with( $names, 'plans', 'init', 'init' ), ask( 'plans', 'init' ), ask_with( array_replace_recursive( $names, $known ), 'plans', 'init' ), ask_with( array_replace_recursive( $names, $known, array( 'options' => array( 'lunara_journal_stories' => array( 'format' => 0 ) ) ) ), 'plans', 'init' ) ), array( array( 'lunara_journal_stories_build' ), array( 'lunara_journal_stories_build' ), array(), array(), array( 'lunara_journal_stories_build' ) ), 'The stories are found again after each new list of names, and once when there are none yet, or only some of an older form' );
+
+echo "journal-headlines-runtime: {$checks} checks passed.\n";

@@ -239,8 +239,8 @@ function lunara_stories_find( $articles, $reviews, $list ) {
 		$names = $told( $person[2] );
 		$ids   = array();
 		foreach ( $heads as $id => $head ) {
-			// A last name alone counts when the article has the whole name, unless it is a company. "Koreeda" is Kore-eda.
-			if ( false !== strpos( $head, $full ) || ( '' !== $last && in_array( $id, $names, true ) && preg_match( "/ (?:{$last}|" . str_replace( ' ', '', $last ) . ') (?!(?:animation|company|entertainment|pictures|studios?) )/', $head ) ) ) {
+			// A last name alone counts when the article has the whole name, unless it is a company.
+			if ( false !== strpos( $head, $full ) || ( '' !== $last && in_array( $id, $names, true ) && preg_match( "/ {$last} (?!(?:animation|company|entertainment|pictures|studios?) )/", $head ) ) ) {
 				$ids[ $id ] = $id;
 			}
 		}
