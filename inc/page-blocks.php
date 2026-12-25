@@ -300,7 +300,7 @@ function lunara_page_block_specs() {
 		),
 		'lunara/journal-archive'        => array(
 			'title'       => __( 'Journal: The Archive', 'lunara-film' ),
-			'description' => __( 'Every Journal entry, with filters, sorting and page numbers.', 'lunara-film' ),
+			'description' => __( 'The newest headlines, the stories and every Journal article. Its other lists have filters, sorting and page numbers.', 'lunara-film' ),
 			'icon'        => 'editor-ul',
 			'render'      => 'lunara_section_journal_archive',
 			'group'       => 'journal',

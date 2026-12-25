@@ -364,13 +364,16 @@
 
 /* ---- Home has a width and a frame for its sections. The headlines go on to the sides of the screen ---- */
 
-body.home .lunara-front-page > .lunara-headlines.lunara-home-section[data-lunara-headlines] { /* Also on a panel, which has a space and lines of its own. */
+body.home .lunara-front-page .lunara-headlines.lunara-home-section[data-lunara-headlines] {
 	display: block;
 	width: 100vw !important;
 	max-width: none !important;
 	margin: 0 calc(50% - 50vw) !important;
-	padding: 0 !important;
 	border: 0 !important;
+}
+
+body.home .lunara-front-page > .lunara-headlines.lunara-home-section[data-lunara-headlines] { /* Also on a panel, which has a space and lines of its own. */
+	padding: 0 !important;
 	background: var(--lines-ground) !important;
 }
 

@@ -91,6 +91,9 @@ function lunara_preload_journal_archive_label_font() {
     if ( is_admin() || is_feed() || ! $is_journal_archive || ! function_exists( 'lunara_journal_archive_uses_tiempos_label_face' ) || ! lunara_journal_archive_uses_tiempos_label_face() ) {
         return;
     }
+    if ( function_exists( 'lunara_headlines_open_archive' ) && lunara_headlines_open_archive() && empty( lunara_journal_archive_studio_get_public_config()['gallery']['items'] ) ) {
+        return; // The first page of the Journal has such labels only in its gallery.
+    }
 
     printf(
         '<link rel="preload" href="%s" as="font" type="font/woff2" crossorigin />' . "\n",

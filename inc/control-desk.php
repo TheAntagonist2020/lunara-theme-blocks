@@ -14217,7 +14217,7 @@ function lunara_control_desk_render_journal_lead_curator() {
         <div class="lunara-control-desk-panel-header">
             <p class="lunara-control-desk-kicker"><?php esc_html_e( 'Curated Lead', 'lunara-film' ); ?></p>
             <h2><?php esc_html_e( 'Choose the Journal file that deserves the front door', 'lunara-film' ); ?></h2>
-            <p class="lunara-control-desk-intro"><?php esc_html_e( 'This controls the first card in the homepage Journal lane and the default Journal archive. It does not edit the post itself.', 'lunara-film' ); ?></p>
+            <p class="lunara-control-desk-intro"><?php esc_html_e( 'This controls the first headline in the homepage Journal section and on the Journal page. It does not edit the post itself.', 'lunara-film' ); ?></p>
         </div>
 
         <div class="lunara-control-desk-lead-grid">

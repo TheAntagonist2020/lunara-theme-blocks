@@ -492,7 +492,7 @@ function lunara_headlines_open_archive() {
 
 /** @return bool Whether the page that starts now shows headlines, so that their stylesheet is in the head. */
 function lunara_headlines_are_on_page() {
-	if ( is_front_page() || is_singular( 'journal' ) || lunara_headlines_open_archive() ) {
+	if ( is_singular( 'journal' ) || lunara_headlines_open_archive() || ( is_front_page() && ( lunara_home_uses_block_composition() || lunara_home_section_is_enabled( 'dispatch' ) ) ) ) {
 		return true;
 	}
 	$post = is_singular() ? get_queried_object() : null;

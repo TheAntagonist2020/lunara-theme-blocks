@@ -14,8 +14,8 @@
  *      explicitly defeating lunara-shell-non-portal.css's (0,8,2) link !important).
  *   4. The headlines of the Journal beside their picture, Horizontal 4-Up Widescreen
  *      Debrief Marquee + interactive 3-film spotlighting, pause-on-hover Story Reel,
- *      live Oscars search typeahead & Head-to-Head switcher, and LunaraApp Swup
- *      lifecycle churn.
+ *      live Oscars search typeahead & Head-to-Head switcher, [data-lunara-framed="1"]
+ *      per-slot focal-point authority, and LunaraApp Swup lifecycle churn.
  */
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -354,6 +354,14 @@ function contrastEvaluatorScript() {
 		});
 		check(progress === 'none', 'prefers-reduced-motion hides reading progress animation', progress);
 		await rmCtx.close();
+
+		// 4. The point and the fit that an editor saved for one picture, against the !important values that a page gives to all its pictures.
+		const framePage = await browser.newPage();
+		await framePage.setContent(`<!doctype html><html><head><style>${reviewCssStack}</style></head><body class="post-type-archive-review" style="--lunara-review-archive-image-focus:50% 20%"><div class="lunara-review-grid"><img class="lunara-review-grid-poster" data-lunara-framed="1" style="--lunara-focal-x:18%;--lunara-focal-y:74%;--lunara-image-fit:contain" src="${svgData(1200, 800)}" alt=""><img class="lunara-review-grid-poster" src="${svgData(1200, 800)}" alt=""></div></body></html>`, { waitUntil: 'load' });
+		const framing = await framePage.evaluate(() => [...document.querySelectorAll('.lunara-review-grid-poster')].map(img => { const looks = getComputedStyle(img); return `${looks.objectPosition} ${looks.objectFit}`; }));
+		check(framing[0] === '18% 74% contain', 'Per-slot [data-lunara-framed="1"] beats the !important defaults of its page', framing);
+		check(framing[1] === '50% 20% cover', 'A review picture without a framing of its own keeps the defaults', framing);
+		await framePage.close();
 
 		console.log(`Editorial Cinema Overhaul 3.4.0 browser runtime passed: ${checks} checks.`);
 	} finally {

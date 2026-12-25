@@ -103,6 +103,8 @@ if ( '--request' === ( $argv[1] ?? '' ) ) {
 	function is_singular( $type = '' ) { return is_int( $GLOBALS['site']['page'] ) && in_array( $type, array( '', get_post_type( $GLOBALS['site']['page'] ) ), true ); }
 	function is_front_page() { return 'home' === $GLOBALS['site']['page']; }
 	function is_admin() { return ! empty( $GLOBALS['site']['admin'] ); }
+	function is_feed() { return false; }
+	function sanitize_hex_color( $color ) { return preg_match( '/^#([0-9a-f]{3}){1,2}$/i', $color ) ? $color : null; }
 	function has_block( $name, $post ) { return false !== strpos( get_post( $post )->post_content, "<!-- wp:{$name} " ); }
 	function wp_unique_id( $prefix ) { static $count = 0; return $prefix . ++$count; }
 	function wp_style_is( $name ) { return false; }
@@ -168,6 +170,9 @@ if ( '--request' === ( $argv[1] ?? '' ) ) {
 	function lunara_render_trailer_module( $id ) { return '<div class="lunara-trailer-module"></div>'; }
 	function lunara_journal_should_show_public_credit() { return ! empty( $GLOBALS['site']['credit'] ); }
 	function lunara_get_post_reading_time() { return '3 min read'; }
+	function lunara_home_section_is_enabled( $slug, $default = true ) { return $GLOBALS['site']['sections'][ $slug ] ?? $default; }
+	function lunara_home_uses_block_composition() { return ! empty( $GLOBALS['site']['home blocks'] ); }
+	function lunara_journal_archive_uses_tiempos_label_face() { return true; }
 	function lunara_resolve_theme_asset( $file ) { return array( 'path' => dirname( __DIR__ ) . '/' . $file, 'uri' => home_url( '/wp-content/themes/lunara/' . $file ) ); }
 	function lunara_theme_asset_version( $path ) { return '1'; }
 	function lunara_print_cacheable_stylesheet( $name ) { $GLOBALS['assets'][] = "{$name} in the head"; }
@@ -301,6 +306,10 @@ if ( '--request' === ( $argv[1] ?? '' ) ) {
 			}
 		),
 		'opens'     => static fn() => lunara_headlines_open_archive(),
+		'tone'      => static function () { // The colors of the sections of Home, as the Customizer saves them.
+			require dirname( __DIR__ ) . '/inc/editorial-surfaces-customizer.php';
+			return lunara_build_editorial_surface_css();
+		},
 		'plans'     => static function ( ...$hooks ) {
 			foreach ( $hooks as $hook ) {
 				do_action( $hook );
@@ -311,6 +320,14 @@ if ( '--request' === ( $argv[1] ?? '' ) ) {
 			ob_start();
 			do_action( 'wp_head' );
 			return array( $GLOBALS['assets'], ob_get_clean() );
+		},
+		// The font of the small labels, which the browser gets before it needs it.
+		'font'      => static function () {
+			preg_match( '/^function lunara_preload_journal_archive_label_font\(.*?^}/ms', file_get_contents( dirname( __DIR__ ) . '/inc/frontend.php' ), $code );
+			eval( $code[0] ); // phpcs:ignore Squiz.PHP.Eval.Discouraged -- one function of a large file.
+			ob_start();
+			lunara_preload_journal_archive_label_font();
+			return find( ob_get_clean(), '//link[@rel="preload"]/@as' );
 		},
 		'editor'    => static function () {
 			do_action( 'enqueue_block_assets' );
@@ -472,17 +489,19 @@ if ( '--fixture' === ( $argv[1] ?? '' ) ) {
 		'/'                        => array( 'home page', '<div id="primary" class="site-main lunara-front-page"><section class="lunara-home-section around">' . str_repeat( $paragraph, 5 ) . '</section>' . ask( 'home' ) . '<section class="lunara-home-section around">' . str_repeat( $paragraph, 5 ) . '</section></div>' ),
 		'/journal/'                => array( 'archive post-type-archive post-type-archive-journal', ask( 'archive' ) ),
 		'/journal/?story=ada-coal' => array( 'archive post-type-archive post-type-archive-journal', ask( 'archive', 'ada-coal' ) ),
+		'/a-home/'                 => array( 'home page', '<div id="primary" class="site-main lunara-front-page"><div class="lunara-canvas-block" data-lunara-canvas-surface="ivory" data-lunara-canvas-padding="spacious" style="--lunara-canvas-bg:#f3ede2;--lunara-canvas-heading:#111827;--lunara-canvas-body:#1f2937;--lunara-canvas-accent:#7c6122">' . ask( 'home' ) . '</div></div>' ),
 		'/a-page/'                 => array( 'wp-singular page', '<div id="primary" class="entry-content">' . $blank . ask( 'block', array( 'story' => 'ada-coal' ) ) . $blank . '</div>' ),
 		'/reviews/amber-harbor/'   => array( 'wp-singular single single-review', '<div id="primary"><h1>The Amber Harbor</h1>' . $blank . '</div>' ),
 	);
 	foreach ( array( 120, 121, 122, 124, 126, 131, 140, 142, 145 ) as $id ) {
 		$pages[ "/journal/article-{$id}/" ] = array( 'wp-singular single single-journal', ask_with( array( 'page' => $id, 'credit' => 145 === $id ), 'article' ) );
 	}
+	$tones = array_map( static fn( $tone ) => ask_with( array( 'mods' => array( 'lunara_home_surface_journal_headlines' => $tone ) ), 'tone' ), array( 'dark' => 'dark', 'ivory' => 'ivory' ) );
 	$named = array();
 	foreach ( $GLOBALS['site']['uploads'] as $id => $upload ) {
 		$named[ $upload[0] ] = array( $upload[1], $upload[2], $points[ $id ][0], $points[ $id ][1] );
 	}
-	echo json_encode( array( 'pages' => $pages, 'pictures' => $named + array( 'ada.jpg' => array( 800, 1200, .5, .36 ), 'harbor-still.jpg' => array( 1920, 1080, .5, .3 ), 'sonny-inside.jpg' => array( 1600, 900, .5, .3 ) ), 'looks' => array( '/wp-content/uploads/lunara-journal/' . $state['list'], $looks ) ) );
+	echo json_encode( array( 'pages' => $pages, 'pictures' => $named + array( 'ada.jpg' => array( 800, 1200, .5, .36 ), 'harbor-still.jpg' => array( 1920, 1080, .5, .3 ), 'sonny-inside.jpg' => array( 1600, 900, .5, .3 ) ), 'looks' => array( '/wp-content/uploads/lunara-journal/' . $state['list'], $looks ), 'tones' => $tones ) );
 	exit;
 }
 
@@ -777,7 +796,11 @@ $head = static fn( $changes ) => ask_with( $changes, 'head' );
 $with = static fn( $changes ) => array( $head( $changes )[0], count( find( $head( $changes )[1], '//script[@data-jetpack-boost="ignore"]' ) ), find( $head( $changes )[1], '//link[@rel="expect"]/@href' ) );
 same( array( $with( array() ), $with( array( 'page' => 'home' ) ), $with( array( 'page' => 122 ) ) ), array( array( array( 'lunara-headlines in the head' ), 1, array( '#lunara-journal-opening' ) ), array( array( 'lunara-headlines in the head' ), 1, array() ), array( array( 'lunara-headlines in the head' ), 1, array( '#lunara-journal-opening' ) ) ), 'The Journal, Home and an article have the styles in the head. The Journal and an article show when their first words are there' );
 same( array_map( static fn( $html ) => count( find( $html, '//div[' . has( 'lunara-headlines-lists' ) . '][@id="lunara-journal-opening"]' ) ), array( ask( 'archive' ), ask( 'archive', 'ada-coal' ), ask_with( array( 'page' => 122 ), 'article' ), ask( 'home' ) ) ), array( 1, 1, 1, 0 ), 'And these words have the name that the head waits for' );
-same( array( $with( array( 'paged' => 2 ) ), $with( array( 'page' => 201 ) ) ), array( array( array(), 0, array() ), array( array(), 0, array() ) ), 'A page without headlines has nothing of them' );
+$empty = array( array(), 0, array() );
+same( array( $with( array( 'paged' => 2 ) ), $with( array( 'page' => 201 ) ), $with( array( 'page' => 'home', 'sections' => array( 'dispatch' => false ) ) ) ), array( $empty, $empty, $empty ), 'A page without headlines has nothing of them, also not Home when its Journal section is off' );
+same( $with( array( 'page' => 'home', 'sections' => array( 'dispatch' => false ), 'home blocks' => true ) )[0], array( 'lunara-headlines in the head' ), 'Home in blocks has them' );
+$font = static fn( $changes ) => ask_with( $changes, 'font' );
+same( array( $font( array() ), $font( array( 'paged' => 2 ) ), $font( array( 'archive' => array( 'gallery' => array( 'items' => array( array( 'id' => 9 ) ) ) ) ) ) ), array( array(), array( 'font' ), array( 'font' ) ), 'The browser gets the font of the labels only for a page with such labels' );
 same( $with( array( 'page' => 201, 'posts' => array( 201 => array( 'text' => '<!-- wp:lunara/journal-headlines {"story":"ada-coal"} /-->' ) ) ) )[0], array( 'lunara-headlines in the head' ), 'A page with the block has them' );
 same( array( ask_with( array( 'admin' => true ), 'editor' ), ask( 'editor' ) ), array( array( 'lunara-headlines style' ), array() ), 'The editor shows them with their styles' );
 same( ask( 'assets' ), array( 'lunara-headlines style', 'lunara-headlines script after lunara-page-lifecycle', 'lunara-headlines strategy defer' ), 'The script comes when headlines are printed' );

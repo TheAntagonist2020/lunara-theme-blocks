@@ -14392,7 +14392,7 @@ body.single-journal .entry-content blockquote {
  * ========================================================================= */
 
 body.lunara-search-open {
-    overflow: hidden;
+    overflow: clip; /* With "hidden" the page is a box of its own, and nothing in it can stay on the screen. */
 }
 
 .lunara-search-overlay {

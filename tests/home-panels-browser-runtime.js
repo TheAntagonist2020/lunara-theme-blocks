@@ -44,7 +44,7 @@ const sections = {
     'pairing-desk': php('home-stills-that-rhyme-runtime.php', ['--fixture']),
     featured: php('home-running-order-runtime.php', ['--fixture']),
     ledger: php('home-ledger-band-runtime.php', ['--fixture']),
-    dispatch: (journal.match(/<section class="lunara-headlines is-home[\s\S]*?<\/section>/) || [''])[0],
+    dispatch: journal.match(/<section class="lunara-headlines is-home[\s\S]*?<\/section>/)[0],
     'latest-reviews': one(carousels, 'latest-reviews'),
     'oscar-picks': '<section class="lunara-home-section lunara-home-slot-oscar-picks lunara-oscar-picks-section is-density-editorial"><div class="lunara-home-section-head is-with-summary"><div><p class="lunara-home-section-kicker">Lunara Film Sweep Watch</p><h2 class="lunara-home-section-title">A board for the season</h2><p class="lunara-home-section-summary">Live paths across the categories.</p></div><a class="lunara-section-link" href="/oscars/">Open the full Oscars Ledger</a></div></section>',
     'oscar-facts': '<section class="lunara-home-section lunara-home-slot-oscar-facts lunara-oscar-facts-section"><div class="lunara-home-section-head"><div><h2 class="lunara-home-section-title">From the record</h2></div><a class="lunara-section-link" href="/oscars/">Open the Ledger</a></div></section>',

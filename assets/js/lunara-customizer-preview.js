@@ -64,10 +64,13 @@
 				var node = getStyleNode('lunara-live-lane-' + slug);
 				var sel = 'html body.home :is(#primary,#main,.lunara-front-page)>.lunara-home-slot-' + slug;
 				if (tone === 'dark' && document.querySelector(':is(.lunara-review-wall,.lunara-headlines).lunara-home-slot-' + slug)) {
-					// These two are dark by themselves, so the colors of a light ground that is saved do not count any more.
-					node.textContent =
-						sel + '{--lunara-canvas-bg:initial;--lunara-canvas-heading:initial;--lunara-canvas-body:initial;--lunara-canvas-accent:initial;background:#050b12!important;color:var(--lunara-dark-text,#fafbfc)!important;}' +
-						sel + ' :is(h2,h3,h4,p){color:inherit!important;}';
+					// These two are dark by themselves, so the page needs none of the colors that it has for a light ground.
+					var saved = (document.getElementById('lunara-editorial-surface-customizer') || {}).sheet;
+					var ours = new RegExp('lunara-home-slot-' + slug + '(?![\\w-])');
+					for (var i = saved ? saved.cssRules.length - 1 : -1; i >= 0; i--) {
+						if (ours.test(saved.cssRules[i].selectorText || '')) { saved.deleteRule(i); }
+					}
+					node.textContent = '';
 				} else if (tone === 'dark') {
 					node.textContent =
 						sel + ',' + sel + '.is-home-panel{background:#0a1520!important;background-color:#0a1520!important;border-image:none!important;box-shadow:none!important;color:var(--lunara-dark-text,#fafbfc)!important;}' +

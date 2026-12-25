@@ -18,7 +18,7 @@ const read = file => fs.readFileSync(path.join(root, file), 'utf8');
 const made = JSON.parse(execFileSync('php', ['tests/journal-headlines-runtime.php', '--fixture'], { cwd: root, encoding: 'utf8', maxBuffer: 1e7 }));
 const css = (...files) => files.map(file => read(`assets/css/${file}.css`)).join('\n');
 const styles = Object.fromEntries(Object.entries({ home: ['home', 'home-modules'], journal: ['journal', 'journal-archive', 'journal-single'], utility: ['utility', 'page-canvas'] }).map(([kind, [route, ...own]]) => [kind,
-    css('lunara-base', `generated/style-${route}`, 'lunara-granular-tokens', 'lunara-shell-non-portal', ...own.map(name => 'lunara-' + name), `generated/guardrails-${route}`, 'lunara-editorial-cinema', 'lunara-headlines')]));
+    css('lunara-block-canvas', 'lunara-base', `generated/style-${route}`, 'lunara-granular-tokens', 'lunara-shell-non-portal', ...own.map(name => 'lunara-' + name), `generated/guardrails-${route}`, 'lunara-editorial-cinema', 'lunara-headlines')]));
 // The header as on the live pages: on a computer it stays, on a phone it goes with the page. And the bar of WordPress for a person who is logged in.
 const around = `:root{--lf-header-height:66px}.lunara-header{position:absolute;z-index:99;inset:var(--bar,0px) 0 auto;height:67px;background:#07111d}@media(min-width:1021px){.lunara-header{position:fixed}}body{margin:0}#main{margin-top:67px}.around{padding:40px 5vw}
     #wpadminbar{position:absolute;z-index:999;inset:0 0 auto;height:46px;background:#222}.admin-bar{--bar:46px;margin-top:46px!important}html:has(.admin-bar){--wp-admin--admin-bar--height:46px}@media(min-width:783px){#wpadminbar{position:fixed;height:32px}.admin-bar{--bar:32px;margin-top:32px!important}html:has(.admin-bar){--wp-admin--admin-bar--height:32px}}`;
@@ -134,7 +134,7 @@ async function disc(page, box) {
 const parts = {
     /* Every page on every screen: the words are complete, large enough and easy to hit, and the picture has its place. */
     async layout(screens = SCREENS) {
-        const pages = ['/journal/', '/journal/?story=ada-coal', '/', '/a-page/', '/journal/article-120/', '/journal/article-124/', '/journal/article-126/', '/journal/article-140/', '/journal/article-142/'];
+        const pages = ['/journal/', '/journal/?story=ada-coal', '/', '/a-home/', '/a-page/', '/journal/article-120/', '/journal/article-124/', '/journal/article-126/', '/journal/article-140/', '/journal/article-142/'];
         await each(screens.flatMap(([width, height]) => pages.map(address => [width, height, address])), async (width, height, address) => {
             const { page, done } = await open(address, { width, height, calm: true });
             same(await page.evaluate(() => {
@@ -548,6 +548,14 @@ const parts = {
             same(await page.evaluate(() => Math.round(document.querySelector('.lunara-headlines-screen').getBoundingClientRect().top)), phoneTop ?? top, `At ${width}px the picture stands under the bar of WordPress and the header`);
             await done();
         }
+        for (const [width, height] of [[1440, 900], [390, 844]]) {
+            const { page, done } = await open('/journal/', { width, height, calm: true });
+            await go(page, 900);
+            const top = () => page.evaluate(() => Math.round(document.querySelector('.lunara-headlines-screen').getBoundingClientRect().top)), before = await top();
+            await page.evaluate(() => document.body.classList.add('lunara-search-open'));
+            same(await top(), before, `At ${width}px the picture stays in its place while the search of the site is open`);
+            await done();
+        }
         if (engine.name() === 'chromium') { // A scroll bar that takes a place of its own. A page must not move to the side beside it.
             const bars = await engine.launch({ headless: true, ignoreDefaultArgs: ['--hide-scrollbars'] });
             try {
@@ -580,6 +588,36 @@ const parts = {
             return [...seen];
         }), [0, 1, 2, 3, 4, 5, 6, 7], 'A phone that turns gives each headline its turn again');
         await done();
+    },
+
+    /* The Customizer changes the ground of the list on Home at once, and shows the colors that the page has after a save. */
+    async preview() {
+        const start = async saved => {
+            const seen = await open('/', { calm: true });
+            await seen.page.evaluate(sheets => {
+                for (const [id, textContent] of sheets) document.head.append(Object.assign(document.createElement('style'), { id, textContent })); // The order of the live page.
+                window.choose = {};
+                window.wp = { customize: (id, act) => act({ bind: run => { window.choose[id] = run; } }) };
+            }, [['lunara-editorial-surface-customizer', made.tones[saved]], ['last', css('lunara-headlines')]]);
+            await seen.page.addScriptTag({ content: read('assets/js/lunara-customizer-preview.js') });
+            return seen;
+        };
+        const colors = page => page.evaluate(() => [...document.querySelectorAll('.lunara-headlines.is-home, .lunara-headlines.is-home *')].map(node => { const { color, backgroundColor } = getComputedStyle(node); return `${node.className}: ${color} on ${backgroundColor}`; }));
+        const wanted = {};
+        for (const tone of ['dark', 'ivory']) {
+            const { page, done } = await start(tone);
+            wanted[tone] = await colors(page);
+            await done();
+        }
+        yes(wanted.dark.filter((one, n) => one !== wanted.ivory[n]).length > 5, 'A light ground has other colors than a dark one');
+        for (const [saved, ...steps] of [['dark', 'ivory', 'dark', 'ivory'], ['ivory', 'dark', 'ivory', 'dark']]) {
+            const { page, done } = await start(saved);
+            for (const tone of steps) {
+                await page.evaluate(ground => window.choose.lunara_home_surface_journal_headlines(ground), tone);
+                same(await colors(page), wanted[tone], `Saved as ${saved}, then ${tone}: the preview has the colors of the page`);
+            }
+            await done();
+        }
     },
 
     /* From one picture to another one: no hard edge stands between them. */

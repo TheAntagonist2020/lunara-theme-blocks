@@ -463,7 +463,7 @@ function lunara_get_journal_archive_section_registry() {
             'label'        => __( 'Sort Toolbar', 'lunara-film' ),
             'toggle_label' => __( 'Show Journal Sort Toolbar', 'lunara-film' ),
             'setting'      => 'lunara_journal_archive_show_toolbar',
-            'description'  => __( 'Show the archive framing and newest, oldest, and recently updated choices above a list. The first page of /journal/ is always in the order of time.', 'lunara-film' ),
+            'description'  => __( 'Show the archive framing and newest, oldest, and recently updated choices above a list. The first page of /journal/ has no such choices.', 'lunara-film' ),
             'aliases'      => array( 'sort', 'desk-order' ),
         ),
         'grid' => array(
