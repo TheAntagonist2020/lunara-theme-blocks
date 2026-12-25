@@ -1,0 +1,252 @@
+/*
+ * The headlines of the Journal: which one the reader looks at. That headline is bright,
+ * and its picture dissolves in. The last movement of the reader decides: a scroll, the
+ * mouse, or the keyboard. In the list of all headlines the pictures come when the mouse
+ * rests on a line, and the search answers with each letter.
+ */
+(function () {
+    'use strict';
+
+    if (!window.LunaraApp) return;
+
+    const clamp = function (value, low, high) { return Math.max(low, Math.min(high, value)); };
+    const later = function (context) {
+        let waits = null;
+        return function (work) { if (waits === null) waits = context.frame(function () { waits = null; work(); }); };
+    };
+
+    /** Show one picture. The one that comes lies on the one that goes, so the ground never shows between them. */
+    function theater(screen) {
+        let high = 1;
+        return function (picture) {
+            high += 1;
+            picture.classList.add('is-near');
+            picture.style.zIndex = high;
+            void picture.offsetWidth; // A picture that was not there until now starts from the dark.
+            Array.from(screen.children).forEach(function (one) { one.classList.toggle('is-on', one === picture); });
+        };
+    }
+
+    /** The place where the screen starts: under a header that stays, and under the bar of WordPress. */
+    function under() {
+        return Math.round([document.querySelector('.lunara-header'), document.getElementById('wpadminbar')].reduce(function (low, box) {
+            return box && window.getComputedStyle(box).position === 'fixed' ? Math.max(low, box.getBoundingClientRect().bottom) : low;
+        }, 0));
+    }
+
+    function mountStage(root, context) {
+        const screen = root.querySelector('.lunara-headlines-screen'), list = root.querySelector('.lunara-headlines-lists');
+        const lines = Array.from(root.querySelectorAll('.lunara-headlines-line')), pictures = Array.from(screen.children);
+        const threads = Array.from(root.querySelectorAll('.is-thread')), raise = theater(screen), soon = later(context);
+        let on = 0, top = 0, places = [], mouse = null, all = false;
+
+        function show(k) {
+            if (k === on) return;
+            on = k;
+            near(k);
+            lines.forEach(function (line, i) { line.classList.toggle('is-on', i === k); });
+            raise(pictures[k]);
+            follow();
+        }
+
+        /** The line of a story is gold as far as the reader is. */
+        function follow() {
+            threads.forEach(function (thread) {
+                const parts = Array.from(thread.children), last = parts.length - 1, at = lines.indexOf(parts[0]);
+                const part = clamp(on - at, 0, last), low = places[at + part].top - places[at].top, high = places[at + last].bottom - places[at].top;
+                thread.style.setProperty('--way', part === last ? 1 : (low / high).toFixed(4));
+            });
+        }
+
+        /** The browser fetches a picture when it is in the page. So only the next ones are. */
+        function near(k) {
+            pictures.forEach(function (picture, i) { if (all || Math.abs(i - k) < 2) picture.classList.add('is-near'); });
+        }
+
+        function measure() {
+            top = under();
+            root.style.setProperty('--stage-top', top + 'px');
+            const from = list.getBoundingClientRect().top;
+            places = lines.map(function (line) { const box = line.getBoundingClientRect(); return { top: box.top - from, middle: (box.top + box.bottom) / 2 - from, bottom: box.bottom - from }; });
+            read();
+            follow();
+        }
+
+        /**
+         * The headline at the line where a reader reads. That line goes from the first headline to the last one while
+         * the picture stays on the screen, so each headline has its turn.
+         */
+        function read() {
+            const box = list.getBoundingClientRect(), frame = screen.getBoundingClientRect(), beside = Math.abs(frame.width - box.width) > 2 || frame.height > window.innerHeight * 0.6;
+            const start = beside ? top : top + frame.height, room = window.innerHeight - start, way = box.height - room;
+            // A list that is lower than the screen has its turns while it crosses the middle of the screen.
+            const part = way > room * 0.25 ? clamp((start - box.top) / way, 0, 1) : clamp((window.innerHeight * 0.62 - box.top) / (box.height + window.innerHeight * 0.12), 0, 1);
+            const line = places[0].middle + (places[places.length - 1].middle - places[0].middle) * part;
+            let k = 0;
+            places.forEach(function (place, i) { if (place.top <= line) k = i; });
+            show(k);
+        }
+
+        const index = function (event) { return lines.findIndex(function (line) { return line.contains(event.target); }); };
+
+        context.on(window, 'scroll', function () { soon(read); }, { passive: true });
+        // A page that scrolls under a mouse that rests gives the same event. Only a mouse that moves decides.
+        context.on(list, 'pointermove', function (event) {
+            const moved = mouse && (event.clientX !== mouse[0] || event.clientY !== mouse[1]);
+            mouse = [event.clientX, event.clientY];
+            if (event.pointerType !== 'mouse' || !moved) return;
+            const k = index(event);
+            if (k >= 0) show(k);
+        });
+        context.on(list, 'focusin', function (event) {
+            const k = index(event);
+            if (k >= 0 && event.target.matches(':focus-visible')) show(k);
+        });
+        context.observe(new ResizeObserver(function () { soon(measure); })).observe(list);
+        context.on(window, 'resize', function () { soon(measure); });
+
+        // A mouse can go to any headline at once, so all pictures come when the page has time for them.
+        if (window.matchMedia('(hover: hover)').matches && !(navigator.connection && navigator.connection.saveData)) {
+            const seen = context.observe(new IntersectionObserver(function (entries) {
+                if (!entries.some(function (entry) { return entry.isIntersecting; })) return;
+                seen.disconnect();
+                context.timeout(function () { all = true; near(on); }, 600);
+            }));
+            seen.observe(root);
+        }
+
+        near(0);
+        measure();
+        root.classList.add('is-live');
+    }
+
+    /* ---- The list of all headlines ---- */
+
+    /** The letters of a text without accents and apostrophes, and for each one its place in the text. */
+    function letters(text) {
+        let plain = '';
+        const places = [];
+        Array.from(text).reduce(function (at, letter) {
+            letter.normalize('NFD').replace(/[\u0300-\u036f’‘'“”"]/g, '').toLowerCase().split('').forEach(function (one) { plain += one; places.push(at); });
+            return at + letter.length;
+        }, 0);
+        places.push(text.length);
+        return { plain: plain, places: places };
+    }
+
+    /** Where the words of a search stand in a headline, each at the start of a word. Null when one is missing. */
+    function find(line, words) {
+        const marks = [];
+        const all = words.every(function (word) {
+            let at = -1, found = false;
+            while ((at = line.plain.indexOf(word, at + 1)) >= 0) {
+                if (at && /[\p{L}\p{N}]/u.test(line.plain[at - 1])) continue;
+                marks.push([line.places[at], line.places[at + word.length]]);
+                found = true;
+            }
+            return found;
+        });
+        return all ? marks.sort(function (a, b) { return a[0] - b[0]; }) : null;
+    }
+
+    function mountIndex(root, context) {
+        const screen = root.querySelector('.lunara-headlines-screen'), field = root.querySelector('input[type="search"]');
+        const found = root.querySelector('.lunara-index-found'), says = found.querySelector('[role="status"]'), raise = theater(screen);
+        const months = Array.from(root.querySelectorAll('details')).map(function (month) {
+            return { box: month, open: month.open, lines: Array.from(month.querySelectorAll('li')).map(function (line) {
+                const words = line.querySelector('span');
+                return Object.assign({ box: line, words: words, text: words.textContent, marked: false }, letters(words.textContent));
+            }) };
+        });
+        const made = {};
+        let looks = null, wanted = '', wait = null, asked = '';
+
+        /** The headline as it is, or with the letters of the search in gold. */
+        function write(line, marks) {
+            if (!marks.length && !line.marked) return;
+            const parts = [];
+            let at = 0;
+            marks.forEach(function (mark) {
+                if (mark[0] < at) return;
+                const gold = document.createElement('mark');
+                gold.textContent = line.text.slice(mark[0], mark[1]);
+                parts.push(line.text.slice(at, mark[0]), gold);
+                at = mark[1];
+            });
+            line.words.replaceChildren.apply(line.words, parts.concat([line.text.slice(at)]));
+            line.marked = marks.length > 0;
+        }
+
+        function search() {
+            const query = letters(field.value).plain.trim();
+            if (query === asked) return;
+            if (!asked) months.forEach(function (month) { month.open = month.box.open; });
+            asked = query;
+            const words = query.split(/\s+/).filter(Boolean);
+            let count = 0;
+            months.forEach(function (month) {
+                let some = 0;
+                month.lines.forEach(function (line) {
+                    const marks = words.length ? find(line, words) : [];
+                    line.box.hidden = !marks;
+                    write(line, marks || []);
+                    some += marks ? 1 : 0;
+                });
+                month.box.hidden = !some;
+                month.box.open = words.length ? some > 0 : month.open;
+                count += some;
+            });
+            found.hidden = !words.length;
+            says.textContent = !count ? says.dataset.none : count === 1 ? says.dataset.one : says.dataset.many.replace('%s', count);
+        }
+
+        /** The picture of a line comes from one file, and only for somebody who points at lines. */
+        function look(id) {
+            if (id === wanted) return;
+            wanted = id;
+            looks = looks || window.fetch(root.dataset.looks).then(function (answer) { return answer.ok ? answer.json() : {}; }).catch(function () { return {}; });
+            looks.then(function (all) {
+                if (id !== wanted || !all[id]) return;
+                if (!made[id]) {
+                    screen.insertAdjacentHTML('beforeend', all[id]);
+                    made[id] = screen.lastElementChild;
+                }
+                const image = made[id].querySelector('img');
+                made[id].classList.add('is-near');
+                const show = function () { if (id === wanted) raise(made[id]); };
+                if (image) image.decode().then(show, show);
+                else show();
+            });
+        }
+
+        const line = function (event) { return event.target.closest('[data-look]'); };
+
+        context.on(field, 'input', search);
+        if (root.dataset.looks && window.matchMedia('(min-aspect-ratio: 11/10) and (hover: hover)').matches) {
+            // A mouse that crosses many lines, or a page that scrolls under it, asks for none of them. A line where it rests does.
+            context.on(root, 'pointerover', function (event) {
+                const at = line(event);
+                window.clearTimeout(wait);
+                if (at && event.pointerType === 'mouse') wait = context.timeout(function () { look(at.dataset.look); }, 90);
+            });
+            context.on(root, 'focusin', function (event) { const at = line(event); if (at && event.target.matches(':focus-visible')) look(at.dataset.look); });
+            const seen = context.observe(new IntersectionObserver(function (entries) {
+                if (!entries.some(function (entry) { return entry.isIntersecting; })) return;
+                seen.disconnect();
+                const first = root.querySelector('[data-look]');
+                if (!wanted && first) look(first.dataset.look);
+            }, { rootMargin: '0px 0px -40% 0px' }));
+            seen.observe(root);
+        }
+
+        const soon = later(context), measure = function () { root.style.setProperty('--stage-top', under() + 'px'); };
+        context.on(window, 'resize', function () { soon(measure); });
+        measure();
+        search(); // The browser keeps the words of a search when a reader comes back.
+    }
+
+    window.LunaraApp.register('headlines', function (page, context) {
+        page.querySelectorAll('[data-lunara-headlines]').forEach(function (root) { mountStage(root, context); });
+        page.querySelectorAll('[data-lunara-index]').forEach(function (root) { mountIndex(root, context); });
+    });
+}());

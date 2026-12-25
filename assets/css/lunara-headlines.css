@@ -1,0 +1,820 @@
+/*
+ * The headlines of the Journal (5.14.0): large headlines, and one picture that follows
+ * the reader. On a wide screen the picture stands behind them at the right. On an upright
+ * screen it stays at the top, and the headlines pass under it.
+ *
+ * Without the script the first picture stays, and every headline is bright.
+ */
+.lunara-headlines {
+	--lines-ground: var(--lunara-canvas-bg, #050b12);
+	--lines-ink: var(--lunara-canvas-heading, #f4efe3);
+	--lines-muted: var(--lunara-canvas-body, #c3cbd4);
+	--lines-gold: var(--lunara-canvas-accent, #e0c481);
+	--lines-line: color-mix(in srgb, var(--lines-ink) 20%, transparent);
+	--lines-ui: var(--lunara-font-ui, "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif);
+	--lines-display: var(--lunara-font-display, Georgia, serif);
+	--lines-serif: var(--lunara-font-body, Georgia, serif);
+	--lines-gutter: max(20px, 4vw, env(safe-area-inset-left), env(safe-area-inset-right));
+	--lines-soft: cubic-bezier(.2, .7, .2, 1);
+	--lines-size: clamp(1.625rem, .875rem + 3.6vw, 4rem);
+	--head: calc(var(--lf-header-height, 66px) + 1px + var(--wp-admin--admin-bar--height, 0px)); /* The header with its line. Its height is a setting. */
+	--stage-top: var(--wp-admin--admin-bar--height, 0px); /* The script puts here what stays at the top. */
+	position: relative;
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	box-sizing: border-box;
+	width: 100vw;
+	max-width: none;
+	margin: 0 calc(50% - 50vw);
+	padding: 0;
+	border: 0;
+	background: var(--lines-ground);
+	color: var(--lines-ink);
+}
+
+.lunara-headlines *,
+.lunara-headlines *::before,
+.lunara-headlines *::after {
+	box-sizing: border-box;
+}
+
+.lunara-headlines :is(h2, h3, p, ol, ul, li, figure) {
+	margin: 0;
+	padding: 0;
+	letter-spacing: 0;
+	text-transform: none;
+}
+
+.lunara-headlines :is(ol, ul) {
+	list-style: none;
+}
+
+.lunara-headlines a:not(#lunara) { /* The theme gives every link the gold and a line. Here they are the accent. */
+	color: inherit !important;
+	font-family: inherit;
+	text-decoration: none !important;
+	-webkit-tap-highlight-color: transparent;
+}
+
+.lunara-headlines :is(a, summary, button, input):focus-visible {
+	outline: 3px solid var(--lines-gold);
+	outline-offset: 6px;
+}
+
+/* ---- The picture ---- */
+
+.lunara-headlines-screen {
+	position: sticky;
+	z-index: 1;
+	top: var(--stage-top);
+	isolation: isolate;
+	width: 100%;
+	height: min(62.5vw, 46svh);
+	background: var(--lines-ground);
+}
+
+.lunara-headlines-screen::after { /* The headlines leave softly under the picture. */
+	content: "";
+	position: absolute;
+	inset: 100% 0 auto;
+	height: 22px;
+	background: linear-gradient(var(--lines-ground), transparent);
+	pointer-events: none;
+}
+
+.lunara-headlines-picture {
+	position: absolute;
+	inset: 0;
+	display: none;
+	overflow: clip;
+	container-type: size;
+	background: var(--lines-ground);
+	opacity: 0;
+	visibility: hidden;
+	transition: opacity .6s linear .45s, visibility 0s linear 1.05s;
+}
+
+.lunara-headlines-picture.is-near {
+	display: block;
+}
+
+.lunara-headlines-picture.is-on {
+	opacity: 1;
+	visibility: visible;
+	transition: opacity .9s ease, visibility 0s;
+}
+
+.lunara-headlines-picture img {
+	--wide: max(100cqw, 100cqh * var(--r));
+	--high: max(100cqh, 100cqw / var(--r));
+	position: absolute;
+	inset: 0;
+	display: block;
+	width: 100%;
+	height: 100%;
+	max-width: none;
+	margin: 0;
+	border: 0;
+	border-radius: 0;
+	object-fit: cover;
+	object-position:
+		clamp(100cqw - var(--wide), 50cqw - var(--x) * var(--wide), 0px)
+		clamp(100cqh - var(--high), var(--sight, 40) * 1cqh - var(--y) * var(--high), 0px);
+	transform: scale(1.05);
+	transition: transform 1.8s var(--lines-soft);
+}
+
+.lunara-headlines-picture.is-on img {
+	transform: scale(1.006); /* Some photos have a thin white line at their edge. */
+}
+
+.lunara-headlines-picture.is-print img {
+	object-fit: contain;
+	object-position: 50% 50%;
+	transform: none;
+}
+
+.lunara-headlines-picture.is-words {
+	display: none;
+	padding: 0 var(--lines-gutter);
+}
+
+.lunara-headlines-picture.is-words.is-near {
+	display: grid;
+	align-items: center;
+}
+
+.lunara-headlines .lunara-headlines-picture.is-words p {
+	color: var(--lines-muted);
+	font: italic 400 clamp(1.125rem, .8rem + 1.7vw, 2.25rem)/1.4 var(--lines-serif);
+	text-wrap: pretty;
+}
+
+/* ---- An article opens with the picture that it has in the list ---- */
+
+.lunara-headlines.lunara-journal-opening {
+	--lines-size: max(1.875rem, clamp(2.4rem, 1.2rem + 6vw, 7rem) * var(--lunara-journal-title-scale, 1));
+}
+
+.lunara-journal-opening .lunara-headlines-screen {
+	position: relative;
+	top: auto;
+}
+
+.lunara-journal-opening.is-tall .lunara-headlines-screen {
+	height: min(120vw, 62svh);
+}
+
+.lunara-headlines.lunara-journal-opening .lunara-headlines-lists {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	padding-block: 26px 14px;
+}
+
+.lunara-headlines.lunara-journal-opening h1 {
+	max-width: none !important;
+	margin: 0 !important;
+	color: var(--lines-ink) !important;
+	font: 500 var(--lines-size)/1.1 var(--lines-display) !important;
+	letter-spacing: 0 !important;
+	overflow-wrap: break-word;
+	text-align: left !important;
+	text-wrap: balance;
+}
+
+.lunara-headlines.lunara-journal-opening .lunara-review-single-kicker {
+	order: -1;
+	margin: 0 0 .7em;
+	color: var(--lines-gold);
+	font: 500 clamp(.875rem, .8rem + .28vw, 1.375rem)/1.3 var(--lines-ui);
+}
+
+.lunara-headlines.lunara-journal-opening .lunara-journal-single-signal {
+	max-width: 34em;
+	margin: .9em 0 0;
+	color: var(--lines-muted);
+	font: 400 clamp(1.0625rem, .92rem + .5vw, 2rem)/1.45 var(--lines-serif);
+	text-align: left;
+	text-wrap: pretty;
+}
+
+.lunara-headlines.lunara-journal-opening .lunara-review-single-meta {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: flex-start;
+	gap: 0 .6em;
+	margin: 1em 0 0;
+	color: var(--lines-muted);
+	font: 500 clamp(.875rem, .8rem + .28vw, 1.375rem)/1.3 var(--lines-ui);
+	text-align: left;
+}
+
+.lunara-headlines.lunara-journal-opening .lunara-review-single-meta > * {
+	color: inherit;
+	font: inherit;
+}
+
+.lunara-headlines.lunara-journal-opening .lunara-review-single-meta > span::after {
+	content: none;
+}
+
+.lunara-headlines.lunara-journal-opening .lunara-cinema-mode-btn {
+	min-height: 44px;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	background: none;
+	color: var(--lines-ink);
+	font-family: var(--lines-ui) !important;
+	letter-spacing: 0;
+	text-decoration: underline 1px var(--lines-gold);
+	text-transform: none;
+	text-underline-offset: .4em;
+}
+
+.lunara-headlines .lunara-journal-cinematic-hero-credit {
+	position: absolute;
+	z-index: 2;
+	right: var(--lines-gutter);
+	bottom: 12px;
+	padding: 6px 10px;
+	background: color-mix(in srgb, var(--lines-ground) 84%, transparent);
+	color: var(--lines-muted);
+	font: 500 .8125rem/1.35 var(--lines-ui);
+}
+
+.lunara-headlines .lunara-journal-cinematic-hero-credit a:not(#lunara) {
+	color: var(--lines-gold) !important;
+}
+
+.lunara-headlines.lunara-journal-opening.is-words .lunara-headlines-lists {
+	padding-top: clamp(44px, 12svh, 260px);
+}
+
+.lunara-journal-hero-trailer {
+	width: min(100% - 2 * var(--lines-gutter), 1280px);
+	margin: 20px auto 0;
+}
+
+/* ---- The headlines ---- */
+
+.lunara-headlines-lists {
+	position: relative;
+	min-width: 0;
+	padding: clamp(26px, 5vw, 60px) var(--lines-gutter) clamp(44px, 9vw, 110px);
+}
+
+.lunara-headlines .lunara-headlines-title {
+	margin-bottom: clamp(20px, 2.6vw, 52px);
+	color: var(--lines-gold);
+	font: 500 clamp(1.25rem, 1rem + .85vw, 2.5rem)/1.2 var(--lines-display);
+	text-wrap: balance;
+}
+
+.lunara-headlines-list {
+	display: grid;
+	gap: clamp(26px, 4.4vw, 56px);
+}
+
+.lunara-headlines-line > :is(a, div) {
+	display: block;
+	transform-origin: 0 50%;
+	transition: opacity .5s ease, transform .8s var(--lines-soft);
+}
+
+.lunara-headlines.is-live .lunara-headlines-line:not(.is-on) > :is(a, div) {
+	opacity: .5;
+	transform: scale(.965);
+}
+
+.lunara-headlines-facts {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0 1em;
+	margin-bottom: .5em;
+	color: var(--lines-muted);
+	font: 500 clamp(.875rem, .8rem + .28vw, 1.375rem)/1.3 var(--lines-ui);
+}
+
+.lunara-headlines-facts > * {
+	color: inherit;
+	font: inherit;
+}
+
+.lunara-headlines-facts > time {
+	color: var(--lines-gold);
+}
+
+.lunara-headlines .lunara-headlines-words {
+	color: var(--lines-ink);
+	font: 500 var(--lines-size)/1.12 var(--lines-display);
+	overflow-wrap: break-word;
+	text-wrap: pretty;
+}
+
+.lunara-headlines-deck {
+	display: none;
+}
+
+.lunara-headlines-more {
+	margin-top: clamp(26px, 4.4vw, 56px) !important;
+}
+
+.lunara-headlines-more a:not(#lunara) {
+	display: inline-flex;
+	align-items: center;
+	min-height: 44px;
+	font: 500 clamp(1rem, .9rem + .3vw, 1.5rem)/1.2 var(--lines-ui);
+	text-decoration: underline 1px var(--lines-gold) !important;
+	text-underline-offset: .4em !important;
+}
+
+/* ---- One story in the order of time: a line goes from part to part, and the gold follows the reader ---- */
+
+.lunara-headlines.is-end {
+	--lines-size: clamp(1.375rem, .9rem + 2.1vw, 3rem);
+}
+
+.lunara-headlines-list + .lunara-headlines-title,
+.lunara-headlines-more + .lunara-headlines-title {
+	margin-top: clamp(56px, 11vw, 150px);
+}
+
+.lunara-headlines-list.is-thread {
+	--thread: clamp(22px, 2.6vw, 56px);
+	position: relative;
+	padding-left: var(--thread);
+}
+
+.lunara-headlines-list.is-thread::before,
+.lunara-headlines-list.is-thread::after {
+	content: "";
+	position: absolute;
+	top: .6em;
+	bottom: .6em;
+	left: 0;
+	width: 1px;
+	background: var(--lines-line);
+}
+
+.lunara-headlines-list.is-thread::after {
+	width: 2px;
+	background: var(--lines-gold);
+	transform: scaleY(var(--way, 0));
+	transform-origin: 50% 0;
+	transition: transform .8s var(--lines-soft);
+}
+
+.lunara-headlines-line.is-here .lunara-headlines-words {
+	color: var(--lines-muted);
+}
+
+/* ---- Every headline ---- */
+
+.lunara-headlines.is-index {
+	--index-size: clamp(1.125rem, .95rem + .75vw, 2.25rem);
+	border-top: 1px solid var(--lines-line);
+}
+
+.is-index .lunara-headlines-screen {
+	display: none;
+}
+
+.lunara-index-names {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0 1.1em;
+	font: 500 clamp(1.375rem, 1rem + 1.55vw, 3.5rem)/1.2 var(--lines-display);
+}
+
+.is-index .lunara-headlines-title:not(:first-child) {
+	margin-top: clamp(56px, 8vw, 140px);
+}
+
+.lunara-index-older summary {
+	display: inline-flex;
+	align-items: center;
+	min-height: 48px;
+	color: var(--lines-muted);
+	font: 500 clamp(1rem, .9rem + .3vw, 1.5rem)/1.2 var(--lines-ui);
+	text-decoration: underline 1px var(--lines-gold);
+	text-underline-offset: .4em;
+	list-style: none;
+	cursor: pointer;
+	-webkit-tap-highlight-color: transparent;
+}
+
+.lunara-index-older[open] summary {
+	display: none;
+}
+
+.lunara-index-names a:not(#lunara) {
+	display: inline-flex;
+	align-items: center;
+	min-height: max(44px, 1.7em);
+	transition: opacity .35s ease;
+}
+
+.lunara-index-names span {
+	align-self: flex-start;
+	margin: .5em 0 0 .4em;
+	color: var(--lines-gold);
+	font: 500 max(13px, .42em)/1 var(--lines-ui);
+	font-variant-numeric: tabular-nums;
+}
+
+.lunara-index-search {
+	margin: 0 0 clamp(28px, 3.4vw, 64px);
+}
+
+.lunara-headlines .lunara-index-search input[type="search"] {
+	display: block;
+	width: 100%;
+	height: clamp(52px, 3.6vw, 84px);
+	margin: 0;
+	padding: 0;
+	border: 0;
+	border-bottom: 1px solid var(--lines-line);
+	border-radius: 0;
+	background: none;
+	box-shadow: none;
+	color: var(--lines-ink);
+	font: 400 max(17px, var(--index-size))/1.2 var(--lines-serif);
+	appearance: none;
+}
+
+.lunara-index-search input[type="search"]::-webkit-search-cancel-button {
+	width: 24px;
+	height: 24px;
+	background: linear-gradient(45deg, transparent 46%, var(--lines-gold) 46% 54%, transparent 54%), linear-gradient(-45deg, transparent 46%, var(--lines-gold) 46% 54%, transparent 54%);
+	cursor: pointer;
+	appearance: none;
+}
+
+.lunara-headlines .lunara-index-search input[type="search"]::placeholder {
+	color: var(--lines-muted);
+	opacity: 1;
+}
+
+.lunara-headlines .lunara-index-search input[type="search"]:focus {
+	outline: 0;
+	border-bottom-color: var(--lines-gold);
+	box-shadow: 0 1px var(--lines-gold);
+}
+
+.lunara-index-found:not([hidden]) {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0 1.5em;
+	color: var(--lines-muted);
+	font: 500 clamp(.875rem, .8rem + .28vw, 1.375rem)/1.3 var(--lines-ui);
+}
+
+.lunara-headlines .lunara-index-found span {
+	color: inherit;
+	font: inherit;
+}
+
+.lunara-headlines .lunara-index-found button {
+	min-height: 48px;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	background: none;
+	color: var(--lines-ink);
+	font: inherit;
+	font-family: var(--lines-ui) !important;
+	letter-spacing: 0;
+	text-decoration: underline 1px var(--lines-gold);
+	text-transform: none;
+	text-underline-offset: .4em;
+	cursor: pointer;
+}
+
+.lunara-index-month {
+	border-bottom: 1px solid var(--lines-line);
+}
+
+.lunara-index-month[hidden],
+.lunara-index-month li[hidden] {
+	display: none;
+}
+
+.lunara-index-month summary {
+	position: sticky;
+	z-index: 1;
+	top: var(--stage-top);
+	display: flex;
+	align-items: baseline;
+	gap: .6em;
+	min-height: 60px;
+	padding: 16px 0 14px;
+	background: var(--lines-ground);
+	color: var(--lines-muted);
+	font: 500 clamp(.875rem, .8rem + .28vw, 1.375rem)/1.3 var(--lines-ui);
+	font-variant-numeric: tabular-nums;
+	list-style: none;
+	cursor: pointer;
+	-webkit-tap-highlight-color: transparent;
+}
+
+.is-index summary::-webkit-details-marker {
+	display: none;
+}
+
+.lunara-index-month summary::after { /* An arrow that turns when the month opens. */
+	content: "";
+	align-self: center;
+	width: .55em;
+	height: .55em;
+	margin: 0 .3em 0 auto;
+	border: solid var(--lines-gold);
+	border-width: 0 2px 2px 0;
+	transform: rotate(45deg);
+	transition: transform .4s var(--lines-soft);
+}
+
+.lunara-index-month[open] summary::after {
+	transform: translateY(.25em) rotate(225deg);
+}
+
+.lunara-headlines .lunara-index-month h3 {
+	color: var(--lines-ink);
+	font: 500 clamp(1.375rem, 1.1rem + 1vw, 2.75rem)/1.2 var(--lines-display);
+}
+
+.lunara-index-month summary span {
+	color: inherit;
+	font: inherit;
+}
+
+.lunara-index-month ol {
+	padding-bottom: clamp(20px, 2.4vw, 44px) !important;
+}
+
+.lunara-index-month li {
+	content-visibility: auto;
+	contain-intrinsic-size: auto 52px;
+}
+
+.lunara-index-month a:not(#lunara) {
+	display: grid;
+	grid-template-columns: 2.6ch minmax(0, 1fr);
+	gap: 0 .6em;
+	align-items: baseline;
+	min-height: 44px;
+	padding: .5em 0;
+	font: 400 var(--index-size)/1.3 var(--lines-display);
+	transition: opacity .35s ease, transform .5s var(--lines-soft);
+}
+
+.lunara-index-month li :is(span, mark) {
+	background: none;
+	color: inherit;
+	font: inherit;
+}
+
+.lunara-index-month li time {
+	color: var(--lines-gold);
+	font: 500 max(14px, .72em)/1.3 var(--lines-ui);
+	font-variant-numeric: tabular-nums;
+}
+
+.lunara-index-month li span {
+	overflow-wrap: break-word;
+	text-wrap: pretty;
+}
+
+.lunara-index-month li mark {
+	color: var(--lines-gold);
+}
+
+/* ---- A wide screen: the picture fills the right side, and the headlines pass over its soft edge ---- */
+
+@media (min-aspect-ratio: 11/10) {
+	.lunara-headlines {
+		--lines-size: clamp(1.375rem, min(3.15vw, 6.6svh), 7.5rem);
+	}
+
+	.lunara-headlines.is-end {
+		--lines-size: clamp(1.25rem, min(2.3vw, 5svh), 5.5rem);
+	}
+
+	.lunara-headlines-screen,
+	.lunara-headlines-lists {
+		grid-area: 1 / 1;
+	}
+
+	.lunara-headlines-screen {
+		z-index: 0;
+		height: calc(100svh - var(--stage-top));
+		overflow: clip;
+	}
+
+	.lunara-headlines-screen::after {
+		z-index: 9999;
+		inset: auto 0 0;
+		height: 20%;
+		background: linear-gradient(0deg, var(--lines-ground), transparent);
+	}
+
+	.lunara-journal-opening .lunara-headlines-screen {
+		position: absolute;
+		inset: 0;
+		height: auto;
+	}
+
+	.lunara-headlines.lunara-journal-opening {
+		--lines-size: clamp(1.75rem, min(6vw, 13svh) * var(--lunara-journal-title-scale, 1), 12rem);
+		min-height: calc(100svh - var(--head));
+	}
+
+	.lunara-headlines.lunara-journal-opening:is(.is-words, .is-trailer) {
+		min-height: 0;
+	}
+
+	.lunara-headlines-picture {
+		left: 24%;
+	}
+
+	.lunara-headlines-picture:not(.is-words)::after {
+		content: "";
+		position: absolute;
+		inset: 0;
+		background: linear-gradient(90deg, var(--lines-ground), color-mix(in srgb, var(--lines-ground) 93%, transparent) 12%, color-mix(in srgb, var(--lines-ground) 74%, transparent) 25%, color-mix(in srgb, var(--lines-ground) 40%, transparent) 38%, color-mix(in srgb, var(--lines-ground) 12%, transparent) 51%, transparent 63%);
+	}
+
+	.lunara-headlines-picture.is-tall {
+		left: 50%;
+	}
+
+	.lunara-headlines-picture.is-tall::after {
+		background: linear-gradient(90deg, var(--lines-ground), color-mix(in srgb, var(--lines-ground) 74%, transparent) 9%, color-mix(in srgb, var(--lines-ground) 30%, transparent) 21%, transparent 36%);
+	}
+
+	.lunara-headlines-picture.is-print {
+		left: 54%;
+	}
+
+	.lunara-headlines-picture.is-print::after {
+		content: none;
+	}
+
+	.lunara-headlines-picture.is-print img {
+		inset: 12% 12% 14% 0;
+		width: auto;
+		height: auto;
+		max-width: 88%;
+		max-height: 74%;
+		margin: auto;
+	}
+
+	.lunara-headlines-picture.is-words {
+		left: 56%;
+	}
+
+	.lunara-headlines-lists {
+		z-index: 1;
+		width: calc(46vw + 1px);
+		padding: 24svh 0 26svh var(--lines-gutter);
+	}
+
+	.lunara-headlines.lunara-journal-opening .lunara-headlines-lists {
+		align-self: center;
+		width: 48vw;
+		padding-block: 7svh 11svh;
+	}
+
+	.lunara-headlines.lunara-journal-opening:is(.is-words, .is-trailer) .lunara-headlines-lists {
+		width: 82vw;
+		padding-block: 14svh 5svh;
+	}
+
+	.lunara-headlines-list {
+		gap: clamp(22px, 4.6svh, 100px);
+	}
+
+	.lunara-headlines-title + .lunara-headlines-list {
+		margin-top: 0;
+	}
+
+	.lunara-headlines-deck {
+		display: block;
+		max-width: 34em;
+		margin-top: .7em;
+		color: var(--lines-muted);
+		font: 400 clamp(1rem, .82rem + .36vw, 1.75rem)/1.5 var(--lines-serif);
+		text-wrap: pretty;
+		transition: opacity .5s ease, transform .8s var(--lines-soft);
+	}
+
+	.lunara-headlines.is-live .lunara-headlines-line:not(.is-on) .lunara-headlines-deck {
+		opacity: 0;
+		transform: translateY(8px);
+	}
+
+	.is-end .lunara-headlines-deck {
+		display: none;
+	}
+
+	/* The list of all headlines has the picture only for somebody who can point at a line. */
+	.lunara-headlines.is-index .lunara-headlines-lists {
+		width: auto;
+		padding: clamp(60px, 13svh, 220px) var(--lines-gutter);
+	}
+
+	.lunara-index-month ol {
+		columns: 2;
+		column-gap: 5vw;
+	}
+
+	.lunara-index-month li {
+		break-inside: avoid;
+	}
+}
+
+@media (min-aspect-ratio: 11/10) and (hover: hover) {
+	.is-index .lunara-headlines-screen {
+		display: block;
+	}
+
+	.lunara-headlines.is-index .lunara-headlines-lists {
+		width: 57vw;
+		padding-right: 0;
+	}
+
+	.lunara-index-month ol {
+		columns: auto;
+	}
+
+	.is-index .lunara-headlines-picture {
+		left: 50%;
+	}
+
+	.is-index .lunara-headlines-picture:not(.is-words)::after {
+		background: linear-gradient(90deg, var(--lines-ground) 14%, color-mix(in srgb, var(--lines-ground) 80%, transparent) 24%, color-mix(in srgb, var(--lines-ground) 36%, transparent) 38%, transparent 56%);
+	}
+
+	.is-index .lunara-headlines-picture:is(.is-words, .is-print) {
+		left: 62%;
+	}
+
+	.lunara-index-names:has(a:hover) a:not(:hover),
+	.lunara-index-month ol:has(a:hover) a:not(:hover) {
+		opacity: .55;
+	}
+
+	.lunara-index-month a:not(#lunara):hover {
+		transform: translateX(8px);
+	}
+}
+
+@media (min-width: 1024px) {
+	.lunara-headlines {
+		--stage-top: var(--head);
+	}
+}
+
+/* The picture of an article goes slowly into the dark while the text comes. */
+@media (min-aspect-ratio: 11/10) and (prefers-reduced-motion: no-preference) {
+	@supports (animation-timeline: scroll()) {
+		.lunara-journal-opening .lunara-headlines-picture {
+			animation: lunara-article-away linear both;
+			animation-timeline: scroll(root);
+			animation-range: 0 90svh;
+		}
+	}
+}
+
+@keyframes lunara-article-away {
+	to {
+		opacity: .2;
+		transform: translateY(12%);
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.lunara-headlines *,
+	.lunara-headlines *::before,
+	.lunara-headlines *::after {
+		transition: none !important;
+	}
+
+	.lunara-headlines-picture img {
+		transform: none !important;
+	}
+}
+
+/* On these pages the ground of the headlines goes on to the footer. */
+#primary.lunara-journal-archive-page:has(> .lunara-headlines.is-page) {
+	gap: 0 !important;
+	padding: 0 !important;
+}
+
+body:has(.lunara-headlines:is(.is-page, .is-end)) .lunara-footer {
+	margin-top: 0;
+}

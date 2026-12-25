@@ -100,7 +100,7 @@ function lunara_site_editor_templates() {
 			'root'     => '<article\b[^>]*\blunara-journal-single\b[^>]*>',
 			'required' => 'body',
 			'sections' => array(
-				'hero'     => array( 'lunara-journal-single-hero', __( 'Journal: Title and picture', 'lunara-film' ) ),
+				'hero'     => array( 'lunara-journal-opening', __( 'Journal: Title and picture', 'lunara-film' ) ),
 				'body'     => array( 'lunara-journal-single-body', __( 'Journal: The article', 'lunara-film' ) ),
 				'adjacent' => array( 'lunara-journal-adjacent', __( 'Journal: Older and newer', 'lunara-film' ) ),
 				'related'  => array( 'lunara-journal-single-related', __( 'Journal: More articles', 'lunara-film' ) ),
