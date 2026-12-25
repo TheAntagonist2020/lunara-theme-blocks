@@ -7,6 +7,9 @@ const http = require('node:http');
 const path = require('node:path');
 
 const site = 'https://lunarafilm.com';
+// Temporary: the new pages of the Journal, drawn with the real articles, with the files of this branch.
+const theme = path.resolve(__dirname, '../..');
+const drawn = JSON.parse(require('node:zlib').brotliDecompressSync(fs.readFileSync(path.join(theme, 'look/pages.json.br'))));
 const types = { css: 'text/css', js: 'text/javascript', svg: 'image/svg+xml', png: 'image/png', webp: 'image/webp', woff2: 'font/woff2' };
 
 /** Runs in the page. It asks for small scripts, and sends back what they return. */
@@ -89,6 +92,20 @@ function preview(plugin, port = 8080) {
                 if (file && file.startsWith(assets + path.sep) && fs.existsSync(file)) {
                     response.writeHead(200, { 'content-type': types[file.split('.').pop()] || 'application/octet-stream', 'cache-control': 'no-store' });
                     response.end(fs.readFileSync(file));
+                    return;
+                }
+                const ours = decodeURIComponent(url.pathname).match(/\/themes\/[^/]+\/(assets\/.+|style\.css)$/), mine = ours && path.join(theme, ours[1]);
+                if (mine && mine.startsWith(theme + path.sep) && fs.existsSync(mine)) {
+                    send(response, { status: 200, type: types[mine.split('.').pop()] || 'application/octet-stream', body: fs.readFileSync(mine) });
+                    return;
+                }
+                const story = url.searchParams.get('story'), made = drawn[url.pathname + (story ? '?story=' + story : '')];
+                if (made && /json$/.test(url.pathname)) { send(response, { status: 200, type: 'application/json', body: made }); return; }
+                if (made) {
+                    // The live site refuses many pictures at one time, and the image server does not.
+                    const body = made.replace(/https:(\\?\/\\?\/)lunarafilm\.com(\\?\/)(wp-content\\?\/uploads\\?\/[^"' ]+?\?w=)/g, 'https:$1i0.wp.com$2lunarafilm.com$2$3')
+                        .replaceAll(site, here).replaceAll(site.replaceAll('/', '\\/'), here.replaceAll('/', '\\/')).replace(/<head[^>]*>/, tag => `${tag}<script>(${listen})()</script>`);
+                    send(response, { status: 200, type: 'text/html; charset=UTF-8', body });
                     return;
                 }
                 if (request.method !== 'GET') { response.writeHead(405).end(); return; }
