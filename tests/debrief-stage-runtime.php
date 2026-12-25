@@ -430,6 +430,17 @@ $look = ask( site(), 'lunara_debrief_stage_where', 19, array( 'tt' => 'tt1000002
 same( array( lines( $look ), find( $look, '//a/@href' ) ), array( array( 'Where to watch [Look it up on JustWatch]' ), array( 'https://www.justwatch.com/us/search?q=The%20Long%20Echo' ) ), 'Without an answer and without an address, a link looks the film up' );
 same( find( $stage, part( 'debrief-stage-records' ) ), array( '1 Oscar' ), 'For a phone the Oscars of the film are a line' );
 
+/* The third film of a rewritten review: its new note, with the film of that note. */
+$rewritten = $site;
+$rewritten['posts'][20]['fields'] = array(
+	'_lunara_career_context'        => 'First Match (2009) tt1000003. The words from before the rewrite.',
+	'_lunara_craft_mirror'          => 'First Match (2009) tt1000004. The new words.',
+	'_lunara_engine_prepush_backup' => '<li><strong>Career Context:</strong> <em>First Match</em> (2009) tt1000003. The words from before the rewrite.</li>',
+) + $site['posts'][20]['fields'];
+$rewritten = ask( $rewritten, 'lunara_render_debrief_stage', 20, array( 'way' => 'scroll' ) );
+$third     = part( 'debrief-stage-part', '[contains(@class, "is-career")]' );
+same( array( find( $rewritten, $third . '//p[contains(@class, "stage-note")]' ), find( $rewritten, $third . '//a/@href' ) ), array( array( 'The new words.' ), find( $stage, $third . '//a/@href' ) ), 'A rewritten review shows its new note, with the film of that note' );
+
 /* The number of Bright Room is the one of another film: nothing of that film comes to the stage. */
 $wrong = $site;
 $wrong['facts']['films']['tt1000003'] = array( 'names' => array( 'dark hall' ), 'year' => 2015, 'at' => time(), 'id' => 'movie/3', 'still' => '/dark-hall-wide.jpg', 'poster' => '/dark-hall.jpg', 'flatrate' => array( 8 ) );

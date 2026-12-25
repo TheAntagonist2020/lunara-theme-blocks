@@ -2,6 +2,8 @@
 /** Private, read-only review availability for every pairing editor. */
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
+require_once __DIR__ . '/review-display-meta.php';
+
 function lunara_pairing_editor_review_status( $imdb, $exclude = 0 ) {
     preg_match( '/\btt\d{7,8}\b/i', (string) $imdb, $match );
     $tt = isset( $match[0] ) ? strtolower( $match[0] ) : '';
@@ -47,8 +49,7 @@ function lunara_pairing_editor_report( $request ) {
             }
         } else {
             $movie_id = absint( get_post_meta( $id, $key . '_movie', true ) );
-            $imdb = $movie_id ? lunara_pairing_editor_movie_imdb( $movie_id ) : get_post_meta( $id, '_lunara_' . $key, true );
-            if ( ! $imdb && 'career_context' === $key ) { $imdb = get_post_meta( $id, '_lunara_craft_mirror', true ); }
+            $imdb = $movie_id ? lunara_pairing_editor_movie_imdb( $movie_id ) : get_post_meta( $id, 'career_context' === $key ? lunara_career_context_field( $id ) : '_lunara_' . $key, true );
         }
         $rows[] = array_merge( array( 'label' => $label ), lunara_pairing_editor_review_status( $imdb, $id ) );
     }

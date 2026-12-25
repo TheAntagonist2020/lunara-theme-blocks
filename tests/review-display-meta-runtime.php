@@ -43,6 +43,7 @@ review_meta_load_function( 'inc/review-rendering.php', 'lunara_get_review_card_m
 review_meta_load_function( 'inc/review-rendering.php', 'lunara_get_review_visual_slot_data' );
 review_meta_load_function( 'inc/review-rendering.php', 'lunara_render_review_visual_slot' );
 review_meta_load_function( 'inc/debrief.php', 'lunara_debrief_shortcode', 'review_meta_real_shortcode' );
+if ( ! function_exists( 'lunara_get_career_context_meta' ) ) { review_meta_load_function( 'inc/debrief.php', 'lunara_get_career_context_meta' ); }
 
 lunara_test_reset( 33224 );
 $caption_key = '_lunara_review_hero_banner_caption';
@@ -102,6 +103,27 @@ $pairs = lunara_debrief_render_legacy_pairing_cards( 33224 );
 review_meta_assert( false !== strpos( $pairs, 'A Real Film' ) && false === strpos( $pairs, 'field_' ), 'An actual ACF pairing still renders through the existing legacy path.' );
 $GLOBALS['meta_image_slot']['mode'] = 'off';
 review_meta_assert( '' === lunara_render_review_visual_slot( 33224, 'hero_banner' ), 'The Image Studio off setting remains authoritative.' );
+
+// Which of its two fields holds the newest third note of a Debrief.
+$old = "Away (2019) tt9354944. Zilbalodis's film before this one, animated alone — one boy & one bird.";
+$new = "Away (2019) tt8288450. Zilbalodis's film before this one: a boy and a bird.";
+$was = '<p>The review.</p><ul><li><strong>Theme Echo:</strong> <em>All Is Lost</em> (2013).</li><li><strong>Career Context:</strong> <em>Away</em> (2019) tt9354944. Zilbalodis&rsquo;s film before this one, animated alone &mdash; one boy &amp; one bird.</li></ul>';
+foreach ( array(
+    'The note from before the rewrite gives way'        => array( $old, $new, $was, $new ),
+    'A note that an editor wrote after the rewrite'     => array( 'Away (2019) tt8288450. An editor wrote this one.', $new, $was, 'Away (2019) tt8288450. An editor wrote this one.' ),
+    'A review that was not rewritten'                   => array( $old, $new, '', $old ),
+    'The same note in both fields'                      => array( $new, $new, $was, $new ),
+    'Only the older field'                              => array( $old, '', $was, $old ),
+    'Only the newer field'                              => array( '', $new, $was, $new ),
+    'A reference of ACF without a value'                => array( 'field_lunara_career_context', $new, $was, $new ),
+    'A note without a letter'                           => array( '...', $new, $was, '...' ),
+    'A damaged copy of the older review'                => array( $old, $new, "\xff" . $was, $old ),
+    'A copy that is not a text'                         => array( $old, $new, array( $was ), $old ),
+    'No note'                                           => array( '', '', $was, '' ),
+) as $name => $case ) {
+    $GLOBALS['lunara_test']['meta'][33224] = array( '_lunara_career_context' => $case[0], '_lunara_craft_mirror' => $case[1], '_lunara_engine_prepush_backup' => $case[2] );
+    review_meta_assert( $case[3] === lunara_get_career_context_meta( 33224 ), 'The third note: ' . $name );
+}
 
 // The current Core owns scalar conversion; an older Core keeps the fallback
 // exercised above. Defining the class here happens only after those checks.
