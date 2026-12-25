@@ -21,7 +21,7 @@ if ( ! function_exists( 'lunara_editorial_surface_lanes' ) ) {
 	 */
 	function lunara_editorial_surface_lanes() {
 		return array(
-			'dispatch'       => array( 'label' => __( 'Journal Desk surface', 'lunara-film' ), 'default' => 'ivory' ),
+			'dispatch'       => array( 'label' => __( 'Journal surface', 'lunara-film' ), 'default' => 'dark' ),
 			'latest-reviews' => array( 'label' => __( 'Latest Reviews surface', 'lunara-film' ), 'default' => 'ivory' ),
 			// The Review Wall is dark by itself; the posters it replaces (inc/home-running-order.php) stand on paper.
 			'featured'       => array( 'label' => __( 'The Review Wall surface', 'lunara-film' ), 'default' => function_exists( 'lunara_review_wall_state' ) && lunara_review_wall_state() ? 'dark' : 'ivory' ),

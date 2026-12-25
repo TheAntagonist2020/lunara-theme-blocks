@@ -20,8 +20,7 @@
 	--head: calc(var(--lf-header-height, 66px) + 1px + var(--wp-admin--admin-bar--height, 0px)); /* The header with its line. Its height is a setting. */
 	--stage-top: var(--wp-admin--admin-bar--height, 0px); /* The script puts here what stays at the top. */
 	position: relative;
-	display: grid;
-	grid-template-columns: minmax(0, 1fr);
+	display: block; /* In a grid the picture would only stay in its own row. */
 	box-sizing: border-box;
 	width: 100vw;
 	max-width: none;
@@ -266,10 +265,10 @@
 	padding: clamp(26px, 5vw, 60px) var(--lines-gutter) clamp(44px, 9vw, 110px);
 }
 
-.lunara-headlines .lunara-headlines-title {
+.lunara-headlines .lunara-headlines-title:not(#lunara) {
 	margin-bottom: clamp(20px, 2.6vw, 52px);
 	color: var(--lines-gold);
-	font: 500 clamp(1.25rem, 1rem + .85vw, 2.5rem)/1.2 var(--lines-display);
+	font: 500 clamp(1.25rem, 1rem + .85vw, 2.5rem)/1.2 var(--lines-display) !important;
 	text-wrap: balance;
 }
 
@@ -308,9 +307,9 @@
 	color: var(--lines-gold);
 }
 
-.lunara-headlines .lunara-headlines-words {
+.lunara-headlines .lunara-headlines-words:not(#lunara) {
 	color: var(--lines-ink);
-	font: 500 var(--lines-size)/1.12 var(--lines-display);
+	font: 500 var(--lines-size)/1.12 var(--lines-display) !important;
 	overflow-wrap: break-word;
 	text-wrap: pretty;
 }
@@ -330,6 +329,18 @@
 	font: 500 clamp(1rem, .9rem + .3vw, 1.5rem)/1.2 var(--lines-ui);
 	text-decoration: underline 1px var(--lines-gold) !important;
 	text-underline-offset: .4em !important;
+}
+
+/* ---- Home: its other sections follow, so the list is shorter ---- */
+
+body.home .lunara-front-page > .lunara-headlines.is-home[data-lunara-headlines] {
+	display: block;
+	width: 100vw !important;
+	max-width: none !important;
+	margin: 0 calc(50% - 50vw) !important;
+	padding: 0 !important;
+	border: 0 !important;
+	background: var(--lines-ground) !important;
 }
 
 /* ---- One story in the order of time: a line goes from part to part, and the gold follows the reader ---- */
@@ -598,6 +609,9 @@
 @media (min-aspect-ratio: 11/10) {
 	.lunara-headlines {
 		--lines-size: clamp(1.375rem, min(3.15vw, 6.6svh), 7.5rem);
+		display: grid !important;
+		grid-template-columns: minmax(0, 1fr);
+		gap: 0 !important;
 	}
 
 	.lunara-headlines.is-end {
@@ -692,6 +706,18 @@
 	.lunara-headlines.lunara-journal-opening:is(.is-words, .is-trailer) .lunara-headlines-lists {
 		width: 82vw;
 		padding-block: 14svh 5svh;
+	}
+
+	.lunara-headlines.is-home {
+		--lines-size: clamp(1.25rem, min(2.6vw, 5.6svh), 6rem);
+	}
+
+	.is-home .lunara-headlines-lists {
+		padding-block: 17svh 15svh;
+	}
+
+	.is-home .lunara-headlines-deck {
+		display: none;
 	}
 
 	.lunara-headlines-list {

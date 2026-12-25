@@ -3704,7 +3704,7 @@ body.lunara-oscars-portal-page .lunara-oscars-rotating-winners-section .lunara-c
     body.home {
         height: auto !important;
         min-height: 100% !important;
-        overflow-y: auto !important;
+        overflow-y: visible !important; /* With `auto` the body scrolls apart from the page, and nothing in it can stay on the screen. */
         overscroll-behavior-y: auto !important;
         touch-action: pan-y pinch-zoom !important;
     }

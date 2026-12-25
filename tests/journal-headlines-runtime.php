@@ -172,6 +172,15 @@ if ( '--request' === ( $argv[1] ?? '' ) ) {
 	function lunara_get_review_display_meta( $id, $key ) { return get_post_meta( $id, $key ); }
 	function lunara_get_review_imdb_title_id( $id ) { return get_post_meta( $id, '_lunara_imdb_title_id' ); }
 	function lunara_debrief_stage_still( $tt, $id ) { return $GLOBALS['site']['stills'][ $id ] ?? array(); }
+	function lunara_theme_mod_text( $key, $default = '' ) { return trim( (string) get_theme_mod( $key, '' ) ) ?: $default; }
+	function lunara_home_dispatch_archive_url() { return home_url( '/journal/' ); }
+	function lunara_home_masthead_story_id() { return $GLOBALS['site']['top'] ?? 0; }
+	function lunara_home_carousel_settings() { return $GLOBALS['site']['studio'] ?? array( 'adopted' => false, 'mode' => 'auto', 'heading' => '', 'slides' => array() ); }
+	function lunara_home_carousel_slides() {
+		$studio = lunara_home_carousel_settings();
+		return 'manual' === $studio['mode'] ? $studio['slides'] : array_map( static fn( $post ) => array( 'post_id' => $post->ID ), lunara_headlines_newest( 6 ) );
+	}
+	function lunara_home_dispatches_query( $count ) { return (object) array( 'posts' => lunara_headlines_newest( $count ) ); }
 
 	/** The rows of the Review Wall, as far as the stories read them. */
 	function lunara_review_wall_rows() {
@@ -229,6 +238,7 @@ if ( '--request' === ( $argv[1] ?? '' ) ) {
 	$answers = array(
 		'headline'  => static fn( $id ) => lunara_headline( get_post( $id ) ),
 		'headlines' => static fn( $args, $count = 8 ) => lunara_render_headlines( $args + array( 'groups' => array( array( 'posts' => lunara_headlines_newest( $count ) ) ) ) ),
+		'home'      => static fn() => lunara_render_homepage_journal_lane(),
 		'stories'   => static fn() => lunara_stories_find( lunara_headlines_newest( -1 ), lunara_review_wall_rows(), $GLOBALS['site']['names'] ),
 		'index'     => $built( static fn( $story = '' ) => lunara_render_headlines_index( $story ) ),
 		'parts'     => $built( static fn( $slug, $here = 0 ) => lunara_stories_parts( $slug, $here ) ),

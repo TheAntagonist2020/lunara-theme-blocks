@@ -138,12 +138,43 @@ function lunara_headline_art( $id ) {
 		return array();
 	}
 	$framing = lunara_get_post_image_framing( $id, 'journal_hero', $picture );
-	$framing = ! empty( $framing['has_custom'] ) ? $framing : array();
-	if ( $framing && array( 50, 30 ) !== array( (int) $framing['focal_x'], (int) $framing['focal_y'] ) ) { // Each save stores these 2. They are nobody's choice.
-		$art['x'] = $framing['focal_x'] / 100;
-		$art['y'] = $framing['focal_y'] / 100;
+	return lunara_headline_framed( $art, ! empty( $framing['has_custom'] ) ? $framing : array() );
+}
+
+/**
+ * A picture with the point of view that an editor gave it.
+ *
+ * @param array<string,mixed> $art     lunara_calls_art().
+ * @param array<string,mixed> $framing `focal_x` and `focal_y` from 0 to 100, and `fit`.
+ * @return array<string,mixed> $art with `whole`.
+ */
+function lunara_headline_framed( $art, $framing ) {
+	$point = array( (int) ( $framing['focal_x'] ?? 50 ), (int) ( $framing['focal_y'] ?? 30 ) );
+	if ( array( 50, 30 ) !== $point ) { // Each save stores these 2. They are nobody's choice.
+		list( $art['x'], $art['y'] ) = array( $point[0] / 100, $point[1] / 100 );
 	}
-	return $art + array( 'whole' => 'contain' === ( $framing['fit'] ?? '' ) );
+	$art['whole'] = ! empty( $art['whole'] ) || in_array( $framing['fit'] ?? '', array( 'contain', 'full' ), true );
+	return $art;
+}
+
+/**
+ * What an editor gave an article in Carousel Studio: other words, another picture, or another point of view.
+ *
+ * @param array<string,mixed> $slide One slide of lunara_home_carousel_settings().
+ * @return array<string,mixed> A part of lunara_headline().
+ */
+function lunara_headline_own( $slide ) {
+	$kicker = lunara_headline_words( $slide['kicker'] );
+	$art    = $slide['image_id'] ? lunara_calls_upload( $slide['image_id'] ) : array();
+	$art    = $art ? $art : lunara_headline_art( $slide['post_id'] );
+	return array_filter(
+		array(
+			'title' => lunara_headline_words( $slide['headline'] ),
+			'deck'  => lunara_headline_words( $slide['excerpt'] ),
+			'notes' => '' !== $kicker ? array( $kicker ) : array(),
+			'art'   => $art ? lunara_headline_framed( $art, $slide ) : array(),
+		)
+	);
 }
 
 /**
@@ -167,7 +198,8 @@ function lunara_headline_shape( $art ) {
  * @param array<string,mixed> $args {
  *     @type array  $groups Lists of headlines, one below the other. Each has `posts`, and it can have `title` for a
  *                          heading and `tag` for its kind, `thread` for one story in the order of time, `here` for the ID of the article
- *                          that the reader has open, and `link` with the label and the address of a last line.
+ *                          that the reader has open, `own` with words and pictures for this place (ID => a part of
+ *                          lunara_headline()), and `link` with the label and the address of a last line.
  *     @type string $name   What a screen reader calls the section when its first list has no heading.
  *     @type string $class  More classes for the section.
  *     @type string $slot   The Site Studio section it stands for.
@@ -192,7 +224,7 @@ function lunara_render_headlines( $args ) {
 		$lists .= '' !== $title ? "<{$tag} class=\"lunara-headlines-title\"" . ( $number ? '' : ' id="' . esc_attr( $id ) . '"' ) . '>' . esc_html( $title ) . "</{$tag}>" : '';
 		$lists .= '<ol class="lunara-headlines-list' . ( empty( $group['thread'] ) ? '' : ' is-thread' ) . '" role="list">';
 		foreach ( $group['posts'] as $post ) {
-			$line      = lunara_headline( $post );
+			$line      = array_merge( lunara_headline( $post ), $group['own'][ $post->ID ] ?? array() );
 			$pictures .= lunara_headline_picture( $line, $place, $first );
 			$lists    .= lunara_headline_line( $line, '' !== $title && 'h2' === $tag ? 'h3' : 'h2', ! $place, (int) ( $group['here'] ?? 0 ) === $line['id'] );
 			++$place;
@@ -307,6 +339,49 @@ function lunara_render_headlines_index( $story = '' ) {
 }
 
 /* ------------------------------------------------------- Where they stand ---- */
+
+/** How many headlines Home shows. */
+const LUNARA_HEADLINES_HOME = 5;
+
+/**
+ * The Journal list of Home, which is also the block lunara/journal-lane: the newest articles, or the ones that an
+ * editor put there with Carousel Studio.
+ *
+ * @return string
+ */
+function lunara_render_homepage_journal_lane() {
+	$studio = lunara_home_carousel_settings( 'journal' );
+	$own    = array();
+	$title  = '';
+	if ( empty( $studio['adopted'] ) ) {
+		$posts = lunara_home_dispatches_query( LUNARA_HEADLINES_HOME )->posts;
+	} else {
+		$title = trim( (string) $studio['heading'] );
+		$posts = array_map( 'get_post', array_column( lunara_home_carousel_slides( 'journal' ), 'post_id' ) );
+		if ( 'manual' === $studio['mode'] ) {
+			$own = array_map( 'lunara_headline_own', array_column( $studio['slides'], null, 'post_id' ) );
+		} elseif ( count( $posts ) > 1 ) {
+			$top   = lunara_home_masthead_story_id(); // The top of the page shows this article already.
+			$posts = array_filter( $posts, static fn( $post ) => $post->ID !== $top );
+		}
+	}
+	$title = '' !== $title ? $title : lunara_theme_mod_text( 'lunara_home_dispatch_heading', 'Fresh movement from the Lunara Film Journal' );
+	$title = 'News, Reactions, and the Lunara Journal' === $title ? 'Fresh movement from the Lunara Film Journal' : $title; // The first default of this setting can still be stored.
+	return lunara_render_headlines(
+		array(
+			'class'  => 'is-home lunara-home-section lunara-home-slot-dispatch',
+			'slot'   => 'dispatch',
+			'groups' => array(
+				array(
+					'title' => $title,
+					'posts' => array_slice( $posts, 0, LUNARA_HEADLINES_HOME ),
+					'own'   => $own,
+					'link'  => array( lunara_theme_mod_text( 'lunara_home_dispatch_button_label', __( 'Open the Journal', 'lunara-film' ) ), lunara_home_dispatch_archive_url() ),
+				),
+			),
+		)
+	);
+}
 
 /**
  * The headlines as a block, on any page.
