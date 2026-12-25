@@ -389,6 +389,45 @@ and links to the owning Review editor. This does not alter pairing content.
   services: first the ones that many readers have, then the free ones, and at the
   end the packages of TV channels (Fubo, Philo). Each service has its own logo,
   also when the film is on its channel inside another service.
+  can rent it, and after 90 days in any case.
+- The pages of the Oscar predictions (5.13.0): `/oscar-picks/` is one wall with
+  every call of Lunara Film, each with a film picture. The pictures touch each other
+  and the edges of the screen, and no row has a gap: a phone has two columns, a
+  computer three, a large screen four, and a row with fewer calls gets larger
+  pictures. The next show comes first, its races in the order of the Oscars, and in a
+  race the strongest call first; then each older show with its winners. The first
+  call of a show is four times as large. The race is gold, the name large, then the
+  film and what the call says about it. A pointer brings the first sentence and lets the
+  other pictures step back. The wall of one race is the same wall.
+  The page of a call has its picture over the whole screen under the header, and the
+  words at its lower left beside the complete poster of the film. A small poster and
+  a name over the full width stand on a phone. The picture is never cut through a
+  face: `inc/oscar-calls-focus.php` holds the point that stays in view, an editor's
+  focal point wins, and the words begin under it on every screen. A soft shade behind
+  the words keeps them clear on a white dress, too.
+  The picture of a call shows its own film, and what the race is about: the person who
+  is named, or the work itself (the costume for Costume Design, the set for Production
+  Design). Dalton, 2026-12-24: "Make sure all the Oscar pictures correlate to the right
+  film and specific artisan."
+  A picture under 1200px never fills a screen: there the still of its film does, and its
+  own picture stands at the right in its real size. So does a face that fills its picture,
+  because the words would cover it. On a phone that own picture is the one at the top.
+  A long text comes up over the picture, which stays behind it. On a phone every other
+  picture moves with its page, because an iPhone shows nothing behind the lower bar of
+  Safari on a page with a part that stays. Behind that bar the first screen ends dark and
+  empty. At the end of the screen are the call before and the call after, and then the wall
+  of the others.
+  A tile grows into its page. From one call to the next the picture dissolves and the
+  words go to the side, with an arrow key or a finger. Under the finger the words
+  follow at once, and their shade stays. Where the two pages share no picture (from another part of the site, or
+  a wall that does not show the tile), the page comes in one soft dissolve, like each page
+  of the site: its parts never come one after the other.
+  A tap during a change ends the change and counts. On a slow connection
+  the picture of the tile stays until the large one is there. When a reader makes the page
+  larger with two fingers, a finger moves the page and brings no other call. With less
+  movement the pages only change; without JavaScript every link works. A browser without
+  view transitions between pages shows the next page at once. On paper the words are dark
+  and stand under the picture.
 - The Running Order holds Home's `featured` slot until the first build of the
   Review Wall, and where a server cannot build it: a gold letterspaced kicker,
   the GT Sectra line

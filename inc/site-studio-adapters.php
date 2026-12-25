@@ -1172,7 +1172,7 @@ if ( ! function_exists( 'lunara_site_studio_mod_surface_restore_revision' ) ) {
 			$legacy_keys = array_values( array_diff( $keys, array( $artwork_key ) ) );
 			if ( $legacy_keys === array_keys( $target['mods'] ) ) { $target['mods'][$artwork_key] = array( 'present' => false, 'value' => null ); }
 		}
-		// Review revisions from before Theme 5.12.1 also hold a density. No rule used it any more.
+		// Review revisions from before Theme 5.13.1 also hold a density. No rule used it any more.
 		if ( 'review-single' === $surface && is_array( $target ) && isset( $target['mods'] ) && is_array( $target['mods'] ) ) {
 			unset( $target['mods']['lunara_review_single_density'] );
 		}

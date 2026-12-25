@@ -25,9 +25,9 @@ there; `AGENTS.md` is the single canonical copy.)
 
 ---
 
-## 2026-12-24 — The reviews below a Debrief are one row of posters (Theme 5.12.1)
+## 2026-12-24 — The reviews below a Debrief are one row of posters (Theme 5.13.1)
 
-- **Shipped:** Theme 5.12.1.
+- **Shipped:** Theme 5.13.1.
   - "More Lunara Film Criticism" below each Debrief is one row of complete posters (`inc/more-reviews.php`). A gold line says why a review is there: the same director, the same year, the same film, or new on the site. From 900px all posters stand on the screen; below that the row slides under the finger. On a phone the section needs 507px now, before 1,150px.
   - The old grid had faults that a reader could see: on a phone the box with the stars broke into two rows and covered a third of each small poster, on a computer its left edge was cut, and five reviews left the sixth place empty.
   - A picture of the ballot that cannot load leaves the page. Before, the two posters after a mark showed the icon of a broken picture.
@@ -51,6 +51,24 @@ there; `AGENTS.md` is the single canonical copy.)
   - The row in the Safari of a simulated iPhone: a finger moves it to the end and back, a tap opens the review, and it stands right with the phone on its side.
 - **Holding:** Dalton's go-ahead for both releases.
 - **Next:** After the deployment, purge the edge cache once and look at the row below a new review and an old one.
+
+## 2026-12-24 — A picture for every Oscar prediction (Theme 5.13.0)
+
+- **Shipped:** Theme 5.13.0. Dalton asked for a poster or a backdrop on every Oscar prediction, also on the single pages and the archive ("All of them. That's what it needs to look like.").
+  - `/oscar-picks/` is one wall with all 29 calls. Before, it was the general archive: small cards, cut text, 10 of the 29 calls on the first page. The addresses of the second and third page lead to the wall. The page of a race (`/oscar-picks/category/<race>/`) is the same wall.
+  - Each call has its own page: the picture over the whole screen, the race, the name, the film, the complete English poster, the text, links to the review, the ballot and the Oscar record, then the wall of the other calls. Before, each of these pages had the title "Archive" and a cut text.
+  - Each picture shows the film of its call, and the person or the work of its race. Dalton: "Make sure all the Oscar pictures correlate to the right film and specific artisan." All 29 were compared by eye with the film, the race and the name, and 14 got another featured image on the live site (2026-12-24, about 20:55 UTC): real stills and photos only, no poster art.
+  - On a computer 8 own pictures stand beside the words, and the still of the film fills the screen: 6 are under 1200px, 1 is a square, and 1 is a face that would be too near. On a phone the own picture is at the top.
+  - The face stays in view: `inc/oscar-calls-focus.php` holds a point for 28 pictures and 8 film stills, found by eye. A focal point that an editor sets wins.
+  - A tile grows into its page, and the pictures of two calls dissolve (view transitions between pages, no library). An arrow key or a finger to the side brings the next call.
+- **Live:** Not deployed. Written before the merge. Theme 5.12.0 (`f384e16`) is live since 2026-12-25, 01:50 UTC.
+- **Tested:** 89 checks of the data, the order, the pictures, the pages and the share tags; 397 checks in Chrome on nine screens from 320px to 3840px with a finger, a mouse and a keyboard, also with white pictures behind the words, on a slow connection, on paper, and without the newest CSS units. CI runs the browser checks in WebKit, too. All 29 real calls were looked at by eye in the saved live pages, on a phone and on a computer. Two second readings found more than 20 faults, and all of them are corrected. For the browser, 32 parts of the corrections were taken away one at a time, and a check failed each time. The pages also ran four times in the real Safari of a simulated iPhone 17 Pro (iOS 26.5, `iphone-safari.yml`, with films of each change). It showed four faults that no other test saw, and all are corrected: the parts of a page came one after the other when the page before had none of them, the links had no line under them, the edge of the shade showed in the picture under a finger, and the pictures ended above the lower bar of Safari. (On the 11 calls with a long text the picture stays in its place, and there Safari still shows a dark field behind its bar.) After the merge with 5.12.0, two checks failed in WebKit on a slow machine of CI: one of the change between two pages, and an older one of the Review Wall (a slow mouse rests on a poster). Both do not depend on the speed of the machine any more.
+- **Holding:** Nothing. Dalton said yes on 2026-12-24, 20:39 UTC: "Go live and correct both names", right after the new Debrief (5.12.0, #405).
+- **Next:** Deploy and make one edge cache purge. Then look at the wall, three single pages and `/oscar-picks/page/2/` (it must lead to the wall).
+- **Corrected on the live site, with Dalton's yes:** "Jesse Buckley" is now "Jessie Buckley", and "Michael B Jordan" is "Michael B. Jordan" (title and person field of 30902 and 30903; the address of each page stayed).
+- **Found, not fixed:** Two calls of the 98th (30903, 31461) have no ceremony year. The pages use the year of their date, and the next save of the call stores it. Two things are older than this work, on every page: for an editor who is logged in, the header on a phone stands 14px under the WordPress bar (`inc/header-command.php` gives it 32px at every width, and the bar is 46px high there); and on an iPhone on its side the search button of the header lies under the camera.
+
+---
 
 ## 2026-12-24 — The Debrief on one stage, with the places where a film plays (Theme 5.12.0)
 

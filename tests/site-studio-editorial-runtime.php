@@ -197,7 +197,7 @@ $restore_id = $footer_revisions[11]['id'];
 $restored = $footer_adapter->restore_revision( $restore_id );
 lunara_editorial_assert( ! is_wp_error( $restored ) && ! empty( $restored['safety_revision_id'] ) && 'restore-safety' === $footer_adapter->list_revisions()[0]['action'], 'Footer restore must create and retain a safety revision before applying the target.' );
 
-// A review version from before Theme 5.12.1 holds one more value, the density that no rule used. It still comes back.
+// A review version from before Theme 5.13.1 holds one more value, the density that no rule used. It still comes back.
 lunara_pilot_reset();
 $review_adapter = lunara_site_studio_review_single_adapter();
 set_theme_mod( 'lunara_review_single_hero_scale', 'poster-forward' );
