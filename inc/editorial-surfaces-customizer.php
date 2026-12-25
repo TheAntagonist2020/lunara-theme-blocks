@@ -17,11 +17,12 @@ if ( ! function_exists( 'lunara_editorial_surface_lanes' ) ) {
 	/**
 	 * Homepage lanes supporting live Dark / Ivory surface switching.
 	 *
-	 * @return array<string, array{label:string, default:string}>
+	 * @return array<string, array{label:string, default:string, setting?:string}>
 	 */
 	function lunara_editorial_surface_lanes() {
 		return array(
-			'dispatch'       => array( 'label' => __( 'Journal surface', 'lunara-film' ), 'default' => 'dark' ),
+			// 5.14.0: the headlines are dark by themselves. A ground that was saved for the cards before them does not count, so their setting has a name of its own.
+			'dispatch'       => array( 'label' => __( 'Journal surface', 'lunara-film' ), 'default' => 'dark', 'setting' => 'lunara_home_surface_journal_headlines' ),
 			'latest-reviews' => array( 'label' => __( 'Latest Reviews surface', 'lunara-film' ), 'default' => 'ivory' ),
 			// The Review Wall is dark by itself; the posters it replaces (inc/home-running-order.php) stand on paper.
 			'featured'       => array( 'label' => __( 'The Review Wall surface', 'lunara-film' ), 'default' => function_exists( 'lunara_review_wall_state' ) && lunara_review_wall_state() ? 'dark' : 'ivory' ),
@@ -154,7 +155,7 @@ if ( ! function_exists( 'lunara_register_editorial_surface_customizer' ) ) {
 		);
 
 		foreach ( lunara_editorial_surface_lanes() as $slug => $meta ) {
-			$setting_id = 'lunara_home_surface_' . str_replace( '-', '_', $slug );
+			$setting_id = $meta['setting'] ?? 'lunara_home_surface_' . str_replace( '-', '_', $slug );
 			$wp_customize->add_setting(
 				$setting_id,
 				array(
@@ -186,7 +187,7 @@ if ( ! function_exists( 'lunara_editorial_surface_body_classes' ) ) {
 			return $classes;
 		}
 		foreach ( lunara_editorial_surface_lanes() as $slug => $meta ) {
-			$setting_id = 'lunara_home_surface_' . str_replace( '-', '_', $slug );
+			$setting_id = $meta['setting'] ?? 'lunara_home_surface_' . str_replace( '-', '_', $slug );
 			$tone       = lunara_sanitize_editorial_surface( get_theme_mod( $setting_id, $meta['default'] ) );
 			$classes[]  = 'lunara-lane-' . $slug . '-' . $tone;
 		}
@@ -224,7 +225,7 @@ if ( ! function_exists( 'lunara_output_editorial_surface_css' ) ) {
 		);
 
 		foreach ( lunara_editorial_surface_lanes() as $slug => $meta ) {
-			$setting_id = 'lunara_home_surface_' . str_replace( '-', '_', $slug );
+			$setting_id = $meta['setting'] ?? 'lunara_home_surface_' . str_replace( '-', '_', $slug );
 			$tone       = lunara_sanitize_editorial_surface( get_theme_mod( $setting_id, $meta['default'] ) );
 			if ( $tone === $meta['default'] ) {
 				continue;

@@ -35,7 +35,7 @@
 	});
 
 	var lanes = {
-		'dispatch': 'dispatch',
+		'journal_headlines': 'dispatch',
 		'latest_reviews': 'latest-reviews',
 		'featured': 'featured',
 		'pairing_desk': 'pairing-desk',

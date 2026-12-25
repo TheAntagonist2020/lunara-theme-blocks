@@ -19,6 +19,8 @@
 	--lines-size: clamp(1.625rem, .875rem + 3.6vw, 4rem);
 	--head: calc(var(--lf-header-height, 66px) + 1px + var(--wp-admin--admin-bar--height, 0px)); /* The header with its line. Its height is a setting. */
 	--stage-top: var(--wp-admin--admin-bar--height, 0px); /* The script puts here what stays at the top. */
+	--stage-high: min(62.5vw, 46svh);
+	--stage-under: calc(var(--stage-top) + 40px); /* Where a headline with the focus of the keys is in view. */
 	position: relative;
 	display: block; /* In a grid the picture would only stay in its own row. */
 	box-sizing: border-box;
@@ -68,7 +70,7 @@
 	top: var(--stage-top);
 	isolation: isolate;
 	width: 100%;
-	height: min(62.5vw, 46svh);
+	height: var(--stage-high);
 	background: var(--lines-ground);
 }
 
@@ -286,11 +288,13 @@
 
 .lunara-headlines-list {
 	display: grid;
+	grid-template-columns: minmax(0, 1fr); /* Else a long word makes every line as wide as itself. */
 	gap: clamp(26px, 4.4vw, 56px);
 }
 
 .lunara-headlines-line > :is(a, div) {
 	display: block;
+	scroll-margin: calc(var(--stage-under) + var(--stage-high)) 0 40px;
 	transform-origin: 0 50%;
 	transition: opacity .5s ease, transform .8s var(--lines-soft);
 }
@@ -586,6 +590,7 @@ body.home .lunara-front-page > .lunara-headlines[data-lunara-headlines] {
 
 .lunara-index-month a:not(#lunara) {
 	display: grid;
+	scroll-margin: calc(var(--stage-under) + 60px) 0 40px; /* The name of the month stays above them. */
 	grid-template-columns: 2.6ch minmax(0, 1fr);
 	gap: 0 .6em;
 	align-items: baseline;
@@ -745,6 +750,10 @@ body.home .lunara-front-page > .lunara-headlines[data-lunara-headlines] {
 
 	.lunara-headlines-list {
 		gap: clamp(22px, 4.6svh, 100px);
+	}
+
+	.lunara-headlines-line > :is(a, div) {
+		scroll-margin-top: var(--stage-under);
 	}
 
 	.lunara-headlines-title + .lunara-headlines-list {

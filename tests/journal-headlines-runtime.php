@@ -418,6 +418,58 @@ function ask_with( array $changes, string $question, ...$with ) {
 	}
 }
 
+register_shutdown_function(
+	static function () use ( $folder ) {
+		foreach ( is_dir( $folder ) ? new RecursiveIteratorIterator( new RecursiveDirectoryIterator( $folder, FilesystemIterator::SKIP_DOTS ), RecursiveIteratorIterator::CHILD_FIRST ) : array() as $file ) {
+			$file->isDir() ? rmdir( $file->getPathname() ) : unlink( $file->getPathname() );
+		}
+		is_dir( $folder ) && rmdir( $folder );
+	}
+);
+
+if ( '--fixture' === ( $argv[1] ?? '' ) ) {
+	// Pages for a browser: more articles, long titles, long words, and a picture of each kind.
+	$paragraph = '<p>' . str_repeat( 'The film holds its quiet rooms for a long time, and nobody in them says why. ', 5 ) . '</p>';
+	$titles    = array( 'A Director Nobody Expected Takes the One Franchise That Everybody Said Was Finished for Good', 'Antidisestablishmentarianism Gets a Sequel', '3 Films, 2 Cities, 1 Very Long Night', 'What Would Make You Show Up for a Film in September?', 'No' );
+	$pictures  = array( 504, 0, 505, 506, 507, 503, 0 );
+	foreach ( array( 120, 121, 122, 123, 124, 126, 131 ) as $id ) {
+		$GLOBALS['site']['posts'][ $id ]['text'] .= str_repeat( $paragraph, 5 );
+	}
+	for ( $n = 0; $n < 42; $n++ ) {
+		$GLOBALS['site']['posts'][ 140 + $n ] = article( gmdate( 'Y-m-d', strtotime( '2026-11-29' ) - 5 * DAY_IN_SECONDS * $n ), $titles[ $n % 5 ] . ( $n < 5 ? '' : ' ' . $n ), $paragraph, array( 'picture' => $pictures[ $n % 7 ] ) );
+	}
+	$GLOBALS['site']['posts'][142]['meta'] = array( '_lunara_trailer_url' => 'https://example.test/trailer', '_lunara_trailer_placement' => 'replace_hero' );
+
+	$GLOBALS['site']['uploads'] += array( 504 => array( 'boat-wide.jpg', 3000, 1600 ), 505 => array( 'street-wide.jpg', 3840, 2160 ), 506 => array( 'field-strip.jpg', 2400, 800 ), 507 => array( 'tower-tall.jpg', 1400, 2100 ) );
+	$points = array( 501 => array( .5, .3 ), 502 => array( .5, .3 ), 503 => array( .5, .3 ), 504 => array( .35, .5 ), 505 => array( .9, .4 ), 506 => array( .5, .5 ), 507 => array( .5, .8 ) );
+	foreach ( $GLOBALS['site']['posts'] as $id => $post ) {
+		if ( ! empty( $post['picture'] ) ) {
+			$GLOBALS['site']['posts'][ $id ]['meta'] = array( '_lunara_focal_x' => (string) ( 100 * $points[ $post['picture'] ][0] ), '_lunara_focal_y' => (string) ( 100 * $points[ $post['picture'] ][1] ) ) + ( $post['meta'] ?? array() );
+		}
+	}
+	list( $state, $looks )            = ask( 'build' );
+	$GLOBALS['site']['options']       = array( 'lunara_journal_stories' => $state );
+	$GLOBALS['site']['archive']       = array( 'section_visibility' => array( 'hero' => false ) ); // As on the live site.
+	$GLOBALS['site']['posts'][201]    = array( 'text' => str_repeat( $paragraph, 5 ) ) + $GLOBALS['site']['posts'][201];
+	$blank                            = '<div class="around">' . str_repeat( $paragraph, 5 ) . '</div>';
+	$pages                            = array(
+		'/'                        => array( 'home page', '<div id="primary" class="site-main lunara-front-page"><section class="lunara-home-section around">' . str_repeat( $paragraph, 5 ) . '</section>' . ask( 'home' ) . '<section class="lunara-home-section around">' . str_repeat( $paragraph, 5 ) . '</section></div>' ),
+		'/journal/'                => array( 'archive post-type-archive post-type-archive-journal', ask( 'archive' ) ),
+		'/journal/?story=ada-coal' => array( 'archive post-type-archive post-type-archive-journal', ask( 'archive', 'ada-coal' ) ),
+		'/a-page/'                 => array( 'wp-singular page', '<div id="primary" class="entry-content">' . $blank . ask( 'block', array( 'story' => 'ada-coal' ) ) . $blank . '</div>' ),
+		'/reviews/amber-harbor/'   => array( 'wp-singular single single-review', '<div id="primary"><h1>The Amber Harbor</h1>' . $blank . '</div>' ),
+	);
+	foreach ( array( 120, 121, 122, 124, 126, 131, 140, 142, 145 ) as $id ) {
+		$pages[ "/journal/article-{$id}/" ] = array( 'wp-singular single single-journal', ask_with( array( 'page' => $id ), 'article' ) );
+	}
+	$named = array();
+	foreach ( $GLOBALS['site']['uploads'] as $id => $upload ) {
+		$named[ $upload[0] ] = array( $upload[1], $upload[2], $points[ $id ][0], $points[ $id ][1] );
+	}
+	echo json_encode( array( 'pages' => $pages, 'pictures' => $named + array( 'ada.jpg' => array( 800, 1200, .5, .36 ), 'harbor-still.jpg' => array( 1920, 1080, .5, .3 ), 'sonny-inside.jpg' => array( 1600, 900, .5, .3 ) ), 'looks' => array( '/wp-content/uploads/lunara-journal/' . $state['list'], $looks ) ) );
+	exit;
+}
+
 /* ---------------------------------------------------------------- Checks ---- */
 
 $checks = 0;
@@ -441,15 +493,6 @@ function find( string $html, string $path ): array {
 }
 /** @return string A class that an element has, for find(). */
 function has( string $class ): string { return "contains(concat(' ', @class, ' '), ' {$class} ')"; }
-
-register_shutdown_function(
-	static function () use ( $folder ) {
-		foreach ( is_dir( $folder ) ? new RecursiveIteratorIterator( new RecursiveDirectoryIterator( $folder, FilesystemIterator::SKIP_DOTS ), RecursiveIteratorIterator::CHILD_FIRST ) : array() as $file ) {
-			$file->isDir() ? rmdir( $file->getPathname() ) : unlink( $file->getPathname() );
-		}
-		is_dir( $folder ) && rmdir( $folder );
-	}
-);
 
 $at = static fn( string $class ) => '//*[' . has( $class ) . ']';
 

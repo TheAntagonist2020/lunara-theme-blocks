@@ -38,7 +38,7 @@
         const screen = root.querySelector('.lunara-headlines-screen'), list = root.querySelector('.lunara-headlines-lists');
         const lines = Array.from(root.querySelectorAll('.lunara-headlines-line')), pictures = Array.from(screen.children);
         const threads = Array.from(root.querySelectorAll('.is-thread')), raise = theater(screen), soon = later(context);
-        let on = 0, top = 0, places = [], mouse = null, all = false;
+        let on = 0, held = -1, top = 0, places = [], mouse = null, all = false;
 
         function show(k) {
             if (k === on) return;
@@ -88,6 +88,7 @@
          * the first turn to the last one.
          */
         function read() {
+            if (held >= 0) return show(held);
             const box = list.getBoundingClientRect(), frame = screen.getBoundingClientRect(), beside = Math.abs(frame.width - box.width) > 2 || frame.height > window.innerHeight * 0.6;
             const room = window.innerHeight - top, way = box.height - room;
             const part = beside && way > room * 0.6 ? (top - box.top) / way : passed(box);
@@ -108,9 +109,14 @@
             const k = index(event);
             if (k >= 0) show(k);
         });
+        // The browser scrolls to the headline that gets the focus. That scroll does not decide, only one by hand does.
         context.on(list, 'focusin', function (event) {
             const k = index(event);
-            if (k >= 0 && event.target.matches(':focus-visible')) show(k);
+            if (k >= 0 && event.target.matches(':focus-visible')) show(held = k);
+        });
+        context.on(list, 'focusout', function () { held = -1; });
+        ['wheel', 'touchmove', 'pointerdown', 'keydown'].forEach(function (type) {
+            context.on(window, type, function (event) { if (event.key !== 'Tab' && event.key !== 'Shift') held = -1; }, { passive: true });
         });
         // The article opens with this picture, so it starts to come with the tap.
         context.on(list, 'click', function (event) {

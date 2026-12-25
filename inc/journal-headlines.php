@@ -273,7 +273,7 @@ function lunara_render_headlines( $args ) {
 	return '<section class="lunara-headlines' . ( empty( $args['class'] ) ? '' : ' ' . esc_attr( $args['class'] ) ) . '" data-lunara-headlines'
 		. ( empty( $args['slot'] ) ? '' : ' data-lunara-site-studio-section="' . esc_attr( $args['slot'] ) . '"' )
 		. ( $titled ? ' aria-labelledby="' . esc_attr( $id ) . '"' : ' aria-label="' . esc_attr( $args['name'] ?? __( 'Newest articles', 'lunara-film' ) ) . '"' )
-		. '><div class="lunara-headlines-screen">' . $pictures . '</div><div class="lunara-headlines-lists">' . $lists . '</div></section>';
+		. '><div class="lunara-headlines-screen">' . $pictures . '</div><div class="lunara-headlines-lists"' . ( $first ? ' id="lunara-journal-opening"' : '' ) . '>' . $lists . '</div></section>';
 }
 
 /**
@@ -526,8 +526,8 @@ function lunara_headlines_head() {
 		return;
 	}
 	lunara_print_cacheable_stylesheet( 'lunara-headlines', 'assets/css/lunara-headlines.css' );
-	if ( is_singular( 'journal' ) ) {
-		echo '<link rel="expect" href="#lunara-journal-opening" blocking="render">' . "\n"; // The page shows when its first words are there.
+	if ( is_singular( 'journal' ) || lunara_headlines_open_archive() ) {
+		echo '<link rel="expect" href="#lunara-journal-opening" blocking="render">' . "\n"; // The page shows when its first words are there, so a change from another page finds them.
 	}
 	$change = lunara_resolve_theme_asset( 'assets/js/lunara-headlines-change.js' );
 	if ( ! empty( $change['path'] ) ) {
