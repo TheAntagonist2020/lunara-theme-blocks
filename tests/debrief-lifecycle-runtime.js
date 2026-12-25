@@ -45,6 +45,8 @@ async function script(page, name) { await page.addScriptTag({content:fs.readFile
                 };
             });
             await script(page,'lunara-page-lifecycle.js');
+            // The lifecycle itself listens as long as the document lives. A page part must leave nothing behind.
+            const kept=(await page.evaluate(()=>window.resources())).listeners;
             await script(page,'lunara-debrief-orbit.js');
             await script(page,'lunara-pair-thread.js');
             for(let cycle=0;cycle<3;cycle++){
@@ -63,7 +65,7 @@ async function script(page, name) { await page.addScriptTag({content:fs.readFile
                 assert(await page.locator('#main .lunara-pair-thread').count()===1,`${reducedMotion}: same active root does not duplicate markup`);
                 await page.evaluate(()=>window.LunaraApp.destroy('test-remount'));
                 const resources=await page.evaluate(()=>window.resources());
-                assert(resources.listeners===0&&resources.observers===0&&resources.frames===0,`${reducedMotion}: no retained resource after destroy ${cycle}: ${JSON.stringify(resources)}`);
+                assert(resources.listeners===kept&&resources.observers===0&&resources.frames===0,`${reducedMotion}: no retained resource after destroy ${cycle}: ${JSON.stringify(resources)}`);
                 const restored=await page.locator('#main').innerHTML();
                 assert(semanticMarkup(restored)===semanticMarkup(original),`${reducedMotion}: restore server markup/attributes after destroy ${cycle}`);
                 assert(await page.evaluate(()=>!document.querySelector('[data-debrief-orbit]').lunaraOrbit&&!document.querySelector('#main .lunara-pair-cards').lunaraPairThread),`${reducedMotion}: dispose instance handles`);

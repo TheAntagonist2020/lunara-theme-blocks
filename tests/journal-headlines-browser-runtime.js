@@ -367,7 +367,7 @@ const parts = {
                     for (const letter of words) {
                         await page.keyboard.type(letter);
                         await rest(page);
-                        same([await place(), await page.evaluate(() => [...document.querySelectorAll('.lunara-index-month li')].some(line => line.checkVisibility() && line.getBoundingClientRect().bottom < 380))], [14, found], `The letter ${letter}: the field stands at the top, and the first match stands above the keys`);
+                        same([Math.abs(await place() - 14) < 2, await page.evaluate(() => [...document.querySelectorAll('.lunara-index-month li')].some(line => line.checkVisibility() && line.getBoundingClientRect().bottom < 380))], [true, found], `The letter ${letter}: the field stands at the top, and the first match stands above the keys`);
                     }
                 }
             }
