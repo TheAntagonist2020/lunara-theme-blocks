@@ -122,15 +122,14 @@
 
     /* ---- The list of all headlines ---- */
 
-    /** The letters of a text without accents and apostrophes, and for each one its place in the text. */
+    /** The letters of a text without accents and apostrophes, and where each one starts and ends in the text. */
     function letters(text) {
         let plain = '';
         const places = [];
         Array.from(text).reduce(function (at, letter) {
-            letter.normalize('NFD').replace(/[\u0300-\u036f’‘'“”"]/g, '').toLowerCase().split('').forEach(function (one) { plain += one; places.push(at); });
+            letter.normalize('NFD').replace(/[\u0300-\u036f’‘'“”"]/g, '').toLowerCase().split('').forEach(function (one) { plain += one; places.push([at, at + letter.length]); });
             return at + letter.length;
         }, 0);
-        places.push(text.length);
         return { plain: plain, places: places };
     }
 
@@ -141,7 +140,7 @@
             let at = -1, found = false;
             while ((at = line.plain.indexOf(word, at + 1)) >= 0) {
                 if (at && /[\p{L}\p{N}]/u.test(line.plain[at - 1])) continue;
-                marks.push([line.places[at], line.places[at + word.length]]);
+                marks.push([line.places[at][0], line.places[at + word.length - 1][1]]);
                 found = true;
             }
             return found;
@@ -152,8 +151,9 @@
     function mountIndex(root, context) {
         const screen = root.querySelector('.lunara-headlines-screen'), field = root.querySelector('input[type="search"]');
         const found = root.querySelector('.lunara-index-found'), says = found.querySelector('[role="status"]'), raise = theater(screen);
-        const months = Array.from(root.querySelectorAll('details')).map(function (month) {
-            return { box: month, open: month.open, lines: Array.from(month.querySelectorAll('li')).map(function (line) {
+        const months = Array.from(root.querySelectorAll('.lunara-index-month')).map(function (month) {
+            const count = month.querySelector('summary span');
+            return { box: month, open: month.open, count: count, all: count.textContent, lines: Array.from(month.querySelectorAll('li')).map(function (line) {
                 const words = line.querySelector('span');
                 return Object.assign({ box: line, words: words, text: words.textContent, marked: false }, letters(words.textContent));
             }) };
@@ -194,6 +194,7 @@
                 });
                 month.box.hidden = !some;
                 month.box.open = words.length ? some > 0 : month.open;
+                month.count.textContent = words.length ? some : month.all;
                 count += some;
             });
             found.hidden = !words.length;

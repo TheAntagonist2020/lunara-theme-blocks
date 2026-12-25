@@ -121,6 +121,19 @@ function lunara_page_block_specs() {
 				'copy'  => array( __( 'Introduction', 'lunara-film' ), 'textarea' ),
 			),
 		),
+		'lunara/journal-headlines'      => array(
+			'title'       => __( 'Journal Headlines', 'lunara-film' ),
+			'description' => __( 'Articles as large headlines, with one picture that follows the reader: the newest ones, or a story from its first article to its last.', 'lunara-film' ),
+			'icon'        => 'text-page',
+			'render'      => 'lunara_section_journal_headlines',
+			'group'       => 'any',
+			'home'        => true,
+			'panel'       => __( 'Articles and heading', 'lunara-film' ),
+			'fields'      => array(
+				'story' => array( __( 'Which articles', 'lunara-film' ), 'select', 'lunara_headlines_choices' ),
+				'title' => $title,
+			),
+		),
 		'lunara/home-masthead'          => array(
 			'title'       => __( 'Home: Masthead', 'lunara-film' ),
 			'description' => __( 'The top of the Home page: the lead story.', 'lunara-film' ),

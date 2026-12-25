@@ -168,7 +168,7 @@ if ( '--request' === ( $argv[1] ?? '' ) ) {
 	function lunara_archive_canvas_post( $type ) { return get_post( $GLOBALS['site']['canvas'][ $type ] ?? 0 ); }
 	function lunara_post_has_trailer( $id ) { return '' !== get_post_meta( $id, '_lunara_trailer_url' ); }
 	function lunara_section_text( $attrs, $key, $default = '' ) { return trim( (string) ( $attrs[ $key ] ?? '' ) ) ?: $default; }
-	function lunara_image_upload_size( $url ) { return array(); }
+	function lunara_image_upload_size( $url ) { return array_combine( array( 'width', 'height' ), $GLOBALS['site']['sizes'][ basename( strtok( $url, '?' ) ) ] ?? array( 0, 0 ) ); }
 	function lunara_get_review_display_meta( $id, $key ) { return get_post_meta( $id, $key ); }
 	function lunara_get_review_imdb_title_id( $id ) { return get_post_meta( $id, '_lunara_imdb_title_id' ); }
 	function lunara_debrief_stage_still( $tt, $id ) { return $GLOBALS['site']['stills'][ $id ] ?? array(); }

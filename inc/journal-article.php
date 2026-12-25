@@ -4,7 +4,8 @@
  * the next headlines end it (inc/journal-stories.php).
  *
  * The picture has the same place as in the list of headlines, so it stays there when a
- * reader opens the article. An article without a picture opens with its words.
+ * reader opens the article. An article without a picture opens with its words, and so does
+ * one whose picture stands in its text.
  *
  * @package Lunara_Film
  */
@@ -22,6 +23,9 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 function lunara_article_art( $id ) {
 	$art = lunara_headline_art( $id );
+	if ( 'text' === ( $art['from'] ?? '' ) ) {
+		return array();
+	}
 	$all = array( absint( get_theme_mod( 'lunara_journal_single_image_position_x', 50 ) ), absint( get_theme_mod( 'lunara_journal_single_image_position_y', 50 ) ) );
 	if ( $art && array( .5, .3 ) === array( $art['x'], $art['y'] ) && array( 50, 50 ) !== $all ) {
 		$art['x'] = min( 100, $all[0] ) / 100;

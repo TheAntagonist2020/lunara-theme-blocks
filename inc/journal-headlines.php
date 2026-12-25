@@ -23,6 +23,9 @@ const LUNARA_HEADLINES_BLOCK = 'lunara/journal-headlines';
 /** How many letters the lines under a headline can have. */
 const LUNARA_HEADLINES_DECK = 230;
 
+/** The most headlines that open the Journal page. Site Studio says how many. */
+const LUNARA_HEADLINES_MOST = 12;
+
 /* ----------------------------------------------------------- One article ---- */
 
 /**
@@ -132,6 +135,12 @@ function lunara_headline_text( $post ) {
  * @return array<string,mixed> lunara_calls_art(), with `whole` for a picture that must not be cut. Empty without one.
  */
 function lunara_headline_art( $id ) {
+	$art = lunara_headline_upload( $id );
+	return $art ? $art : lunara_stories_picture( $id );
+}
+
+/** @return array<string,mixed> The picture that an editor gave the article, as lunara_headline_art(). */
+function lunara_headline_upload( $id ) {
 	$picture = (int) ( lunara_get_journal_visual_context( $id )['attachment_id'] ?? 0 );
 	$art     = lunara_calls_upload( $picture );
 	if ( ! $art ) {
@@ -181,9 +190,13 @@ function lunara_headline_own( $slide ) {
  * How a picture stands beside the headlines.
  *
  * @param array<string,mixed> $art lunara_headline_art().
- * @return string `wide` fills the screen, `tall` has its whole height, `print` keeps its own size.
+ * @return string `wide` fills the screen, `tall` has its whole height, `print` keeps its own size. A `face` is a
+ *                `print` on a wide screen, and fills the narrow picture of a phone.
  */
 function lunara_headline_shape( $art ) {
+	if ( 'face' === ( $art['from'] ?? '' ) ) {
+		return 'face';
+	}
 	if ( $art['ratio'] < 1.15 && $art['height'] >= 1000 ) {
 		return 'tall';
 	}
@@ -197,8 +210,8 @@ function lunara_headline_shape( $art ) {
  *
  * @param array<string,mixed> $args {
  *     @type array  $groups Lists of headlines, one below the other. Each has `posts`, and it can have `title` for a
- *                          heading and `tag` for its kind, `thread` for one story in the order of time, `here` for the ID of the article
- *                          that the reader has open, `own` with words and pictures for this place (ID => a part of
+ *                          heading, `tag` for its kind and `note` for a line below it, `thread` for one story in the order
+ *                          of time, `here` for the ID of the article that the reader has open, `own` with words and pictures for this place (ID => a part of
  *                          lunara_headline()), and `link` with the label and the address of a last line.
  *     @type string $name   What a screen reader calls the section when its first list has no heading.
  *     @type string $class  More classes for the section.
@@ -222,6 +235,7 @@ function lunara_render_headlines( $args ) {
 		$title  = trim( (string) ( $group['title'] ?? '' ) );
 		$tag    = $group['tag'] ?? 'h2';
 		$lists .= '' !== $title ? "<{$tag} class=\"lunara-headlines-title\"" . ( $number ? '' : ' id="' . esc_attr( $id ) . '"' ) . '>' . esc_html( $title ) . "</{$tag}>" : '';
+		$lists .= empty( $group['note'] ) ? '' : '<p class="lunara-headlines-note">' . esc_html( $group['note'] ) . '</p>';
 		$lists .= '<ol class="lunara-headlines-list' . ( empty( $group['thread'] ) ? '' : ' is-thread' ) . '" role="list">';
 		foreach ( $group['posts'] as $post ) {
 			$line      = array_merge( lunara_headline( $post ), $group['own'][ $post->ID ] ?? array() );
@@ -258,7 +272,7 @@ function lunara_headline_line( $line, $tag, $on, $here ) {
 	}
 	$words = '<span class="lunara-headlines-facts">' . $facts . ( $here ? '' : $line['stars'] ) . '</span>'
 		. "<{$tag} class=\"lunara-headlines-words\">" . esc_html( $line['title'] ) . "</{$tag}>"
-		. ( '' !== $line['deck'] ? '<span class="lunara-headlines-deck">' . esc_html( $line['deck'] ) . '</span>' : '' );
+		. ( '' !== $line['deck'] && $line['art'] ? '<span class="lunara-headlines-deck">' . esc_html( $line['deck'] ) . '</span>' : '' );
 
 	return '<li class="lunara-headlines-line' . ( $on ? ' is-on' : '' ) . ( $here ? ' is-here"><div aria-current="page">' . $words . '</div>' : '"><a href="' . esc_url( $line['url'] ) . '">' . $words . '</a>' ) . '</li>';
 }
@@ -283,6 +297,7 @@ function lunara_headline_picture( $line, $place, $first, $alt = '' ) {
 		'wide'  => '(min-aspect-ratio: 11/10) 76vw, 100vw',
 		'tall'  => sprintf( '(min-aspect-ratio: 11/10) %dvh, 100vw', ceil( 100 * $line['art']['ratio'] ) ),
 		'print' => '(min-aspect-ratio: 11/10) 40vw, 100vw',
+		'face'  => sprintf( '(min-aspect-ratio: 11/10) %dvh, 100vw', ceil( 74 * $line['art']['ratio'] ) ),
 	);
 	$load  = $first && ! $place ? ' loading="eager" fetchpriority="high" class="lunara-headlines-image skip-lazy no-lazy"' : ' loading="lazy" class="lunara-headlines-image"';
 	return '<figure class="lunara-headlines-picture is-' . $shape . $on . '"><img alt="' . esc_attr( $alt ) . '"' . lunara_calls_image( $line['art'], $sizes[ $shape ], array( 480, 768, 1080, 1440, 1920, 2560, 3200 ) ) . $load . '></figure>';
@@ -384,23 +399,39 @@ function lunara_render_homepage_journal_lane() {
 }
 
 /**
- * The headlines as a block, on any page.
+ * The headlines as a block, on any page: the newest articles, or one story.
  *
  * @param array $attrs Block attributes.
  * @return string
  */
 function lunara_section_journal_headlines( $attrs = array() ) {
+	$slug  = lunara_section_text( $attrs, 'story' );
+	$parts = '' !== $slug ? lunara_stories_parts( $slug ) : array();
+	$group = $parts ? array(
+		'title'  => lunara_section_text( $attrs, 'title', lunara_stories_state()['stories'][ $slug ][0] ),
+		'posts'  => $parts,
+		'thread' => true,
+	) : array(
+		'title' => lunara_section_text( $attrs, 'title', __( 'New in the Journal', 'lunara-film' ) ),
+		'posts' => lunara_headlines_newest( LUNARA_HEADLINES_HOME ),
+	);
 	return lunara_render_headlines(
 		array(
-			'groups' => array(
-				array(
-					'title' => lunara_section_text( $attrs, 'title' ),
-					'posts' => lunara_headlines_newest( 5 ),
-					'link'  => array( __( 'Open the Journal', 'lunara-film' ), (string) get_post_type_archive_link( 'journal' ) ),
-				),
-			),
+			'class'  => 'is-block lunara-home-section',
+			'groups' => array( $group + array( 'link' => array( __( 'Open the Journal', 'lunara-film' ), (string) get_post_type_archive_link( 'journal' ) ) ) ),
 		)
 	);
+}
+
+/** @return array<string,string> What the block can show, for the editor. */
+function lunara_headlines_choices() {
+	$choices = array( '' => __( 'The newest articles', 'lunara-film' ) );
+	foreach ( lunara_stories_state()['stories'] ?? array() as $slug => list( $name, $articles, $reviews ) ) {
+		/* translators: 1: a person or a film, 2: number of articles and reviews. */
+		$choices[ $slug ] = sprintf( __( '%1$s (%2$s parts)', 'lunara-film' ), $name, number_format_i18n( min( LUNARA_STORIES_MOST, count( $articles ) + count( $reviews ) ) ) );
+	}
+	asort( $choices );
+	return array( '' => $choices[''] ) + $choices;
 }
 
 /**
@@ -439,7 +470,7 @@ function lunara_headlines_open_archive() {
 
 /** @return bool Whether the page that starts now shows headlines, so that their stylesheet is in the head. */
 function lunara_headlines_are_on_page() {
-	if ( is_front_page() || lunara_headlines_open_archive() ) {
+	if ( is_front_page() || is_singular( 'journal' ) || lunara_headlines_open_archive() ) {
 		return true;
 	}
 	$post = is_singular() ? get_queried_object() : null;

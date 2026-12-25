@@ -433,7 +433,7 @@ if ( have_posts() ) :
 			<section class="lunara-headlines lunara-journal-opening is-<?php echo esc_attr( $journal_replace_hero_trailer ? 'trailer' : ( $art ? lunara_headline_shape( $art ) : 'words' ) ); ?>" data-lunara-site-studio-section="hero">
 				<?php if ( $art && ! $journal_replace_hero_trailer ) : ?>
 					<div class="lunara-headlines-screen">
-						<?php echo lunara_headline_picture( array( 'art' => $art ), 0, true, lunara_get_journal_hero_alt( $post_id ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+						<?php echo lunara_headline_picture( array( 'art' => $art ), 0, true, $art['alt'] ?? lunara_get_journal_hero_alt( $post_id ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 						<?php lunara_render_journal_hero_credit( $post_id ); ?>
 					</div>
 				<?php endif; ?>

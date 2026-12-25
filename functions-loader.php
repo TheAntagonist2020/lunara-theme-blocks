@@ -100,6 +100,9 @@ require_once $lunara_inc . 'film-facts.php'; // 5.12.0: where each film of a Deb
 require_once $lunara_inc . 'debrief-stage.php'; // 5.12.0: the Debrief on one stage, where each companion comes to the reviewed film in its own way.
 require_once $lunara_inc . 'more-reviews.php'; // 5.13.1: the posters below the Debrief of a review.
 require_once $lunara_inc . 'oscar-calls.php'; // 5.13.0: every Oscar prediction on one wall of pictures, and a page for each one.
+require_once $lunara_inc . 'journal-headlines.php'; // 5.14.0: the Journal as large headlines, with one picture that follows the reader.
+require_once $lunara_inc . 'journal-stories.php'; // 5.14.0: the articles that follow one person or one film, and the page of such a story.
+require_once $lunara_inc . 'journal-article.php'; // 5.14.0: the opening picture of an article, and the films and people that it names.
 require_once $lunara_inc . 'home-stills-that-rhyme.php';
 require_once $lunara_inc . 'home-ledger-band.php';
 require_once $lunara_inc . 'home-panels.php'; // 3.2.136: which sections sit on the Ledger navy.
