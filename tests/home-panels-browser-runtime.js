@@ -4,11 +4,12 @@
 // section fixtures (the masthead, the Debrief showcase, the Running Order,
 // the Ledger band, the Journal lane, Latest Reviews) and live-shaped Oscar
 // lanes are marked by inc/home-panels.php itself (home-panels-runtime.php
-// --mark) in three orders: the live one, which ends on a panel above the
-// footer; one with the band second, which ends on the ground; and one
-// without the band. Rendered pixels decide: a panel's navy reaches both
-// viewport edges, every seam carries exactly one rule, a plate never takes
-// the colour of the surface under it, and nothing overflows.
+// --mark) in four orders: the live one, which ends on a panel above the
+// footer; one with the band second, which ends on the ground; one without
+// the band; and one with the Journal list on a panel. Rendered pixels decide:
+// a panel's navy reaches both viewport edges, every seam carries exactly one
+// rule, a plate never takes the colour of the surface under it, and nothing
+// overflows.
 const fs = require('fs'), path = require('path'), zlib = require('zlib'), { execFileSync } = require('child_process');
 const { chromium } = require('playwright-core');
 const assertSquareSurfaces = require('./tools/assert-square-surfaces.cjs');
@@ -21,12 +22,14 @@ const php = (file, args = [], input) => execFileSync('php', [path.join(__dirname
 // shell, so the fixture takes that rule from header.php itself.
 const shellRule = (read('header.php').match(/body\.home \.lunara-front-page,\s*body\.home main\.lunara-front-page \{[^}]*\}/) || [''])[0];
 if (!shellRule.includes('display: flex')) throw new Error('header.php must print the Home container rule');
-const css = ['style.css', 'assets/css/lunara-shell.css', 'assets/css/lunara-home-modules.css', 'assets/css/lunara-cinematic-home.css', 'assets/css/lunara-home-carousels.css', 'assets/css/lunara-home-running-order.css', 'assets/css/lunara-home-stills-that-rhyme.css', 'assets/css/lunara-home-ledger-band.css', 'assets/css/lunara-public-guardrails.css', 'assets/css/lunara-editorial-cinema.css'].map(read).join('\n') + '\n' + shellRule;
+const css = ['style.css', 'assets/css/lunara-shell.css', 'assets/css/lunara-home-modules.css', 'assets/css/lunara-cinematic-home.css', 'assets/css/lunara-home-carousels.css', 'assets/css/lunara-home-running-order.css', 'assets/css/lunara-home-stills-that-rhyme.css', 'assets/css/lunara-home-ledger-band.css', 'assets/css/lunara-public-guardrails.css', 'assets/css/lunara-editorial-cinema.css', 'assets/css/lunara-headlines.css'].map(read).join('\n') + '\n' + shellRule;
 // The page ground comes from the header command's own CSS (body.lunara-header-takeover).
 const headerCss = JSON.parse(php('header-navigation-runtime.php', ['--fixture'])).css;
 // The live site's palette tokens (lunara-design-tokens-css) and its white
 // site-wide border token (lunara-runtime-customizer-css).
 const liveTokens = ':root:root{--lunara-bg-primary:#0a1520;--lunara-bg-secondary:#0f1d2e}:root{--lunara-border:rgba(255,255,255,0.24)}';
+// A picture of the complete page often loses the sections after a sticky element in Chrome (a normal view shows them). The picture of the Journal list has the same place without `sticky`.
+const unstuck = '.lunara-headlines-screen{position:relative!important}';
 
 const still = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="600" height="900"><rect width="600" height="900" fill="#5a4630"/></svg>');
 const offline = html => html.replace(/\ssrcset="[^"]*"/g, '').replace(/\ssizes="[^"]*"/g, '').replace(/src="https?:[^"]*"/g, `src="${still}"`);
@@ -36,12 +39,12 @@ const one = (html, slot) => {
     return m[0];
 };
 const carousels = php('home-carousels-runtime.php', ['--fixture']);
-const newsroom = php('home-carousels-runtime.php', ['--newsroom-fixture']);
+const journal = JSON.parse(php('journal-headlines-runtime.php', ['--fixture'])).pages['/'][1];
 const sections = {
     'pairing-desk': php('home-stills-that-rhyme-runtime.php', ['--fixture']),
     featured: php('home-running-order-runtime.php', ['--fixture']),
     ledger: php('home-ledger-band-runtime.php', ['--fixture']),
-    dispatch: one(newsroom, 'dispatch'),
+    dispatch: (journal.match(/<section class="lunara-headlines is-home[\s\S]*?<\/section>/) || [''])[0],
     'latest-reviews': one(carousels, 'latest-reviews'),
     'oscar-picks': '<section class="lunara-home-section lunara-home-slot-oscar-picks lunara-oscar-picks-section is-density-editorial"><div class="lunara-home-section-head is-with-summary"><div><p class="lunara-home-section-kicker">Lunara Film Sweep Watch</p><h2 class="lunara-home-section-title">A board for the season</h2><p class="lunara-home-section-summary">Live paths across the categories.</p></div><a class="lunara-section-link" href="/oscars/">Open the full Oscars Ledger</a></div></section>',
     'oscar-facts': '<section class="lunara-home-section lunara-home-slot-oscar-facts lunara-oscar-facts-section"><div class="lunara-home-section-head"><div><h2 class="lunara-home-section-title">From the record</h2></div><a class="lunara-section-link" href="/oscars/">Open the Ledger</a></div></section>',
@@ -52,6 +55,7 @@ const orders = {
     live: ['pairing-desk', 'dispatch', 'ledger', 'featured', 'oscar-picks'],
     'band second': ['dispatch', 'ledger', 'oscar-facts', 'featured', 'latest-reviews'],
     'no band': ['oscar-facts', 'featured', 'pairing-desk'],
+    'Journal on a panel': ['dispatch', 'featured'],
 };
 
 // A minimal PNG reader (8-bit RGB or RGBA, not interlaced: what Chromium writes).
@@ -104,7 +108,7 @@ const assert = (ok, message, detail) => { checks++; if (!ok) { console.error(JSO
             for (const width of [320, 390, 768, 1100, 1440, 1920]) {
                 const label = `panels ${name}@${width}`;
                 const page = await browser.newPage({ viewport: { width, height: 900 }, javaScriptEnabled: false });
-                await page.setContent(`<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><style>*,*::before,*::after{box-sizing:border-box}body{margin:0}</style><style>${css}</style><style>${liveTokens}</style>${headerCss}</head><body class="home lunara-home-cover lunara-header-takeover lunara-header-cover"><div id="main-container"><main id="main" class="site-main hfeed"><div id="primary" class="site-main lunara-front-page">${masthead}${marked.join('')}</div></main>${footer}</div></body></html>`, { waitUntil: 'load' });
+                await page.setContent(`<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><style>*,*::before,*::after{box-sizing:border-box}body{margin:0}</style><style>${css}</style><style>${liveTokens}${unstuck}</style>${headerCss}</head><body class="home lunara-home-cover lunara-header-takeover lunara-header-cover"><div id="main-container"><main id="main" class="site-main hfeed"><div id="primary" class="site-main lunara-front-page">${masthead}${marked.join('')}</div></main>${footer}</div></body></html>`, { waitUntil: 'load' });
                 const d = await page.evaluate(() => {
                     const box = e => { const b = e.getBoundingClientRect(); return { top: b.top + scrollY, bottom: b.bottom + scrollY }; };
                     const list = [document.querySelector('.lunara-home-masthead'), ...document.querySelectorAll('.lunara-front-page > .lunara-home-section')].map(e => {
@@ -119,14 +123,6 @@ const assert = (ok, message, detail) => { checks++; if (!ok) { console.error(JSO
                 });
                 assert(d.scroll <= width + 1, `${label}: no document overflow`, d.scroll);
                 assert(d.body === 'rgb(10, 21, 32)' && (d.ground === 'rgb(10, 21, 32)' || (width <= 520 && d.ground === 'rgb(7, 17, 29)')), `${label}: the page ground is #0a1520 (#07111d on phones)`, d);
-                // An older rule for phones centres everything in a card. The line above the title of a wire row starts at the left.
-                if (width <= 760 && order.includes('dispatch')) {
-                    const lines = await page.evaluate(() => [...document.querySelectorAll('.is-wire-row .lunara-journal-card-topline')].map(line => {
-                        const boxes = [line, ...line.children].map(e => e.getBoundingClientRect());
-                        return boxes.slice(1).map((box, i) => Math.round(i && boxes[i].bottom > box.top ? box.left - boxes[i].right - 10 : box.left - boxes[0].left));
-                    }));
-                    assert(lines.length === 4 && lines.flat().every(gap => Math.abs(gap) <= 1), `${label}: the number, the kind and the date of a wire row follow each other from the left`, lines);
-                }
                 const GROUND = rgb(d.ground);
                 // A row is a rule when its colour is distinct from every section surface fill.
                 const isRule = p => dist(p, GROUND) > 12 && dist(p, NAVY) > 12 && dist(p, THEATER) > 12;
@@ -156,14 +152,16 @@ const assert = (ok, message, detail) => { checks++; if (!ok) { console.error(JSO
                 });
 
                 const IVORY = [243, 237, 226];
-                const ivorySet = new Set(['dispatch', 'latest-reviews', 'featured']);
+                const ivorySet = new Set(['latest-reviews', 'featured']);
                 for (const s of sections) {
                     const mid = (s.top + s.bottom) / 2;
                     const fill = [px(0, mid), px(1, mid), px(width - 2, mid), px(width - 1, mid)];
                     const isIvory = ivorySet.has(s.slot);
-                    const expectedRgb = isIvory ? IVORY : s.band ? THEATER : s.panel ? NAVY : GROUND;
+                    const journal = s.slot === 'dispatch'; // The Journal list has its own dark ground, the one of its picture, also on a panel.
+                    const expectedRgb = isIvory ? IVORY : s.band || journal ? THEATER : s.panel ? NAVY : GROUND;
                     assert(fill.every(p => dist(p, expectedRgb) <= (isIvory ? 12 : 2)), `${label}: ${s.slot} paints its expected ${isIvory ? 'warm ivory' : 'dark cinema'} surface to both viewport edges`, { fill, expectedRgb, s });
-                    if (s.panel && !s.band) assert(s.padTop >= 24 && s.padTop <= 40 && Math.abs(s.padTop - s.padBottom) < 1, `${label}: the ${s.slot} panel pads its top and bottom alike, and holds no wide empty area`, s);
+                    if (journal) assert(s.padTop === 0 && s.padBottom === 0, `${label}: the picture of the Journal list starts at the edge of its section`, s);
+                    else if (s.panel && !s.band) assert(s.padTop >= 24 && s.padTop <= 40 && Math.abs(s.padTop - s.padBottom) < 1, `${label}: the ${s.slot} panel pads its top and bottom alike, and holds no wide empty area`, s);
                     // A plate keeps a colour that differs from the surface under it.
                     const surface = s.band ? 'rgb(5, 11, 18)' : s.panel ? 'rgb(15, 29, 46)' : d.ground;
                     assert(s.plates.every(c => c !== surface), `${label}: no plate in ${s.slot} takes the colour of its surface`, s.plates);

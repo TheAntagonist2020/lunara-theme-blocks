@@ -12,10 +12,10 @@
  *      nav links, Story Reel slates, hero & Ledger primary gold CTAs, Milestone
  *      preset pills, Head-to-Head matchup tabs, and Running Order action link,
  *      explicitly defeating lunara-shell-non-portal.css's (0,8,2) link !important).
- *   4. 60/40 Asymmetric Journal Newsroom Desk, Horizontal 4-Up Widescreen Debrief
- *      Marquee + interactive 3-film spotlighting, pause-on-hover Story Reel,
- *      live Oscars search typeahead & Head-to-Head switcher, [data-lunara-framed="1"]
- *      per-slot focal-point authority, and LunaraApp Swup lifecycle churn.
+ *   4. The headlines of the Journal beside their picture, Horizontal 4-Up Widescreen
+ *      Debrief Marquee + interactive 3-film spotlighting, pause-on-hover Story Reel,
+ *      live Oscars search typeahead & Head-to-Head switcher, and LunaraApp Swup
+ *      lifecycle churn.
  */
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -70,6 +70,7 @@ const homeCssStack = [
 	'assets/css/lunara-home-ledger-band.css',
 	'assets/css/generated/guardrails-home.css',
 	'assets/css/lunara-editorial-cinema.css',
+	'assets/css/lunara-headlines.css',
 ].map(read).join('\n') + '\n' + shellRule + '\n' + liveTokens + '\n' + bebasData;
 
 const svgData = (w, h, fill = '#223244') =>
@@ -223,12 +224,12 @@ function contrastEvaluatorScript() {
 			await ctx.close();
 		}
 
-		// 2. Homepage 3.4.1 Full-Bleed Cinema Stage + Authentic Crescent-Aperture Mark + 60/40 Asymmetric Newsroom + 4-Up Debrief + Oscars Command Stage + Hover Contrast Audit.
+		// 2. Homepage 3.4.1 Full-Bleed Cinema Stage + Authentic Crescent-Aperture Mark + the Journal beside its picture + 4-Up Debrief + Oscars Command Stage + Hover Contrast Audit.
 		const mastheadHtml = php('home-front-desk-runtime.php', ['--fixture'])
 			.replace(/\ssrcset="[^"]*"/g, '')
 			.replace(/<img([^>]*class="[^"]*lunara-home-masthead-logo[^"]*"[^>]*)src="[^"]*"/g, `<img$1src="${aperturePngData}"`)
 			.replace(/src="https?:[^"]*"/g, `src="${svgData(1600, 900)}"`);
-		const newsroomHtml = php('home-carousels-runtime.php', ['--newsroom-fixture']).replace(/src="(?:https?:|\/)[^"]*"/g, `src="${svgData(1200, 750)}"`).replace(/\ssrcset="[^"]*"/g, '');
+		const journalHtml = JSON.parse(php('journal-headlines-runtime.php', ['--fixture'])).pages['/'][1].match(/<section class="lunara-headlines is-home[\s\S]*?<\/section>/)[0].replace(/src="(?:https?:|\/)[^"]*"/g, `src="${svgData(1200, 750)}"`).replace(/\ssrcset="[^"]*"/g, '');
 		const debriefHtml = php('home-stills-that-rhyme-runtime.php', ['--fixture']).replace(/src="https?:[^"]*"/g, `src="${svgData(600, 900)}"`).replace(/\ssrcset="[^"]*"/g, '');
 		const ledgerHtml = php('home-ledger-band-runtime.php', ['--pairs-fixture'])
 			.replace(/src="https?:[^"]*"/g, `src="${svgData(342, 513)}"`)
@@ -261,11 +262,11 @@ function contrastEvaluatorScript() {
 			return route.fulfill({ status: known ? 200 : 400, contentType: 'application/json', body: JSON.stringify(known ? { available: true, entities: [left, right], left, right } : { code: 'aat_invalid_param' }) });
 		});
 
-		await homePage.setContent(`<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><style>*,*::before,*::after{box-sizing:border-box}body{margin:0;background:#0a1520}${homeCssStack}</style>${headerFixture.css}</head><body class="home lunara-home-cover lunara-header-takeover lunara-header-cover">${coverHeaderHtml}<main id="main"><div id="primary" class="site-main lunara-front-page">${mastheadHtml}${newsroomHtml}${debriefHtml}${ledgerHtml}${runningHtml}</div></main><script>${lifecycleJs}</script><script>${dynamicsJs}</script></body></html>`, { waitUntil: 'load' });
+		await homePage.setContent(`<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><style>*,*::before,*::after{box-sizing:border-box}body{margin:0;background:#0a1520}${homeCssStack}</style>${headerFixture.css}</head><body class="home lunara-home-cover lunara-header-takeover lunara-header-cover">${coverHeaderHtml}<main id="main"><div id="primary" class="site-main lunara-front-page">${mastheadHtml}${journalHtml}${debriefHtml}${ledgerHtml}${runningHtml}</div></main><script>${lifecycleJs}</script><script>${dynamicsJs}</script></body></html>`, { waitUntil: 'load' });
 
 		await assertSquareSurfaces(homePage, 'Homepage Cinema Stage@1440');
 
-		// Verify zero ivory slabs, zero opacity<1 section blackouts, zero list bullets, 1:1 authentic masthead aperture mark, 60/40 Journal newsroom, and 4-up Debrief marquee!
+		// Verify zero ivory slabs, zero opacity<1 section blackouts, zero list bullets, 1:1 authentic masthead aperture mark, the Journal beside its picture, and 4-up Debrief marquee!
 		const homeAudit = await homePage.evaluate(() => {
 			const ivoryNodes = [...document.querySelectorAll('*')].filter(el => getComputedStyle(el).backgroundColor === 'rgb(243, 237, 226)').length;
 			const dimmedSections = [...document.querySelectorAll('.lunara-home-masthead, .lunara-home-section')].filter(el => parseFloat(getComputedStyle(el).opacity) < 1 || el.classList.contains('lunara-cinema-reveal')).length;
@@ -274,27 +275,27 @@ function contrastEvaluatorScript() {
 			const headerImg = document.querySelector('.lunara-header-brand .lunara-header-logo');
 			const headerBox = document.querySelector('.lunara-header')?.getBoundingClientRect();
 			const stage = document.querySelector('.lunara-home-cinema-stage')?.getBoundingClientRect();
-			const deskHead = document.querySelector('.lunara-dispatches-section .lunara-home-section-head')?.getBoundingClientRect();
-			const leadCard = document.querySelector('.lunara-journal-home-card.is-lead')?.getBoundingClientRect();
-			const wireCol = document.querySelector('.lunara-journal-wire-column')?.getBoundingClientRect();
+			const journalHead = document.querySelector('.lunara-headlines.is-home .lunara-headlines-title')?.getBoundingClientRect();
+			const journalLines = [...document.querySelectorAll('.lunara-headlines.is-home .lunara-headlines-line')].map(line => line.getBoundingClientRect());
+			const journalPicture = document.querySelector('.lunara-headlines.is-home .lunara-headlines-picture.is-on')?.getBoundingClientRect();
 			const debriefReview = document.querySelector('.lunara-home-stills-item.is-review')?.getBoundingClientRect();
 			const debriefThree = document.querySelector('.lunara-home-stills-three')?.getBoundingClientRect();
-			return { ivoryNodes, dimmedSections, bulletLists, headerRing, headerNatural: headerImg ? { w: headerImg.naturalWidth, h: headerImg.naturalHeight } : null, headerBox, stage, deskHead, leadCard, wireCol, debriefReview, debriefThree };
+			return { ivoryNodes, dimmedSections, bulletLists, headerRing, headerNatural: headerImg ? { w: headerImg.naturalWidth, h: headerImg.naturalHeight } : null, headerBox, stage, journalHead, journalLines, journalPicture, debriefReview, debriefThree };
 		});
 		check(homeAudit.ivoryNodes >= 1, 'Warm ivory (#f3ede2) paper contrast band renders on Home (3.4.3)', homeAudit);
 		check(homeAudit.dimmedSections === 0, 'Zero opacity<1 or .lunara-cinema-reveal blacked-out sections on Home', homeAudit);
 		check(homeAudit.bulletLists === 0, 'Zero list bullets leak into any Home list or wire', homeAudit);
 		check(homeAudit.headerRing && homeAudit.headerRing.width >= 30 && Math.abs(homeAudit.headerRing.width - homeAudit.headerRing.height) <= 2 && homeAudit.headerNatural?.w === 320 && homeAudit.headerNatural?.h === 320, 'Header renders 1:1 authentic 320x320 crescent-aperture PNG cleanly on 1440px Home', homeAudit);
 		check(homeAudit.stage && homeAudit.headerBox && Math.abs(homeAudit.stage.top - homeAudit.headerBox.bottom) <= 1.1, 'The lead story starts directly under the header, with no bar between them (5.2.2)', homeAudit);
-		check(homeAudit.leadCard && homeAudit.deskHead && homeAudit.leadCard.top - homeAudit.deskHead.bottom <= 40, 'The first Journal story follows its section title, with no status box between them (5.2.2)', homeAudit);
-		check(homeAudit.leadCard && homeAudit.wireCol && homeAudit.leadCard.right <= homeAudit.wireCol.left + 1 && homeAudit.leadCard.width > homeAudit.wireCol.width, '60/40 Asymmetric Journal Newsroom Desk places wider Lead card left of Breaking Wire stack at 1440px', homeAudit);
+		check(homeAudit.journalHead && homeAudit.journalLines.length === 5 && homeAudit.journalLines[0].top >= homeAudit.journalHead.bottom && homeAudit.journalLines[0].top - homeAudit.journalHead.bottom <= 60, 'The first Journal story follows its section title, with no status box between them (5.2.2)', homeAudit);
+		check(homeAudit.journalPicture && Math.abs(homeAudit.journalPicture.right - 1440) <= 1 && homeAudit.journalLines.every(line => line.right <= 1440 * .6), 'At 1440px the headlines of the Journal stand at the left, and their picture goes to the right edge', homeAudit);
 		check(homeAudit.debriefReview && homeAudit.debriefThree && homeAudit.debriefReview.right <= homeAudit.debriefThree.left + 1, 'Horizontal 4-Up Widescreen Debrief Marquee places reviewed dossier left of 3 pairings at 1440px', homeAudit);
 
 		// Verify zero gold-on-gold collisions at rest/active AND under real :hover!
 		const interactiveTargets = [
 			'.lunara-header-nav a:not([aria-current])',
 			'.lunara-home-front-desk-cta',
-			'.lunara-section-link',
+			'.lunara-headlines-more a',
 			'.lunara-home-ledger-search-btn',
 			'.lunara-home-ledger-preset',
 			'.lunara-home-ledger-matchup-tab',
@@ -342,25 +343,16 @@ function contrastEvaluatorScript() {
 		check(homeErrors.length === 0, 'Zero pageerrors on Homepage', homeErrors);
 		await homeCtx.close();
 
-		// 3. Per-slot Image Framing CSS authority under Single Journal !important cascade + prefers-reduced-motion.
+		// 3. A Journal article with prefers-reduced-motion. The framing of its picture has its test in journal-headlines-browser-runtime.js.
 		const rmCtx = await browser.newContext({ viewport: { width: 1280, height: 800 }, reducedMotion: 'reduce' });
 		const rmPage = await rmCtx.newPage();
-		await rmPage.setContent(`<!doctype html><html><head><style>${journalCssStack}</style></head><body class="single single-journal"><main id="main"><div class="lunara-journal-cinematic-hero-frame"><img id="framed-img" class="lunara-journal-cinematic-hero-image" data-lunara-framed="1" style="--lunara-focal-x:18%;--lunara-focal-y:74%;--lunara-image-fit:contain;" src="${svgData(1200, 800)}" alt=""><img id="default-img" class="lunara-journal-cinematic-hero-image" src="${svgData(1200, 800)}" alt=""></div><div class="lunara-review-single-content"><p>Article copy.</p></div></main><script>${lifecycleJs}</script><script>${dynamicsJs}</script></body></html>`, { waitUntil: 'load' });
+		await rmPage.setContent(`<!doctype html><html><head><style>${journalCssStack}</style></head><body class="single single-journal"><main id="main"><div class="lunara-review-single-content"><p>Article copy.</p></div></main><script>${lifecycleJs}</script><script>${dynamicsJs}</script></body></html>`, { waitUntil: 'load' });
 
-		const framing = await rmPage.evaluate(() => {
-			const framed = getComputedStyle(document.getElementById('framed-img'));
-			const def = getComputedStyle(document.getElementById('default-img'));
-			const prog = document.getElementById('lunara-reading-progress');
-			return {
-				framedPos: framed.objectPosition,
-				framedFit: framed.objectFit,
-				defaultFit: def.objectFit,
-				progressDisplay: prog ? getComputedStyle(prog).display : 'none',
-			};
+		const progress = await rmPage.evaluate(() => {
+			const bar = document.getElementById('lunara-reading-progress');
+			return bar ? getComputedStyle(bar).display : 'none';
 		});
-		check(framing.framedPos === '18% 74%' && framing.framedFit === 'contain', 'Per-slot [data-lunara-framed="1"] beats lunara-journal-single.css !important defaults', framing);
-		check(framing.defaultFit === 'cover', 'Unframed Journal hero image preserves canonical cover default', framing);
-		check(framing.progressDisplay === 'none', 'prefers-reduced-motion hides reading progress animation', framing);
+		check(progress === 'none', 'prefers-reduced-motion hides reading progress animation', progress);
 		await rmCtx.close();
 
 		console.log(`Editorial Cinema Overhaul 3.4.0 browser runtime passed: ${checks} checks.`);

@@ -174,7 +174,7 @@
 }
 
 .lunara-headlines.lunara-journal-opening h1 {
-	max-width: none !important;
+	max-width: 100% !important; /* Also with a very long word. */
 	margin: 0 !important;
 	color: var(--lines-ink) !important;
 	font: 500 var(--lines-size)/1.1 var(--lines-display) !important;
@@ -349,7 +349,7 @@
 
 /* ---- Home has a width and a frame for its sections. The headlines go on to the sides of the screen ---- */
 
-body.home .lunara-front-page > .lunara-headlines[data-lunara-headlines] {
+body.home .lunara-front-page > .lunara-headlines.lunara-home-section[data-lunara-headlines] { /* Also on a panel, which has a space and lines of its own. */
 	display: block;
 	width: 100vw !important;
 	max-width: none !important;
