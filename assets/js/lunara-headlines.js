@@ -241,18 +241,7 @@
             });
             found.hidden = !words.length;
             says.textContent = !count ? says.dataset.none : count === 1 ? says.dataset.one : says.dataset.many.replace('%s', count);
-            const way = window.lunaraWay || 'a', tell = window.lunaraTell || function () {};
-            tell('search ' + query + ' up ' + Math.round(up));
-            const go = function () {
-                tell('before');
-                if (way === 'd') { field.style.scrollMarginTop = '14px'; field.scrollIntoView({ block: 'start', behavior: 'instant' }); }
-                else window.scrollBy({ top: up, behavior: 'instant' });
-                tell('after');
-                window.lunaraFollow();
-            };
-            if (up && (way === 'a' || way === 'd')) go();
-            if (up && way === 'b') window.requestAnimationFrame(go);
-            if (up && way === 'c') window.setTimeout(go, 80);
+            if (up) window.scrollBy({ top: up, behavior: 'instant' });
         }
 
         /** A reader who comes back finds the list as it was. The browser keeps the place, but not what is open there. */
@@ -298,13 +287,6 @@
                 if (far > 0) window.scrollBy({ top: -far - 14, behavior: 'instant' });
             });
         });
-        if (/^[efgh]$/.test(window.lunaraWay || '')) {
-            const way = window.lunaraWay, top = function () { return field.getBoundingClientRect().top - Math.max(under(), document.documentElement.getBoundingClientRect().top + window.visualViewport.pageTop) - 14; };
-            const go = function () { window.lunaraTell('before, up ' + Math.round(top())); window.scrollBy({ top: top(), behavior: way === 'h' ? 'smooth' : 'instant' }); window.lunaraTell('after'); window.lunaraFollow(); };
-            let quiet = 0;
-            field.addEventListener('focus', function () { if (/[eh]/.test(way)) go(); if (way === 'f') window.requestAnimationFrame(go); });
-            window.visualViewport.addEventListener('resize', function () { if (way !== 'g' || document.activeElement !== field) return; window.clearTimeout(quiet); quiet = window.setTimeout(go, 80); });
-        }
         context.on(root, 'toggle', function () { once(keep); }, true);
         if (root.dataset.looks) {
             // A mouse that crosses many lines, or a page that scrolls under it, asks for none of them. A line where it rests does.
