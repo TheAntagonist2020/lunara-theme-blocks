@@ -7,8 +7,8 @@ function lunara_site_studio_journal_single_spec() {
 		'hero' => array(
 			'title_size' => array( 'mod' => 'lunara_journal_single_hero_title_size', 'type' => 'int', 'value_scale' => 1, 'default' => 84, 'min' => 48, 'max' => 120, 'label' => __( 'Headline size', 'lunara-film' ), 'help' => __( '84 keeps the standard size. Headlines adapt to the screen width.', 'lunara-film' ) ),
 			'image_fit' => array( 'mod' => 'lunara_journal_single_image_fit', 'type' => 'select', 'default' => 'cover', 'allowed' => array( 'cover', 'contain' ), 'label' => __( 'Image fit', 'lunara-film' ) ),
-			'image_position_x' => array( 'mod' => 'lunara_journal_single_image_position_x', 'type' => 'int', 'value_scale' => 1, 'default' => 50, 'min' => 0, 'max' => 100, 'label' => __( 'Horizontal focal point', 'lunara-film' ) ),
-			'image_position_y' => array( 'mod' => 'lunara_journal_single_image_position_y', 'type' => 'int', 'value_scale' => 1, 'default' => 50, 'min' => 0, 'max' => 100, 'label' => __( 'Vertical focal point', 'lunara-film' ) ),
+			'image_position_x' => array( 'mod' => 'lunara_journal_single_image_position_x', 'type' => 'int', 'value_scale' => 1, 'default' => 50, 'min' => 0, 'max' => 100, 'label' => __( 'Horizontal focal point', 'lunara-film' ), 'help' => __( '50 and 50 keep the point that each picture has by itself.', 'lunara-film' ) ),
+			'image_position_y' => array( 'mod' => 'lunara_journal_single_image_position_y', 'type' => 'int', 'value_scale' => 1, 'default' => 50, 'min' => 0, 'max' => 100, 'label' => __( 'Vertical focal point', 'lunara-film' ), 'help' => __( '50 and 50 keep the point that each picture has by itself.', 'lunara-film' ) ),
 		),
 		'metadata' => array(
 			'show_byline' => array( 'mod' => 'lunara_journal_show_byline', 'type' => 'bool', 'default' => true, 'label' => __( 'Show author', 'lunara-film' ) ),

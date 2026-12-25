@@ -66,7 +66,8 @@
         var main = page.querySelector( 'main#main' );
         if ( ! main ) { return ''; }
         var spec = config.templates[ template ].sections[ section ];
-        if ( ! spec || ! spec[ 0 ] ) { return inPlace( main, page.body ); }
+        if ( ! spec ) { return ''; } // A template can hold a section that the theme does not have any more.
+        if ( ! spec[ 0 ] ) { return inPlace( main, page.body ); }
         var node = main.querySelector( '.' + spec[ 0 ] );
         return node ? inPlace( node, page.body ) : '';
     }

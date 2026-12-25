@@ -53,7 +53,6 @@ function lunara_editor_settings_groups() {
 			'on'       => array( 'home' ),
 			'blocks'   => array( 'lunara/journal-lane' ),
 			'settings' => array(
-				'lunara_home_dispatch_kicker',
 				'lunara_home_dispatch_heading',
 				'lunara_home_dispatch_button_label',
 				'lunara_home_dispatch_button_url',

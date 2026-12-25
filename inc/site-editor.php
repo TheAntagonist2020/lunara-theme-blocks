@@ -100,10 +100,9 @@ function lunara_site_editor_templates() {
 			'root'     => '<article\b[^>]*\blunara-journal-single\b[^>]*>',
 			'required' => 'body',
 			'sections' => array(
-				'hero'     => array( 'lunara-journal-single-hero', __( 'Journal: Title and picture', 'lunara-film' ) ),
-				'body'     => array( 'lunara-journal-single-body', __( 'Journal: The article', 'lunara-film' ) ),
-				'adjacent' => array( 'lunara-journal-adjacent', __( 'Journal: Older and newer', 'lunara-film' ) ),
-				'related'  => array( 'lunara-journal-single-related', __( 'Journal: More articles', 'lunara-film' ) ),
+				'hero'    => array( 'lunara-journal-opening', __( 'Journal: Title and picture', 'lunara-film' ) ),
+				'body'    => array( 'lunara-journal-single-body', __( 'Journal: The article', 'lunara-film' ) ),
+				'related' => array( 'lunara-journal-end', __( 'Journal: The story so far, and more articles', 'lunara-film' ) ),
 			),
 		),
 		'archive-review'  => array(
@@ -125,7 +124,7 @@ function lunara_site_editor_templates() {
 				'hero'       => array( 'lunara-journal-archive-hero', __( 'Journal: Title and desk', 'lunara-film' ) ),
 				'deskbar'    => array( 'lunara-journal-archive-deskbar', __( 'Journal: Desk facts', 'lunara-film' ) ),
 				'toolbar'    => array( 'lunara-journal-archive-toolbar', __( 'Journal: Sort bar', 'lunara-film' ) ),
-				'grid'       => array( 'lunara-journal-archive-grid', __( 'Journal: The articles', 'lunara-film' ) ),
+				'grid'       => array( 'lunara-journal-list', __( 'Journal: The articles', 'lunara-film' ) ), // The headlines, or the cards of an older page.
 				'retention'  => array( 'lunara-journal-archive-retention', __( 'Journal: Keep reading', 'lunara-film' ) ),
 				'pagination' => array( 'lunara-archive-pagination', __( 'Journal: Page numbers', 'lunara-film' ) ),
 			),

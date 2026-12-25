@@ -40,34 +40,11 @@ $assert( '' === lunara_post_image_framing_style( 77 ), 'Post without saved frami
 $raw_img = '<img class="lunara-review-visual-image" src="https://image.tmdb.org/t/p/w1280/still.jpg" alt="Still">';
 $assert( $raw_img === lunara_apply_post_image_framing( $raw_img, 77, 'hero_banner' ), 'Unframed post leaves raw TMDB <img> untouched.' );
 
-// 2. Single Journal hero class name fix (lunara-journal-cinematic-hero-image).
-$GLOBALS['t_post_id']  = 77;
-$GLOBALS['t_meta'][77] = array(
-	'_lunara_focal_x'    => 72,
-	'_lunara_focal_y'    => 22,
-	'_lunara_image_zoom' => 120,
-	'_lunara_image_fit'  => 'cover',
-);
-$journal_hero_attrs = lunara_apply_post_image_framing_attrs(
-	array(
-		'class' => 'lunara-journal-cinematic-hero-image skip-lazy',
-		'style' => 'opacity:1',
-	)
-);
-$assert(
-	isset( $journal_hero_attrs['style'] )
-	&& false !== strpos( $journal_hero_attrs['style'], 'opacity:1;--lunara-focal-x:72%;--lunara-focal-y:22%' )
-	&& false !== strpos( $journal_hero_attrs['style'], 'object-position:72% 22%' )
-	&& false !== strpos( $journal_hero_attrs['style'], 'transform:scale(1.20)' )
-	&& '1' === ( $journal_hero_attrs['data-lunara-framed'] ?? '' ),
-	'Single Journal hero class (lunara-journal-cinematic-hero-image) receives CSS vars, object-position, zoom scale, and data-lunara-framed=1.'
-);
-
-// 3. Unrelated image classes (logos, icons, avatars) are untouched.
+// 2. Unrelated image classes (logos, icons, avatars) are untouched.
 $other_attrs = lunara_apply_post_image_framing_attrs( array( 'class' => 'lunara-home-masthead-logo' ) );
 $assert( ! isset( $other_attrs['style'] ) && ! isset( $other_attrs['data-lunara-framed'] ), 'Unrelated image classes are untouched.' );
 
-// 4. Multi-post Homepage isolation: global get_the_ID() = 999 (Home) must NEVER leak onto Review A (101) vs Review B (102)!
+// 3. Multi-post Homepage isolation: global get_the_ID() = 999 (Home) must NEVER leak onto Review A (101) vs Review B (102)!
 $GLOBALS['t_post_id']   = 999;
 $GLOBALS['t_meta'][999] = array( '_lunara_focal_x' => 10, '_lunara_focal_y' => 10 );
 $GLOBALS['t_meta'][101] = array(
@@ -91,7 +68,7 @@ $assert( false !== strpos( $framed_hero_a, 'object-position:80% 18%' ) && false 
 $assert( false !== strpos( $framed_card_a, 'object-position:25% 75%' ) && false === strpos( $framed_card_a, 'transform:scale' ), 'Review 101 card slot uses its distinct (25%, 75%, 1.0x) framing without leaking hero_banner or Home ID 999.' );
 $assert( false !== strpos( $framed_card_b, 'object-position:15% 85%' ) && false === strpos( $framed_card_b, '10% 10%' ), 'Review 102 card falls back to its own post framing (15%, 85%) without leaking Home ID 999.' );
 
-// 5. Full Frame ('contain' & 'full') parity omits zoom scaling.
+// 4. Full Frame ('contain' & 'full') parity omits zoom scaling.
 $GLOBALS['t_meta'][103] = array(
 	'_lunara_focal_x'    => 40,
 	'_lunara_focal_y'    => 60,
@@ -101,7 +78,7 @@ $GLOBALS['t_meta'][103] = array(
 $full_style = lunara_post_image_framing_style( 103 );
 $assert( false !== strpos( $full_style, '--lunara-image-fit:contain' ) && false !== strpos( $full_style, 'object-fit:contain' ) && false === strpos( $full_style, 'transform:scale' ), 'Full Frame ("full" / "contain") normalizes to contain and suppresses zoom scaling.' );
 
-// 6. Out-of-bounds & malformed injection clamping.
+// 5. Out-of-bounds & malformed injection clamping.
 $GLOBALS['t_meta'][104] = array(
 	'_lunara_focal_x'    => -45,
 	'_lunara_focal_y'    => 320,
@@ -111,7 +88,7 @@ $GLOBALS['t_meta'][104] = array(
 $clamped = lunara_post_image_framing_style( 104 );
 $assert( false !== strpos( $clamped, 'object-position:0% 100%' ) && false !== strpos( $clamped, 'transform:scale(1.60)' ) && false === strpos( $clamped, 'evil' ), 'Out-of-bounds coordinates and malformed fit values are strictly clamped and sanitized.' );
 
-// 7. Non-upscaled baked crop derivative consumption & Unison #1 guard.
+// 6. Non-upscaled baked crop derivative consumption & Unison #1 guard.
 $GLOBALS['t_att_meta'][501] = array( 'width' => 1600, 'height' => 1066 );
 $GLOBALS['t_meta'][105]     = array(
 	'_lunara_image_framing_slots' => array(
@@ -161,7 +138,7 @@ $rejected_crop = lunara_apply_post_image_framing(
 );
 $assert( false === strpos( $rejected_crop, 'upscaled.jpg' ), 'Upscaled crop derivative exceeding attachment metadata is rejected (Unison #1).' );
 
-// 8. Admin context skips public framing injection.
+// 7. Admin context skips public framing injection.
 $GLOBALS['t_admin'] = true;
 $assert( $raw_img === lunara_apply_post_image_framing( $raw_img, 101, 'hero_banner' ), 'Admin context skips public framing injection.' );
 

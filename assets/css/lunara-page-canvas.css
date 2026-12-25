@@ -48,8 +48,8 @@
 
 /* The ivory Home sections can stand in any order here, so each one keeps its
    own space above and below, whatever comes before it. */
-.is-root-container.lunara-front-page.lunara-page-canvas .lunara-home-section.lunara-home-section:is(.lunara-home-slot-dispatch, .lunara-home-slot-latest-reviews, .lunara-home-slot-featured):where(:not(.lunara-review-wall)),
-html body.home .lunara-front-page.lunara-page-canvas > .lunara-home-section:is(.lunara-home-slot-dispatch, .lunara-home-slot-latest-reviews, .lunara-home-slot-featured):where(:not(.lunara-review-wall)) {
+.is-root-container.lunara-front-page.lunara-page-canvas .lunara-home-section.lunara-home-section:is(.lunara-home-slot-latest-reviews, .lunara-home-slot-featured):where(:not(.lunara-review-wall)),
+html body.home .lunara-front-page.lunara-page-canvas > .lunara-home-section:is(.lunara-home-slot-latest-reviews, .lunara-home-slot-featured):where(:not(.lunara-review-wall)) {
 	padding-block: var(--lunara-home-panel-pad, clamp(40px, 5vw, 64px)) !important;
 }
 

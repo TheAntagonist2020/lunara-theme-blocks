@@ -405,9 +405,7 @@ if ( have_posts() ) :
 		$kicker      = function_exists( 'lunara_get_journal_kicker' )
 			? lunara_get_journal_kicker( $post_id )
 			: __( 'Journal', 'lunara-film' );
-		$signal_note = function_exists( 'lunara_get_journal_signal_note' )
-			? lunara_get_journal_signal_note( $post_id )
-			: '';
+		$signal_note = lunara_article_deck( $post_id );
 
 		$published    = get_the_date( 'F j, Y', $post_id );
 		$author_name  = get_the_author_meta( 'display_name', get_post_field( 'post_author', $post_id ) );
@@ -415,89 +413,67 @@ if ( have_posts() ) :
 			? lunara_get_post_reading_time( $post_id )
 			: '';
 
-		$has_thumb   = has_post_thumbnail( $post_id );
-		$archive_url = get_post_type_archive_link( 'journal' );
-		$hero_alt    = $has_thumb && function_exists( 'lunara_get_journal_hero_alt' ) ? lunara_get_journal_hero_alt( $post_id ) : '';
-		$classification_terms = function_exists( 'lunara_get_journal_primary_classification_terms' )
-			? lunara_get_journal_primary_classification_terms( $post_id )
-			: get_the_terms( $post_id, 'journal_type' );
-		$topic_terms = get_the_terms( $post_id, 'journal_topic' );
+		$journal_raw_content = get_the_content();
+		$journal_replace_hero_trailer = (
+			function_exists( 'lunara_render_trailer_module' ) &&
+			function_exists( 'lunara_get_trailer_placement' ) &&
+			function_exists( 'lunara_post_has_trailer' ) &&
+			'replace_hero' === lunara_get_trailer_placement( $post_id ) &&
+			lunara_post_has_trailer( $post_id ) &&
+			! has_shortcode( $journal_raw_content, 'lunara_trailer' )
+		);
+		$art = lunara_article_art( $post_id );
 		?>
 
 		<div class="lunara-editorial-single-page lunara-journal-single-page">
 		<article <?php post_class( 'lunara-journal-single lunara-review-single' ); ?>>
 
-			<section class="lunara-journal-single-hero lunara-journal-cinematic-hero<?php echo $has_thumb ? ' has-hero-image' : ' has-no-hero-image'; ?>" data-lunara-site-studio-section="hero">
-				<div class="lunara-journal-cinematic-hero-header">
-					<div class="lunara-journal-cinematic-hero-inner">
-						<h1 class="lunara-review-single-title"><?php the_title(); ?></h1>
-						<p class="lunara-review-single-kicker"><?php echo esc_html( $kicker ); ?></p>
-
-						<?php if ( '' !== $signal_note ) : ?>
-							<p class="lunara-journal-single-signal"><?php echo esc_html( $signal_note ); ?></p>
-						<?php endif; ?>
-
-						<?php
-						// Customizer-controlled visibility for byline / date / reading time.
-						// Defaults: byline + date ON, reading time OFF (per Dalton 2026-04-29).
-						$show_byline       = (bool) get_theme_mod( 'lunara_journal_show_byline', true );
-						$show_date         = (bool) get_theme_mod( 'lunara_journal_show_date', true );
-						$show_reading_time = (bool) get_theme_mod( 'lunara_journal_show_reading_time', false );
-
-						if ( $show_byline || $show_date || $show_reading_time ) :
-							$meta_parts = array();
-							if ( $show_byline && '' !== $author_name ) {
-								/* translators: %s: author name */
-								$meta_parts[] = '<span class="lunara-review-single-meta-byline">' . esc_html( sprintf( __( 'By %s', 'lunara-film' ), $author_name ) ) . '</span>';
-							}
-							if ( $show_date && '' !== $published ) {
-								$meta_parts[] = '<span class="lunara-review-single-meta-date">' . esc_html( $published ) . '</span>';
-							}
-							if ( $show_reading_time && '' !== $reading_time ) {
-								$meta_parts[] = '<span class="lunara-review-single-meta-time">' . esc_html( $reading_time ) . '</span>';
-							}
-						?>
-						<div class="lunara-review-single-meta">
-							<?php echo implode( ' <span class="lunara-meta-sep" aria-hidden="true">·</span> ', $meta_parts ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
-						</div>
-						<?php endif; ?>
+			<section class="lunara-headlines lunara-journal-opening is-<?php echo esc_attr( $journal_replace_hero_trailer ? 'trailer' : ( $art ? lunara_headline_shape( $art ) : 'words' ) ); ?>" data-lunara-site-studio-section="hero">
+				<?php if ( $art && ! $journal_replace_hero_trailer ) : ?>
+					<div class="lunara-headlines-screen">
+						<?php echo lunara_headline_picture( array( 'art' => $art ), 0, true, $art['alt'] ?? lunara_get_journal_hero_alt( $post_id ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+						<?php lunara_render_journal_hero_credit( $post_id ); ?>
 					</div>
+				<?php endif; ?>
+				<div class="lunara-headlines-lists" id="lunara-journal-opening">
+					<h1 class="lunara-review-single-title"><?php the_title(); ?></h1>
+					<?php if ( 'Journal' !== $kicker ) : ?>
+						<p class="lunara-review-single-kicker"><?php echo esc_html( $kicker ); ?></p>
+					<?php endif; ?>
+
+					<?php if ( '' !== $signal_note ) : ?>
+						<p class="lunara-journal-single-signal"><?php echo esc_html( $signal_note ); ?></p>
+					<?php endif; ?>
+
+					<?php
+					// Customizer-controlled visibility for byline / date / reading time.
+					// Defaults: byline + date ON, reading time OFF (per Dalton 2026-04-29).
+					$show_byline       = (bool) get_theme_mod( 'lunara_journal_show_byline', true );
+					$show_date         = (bool) get_theme_mod( 'lunara_journal_show_date', true );
+					$show_reading_time = (bool) get_theme_mod( 'lunara_journal_show_reading_time', false );
+
+					if ( $show_byline || $show_date || $show_reading_time ) :
+						$meta_parts = array();
+						if ( $show_byline && '' !== $author_name ) {
+							/* translators: %s: author name */
+							$meta_parts[] = '<span class="lunara-review-single-meta-byline">' . esc_html( sprintf( __( 'By %s', 'lunara-film' ), $author_name ) ) . '</span>';
+						}
+						if ( $show_date && '' !== $published ) {
+							$meta_parts[] = '<span class="lunara-review-single-meta-date">' . esc_html( $published ) . '</span>';
+						}
+						if ( $show_reading_time && '' !== $reading_time ) {
+							$meta_parts[] = '<span class="lunara-review-single-meta-time">' . esc_html( $reading_time ) . '</span>';
+						}
+					?>
+					<div class="lunara-review-single-meta">
+						<?php echo implode( ' <span class="lunara-meta-sep" aria-hidden="true">·</span> ', $meta_parts ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+					</div>
+					<?php endif; ?>
 				</div>
 
-				<?php
-				$journal_raw_content = get_the_content();
-				$journal_replace_hero_trailer = (
-					function_exists( 'lunara_render_trailer_module' ) &&
-					function_exists( 'lunara_get_trailer_placement' ) &&
-					function_exists( 'lunara_post_has_trailer' ) &&
-					'replace_hero' === lunara_get_trailer_placement( $post_id ) &&
-					lunara_post_has_trailer( $post_id ) &&
-					! has_shortcode( $journal_raw_content, 'lunara_trailer' )
-				);
-				?>
 				<?php if ( $journal_replace_hero_trailer ) : ?>
-					<div class="lunara-journal-cinematic-hero-frame is-trailer-hero">
+					<div class="lunara-journal-hero-trailer">
 						<?php echo lunara_render_trailer_module( $post_id ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
-					</div>
-				<?php elseif ( $has_thumb ) : ?>
-					<div class="lunara-journal-cinematic-hero-frame">
-						<figure class="lunara-journal-cinematic-hero-media">
-							<?php
-							echo get_the_post_thumbnail(
-								$post_id,
-								'full',
-								array(
-									'class'         => 'lunara-journal-cinematic-hero-image',
-									'loading'       => 'eager',
-									'fetchpriority' => 'high',
-									'decoding'      => 'async',
-									'sizes'         => '(max-width: 640px) calc(100vw - 32px), (max-width: 1174px) 92vw, 1080px',
-									'alt'           => $hero_alt,
-								)
-							);
-							?>
-						</figure>
-						<?php lunara_render_journal_hero_credit( $post_id ); ?>
 					</div>
 				<?php endif; ?>
 			</section>
@@ -548,154 +524,12 @@ if ( have_posts() ) :
 						?>
 					</div>
 
-					<aside class="lunara-review-single-rail" aria-label="<?php esc_attr_e( 'Journal entry sidebar', 'lunara-film' ); ?>">
-						<div class="lunara-review-single-rail-sticky">
-
-							<?php
-							if ( $classification_terms && ! is_wp_error( $classification_terms ) ) :
-								$classification_label = isset( $classification_terms[0]->taxonomy ) && 'journal_section' === $classification_terms[0]->taxonomy
-									? __( 'Section', 'lunara-film' )
-									: __( 'Type', 'lunara-film' );
-								?>
-								<div class="lunara-journal-rail-card">
-									<p class="lunara-journal-rail-card-label"><?php echo esc_html( $classification_label ); ?></p>
-									<ul class="lunara-journal-rail-type-list">
-										<?php foreach ( $classification_terms as $term ) : ?>
-											<li>
-												<a href="<?php echo esc_url( get_term_link( $term ) ); ?>">
-													<?php echo esc_html( $term->name ); ?>
-												</a>
-											</li>
-										<?php endforeach; ?>
-									</ul>
-								</div>
-							<?php endif; ?>
-
-							<?php if ( $topic_terms && ! is_wp_error( $topic_terms ) ) : ?>
-								<div class="lunara-journal-rail-card">
-									<p class="lunara-journal-rail-card-label"><?php esc_html_e( 'Topics', 'lunara-film' ); ?></p>
-									<ul class="lunara-journal-rail-tag-list">
-										<?php foreach ( $topic_terms as $topic_term ) : ?>
-											<li>
-												<a href="<?php echo esc_url( get_term_link( $topic_term ) ); ?>">
-													<?php echo esc_html( $topic_term->name ); ?>
-												</a>
-											</li>
-										<?php endforeach; ?>
-									</ul>
-								</div>
-							<?php endif; ?>
-
-							<?php
-							$tags = get_the_tags( $post_id );
-							if ( $tags && ! is_wp_error( $tags ) ) :
-								?>
-								<div class="lunara-journal-rail-card">
-									<p class="lunara-journal-rail-card-label"><?php esc_html_e( 'Tagged', 'lunara-film' ); ?></p>
-									<ul class="lunara-journal-rail-tag-list">
-										<?php foreach ( $tags as $tag ) : ?>
-											<li>
-												<a href="<?php echo esc_url( get_term_link( $tag ) ); ?>">
-													#<?php echo esc_html( $tag->name ); ?>
-												</a>
-											</li>
-										<?php endforeach; ?>
-									</ul>
-								</div>
-							<?php endif; ?>
-
-							<?php if ( $archive_url ) : ?>
-								<div class="lunara-review-single-rail-actions">
-									<a class="lunara-btn lunara-btn-ghost" href="<?php echo esc_url( $archive_url ); ?>">
-										<?php esc_html_e( 'Back to the Journal', 'lunara-film' ); ?>
-									</a>
-								</div>
-							<?php endif; ?>
-
-						</div>
-					</aside>
+					<?php echo lunara_article_subjects( $post_id ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 
 				</div>
 			</section>
 
-			<?php
-			// Chronological neighbours, so every entry leads to the one before and after it.
-			$journal_adjacent = array(
-				'older' => get_adjacent_post( false, '', true ),
-				'newer' => get_adjacent_post( false, '', false ),
-			);
-			if ( $journal_adjacent['older'] instanceof WP_Post || $journal_adjacent['newer'] instanceof WP_Post ) :
-				?>
-				<nav class="lunara-journal-adjacent" aria-label="<?php esc_attr_e( 'Older and newer Journal entries', 'lunara-film' ); ?>">
-					<?php foreach ( $journal_adjacent as $journal_direction => $journal_neighbour ) : ?>
-						<?php if ( $journal_neighbour instanceof WP_Post ) : ?>
-							<a class="lunara-journal-adjacent-link is-<?php echo esc_attr( $journal_direction ); ?>" href="<?php echo esc_url( get_permalink( $journal_neighbour ) ); ?>" rel="<?php echo 'older' === $journal_direction ? 'prev' : 'next'; ?>">
-								<span class="lunara-journal-adjacent-label">
-									<?php if ( 'older' === $journal_direction ) : ?>
-										<span aria-hidden="true">&larr;</span> <?php esc_html_e( 'Older entry', 'lunara-film' ); ?>
-									<?php else : ?>
-										<?php esc_html_e( 'Newer entry', 'lunara-film' ); ?> <span aria-hidden="true">&rarr;</span>
-									<?php endif; ?>
-								</span>
-								<span class="lunara-journal-adjacent-title"><?php echo esc_html( wp_strip_all_tags( get_the_title( $journal_neighbour ) ) ); ?></span>
-								<span class="lunara-journal-adjacent-date"><?php echo esc_html( get_the_date( 'F j, Y', $journal_neighbour ) ); ?></span>
-							</a>
-						<?php endif; ?>
-					<?php endforeach; ?>
-				</nav>
-			<?php endif; ?>
-
-			<?php
-			// Related journal entries (most recent in same type, excluding current).
-			$related_args = array(
-				'post_type'           => 'journal',
-				'posts_per_page'      => 3,
-				'post__not_in'        => array( $post_id ),
-				'ignore_sticky_posts' => true,
-				'no_found_rows'       => true,
-			);
-
-			$related_tax_query = function_exists( 'lunara_get_journal_related_tax_query' )
-				? lunara_get_journal_related_tax_query( $post_id )
-				: array();
-			if ( ! empty( $related_tax_query ) ) {
-				$related_args['tax_query'] = $related_tax_query;
-			}
-
-			$related_query = new WP_Query( $related_args );
-
-			if ( $related_query->have_posts() ) : ?>
-				<section class="lunara-journal-single-related lunara-home-section">
-					<div class="lunara-home-section-head">
-						<h2 class="lunara-home-section-title"><?php esc_html_e( 'Keep reading', 'lunara-film' ); ?></h2>
-
-					</div>
-					<div class="lunara-review-grid lunara-review-related-grid">
-						<?php while ( $related_query->have_posts() ) : $related_query->the_post(); ?>
-							<?php
-							$rid     = get_the_ID();
-							$rkicker = function_exists( 'lunara_get_journal_kicker' )
-								? lunara_get_journal_kicker( $rid )
-								: __( 'Journal', 'lunara-film' );
-							?>
-							<article class="lunara-review-grid-card lunara-journal-rail-card">
-								<a class="lunara-review-grid-link" href="<?php the_permalink(); ?>">
-									<?php if ( has_post_thumbnail() ) : ?>
-										<div class="lunara-review-grid-poster-wrap">
-											<?php the_post_thumbnail( 'medium_large', array( 'class' => 'lunara-review-grid-poster', 'loading' => 'lazy' ) ); ?>
-										</div>
-									<?php endif; ?>
-									<div class="lunara-review-grid-copy">
-										<h3 class="lunara-review-grid-title"><?php the_title(); ?></h3>
-										<p class="lunara-review-grid-kicker"><?php echo esc_html( $rkicker ); ?></p>
-										<p class="lunara-review-grid-meta"><?php echo esc_html( get_the_date( 'F j, Y' ) ); ?></p>
-									</div>
-								</a>
-							</article>
-						<?php endwhile; wp_reset_postdata(); ?>
-					</div>
-				</section>
-			<?php endif; ?>
+			<?php echo lunara_render_journal_end( get_post( $post_id ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 
 		</article>
 		<?php

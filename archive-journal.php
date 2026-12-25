@@ -45,6 +45,63 @@ if ( $current_term instanceof WP_Term ) {
 	$copy  = trim( wp_strip_all_tags( term_description( $current_term ) ) );
 }
 
+$journal_section_markup = array();
+
+ob_start();
+?>
+<header class="lunara-archive-hero lunara-journal-archive-hero lunara-journal-archive-slot-hero" data-lunara-site-studio-section="hero">
+	<h1 class="lunara-archive-hero-title"><?php echo esc_html( $title ); ?></h1>
+	<?php if ( '' !== trim( (string) $kicker ) && ! in_array( $kicker, array( __( 'Journal', 'lunara-film' ), __( 'The Lunara Journal', 'lunara-film' ), $title ), true ) ) : ?><p class="lunara-archive-hero-context"><?php echo esc_html( $kicker ); ?></p><?php endif; ?>
+	<?php if ( '' !== trim( (string) $copy ) ) : ?><p class="lunara-archive-hero-copy"><?php echo esc_html( $copy ); ?></p><?php endif; ?>
+	<?php if ( function_exists( 'lunara_render_pillar_desk' ) ) { echo lunara_render_pillar_desk( 'journal' ); } // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+</header>
+<?php
+$journal_section_markup['hero'] = ob_get_clean();
+$journal_section_markup['fallback-h1'] = '<h1 class="screen-reader-text">' . esc_html( $title ) . '</h1>';
+
+$journal_gallery_markup = function_exists( 'lunara_journal_archive_studio_render_gallery' )
+	&& function_exists( 'lunara_journal_archive_studio_is_gallery_request' )
+	&& lunara_journal_archive_studio_is_gallery_request()
+	? lunara_journal_archive_studio_render_gallery( $journal_config['gallery'] )
+	: '';
+
+$journal_label_font_class = function_exists( 'lunara_journal_archive_uses_tiempos_label_face' ) && lunara_journal_archive_uses_tiempos_label_face()
+	? ' is-label-font-tiempos'
+	: '';
+
+/** Print the page: its sections in the saved order, inside the blocks of its canvas when it has one. */
+$print_journal_archive = static function ( $markup ) use ( $journal_config, $journal_label_font_class, $archive_body_only ) {
+	$archive_render = static function ( $attrs ) use ( $markup, $journal_config, $journal_label_font_class ) {
+		$visibility = $journal_config['section_visibility'];
+		if ( isset( $attrs['showHeader'] ) && ! $attrs['showHeader'] ) {
+			$visibility['hero'] = false;
+		}
+		return '<div id="primary" class="lunara-archive-page lunara-journal-archive-page' . esc_attr( $journal_label_font_class ) . '" data-lunara-theme-version="' . esc_attr( (string) wp_get_theme()->get( 'Version' ) ) . '">'
+			. lunara_journal_archive_studio_render_sections( $markup, $journal_config['section_order'], $visibility )
+			. '</div>';
+	};
+	if ( $archive_body_only ) {
+		echo $archive_render( $archive_body_only['attrs'] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped above.
+		return;
+	}
+	echo function_exists( 'lunara_render_archive_canvas' ) // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped above.
+		? lunara_render_archive_canvas( 'journal', $archive_render )
+		: $archive_render( array() );
+	get_footer();
+};
+
+// 5.14.0: the first page opens with its headlines and holds all of them (inc/journal-stories.php), so it needs no
+// cards, no filters and no page numbers. The other lists keep them.
+if ( ! empty( $wp_query->posts ) && function_exists( 'lunara_headlines_open_archive' ) && lunara_headlines_open_archive() ) {
+	if ( '' !== lunara_stories_asked() ) {
+		$journal_section_markup = array(); // The name of the story is the heading of the page.
+	}
+	$journal_section_markup['grid']      = lunara_render_journal_page( $wp_query->posts );
+	$journal_section_markup['retention'] = lunara_journal_archive_studio_compose_retention_lane( '', $journal_gallery_markup, true );
+	$print_journal_archive( $journal_section_markup );
+	return;
+}
+
 $current_sort  = function_exists( 'lunara_get_editorial_archive_sort' ) ? lunara_get_editorial_archive_sort() : 'date_desc';
 $sort_options  = function_exists( 'lunara_get_editorial_archive_sort_options' ) ? lunara_get_editorial_archive_sort_options() : array();
 $sort_options  = array_replace(
@@ -116,11 +173,6 @@ foreach ( $journal_retention_cards as $retention_index => $retention_card ) {
 		? lunara_journal_archive_studio_retention_media_markup( $retention_card )
 		: '';
 }
-$journal_gallery_markup = function_exists( 'lunara_journal_archive_studio_render_gallery' )
-	&& function_exists( 'lunara_journal_archive_studio_is_gallery_request' )
-	&& lunara_journal_archive_studio_is_gallery_request()
-	? lunara_journal_archive_studio_render_gallery( $journal_config['gallery'] )
-	: '';
 
 $resolve_retention_url = static function ( $card ) use ( $latest_journal_url, $trailer_lane_url, $reviews_archive_url ) {
 	switch ( $card['destination'] ) {
@@ -132,20 +184,6 @@ $resolve_retention_url = static function ( $card ) use ( $latest_journal_url, $t
 		default: return get_post_type_archive_link( 'journal' );
 	}
 };
-
-$journal_section_markup = array();
-
-ob_start();
-?>
-<header class="lunara-archive-hero lunara-journal-archive-hero lunara-journal-archive-slot-hero" data-lunara-site-studio-section="hero">
-	<h1 class="lunara-archive-hero-title"><?php echo esc_html( $title ); ?></h1>
-	<?php if ( '' !== trim( (string) $kicker ) && ! in_array( $kicker, array( __( 'Journal', 'lunara-film' ), __( 'The Lunara Journal', 'lunara-film' ), $title ), true ) ) : ?><p class="lunara-archive-hero-context"><?php echo esc_html( $kicker ); ?></p><?php endif; ?>
-	<?php if ( '' !== trim( (string) $copy ) ) : ?><p class="lunara-archive-hero-copy"><?php echo esc_html( $copy ); ?></p><?php endif; ?>
-	<?php if ( function_exists( 'lunara_render_pillar_desk' ) ) { echo lunara_render_pillar_desk( 'journal' ); } // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
-</header>
-<?php
-$journal_section_markup['hero'] = ob_get_clean();
-$journal_section_markup['fallback-h1'] = '<h1 class="screen-reader-text">' . esc_html( $title ) . '</h1>';
 
 ob_start();
 ?>
@@ -190,7 +228,7 @@ ob_start();
 if ( ! empty( $journal_archive_posts ) ) :
 	$editorial_edition = count( $journal_archive_posts ) >= 3 && lunara_journal_archive_card_is_visual_lead( 1 );
 	?>
-	<section class="lunara-journal-archive-grid lunara-review-grid lunara-review-archive-uniform lunara-journal-archive-slot-grid<?php echo $editorial_edition ? ' is-editorial-edition' : ''; ?>" data-lunara-site-studio-section="grid">
+	<section class="lunara-journal-list lunara-journal-archive-grid lunara-review-grid lunara-review-archive-uniform lunara-journal-archive-slot-grid<?php echo $editorial_edition ? ' is-editorial-edition' : ''; ?>" data-lunara-site-studio-section="grid">
 		<?php
 		$journal_card_index = 0;
 		foreach ( $journal_archive_posts as $journal_archive_post ) :
@@ -280,28 +318,4 @@ if ( ! empty( $journal_archive_posts ) ) :
 endif;
 $journal_section_markup['pagination'] = ob_get_clean();
 
-$journal_section_order      = $journal_config['section_order'];
-$journal_section_visibility = $journal_config['section_visibility'];
-$journal_label_font_class   = function_exists( 'lunara_journal_archive_uses_tiempos_label_face' ) && lunara_journal_archive_uses_tiempos_label_face()
-	? ' is-label-font-tiempos'
-	: '';
-
-$archive_render = static function ( $attrs ) use ( $journal_section_markup, $journal_section_order, $journal_section_visibility, $journal_label_font_class ) {
-	if ( isset( $attrs['showHeader'] ) && ! $attrs['showHeader'] ) {
-		$journal_section_visibility['hero'] = false;
-	}
-	return '<div id="primary" class="lunara-archive-page lunara-journal-archive-page' . esc_attr( $journal_label_font_class ) . '" data-lunara-theme-version="' . esc_attr( (string) wp_get_theme()->get( 'Version' ) ) . '">'
-		. lunara_journal_archive_studio_render_sections( $journal_section_markup, $journal_section_order, $journal_section_visibility )
-		. '</div>';
-};
-
-if ( $archive_body_only ) {
-	echo $archive_render( $archive_body_only['attrs'] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped above.
-	return;
-}
-
-echo function_exists( 'lunara_render_archive_canvas' ) // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped above.
-	? lunara_render_archive_canvas( 'journal', $archive_render )
-	: $archive_render( array() );
-
-get_footer();
+$print_journal_archive( $journal_section_markup );

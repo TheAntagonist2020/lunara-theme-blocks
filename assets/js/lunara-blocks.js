@@ -742,7 +742,7 @@
         'lunara/journal-lane',
         __( 'Homepage: Journal Lane', 'lunara-film' ),
         'editor-ul',
-        __( 'The Journal home grid: 1 lead card + 3 supporting cards from the most recent dispatch posts.', 'lunara-film' )
+        __( 'The newest Journal headlines, with one large picture that follows the reader.', 'lunara-film' )
     );
 
     sectionBlock(

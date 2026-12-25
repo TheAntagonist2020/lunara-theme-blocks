@@ -43,9 +43,9 @@ $allow = array(
 		'why'  => 'a stored pre-Studio kicker, matched at the read boundary so it is never printed',
 	),
 	array(
-		'file' => 'functions.php',
+		'file' => 'inc/journal-headlines.php',
 		'text' => '/^News, Reactions, and the Lunara Journal$/',
-		'line' => '/if \( \'News, Reactions, and the Lunara Journal\' ===/',
+		'line' => '/\'News, Reactions, and the Lunara Journal\' === \$title \?/',
 		'why'  => 'a stored legacy heading, matched so it is replaced before it is printed',
 	),
 	array(

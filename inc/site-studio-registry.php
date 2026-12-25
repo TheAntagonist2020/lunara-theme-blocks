@@ -161,7 +161,7 @@ if ( ! function_exists( 'lunara_site_studio_default_surfaces' ) ) {
 				'id'                  => 'journal-archive',
 				'group'               => __( 'Archives', 'lunara-film' ),
 				'label'               => __( 'Journal Archive', 'lunara-film' ),
-				'description'         => __( 'Control the live-desk rhythm, lead file, filters, cards, and retention lane.', 'lunara-film' ),
+				'description'         => __( 'Choose the lead article, the number of large headlines, the filters, the cards of the other Journal lists, and what stands below them.', 'lunara-film' ),
 				'aliases'             => array( 'journal', 'dispatch', 'live desk', 'journal density', 'retention' ),
 				'owner'               => 'theme:journal-archive',
 				'kind'                => 'presentation',

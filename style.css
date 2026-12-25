@@ -4,7 +4,7 @@ Theme URI: https://lunarafilm.com
 Author: Lunara Film
 Author URI: https://lunarafilm.com
 Description: Standalone Lunara Film Living Pulse theme — zero parent-theme dependency, live Customizer, Tiempos & Inter editorial system.
-Version: 5.13.5
+Version: 5.14.1
 Requires at least: 6.2
 Tested up to: 6.4
 Requires PHP: 7.4
@@ -4478,32 +4478,6 @@ footer.site-footer .lunara-footer-copyright {
     grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
 }
 
-.lunara-journal-single-related .lunara-review-related-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-    gap: 24px;
-}
-
-.lunara-journal-single-related .lunara-review-grid-link {
-    display: grid;
-    grid-template-rows: auto 1fr;
-    height: 100%;
-}
-
-.lunara-journal-single-related .lunara-review-grid-poster-wrap {
-    aspect-ratio: 16 / 10;
-    max-height: 220px;
-}
-
-.lunara-journal-single-related .lunara-review-grid-copy {
-    padding-top: 14px;
-}
-
-.lunara-journal-single-related .lunara-review-grid-title {
-    font-size: 1.08rem;
-    line-height: 1.2;
-}
-
 .lunara-review-related {
     display: grid;
     gap: 24px;
@@ -4561,10 +4535,6 @@ footer.site-footer .lunara-footer-copyright {
         grid-auto-columns: minmax(280px, 36%);
     }
 
-    .lunara-journal-single-related .lunara-review-related-grid {
-        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-    }
-
     .lunara-dispatch-archive-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
@@ -4583,17 +4553,6 @@ footer.site-footer .lunara-footer-copyright {
 
 }
 
-@media (max-width: 640px) {
-    .lunara-journal-single-related .lunara-review-related-grid {
-        grid-template-columns: 1fr;
-        gap: 18px;
-    }
-
-    .lunara-journal-single-related .lunara-review-grid-poster-wrap {
-        aspect-ratio: 16 / 9;
-        max-height: 180px;
-    }
-}
 
 @media (max-width: 900px) {
     .lunara-front-page,
@@ -6795,8 +6754,6 @@ body.error404 .page-title {
     box-shadow: 0 18px 42px rgba(0,0,0,.16);
 }
 
-@media (max-width: 600px) {
-}
 
 /* Review single readability + useful watch links pass */
 .lunara-review-single-where-value {
@@ -10659,115 +10616,6 @@ body[data-rail-card-layout="split"] .lunara-dispatch-rail-copy {
     background: none !important;
 }
 
-.lunara-journal-cinematic-hero {
-    position: relative;
-    width: min(100%, 1600px);
-    margin-inline: auto;
-}
-
-.lunara-journal-cinematic-hero-header {
-    padding: clamp(24px, 3.2vw, 42px) clamp(28px, 4vw, 56px) 8px;
-}
-
-.lunara-journal-cinematic-hero-frame {
-    position: relative;
-    min-height: clamp(400px, 54vw, 760px);
-    overflow: clip;
-    margin-inline: clamp(28px, 4vw, 56px);
-    border: 0 !important;
-    border-radius: 0 !important;
-    background:
-        linear-gradient(135deg, rgba(5,11,18,.96), rgba(9,22,34,.94));
-    box-shadow:
-        none !important;
-}
-
-.lunara-journal-cinematic-hero-media,
-.lunara-journal-cinematic-hero-media img {
-    width: 100%;
-    height: 100%;
-}
-
-.lunara-journal-cinematic-hero-media {
-    position: absolute;
-    inset: 0;
-    margin: 0;
-}
-
-.lunara-journal-cinematic-hero-image {
-    display: block;
-    object-fit: cover;
-    object-position: center;
-    filter: saturate(.96) contrast(1.02);
-}
-
-.lunara-journal-cinematic-hero-credit {
-    position: absolute;
-    left: clamp(14px, 2vw, 24px);
-    right: clamp(14px, 2vw, 24px);
-    bottom: clamp(12px, 2vw, 22px);
-    z-index: 2;
-    width: fit-content;
-    max-width: min(92%, 720px);
-    margin: 0;
-    padding: 8px 11px;
-    border: 1px solid rgba(244,239,227,.2);
-    border-radius: 0;
-    background: rgba(5,11,18,.72);
-    color: rgba(244,239,227,.84);
-    font-size: .8125rem !important;
-    line-height: 1.4 !important;
-    backdrop-filter: none !important;
-    letter-spacing: 0 !important;
-}
-
-.lunara-journal-cinematic-hero-credit a {
-    color: #e0bc6b;
-    text-decoration: none;
-}
-
-.lunara-journal-cinematic-hero-credit a:hover {
-    text-decoration: underline;
-}
-
-.lunara-journal-cinematic-hero-inner {
-    display: grid;
-    gap: 12px;
-    width: min(100%, 1360px);
-}
-
-.lunara-journal-cinematic-hero .lunara-review-single-kicker {
-    font-size: clamp(1rem, 1.1vw, 1.2rem);
-    letter-spacing: 0;
-    margin: 0;
-    color: rgba(244,239,227,.92);
-}
-
-.lunara-journal-cinematic-hero .lunara-review-single-title {
-    width: min(100%, 1280px);
-    margin: 0;
-    font-size: clamp(2.6rem, 5vw, 5.25rem);
-    line-height: .92;
-    letter-spacing: -.04em;
-    text-wrap: balance;
-    color: #e0bc6b;
-    text-shadow: 0 16px 44px rgba(0,0,0,.42);
-}
-
-.lunara-journal-cinematic-hero .lunara-journal-single-signal {
-    width: min(100%, 860px);
-    margin: 0;
-    font-size: clamp(1rem, 1.5vw, 1.4rem);
-    line-height: 1.45;
-    color: rgba(244,239,227,.84);
-}
-
-.lunara-journal-cinematic-hero .lunara-review-single-meta {
-    margin: 0;
-    font-size: clamp(.92rem, 1vw, 1.05rem);
-    color: rgba(244,239,227,.86);
-}
-
 .lunara-journal-single-page .lunara-journal-single-body {
     padding-top: 0;
     max-width: 70ch !important;
@@ -10777,52 +10625,12 @@ body[data-rail-card-layout="split"] .lunara-dispatch-rail-copy {
     margin: 0 0 10px;
 }
 
-@media (max-width: 1180px) {
-    .lunara-journal-cinematic-hero-frame {
-        min-height: clamp(340px, 64vw, 620px);
-        margin-inline: 24px;
-    }
-
-    .lunara-journal-cinematic-hero .lunara-review-single-title {
-        width: min(100%, 1000px);
-        font-size: clamp(2.6rem, 6vw, 4.75rem);
-    }
-}
 
 @media (max-width: 720px) {
     .lunara-journal-single-page .lunara-journal-single-hero {
         margin-bottom: 14px;
     }
 
-    .lunara-journal-cinematic-hero-header {
-        padding: 18px 18px 8px;
-    }
-
-    .lunara-journal-cinematic-hero-frame {
-        min-height: clamp(260px, 76vw, 420px);
-        margin-inline: 18px;
-    }
-
-    .lunara-journal-cinematic-hero-credit {
-        border-radius: 0;
-        bottom: 10px;
-        backdrop-filter: none !important;
-    }
-
-    .lunara-journal-cinematic-hero-inner {
-        gap: 10px;
-    }
-
-    .lunara-journal-cinematic-hero .lunara-review-single-title {
-        font-size: clamp(2.2rem, 8.8vw, 3.4rem);
-        line-height: .96;
-        width: 100%;
-    }
-
-    .lunara-journal-cinematic-hero .lunara-journal-single-signal {
-        font-size: 1rem;
-        width: 100%;
-    }
 }
 
 /* ============================================================================
@@ -13094,31 +12902,6 @@ body.single-journal #main-container {
     overflow-x: hidden !important;
 }
 
-body.single-journal .lunara-journal-cinematic-hero,
-body.single-journal .lunara-journal-cinematic-hero-header {
-    max-width: 100% !important;
-    box-sizing: border-box !important;
-}
-
-body.single-journal .lunara-journal-cinematic-hero-inner,
-body.single-journal .lunara-journal-cinematic-hero .lunara-review-single-title {
-    max-width: 100% !important;
-    min-width: 0 !important;
-    overflow-wrap: anywhere !important;
-}
-
-body.single-journal .lunara-journal-cinematic-hero-frame {
-    width: calc(100% - clamp(36px, 8vw, 112px)) !important;
-    max-width: 100% !important;
-    aspect-ratio: 16 / 9 !important;
-    min-height: 0 !important;
-    margin-inline: auto !important;
-    box-sizing: border-box !important;
-    border: 0 !important;
-    border-radius: 0 !important;
-    box-shadow: none !important;
-}
-
 body.single-journal .lunara-review-single-content {
     width: 100% !important;
     max-width: 64ch !important;
@@ -13140,12 +12923,6 @@ body.single-journal .lunara-review-single-body-grid {
     min-width: 0 !important;
 }
 
-body.single-journal .lunara-journal-single-related {
-    width: min(calc(100% - 80px), 1160px) !important;
-    margin: clamp(36px, 5vw, 72px) auto !important;
-    padding-inline: 0 !important;
-}
-
 body.single-journal .lunara-review-single-rail-actions .lunara-btn {
     display: inline-flex !important;
     align-items: center !important;
@@ -13157,69 +12934,6 @@ body.single-journal .lunara-review-single-rail-actions .lunara-btn {
     background: rgba(201, 169, 97, .08) !important;
     color: var(--lunara-gold-light, #e0c481) !important;
     text-decoration: none !important;
-}
-
-body.single-journal .lunara-journal-single-related .lunara-review-related-grid {
-    display: grid !important;
-    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
-    gap: 24px !important;
-    overflow: visible !important;
-    padding: 0 !important;
-}
-
-body.single-journal .lunara-journal-single-related .lunara-review-grid-card {
-    width: 100% !important;
-    min-width: 0 !important;
-    max-width: none !important;
-    min-height: 0 !important;
-    overflow: hidden !important;
-    border: 0 !important;
-    border-radius: 0 !important;
-    background: transparent !important;
-    box-shadow: none !important;
-}
-
-body.single-journal .lunara-journal-single-related .lunara-review-grid-link {
-    display: grid !important;
-    grid-template-rows: auto 1fr !important;
-    width: 100% !important;
-    height: 100% !important;
-    color: inherit !important;
-    text-decoration: none !important;
-}
-
-body.single-journal .lunara-journal-single-related .lunara-review-grid-poster-wrap {
-    aspect-ratio: 16 / 10 !important;
-    width: 100% !important;
-    max-height: none !important;
-    min-height: 0 !important;
-    overflow: hidden !important;
-    border-radius: 0 !important;
-    background: rgba(255, 255, 255, .04) !important;
-}
-
-body.single-journal .lunara-journal-single-related .lunara-review-grid-poster-wrap img,
-body.single-journal .lunara-journal-single-related .lunara-review-grid-poster {
-    display: block !important;
-    width: 100% !important;
-    height: 100% !important;
-    object-fit: cover !important;
-}
-
-body.single-journal .lunara-journal-single-related .lunara-review-grid-copy {
-    display: grid !important;
-    gap: 10px !important;
-    align-content: start !important;
-    padding: 18px 20px 22px !important;
-}
-
-body.single-journal .lunara-journal-single-related .lunara-review-grid-title {
-    margin: 0 !important;
-    color: var(--lunara-gold, #c9a961) !important;
-    font-size: clamp(1.05rem, 1.4vw, 1.28rem) !important;
-    line-height: 1.16 !important;
-    text-decoration: none !important;
-    overflow-wrap: anywhere !important;
 }
 
 body.home .lunara-latest-reviews-section .lunara-review-grid-card.is-current-release-spotlight {
@@ -13236,33 +12950,10 @@ body.home .lunara-latest-reviews-section .lunara-review-grid-card.is-current-rel
     display: none !important;
 }
 
-@media (max-width: 980px) {
-    body.single-journal .lunara-journal-single-related .lunara-review-related-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-    }
-}
 
 @media (max-width: 640px) {
     body.single-journal .lunara-journal-single-page {
         padding-inline: 0 !important;
-    }
-
-    body.single-journal .lunara-journal-cinematic-hero-header {
-        padding-inline: 18px !important;
-    }
-
-    body.single-journal .lunara-journal-cinematic-hero .lunara-review-single-title {
-        font-size: clamp(2rem, 11.6vw, 3rem) !important;
-        line-height: 1.06 !important;
-    }
-
-    body.single-journal .lunara-journal-cinematic-hero-frame {
-        width: calc(100% - 36px) !important;
-        min-height: clamp(240px, 74vw, 360px) !important;
-    }
-
-    body.single-journal .lunara-journal-cinematic-hero-image {
-        object-position: 62% center !important;
     }
 
     body.single-journal .lunara-review-single-body {
@@ -13284,14 +12975,6 @@ body.home .lunara-latest-reviews-section .lunara-review-grid-card.is-current-rel
         max-width: 64ch !important;
     }
 
-    body.single-journal .lunara-journal-single-related {
-        width: calc(100% - 36px) !important;
-        padding-inline: 0 !important;
-    }
-
-    body.single-journal .lunara-journal-single-related .lunara-review-related-grid {
-        grid-template-columns: 1fr !important;
-    }
 }
 
 /* Reader comfort and wayfinding pass - 2026-05-16 */
@@ -14709,7 +14392,7 @@ body.single-journal .entry-content blockquote {
  * ========================================================================= */
 
 body.lunara-search-open {
-    overflow: hidden;
+    overflow: clip; /* With "hidden" the page is a box of its own, and nothing in it can stay on the screen. */
 }
 
 .lunara-search-overlay {

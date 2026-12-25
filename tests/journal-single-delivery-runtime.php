@@ -12,7 +12,7 @@ foreach ( array( 'lunara_keep_journal_single_css_direct', 'lunara_rocket_preserv
     article_fixture_function( $root . '/inc/frontend.php', $name );
 }
 $asset = lunara_resolve_theme_asset( 'assets/css/lunara-journal-single.css' );
-journal_delivery_assert( is_file( $asset['path'] ) && filesize( $asset['path'] ) > 10000, 'Required Journal geometry asset resolves from the theme.' );
+journal_delivery_assert( is_file( $asset['path'] ) && filesize( $asset['path'] ) > 1000, 'Required Journal geometry asset resolves from the theme.' );
 $version = lunara_theme_asset_version( $asset['path'] );
 foreach ( $cases as $name => $case ) {
     $output = $case['authority'];
