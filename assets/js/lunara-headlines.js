@@ -77,7 +77,10 @@
             top = under();
             root.style.setProperty('--stage-top', top + 'px');
             const from = list.getBoundingClientRect().top;
-            places = lines.map(function (line) { const box = line.getBoundingClientRect(); return { top: box.top - from, middle: (box.top + box.bottom) / 2 - from, bottom: box.bottom - from }; });
+            places = lines.map(function (line) {
+                const box = line.getBoundingClientRect();
+                return { top: box.top - from, middle: (box.top + box.bottom) / 2 - from, words: line.querySelector('.lunara-headlines-words').getBoundingClientRect().bottom - from, bottom: box.bottom - from };
+            });
             read();
             follow();
         }
@@ -95,16 +98,17 @@
         /**
          * The headline at the line where a reader reads. That line goes from the first headline to the last one while
          * the picture is on the screen, so each headline has its turn. Beside a long list the picture stands still from
-         * the first turn to the last one.
+         * the first turn to the last one. With large letters on a low screen, a headline can be gone before its turn ends:
+         * then the next one is bright.
          */
         function read() {
             if (held >= 0) return show(held);
             const box = list.getBoundingClientRect(), frame = screen.getBoundingClientRect(), beside = Math.abs(frame.width - box.width) > 2 || frame.height > window.innerHeight * 0.6;
             const room = window.innerHeight - top, way = box.height - room;
             const part = beside && way > room * 0.6 ? (top - box.top) / way : passed(box);
-            const line = places[0].middle + (places[places.length - 1].middle - places[0].middle) * clamp(part, 0, 1);
+            const line = places[0].middle + (places[places.length - 1].middle - places[0].middle) * clamp(part, 0, 1), gone = (beside ? top : frame.bottom) - box.top;
             let k = 0;
-            places.forEach(function (place, i) { if (place.top <= line) k = i; });
+            places.forEach(function (place, i) { if (place.top <= line || places[i - 1].words < gone + 20) k = i; });
             show(k);
         }
 
@@ -211,10 +215,14 @@
 
         function search() {
             const query = letters(field.value).plain.trim();
+            field.defaultValue = field.value; // Safari empties the field of a page that comes back, and gives it this text.
             if (query === asked) return;
             if (!asked) months.forEach(function (month) { month.open = month.box.open; });
+            // The keys of a phone take half of the screen. So with the first letter the field goes to the top, and the matches have room.
+            const eye = window.visualViewport, keys = !asked && eye && eye.height * eye.scale < window.innerHeight * 0.75;
+            const up = keys ? Math.max(0, field.getBoundingClientRect().top - Math.max(under(), eye.offsetTop) - 14) : 0;
             // A shorter list would move the page, and the field with it. So the list goes on to the end of the screen.
-            root.style.minHeight = query ? Math.max(0, window.innerHeight - root.getBoundingClientRect().top) + 'px' : '';
+            root.style.minHeight = query ? Math.max(0, window.innerHeight - root.getBoundingClientRect().top + up) + 'px' : '';
             asked = query;
             const words = query.split(/\s+/).filter(Boolean);
             let count = 0;
@@ -233,6 +241,7 @@
             });
             found.hidden = !words.length;
             says.textContent = !count ? says.dataset.none : count === 1 ? says.dataset.one : says.dataset.many.replace('%s', count);
+            if (up) window.scrollBy({ top: up, behavior: 'instant' });
         }
 
         /** A reader who comes back finds the list as it was. The browser keeps the place, but not what is open there. */
@@ -271,6 +280,13 @@
         kept();
         search();
         context.on(field, 'input', function () { search(); once(keep); });
+        // Safari brings a field with the focus of the keys to the edge of the screen, and there the header lies on it.
+        context.on(field, 'focus', function () {
+            context.frame(function () {
+                const far = under() - field.getBoundingClientRect().top;
+                if (far > 0) window.scrollBy({ top: -far - 14, behavior: 'instant' });
+            });
+        });
         context.on(root, 'toggle', function () { once(keep); }, true);
         if (root.dataset.looks) {
             // A mouse that crosses many lines, or a page that scrolls under it, asks for none of them. A line where it rests does.

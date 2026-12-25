@@ -112,7 +112,7 @@ async function write(phone, field, typed) {
             await wait(1000);
             got = await type();
         }
-        if (got !== typed) phone.fault(`the keys "${typed}" gave "${got}"`);
+        if (got.toLowerCase() !== typed) phone.fault(`the keys "${typed}" gave "${got}"`); // The first letter can be a capital one.
     } else {
         await phone.run('const field = document.querySelector(arguments[0]); field.value = arguments[1]; field.dispatchEvent(new Event("input", { bubbles: true }))', field, typed);
     }
@@ -285,6 +285,7 @@ async function headlines(phone) {
         await phone.picture('read-' + turn);
     }
     const bright = await link('.lunara-headlines-line.is-on a'), before = await phone.run(look);
+    await phone.run('addEventListener("pagereveal", () => { window.lunaraPlace = Math.round(scrollY); })');
     await phone.touch(bright.spot);
     await comes('a tap on a headline', bright.path);
     const article = await reads('the article');
@@ -297,6 +298,10 @@ async function headlines(phone) {
     await back();
     const after = await reads('the way back');
     if (after.words !== before.words || Math.abs(after.page - before.page) > 4) phone.fault(`the way back comes to "${after.words}" at ${after.page}, not to "${before.words}" at ${before.page}`);
+    // Safari keeps the page, and brings it back at its start. A reader must not see that. Without a number Safari made the page again.
+    const place = await phone.run('return window.lunaraPlace ?? null');
+    phone.say(`the way back starts at ${place}`);
+    if (place !== null && Math.abs(place - before.page) > 4) phone.fault(`the way back shows the page at ${place} first, not at ${before.page}`);
     if (!await phone.run('return Boolean(document.querySelector(".lunara-index-names"))')) return;
 
     const name = await link('.lunara-index-names a');

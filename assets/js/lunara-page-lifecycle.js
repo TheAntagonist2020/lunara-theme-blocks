@@ -130,6 +130,15 @@
     }
     Object.defineProperty(app, 'current', { get: function () { return page ? page.detail : null; } });
     window.LunaraApp = app;
+    /*
+     * The way back. An iPhone brings a page back at its start, and goes to the place of the reader some moments
+     * later. The change between two pages would show that start. So the page goes to its place at once.
+     */
+    var place = null;
+    function again() { if (place !== null && Math.abs(window.scrollY - place) > 1) window.scrollTo({ top: place, behavior: 'instant' }); }
+    window.addEventListener('pagehide', function () { place = window.scrollY; });
+    window.addEventListener('pageshow', again);
+    window.addEventListener('pagereveal', again);
     function start() { app.mount(document.querySelector('#main'), { reason: 'initial', initial: true }); }
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, { once: true });
     else start();

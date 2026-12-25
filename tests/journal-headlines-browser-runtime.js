@@ -38,7 +38,7 @@ function picture(url, white) {
     return `<svg xmlns="http://www.w3.org/2000/svg" width="${wide}" height="${Math.round(wide * height / width)}" viewBox="0 0 ${width} ${height}"><rect width="${width}" height="${height}" fill="${white ? '#fff' : '#3a5a6a'}"/>${white ? '' : `<circle cx="${x * width}" cy="${y * height}" r="${Math.min(width, height) * .06}" fill="#f0f"/>`}</svg>`;
 }
 
-async function open(address, { width = 1440, height = 900, dense = 1, phone = width < 900 && height > 500, touch = phone, calm = false, javaScriptEnabled = true, white = false, editor = false, saver = false, colors = null, from = browser } = {}) {
+async function open(address, { width = 1440, height = 900, dense = 1, phone = width < 900 && height > 500, touch = phone, calm = false, javaScriptEnabled = true, white = false, editor = false, saver = false, colors = null, letters = 100, from = browser } = {}) {
     const context = await from.newContext({ viewport: { width, height }, deviceScaleFactor: dense, hasTouch: touch, isMobile: touch, reducedMotion: calm ? 'reduce' : 'no-preference', javaScriptEnabled, ...(colors ? { forcedColors: colors } : {}) });
     const page = await context.newPage(), errors = [], asked = [], slow = { gate: Promise.resolve() }; // A test can hold the pictures back.
     page.setDefaultTimeout(8000);
@@ -61,7 +61,7 @@ async function open(address, { width = 1440, height = 900, dense = 1, phone = wi
         }
         const [kind, html] = made.pages[url.pathname + (url.searchParams.has('story') ? url.search : '')] || ['wp-singular page', '<div id="primary"><h1>Another page</h1></div>'];
         const looks = styles[/^home/.test(kind) ? 'home' : /journal/.test(kind) ? 'journal' : 'utility'], has = /class="lunara-headlines /.test(html);
-        return route.fulfill({ contentType: 'text/html; charset=utf-8', body: `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Journal</title><style>${around}${looks}</style>${has ? early : ''}${/id="lunara-journal-opening"/.test(html) ? '<link rel="expect" href="#lunara-journal-opening" blocking="render">' : ''}</head><body class="${kind}${editor ? ' admin-bar logged-in' : ''}">${editor ? '<div id="wpadminbar"></div>' : ''}<header class="lunara-header"></header><main id="main" class="site-main">${html}</main><footer class="lunara-site-footer around">Lunara Film</footer>${scripts}</body></html>` });
+        return route.fulfill({ contentType: 'text/html; charset=utf-8', body: `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Journal</title><style>${around}${looks}html{font-size:${letters}%}</style>${has ? early : ''}${/id="lunara-journal-opening"/.test(html) ? '<link rel="expect" href="#lunara-journal-opening" blocking="render">' : ''}</head><body class="${kind}${editor ? ' admin-bar logged-in' : ''}">${editor ? '<div id="wpadminbar"></div>' : ''}<header class="lunara-header"></header><main id="main" class="site-main">${html}</main><footer class="lunara-site-footer around">Lunara Film</footer>${scripts}</body></html>` });
     });
     await page.goto('https://example.test' + address);
     if (javaScriptEnabled) await page.waitForFunction(() => window.ready);
@@ -69,6 +69,8 @@ async function open(address, { width = 1440, height = 900, dense = 1, phone = wi
 }
 
 const SCREENS = [[320, 568], [390, 844], [768, 1024], [844, 390], [1024, 768], [1440, 900], [1920, 940], [2560, 1270], [3840, 1990]];
+/** The engine of Safari is slow on GitHub, and its time there is short. It gets the screens of phones and of one computer. */
+const some = sizes => engine.name() === 'webkit' ? sizes.filter(([width]) => [320, 390, 844, 1440].includes(width)) : sizes;
 const at = page => new URL(page.url()).pathname;
 /** Do some work for each member of a list, 3 at a time. */
 async function each(list, act) {
@@ -135,9 +137,9 @@ async function disc(page, box) {
 
 const parts = {
     /* Every page on every screen: the words are complete, large enough and easy to hit, and the picture has its place. */
-    async layout(screens = SCREENS) {
+    async layout() {
         const pages = ['/journal/', '/journal/?story=ada-coal', '/', '/a-home/', '/a-page/', '/journal/article-120/', '/journal/article-124/', '/journal/article-126/', '/journal/article-140/', '/journal/article-142/'];
-        await each(screens.flatMap(([width, height]) => pages.map(address => [width, height, address])), async (width, height, address) => {
+        await each(some(SCREENS).flatMap(([width, height]) => pages.map(address => [width, height, address])), async (width, height, address) => {
             const { page, done } = await open(address, { width, height, calm: true });
             same(await page.evaluate(() => {
                 const say = [], wide = document.documentElement.clientWidth, box = node => node.getBoundingClientRect(), beside = innerWidth / innerHeight >= 1.1;
@@ -185,7 +187,7 @@ const parts = {
     /* The point that an editor chose stays in view, for a picture of each kind. */
     async faces() {
         const free = (width, height) => width / height >= 1.1 ? [width * .5, 0, width * .5, height] : [0, 0, width, height * .63];
-        await each([[390, 844], [768, 1024], [844, 390], [1440, 900], [1920, 940]], async (width, height) => {
+        await each(some([[390, 844], [768, 1024], [844, 390], [1440, 900], [1920, 940]]), async (width, height) => {
             for (const id of [120, 121, 122, 126, 140, 145]) {
                 const { page, done } = await open(`/journal/article-${id}/`, { width, height, calm: true });
                 await page.evaluate(() => document.querySelector('.lunara-journal-opening img').decode());
@@ -206,8 +208,8 @@ const parts = {
     /* While a reader scrolls, each headline has its turn: from the first to the last one, and it is on the screen then. */
     async turns() {
         const lists = [['/journal/', '.is-page'], ['/journal/?story=ada-coal', '.is-page'], ['/', '.is-home'], ['/a-page/', '.is-block'], ['/journal/article-120/', '.is-end'], ['/journal/article-124/', '.is-end']];
-        await each([[390, 844], [768, 1024], [844, 390], [1440, 900], [2560, 1270]].flatMap(([width, height]) => lists.map(list => [width, height, ...list])), async (width, height, address, part) => {
-            const { page, done } = await open(address, { width, height, calm: true });
+        await each(some([[390, 844], [768, 1024], [844, 390], [1440, 900], [2560, 1270]]).flatMap(([width, height]) => lists.map(list => [width, height, ...list])).concat([[844, 390, '/journal/', '.is-page', 150]]), async (width, height, address, part, letters = 100) => { // The last one has a reader with large letters.
+            const { page, done } = await open(address, { width, height, letters, calm: true });
             const found = await page.evaluate(async name => {
                 const stage = document.querySelector('.lunara-headlines' + name), lines = [...stage.querySelectorAll('.lunara-headlines-line')], say = [], turns = [];
                 const header = document.querySelector('.lunara-header'), beside = innerWidth / innerHeight >= 1.1, step = innerHeight / 14;
@@ -236,7 +238,7 @@ const parts = {
         const line = n => page.locator('.is-page .lunara-headlines-line a').nth(n);
         const under = (x, y) => page.evaluate(([left, top]) => [...document.querySelectorAll('.is-page .lunara-headlines-line')].findIndex(one => one.contains(document.elementFromPoint(left, top))), [x, y]);
         await go(page, 700);
-        const read = await bright(page), next = await line(read + 1).boundingBox(), place = [next.x + 34, next.y + 14]; // Here the next headline comes under a mouse that rests.
+        const read = await bright(page), next = await line(read + 1).boundingBox(), place = [next.x + 34, next.y + 14].map(Math.round); // Here the next headline comes under a mouse that rests.
         await go(page, 300);
         const first = await bright(page);
         const box = await line(first + 1).boundingBox();
@@ -357,6 +359,21 @@ const parts = {
                 await rest(page);
                 same(await place(), start, `At ${width}px the field stays at its place`);
             }
+            if (width < 800) { // The keys of a phone take half of the screen.
+                await page.evaluate(() => Object.defineProperty(visualViewport, 'height', { get: () => 380 }));
+                for (const [words, found] of [['se', true], ['z', false]]) {
+                    await field.fill('');
+                    await go(page, await field.evaluate(node => scrollY + node.getBoundingClientRect().top - 160));
+                    for (const letter of words) {
+                        await page.keyboard.type(letter);
+                        await rest(page);
+                        same([await place(), await page.evaluate(() => [...document.querySelectorAll('.lunara-index-month li')].some(line => line.checkVisibility() && line.getBoundingClientRect().bottom < 380))], [14, found], `The letter ${letter}: the field stands at the top, and the first match stands above the keys`);
+                    }
+                }
+            }
+            await field.fill('Bjorn');
+            await field.evaluate(node => node.form.reset()); // Safari does this in a page that comes back.
+            same(await field.inputValue(), 'Bjorn', 'The words stay when the browser empties the field');
 
             // A reader opens an article and comes back: the words, the open months and the place are the same.
             const link = words => page.locator('.lunara-index-month a', { hasText: words }).first();
@@ -519,7 +536,7 @@ const parts = {
         await old.click();
         yes(await page.locator('.lunara-index-month').evaluateAll(months => months.every((month, n) => month.open || n > 0)), 'A month opens with a tap');
         await done();
-        const small = await open('/journal/', { width: 1021, height: 700, javaScriptEnabled: false }); // The smallest screen where the header stays.
+        const small = await open('/journal/', { width: engine.name() === 'webkit' ? 1031 : 1021, height: 700, javaScriptEnabled: false }); // The smallest screen where the header stays. The engine of Safari does not count its scroll bar.
         same(await small.page.evaluate(() => { scrollTo({ top: 500, behavior: 'instant' }); return [document.querySelector('.lunara-headlines-screen'), document.querySelector('.lunara-header')].map(node => Math.round(node.getBoundingClientRect()[node.matches('header') ? 'bottom' : 'top'])); }), [67, 67], 'The picture stands under the header, also before the script is there');
         await small.done();
         if (engine.name() === 'chromium') { // Playwright has these colors only there.
@@ -604,7 +621,7 @@ const parts = {
             await seen.page.addScriptTag({ content: read('assets/js/lunara-customizer-preview.js') });
             return seen;
         };
-        const colors = page => page.evaluate(() => [...document.querySelectorAll('.lunara-headlines.is-home, .lunara-headlines.is-home *')].map(node => { const { color, backgroundColor } = getComputedStyle(node); return `${node.className}: ${color} on ${backgroundColor}`; }));
+        const colors = page => page.evaluate(() => [...document.querySelectorAll('.lunara-headlines.is-home, .lunara-headlines.is-home *')].map(node => { const { color, backgroundColor } = getComputedStyle(node); return `${node.className.replace(' is-near', '')}: ${color} on ${backgroundColor}`; })); // The pictures come near one after another, at any time.
         const wanted = {};
         for (const tone of ['dark', 'ivory']) {
             const { page, done } = await start(tone);
@@ -666,7 +683,7 @@ const parts = {
             yes(light > 185, `At ${width}x${height} the credit of a picture is clear: ${light} of 255`);
             await done();
         }
-        await each([[1440, 900], [1920, 940], [844, 390], [2560, 1270]].flatMap(size => [[...size, '/journal/'], [...size, '/journal/article-120/'], [...size, '/']]), async (width, height, address) => {
+        await each(some([[1440, 900], [1920, 940], [844, 390], [2560, 1270]]).flatMap(size => [[...size, '/journal/'], [...size, '/journal/article-120/'], [...size, '/']]), async (width, height, address) => {
             const { page, done } = await open(address, { width, height, calm: true, white: true });
             const stage = page.locator('.lunara-headlines').first();
             await go(page, await stage.evaluate(node => Math.max(0, node.getBoundingClientRect().top - 67)));
@@ -709,13 +726,14 @@ const parts = {
 (async () => {
     browser = await engine.launch(engine.name() === 'chromium' ? { headless: true, executablePath, args: ['--disable-background-networking', '--no-first-run', '--disable-features=OptimizationHints,MediaRouter'] } : { headless: true });
     try {
-        const wanted = (process.env.LUNARA_PARTS || '').split(',').filter(Boolean); // For work on one part: LUNARA_PARTS=turns,search
+        const wanted = (process.env.LUNARA_PARTS || '').split(',').filter(Boolean), times = []; // For work on one part: LUNARA_PARTS=turns,search
         for (const [name, part] of Object.entries(parts)) {
             if (wanted.length && !wanted.includes(name)) continue;
             const start = Date.now();
             await part().catch(error => faults.push(`${name}: ${error.stack}`));
-            if (wanted.length) console.log(`${name}: ${((Date.now() - start) / 1000).toFixed(1)}s`);
+            times.push(`${name} ${Math.round((Date.now() - start) / 1000)}`);
         }
+        console.log(`Seconds: ${times.join(', ')}`);
     } finally {
         await browser.close();
     }

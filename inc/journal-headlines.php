@@ -369,7 +369,7 @@ function lunara_render_headlines_index( $story = '' ) {
 		/* translators: %s: number of articles. */
 		. '<h2 class="lunara-headlines-title" id="' . esc_attr( $field ) . '-title">' . esc_html( sprintf( _n( '%s headline', 'All %s headlines', $count, 'lunara-film' ), number_format_i18n( $count ) ) ) . '</h2>'
 		. '<form class="lunara-index-search" role="search" method="get" action="' . esc_url( lunara_search_command_url() ) . '"><label class="screen-reader-text" for="' . esc_attr( $field ) . '">' . esc_html__( 'Search the headlines', 'lunara-film' ) . '</label>'
-		. '<input id="' . esc_attr( $field ) . '" type="search" name="q" placeholder="' . esc_attr__( 'Search the headlines', 'lunara-film' ) . '" autocomplete="off" enterkeyhint="search">'
+		. '<input id="' . esc_attr( $field ) . '" type="search" name="q" placeholder="' . esc_attr__( 'Search the headlines', 'lunara-film' ) . '" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search">'
 		. '<p class="lunara-index-found" hidden><span role="status" data-one="' . esc_attr__( '1 headline', 'lunara-film' ) . '" data-many="' . /* translators: %s: number of headlines. */ esc_attr__( '%s headlines', 'lunara-film' ) . '" data-none="' . esc_attr__( 'No headline has these words.', 'lunara-film' ) . '"></span> <button type="submit">'
 		. esc_html__( 'Search the articles too', 'lunara-film' ) . '</button></p></form>'
 		. $lists . '</div></section>';
