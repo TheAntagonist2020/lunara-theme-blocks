@@ -351,23 +351,31 @@ const parts = {
 
             // The list gets shorter, and the field stays under the eyes of the reader.
             const place = () => field.evaluate(node => Math.round(node.getBoundingClientRect().top));
+            await field.blur();
             await go(page, await field.evaluate(node => scrollY + node.getBoundingClientRect().top - innerHeight * .4));
+            const was = await place();
             await field.focus();
+            await rest(page);
             const start = await place();
+            if (width > 800) same(start, was, 'On a computer the field opens where it is');
             for (const letter of 'zzz') {
                 await page.keyboard.type(letter);
                 await rest(page);
                 same(await place(), start, `At ${width}px the field stays at its place`);
             }
-            if (width < 800) { // The keys of a phone take half of the screen.
-                await page.evaluate(() => Object.defineProperty(visualViewport, 'height', { get: () => 380 }));
+            if (width < 800) { // The keyboard of a phone takes half of the screen, and on a small one a headline lies where the field was.
                 for (const [words, found] of [['se', true], ['z', false]]) {
                     await field.fill('');
-                    await go(page, await field.evaluate(node => scrollY + node.getBoundingClientRect().top - 160));
+                    await field.blur();
+                    await go(page, await field.evaluate(node => scrollY + node.getBoundingClientRect().top - 500));
+                    const box = await field.boundingBox();
+                    await page.touchscreen.tap(Math.round(box.x + 90), Math.round(box.y + box.height / 2));
+                    await rest(page);
+                    same([await field.evaluate(node => node === document.activeElement), Math.abs(await place() - 14) < 2, new URL(page.url()).pathname], [true, true, '/journal/'], 'A finger opens the field, and the field goes to the top');
                     for (const letter of words) {
                         await page.keyboard.type(letter);
                         await rest(page);
-                        same([Math.abs(await place() - 14) < 2, await page.evaluate(() => [...document.querySelectorAll('.lunara-index-month li')].some(line => line.checkVisibility() && line.getBoundingClientRect().bottom < 380))], [true, found], `The letter ${letter}: the field stands at the top, and the first match stands above the keys`);
+                        same([Math.abs(await place() - 14) < 2, await page.evaluate(() => [...document.querySelectorAll('.lunara-index-month li')].some(line => line.checkVisibility() && line.getBoundingClientRect().bottom < 380))], [true, found], `The letter ${letter}: the field stays there, and the first match stands above the keyboard`);
                     }
                 }
             }

@@ -218,11 +218,8 @@
             field.defaultValue = field.value; // Safari empties the field of a page that comes back, and gives it this text.
             if (query === asked) return;
             if (!asked) months.forEach(function (month) { month.open = month.box.open; });
-            // The keys of a phone take half of the screen. So with the first letter the field goes to the top, and the matches have room.
-            const eye = window.visualViewport, keys = !asked && eye && eye.height * eye.scale < window.innerHeight * 0.75;
-            const up = keys ? Math.max(0, field.getBoundingClientRect().top - Math.max(under(), eye.offsetTop) - 14) : 0;
             // A shorter list would move the page, and the field with it. So the list goes on to the end of the screen.
-            root.style.minHeight = query ? Math.max(0, window.innerHeight - root.getBoundingClientRect().top + up) + 'px' : '';
+            root.style.minHeight = query ? Math.max(0, window.innerHeight - root.getBoundingClientRect().top) + 'px' : '';
             asked = query;
             const words = query.split(/\s+/).filter(Boolean);
             let count = 0;
@@ -241,7 +238,6 @@
             });
             found.hidden = !words.length;
             says.textContent = !count ? says.dataset.none : count === 1 ? says.dataset.one : says.dataset.many.replace('%s', count);
-            if (up) window.scrollBy({ top: up, behavior: 'instant' });
         }
 
         /** A reader who comes back finds the list as it was. The browser keeps the place, but not what is open there. */
@@ -280,12 +276,15 @@
         kept();
         search();
         context.on(field, 'input', function () { search(); once(keep); });
-        // Safari brings a field with the focus of the keys to the edge of the screen, and there the header lies on it.
+        // The keyboard of a phone takes half of the screen. So the field goes to the top with it, and the matches have room.
+        // On a computer the field stays. But Safari brings a field with the focus of the keys to the edge of the screen, under the header.
         context.on(field, 'focus', function () {
-            context.frame(function () {
-                const far = under() - field.getBoundingClientRect().top;
-                if (far > 0) window.scrollBy({ top: -far - 14, behavior: 'instant' });
-            });
+            const touch = window.matchMedia('(hover: none)').matches, rise = function () {
+                const far = field.getBoundingClientRect().top - under();
+                if (touch || far < 0) window.scrollBy({ top: far - 14, behavior: 'instant' });
+            };
+            if (touch) rise();
+            else context.frame(rise);
         });
         context.on(root, 'toggle', function () { once(keep); }, true);
         if (root.dataset.looks) {
