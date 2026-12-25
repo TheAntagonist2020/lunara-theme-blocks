@@ -33,10 +33,10 @@ there; `AGENTS.md` is the single canonical copy.)
   - A link to the wall, or to the page of a race, shows the wide picture of its first call when somebody shares it. It showed the icon of the site before.
   - For a person who is logged in, the header on a phone stands under the bar of WordPress. That bar is 46px high on a small screen and covered the first 14px of the header.
   - On an iPhone on its side, the search and the menu stand beside the camera. The camera covered half of the search button.
-- **Live:** Not deployed. Written before the merge. Theme 5.13.0 (`2413eee`, run 340584) is live since 2026-12-25, 02:12 UTC.
-- **Tested:** `tests/oscar-calls-runtime.php` (93 checks), `tests/ballot-runtime.php` (212) and `tests/header-navigation-browser-runtime.js` (172, at six widths with the 32px and the 46px bar, and with a camera of 62px). Each of the five corrections was taken away one time, and a check failed each time.
-- **Holding:** Dalton's go-ahead for this release.
-- **Next:** Deploy after 5.13.1 or together with it, make one edge cache purge, then look at the wall, and at any page on a phone while logged in.
+- **Live:** Not deployed. Written before the merge. Theme 5.13.0 (`2413eee`, run 340584) is live since 2026-12-25, 02:12 UTC. Theme 5.13.1 (`28f9efa`) goes live at this moment (11:54 UTC).
+- **Tested:** `tests/oscar-calls-runtime.php` (93 checks), `tests/ballot-runtime.php` (212 checks) and `tests/header-navigation-browser-runtime.js` (172, at six widths with the 32px and the 46px bar, and with a camera of 62px). Each of the five corrections was taken away one time, and a check failed each time.
+- **Holding:** Nothing. Dalton said yes on 2026-12-25, 11:53 UTC ("Put them live", with the next release or right after it).
+- **Next:** Deploy after 5.13.1, make one edge cache purge, then look at the wall, and at any page on a phone while logged in.
 
 ## 2026-12-24 — The reviews below a Debrief are one row of posters (Theme 5.13.1)
 
