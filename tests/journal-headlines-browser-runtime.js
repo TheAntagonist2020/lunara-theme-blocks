@@ -79,7 +79,8 @@ const go = (page, y) => page.evaluate(top => new Promise(done => { scrollTo({ to
 const bright = (page, part = '.lunara-headlines') => page.evaluate(name => {
     const stage = document.querySelector(name), lines = [...stage.querySelectorAll('.lunara-headlines-line')], shots = [...stage.querySelector('.lunara-headlines-screen').children];
     const on = lines.flatMap((line, n) => line.classList.contains('is-on') ? [n] : []), seen = shots.flatMap((shot, n) => shot.classList.contains('is-on') ? [n] : []);
-    return on.length === 1 && String(on) === String(seen) ? on[0] : `lines ${on}, pictures ${seen}`;
+    const high = shots.map(shot => Number(getComputedStyle(shot).zIndex) || 0), first = Math.max(...high) === 0 && on[0] === 0; // The picture that comes lies on the one that goes.
+    return on.length === 1 && String(on) === String(seen) && (first || high.every((one, n) => n === on[0] || one < high[on[0]])) ? on[0] : `lines ${on}, pictures ${seen}, heights ${high}`;
 }, part);
 /** Wait until the page stands still. */
 const rest = page => page.evaluate(() => new Promise(done => { let last = -1, still = 0; const look = () => { still = scrollY === last ? still + 1 : 0; last = scrollY; if (still > 8) done(); else requestAnimationFrame(look); }; look(); }));
@@ -210,6 +211,9 @@ const parts = {
     async hands() {
         const { page, done } = await open('/journal/', { calm: true });
         const line = n => page.locator('.is-page .lunara-headlines-line a').nth(n);
+        const under = (x, y) => page.evaluate(([left, top]) => [...document.querySelectorAll('.is-page .lunara-headlines-line')].findIndex(one => one.contains(document.elementFromPoint(left, top))), [x, y]);
+        await go(page, 700);
+        const read = await bright(page);
         await go(page, 300);
         const first = await bright(page);
         const box = await line(first + 1).boundingBox();
@@ -217,9 +221,12 @@ const parts = {
         await page.mouse.move(box.x + 34, box.y + 14);
         await until(page, n => document.querySelectorAll('.lunara-headlines-line')[n].classList.contains('is-on'), first + 1);
         same(await bright(page), first + 1, 'The headline under a mouse is bright, with its picture');
+        await page.mouse.move(box.x + 34, 860); // A place where another headline comes under the mouse.
         await go(page, 700);
-        const third = await bright(page);
-        yes(third > first, 'Then a scroll decides again, also when the mouse rests on a headline');
+        const passed = await under(box.x + 34, 860);
+        yes(passed >= 0 && passed !== read, `The mouse rests on the headline ${passed}, and a reader looks at the headline ${read}`);
+        await page.evaluate(([x, y]) => document.elementFromPoint(x, y).dispatchEvent(new PointerEvent('pointermove', { bubbles: true, pointerType: 'mouse', clientX: x, clientY: y })), [box.x + 34, 860]); // Safari says that something else is under the mouse.
+        same(await bright(page), read, 'A page that scrolls under a mouse that rests: the scroll decides');
         await done();
 
         // The keys, also in a narrow window. There the picture stands above the headlines.
@@ -272,13 +279,13 @@ const parts = {
         for (const [width, height] of [[1440, 900], [390, 844]]) {
             const { page, done } = await open('/journal/', { width, height, calm: true });
             const field = page.locator('.lunara-index-search input[type="search"]');
-            const seen = () => page.evaluate(() => ({ lines: [...document.querySelectorAll('.lunara-index-month li')].filter(line => line.checkVisibility()).map(line => line.querySelector('span').textContent), marks: [...new Set([...document.querySelectorAll('.lunara-index-month mark')].map(mark => mark.textContent))], says: document.querySelector('.lunara-index-found').checkVisibility() ? document.querySelector('.lunara-index-found [role="status"]').textContent : '', months: [...document.querySelectorAll('.lunara-index-month')].map(month => month.hidden ? 'gone' : month.open ? 'open' : 'closed') }));
+            const seen = () => page.evaluate(() => ({ lines: [...document.querySelectorAll('.lunara-index-month li')].filter(line => line.checkVisibility()).map(line => line.querySelector('span').textContent), marks: [...new Set([...document.querySelectorAll('.lunara-index-month mark')].map(mark => mark.textContent))], counts: [...document.querySelectorAll('.lunara-index-month:not([hidden]) summary span')].reduce((sum, one) => sum + Number(one.textContent), 0), says: document.querySelector('.lunara-index-found').checkVisibility() ? document.querySelector('.lunara-index-found [role="status"]').textContent : '', months: [...document.querySelectorAll('.lunara-index-month')].map(month => month.hidden ? 'gone' : month.open ? 'open' : 'closed') }));
             const before = await seen();
-            yes(before.months.includes('open') && before.months.includes('closed') && before.lines.length >= 20 && before.lines.length < 53, `At ${width}px the newest headlines are open`);
+            yes(before.months.includes('open') && before.months.includes('closed') && before.lines.length >= 20 && before.lines.length < before.counts && before.counts === await page.locator('.lunara-index-month li').count(), `At ${width}px the newest headlines are open`);
             await field.fill('Bjorn');
             same(await seen().then(now => [now.lines, now.marks, now.says]), [['Björn Ek Says No to a Sequel'], ['Björn'], '1 headline'], 'A name without its accent finds the headline');
             await field.fill('coal NEXT');
-            same(await seen().then(now => [now.lines, now.marks]), [['Coal’s Next Film Has a Name'], ['Coal', 'Next']], 'Two words find what has both, in any letters');
+            same(await seen().then(now => [now.lines, now.marks, now.counts]), [['Coal’s Next Film Has a Name'], ['Coal', 'Next'], 1], 'Two words find what has both, in any letters, and a month counts what it has');
             await field.fill('old news');
             same(await seen().then(now => [now.lines, now.months.filter(month => month !== 'gone')]), [['Old News From a Festival'], ['open']], 'A month that was closed opens for what it has');
             await field.fill('oal');
@@ -305,6 +312,14 @@ const parts = {
         await name.scrollIntoViewIfNeeded();
         await name.hover();
         await until(page, () => document.querySelector('.is-index .lunara-headlines-picture.is-on img[src*="tank-wide"]'));
+        await index.evaluate(async node => { // A mouse that crosses some lines.
+            for (const one of [...[...node.querySelectorAll('.lunara-index-month a')].slice(1, 9), node.querySelector('.lunara-index-search')]) {
+                one.dispatchEvent(new PointerEvent('pointerover', { bubbles: true, pointerType: 'mouse' }));
+                await new Promise(done => setTimeout(done, 8));
+            }
+            await new Promise(done => setTimeout(done, 200));
+        });
+        same(await index.evaluate(node => node.querySelectorAll('.lunara-headlines-picture').length), 1, 'It changes no picture');
         const row = page.locator('.lunara-index-month a', { hasText: 'Björn Ek' });
         await row.hover();
         await until(page, () => document.querySelector('.is-index .lunara-headlines-picture.is-words.is-on')?.textContent.includes('Björn Ek said no.'));
@@ -326,12 +341,13 @@ const parts = {
         await done();
     },
 
-    /* From a headline to its article and back: the picture stays. Safari before 26.2 does not say where a reader comes from. */
+    /* From a headline to its article and back: the picture stays. Safari before 26.2 does not say where a reader goes, so there only a tap tells it. */
     async change() {
         for (const [width, height] of [[1440, 900], [390, 844]]) {
             const { page, done } = await open('/journal/', { width, height });
-            await page.addInitScript(() => {
-                Object.defineProperty(window, 'navigation', { value: undefined });
+            const older = width < 900;
+            await page.addInitScript(old => {
+                if (old && 'PageSwapEvent' in window) Object.defineProperty(PageSwapEvent.prototype, 'activation', { value: null });
                 addEventListener('pagehide', () => { window.moved = undefined; }); // A browser can bring a page back as it was.
                 addEventListener('pagereveal', event => {
                     const change = event.viewTransition;
@@ -339,7 +355,9 @@ const parts = {
                     if (change) change.ready.then(say, () => { window.moved = []; });
                     else window.moved = [];
                 });
-            });
+            }, older);
+            await page.goto('https://example.test/journal/');
+            await until(page, () => window.ready);
             const plays = await page.evaluate(() => 'onpagereveal' in window && 'onpageswap' in window);
             /** Go from one page to another, and see what moves. A busy browser can leave a movement out, so it has 5 tries. */
             const move = async (from, act, to, message) => {
@@ -363,7 +381,7 @@ const parts = {
             const there = await move('/journal/', () => link.click(), '/journal/article-120/', 'From a headline');
             const back = await move('/journal/article-120/', () => page.evaluate(() => { history.back(); }), '/journal/', 'Back to the headlines');
             if (plays) {
-                for (const [way, moved] of [['There', there], ['Back', back]]) {
+                for (const [way, moved] of older ? [['There', there]] : [['There', there], ['Back', back]]) {
                     same(['group(lunara-lead)', 'new(lunara-lead)', 'group(lunara-words)', 'new(lunara-words)', 'lunara-headlines'].filter(one => !moved.includes(one)), [], `${way}, at ${width}px, the picture stays and the words change`);
                     yes(!moved.includes('old(lunara-lead)'), `${way}, at ${width}px, the picture never changes its light`);
                 }
@@ -378,26 +396,32 @@ const parts = {
         }
     },
 
-    /* A reader who does not wait for the end of a change. */
+    /* A reader who does not wait for the end of a change: a finger, and a mouse. */
     async quick() {
-        if (engine.name() !== 'chromium') return; // Only there a test can touch the glass.
-        const { page, done } = await open('/journal/', { width: 390, height: 844 });
-        const glass = await page.context().newCDPSession(page), touch = (type, ...where) => glass.send('Input.dispatchTouchEvent', { type, touchPoints: where.length ? [{ x: where[0], y: where[1] }] : [] });
-        await page.addInitScript(() => addEventListener('pagereveal', event => {
-            const change = event.viewTransition, say = plays => () => { window.plays = plays; };
-            if (change) { change.ready.then(say(true), say(false)); change.finished.then(say(false), say(false)); }
-        }));
-        const line = await page.locator('.is-page .lunara-headlines-line a').first().boundingBox();
-        await touch('touchStart', line.x + 40, line.y + 30);
-        await touch('touchEnd');
-        await page.waitForURL('**/journal/article-120/');
-        await until(page, () => window.plays !== undefined);
-        const button = await page.evaluate(() => { const link = document.createElement('a'); link.href = '/another/'; link.textContent = 'Another'; link.style.cssText = 'position:fixed;z-index:999;left:20px;bottom:20px;width:200px;height:60px'; document.body.append(link); const box = link.getBoundingClientRect(); return [box.x + 50, box.y + 30]; });
-        await touch('touchStart', ...button);
-        await touch('touchEnd');
-        await page.waitForURL('**/another/');
-        checks++; // A tap during a change goes to the link under it.
-        await done();
+        for (const [width, height] of [[390, 844], [1440, 900]]) {
+            if (width < 900 && engine.name() !== 'chromium') continue; // Only there a test can touch the glass.
+            const { page, done } = await open('/journal/', { width, height });
+            const glass = width < 900 && await page.context().newCDPSession(page), touch = (type, ...where) => glass.send('Input.dispatchTouchEvent', { type, touchPoints: where.length ? [{ x: where[0], y: where[1] }] : [] });
+            const tap = (x, y) => glass ? Promise.all([touch('touchStart', x, y), touch('touchEnd')]) : page.mouse.click(x, y);
+            await page.addInitScript(() => addEventListener('pagereveal', event => {
+                const change = event.viewTransition, say = plays => () => { window.plays = plays; };
+                if (change) { change.ready.then(say(true), say(false)); change.finished.then(say(false), say(false)); } else window.plays = false;
+            }));
+            const line = await page.locator('.is-page .lunara-headlines-line a').first().boundingBox();
+            await tap(line.x + 40, line.y + 30);
+            await page.waitForURL('**/journal/article-120/');
+            await until(page, () => window.ready && (window.plays !== undefined || !('onpagereveal' in window)));
+            await page.evaluate(() => {
+                const link = document.createElement('a');
+                Object.assign(link, { href: '/another/', textContent: 'Another page' });
+                link.style.cssText = 'position:fixed;z-index:999;left:20px;bottom:20px;width:200px;height:60px';
+                document.body.append(link);
+            });
+            await tap(70, height - 44);
+            await page.waitForURL('**/another/');
+            checks++; // A tap during a change goes to the link under it.
+            await done();
+        }
     },
 
     /* A reader without the script, and one who wants no movement. */
