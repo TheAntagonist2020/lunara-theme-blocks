@@ -846,6 +846,88 @@ body.home .lunara-front-page > .lunara-headlines[data-lunara-headlines] {
 	}
 }
 
+/* ---- From a headline to its article: the picture stays on the screen, and only the words change ---- */
+
+@media (prefers-reduced-motion: no-preference) {
+	/* On an upright screen the headlines pass under the picture, on a wide one over it. */
+	::view-transition-group(lunara-words) {
+		z-index: 1;
+	}
+
+	::view-transition-group(lunara-lead) {
+		z-index: 2;
+	}
+
+	::view-transition-group(lunara-top) {
+		z-index: 3;
+	}
+
+	@media (min-aspect-ratio: 11/10) {
+		::view-transition-group(lunara-lead) {
+			z-index: 0;
+		}
+	}
+
+	::view-transition-group(lunara-lead),
+	::view-transition-group(lunara-words) {
+		animation-duration: .7s;
+		animation-timing-function: cubic-bezier(.3, 0, .15, 1);
+	}
+
+	/* The new picture comes over the old one, which stays. So the same picture never changes its light. */
+	::view-transition-old(lunara-lead),
+	::view-transition-new(lunara-lead) {
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+		object-position: 50% 0;
+	}
+
+	::view-transition-old(lunara-lead),
+	::view-transition-old(lunara-top) {
+		animation: none;
+		mix-blend-mode: normal;
+	}
+
+	::view-transition-new(lunara-lead),
+	::view-transition-new(lunara-top) {
+		animation: lunara-words-come .6s ease both;
+		mix-blend-mode: normal;
+	}
+
+	::view-transition-old(lunara-words),
+	::view-transition-new(lunara-words) {
+		width: 100%;
+		height: 100%;
+		object-fit: none;
+		object-position: 0 0;
+	}
+
+	::view-transition-old(lunara-words),
+	::view-transition-old(lunara-list),
+	::view-transition-old(lunara-lead):only-child,
+	::view-transition-old(lunara-top):only-child {
+		animation: lunara-words-go .22s ease-in both;
+	}
+
+	::view-transition-new(lunara-words),
+	::view-transition-new(lunara-list) {
+		animation: lunara-words-come .5s .26s ease-out both;
+	}
+
+	html:active-view-transition-type(lunara-headlines)::view-transition-new(root) { /* The text of the article waits until the headlines are gone. */
+		animation-delay: .2s;
+	}
+}
+
+@keyframes lunara-words-go {
+	to { opacity: 0; }
+}
+
+@keyframes lunara-words-come {
+	from { opacity: 0; }
+}
+
 @media (prefers-reduced-motion: reduce) {
 	.lunara-headlines *,
 	.lunara-headlines *::before,

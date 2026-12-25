@@ -437,7 +437,7 @@ if ( have_posts() ) :
 						<?php lunara_render_journal_hero_credit( $post_id ); ?>
 					</div>
 				<?php endif; ?>
-				<div class="lunara-headlines-lists">
+				<div class="lunara-headlines-lists" id="lunara-journal-opening">
 					<h1 class="lunara-review-single-title"><?php the_title(); ?></h1>
 					<?php if ( 'Journal' !== $kicker ) : ?>
 						<p class="lunara-review-single-kicker"><?php echo esc_html( $kicker ); ?></p>

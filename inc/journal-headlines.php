@@ -9,7 +9,8 @@
  *
  * Everything is in the page: the words, the links and the pictures. The script
  * (assets/js/lunara-headlines.js) only says which headline the reader looks at. Without
- * it the first picture stays, and every headline is there.
+ * it the first picture stays, and every headline is there. A second one
+ * (assets/js/lunara-headlines-change.js) keeps the picture while the article opens.
  *
  * @package Lunara_Film
  */
@@ -300,7 +301,9 @@ function lunara_headline_picture( $line, $place, $first, $alt = '' ) {
 		'face'  => sprintf( '(min-aspect-ratio: 11/10) %dvh, 100vw', ceil( 74 * $line['art']['ratio'] ) ),
 	);
 	$load  = $first && ! $place ? ' loading="eager" fetchpriority="high" class="lunara-headlines-image skip-lazy no-lazy"' : ' loading="lazy" class="lunara-headlines-image"';
-	return '<figure class="lunara-headlines-picture is-' . $shape . $on . '"><img alt="' . esc_attr( $alt ) . '"' . lunara_calls_image( $line['art'], $sizes[ $shape ], array( 480, 768, 1080, 1440, 1920, 2560, 3200 ) ) . $load . '></figure>';
+	$image = lunara_calls_image( $line['art'], $sizes[ $shape ], array( 480, 768, 1080, 1440, 1920, 2560, 3200 ) );
+	$image = $first && ! $place ? str_replace( ' decoding="async"', ' decoding="sync"', $image ) : $image; // It comes together with its words.
+	return '<figure class="lunara-headlines-picture is-' . $shape . $on . '"><img alt="' . esc_attr( $alt ) . '"' . $image . $load . '></figure>';
 }
 
 /* ------------------------------------------------------- Every headline ---- */
@@ -495,10 +498,21 @@ function lunara_headlines_assets() {
 	}
 }
 
-/** Print the stylesheet after the theme's own rules for sections, headings and links. */
+/**
+ * Print the stylesheet after the theme's own rules for sections, headings and links, and the script that has to be there
+ * before the page shows: with it the picture of a headline stays while its article opens.
+ */
 function lunara_headlines_head() {
-	if ( lunara_headlines_are_on_page() ) {
-		lunara_print_cacheable_stylesheet( 'lunara-headlines', 'assets/css/lunara-headlines.css' );
+	if ( ! lunara_headlines_are_on_page() ) {
+		return;
+	}
+	lunara_print_cacheable_stylesheet( 'lunara-headlines', 'assets/css/lunara-headlines.css' );
+	if ( is_singular( 'journal' ) ) {
+		echo '<link rel="expect" href="#lunara-journal-opening" blocking="render">' . "\n"; // The page shows when its first words are there.
+	}
+	$change = lunara_resolve_theme_asset( 'assets/js/lunara-headlines-change.js' );
+	if ( ! empty( $change['path'] ) ) {
+		wp_print_inline_script_tag( (string) file_get_contents( $change['path'] ), array( 'data-jetpack-boost' => 'ignore' ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions -- a file of the theme.
 	}
 }
 add_action( 'wp_head', 'lunara_headlines_head', 1011 );

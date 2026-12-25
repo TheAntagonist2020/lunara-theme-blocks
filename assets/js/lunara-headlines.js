@@ -102,6 +102,11 @@
             const k = index(event);
             if (k >= 0 && event.target.matches(':focus-visible')) show(k);
         });
+        // The article opens with this picture, so it starts to come with the tap.
+        context.on(list, 'click', function (event) {
+            const k = index(event);
+            if (k >= 0) show(k);
+        });
         context.observe(new ResizeObserver(function () { soon(measure); })).observe(list);
         context.on(window, 'resize', function () { soon(measure); });
 
