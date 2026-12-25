@@ -5,7 +5,7 @@
 		'home-oscar-picks': ['oscar-picks'],
 		'home-oscar-facts': ['oscar-facts'],
 		'global-design': [],
-		'oscars-ledger': ['ceremony','category','title','person'],
+		'oscars-ledger': ['category','title','person'],
 		'oscars-portal': ['board','hero','navigator','doors','spotlights','titles','research','linked-reviews','winners','deep-cuts','rotating-winners'],
 		'hero-carousel': ['hero'],
 		'journal-carousel': ['dispatch'],

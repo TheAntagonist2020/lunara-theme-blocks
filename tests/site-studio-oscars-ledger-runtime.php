@@ -16,10 +16,11 @@ require dirname(__DIR__).'/inc/site-studio-oscars-ledger.php';
 function nocache_headers(){$GLOBALS['ledger_no_cache']=true;}
 $checks=0;function ledger_assert($condition,$message){global $checks;$checks++;if(!$condition)throw new RuntimeException($message);}
 lunara_pilot_reset();$adapter=lunara_site_studio_oscars_ledger_adapter();$default=$adapter->read_state();
-ledger_assert(count($default['presentation'])===14,'All14 canonical controls retained');
+ledger_assert(count($default['presentation'])===11,'All 11 canonical controls retained');
+ledger_assert(array()===preg_grep('/ceremony|race|writeup/',array_keys($default['presentation'])),'The page of a ceremony has no settings here');
 ledger_assert($lunara_pilot_theme_mods===array(),'Missing settings untouched by read');
 $keys=lunara_site_studio_mod_surface_keys(lunara_site_studio_oscars_ledger_spec());
-foreach(lunara_site_studio_oscars_ledger_packages() as $name=>$values){ledger_assert(count($values)===14,'Preset includes all14 values');ledger_assert(!is_wp_error($adapter->validate_state(array('presentation'=>$values))),'Complete preset validates');}
+foreach(lunara_site_studio_oscars_ledger_packages() as $name=>$values){ledger_assert(count($values)===11,'Preset includes all 11 values');ledger_assert(!is_wp_error($adapter->validate_state(array('presentation'=>$values))),'Complete preset validates');}
 $before=serialize(array($lunara_pilot_theme_mods,$lunara_pilot_options));
 foreach(array(-1,23,97,48.5,'48',false,array()) as $bad){$state=$default;$state['presentation']['dossier_section_gap']=$bad;$error=$adapter->save_state($state);ledger_assert(is_wp_error($error),'Reject invalid number '.json_encode($bad));ledger_assert($before===serialize(array($lunara_pilot_theme_mods,$lunara_pilot_options)),'Invalid candidate has zero writes');}
 $bad=$default;$bad['presentation']['dossier_density']='arbitrary';ledger_assert(is_wp_error($adapter->validate_state($bad)),'Unknown enum rejected');
@@ -27,19 +28,26 @@ $bad=$default;unset($bad['presentation']['profile_scale']);ledger_assert(is_wp_e
 $bad=$default;$bad['presentation']['unrelated']='x';ledger_assert(is_wp_error($adapter->validate_state($bad)),'Unknown field rejected');
 $lunara_pilot_theme_mods=array('lunara_oscars_profile_media_width'=>'430','unrelated'=>array('keep'=>true));$legacy=$lunara_pilot_theme_mods;$candidate=$adapter->read_state();ledger_assert($legacy===$lunara_pilot_theme_mods&&$candidate['presentation']['profile_media_width']===430,'Read keeps raw numeric strings and absence');
 $candidate=array('presentation'=>lunara_site_studio_oscars_ledger_packages()['compact-ledger']);
-$token=lunara_site_studio_store_private_preview('oscars-ledger','theme:oscars-ledger-presentation','/oscars/ceremony/98/',$candidate);
+$token=lunara_site_studio_store_private_preview('oscars-ledger','theme:oscars-ledger-presentation','/oscars/category/best-picture/',$candidate);
 ledger_assert(is_string($token)&&$legacy===$lunara_pilot_theme_mods,'Private token does not change public mods');
-ledger_assert(lunara_site_studio_get_private_preview('oscars-ledger','theme:oscars-ledger-presentation','/oscars/ceremony/98/',$token)===$candidate,'Canonical token returns candidate');
-ledger_assert(false===lunara_site_studio_get_private_preview('oscars-ledger','wrong-owner','/oscars/ceremony/98/',$token),'Wrong owner rejected');
+ledger_assert(lunara_site_studio_get_private_preview('oscars-ledger','theme:oscars-ledger-presentation','/oscars/category/best-picture/',$token)===$candidate,'Canonical token returns candidate');
+ledger_assert(false===lunara_site_studio_get_private_preview('oscars-ledger','wrong-owner','/oscars/category/best-picture/',$token),'Wrong owner rejected');
 ledger_assert(false===lunara_site_studio_get_private_preview('oscars-ledger','theme:oscars-ledger-presentation','/arbitrary/',$token),'Unregistered token scope rejected');
 $saved=$adapter->save_state($candidate);ledger_assert(!is_wp_error($saved)&&$saved['state']===$candidate,'Apply saves candidate');ledger_assert($lunara_pilot_theme_mods['unrelated']===array('keep'=>true),'Unrelated mods preserved');
 $restore=$adapter->restore_revision($saved['revision_id']);ledger_assert(!is_wp_error($restore)&&$legacy===$lunara_pilot_theme_mods,'History restores raw strings and missing settings exactly');
+// A version from before Oscars Ledger 2.13.0 also holds three settings of the former ceremony page, and perhaps their package. It still comes back.
+$older=array();foreach(array('dossier_preset'=>'ceremony-feature','dossier_density'=>'showcase','ceremony_rhythm'=>'editorial','major_race_prominence'=>'feature','writeup_prominence'=>'feature') as $field=>$value){$older['lunara_oscars_'.$field]=array('present'=>true,'value'=>$value);}
+$older+=lunara_site_studio_raw_mod_snapshot($keys);
+$restore=$adapter->restore_revision(lunara_site_studio_private_revision('oscars-ledger',array('mods'=>$older),'save'));
+ledger_assert(!is_wp_error($restore)&&$restore['state']['presentation']['dossier_density']==='showcase','An older version comes back');
+ledger_assert($restore['state']['presentation']['dossier_preset']==='historical-dossier'&&!is_wp_error($adapter->validate_state($restore['state'])),'An older version can be edited and saved again');
+ledger_assert(array()===preg_grep('/ceremony|race|writeup/',array_keys($lunara_pilot_theme_mods)),'The settings of the former ceremony page stay away');
 $preview_source=file_get_contents(getenv('LUNARA_LEDGER_PREVIEW_SOURCE')?:dirname(__DIR__).'/inc/site-studio-preview.php');
 eval(ledger_extract($preview_source,'lunara_site_studio_preview_request_path'));
 $_SERVER['HTTP_HOST']='example.test';$_SERVER['HTTPS']='on';$_SERVER['QUERY_STRING']='anything=1';
 foreach(lunara_site_studio_oscars_ledger_preview_routes() as $route){$_SERVER['REQUEST_URI']=$route.'?anything=1';ledger_assert(lunara_site_studio_oscars_ledger_preview_request_path(),'Allowed representative route '.$route);}
 $_SERVER['QUERY_STRING']='';
-foreach(array('/oscars/','/oscars/name/nm0000001/','/oscars/category/best-picture/extra/','//evil.test/oscars/ceremony/98/','/oscars/ceremony/%39%38/') as $route){$_SERVER['REQUEST_URI']=$route;ledger_assert(!lunara_site_studio_oscars_ledger_preview_request_path(),'Reject path '.$route);}
+foreach(array('/oscars/','/oscars/name/nm0000001/','/oscars/category/best-picture/extra/','/oscars/ceremony/98/','//evil.test/oscars/category/best-picture/','/oscars/category/best%2Dpicture/') as $route){$_SERVER['REQUEST_URI']=$route;ledger_assert(!lunara_site_studio_oscars_ledger_preview_request_path(),'Reject path '.$route);}
 $frontend=file_get_contents(dirname(__DIR__).'/inc/frontend.php');
 foreach(array('lunara_get_oscars_dossier_saved_control_values','lunara_get_oscars_dossier_studio_select_value','lunara_get_oscars_dossier_studio_number_value') as $fn)if(!function_exists($fn))eval(ledger_extract($frontend,$fn));
 if(!function_exists('lunara_home_select_setting')){function lunara_home_select_setting($key,$default,$allowed){$value=get_theme_mod($key,$default);return in_array($value,$allowed,true)?$value:$default;}}
@@ -62,8 +70,8 @@ $GLOBALS['ledger_user']=42;ledger_assert(false===lunara_site_studio_resolve_priv
 $GLOBALS['ledger_authorized']=false;ledger_assert(false===lunara_site_studio_resolve_private_preview(),'Missing capability rejected');$GLOBALS['ledger_authorized']=true;
 $key='lunara_site_studio_preview_'.hash('sha256',$token);$record=get_transient($key);
 foreach(array('owner'=>'wrong','surface'=>'review-single','expires'=>1,'token_hash'=>'bad') as $field=>$value){$bad=$record;$bad[$field]=$value;set_transient($key,$bad,900);ledger_assert(false===lunara_site_studio_resolve_private_preview(),'Reject token '.$field);}set_transient($key,$record,900);
-$_SERVER['REQUEST_URI']='/oscars/ceremony/99/?'.$query;ledger_assert(false===lunara_site_studio_resolve_private_preview(),'Non-example ceremony rejects token');
-$bad=$record;$bad['state']['presentation']['profile_scale']='unsafe';set_transient($key,$bad,900);$_SERVER['REQUEST_URI']='/oscars/ceremony/98/?'.$query;ledger_assert(false===lunara_site_studio_resolve_private_preview(),'Invalid private candidate rejected');set_transient($key,$record,900);
+$_SERVER['REQUEST_URI']='/oscars/category/directing/?'.$query;ledger_assert(false===lunara_site_studio_resolve_private_preview(),'Non-example category rejects token');
+$bad=$record;$bad['state']['presentation']['profile_scale']='unsafe';set_transient($key,$bad,900);$_SERVER['REQUEST_URI']='/oscars/category/best-picture/?'.$query;ledger_assert(false===lunara_site_studio_resolve_private_preview(),'Invalid private candidate rejected');set_transient($key,$record,900);
 foreach($keys as $mod){$field=substr($mod,strlen('lunara_oscars_'));$bad=$default;$bad['presentation'][$field]=array('invalid');$error=$adapter->validate_state($bad);ledger_assert(array('presentation.'.$field)===array_keys(lunara_site_studio_safe_validation_fields($error)),'Focusable REST error for '.$field);}
 $stored=$lunara_pilot_theme_mods;lunara_control_desk_apply_oscars_dossier_values(array('lunara_oscars_dossier_density'=>'dense'));ledger_assert($stored===$lunara_pilot_theme_mods,'Legacy direct writer is retired');
 function lunara_control_desk_admin_url($args){return admin_url('admin.php?page=lunara-control-desk');}

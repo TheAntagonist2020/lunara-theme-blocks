@@ -25,6 +25,24 @@ there; `AGENTS.md` is the single canonical copy.)
 
 ---
 
+## 2026-12-25 — The page of one Oscar ceremony goes through the night (Oscars Ledger 2.13.0 and 2.13.1, Theme 5.14.1)
+
+- **Shipped:** Oscars Ledger 2.13.0 (`lunara-plugin-oscars-ledger` #81) and 2.13.1 (#82), and Theme 5.14.1 (#414).
+  - `/oscars/ceremony/{n}/` goes through the night race by race: the nominees stand side by side, then the winner comes forward. Below it stand the full record, the reviews, the years beside it and "Play this ballot". On a phone the page is 10 times shorter (the 98th: 46,967px before, 4,418px now). The README of the plugin describes how it works.
+  - 2.13.1 corrects what the live pages showed. 7 ceremonies from 1948 to 1955 named the film of the foreign language award 2 times, and the guide text of 96 and 97 printed its date 2 times. On a slow connection the night went on before its pictures were there; now the winner stays until the next race has them.
+  - Theme 5.14.1: Site Studio, Oscars, Ledger layouts has no "Ceremony rhythm", "Major-race prominence", "Write-up prominence" and no package "Ceremony Feature" any more. They changed the former page. Its preview starts on the page of a category. An older saved version comes back without the 3 settings. The rules of the former page are gone from the styles. On the live site all of these settings stood on their default, so a visitor sees no difference.
+- **Live:** Oscars Ledger 2.13.0 (`a14ef76`, run 341783) since 21:28 UTC, with Dalton's yes on the decision card (21:25 UTC, "Go live after the iPhone test"). 2.13.1 (`435b39e`, run 341884) since 23:39 UTC, with Dalton's yes of 23:37 UTC ("Both, when they are ready"), which also covers Theme 5.14.1. One edge cache purge about 5 minutes after each deployment. Rollback points: 2.13.0 = `a14ef76`, 2.12.1 = `fb1c75b`. Theme 5.14.1: not deployed. Written before the merge. Theme 5.14.0 (`a2f9133`, run 341896) is live since 23:47 UTC.
+- **Tested:**
+  - The plugin: 81,339 checks over all 98 ceremonies, and 25 browser tests in Chrome and WebKit.
+  - The live site: all 98 pages were read one after the other and compared with the pages of the tests (words, links, pictures). After 2.13.1 their words are the same, except the 2 guide texts and 2 names that only the live ledger has. Each of the 6,211 pictures holds the number of its film or person in its file name; the 4 exceptions show the right film too. 44 links of these pages and the other Oscars pages return 200, ceremony 999 returns 404. The PHP log has no new line.
+  - The Safari of a simulated iPhone 17 Pro (iOS 26.5) used the page with a finger: before the release with the branch of the plugin (run 51840704701), and after it with the live page and the script of 2.13.1 (run 51853161587). No fault. A run between them (51851249183) met a very busy Mac: the first page did not load in one minute, and its picture showed empty frames. That is the slow connection above, and the test now waits up to 7 minutes for a calm phone.
+  - The Theme: `site-studio-oscars-ledger-runtime.php` and its browser test (the editor in a real browser) with the 11 settings and 3 packages that stay.
+- **Holding:** Nothing.
+- **Next:** Deploy Theme 5.14.1, one edge cache purge 5 minutes later, then read the Oscars pages.
+- **Found, not fixed:**
+  - 90 rows of the ledger are "not an official nomination" (write-in candidates, nominations that were taken back). The page of a ceremony names them and does not count them. The pages of 72 films, and of people, still count them: The Godfather has 11 nominations there and 10 on the page of the 45th ceremony. `aat_entity_stats` holds that count.
+  - 14 people of the director and actor races have no portrait on the site, so the poster of their film stands in their place. 3 of them won: Shirley Booth (25), Sean Baker and Mikey Madison (97).
+
 ## 2026-12-25 — The Journal as large headlines with one picture (Theme 5.14.0)
 
 - **Shipped:** Theme 5.14.0. The project wants the same dynamism on every page, and the Journal was the last large part without it. Dalton saw a page to try, two films and three sheets of pictures first, and said yes to all of it, the list on Home included.

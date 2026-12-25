@@ -241,6 +241,95 @@ async function calls(phone) {
 }
 
 /**
+ * The page of one ceremony: the night plays by itself, a finger stops it, goes from race to race and opens the record.
+ */
+async function ceremony(phone) {
+    const now = `const steps = Array.from(document.querySelectorAll('[data-llv-step]')), scene = document.querySelector('.llv-night__scene'), box = selector => { const node = scene.querySelector(selector); return node ? node.getBoundingClientRect() : { top: 0, bottom: 0 }; };
+        return { at: steps.findIndex(step => step.hasAttribute('aria-current')), race: scene.querySelector(':scope > .llv-night__race').innerText, winner: scene.querySelector('.llv-night__winner').innerText, open: Boolean(scene.querySelector('.llv-cast.is-open')),
+            word: document.querySelector('[data-llv-play]').innerText.trim(), name: Math.round(box('.llv-night__winner').bottom), glass: innerHeight, page: Math.round(scrollY), tall: Math.round(document.documentElement.scrollHeight), path: location.pathname,
+            empty: Array.from(scene.querySelectorAll('.llv-cast img')).filter(image => image.checkVisibility() && !(image.complete && image.naturalWidth)).length };`;
+    const middle = async () => phone.rest(await phone.element('.llv-night__scene > .llv-cast'));
+    const first = await phone.run(now);
+    phone.say('the first screen: ' + JSON.stringify(first));
+    if (first.name > first.glass) phone.fault(`the name of the winner ends ${first.name - first.glass} below the first screen`);
+
+    // The night plays by itself. A new race starts with its nominees, and every picture is there.
+    const film = [];
+    for (let turn = 0; turn < 3; turn++) {
+        const race = (await phone.run(now)).race;
+        const start = await phone.until('the next race', `const now = (() => { ${now} })(); return now.open && now.race !== arguments[0] && now;`, race);
+        if (start.empty) phone.fault(`${start.race} starts with ${start.empty} empty pictures`);
+        if (!turn) { await wait(500); await phone.picture('nominees'); }
+        const end = await phone.until('the winner', `const now = (() => { ${now} })(); return !now.open && now;`);
+        if (!turn) { await wait(900); await phone.picture('winner'); }
+        film.push(`${end.race}: ${end.winner}`);
+        if (end.tall !== first.tall) phone.fault(`the page changes its height from ${first.tall} to ${end.tall}`);
+    }
+    phone.say('it plays: ' + film.join(' | '));
+
+    // A tap on the stage stops the night, and opens nothing.
+    await phone.touch(await middle());
+    await phone.until('a night that stands still', 'return document.querySelector("[data-llv-play]").innerText.trim() === "Play"');
+    await wait(1200);
+    const still = await phone.run(now);
+    if (still.path !== first.path) phone.fault('the tap that stops the night opens ' + still.path);
+    // 3 quick taps on "next" are 3 races.
+    const next = await phone.rest(await phone.element('[data-llv-turn="1"]'));
+    for (let turn = 0; turn < 3; turn++) await phone.touch(next);
+    await phone.until('the third race', 'const steps = Array.from(document.querySelectorAll("[data-llv-step]")); return steps.findIndex(step => step.hasAttribute("aria-current")) === (arguments[0] + 3) % steps.length', still.at);
+    phone.say('3 quick taps are 3 races');
+    await wait(1800);
+    await phone.picture('race');
+    // A finger that goes sideways turns, and one that goes up moves the page.
+    const spot = await middle(), before = await phone.run(now);
+    await phone.slide({ x: 300, y: spot.y }, { x: 120, y: spot.y + 6 }, 0);
+    await phone.until('the next race after a swipe', 'return Array.from(document.querySelectorAll("[data-llv-step]")).findIndex(step => step.hasAttribute("aria-current")) === arguments[0]', before.at + 1);
+    await wait(2000);
+    const turned = await phone.run(now);
+    if (Math.abs(turned.page - before.page) > 4) phone.fault(`a swipe moves the page by ${turned.page - before.page}`);
+    await phone.slide({ x: spot.x, y: spot.y + 60 }, { x: spot.x + 4, y: spot.y - 200 }, 0);
+    await wait(1200);
+    const moved = await phone.run(now);
+    if (moved.page - turned.page < 80) phone.fault(`a finger that goes up on the stage moves the page by ${moved.page - turned.page} only`);
+    if (moved.at !== turned.at) phone.fault('a finger that goes up also turns the race');
+
+    // The record: a line opens in place, and the films stand there a second time.
+    await phone.tap('.llv-record__races .llv-fold:nth-child(2) > summary');
+    await wait(700);
+    if (!await phone.run('return document.querySelector(".llv-record__races .llv-fold:nth-child(2)").open')) phone.fault('a tap does not open a race of the record');
+    await phone.run('document.querySelector(".llv-record").scrollIntoView({ block: "start", behavior: "instant" })');
+    await wait(600);
+    await phone.picture('record');
+    await phone.tap('[data-llv-view="films"]');
+    await wait(900);
+    await phone.picture('films');
+    await phone.run('document.querySelector(".llv-reviews, .llv-exits").scrollIntoView({ block: "start", behavior: "instant" })');
+    await wait(1500);
+    await phone.picture('end');
+
+    // The name of the winner opens its page, and the way back shows the same race.
+    await phone.run('scrollTo({ top: 0, behavior: "instant" })');
+    await wait(600);
+    const last = await phone.run(now);
+    await phone.touch(await phone.rest(await phone.element('.llv-night__scene .llv-night__winner a')));
+    await phone.until('the page of the winner', 'return document.readyState !== "loading" && location.pathname !== arguments[0]', first.path);
+    phone.say('the name opens ' + await phone.run('return location.pathname'));
+    await phone.run('history.back()').catch(() => {});
+    await phone.until('the way back', 'return document.readyState === "complete" && location.pathname === arguments[0] && Boolean(document.querySelector("[data-llv-play]"))', first.path);
+    await wait(1500);
+    const back = await phone.run(now);
+    if (back.race !== last.race) phone.fault(`the way back shows ${back.race}, and the visitor left ${last.race}`);
+    else phone.say(`the way back shows the same race: ${back.race}`);
+    // The row of years: a year beside this one opens its page.
+    const year = await phone.run('return document.querySelector(".llv-time [aria-current]").parentNode.previousElementSibling.querySelector("a")');
+    await phone.touch(await phone.rest(year));
+    await phone.until('the year before', 'return document.readyState === "complete" && location.pathname !== arguments[0]', first.path);
+    await wait(1800);
+    phone.say('a tap on a year opens ' + await phone.run('return location.pathname + ": " + document.querySelector("h1").innerText'));
+    await phone.picture('year');
+}
+
+/**
  * The Journal, and its list on Home: a finger reads the headlines, opens one and comes back. On the page of
  * the Journal it also follows a story, and types in the search.
  */
@@ -337,6 +426,7 @@ async function headlines(phone) {
 
 /** What a visitor does on each page. */
 const tours = {
+    '/oscars/ceremony/98/': ceremony,
     '/journal/': headlines,
     '/': headlines,
     '/oscar-picks/': calls,

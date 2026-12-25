@@ -158,7 +158,7 @@ if ( ! function_exists( 'lunara_site_studio_origin_key' ) ) {
 		if ( ! is_array( $config ) ) { return false; }
 		if ( isset( $config['surface'] ) && 'oscars-ledger' === $config['surface'] ) {
 			$top_keys[] = 'previewRoutes';
-			if ( ! isset( $config['previewRoutes'] ) || ! is_array( $config['previewRoutes'] ) || array( 'ceremony', 'category', 'film', 'person' ) !== array_keys( $config['previewRoutes'] ) || $config['previewRoutes'] !== lunara_site_studio_workspace_ledger_routes() ) { return false; }
+			if ( ! isset( $config['previewRoutes'] ) || ! is_array( $config['previewRoutes'] ) || array( 'category', 'film', 'person' ) !== array_keys( $config['previewRoutes'] ) || $config['previewRoutes'] !== lunara_site_studio_workspace_ledger_routes() ) { return false; }
 		}
 		if ( isset( $config['surface'] ) && 'utility-search' === $config['surface'] ) {
 			$top_keys[] = 'previewCases';
