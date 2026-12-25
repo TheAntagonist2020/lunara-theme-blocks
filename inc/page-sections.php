@@ -314,25 +314,42 @@ function lunara_section_debrief_moves( $attrs = array() ) {
 	$debrief_title  = lunara_section_text( $attrs, 'title', $debrief_settings['moves']['title'] );
 	$debrief_kicker = lunara_section_text( $attrs, 'kicker', $debrief_settings['moves']['kicker'] );
 
+	// 5.12.0: a real Debrief shows the three moves. Without one that has four stills they are three cards.
+	$debrief_stage = lunara_render_debrief_stage(
+		lunara_debrief_stage_example(),
+		array(
+			'way'    => 'scroll',
+			'method' => array(
+				'title'  => '' !== $debrief_title ? $debrief_title : __( 'The Three Moves', 'lunara-film' ),
+				'kicker' => 'The Three Moves' !== $debrief_kicker ? $debrief_kicker : '',
+				'id'     => 'lunara-debrief-moves-title',
+				'roles'  => $debrief_roles,
+			),
+		)
+	);
 	ob_start();
 	?>
-	<section class="lunara-debrief-moves" aria-labelledby="lunara-debrief-moves-title" data-lunara-site-studio-section="moves">
-		<h2 id="lunara-debrief-moves-title" class="lunara-debrief-section-title"><?php echo esc_html( '' !== $debrief_title ? $debrief_title : __( 'The Three Moves', 'lunara-film' ) ); ?></h2>
-		<?php if ( '' !== $debrief_kicker && 'The Three Moves' !== $debrief_kicker ) : ?>
-			<p class="lunara-debrief-kicker"><?php echo esc_html( $debrief_kicker ); ?></p>
+	<section class="lunara-debrief-moves<?php echo '' !== $debrief_stage ? ' has-stage' : ''; ?>" aria-labelledby="lunara-debrief-moves-title" data-lunara-site-studio-section="moves">
+		<?php if ( '' !== $debrief_stage ) : ?>
+			<?php echo $debrief_stage; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- renderer escapes every value. ?>
+		<?php else : ?>
+			<h2 id="lunara-debrief-moves-title" class="lunara-debrief-section-title"><?php echo esc_html( '' !== $debrief_title ? $debrief_title : __( 'The Three Moves', 'lunara-film' ) ); ?></h2>
+			<?php if ( '' !== $debrief_kicker && 'The Three Moves' !== $debrief_kicker ) : ?>
+				<p class="lunara-debrief-kicker"><?php echo esc_html( $debrief_kicker ); ?></p>
+			<?php endif; ?>
+			<ol class="lunara-debrief-moves-list">
+				<?php foreach ( $debrief_roles as $debrief_slug => $debrief_role ) : ?>
+					<li class="lunara-debrief-move lunara-debrief-move--<?php echo esc_attr( $debrief_slug ); ?>">
+						<h3 class="lunara-debrief-move-name"><?php echo esc_html( $debrief_role['label'] ); ?></h3>
+						<?php foreach ( array( 'question', 'copy', 'not' ) as $debrief_part ) : ?>
+							<?php if ( '' !== trim( $debrief_role[ $debrief_part ] ) ) : ?>
+								<p class="lunara-debrief-move-<?php echo esc_attr( $debrief_part ); ?>"><?php echo esc_html( $debrief_role[ $debrief_part ] ); ?></p>
+							<?php endif; ?>
+						<?php endforeach; ?>
+					</li>
+				<?php endforeach; ?>
+			</ol>
 		<?php endif; ?>
-		<ol class="lunara-debrief-moves-list">
-			<?php foreach ( $debrief_roles as $debrief_slug => $debrief_role ) : ?>
-				<li class="lunara-debrief-move lunara-debrief-move--<?php echo esc_attr( $debrief_slug ); ?>">
-					<h3 class="lunara-debrief-move-name"><?php echo esc_html( $debrief_role['label'] ); ?></h3>
-					<?php foreach ( array( 'question', 'copy', 'not' ) as $debrief_part ) : ?>
-						<?php if ( '' !== trim( $debrief_role[ $debrief_part ] ) ) : ?>
-							<p class="lunara-debrief-move-<?php echo esc_attr( $debrief_part ); ?>"><?php echo esc_html( $debrief_role[ $debrief_part ] ); ?></p>
-						<?php endif; ?>
-					<?php endforeach; ?>
-				</li>
-			<?php endforeach; ?>
-		</ol>
 	</section>
 	<?php
 	return (string) ob_get_clean();

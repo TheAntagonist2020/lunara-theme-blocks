@@ -19,8 +19,8 @@ if ( ! function_exists( 'lunara_get_review_where_provider_catalog' ) ) {
     function lunara_get_review_where_provider_catalog() {
         return array(
             'netflix'            => array( 'label' => 'Netflix', 'url' => 'https://www.netflix.com/search?q=%s', 'type' => 'streaming', 'eyebrow' => __( 'Streaming', 'lunara-film' ) ),
-            'max'                => array( 'label' => 'Max', 'url' => 'https://play.max.com/search?q=%s', 'type' => 'streaming', 'eyebrow' => __( 'Streaming', 'lunara-film' ) ),
-            'hbo max'            => array( 'label' => 'Max', 'url' => 'https://play.max.com/search?q=%s', 'type' => 'streaming', 'eyebrow' => __( 'Streaming', 'lunara-film' ) ),
+            'max'                => array( 'label' => 'HBO Max', 'url' => 'https://www.hbomax.com/', 'type' => 'streaming', 'eyebrow' => __( 'Streaming', 'lunara-film' ) ),
+            'hbo max'            => array( 'label' => 'HBO Max', 'url' => 'https://www.hbomax.com/', 'type' => 'streaming', 'eyebrow' => __( 'Streaming', 'lunara-film' ) ),
             'hulu'               => array( 'label' => 'Hulu', 'url' => 'https://www.hulu.com/search?q=%s', 'type' => 'streaming', 'eyebrow' => __( 'Streaming', 'lunara-film' ) ),
             'prime video'        => array( 'label' => 'Prime Video', 'url' => 'https://www.amazon.com/s?k=%s&i=instant-video', 'type' => 'rental', 'eyebrow' => __( 'Rent or Buy', 'lunara-film' ) ),
             'amazon prime video' => array( 'label' => 'Prime Video', 'url' => 'https://www.amazon.com/s?k=%s&i=instant-video', 'type' => 'rental', 'eyebrow' => __( 'Rent or Buy', 'lunara-film' ) ),
@@ -30,8 +30,8 @@ if ( ! function_exists( 'lunara_get_review_where_provider_catalog' ) ) {
             'apple tv plus'      => array( 'label' => 'Apple TV+', 'url' => 'https://tv.apple.com/search?term=%s', 'type' => 'streaming', 'eyebrow' => __( 'Streaming', 'lunara-film' ) ),
             'apple tv'           => array( 'label' => 'Apple TV', 'url' => 'https://tv.apple.com/search?term=%s', 'type' => 'rental', 'eyebrow' => __( 'Rent or Buy', 'lunara-film' ) ),
             'itunes'             => array( 'label' => 'Apple TV', 'url' => 'https://tv.apple.com/search?term=%s', 'type' => 'rental', 'eyebrow' => __( 'Rent or Buy', 'lunara-film' ) ),
-            'vudu'               => array( 'label' => 'Fandango at Home', 'url' => 'https://www.fandangoathome.com/search?q=%s', 'type' => 'rental', 'eyebrow' => __( 'Rent or Buy', 'lunara-film' ) ),
-            'fandango at home'   => array( 'label' => 'Fandango at Home', 'url' => 'https://www.fandangoathome.com/search?q=%s', 'type' => 'rental', 'eyebrow' => __( 'Rent or Buy', 'lunara-film' ) ),
+            'vudu'               => array( 'label' => 'Fandango at Home', 'url' => 'https://athome.fandango.com/', 'type' => 'rental', 'eyebrow' => __( 'Rent or Buy', 'lunara-film' ) ),
+            'fandango at home'   => array( 'label' => 'Fandango at Home', 'url' => 'https://athome.fandango.com/', 'type' => 'rental', 'eyebrow' => __( 'Rent or Buy', 'lunara-film' ) ),
             'google play'        => array( 'label' => 'Google Play', 'url' => 'https://play.google.com/store/search?q=%s&c=movies', 'type' => 'rental', 'eyebrow' => __( 'Rent or Buy', 'lunara-film' ) ),
             'youtube'            => array( 'label' => 'YouTube', 'url' => 'https://www.youtube.com/results?search_query=%s%20movie', 'type' => 'rental', 'eyebrow' => __( 'Rent or Buy', 'lunara-film' ) ),
             'paramount+'         => array( 'label' => 'Paramount+', 'url' => 'https://www.paramountplus.com/', 'type' => 'streaming', 'eyebrow' => __( 'Streaming', 'lunara-film' ) ),
@@ -84,7 +84,8 @@ if ( ! function_exists( 'lunara_split_review_where_entries' ) ) {
             }
 
             if ( false !== strpos( $line, ',' ) && ! preg_match( '/[\(\)]|\b(?:jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec|january|february|march|april|june|july|august|september|october|november|december|\d{4})\b/i', $line ) ) {
-                $comma_parts = preg_split( '/\s*,\s*/', $line );
+                // The names in brackets belong to their entry: "Theatrical [GKIDS, Toho]".
+                $comma_parts = preg_split( '/\s*,\s*(?![^\[]*\])/', $line );
                 if ( is_array( $comma_parts ) && count( $comma_parts ) > 1 ) {
                     foreach ( $comma_parts as $part ) {
                         $part = trim( $part );
@@ -232,6 +233,8 @@ if ( ! function_exists( 'lunara_normalize_review_where_entry' ) ) {
 
 if ( ! function_exists( 'lunara_render_review_where_links' ) ) {
     function lunara_render_review_where_links( $where, $title = '', $watch_url = '' ) {
+        // A review is called "Film – The take". A service knows the film only.
+        $title   = lunara_split_review_headline( $title )[0];
         $entries = lunara_split_review_where_entries( $where );
         if ( empty( $entries ) ) {
             return '';

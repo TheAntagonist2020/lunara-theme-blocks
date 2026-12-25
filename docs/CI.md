@@ -24,8 +24,8 @@ Review the documentation diff and links as part of the normal PR review.
 
 Any other path runs the existing checks and all six browser shards. The
 `checks` job also runs the live Oscars front page, the Review Wall, Connect two
-films, Live names, Draw your line, Name the film and the ballot in the engine of
-Safari (WebKit), which every browser on an iPhone uses. This includes runtime
+films, Live names, Draw your line, Name the film, the ballot and the Debrief stage
+in the engine of Safari (WebKit), which every browser on an iPhone uses. This includes runtime
 code, styles, templates, assets, configuration, dependencies, lockfiles, test
 fixtures (even Markdown fixtures), CI scripts and workflows.
 Adding documentation to a code change does not reduce its checks.

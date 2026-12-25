@@ -40,6 +40,7 @@ function lunara_navigation_asset_contract() {
         'lunara-draw-line' => 'page',
         'lunara-name-film' => 'page',
         'lunara-ballot' => 'page',
+        'lunara-debrief-stage' => 'page',
         'lunara-splide' => 'library',
         'aat-ledger-explorer' => 'page',
         'aat-ledger-motion' => 'page',
@@ -83,6 +84,7 @@ function lunara_navigation_components() {
         'lunara-draw-line' => 'draw-line',
         'lunara-name-film' => 'name-film',
         'lunara-ballot' => 'ballot',
+        'lunara-debrief-stage' => 'debrief-stage',
         'aat-ledger-explorer' => 'ledger-explorer',
         'aat-ledger-motion' => 'ledger-motion',
         'aat-ceremony-dossier' => 'ceremony-dossier',
@@ -95,11 +97,14 @@ function lunara_navigation_components() {
 }
 
 function lunara_navigation_enqueue() {
-    if ( ! lunara_navigation_is_public() ) { return; }
+    if ( is_admin() || is_feed() ) { return; }
     $lifecycle = lunara_resolve_theme_asset( 'assets/js/lunara-page-lifecycle.js' );
     if ( empty( $lifecycle['path'] ) ) { return; }
+    // WordPress leaves out a script whose dependency is unknown. So an editor who is logged in, or who looks at a
+    // preview, needs the registry too: it is known there, and comes with the first page script that asks for it.
+    $add = lunara_navigation_is_public() ? 'wp_enqueue_script' : 'wp_register_script';
     // Defer in document order so the registry executes before deferred component scripts without blocking initial paint.
-    wp_enqueue_script( 'lunara-page-lifecycle', $lifecycle['uri'], array(), lunara_theme_asset_version( $lifecycle['path'] ), false );
+    $add( 'lunara-page-lifecycle', $lifecycle['uri'], array(), lunara_theme_asset_version( $lifecycle['path'] ), false );
     wp_script_add_data( 'lunara-page-lifecycle', 'strategy', 'defer' );
     if ( ! lunara_navigation_enabled() ) { return; }
     $navigation = lunara_resolve_theme_asset( 'assets/js/lunara-navigation.bundle.js' );
@@ -111,7 +116,7 @@ add_action( 'wp_enqueue_scripts', 'lunara_navigation_enqueue', 5 );
 
 function lunara_navigation_script_tag( $tag, $handle ) {
     $contract = lunara_navigation_asset_contract();
-    if ( ! isset( $contract[ $handle ] ) || ! lunara_navigation_is_public() || ( 'lunara-page-lifecycle' !== $handle && ! lunara_navigation_enabled() ) ) { return $tag; }
+    if ( ! isset( $contract[ $handle ] ) || ( 'lunara-page-lifecycle' !== $handle && ! lunara_navigation_enabled() ) ) { return $tag; }
     return preg_replace( '/<script\b/', '<script data-jetpack-boost="ignore" data-lunara-asset="' . esc_attr( $handle ) . '" data-lunara-scope="' . esc_attr( $contract[ $handle ] ) . '"', $tag, 1 );
 }
 add_filter( 'script_loader_tag', 'lunara_navigation_script_tag', 20, 2 );
@@ -119,7 +124,7 @@ add_filter( 'script_loader_tag', 'lunara_navigation_script_tag', 20, 2 );
 /** Preserve handle provenance and the registry's head ordering in optimizers. */
 function lunara_navigation_keep_assets_separate( $concat, $handle ) {
     $contract = lunara_navigation_asset_contract();
-    return lunara_navigation_is_public() && isset( $contract[ $handle ] ) && ( 'lunara-page-lifecycle' === $handle || lunara_navigation_enabled() ) ? false : $concat;
+    return isset( $contract[ $handle ] ) && ( 'lunara-page-lifecycle' === $handle || lunara_navigation_enabled() ) ? false : $concat;
 }
 add_filter( 'js_do_concat', 'lunara_navigation_keep_assets_separate', 10, 2 );
 
