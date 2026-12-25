@@ -233,7 +233,7 @@ function lunara_home_carousel_retire_customizer_controls( $manager ) {
 	if ( ! is_object( $manager ) || ! method_exists( $manager, 'remove_control' ) ) { return; }
 	$hero = lunara_home_carousel_settings( 'hero' ); $journal = lunara_home_carousel_settings( 'journal' );
 	if ( $hero['adopted'] ) { foreach ( array( 'lunara_spotlight_enabled', 'lunara_spotlight_post_id', 'lunara_spotlight_label', 'lunara_home_hero_review_ids' ) as $id ) { $manager->remove_control( $id ); } }
-	// The kicker and the button of the Journal section are not part of its carousel: they stay settings.
+	// The words of the button of the Journal section are not part of its carousel: they stay a setting.
 	if ( $journal['adopted'] ) { foreach ( array( 'lunara_home_journal_lead_post_id', 'lunara_home_dispatch_heading', 'lunara_home_dispatch_post_ids' ) as $id ) { $manager->remove_control( $id ); } }
 }
 add_action( 'customize_register', 'lunara_home_carousel_retire_customizer_controls', 100 );

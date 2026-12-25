@@ -66,9 +66,6 @@ if ( ! function_exists( 'lunara_infer_image_framing_slot_from_class' ) ) {
 	 */
 	function lunara_infer_image_framing_slot_from_class( $class ) {
 		$class = (string) $class;
-		if ( false !== strpos( $class, 'lunara-journal-cinematic-hero-image' ) || false !== strpos( $class, 'lunara-journal-cinematic-hero-img' ) ) {
-			return 'journal_hero';
-		}
 		if (
 			false !== strpos( $class, 'lunara-review-visual-image' )
 			|| false !== strpos( $class, 'lunara-home-front-desk-lead-media' )

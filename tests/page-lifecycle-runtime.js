@@ -71,6 +71,19 @@ const executablePath = process.env.LUNARA_BROWSER_EXECUTABLE || ['C:/Program Fil
             finishCleanup(); await replaceSecond;
             assert(app.current.root === third, 'A stale asynchronous teardown cannot replace a newer root');
             stop();
+
+            // The way back. A page goes, and an iPhone brings it back at its start.
+            const come = () => { window.dispatchEvent(new Event('pageshow')); return window.scrollY; };
+            document.body.append(Object.assign(document.createElement('div'), { style: 'height:5000px' }));
+            window.scrollTo(0, 300);
+            assert(come() === 300, 'A page that shows for the first time stays where it is');
+            window.scrollTo(0, 1200);
+            window.dispatchEvent(new Event('pagehide'));
+            window.scrollTo(0, 0);
+            assert(come() === 1200, 'A page that comes back is at the place of the reader before the browser draws it');
+            window.scrollTo(0, 0);
+            window.dispatchEvent(new Event('pagereveal'));
+            assert(window.scrollY === 1200, 'It is there when the change between the pages starts');
             return { checks, asyncCleanup, errors };
         });
         console.log(JSON.stringify({ test: 'page-lifecycle-runtime', ...result }));

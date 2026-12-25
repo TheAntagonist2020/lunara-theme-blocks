@@ -91,6 +91,9 @@ function lunara_preload_journal_archive_label_font() {
     if ( is_admin() || is_feed() || ! $is_journal_archive || ! function_exists( 'lunara_journal_archive_uses_tiempos_label_face' ) || ! lunara_journal_archive_uses_tiempos_label_face() ) {
         return;
     }
+    if ( function_exists( 'lunara_headlines_open_archive' ) && lunara_headlines_open_archive() && empty( lunara_journal_archive_studio_get_public_config()['gallery']['items'] ) ) {
+        return; // The first page of the Journal has such labels only in its gallery.
+    }
 
     printf(
         '<link rel="preload" href="%s" as="font" type="font/woff2" crossorigin />' . "\n",
@@ -3572,13 +3575,9 @@ function lunara_output_journal_single_guardrail_css() {
         wp_print_styles( array( 'lunara-journal-single' ) );
     }
     $title_scale = max( 48, min( 120, absint( get_theme_mod( 'lunara_journal_single_hero_title_size', 84 ) ) ) ) / 84;
-    $image_fit = get_theme_mod( 'lunara_journal_single_image_fit', 'cover' );
-    $image_fit = in_array( $image_fit, array( 'cover', 'contain' ), true ) ? $image_fit : 'cover';
-    $image_x = max( 0, min( 100, absint( get_theme_mod( 'lunara_journal_single_image_position_x', 50 ) ) ) );
-    $image_y = max( 0, min( 100, absint( get_theme_mod( 'lunara_journal_single_image_position_y', 50 ) ) ) );
     ?>
     <style id="lunara-journal-single-guardrail-css">
-    body.single-journal{--lunara-journal-title-scale:<?php echo esc_attr( $title_scale ); ?>;--lunara-journal-image-fit:<?php echo esc_attr( $image_fit ); ?>;--lunara-journal-image-x:<?php echo esc_attr( $image_x ); ?>%;--lunara-journal-image-y:<?php echo esc_attr( $image_y ); ?>%;}
+    body.single-journal{--lunara-journal-title-scale:<?php echo esc_attr( $title_scale ); ?>;}
     </style>
     <?php
 }

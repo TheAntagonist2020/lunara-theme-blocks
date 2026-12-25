@@ -168,6 +168,21 @@ article_fixture_function( $root . '/inc/debrief.php', 'lunara_render_stars' );
 if ( ! function_exists( 'sanitize_key' ) ) { function sanitize_key( $value ) { return preg_replace( '/[^a-z0-9_\-]/', '', strtolower( (string) $value ) ); } }
 foreach ( array( 'lunara_journal_field_has_value', 'lunara_get_journal_field_value', 'lunara_get_journal_hero_alt' ) as $journal_helper ) { article_fixture_function( $root . '/inc/journal-family.php', $journal_helper ); }
 article_fixture_function( $root . '/inc/frontend.php', 'lunara_output_journal_single_guardrail_css' );
+// An article opens with its picture, and the next headlines end it. tests/journal-headlines-runtime.php checks which ones; here the picture is the one of the scenario, and nothing follows the text.
+function lunara_headline_art() {
+    $art = $GLOBALS['article_case']['art'];
+    return 'missing' === $art ? array() : array( 'src' => "https://example.test/{$art}.svg", 'width' => 'poster' === $art ? 1000 : 1920, 'height' => 'poster' === $art ? 1500 : 1080, 'ratio' => 'poster' === $art ? .667 : 1.778, 'x' => .5, 'y' => .3, 'whole' => false, 'zoom' => 1 );
+}
+function lunara_image_cdn_width_srcset() { return array( 'src' => '', 'srcset' => '' ); }
+function lunara_render_journal_end() { return ''; }
+function lunara_get_journal_signal_note() { return 'normal' === $GLOBALS['article_case']['scenario'] ? get_the_excerpt() : ''; }
+function lunara_get_journal_primary_classification_terms() { return array(); }
+function get_post() { return (object) array( 'ID' => 7, 'post_content' => get_the_content() ); }
+function strip_shortcodes( $value ) { return $value; }
+function wptexturize( $value ) { return $value; }
+foreach ( array( 'lunara_headline_words', 'lunara_headline_sentences', 'lunara_headline_lines', 'lunara_headline_text', 'lunara_headline_shape', 'lunara_headline_picture' ) as $headline_helper ) { article_fixture_function( $root . '/inc/journal-headlines.php', $headline_helper ); }
+article_fixture_function( $root . '/inc/oscar-calls.php', 'lunara_calls_image' );
+require_once $root . '/inc/journal-article.php';
 // Include the actual late Review authorities; static CSS alone missed the old
 // priority-1008 second-column restoration. No Customizer Additional CSS is used.
 foreach ( array( 'lunara_home_brand_number_setting', 'lunara_home_select_setting', 'lunara_get_review_single_preview_preset_values', 'lunara_get_review_single_studio_select_value', 'lunara_get_review_single_studio_number_value', 'lunara_output_review_single_studio_css', 'lunara_review_pair_with_image_focus_position', 'lunara_output_review_pair_it_with_controls_css' ) as $review_helper ) {

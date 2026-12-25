@@ -100,11 +100,11 @@ jobs:
           done
 
       # Every browser on an iPhone uses the engine of Safari, so the pages that a finger drives run in it too.
-      - name: Oscars front page, Review Wall, Connect two films, Live names, Draw your line, Name the film, the ballot, the Oscar predictions, the Debrief stage, the reviews below it, the notice about spoilers and the trailer in the engine of Safari
+      - name: Oscars front page, Review Wall, Connect two films, Live names, Draw your line, Name the film, the ballot, the Oscar predictions, the headlines of the Journal, the Debrief stage, the reviews below it, the notice about spoilers and the trailer in the engine of Safari
         run: |
           npm ci
           npx playwright-core install --with-deps webkit
-          LUNARA_BROWSER_ENGINE=webkit node --test tests/oscars-portal-live-browser.js tests/review-wall-browser-runtime.js tests/connect-films-browser-runtime.js tests/live-names-browser-runtime.js tests/draw-line-browser-runtime.js tests/name-film-browser-runtime.js tests/ballot-browser-runtime.js tests/oscar-calls-browser-runtime.js tests/debrief-stage-browser-runtime.js tests/more-reviews-browser-runtime.js tests/spoiler-gate-browser-runtime.js tests/trailer-picture-browser-runtime.js
+          LUNARA_BROWSER_ENGINE=webkit node --test tests/oscars-portal-live-browser.js tests/review-wall-browser-runtime.js tests/connect-films-browser-runtime.js tests/live-names-browser-runtime.js tests/draw-line-browser-runtime.js tests/name-film-browser-runtime.js tests/ballot-browser-runtime.js tests/oscar-calls-browser-runtime.js tests/journal-headlines-browser-runtime.js tests/debrief-stage-browser-runtime.js tests/more-reviews-browser-runtime.js tests/spoiler-gate-browser-runtime.js tests/trailer-picture-browser-runtime.js
 
   browser:
     name: Browser tests (${{ matrix.shard }}/6)

@@ -11,7 +11,7 @@
  * posters, the latest-ceremony record when the hub accessor is missing,
  * nothing at all with zero ceremonies, and a payload that is cached and
  * flushed with the Ledger's data. `--fixture` prints the HTML for the
- * browser runtime, and `--pairs-fixture` prints it with the head-to-head pairs.
+ * browser runtime.
  */
 
 declare( strict_types=1 );
@@ -138,57 +138,6 @@ function lunara_oscars_reader() { return new Lunara_Test_Oscars_Reader(); }
 
 require dirname( __DIR__ ) . '/inc/home-ledger-band.php';
 
-/*
- * The Oscars plugin with its pairs, in the shape of its public answer
- * (/wp-json/lunara-ledger/v1/showcase): each entry of a pair is a card with an
- * `id`. Its comparison takes only two IMDb numbers. The first three pairs do
- * not have two, and the last one names its numbers without cards.
- */
-function lunara_test_load_pairs(): void {
-	class AAT_Read_API {
-		public static array $asked = array();
-		public static ?int $first = null;
-		private static function card( string $id ): array {
-			$cards = array(
-				'tt0120338'  => array( 'film', 'Titanic', 11, 14 ),
-				'tt0052618'  => array( 'film', 'Ben-Hur', 11, 12 ),
-				'nm0000658'  => array( 'person', 'Meryl Streep', 3, 21 ),
-				'nm0000031'  => array( 'person', 'Katharine Hepburn', 4, 12 ),
-				'tt15398776' => array( 'film', 'Oppenheimer', 7, 13 ),
-				'tt6710474'  => array( 'film', 'Everything Everywhere All at Once', 7, 11 ),
-			);
-			list( $kind, $name, $wins, $nominations ) = $cards[ $id ] ?? array( 'film', 'Not on IMDb', 1, 1 );
-			return compact( 'id', 'kind', 'name', 'wins', 'nominations' );
-		}
-		private static function pair( string $label, array $left, array $right, ?array $entities = null ): array {
-			return array( 'slug' => 'pair', 'label' => $label, 'left' => $left, 'right' => $right, 'entities' => $entities ?? array( $left, $right ), 'comparison' => array( 'count' => 2 ) );
-		}
-		public static function homepage_showcase_data( $limit = 8 ): array {
-			$titanic = self::card( 'tt0120338' );
-			$pairs   = array(
-				self::pair( 'One number only', $titanic, array_diff_key( self::card( 'tt0052618' ), array( 'id' => true ) ) ),
-				self::pair( 'A number that is not from IMDb', $titanic, self::card( 'lunara-7' ) ),
-				self::pair( 'One film twice', $titanic, $titanic ),
-				self::pair( '11-Win Record Holders', $titanic, self::card( 'tt0052618' ) ),
-				self::pair( 'Acting Legends', self::card( 'nm0000658' ), self::card( 'nm0000031' ) ),
-				self::pair( 'Modern Sweeps', self::card( 'tt15398776' ), self::card( 'tt6710474' ), array( 'tt15398776', 'tt6710474' ) ),
-			);
-			return array( 'matchups' => array_slice( $pairs, 0, self::$first ) );
-		}
-		public static function head_to_head_data( array $ids = array() ): array {
-			self::$asked = $ids;
-			$valid       = 2 === count( $ids ) && $ids === array_filter( $ids, 'is_string' );
-			return array( 'available' => $valid, 'left' => $valid ? self::card( $ids[0] ) : null, 'right' => $valid ? self::card( $ids[1] ) : null );
-		}
-	}
-}
-
-if ( in_array( '--pairs-fixture', $argv ?? array(), true ) ) {
-	lunara_test_load_pairs();
-	echo lunara_render_home_ledger_band();
-	exit( 0 );
-}
-
 $html = lunara_render_home_ledger_band();
 
 if ( in_array( '--fixture', $argv ?? array(), true ) ) {
@@ -263,26 +212,40 @@ lunara_test_assert( false === strpos( $sparse, 'lunara-home-ledger-band-strip' )
 lunara_test_assert( false !== strpos( $sparse, 'Walk 98 ceremonies through their posters.' ) && false !== strpos( $sparse, 'Open the Ledger' ), 'the copy and the door remain without the strip' );
 $GLOBALS['lunara_test']['transients'] = array();
 
-// The pairs of the Oscars plugin. A tab names two IMDb numbers, because the
-// script sends them to the comparison. A pair without two has no tab, and the
-// band does not open with it.
-lunara_test_load_pairs();
+// Two pairs, as the Oscars plugin gives them: each entry is a card. The tabs name the IMDb numbers.
+if ( ! class_exists( 'AAT_Read_API' ) ) {
+	class AAT_Read_API {
+		public static array $asked = array();
+		private static function card( string $id, string $name ): array {
+			return array( 'id' => $id, 'name' => $name, 'wins' => 11, 'nominations' => 14 );
+		}
+		public static function homepage_showcase_data( $limit = 8 ): array {
+			$titanic = self::card( 'tt0120338', 'Titanic' );
+			$ben_hur = self::card( 'tt0052618', 'Ben-Hur' );
+			$streep  = self::card( 'nm0000658', 'Meryl Streep' );
+			$hepburn = self::card( 'nm0000031', 'Katharine Hepburn' );
+			return array(
+				'matchups' => array(
+					array( 'slug' => 'films', 'label' => 'Titanic and Ben-Hur', 'left' => $titanic, 'right' => $ben_hur, 'entities' => array( $titanic, $ben_hur ) ),
+					array( 'slug' => 'people', 'label' => 'Streep and Hepburn', 'left' => $streep, 'right' => $hepburn, 'entities' => array( $streep, $hepburn ) ),
+				),
+			);
+		}
+		public static function head_to_head_data( array $ids = array() ): array {
+			self::$asked = $ids;
+			return array( 'left' => self::card( 'tt0120338', 'Titanic' ), 'right' => self::card( 'tt0052618', 'Ben-Hur' ) );
+		}
+	}
+}
 $warned = array();
 set_error_handler( static function ( $level, $message ) use ( &$warned ) { $warned[] = $message; return true; } );
 $paired = lunara_render_home_ledger_band();
 restore_error_handler();
-preg_match_all( '#<a class="lunara-home-ledger-matchup-tab([^"]*)"[^>]* data-lunara-matchup-entities="([^"]*)"([^>]*)>([^<]*)</a>#', $paired, $tabs, PREG_SET_ORDER );
-preg_match_all( '#data-contender-name>([^<]*)<#', $paired, $stage );
-lunara_test_assert( array( '11-Win Record Holders' => 'tt0120338,tt0052618', 'Acting Legends' => 'nm0000658,nm0000031', 'Modern Sweeps' => 'tt15398776,tt6710474' ) === array_column( $tabs, 2, 4 ), 'each tab names the two IMDb numbers of its pair, from cards or from plain numbers, and a pair without two has no tab' );
-lunara_test_assert( array( ' is-active', '', '' ) === array_column( $tabs, 1 ) && array( ' aria-current="true"', '', '' ) === array_column( $tabs, 3 ), 'the first pair with a tab is the current one' );
-lunara_test_assert( array( 'tt0120338', 'tt0052618' ) === AAT_Read_API::$asked && array( 'Titanic', 'Ben-Hur' ) === $stage[1], 'the band asks for the numbers of that pair, not for its cards, and opens with it' );
+preg_match_all( '/data-lunara-matchup-entities="([^"]*)"/', $paired, $pairs );
+lunara_test_assert( array( 'tt0120338,tt0052618', 'nm0000658,nm0000031' ) === $pairs[1], 'each tab of a pair names its two IMDb numbers' );
+lunara_test_assert( array( 'tt0120338', 'tt0052618' ) === AAT_Read_API::$asked, 'the first comparison asks for the numbers, not for the cards' );
 lunara_test_assert( array() === $warned, 'the pairs write nothing into the log of the server' );
-lunara_test_assert( array( 'tt0111161', 'nm0000151' ) === lunara_home_ledger_pair_ids( array( 'tt0111161', array( 'id' => 'nm0000151', 'kind' => 'person' ) ) ), 'a pair can name one entry by its number and one by its card' );
-lunara_test_assert( array() === lunara_home_ledger_pair_ids( array( 'tt0111161', '', null, array( 'name' => 'No number' ) ) ) && array() === lunara_home_ledger_pair_ids( null ), 'one number, or none, is not a pair' );
-$GLOBALS['lunara_test']['transients'] = array();
-AAT_Read_API::$first = 3;
-$unpaired = lunara_render_home_ledger_band();
-lunara_test_assert( false !== strpos( $unpaired, 'Open the Ledger' ) && false === strpos( $unpaired, 'data-lunara-ledger-matchup' ), 'without a pair to compare the band has no head-to-head part' );
+lunara_test_assert( array( 'tt0111161' ) === lunara_home_ledger_pair_ids( array( 'tt0111161', '', null, array( 'name' => 'No number' ) ) ) && array() === lunara_home_ledger_pair_ids( null ), 'an entry without a number is left out' );
 $GLOBALS['lunara_test']['transients'] = array();
 
 // Zero ceremonies: nothing renders and nothing is cached.

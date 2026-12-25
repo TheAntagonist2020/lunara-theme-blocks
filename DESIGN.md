@@ -120,12 +120,10 @@ and links to the owning Review editor. This does not alter pairing content.
   `--lunara-border` the Customizer sets.
 - Home and Single Reviews stay 100% within Lunara Film's unified dark cinema
   palette (3.4.0 — zero warm-ivory or beige bands). The full-bleed Cinema Hero
-  Stage and the Living Oscar Ledger Command Stage sit on Deep Theater Obsidian
-  (`--lunara-theater`, `#050b12`); the 60/40 Asymmetric Journal Newsroom Desk
-  (60% `16:9` widescreen Lead Dispatch card beside a 40% stacked Breaking Wire
-  column with `16:10` thumbnails) and The Running Order (while the Review Wall
-  is not built; the Wall sits on Theater Obsidian) sit on Midnight Navy
-  ground (`#0a1520`, `#07111d` on phones) or alternating surface-navy panels
+  Stage, the Living Oscar Ledger Command Stage and the headlines of the Journal
+  sit on Deep Theater Obsidian (`--lunara-theater`, `#050b12`); The Running Order
+  (while the Review Wall is not built; the Wall sits on Theater Obsidian) sits on
+  Midnight Navy ground (`#0a1520`, `#07111d` on phones) or alternating surface-navy panels
   (`#0f1d2e`) out to both viewport edges. Single reviews follow the cohesive
   dark-cinema three-act arc: Theater Obsidian hero cover and widescreen still,
   Midnight Navy critical reading room (760px centered reading grid in `#f4efe3`
@@ -497,11 +495,25 @@ and links to the owning Review editor. This does not alter pairing content.
   attribution metadata also remains effective. Never infer exclusivity from an
   outlet name, source headline or a passing word in article copy. Keep image
   and source provenance privately for verification; preserve descriptive
-  captions, image alt text and editorial links in the article. Entries without artwork are intentional text
-  compositions, not failed image placeholders.
-  The newest main archive edition has one centered lead followed by a balanced
-  two-column story index on desktop. Alternate sorts, taxonomy results and later
-  pages stay uniform; phone order remains the source reading order.
+  captions, image alt text and editorial links in the article.
+- The Journal is a list of large headlines and one picture that follows the reader. The
+  headline that is being read is bright, and its picture stands behind it at the right; on
+  an upright screen the picture stays at the top and the headlines pass under it. The page
+  itself never moves a headline: the reader's scroll, pointer or key does. Every headline is
+  complete, on Home too. No kicker, card or frame stands around it.
+- An entry without its own picture shows the still of the film, or the portrait of the
+  person, that its headline names (never a guess: the name must be complete, and an editor's
+  picture always wins). A portrait that is small keeps its size and stands beside the words.
+  Without a name, the first sentence stands in the place of the picture. That is an
+  intentional text composition, not a failed image placeholder.
+- The first page of the Journal has three parts: the newest headlines, "Follow a story", and
+  every headline by month with a search. A story is what the headlines say about one person
+  or film, together with its reviews, in the order of time; its address is
+  `/journal/?story=<name>`. Alternate sorts, taxonomy results and later pages stay uniform
+  lists of cards.
+- An article opens with the picture that its headline had, and ends with the story so far and
+  the next headlines, never with a wall of cards. From a headline to its article the picture
+  stays on the screen, and only the words change.
   Responsive image hints and synchronous route geometry must change with layout.
 - Oscar records retain category, film/person, status, evidence and destinations.
   Status has words as well as color. Long names and complete records remain usable.
@@ -624,7 +636,9 @@ variables, Customizer output and first-paint styles can win over a static file.
 | Debrief stage and the places where a film plays | `inc/debrief-stage.php`, `inc/film-facts.php`, `assets/css/lunara-debrief-stage.css`, `assets/js/lunara-debrief-stage.js` |
 | Reviews below a Debrief | `inc/more-reviews.php`, `assets/css/lunara-review-single.css` |
 | Single Review geometry and saved presentation | `assets/css/lunara-review-single.css`, Review Studio emitter in `inc/frontend.php` |
-| Journal archive | `archive-journal.php`, `inc/journal-archive-studio.php`, `assets/css/lunara-journal-archive.css`, `inc/journal-archive-critical.php` |
+| Headlines of the Journal: its first page, the list on Home, the block, the opening and the end of an article | `inc/journal-headlines.php`, `inc/journal-article.php`, `assets/css/lunara-headlines.css`, `assets/js/lunara-headlines.js`; from a headline to its article `assets/js/lunara-headlines-change.js` |
+| Stories of the Journal, and pictures for entries that have none | `inc/journal-stories.php` (built by a scheduled event) |
+| Other lists of the Journal archive | `archive-journal.php`, `inc/journal-archive-studio.php`, `assets/css/lunara-journal-archive.css`, `inc/journal-archive-critical.php` |
 | Footer and shared public inline output | `inc/frontend.php`, `assets/css/lunara-public-guardrails.css` |
 | Menu and search | `inc/header-command.php`, `inc/live-search.php`, scoped public CSS |
 | Oscars landing page | `page-oscars.php`, `assets/css/lunara-oscars-portal.css`, `inc/oscars-portal-critical.php`; shared shell must not restore the retired split masthead |

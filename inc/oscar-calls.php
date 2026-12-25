@@ -297,7 +297,7 @@ function lunara_calls_image( $art, $sizes, $widths ) {
 	$set = lunara_image_cdn_width_srcset( $art['src'], $widths, 960, array_filter( array( 'width' => $art['width'], 'height' => $art['height'] ) ) );
 	return ' src="' . esc_url( '' !== $set['src'] ? $set['src'] : $art['src'] ) . '"'
 		. ( '' !== $set['srcset'] ? ' srcset="' . esc_attr( $set['srcset'] ) . '" sizes="' . esc_attr( $sizes ) . '"' : '' )
-		. sprintf( ' width="%d" height="%d" style="--w:%d;--r:%s;--x:%s;--y:%s" decoding="async"', $art['width'] ? $art['width'] : round( 960 * min( 1, $art['ratio'] ) ), $art['height'] ? $art['height'] : round( 960 * min( 1, $art['ratio'] ) / $art['ratio'] ), $art['width'], $art['ratio'], $art['x'], $art['y'] );
+		. sprintf( ' width="%d" height="%d" style="--w:%d;--r:%s;--x:%s;--y:%s%s" decoding="async"', $art['width'] ? $art['width'] : round( 960 * min( 1, $art['ratio'] ) ), $art['height'] ? $art['height'] : round( 960 * min( 1, $art['ratio'] ) / $art['ratio'] ), $art['width'], $art['ratio'], $art['x'], $art['y'], ( $art['zoom'] ?? 1 ) > 1 ? sprintf( ';--zoom:%s;transform-origin:%s%% %s%%', $art['zoom'], 100 * $art['x'], 100 * $art['y'] ) : '' );
 }
 
 /* -------------------------------------------------------------- The wall ---- */
