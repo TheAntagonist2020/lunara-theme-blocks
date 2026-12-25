@@ -109,9 +109,6 @@ $GLOBALS['discovery_captions'] = array();
 discovery_assert( "Lead image for Peele\u{2019}s Next Film Stalls" === lunara_get_journal_hero_alt( 20 ), 'Finally the entry it leads, with entities decoded.' );
 discovery_assert( 'Lead image for Plain Title' === lunara_get_journal_hero_alt( 21 ), 'The fallback never leaves the alt empty.' );
 
-// ---- The template uses the helper and renders older/newer navigation --------------------------------------
-$single = file_get_contents( dirname( __DIR__ ) . '/single-journal.php' );
-discovery_assert( false !== strpos( $single, 'lunara_get_journal_hero_alt( $post_id )' ), 'single-journal.php resolves the lead alt through the helper.' );
-discovery_assert( false !== strpos( $single, "get_adjacent_post( false, '', true )" ) && false !== strpos( $single, "get_adjacent_post( false, '', false )" ) && false !== strpos( $single, 'rel="<?php echo \'older\' === $journal_direction ? \'prev\' : \'next\'; ?>"' ), 'single-journal.php links the older and newer entries with rel prev/next.' );
+// tests/journal-headlines-runtime.php renders an article: its picture has this alt, and the next headlines end it.
 
 echo "Archive discovery runtime passed: {$checks} checks.\n";

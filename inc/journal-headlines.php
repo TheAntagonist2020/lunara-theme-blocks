@@ -210,14 +210,14 @@ function lunara_headline_own( $slide ) {
  * How a picture stands beside the headlines.
  *
  * @param array<string,mixed> $art lunara_headline_art().
- * @return string `wide` fills the screen, `tall` has its whole height, `print` keeps its own size. A `face` is a
- *                `print` on a wide screen, and fills the narrow picture of a phone.
+ * @return string `wide` fills the screen, `tall` is upright and as high as the screen, `print` is whole, in its own
+ *                size at most. A `face` is a `print` on a wide screen, and fills the narrow picture of a phone.
  */
 function lunara_headline_shape( $art ) {
 	if ( 'face' === ( $art['from'] ?? '' ) ) {
 		return 'face';
 	}
-	if ( $art['ratio'] < 1.15 && $art['height'] >= 1000 ) {
+	if ( ! $art['whole'] && $art['ratio'] < 1.15 && $art['height'] >= 1000 ) {
 		return 'tall';
 	}
 	return $art['whole'] || $art['ratio'] < 1.15 || $art['width'] < 1100 || $art['height'] < 480 ? 'print' : 'wide';

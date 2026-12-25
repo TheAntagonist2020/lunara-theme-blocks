@@ -548,10 +548,11 @@ same( count( ask_with( $last, 'build' )[2] ), 2, 'After a change the file of bef
 // 4. How a picture stands beside the words.
 $shape = static fn( $id, $changes = array() ) => find( ask_with( $changes + $known, 'headlines', array(), 9 ), '(//*[' . has( 'lunara-headlines-picture' ) . '])[' . ( 1 + array_search( $id, array( 120, 121, 122, 123, 124, 125, 130, 131, 126 ), true ) ) . ']/@class' )[0];
 same( $shape( 120 ), 'lunara-headlines-picture is-wide is-on is-near', 'A large wide picture fills the screen. The first one is there when the page opens' );
-same( array_map( $shape, array( 126, 121, 123 ) ), array( 'lunara-headlines-picture is-tall', 'lunara-headlines-picture is-face', 'lunara-headlines-picture is-words' ), 'An upright one has its whole height, a portrait of a list stands alone, and without a picture the words are there' );
+same( array_map( $shape, array( 126, 121, 123 ) ), array( 'lunara-headlines-picture is-tall', 'lunara-headlines-picture is-face', 'lunara-headlines-picture is-words' ), 'An upright one is as high as the screen, a portrait of a list stands alone, and without a picture the words are there' );
 yes( false !== strpos( find( ask_with( $known, 'headlines', array(), 2 ), '(//img)[2]/@style' )[0], '--y:0.36' ), 'In a portrait the eyes stay in view' );
 same( $shape( 126, array( 'posts' => array( 126 => array( 'picture' => 503 ) ) ) ), 'lunara-headlines-picture is-print', 'A small one keeps its size' );
 same( $shape( 120, $fields( array( '_lunara_image_fit' => 'contain' ) ) ), 'lunara-headlines-picture is-print is-on is-near', 'One that must stay whole is not cut' );
+same( $shape( 126, array( 'posts' => array( 126 => array( 'meta' => array( '_lunara_image_fit' => 'contain' ) ) ) ) ), 'lunara-headlines-picture is-print', 'And no upright one either' );
 
 // 5. A list of headlines.
 $page   = ask_with( $known, 'headlines', array( 'first' => true, 'class' => 'is-page', 'slot' => 'grid' ), 9 );

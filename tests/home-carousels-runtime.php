@@ -83,7 +83,15 @@ function load_delivery_function( $name, $file = 'functions.php' ) {
 	}
 	eval( $code );
 }
-foreach ( array( 'lunara_get_cinematic_hero_slides', 'lunara_get_home_cinematic_hero_slides', 'lunara_render_cinematic_hero_slide', 'lunara_render_cinematic_hero_carousel', 'lunara_render_homepage_journal_lane' ) as $name ) { load_delivery_function( $name ); }
+foreach ( array( 'lunara_get_cinematic_hero_slides', 'lunara_get_home_cinematic_hero_slides', 'lunara_render_cinematic_hero_slide', 'lunara_render_cinematic_hero_carousel' ) as $name ) { load_delivery_function( $name ); }
+// tests/journal-headlines-runtime.php checks how the Journal list of Home looks. Here it says which articles it has, and what an editor gave them.
+const LUNARA_HEADLINES_HOME = 5;
+function lunara_headline_own( $slide ) { return $slide; }
+function lunara_theme_mod_text( $setting, $default = '' ) { return $default; }
+function lunara_home_dispatch_archive_url() { return '/journal/'; }
+function lunara_render_headlines( $args ) { $GLOBALS['journal_lane'] = $args['groups'][0]; return ''; }
+load_delivery_function( 'lunara_render_homepage_journal_lane', 'inc/journal-headlines.php' );
+function journal_lane() { lunara_render_homepage_journal_lane(); return $GLOBALS['journal_lane']; }
 load_delivery_function( 'lunara_render_homepage_latest_reviews', 'inc/home-sections.php' );
 load_delivery_function( 'lunara_site_studio_carousel_validate', 'inc/site-studio-carousels.php' );
 load_delivery_function( 'lunara_site_studio_preview_state_safe', 'inc/site-studio-preview.php' );
@@ -148,10 +156,10 @@ $off_override = lunara_home_carousel_slides( 'hero' );
 check_delivery( 90 === $off_override[0]['attachment_id'] && '/tests/fixtures/home-carousel-art.svg' === $off_override[0]['image'], 'A carousel-specific manual image override must remain usable when inherited Review artwork is explicitly off.' );
 configure( 'journal', array( 'mode' => 'manual', 'slides' => $manual ) );
 check_delivery( array_column( lunara_home_carousel_slides( 'journal' ), 'post_id' ) === array( 3 ), 'Manual Journal must reject review sources too.' );
-$html = lunara_render_homepage_journal_lane();
-check_delivery( str_contains( $html, 'is-asymmetric-newsroom' ) && str_contains( $html, '<time datetime=' ) && str_contains( $html, 'is-full-frame' ), 'Live Journal entrypoint must emit asymmetric newsroom cards, dates and framing.' );
+$own = journal_lane()['own'][3];
+check_delivery( array( 'Display', 'Display excerpt', 'Selected', 90, 70, 'full' ) === array( $own['headline'], $own['excerpt'], $own['kicker'], $own['image_id'], $own['focal_x'], $own['fit'] ), 'The Journal list of Home must get the words, the image and the framing that an editor gave an article.' );
 // One page shows the masthead's story once: the automatic list starts with the next story; a manual list stays as arranged.
-$lane_order = static function () { preg_match_all( '#<h3 class="lunara-journal-home-card-title">Story (\d+)</h3>#', lunara_render_homepage_journal_lane(), $found ); return array_map( 'intval', $found[1] ); };
+$lane_order = static fn() => array_column( journal_lane()['posts'], 'ID' );
 $GLOBALS['masthead_story_id'] = 11;
 configure( 'journal', array( 'mode' => 'manual', 'slides' => array( array( 'post_id' => 11 ), array( 'post_id' => 9 ) ) ) );
 check_delivery( array( 11, 9 ) === $lane_order(), 'A Journal list arranged by hand must keep the masthead story.' );
@@ -219,17 +227,7 @@ check_delivery( $legacy_html === lunara_render_homepage_latest_reviews( $legacy_
 lunara_enqueue_homepage_editor_card_assets();
 check_delivery( false === $GLOBALS['localized_block_config']['reviewsCarouselAdopted'] && str_contains( $GLOBALS['localized_block_config']['sections']['lunara/latest-reviews']['editUrl'], 'surface=homepage-structure' ), 'Restoring option absence also re-enables the old block editing owner.' );
 
-if ( in_array( '--newsroom-fixture', $argv ?? array(), true ) ) {
-	$GLOBALS['posts'][1]->post_status = 'publish';
-	$GLOBALS['posts'][3]->post_title = 'Cannes & Venice Autumn Preview: Seven Studio Gambles Reshape the Season';
-	$GLOBALS['posts'][5]->post_title = 'IMAX 70mm Print Run Doubles Ahead of Winter Theatrical Corridor';
-	$GLOBALS['posts'][7]->post_title = 'Academy Branch Screening Schedule Signals Early International Surge';
-	$GLOBALS['posts'][9]->post_title = 'North Texas Independent Circuit Adds Three Repertory Restorations';
-	$GLOBALS['posts'][11]->post_title = 'Cinematographers Guild Roundtable Spotlights Large-Format Anamorphic Lenses';
-	$fixture = array(); foreach ( array( 3,5,7,9,11 ) as $id ) { $fixture[] = array( 'post_id' => $id, 'image_id' => 90 ); }
-	configure( 'journal', array( 'mode' => 'manual', 'slides' => $fixture, 'heading' => 'Fresh movement from the Lunara Film Journal' ) );
-	echo lunara_render_homepage_journal_lane();
-} elseif ( in_array( '--fixture', $argv ?? array(), true ) || in_array( '--legacy-fixture', $argv ?? array(), true ) ) {
+if ( in_array( '--fixture', $argv ?? array(), true ) || in_array( '--legacy-fixture', $argv ?? array(), true ) ) {
 	$GLOBALS['posts'][1]->post_status = 'publish';
 	$GLOBALS['posts'][3]->post_title = 'A long headline about the current film scene that should stay readable on a small screen';
 	$fixture = array(); foreach ( array( 3,5,7,9,11,1 ) as $id ) { $fixture[] = array( 'post_id' => $id, 'image_id' => 1 === $id ? 0 : 90 ); }
