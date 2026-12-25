@@ -30,7 +30,7 @@ there; `AGENTS.md` is the single canonical copy.)
 - **Shipped:** Theme 5.13.5, on top of 5.13.4 (#412). Dalton asked for a correction of the warning "Array to string conversion" in `inc/home-ledger-band.php`. The report was from 5.9.0, and 5.13.1 (#407) had already corrected the warning and the "Array,Array" of the tabs. One point of the report was still open, and this release closes it.
   - A head-to-head pair without two different IMDb numbers has no tab, and the band does not open with it. Before, a pair with one number had a tab. A click marked that tab, the comparison refused the request (HTTP 400), and the names of the last pair stayed below it.
   - The four pairs that the Oscars plugin gives now all have two numbers. So the page is the same as before for a visitor.
-- **Live:** Not deployed. Written before the merge. Theme 5.13.3 (`e0a60ae`, run 341441) is live since 2026-12-25, 16:57 UTC. Theme 5.13.4 is merged (`5dc6ebc`), and another session deploys it.
+- **Live:** Not deployed. Written before the merge. Theme 5.13.4 (`5dc6ebc`, run 341474) is live since 2026-12-25, 17:17 UTC.
 - **Tested:**
   - `tests/home-ledger-band-runtime.php`: six pairs in the shape of `/wp-json/lunara-ledger/v1/showcase`, three of them without two numbers. It checks the tabs, the current tab, the first comparison and the log of the server. It fails with the code from before 5.13.1, with the code of 5.13.4, and when one of seven parts of the code is taken away.
   - `tests/editorial-cinema-overhaul-runtime.js` takes the band from PHP now and clicks each tab. Before, it had typed HTML with right numbers, so it did not see the fault.
