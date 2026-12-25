@@ -25,6 +25,23 @@ there; `AGENTS.md` is the single canonical copy.)
 
 ---
 
+## 2026-12-25 — Only a pair with two IMDb numbers has a tab in the Oscar band (Theme 5.13.4)
+
+- **Shipped:** Theme 5.13.4, on top of 5.13.3 (#409). Dalton asked for a correction of the warning "Array to string conversion" in `inc/home-ledger-band.php`. The report was from 5.9.0, and 5.13.1 (#407) had already corrected the warning and the "Array,Array" of the tabs. One point of the report was still open, and this release closes it.
+  - A head-to-head pair without two different IMDb numbers has no tab, and the band does not open with it. Before, a pair with one number had a tab. A click marked that tab, the comparison refused the request (HTTP 400), and the names of the last pair stayed below it.
+  - The four pairs that the Oscars plugin gives now all have two numbers. So the page is the same as before for a visitor.
+- **Live:** Not deployed. Written before the merge. Theme 5.13.3 (`e0a60ae`, run 341441) is live since 2026-12-25, 16:57 UTC.
+- **Tested:**
+  - `tests/home-ledger-band-runtime.php`: six pairs in the shape of `/wp-json/lunara-ledger/v1/showcase`, three of them without two numbers. It checks the tabs, the current tab, the first comparison and the log of the server. It fails with the code from before 5.13.1, with 5.13.3, and when one of seven parts of the code is taken away.
+  - `tests/editorial-cinema-overhaul-runtime.js` takes the band from PHP now and clicks each tab. Before, it had typed HTML with right numbers, so it did not see the fault.
+  - One run outside the repository, with the real class of the Oscars plugin (2.12.1), its own data, and the saved answers of the live comparison. The code from before 5.13.1 wrote eight warnings, and each click got HTTP 400. The new code wrote none, and each of the four clicks loaded its pair.
+  - The live PHP log has this warning for the last time on 2026-12-24, 18:40 UTC. This alone proves little: the band prints only in the editor and in the fixed layout of Home.
+- **Holding:** Dalton's go-ahead for the deployment.
+- **Next:** Deploy it alone or with the next release. A visitor sees no difference.
+- **Found, not fixed:**
+  - The link "Compare full record in Explorer" below a pair always opens the general page of the Explorer. The theme reads `explore_url` beside `left` and `right`, but the plugin gives it inside `comparison`.
+  - For a reader who set "reduce motion", both bars of a pair have the full length. The rule in `assets/css/lunara-editorial-cinema.css` takes `transform` away, and `transform` also holds the length.
+
 ## 2026-12-25 — The third film of a Debrief shows its newest note (Theme 5.13.3)
 
 - **Shipped:** Theme 5.13.3, on top of 5.13.2 (#408). After 5.13.1 went live, all 273 live reviews were read one after the other. 87 of them store two different third notes ("Career Context"), and the Debrief of 85 shows the one from before the rewrite of 2026-09-23.
