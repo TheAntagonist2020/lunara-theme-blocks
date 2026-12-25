@@ -440,7 +440,8 @@ if ( ! function_exists( 'lunara_header_command_css' ) ) {
 		body.lunara-header-takeover #offcanvas.ct-panel,
 		body.lunara-header-takeover #search-modal { display: none !important; visibility: hidden !important; }
 		body.lunara-header-takeover { padding-top: 88px; }
-		body.lunara-header-takeover.admin-bar .lunara-header { top: 32px; }
+		/* For a person who is logged in, WordPress has its own bar on top: 32px, and 46px on a small screen. */
+		body.lunara-header-takeover.admin-bar .lunara-header { top: var(--wp-admin--admin-bar--height, 32px); }
 		.lunara-header {
 			position: fixed; top: 0; left: 0; right: 0; z-index: 980;
 			background: linear-gradient(180deg, rgba(10,21,32,.94), rgba(10,21,32,.82));
@@ -450,7 +451,7 @@ if ( ! function_exists( 'lunara_header_command_css' ) ) {
 		.lunara-header-inner {
 			display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 26px;
 			max-width: var(--lunara-shell-max, 1360px); height: 88px;
-			margin: 0 auto; padding: 0 var(--lunara-shell-pad, 28px);
+			margin: 0 auto; padding: 0 max(var(--lunara-shell-pad, 28px), env(safe-area-inset-left), env(safe-area-inset-right)); /* A phone on its side has its camera there. */
 		}
 		.lunara-header-brand {
 			--lunara-header-ring-h: 40px;
@@ -646,7 +647,7 @@ if ( ! function_exists( 'lunara_header_command_css' ) ) {
 		.lunara-offcanvas.is-open .lunara-offcanvas-veil { opacity: 1; }
 		.lunara-offcanvas.is-open .lunara-offcanvas-panel { transform: none; }
 		.lunara-offcanvas-close {
-			position: absolute; top: 22px; right: 26px; width: 44px; height: 44px;
+			position: absolute; top: 22px; right: max(26px, env(safe-area-inset-right)); width: 44px; height: 44px;
 			cursor: pointer; border: 1px solid rgba(201,169,97,.32); border-radius: 0;
 			background: transparent; color: rgba(224,196,129,.92); font-size: 1.3rem; line-height: 1;
 		}

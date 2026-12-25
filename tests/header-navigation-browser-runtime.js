@@ -18,6 +18,34 @@ const fixture = JSON.parse(execFileSync('php', [path.join(__dirname, 'header-nav
             await page.setContent(`<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><style>*{box-sizing:border-box}body{margin:0;background:#09151e;color:#f4efe3}main{padding:20px}</style>${fixture.css}</head><body class="lunara-header-takeover">${fixture.html}<main><h1>A complete article headline</h1><p>Readable content below the shared header.</p></main>${scripts?'<script>'+fs.readFileSync(path.join(root,'assets/js/lunara-header.js'),'utf8')+'</script>':''}</body></html>`);
             assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth),true,`No overflow ${width}, JS ${scripts}`); ++checks;
             await assertSquareSurfaces(page, `Header ${width}, JS ${scripts}`);
+            // For a person who is logged in, WordPress has its own bar on top: 32px, and 46px up to 782px.
+            const under = await page.evaluate(() => {
+                const bar = document.createElement('style');
+                bar.textContent = 'html{--wp-admin--admin-bar--height:32px;margin-top:32px}@media(max-width:782px){html{--wp-admin--admin-bar--height:46px;margin-top:46px}}';
+                document.head.append(bar);
+                document.body.classList.add('admin-bar');
+                const top = document.querySelector('.lunara-header').getBoundingClientRect().top;
+                document.body.classList.remove('admin-bar');
+                bar.remove();
+                return top;
+            });
+            assert.equal(under, width<=782 ? 46 : 32, `The header stands right under the bar of WordPress at ${width}, JS ${scripts}`); ++checks;
+            if (scripts && width===768) {
+                // An iPhone on its side has its camera in the first or the last 62px. A test browser has no camera, so the rule gets its number here.
+                const beside = await page.evaluate(() => {
+                    const own = document.querySelector('#lunara-header-command-css'), side = document.createElement('style');
+                    side.textContent = own.textContent.replace(/env\(safe-area-inset-(?:left|right)\)/g, '62px');
+                    own.after(side);
+                    document.querySelector('#lunara-offcanvas').hidden = false;
+                    const box = selector => document.querySelector(selector).getBoundingClientRect();
+                    const panel = box('.lunara-offcanvas-panel');
+                    const found = [box('.lunara-header-search').left, innerWidth - box('.lunara-header-burger').right, panel.right - box('.lunara-offcanvas-close').right];
+                    document.querySelector('#lunara-offcanvas').hidden = true;
+                    side.remove();
+                    return found;
+                });
+                assert.ok(beside.every(space => space>=62), `With a phone on its side, no button of the header or of the menu is under the camera: ${beside}`); ++checks;
+            }
             const composition = await page.evaluate(() => {
                 const box = selector => { const r=document.querySelector(selector).getBoundingClientRect(); return {left:r.left,right:r.right,center:(r.left+r.right)/2,width:r.width}; };
                 return {width:innerWidth,brand:box('.lunara-header-brand'),nav:box('.lunara-header-nav'),search:box('.lunara-header-search'),menu:box('.lunara-header-burger')};

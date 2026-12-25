@@ -35,7 +35,8 @@ const LUNARA_CALLS_PHONE = '(max-width: 899px)';
 
 /**
  * Every published call, in the order of the wall: the newest ceremony first, then
- * the races in the order of the ballot, and in a race the strongest call first.
+ * the races in the order of the ballot, and in a race the strongest call first. Equal
+ * calls stand newest first, and calls of one moment as they were written.
  *
  * @return array<int,array<string,mixed>> Post ID => call.
  */
@@ -51,15 +52,13 @@ function lunara_calls() {
 			'post_status'  => 'publish',
 			'has_password' => false,
 			'numberposts'  => 500,
-			'orderby'      => 'date',
-			'order'        => 'DESC',
 		)
 	);
 	_prime_post_caches( array_filter( array_map( 'get_post_thumbnail_id', $posts ) ), false ); // All pictures with one question.
 	foreach ( $posts as $post ) {
 		$calls[ $post->ID ] = lunara_call_of_post( $post );
 	}
-	uasort( $calls, static function ( $a, $b ) { return array( $b['year'], $a['place'] ) <=> array( $a['year'], $b['place'] ); } );
+	uasort( $calls, static function ( $a, $b ) { return array( $b['year'], $a['place'], $b['date'], $a['id'] ) <=> array( $a['year'], $b['place'], $a['date'], $b['id'] ); } );
 	return $calls;
 }
 
@@ -100,6 +99,7 @@ function lunara_call_of_post( $post ) {
 		'decided' => $decided,
 		'year'    => $year ? $year : lunara_oscar_pick_year( $post, $status ),
 		'text'    => $post->post_content,
+		'date'    => $post->post_date,
 		'place'   => array( $order[ $slug ] ?? 99, isset( $order[ $slug ] ) ? '' : $slug, $strength[ $status ] ),
 	);
 }
@@ -781,27 +781,47 @@ function lunara_calls_document_title( $parts ) {
 add_filter( 'document_title_parts', 'lunara_calls_document_title', 20 );
 
 /**
+ * The wide picture of a page that somebody shares: of its call, or of the first call on a wall.
+ *
+ * @return array{src?:string,alt?:string} Empty without one, and on another page.
+ */
+function lunara_calls_share_picture() {
+	$calls = array_filter( array( lunara_calls_shown() ) );
+	if ( ! $calls && lunara_calls_is_page() && ! is_singular( LUNARA_CALLS_TYPE ) ) {
+		$race  = is_tax( LUNARA_CALLS_RACE ) ? get_queried_object()->slug : '';
+		$calls = '' === $race ? lunara_calls() : array_filter( lunara_calls(), static function ( $call ) use ( $race ) { return $race === $call['slug']; } );
+	}
+	foreach ( $calls as $call ) {
+		$art     = lunara_call_pictures( $call )['screen'];
+		$picture = $art && $art['ratio'] >= 1.2 ? lunara_image_cdn_crop_url( $art['src'], 1200, 630 ) : '';
+		if ( '' !== $picture ) {
+			return array( 'src' => $picture, 'alt' => lunara_call_title( $call ) );
+		}
+	}
+	return array();
+}
+
+/**
  * A call that somebody shares has the same name, and the wide picture of its page.
  *
  * @param array<string,mixed> $tags Open Graph tags.
  * @return array<string,mixed>
  */
 function lunara_calls_share_tags( $tags ) {
-	$call = is_array( $tags ) ? lunara_calls_shown() : array();
+	$call    = is_array( $tags ) ? lunara_calls_shown() : array();
+	$picture = is_array( $tags ) ? lunara_calls_share_picture() : array();
 	if ( $call ) {
 		$tags['og:title']           = lunara_call_title( $call );
 		$tags['twitter:text:title'] = $tags['og:title'];
-		$art              = lunara_call_pictures( $call )['screen'];
-		$picture          = $art && $art['ratio'] >= 1.2 ? lunara_image_cdn_crop_url( $art['src'], 1200, 630 ) : '';
-		if ( '' !== $picture ) {
-			$tags['og:image']          = $picture;
-			$tags['og:image:width']    = 1200;
-			$tags['og:image:height']   = 630;
-			$tags['og:image:alt']      = $tags['og:title'];
-			$tags['twitter:card']      = 'summary_large_image';
-			$tags['twitter:image']     = $picture; // Jetpack has the picture of the call here, which can be a tall poster.
-			$tags['twitter:image:alt'] = $tags['og:title'];
-		}
+	}
+	if ( $picture ) {
+		$tags['og:image']          = $picture['src'];
+		$tags['og:image:width']    = 1200;
+		$tags['og:image:height']   = 630;
+		$tags['og:image:alt']      = $picture['alt'];
+		$tags['twitter:card']      = 'summary_large_image';
+		$tags['twitter:image']     = $picture['src']; // Jetpack has the picture of the call here, which can be a tall poster.
+		$tags['twitter:image:alt'] = $picture['alt'];
 	}
 	return $tags;
 }
