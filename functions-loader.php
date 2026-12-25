@@ -98,6 +98,7 @@ require_once $lunara_inc . 'ballot.php'; // 5.8.0: a reader marks the winners of
 require_once $lunara_inc . 'ballot-night.php'; // 5.8.0: the winners of that night, and the screen where an editor taps them.
 require_once $lunara_inc . 'film-facts.php'; // 5.12.0: where each film of a Debrief plays now, and a still of it, asked in the background.
 require_once $lunara_inc . 'debrief-stage.php'; // 5.12.0: the Debrief on one stage, where each companion comes to the reviewed film in its own way.
+require_once $lunara_inc . 'oscar-calls.php'; // 5.13.0: every Oscar prediction on one wall of pictures, and a page for each one.
 require_once $lunara_inc . 'home-stills-that-rhyme.php';
 require_once $lunara_inc . 'home-ledger-band.php';
 require_once $lunara_inc . 'home-panels.php'; // 3.2.136: which sections sit on the Ledger navy.

@@ -199,6 +199,21 @@ if ( ! function_exists( 'lunara_oscar_pick_status_label' ) ) {
 	}
 }
 
+if ( ! function_exists( 'lunara_oscar_pick_year' ) ) {
+	/**
+	 * The year of the show for a pick whose year is empty. The show is in March. A pick that
+	 * is decided was written up to 3 months after its show, or before it.
+	 *
+	 * @param WP_Post $post   The pick.
+	 * @param string  $status Its status.
+	 * @return int
+	 */
+	function lunara_oscar_pick_year( $post, $status ) {
+		$last = in_array( $status, array( 'won', 'lost' ), true ) ? 6 : 3;
+		return (int) get_post_time( 'Y', false, $post ) + ( (int) get_post_time( 'n', false, $post ) > $last ? 1 : 0 );
+	}
+}
+
 /**
  * Meta box: film, person, ceremony year, status, ledger URL.
  */
@@ -297,6 +312,9 @@ if ( ! function_exists( 'lunara_oscar_pick_save_meta' ) ) {
 			$status = 'predicted';
 		}
 		$fields['_lunara_pick_status'] = $status;
+		if ( 0 === $fields['_lunara_pick_ceremony_year'] ) { // Without a year, a pick would go to another show on the day it is decided.
+			$fields['_lunara_pick_ceremony_year'] = lunara_oscar_pick_year( get_post( $post_id ), $status );
+		}
 
 		foreach ( $fields as $key => $value ) {
 			if ( '' === $value || 0 === $value ) {

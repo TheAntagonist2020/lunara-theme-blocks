@@ -24,10 +24,11 @@ Review the documentation diff and links as part of the normal PR review.
 
 Any other path runs the existing checks and all six browser shards. The
 `checks` job also runs the live Oscars front page, the Review Wall, Connect two
-films, Live names, Draw your line, Name the film, the ballot and the Debrief stage
-in the engine of Safari (WebKit), which every browser on an iPhone uses. This includes runtime
-code, styles, templates, assets, configuration, dependencies, lockfiles, test
-fixtures (even Markdown fixtures), CI scripts and workflows.
+films, Live names, Draw your line, Name the film, the ballot, the Oscar
+predictions and the Debrief stage in the engine of Safari (WebKit), which every
+browser on an iPhone uses. This includes runtime code, styles, templates, assets,
+configuration, dependencies, lockfiles, test fixtures (even Markdown fixtures), CI
+scripts and workflows.
 Adding documentation to a code change does not reduce its checks.
 
 Missing/invalid event data, unknown events, a new branch without a previous
@@ -48,7 +49,9 @@ remains documentation-only.
 iPhone on a Mac of GitHub and uses the Oscars pages in its real Safari, with
 real taps and the real keyboard. It types names and takes the match, slides a
 finger along the Wall, taps Pause in The Race while new rows come into view,
-moves the slider, and answers a question of Beat the Academy.
+moves the slider, and answers a question of Beat the Academy. On the wall of the
+predictions (`/oscar-picks/`) it opens a call, goes from call to call with a
+finger, and takes the ways back.
 
 Start it before a release of the Oscars Ledger, with the name of the plugin
 branch: it shows the live content with the files of that branch. Without a
