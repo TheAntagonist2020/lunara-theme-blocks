@@ -7,6 +7,22 @@ const http = require('node:http');
 const path = require('node:path');
 
 const site = 'https://lunarafilm.com';
+// Temporary: the new ceremony pages in the live frame, with the files of the branch of the plugin.
+const drawn = JSON.parse(require('node:zlib').brotliDecompressSync(fs.readFileSync(path.resolve(__dirname, '../../look/ceremony.json.br'))));
+const swap = (page, { main, head }) => {
+    const start = page.indexOf('<div class="aat-container aat-hub-page">'), end = page.lastIndexOf('</main>'), files = site + '/wp-content/plugins/academy-awards-table-optimized/assets/';
+    if (start < 0 || end < start) throw new Error('This page has another frame.');
+    page = page.slice(0, start) + main + page.slice(end);
+    const sheet = name => `<link rel="stylesheet" href="${files}css/${name}.css">`;
+    for (const id of ['aat-hub-styles', 'lunara-oscars-theme', 'aat-ceremony-dossier', 'aat-hub-polish']) page = page.replace(new RegExp(`<link rel='stylesheet' id='${id}-css'[^>]*>`), '');
+    return page.replace(/<link rel='stylesheet' id='aat-styles-css'[^>]*>/, () => sheet('ledger-live') + sheet('ledger-ceremony'))
+        .replace(/<script[^>]*ceremony-dossier\.js[^>]*><\/script>/, '')
+        .replace(/<script type="speculationrules">[\s\S]*?<\/script>/g, '')
+        .replace('</head>', () => `${head}</head>`)
+        .replace('</body>', () => `<script defer src="${files}js/ledger-atlas.js"></script><script defer src="${files}js/ledger-ceremony.js"></script></body>`)
+        // The live site refuses many pictures at one time, and the image server does not.
+        .replace(/https:(\\?\/\\?\/)lunarafilm\.com(\\?\/)(wp-content\\?\/uploads\\?\/[^"' ]+?\?(?:w|resize|fit)=)/g, 'https:$1i0.wp.com$2lunarafilm.com$2$3');
+};
 const types = { css: 'text/css', js: 'text/javascript', svg: 'image/svg+xml', png: 'image/png', webp: 'image/webp', woff2: 'font/woff2' };
 
 /** Runs in the page. It asks for small scripts, and sends back what they return. */
@@ -96,6 +112,7 @@ function preview(plugin, port = 8080) {
                 const answer = await fetch(url, { headers: { accept: request.headers.accept || '*/*', 'user-agent': 'Lunara branch preview' }, signal: AbortSignal.timeout(60000) });
                 const type = answer.headers.get('content-type') || 'application/octet-stream';
                 let body = Buffer.from(await answer.arrayBuffer());
+                if (/html/.test(type) && drawn[url.pathname]) body = swap(body.toString('utf8'), drawn[url.pathname]);
                 if (/html|css|javascript|json/.test(type)) body = body.toString('utf8').replaceAll(site, here).replaceAll(site.replaceAll('/', '\\/'), here.replaceAll('/', '\\/'));
                 if (/html/.test(type)) body = body.replace(/<head[^>]*>/, tag => `${tag}<script>(${listen})()</script>`);
                 const page = { status: answer.status, type, body };
