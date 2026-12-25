@@ -6,12 +6,13 @@
  * (tests/journal-headlines-runtime.php --fixture); the styles and the scripts are the
  * shipped files, in the order of the live pages. Each picture has a magenta disc at the
  * point that must stay in view. */
-const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { execFileSync } = require('node:child_process');
+const { isDeepStrictEqual } = require('node:util');
 // LUNARA_BROWSER_ENGINE=webkit runs the same checks in the engine of Safari, which every browser on an iPhone uses.
 const engine = require('playwright-core')[process.env.LUNARA_BROWSER_ENGINE || 'chromium'];
+const executablePath = process.env.LUNARA_BROWSER_EXECUTABLE || undefined;
 
 const root = path.resolve(__dirname, '..');
 const read = file => fs.readFileSync(path.join(root, file), 'utf8');
@@ -27,8 +28,9 @@ const early = `<script>${read('assets/js/lunara-headlines-change.js')}</script>`
 
 let browser;
 let checks = 0;
-const same = (actual, expected, message) => { assert.deepEqual(actual, expected, message); checks++; };
-const yes = (value, message) => { assert.ok(value, message); checks++; };
+const faults = []; // One run tells every fault: the engine of Safari runs on GitHub only.
+const yes = (value, message) => { if (value) checks++; else faults.push(message); };
+const same = (actual, expected, message) => yes(isDeepStrictEqual(actual, expected), `${message}: ${JSON.stringify(actual)}, not ${JSON.stringify(expected)}`);
 
 /** The copy of a picture that the image server sends: in the width that the page asks for. */
 function picture(url, white) {
@@ -71,7 +73,7 @@ const at = page => new URL(page.url()).pathname;
 /** Do some work for each member of a list, 3 at a time. */
 async function each(list, act) {
     const rest = [...list];
-    await Promise.all([1, 2, 3].map(async () => { while (rest.length) await act(...rest.shift()); }));
+    await Promise.all([1, 2, 3].map(async () => { while (rest.length) { const one = rest.shift(); await act(...one).catch(error => faults.push(`${one.join(' ')}: ${error.message}`)); } }));
 }
 /** Go to a place of the page, and wait until the page has drawn it. */
 const go = (page, y) => page.evaluate(top => new Promise(done => { scrollTo({ top, behavior: 'instant' }); requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(done))); }), y);
@@ -139,10 +141,11 @@ const parts = {
             const { page, done } = await open(address, { width, height, calm: true });
             same(await page.evaluate(() => {
                 const say = [], wide = document.documentElement.clientWidth, box = node => node.getBoundingClientRect(), beside = innerWidth / innerHeight >= 1.1;
+                const past = (innerWidth - wide) / 2; // A scroll bar that takes a place of its own: a list goes on under it, and as far past the other side.
                 const what = node => `"${node.textContent.trim().slice(0, 24)}"`;
                 if (document.documentElement.scrollWidth > wide) say.push(`the page is ${document.documentElement.scrollWidth}px wide`);
                 document.querySelectorAll('.lunara-headlines').forEach(stage => {
-                    if (Math.abs(box(stage).left) > 1 || Math.abs(box(stage).width - wide) > 1) say.push(`a list is ${Math.round(box(stage).width)}px wide, from ${Math.round(box(stage).left)}px`);
+                    if (Math.abs(box(stage).left + past) > 1 || Math.abs(box(stage).right - wide - past) > 1) say.push(`a list is ${Math.round(box(stage).width)}px wide, from ${Math.round(box(stage).left)}px`);
                     const write = document.createTreeWalker(stage, NodeFilter.SHOW_TEXT);
                     while (write.nextNode()) {
                         const text = write.currentNode, node = text.parentElement;
@@ -164,8 +167,8 @@ const parts = {
                     [...stage.querySelectorAll('.lunara-headlines-line')].forEach((line, n, all) => { if (n && box(line).top < box(all[n - 1]).bottom - 1) say.push(`${what(line)} lies on the one before`); });
                     const screen = stage.querySelector('.lunara-headlines-screen'), shot = screen && screen.querySelector('.is-on');
                     if (!shot) return;
-                    if (Math.abs(box(screen).width - wide) > 1) say.push('the picture has not the width of the screen');
-                    if (beside ? Math.abs(box(shot).right - wide) > 1 : box(shot).height > innerHeight * .63) say.push(beside ? 'the picture ends before the screen' : 'the picture is too high');
+                    if (Math.abs(box(screen).width - innerWidth) > 1) say.push('the picture has not the width of the screen');
+                    if (beside ? Math.abs(box(shot).right - wide - past) > 1 : box(shot).height > innerHeight * .63) say.push(beside ? 'the picture ends before the screen' : 'the picture is too high');
                     if (!beside && box(stage.querySelector('.lunara-headlines-lists')).top < box(screen).bottom - 1) say.push('words lie on the picture');
                 });
                 const opening = document.querySelector('.lunara-journal-opening:not(.is-words, .is-trailer)');
@@ -233,7 +236,7 @@ const parts = {
         const line = n => page.locator('.is-page .lunara-headlines-line a').nth(n);
         const under = (x, y) => page.evaluate(([left, top]) => [...document.querySelectorAll('.is-page .lunara-headlines-line')].findIndex(one => one.contains(document.elementFromPoint(left, top))), [x, y]);
         await go(page, 700);
-        const read = await bright(page);
+        const read = await bright(page), next = await line(read + 1).boundingBox(), place = [next.x + 34, next.y + 14]; // Here the next headline comes under a mouse that rests.
         await go(page, 300);
         const first = await bright(page);
         const box = await line(first + 1).boundingBox();
@@ -241,11 +244,10 @@ const parts = {
         await page.mouse.move(box.x + 34, box.y + 14);
         await until(page, n => document.querySelectorAll('.lunara-headlines-line')[n].classList.contains('is-on'), first + 1);
         same(await bright(page), first + 1, 'The headline under a mouse is bright, with its picture');
-        await page.mouse.move(box.x + 34, 860); // A place where another headline comes under the mouse.
+        await page.mouse.move(...place);
         await go(page, 700);
-        const passed = await under(box.x + 34, 860);
-        yes(passed >= 0 && passed !== read, `The mouse rests on the headline ${passed}, and a reader looks at the headline ${read}`);
-        await page.evaluate(([x, y]) => document.elementFromPoint(x, y).dispatchEvent(new PointerEvent('pointermove', { bubbles: true, pointerType: 'mouse', clientX: x, clientY: y })), [box.x + 34, 860]); // Safari says that something else is under the mouse.
+        same(await under(...place), read + 1, `The mouse rests on the headline after the headline ${read}`);
+        await page.evaluate(([x, y]) => document.elementFromPoint(x, y).dispatchEvent(new PointerEvent('pointermove', { bubbles: true, pointerType: 'mouse', clientX: x, clientY: y })), place); // Safari says that something else is under the mouse.
         same(await bright(page), read, 'A page that scrolls under a mouse that rests: the scroll decides');
         await done();
 
@@ -455,7 +457,7 @@ const parts = {
                     if (moved.length) return moved;
                     if (tries < 4) await page.goto('https://example.test/another/');
                 }
-                assert.fail(`${message}: nothing moved in 5 tries`);
+                throw new Error(`${message}: nothing moved in 5 tries`);
             };
             const link = page.locator('.is-page .lunara-headlines-line a').first();
             const there = await move('/journal/', () => link.click(), '/journal/article-120/', 'From a headline');
@@ -557,7 +559,7 @@ const parts = {
             await done();
         }
         if (engine.name() === 'chromium') { // A scroll bar that takes a place of its own. A page must not move to the side beside it.
-            const bars = await engine.launch({ headless: true, ignoreDefaultArgs: ['--hide-scrollbars'] });
+            const bars = await engine.launch({ headless: true, executablePath, ignoreDefaultArgs: ['--hide-scrollbars'] });
             try {
                 for (const address of ['/journal/', '/', '/a-page/', '/journal/article-120/']) {
                     const { page, done } = await open(address, { from: bars });
@@ -705,16 +707,18 @@ const parts = {
 };
 
 (async () => {
-    browser = await engine.launch(engine.name() === 'chromium' ? { headless: true, args: ['--disable-background-networking', '--no-first-run', '--disable-features=OptimizationHints,MediaRouter'] } : { headless: true });
+    browser = await engine.launch(engine.name() === 'chromium' ? { headless: true, executablePath, args: ['--disable-background-networking', '--no-first-run', '--disable-features=OptimizationHints,MediaRouter'] } : { headless: true });
     try {
         const wanted = (process.env.LUNARA_PARTS || '').split(',').filter(Boolean); // For work on one part: LUNARA_PARTS=turns,search
         for (const [name, part] of Object.entries(parts)) {
+            if (wanted.length && !wanted.includes(name)) continue;
             const start = Date.now();
-            if (!wanted.length || wanted.includes(name)) await part();
-            if (wanted.length && wanted.includes(name)) console.log(`${name}: ${((Date.now() - start) / 1000).toFixed(1)}s`);
+            await part().catch(error => faults.push(`${name}: ${error.stack}`));
+            if (wanted.length) console.log(`${name}: ${((Date.now() - start) / 1000).toFixed(1)}s`);
         }
     } finally {
         await browser.close();
     }
-    console.log(`journal-headlines-browser-runtime (${engine.name()}): ${checks} checks passed.`);
+    console.log(`journal-headlines-browser-runtime (${engine.name()}): ${checks} checks passed, ${faults.length} failed.`);
+    if (faults.length) throw new Error(faults.join('\n'));
 })().catch(error => { console.error(error); process.exitCode = 1; });

@@ -28,7 +28,7 @@ const headerCss = JSON.parse(php('header-navigation-runtime.php', ['--fixture'])
 // The live site's palette tokens (lunara-design-tokens-css) and its white
 // site-wide border token (lunara-runtime-customizer-css).
 const liveTokens = ':root:root{--lunara-bg-primary:#0a1520;--lunara-bg-secondary:#0f1d2e}:root{--lunara-border:rgba(255,255,255,0.24)}';
-// A picture of the complete page often loses the sections after a sticky element in Chrome (a normal view shows them). The picture of the Journal list has the same place without `sticky`.
+// The picture of the Journal list goes with a reader over its section. Here it keeps its first place, so that the ground beside it shows.
 const unstuck = '.lunara-headlines-screen{position:relative!important}';
 
 const still = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="600" height="900"><rect width="600" height="900" fill="#5a4630"/></svg>');
@@ -128,13 +128,20 @@ const assert = (ok, message, detail) => { checks++; if (!ok) { console.error(JSO
                 const isRule = p => dist(p, GROUND) > 12 && dist(p, NAVY) > 12 && dist(p, THEATER) > 12;
                 // Three full-height strips: both viewport edges and the centre.
                 const centre = Math.round(width / 2);
-                const strips = {};
-                for (const x0 of [0, centre, width - 2]) strips[x0] = decodePng(await page.screenshot({ fullPage: true, clip: { x: x0, y: 0, width: 2, height: d.height } }));
+                // They come from normal views, one after the other: Chrome often loses a section in one picture of the complete page. The header stands at the top of each view, so only the first one gives its upper part.
+                const views = [];
+                for (let next = 0; next < d.height; next = views.at(-1).top + 900) {
+                    const top = await page.evaluate(y => { scrollTo({ top: y, behavior: 'instant' }); return Math.round(scrollY); }, Math.max(0, next - 100));
+                    const view = { top };
+                    for (const x0 of [0, centre, width - 2]) view[x0] = decodePng(await page.screenshot({ clip: { x: x0, y: 0, width: 2, height: 900 } }));
+                    views.push(view);
+                }
                 const px = (x, y) => {
                     const cx = Math.min(width - 1, Math.max(0, Math.round(x))), cy = Math.min(d.height - 1, Math.max(0, Math.round(y)));
                     const x0 = cx <= 1 ? 0 : cx >= width - 2 ? width - 2 : centre;
                     if (cx - x0 < 0 || cx - x0 > 1) throw new Error(`no strip holds x=${cx}`);
-                    return strips[x0](cx - x0, cy);
+                    const view = views.find(one => cy < one.top + 900);
+                    return view[x0](cx - x0, cy - view.top);
                 };
                 const runs = (x, from, to) => { let n = 0, inRule = false; for (let y = Math.max(0, Math.floor(from)); y <= Math.min(d.height - 1, Math.ceil(to)); y++) { const r = isRule(px(x, y)); if (r && !inRule) n++; inRule = r; } return n; };
                 const sections = d.list.slice(1);
