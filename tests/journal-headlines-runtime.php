@@ -144,6 +144,8 @@ if ( '--request' === ( $argv[1] ?? '' ) ) {
 	function the_post() { $GLOBALS['site']['read'] = true; }
 	function get_header() {}
 	function get_footer() {}
+	function wp_get_theme() { return new class { public function get() { return '1'; } }; }
+	function term_description() { return ''; }
 	function the_title() { echo get_post( get_the_ID() )->post_title; }
 	function get_the_content() { return get_post( get_the_ID() )->post_content; }
 	function get_post_field( $field, $id ) { return get_post( $id )->$field ?? ''; }
@@ -164,6 +166,8 @@ if ( '--request' === ( $argv[1] ?? '' ) ) {
 	function lunara_theme_asset_version( $path ) { return '1'; }
 	function lunara_print_cacheable_stylesheet( $name ) { $GLOBALS['assets'][] = "{$name} in the head"; }
 	function lunara_journal_archive_studio_is_gallery_request() { return is_post_type_archive( 'journal' ) && ! is_paged(); }
+	function lunara_journal_archive_studio_get_public_config() { return $GLOBALS['site']['archive'] ?? array(); }
+	function lunara_journal_archive_studio_render_gallery() { return $GLOBALS['site']['gallery'] ?? ''; }
 	function lunara_get_editorial_archive_sort() { return $GLOBALS['site']['sort'] ?? 'date_desc'; }
 	function lunara_archive_canvas_post( $type ) { return get_post( $GLOBALS['site']['canvas'][ $type ] ?? 0 ); }
 	function lunara_post_has_trailer( $id ) { return '' !== get_post_meta( $id, '_lunara_trailer_url' ); }
@@ -215,6 +219,7 @@ if ( '--request' === ( $argv[1] ?? '' ) ) {
 	$take( 'inc/live-names.php', 'lunara_live_names_key', 'lunara_live_names_last_of', 'lunara_live_names_state', 'lunara_live_names_folder', 'lunara_live_names_write' );
 	$take( 'inc/review-wall.php', 'lunara_review_wall_folder', 'lunara_review_wall_write', 'lunara_review_wall_retire' );
 	$take( 'inc/debrief.php', 'lunara_render_stars' );
+	$take( 'inc/journal-archive-studio.php', 'lunara_journal_archive_studio_defaults', 'lunara_journal_archive_studio_compose_retention_lane', 'lunara_journal_archive_studio_render_sections' );
 	require dirname( __DIR__ ) . '/inc/image-framing.php';
 	$GLOBALS['hooks'] = array(); // Only what the headlines plan.
 	define( 'LUNARA_LIVE_NAMES_OPTION', 'lunara_live_names' );
@@ -252,6 +257,15 @@ if ( '--request' === ( $argv[1] ?? '' ) ) {
 			static function () {
 				ob_start();
 				require dirname( __DIR__ ) . '/single-journal.php';
+				return ob_get_clean();
+			}
+		),
+		'archive'   => $built(
+			static function ( $story = '' ) {
+				$_GET['story']            = $story;
+				$GLOBALS['wp_query']      = (object) array( 'posts' => lunara_headlines_newest( 8 ) );
+				ob_start();
+				require dirname( __DIR__ ) . '/archive-journal.php';
 				return ob_get_clean();
 			}
 		),

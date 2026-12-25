@@ -119,12 +119,12 @@
 	object-position:
 		clamp(100cqw - var(--wide), 50cqw - var(--x) * var(--wide), 0px)
 		clamp(100cqh - var(--high), var(--sight, 40) * 1cqh - var(--y) * var(--high), 0px);
-	transform: scale(1.05);
+	transform: scale(calc(1.05 * var(--zoom, 1)));
 	transition: transform 1.8s var(--lines-soft);
 }
 
 .lunara-headlines-picture.is-on img {
-	transform: scale(1.006); /* Some photos have a thin white line at their edge. */
+	transform: scale(calc(1.006 * var(--zoom, 1))); /* Some photos have a thin white line at their edge. */
 }
 
 .lunara-headlines-picture.is-print img {
@@ -933,10 +933,6 @@ body.home .lunara-front-page > .lunara-headlines[data-lunara-headlines] {
 	.lunara-headlines *::before,
 	.lunara-headlines *::after {
 		transition: none !important;
-	}
-
-	.lunara-headlines-picture img {
-		transform: none !important;
 	}
 }
 

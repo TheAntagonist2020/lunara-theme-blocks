@@ -718,306 +718,6 @@ html body.home :is(#primary, #main, .lunara-front-page) > .lunara-home-section .
 }
 
 /* ---------------------------------------------------------------------------
- * 4. Band 2: 60/40 Asymmetric Newsroom Front Desk (Journal)
- * ------------------------------------------------------------------------ */
-body.home .lunara-home-section.is-asymmetric-newsroom {
-	width: 100%;
-	max-width: 1360px;
-	margin-inline: auto;
-	padding-inline: clamp(16px, 3vw, 40px) !important;
-}
-
-body.home .lunara-dispatches-section .lunara-journal-home-grid.is-newsroom-split {
-	display: grid !important;
-	grid-template-columns: minmax(0, 1.42fr) minmax(0, 1fr) !important;
-	gap: clamp(22px, 2.6vw, 36px) !important;
-	align-items: stretch;
-	width: 100% !important;
-	max-width: 1360px !important;
-	margin: 0 auto !important;
-}
-
-body.home .lunara-dispatches-section .lunara-journal-home-grid.is-newsroom-split > *,
-body.home .lunara-dispatches-section .lunara-journal-home-grid.is-newsroom-split .lunara-journal-home-card:nth-child(n) {
-	grid-column: auto !important;
-	grid-row: auto !important;
-	min-height: 0;
-	height: auto !important;
-	border-radius: 0 !important;
-	margin: 0 !important;
-}
-
-/* 60% Left Feature Lead */
-body.home .lunara-dispatches-section .lunara-journal-home-grid.is-newsroom-split .lunara-journal-home-card.is-lead {
-	display: flex !important;
-	flex-direction: column !important;
-	height: 100% !important;
-	background: linear-gradient(165deg, rgba(18, 34, 53, 0.96), rgba(9, 19, 31, 0.98)) !important;
-	border: 1px solid rgba(201, 169, 97, 0.34) !important;
-	overflow: hidden;
-	transition: border-color 0.22s ease, transform 0.22s ease !important;
-}
-
-body.home .lunara-dispatches-section .lunara-journal-home-grid.is-newsroom-split .lunara-journal-home-card.is-lead:hover,
-body.home .lunara-dispatches-section .lunara-journal-home-grid.is-newsroom-split .lunara-journal-home-card.is-lead:focus-within {
-	border-color: var(--lunara-gold-light, #e0c481) !important;
-	transform: translate3d(0, -3px, 0);
-}
-
-html body.home :is(#primary, #main, .lunara-front-page) .lunara-dispatches-section .lunara-journal-home-grid.is-newsroom-split .lunara-journal-home-card.is-lead .lunara-journal-home-card-link {
-	display: flex !important;
-	flex-direction: column !important;
-	grid-template-columns: none !important;
-	grid-template-rows: none !important;
-	height: 100% !important;
-	color: #fafbfc !important;
-	text-decoration: none !important;
-}
-
-body.home .lunara-dispatches-section .lunara-journal-home-grid.is-newsroom-split .lunara-journal-home-card.is-lead .lunara-journal-home-card-media {
-	position: relative;
-	width: 100% !important;
-	aspect-ratio: 16 / 9 !important;
-	max-height: none !important;
-	overflow: hidden;
-	background: #07111c;
-	border-bottom: 1px solid rgba(201, 169, 97, 0.22);
-}
-
-body.home .lunara-dispatches-section .lunara-journal-home-grid.is-newsroom-split .lunara-journal-home-card.is-lead .lunara-journal-home-card-media.is-plate {
-	display: grid !important;
-	place-items: center;
-	color: var(--lunara-gold-light, #e0c481);
-	font-family: var(--lunara-font-display, "Tiempos Headline", Georgia, serif);
-	font-size: 1.6rem;
-	letter-spacing: 0.12em;
-}
-
-body.home .lunara-dispatches-section .lunara-journal-home-grid.is-newsroom-split .lunara-journal-home-card-image {
-	display: block;
-	width: 100% !important;
-	height: 100% !important;
-	object-fit: cover;
-}
-
-body.home .lunara-dispatches-section .lunara-journal-home-grid.is-newsroom-split .lunara-journal-home-card-media.is-full-frame .lunara-journal-home-card-image {
-	object-fit: contain !important;
-}
-
-body.home .lunara-dispatches-section .lunara-journal-home-grid.is-newsroom-split .lunara-journal-home-card.is-lead .lunara-journal-home-card-copy {
-	display: flex !important;
-	flex-direction: column !important;
-	flex: 1 1 auto;
-	gap: 12px !important;
-	padding: clamp(20px, 2.4vw, 30px) !important;
-}
-
-body.home .lunara-dispatches-section .lunara-journal-card-topline {
-	display: flex !important;
-	flex-direction: row !important;
-	flex-wrap: wrap !important;
-	align-items: center;
-	gap: 6px 10px !important;
-	width: 100%;
-}
-
-body.home .lunara-dispatches-section .lunara-journal-card-topline > * {
-	display: inline-flex !important;
-	width: auto !important;
-	flex: 0 0 auto;
-}
-
-body.home .lunara-dispatches-section .lunara-journal-home-grid.is-newsroom-split .lunara-journal-home-card-kicker {
-	margin: 0 !important;
-	padding: 3px 9px;
-	background: rgba(201, 169, 97, 0.16);
-	border: 1px solid rgba(224, 196, 129, 0.42);
-	color: var(--lunara-gold-light, #e0c481) !important;
-	font-family: var(--lunara-font-label, "Tiempos Text", Arial, sans-serif);
-	font-size: 0.8125rem;
-	font-weight: 600;
-	letter-spacing: 0.14em;
-	text-transform: uppercase;
-}
-
-body.home .lunara-dispatches-section .lunara-journal-home-grid.is-newsroom-split .lunara-dispatch-type {
-	margin: 0 !important;
-	color: var(--lunara-gold, #c9a961) !important;
-	font-family: var(--lunara-font-label, "Tiempos Text", Arial, sans-serif);
-	font-size: 0.8125rem;
-	font-weight: 600;
-	letter-spacing: 0.14em;
-	text-transform: uppercase;
-}
-
-body.home .lunara-front-page .lunara-dispatches-section .lunara-journal-home-grid.is-newsroom-split .lunara-journal-home-card.is-lead .lunara-journal-home-card-title {
-	margin: 0 !important;
-	color: #fafbfc !important;
-	font-family: var(--lunara-font-signature, "GT Sectra Display", Georgia, serif) !important;
-	font-size: clamp(1.75rem, 2.7vw, 2.45rem);
-	font-weight: 400 !important;
-	line-height: 1.12 !important;
-	text-align: left !important;
-}
-
-body.home .lunara-dispatches-section .lunara-journal-home-grid.is-newsroom-split .lunara-journal-home-card.is-lead .lunara-journal-home-card-excerpt {
-	margin: 0 !important;
-	-webkit-line-clamp: 3 !important;
-	color: rgba(232, 238, 246, 0.84) !important;
-	font-size: 1.0625rem;
-	line-height: 1.55 !important;
-	text-align: left !important;
-}
-
-body.home .lunara-dispatches-section .lunara-journal-home-grid.is-newsroom-split .lunara-journal-home-card-meta {
-	display: flex !important;
-	align-items: center;
-	justify-content: space-between;
-	gap: 12px !important;
-	margin-top: auto;
-	padding-top: 14px;
-	border-top: 1px solid rgba(201, 169, 97, 0.18);
-	color: rgba(232, 238, 246, 0.72) !important;
-	font-size: 0.8125rem;
-	letter-spacing: 0.08em;
-	text-transform: uppercase;
-}
-
-body.home .lunara-dispatches-section .lunara-journal-home-grid.is-newsroom-split .lunara-journal-home-card-cta {
-	color: var(--lunara-gold-light, #e0c481) !important;
-	font-weight: 600;
-}
-
-/* 40% Right Stacked Breaking Wire */
-body.home .lunara-journal-wire-column {
-	display: flex !important;
-	flex-direction: column !important;
-	justify-content: space-between;
-	background: rgba(12, 24, 38, 0.78);
-	border: 1px solid rgba(201, 169, 97, 0.26);
-}
-
-body.home .lunara-dispatches-section .lunara-journal-home-grid.is-newsroom-split .lunara-journal-home-card.is-wire-row {
-	flex: 1 1 auto;
-	background: transparent !important;
-	border: 0 !important;
-	border-bottom: 1px solid rgba(201, 169, 97, 0.18) !important;
-	transition: background-color 0.2s ease !important;
-}
-
-body.home .lunara-dispatches-section .lunara-journal-home-grid.is-newsroom-split .lunara-journal-home-card.is-wire-row:last-child {
-	border-bottom: 0 !important;
-}
-
-body.home .lunara-dispatches-section .lunara-journal-home-grid.is-newsroom-split .lunara-journal-home-card.is-wire-row:hover,
-body.home .lunara-dispatches-section .lunara-journal-home-grid.is-newsroom-split .lunara-journal-home-card.is-wire-row:focus-within {
-	background: rgba(22, 42, 66, 0.82) !important;
-	box-shadow: inset 3px 0 0 var(--lunara-gold-light, #e0c481);
-}
-
-html body.home :is(#primary, #main, .lunara-front-page) .lunara-dispatches-section .lunara-journal-home-grid.is-newsroom-split .lunara-journal-home-card.is-wire-row .lunara-journal-home-card-link {
-	display: grid !important;
-	grid-template-columns: minmax(0, 1fr) 136px !important;
-	grid-template-rows: auto !important;
-	align-items: center;
-	gap: 16px !important;
-	padding: 18px 20px !important;
-	color: #fafbfc !important;
-	text-decoration: none !important;
-}
-
-html body.home :is(#primary, #main, .lunara-front-page) .lunara-dispatches-section .lunara-journal-home-grid.is-newsroom-split .lunara-journal-home-card.is-wire-row.has-no-visual .lunara-journal-home-card-link {
-	grid-template-columns: minmax(0, 1fr) !important;
-}
-
-body.home .lunara-dispatches-section .lunara-journal-home-grid.is-newsroom-split .lunara-journal-home-card.is-wire-row .lunara-journal-home-card-copy {
-	display: flex !important;
-	flex-direction: column !important;
-	gap: 6px !important;
-	padding: 0 !important;
-	min-width: 0;
-}
-
-body.home .lunara-journal-wire-num {
-	color: var(--lunara-gold-light, #e0c481);
-	font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-	font-size: 0.8125rem;
-	font-weight: 600;
-	letter-spacing: 0.08em;
-}
-
-body.home .lunara-journal-wire-date {
-	margin-left: auto;
-	color: rgba(232, 238, 246, 0.66);
-	font-size: 0.8125rem;
-}
-
-/* lunara-shell.css centres everything in a card on a phone. The number, the kind and the date follow each other from the left. */
-@media (max-width: 760px) {
-	body.home .lunara-dispatches-section .is-wire-row .lunara-journal-card-topline > * {
-		margin-inline: 0 !important;
-	}
-}
-
-body.home .lunara-front-page .lunara-dispatches-section .lunara-journal-home-grid.is-newsroom-split .lunara-journal-home-card.is-wire-row .lunara-journal-home-card-title {
-	margin: 0 !important;
-	min-height: 0 !important;
-	color: #fafbfc !important;
-	font-family: var(--lunara-font-display, "Tiempos Headline", Georgia, serif) !important;
-	font-size: clamp(1.06rem, 1.25vw, 1.22rem) !important;
-	font-weight: 600 !important;
-	line-height: 1.24 !important;
-	display: -webkit-box !important;
-	-webkit-box-orient: vertical !important;
-	-webkit-line-clamp: 2 !important;
-	max-height: calc(1.24em * 2) !important;
-	overflow: hidden !important;
-	text-align: left !important;
-}
-
-body.home .lunara-dispatches-section .lunara-journal-home-grid.is-newsroom-split .lunara-journal-home-card.is-wire-row .lunara-journal-home-card-excerpt {
-	flex: 0 0 auto !important;
-	margin: 2px 0 0 !important;
-	padding: 0 !important;
-	min-height: 0 !important;
-	display: -webkit-box !important;
-	-webkit-box-orient: vertical !important;
-	-webkit-line-clamp: 2 !important;
-	font-size: 0.9375rem !important;
-	line-height: 1.45 !important;
-	max-height: calc(1.45em * 2) !important;
-	overflow: hidden !important;
-	color: rgba(232, 238, 246, 0.74) !important;
-	text-align: left !important;
-}
-
-body.home .lunara-dispatches-section .lunara-journal-home-grid.is-newsroom-split .lunara-journal-home-card-media.is-wire-thumb {
-	width: 136px !important;
-	aspect-ratio: 16 / 10 !important;
-	align-self: center !important;
-	overflow: hidden;
-	border: 1px solid rgba(201, 169, 97, 0.28);
-	background: #07111c;
-}
-
-@media (max-width: 980px) {
-	body.home .lunara-dispatches-section .lunara-journal-home-grid.is-newsroom-split {
-		grid-template-columns: minmax(0, 1fr) !important;
-	}
-}
-
-@media (max-width: 560px) {
-	html body.home :is(#primary, #main, .lunara-front-page) .lunara-dispatches-section .lunara-journal-home-grid.is-newsroom-split .lunara-journal-home-card.is-wire-row .lunara-journal-home-card-link {
-		grid-template-columns: minmax(0, 1fr) 104px !important;
-		gap: 12px !important;
-		padding: 14px 16px !important;
-	}
-	body.home .lunara-dispatches-section .lunara-journal-home-grid.is-newsroom-split .lunara-journal-home-card-media.is-wire-thumb {
-		width: 104px !important;
-	}
-}
-
-/* ---------------------------------------------------------------------------
  * 5. Band 3: Horizontal 4-Up Widescreen Debrief Marquee (#pairing-desk)
  * ------------------------------------------------------------------------ */
 @media (min-width: 960px) {
@@ -1680,15 +1380,12 @@ body.home .lunara-header-nav a,
 body.home .lunara-home-program-dateline,
 body.home .lunara-home-section-kicker,
 body.home .lunara-home-cover-tab,
-body.home .lunara-home-masthead-route-index,
-body.home .lunara-journal-wire-meta {
+body.home .lunara-home-masthead-route-index {
 	font-family: var(--lunara-font-ui) !important;
 }
 
 body.home .lunara-home-section-title,
 body.home .lunara-home-front-desk-film,
-body.home .lunara-journal-lead-title,
-body.home .lunara-journal-wire-title,
 body.home .lunara-home-running-order-title {
 	font-family: var(--lunara-font-display, "Tiempos Headline", Georgia, serif) !important;
 	text-transform: none !important;
@@ -1697,14 +1394,13 @@ body.home .lunara-home-running-order-title {
 
 body.home .lunara-home-section-summary,
 body.home .lunara-home-front-desk-excerpt,
-body.home .lunara-journal-lead-excerpt,
 body.home .lunara-home-masthead-route-line {
 	font-family: var(--lunara-font-body, "Tiempos Text", Georgia, serif) !important;
 }
 
 /* Warm Ivory (#f3ede2) paper bands: calm, spacious, unmistakably editorial */
-html body.home :is(#primary, #main, .lunara-front-page) > :is(.lunara-home-slot-dispatch, .lunara-home-slot-latest-reviews, .lunara-home-slot-featured):where(:not(.lunara-review-wall, .lunara-headlines)),
-html body.home :is(#primary, #main, .lunara-front-page) > :is(.lunara-home-slot-dispatch, .lunara-home-slot-latest-reviews, .lunara-home-slot-featured):where(:not(.lunara-review-wall, .lunara-headlines)).is-home-panel {
+html body.home :is(#primary, #main, .lunara-front-page) > :is(.lunara-home-slot-latest-reviews, .lunara-home-slot-featured):where(:not(.lunara-review-wall)),
+html body.home :is(#primary, #main, .lunara-front-page) > :is(.lunara-home-slot-latest-reviews, .lunara-home-slot-featured):where(:not(.lunara-review-wall)).is-home-panel {
 	background: var(--lunara-ivory-paper, #f3ede2) !important;
 	background-color: var(--lunara-ivory-paper, #f3ede2) !important;
 	border-image: none !important;
@@ -1713,16 +1409,16 @@ html body.home :is(#primary, #main, .lunara-front-page) > :is(.lunara-home-slot-
 	color: var(--lunara-ivory-ink, #111827) !important;
 }
 
-body.home :is(#primary, .lunara-front-page) > :is(.lunara-home-slot-dispatch, .lunara-home-slot-latest-reviews, .lunara-home-slot-featured):where(:not(.lunara-review-wall, .lunara-headlines)) :is(h2, h3, h4, .lunara-home-section-title, .lunara-journal-lead-title, .lunara-journal-wire-title, .lunara-home-running-order-title, .lunara-home-running-order-film, .lunara-journal-home-card-title) {
+body.home :is(#primary, .lunara-front-page) > :is(.lunara-home-slot-latest-reviews, .lunara-home-slot-featured):where(:not(.lunara-review-wall)) :is(h2, h3, h4, .lunara-home-section-title, .lunara-home-running-order-title, .lunara-home-running-order-film) {
 	color: var(--lunara-ivory-ink, #111827) !important;
 	font-family: var(--lunara-font-display, "Tiempos Headline", Georgia, serif) !important;
 }
 
-body.home :is(#primary, .lunara-front-page) > :is(.lunara-home-slot-dispatch, .lunara-home-slot-latest-reviews, .lunara-home-slot-featured):where(:not(.lunara-review-wall, .lunara-headlines)) :is(p:not(.lunara-home-section-kicker):not(.lunara-home-running-order-kicker):not(.lunara-journal-home-card-kicker), .lunara-home-section-summary, .lunara-journal-lead-excerpt, .lunara-journal-wire-meta, .lunara-journal-wire-date, .lunara-home-running-order-take, .lunara-journal-home-card-excerpt, .lunara-journal-home-card-meta) {
+body.home :is(#primary, .lunara-front-page) > :is(.lunara-home-slot-latest-reviews, .lunara-home-slot-featured):where(:not(.lunara-review-wall)) :is(p:not(.lunara-home-section-kicker):not(.lunara-home-running-order-kicker), .lunara-home-section-summary, .lunara-home-running-order-take) {
 	color: var(--lunara-ivory-muted, #1f2937) !important;
 }
 
-body.home :is(#primary, .lunara-front-page) > :is(.lunara-home-slot-dispatch, .lunara-home-slot-latest-reviews, .lunara-home-slot-featured):where(:not(.lunara-review-wall, .lunara-headlines)) :is(p.lunara-home-section-kicker, p.lunara-home-running-order-kicker, .lunara-home-section-kicker, .lunara-home-running-order-kicker, .lunara-journal-wire-num, .lunara-journal-lead-kicker, .lunara-journal-home-card-kicker, .lunara-home-running-order-stars, .lunara-dispatch-type) {
+body.home :is(#primary, .lunara-front-page) > :is(.lunara-home-slot-latest-reviews, .lunara-home-slot-featured):where(:not(.lunara-review-wall)) :is(p.lunara-home-section-kicker, p.lunara-home-running-order-kicker, .lunara-home-section-kicker, .lunara-home-running-order-kicker, .lunara-home-running-order-stars, .lunara-dispatch-type) {
 	color: var(--lunara-ivory-gold, #7c6122) !important;
 }
 
@@ -1735,44 +1431,17 @@ body.home :is(#primary, .lunara-front-page) > .lunara-home-slot-featured .lunara
 	color: var(--lunara-dark-text, #fafbfc) !important;
 }
 
-html body.home :is(#primary, #main, .lunara-front-page) > :is(.lunara-home-slot-dispatch, .lunara-home-slot-latest-reviews, .lunara-home-slot-featured):where(:not(.lunara-review-wall, .lunara-headlines)) :is(.lunara-home-section-head.is-editorial-split > .lunara-section-link, .lunara-home-section-head > .lunara-section-link, a.lunara-section-link, .lunara-journal-lead-link, .lunara-journal-wire-link, .lunara-home-running-order-all, .lunara-journal-home-card-cta) {
+html body.home :is(#primary, #main, .lunara-front-page) > :is(.lunara-home-slot-latest-reviews, .lunara-home-slot-featured):where(:not(.lunara-review-wall)) :is(.lunara-home-section-head.is-editorial-split > .lunara-section-link, .lunara-home-section-head > .lunara-section-link, a.lunara-section-link, .lunara-home-running-order-all) {
 	color: var(--lunara-ivory-ink, #111827) !important;
 	background: transparent !important;
 	border-color: var(--lunara-ivory-ink, #111827) !important;
 	text-decoration-color: var(--lunara-ivory-gold, #7c6122) !important;
 }
 
-html body.home :is(#primary, #main, .lunara-front-page) > :is(.lunara-home-slot-dispatch, .lunara-home-slot-latest-reviews, .lunara-home-slot-featured):where(:not(.lunara-review-wall, .lunara-headlines)) :is(.lunara-home-section-head.is-editorial-split > .lunara-section-link, .lunara-home-section-head > .lunara-section-link, a.lunara-section-link, .lunara-journal-lead-link, .lunara-journal-wire-link, .lunara-home-running-order-all, .lunara-journal-home-card-cta):is(:hover, :focus-visible) {
+html body.home :is(#primary, #main, .lunara-front-page) > :is(.lunara-home-slot-latest-reviews, .lunara-home-slot-featured):where(:not(.lunara-review-wall)) :is(.lunara-home-section-head.is-editorial-split > .lunara-section-link, .lunara-home-section-head > .lunara-section-link, a.lunara-section-link, .lunara-home-running-order-all):is(:hover, :focus-visible) {
 	color: #050b12 !important;
 	background: rgba(124, 97, 34, 0.14) !important;
 	border-color: var(--lunara-ivory-gold, #7c6122) !important;
-}
-
-body.home :is(#primary, .lunara-front-page) > .lunara-home-slot-dispatch :is(.lunara-journal-home-card.is-lead, .lunara-journal-wire-column, .lunara-journal-home-card.is-wire-row, .lunara-journal-wire-item) {
-	background: transparent !important;
-	background-color: transparent !important;
-	border-color: var(--lunara-ivory-rule, rgba(17, 24, 39, 0.14)) !important;
-	box-shadow: none !important;
-}
-
-body.home :is(#primary, .lunara-front-page) > .lunara-home-slot-dispatch .lunara-journal-home-card.is-wire-row:is(:hover, :focus-within) {
-	background: rgba(124, 97, 34, 0.08) !important;
-	box-shadow: inset 3px 0 0 var(--lunara-ivory-gold, #7c6122) !important;
-}
-
-body.home :is(#primary, .lunara-front-page) > .lunara-home-slot-dispatch .lunara-journal-home-card.is-wire-row .lunara-journal-card-topline {
-	justify-content: flex-start !important;
-	text-align: left !important;
-}
-
-body.home :is(#primary, .lunara-front-page) > .lunara-home-slot-dispatch .lunara-journal-home-card.is-lead .lunara-journal-home-card-copy {
-	background: transparent !important;
-}
-
-body.home :is(#primary, .lunara-front-page) > .lunara-home-slot-dispatch .lunara-journal-home-card-kicker,
-body.home :is(#primary, .lunara-front-page) > .lunara-home-slot-dispatch .lunara-dispatch-type {
-	background: rgba(124, 97, 34, 0.1) !important;
-	border-color: rgba(124, 97, 34, 0.35) !important;
 }
 
 /* ---------------------------------------------------------------------------
@@ -1963,7 +1632,6 @@ img {
 
 body.lunara-cinema-reading-mode .lunara-header,
 body.lunara-cinema-reading-mode .lunara-site-footer,
-body.lunara-cinema-reading-mode .lunara-journal-single-related,
 body.lunara-cinema-reading-mode .lunara-review-single-related {
 	opacity: 0.16;
 	transition: opacity 220ms ease;

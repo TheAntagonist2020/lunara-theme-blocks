@@ -163,6 +163,9 @@ function lunara_headline_upload( $id ) {
 		return array();
 	}
 	$framing = lunara_get_post_image_framing( $id, 'journal_hero', $picture );
+	if ( ! empty( $framing['has_crop'] ) ) { // The part that an editor cut out. Its point of view is its middle.
+		return lunara_calls_art( $framing['crop_url'], $framing['crop_width'], $framing['crop_height'] ) + array( 'whole' => false );
+	}
 	return lunara_headline_framed( $art, ! empty( $framing['has_custom'] ) ? $framing : array() );
 }
 
@@ -170,8 +173,8 @@ function lunara_headline_upload( $id ) {
  * A picture with the point of view that an editor gave it.
  *
  * @param array<string,mixed> $art     lunara_calls_art().
- * @param array<string,mixed> $framing `focal_x` and `focal_y` from 0 to 100, and `fit`.
- * @return array<string,mixed> $art with `whole`.
+ * @param array<string,mixed> $framing `focal_x` and `focal_y` from 0 to 100, `zoom` from 100, and `fit`.
+ * @return array<string,mixed> $art with `whole` and `zoom`.
  */
 function lunara_headline_framed( $art, $framing ) {
 	$point = array( (int) ( $framing['focal_x'] ?? 50 ), (int) ( $framing['focal_y'] ?? 30 ) );
@@ -179,6 +182,7 @@ function lunara_headline_framed( $art, $framing ) {
 		list( $art['x'], $art['y'] ) = array( $point[0] / 100, $point[1] / 100 );
 	}
 	$art['whole'] = ! empty( $art['whole'] ) || in_array( $framing['fit'] ?? '', array( 'contain', 'full' ), true );
+	$art['zoom']  = max( 100, (int) ( $framing['zoom'] ?? 100 ) ) / 100;
 	return $art;
 }
 

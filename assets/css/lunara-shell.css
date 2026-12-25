@@ -2609,16 +2609,6 @@ body.home .lunara-journal-home-card-cta {
     white-space: nowrap !important;
 }
 
-body.single-journal .lunara-journal-cinematic-hero-credit {
-    border-color: rgba(224, 196, 129, 0.28) !important;
-    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.28) !important;
-    color: rgba(244, 239, 227, 0.92) !important;
-    font-size: .8125rem !important;
-    letter-spacing: 0 !important;
-    line-height: 1.4 !important;
-    backdrop-filter: none !important;
-}
-
 body.single-journal .lunara-journal-image-carousel {
     border: 1px solid rgba(201, 169, 97, 0.18) !important;
     background: rgba(8, 19, 31, 0.72) !important;
@@ -3741,19 +3731,15 @@ body.lunara-oscars-portal-page .lunara-oscars-rotating-winners-section .lunara-c
         background-color: #07111d !important;
     }
 
-    body.home .lunara-home-slot-dispatch,
     body.home .lunara-dispatches-section {
         background: transparent !important;
         color: #FAFBFC !important;
     }
 
-    body.home .lunara-home-slot-dispatch > .lunara-home-section-head,
     body.home .lunara-dispatches-section > .lunara-home-section-head {
         background: transparent !important;
     }
 
-    body.home .lunara-home-slot-dispatch::before,
-    body.home .lunara-home-slot-dispatch::after,
     body.home .lunara-dispatches-section::before,
     body.home .lunara-dispatches-section::after {
         opacity: 0.34 !important;

@@ -1281,28 +1281,12 @@ function lunara_customize_register( $wp_customize ) {
             'description' => __( 'Rename the historical Oscar spotlight lane from the Customizer.', 'lunara-film' ),
         ),
         array(
-            'setting'     => 'lunara_home_dispatch_kicker',
-            'default'     => 'Journal',
-            'label'       => __( 'Journal Kicker', 'lunara-film' ),
-            'type'        => 'text',
-            'sanitize'    => 'sanitize_text_field',
-            'description' => __( 'Use this for the mixed editorial lane for news, reactions, essays, and podcast posts.', 'lunara-film' ),
-        ),
-        array(
             'setting'     => 'lunara_home_dispatch_heading',
             'default'     => 'News, Reactions, and the Lunara Film Journal',
             'label'       => __( 'Journal Heading', 'lunara-film' ),
             'type'        => 'text',
             'sanitize'    => 'sanitize_text_field',
             'description' => __( 'This is the homepage headline for your non-review editorial stream.', 'lunara-film' ),
-        ),
-        array(
-            'setting'     => 'lunara_home_dispatch_copy',
-            'default'     => 'Use this lane for reported news, quick reactions, larger think pieces, and podcast episodes without flattening everything into review coverage.',
-            'label'       => __( 'Journal Intro Copy', 'lunara-film' ),
-            'type'        => 'textarea',
-            'sanitize'    => 'sanitize_textarea_field',
-            'description' => __( 'A short statement that tells readers what kinds of writing and audio live here.', 'lunara-film' ),
         ),
         array(
             'setting'     => 'lunara_home_dispatch_category_slugs',
@@ -1326,7 +1310,7 @@ function lunara_customize_register( $wp_customize ) {
             'label'       => __( 'Featured Journal Lead ID or URL', 'lunara-film' ),
             'type'        => 'text',
             'sanitize'    => 'sanitize_text_field',
-            'description' => __( 'Paste one published Journal ID or URL. It becomes the first card on the homepage Journal lane and the default Journal archive.', 'lunara-film' ),
+            'description' => __( 'Paste one published Journal ID or URL. It becomes the first headline of the homepage Journal list and of the Journal page.', 'lunara-film' ),
         ),
         array(
             'setting'     => 'lunara_home_dispatch_button_label',

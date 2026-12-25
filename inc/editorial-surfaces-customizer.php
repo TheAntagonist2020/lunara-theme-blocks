@@ -232,16 +232,16 @@ if ( ! function_exists( 'lunara_output_editorial_surface_css' ) ) {
 			if ( 'dark' === $tone ) {
 				$css .= sprintf(
 					'html body.home :is(#primary,#main,.lunara-front-page)>.lunara-home-slot-%1$s,html body.home :is(#primary,#main,.lunara-front-page)>.lunara-home-slot-%1$s.is-home-panel{background:#0a1520!important;background-color:#0a1520!important;border-image:none!important;box-shadow:none!important;color:var(--lunara-dark-text)!important;}'
-					. 'html body.home :is(#primary,#main,.lunara-front-page)>.lunara-home-slot-%1$s :is(h2,h3,h4,.lunara-home-section-title,.lunara-journal-lead-title,.lunara-journal-wire-title,.lunara-home-running-order-title,.lunara-home-running-order-film,.lunara-journal-home-card-title){color:var(--lunara-dark-text)!important;}'
-					. 'html body.home :is(#primary,#main,.lunara-front-page)>.lunara-home-slot-%1$s :is(p:not(.lunara-home-section-kicker):not(.lunara-home-running-order-kicker):not(.lunara-journal-home-card-kicker),.lunara-home-section-summary,.lunara-journal-lead-excerpt,.lunara-journal-wire-meta,.lunara-home-running-order-take,.lunara-journal-home-card-excerpt,.lunara-journal-home-card-meta){color:var(--lunara-dark-muted)!important;}'
-					. 'html body.home :is(#primary,#main,.lunara-front-page)>.lunara-home-slot-%1$s :is(.lunara-home-section-kicker,.lunara-home-running-order-kicker,.lunara-journal-wire-num,.lunara-journal-lead-kicker,.lunara-journal-home-card-kicker,.lunara-home-running-order-stars,.lunara-section-link,.lunara-home-running-order-all,.lunara-journal-home-card-cta){color:#e0c481!important;}',
+					. 'html body.home :is(#primary,#main,.lunara-front-page)>.lunara-home-slot-%1$s :is(h2,h3,h4,.lunara-home-section-title,.lunara-home-running-order-title,.lunara-home-running-order-film){color:var(--lunara-dark-text)!important;}'
+					. 'html body.home :is(#primary,#main,.lunara-front-page)>.lunara-home-slot-%1$s :is(p:not(.lunara-home-section-kicker):not(.lunara-home-running-order-kicker),.lunara-home-section-summary,.lunara-home-running-order-take){color:var(--lunara-dark-muted)!important;}'
+					. 'html body.home :is(#primary,#main,.lunara-front-page)>.lunara-home-slot-%1$s :is(.lunara-home-section-kicker,.lunara-home-running-order-kicker,.lunara-home-running-order-stars,.lunara-section-link,.lunara-home-running-order-all){color:#e0c481!important;}',
 					$slug
 				);
 			} else {
 				$css .= sprintf(
 					'html body.home :is(#primary,#main,.lunara-front-page)>.lunara-home-slot-%1$s,html body.home :is(#primary,#main,.lunara-front-page)>.lunara-home-slot-%1$s.is-home-panel{background:var(--lunara-ivory-paper)!important;background-color:var(--lunara-ivory-paper)!important;border-image:none!important;color:var(--lunara-ivory-ink)!important;--lunara-canvas-bg:var(--lunara-ivory-paper);--lunara-canvas-heading:var(--lunara-ivory-ink);--lunara-canvas-body:var(--lunara-ivory-muted);--lunara-canvas-accent:var(--lunara-ivory-gold);}'
-					. 'html body.home :is(#primary,#main,.lunara-front-page)>.lunara-home-slot-%1$s :is(h2,h3,h4,.lunara-home-section-title,.lunara-journal-home-card-title){color:var(--lunara-ivory-ink)!important;}'
-					. 'html body.home :is(#primary,#main,.lunara-front-page)>.lunara-home-slot-%1$s :is(p:not(.lunara-home-section-kicker),.lunara-home-section-summary,.lunara-journal-home-card-excerpt){color:var(--lunara-ivory-muted)!important;}'
+					. 'html body.home :is(#primary,#main,.lunara-front-page)>.lunara-home-slot-%1$s :is(h2,h3,h4,.lunara-home-section-title){color:var(--lunara-ivory-ink)!important;}'
+					. 'html body.home :is(#primary,#main,.lunara-front-page)>.lunara-home-slot-%1$s :is(p:not(.lunara-home-section-kicker),.lunara-home-section-summary){color:var(--lunara-ivory-muted)!important;}'
 					. 'html body.home :is(#primary,#main,.lunara-front-page)>.lunara-home-slot-%1$s :is(.lunara-home-section-kicker,a.lunara-section-link){color:var(--lunara-ivory-gold)!important;}',
 					$slug
 				);

@@ -16,7 +16,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 /**
  * The picture that opens an article. Its own point of view counts first, then the one of
- * Site Studio.
+ * Site Studio, which can also ask for the whole picture.
  *
  * @param int $id Article.
  * @return array<string,mixed> lunara_headline_art(), empty without a picture.
@@ -25,6 +25,9 @@ function lunara_article_art( $id ) {
 	$art = lunara_headline_art( $id );
 	if ( 'text' === ( $art['from'] ?? '' ) ) {
 		return array();
+	}
+	if ( $art && 'contain' === get_theme_mod( 'lunara_journal_single_image_fit', 'cover' ) ) {
+		$art['whole'] = true;
 	}
 	$all = array( absint( get_theme_mod( 'lunara_journal_single_image_position_x', 50 ) ), absint( get_theme_mod( 'lunara_journal_single_image_position_y', 50 ) ) );
 	if ( $art && array( .5, .3 ) === array( $art['x'], $art['y'] ) && array( 50, 50 ) !== $all ) {

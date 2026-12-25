@@ -1485,28 +1485,12 @@ function lunara_customize_register( $wp_customize ) {
             'description' => __( 'Rename the historical Oscar spotlight lane from the Customizer.', 'lunara-film' ),
         ),
         array(
-            'setting'     => 'lunara_home_dispatch_kicker',
-            'default'     => 'Journal',
-            'label'       => __( 'Journal Kicker', 'lunara-film' ),
-            'type'        => 'text',
-            'sanitize'    => 'sanitize_text_field',
-            'description' => __( 'Use this for the mixed editorial lane for news, reactions, essays, and podcast posts.', 'lunara-film' ),
-        ),
-        array(
             'setting'     => 'lunara_home_dispatch_heading',
             'default'     => 'News, Reactions, and the Lunara Film Journal',
             'label'       => __( 'Journal Heading', 'lunara-film' ),
             'type'        => 'text',
             'sanitize'    => 'sanitize_text_field',
             'description' => __( 'This is the homepage headline for your non-review editorial stream.', 'lunara-film' ),
-        ),
-        array(
-            'setting'     => 'lunara_home_dispatch_copy',
-            'default'     => 'Use this lane for reported news, quick reactions, larger think pieces, and podcast episodes without flattening everything into review coverage.',
-            'label'       => __( 'Journal Intro Copy', 'lunara-film' ),
-            'type'        => 'textarea',
-            'sanitize'    => 'sanitize_textarea_field',
-            'description' => __( 'A short statement that tells readers what kinds of writing and audio live here.', 'lunara-film' ),
         ),
         array(
             'setting'     => 'lunara_home_dispatch_category_slugs',
@@ -2105,7 +2089,6 @@ function lunara_output_runtime_customizer_css() {
     $review_debrief_width   = max( 980, min( 1600, absint( get_theme_mod( 'lunara_review_debrief_width', 1180 ) ) ) );
     $review_poster_max      = max( 260, min( 520, absint( get_theme_mod( 'lunara_review_debrief_poster_max', 400 ) ) ) );
     $review_signature_shift = max( 0, min( 160, absint( get_theme_mod( 'lunara_review_debrief_signature_offset', 56 ) ) ) );
-    $journal_hero_title     = max( 48, min( 120, absint( get_theme_mod( 'lunara_journal_single_hero_title_size', 84 ) ) ) );
     $mobile_header_pad = min( $header_side_pad, 20 );
     $mobile_home_pad   = min( $home_side_pad, 24 );
     $mobile_shell_pad  = min( $shell_pad, 24 );
@@ -2169,8 +2152,6 @@ function lunara_output_runtime_customizer_css() {
     $css .= '.lunara-dispatch-lead,.lunara-dispatch-rail-card,.lunara-home-winner-card,.lunara-home-pulse-note,.lunara-review-grid-card,.lunara-home-pulse-feature-card{background:' . lunara_hex_to_rgba( $bg_card, 0.88 ) . ';}';
     $css .= '.lunara-home-pulse-card{background:linear-gradient(180deg,' . lunara_hex_to_rgba( $bg_card, 0.96 ) . ',' . lunara_hex_to_rgba( $bg_primary, 0.92 ) . ');}';
     $css .= '.lunara-home-pulse-card-top,.lunara-oscar-spotlight-layout,.lunara-home-pulse-feature-card{background:linear-gradient(135deg,' . lunara_hex_to_rgba( $bg_secondary, 0.96 ) . ',' . lunara_hex_to_rgba( $bg_primary, 0.98 ) . ');}';
-    $css .= '.lunara-journal-cinematic-hero .lunara-review-single-title{font-size:clamp(2.6rem,5vw,' . $journal_hero_title . 'px);}';
-    $css .= '@media (max-width:720px){.lunara-journal-cinematic-hero .lunara-review-single-title{font-size:clamp(2.2rem,8.6vw,' . max( 42, (int) round( $journal_hero_title * 0.62 ) ) . 'px);}}';
 
     if ( '' !== $body_font ) {
         $css .= 'body,.lunara-front-page,.lunara-archive-page{font-family:' . $body_font . ';}';
