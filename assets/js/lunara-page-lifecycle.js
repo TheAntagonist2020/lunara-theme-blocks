@@ -135,10 +135,10 @@
      * later. The change between two pages would show that start. So the page goes to its place at once.
      */
     var place = null;
-    function again() { if (place !== null && Math.abs(window.scrollY - place) > 1) window.scrollTo({ top: place, behavior: 'instant' }); }
+    function again() { if (window.lunaraWay !== 'plain' && place !== null && Math.abs(window.scrollY - place) > 1) window.scrollTo({ top: place, behavior: 'instant' }); }
     window.addEventListener('pagehide', function () { place = window.scrollY; });
     window.addEventListener('pageshow', again);
-    window.addEventListener('pagereveal', again);
+    window.addEventListener('pagereveal', function (event) { again(); if (window.lunaraWay === 'skip' && event.viewTransition) event.viewTransition.skipTransition(); });
     function start() { app.mount(document.querySelector('#main'), { reason: 'initial', initial: true }); }
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, { once: true });
     else start();
