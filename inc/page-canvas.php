@@ -264,9 +264,10 @@ function lunara_page_canvas_missing_h1( $html, $title ) {
  *
  * @param int    $post_id Page ID.
  * @param string $class   The page's own layout class.
+ * @param string $after   Markup of the page itself that stands after its blocks, in the same layout. No editor can move or delete it.
  * @return string
  */
-function lunara_render_page_canvas( $post_id, $class ) {
+function lunara_render_page_canvas( $post_id, $class, $after = '' ) {
 	if ( post_password_required( $post_id ) ) {
 		$html = '<div class="lunara-canvas-copy entry-content">' . get_the_password_form( $post_id ) . '</div>';
 	} else {
@@ -274,7 +275,7 @@ function lunara_render_page_canvas( $post_id, $class ) {
 	}
 
 	return '<div class="' . esc_attr( trim( $class . ' lunara-page-canvas' ) ) . '">'
-		. lunara_page_canvas_missing_h1( $html, get_the_title( $post_id ) ) . $html . '</div>';
+		. lunara_page_canvas_missing_h1( $html, get_the_title( $post_id ) ) . $html . $after . '</div>';
 }
 
 /* --------------------------------------------- Reviews and Journal archives ---- */
