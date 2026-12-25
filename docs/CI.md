@@ -43,7 +43,7 @@ the old and new paths are considered: moving runtime code into `docs/` still
 requires full CI. Deleting or renaming documentation within the allowed scope
 remains documentation-only.
 
-## The Oscars pages on an iPhone
+## The Oscars pages and the Journal on an iPhone
 
 **iPhone Safari** (Actions, iPhone Safari, Run workflow) starts a simulated
 iPhone on a Mac of GitHub and uses the Oscars pages in its real Safari, with
@@ -51,7 +51,9 @@ real taps and the real keyboard. It types names and takes the match, slides a
 finger along the Wall, taps Pause in The Race while new rows come into view,
 moves the slider, and answers a question of Beat the Academy. On the wall of the
 predictions (`/oscar-picks/`) it opens a call, goes from call to call with a
-finger, and takes the ways back.
+finger, and takes the ways back. In the headlines of the Journal (`/journal/`,
+and their list on `/`) it reads with a finger, opens an article, comes back to
+the same place, follows a story, and types in the search.
 
 Start it before a release of the Oscars Ledger, with the name of the plugin
 branch: it shows the live content with the files of that branch. Without a

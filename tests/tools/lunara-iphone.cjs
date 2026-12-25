@@ -1,5 +1,5 @@
 'use strict';
-// Uses the live Oscars pages in the real Safari of a simulated iPhone, with real taps and the real
+// Uses the live Oscars pages and the Journal in the real Safari of a simulated iPhone, with real taps and the real
 // keyboard, and keeps pictures and a report. With the folder of a plugin branch it shows the live
 // content with the files of that branch, before their release. It needs a Mac with Xcode (docs/CI.md).
 //   node tests/tools/lunara-iphone.cjs [folder of the plugin]
@@ -44,9 +44,9 @@ function hand(run, glass) {
         return place(node);
     };
     const touch = spot => glass.order(`tap ${spot.x} ${spot.y + glass.top}`);
-    /** Finds the place of the page on the glass: a tap on the title says where it came down. */
+    /** Finds the place of the page on the glass: a tap on the title, or on a picture, says where it came down. */
     const level = async () => {
-        const spot = await rest(await element('h1'));
+        const spot = await rest(await until('a place without a link', 'return Array.from(document.querySelectorAll("h1, main figure")).find(node => node.checkVisibility() && node.offsetWidth > 40 && !node.closest("a"))'));
         await run('window.lunaraLevel = null; addEventListener("pointerdown", event => { window.lunaraLevel = { y: Math.round(event.clientY - visualViewport.offsetTop) }; }, { capture: true, once: true })');
         await touch(spot);
         glass.top += spot.y - (await until('the finger on the page', 'return window.lunaraLevel')).y;
@@ -93,8 +93,8 @@ const keyboard = 'return visualViewport.height < innerHeight - 120';
 /** The keys of the keyboard on the glass of a phone that is 402 wide. */
 const keys = Object.fromEntries([['qwertyuiop', 23, 612], ['asdfghjkl', 42, 666], ['zxcvbnm', 82, 719]].flatMap(([row, x, y]) => Array.from(row, (key, n) => [key, { x: Math.round(x + n * 39.4), y }])));
 
-/** A visitor types a name and takes a match, with the keyboard of the phone on the screen. */
-async function choose(phone, field, typed, name) {
+/** A visitor types in a field, with the keyboard of the phone on the screen. The answer says if the keyboard came. */
+async function write(phone, field, typed) {
     await phone.tap(field);
     await phone.until('the focus in the field', 'return document.activeElement === document.querySelector(arguments[0])', field);
     let open = false;
@@ -116,6 +116,12 @@ async function choose(phone, field, typed, name) {
     } else {
         await phone.run('const field = document.querySelector(arguments[0]); field.value = arguments[1]; field.dispatchEvent(new Event("input", { bubbles: true }))', field, typed);
     }
+    return open;
+}
+
+/** A visitor types a name and takes a match. */
+async function choose(phone, field, typed, name) {
+    let open = await write(phone, field, typed);
     const match = await phone.until(`the match "${name}"`, 'return Array.from(document.querySelectorAll("[role=option]")).find(node => node.checkVisibility() && node.innerText.includes(arguments[0]))', name);
     await wait(900);
     const room = await phone.run(`const eye = visualViewport, start = document.documentElement.getBoundingClientRect().top + eye.pageTop;
@@ -234,8 +240,100 @@ async function calls(phone) {
     await phone.picture('back');
 }
 
+/**
+ * The Journal, and its list on Home: a finger reads the headlines, opens one and comes back. On the page of
+ * the Journal it also follows a story, and types in the search.
+ */
+async function headlines(phone) {
+    // What stands in the middle of the screen: the headline that is bright, or the title of a page, and its picture.
+    const look = `const box = node => { const { left, top, right, bottom } = node.getBoundingClientRect(); return [left, top, right, bottom].map(Math.round); };
+        const list = Array.from(document.querySelectorAll('.lunara-headlines:not(.is-index)')).find(node => { const [, top, , bottom] = box(node); return top < innerHeight / 2 && bottom > innerHeight / 2; });
+        const words = list && (list.querySelector('.lunara-headlines-line.is-on') || list.querySelector('h1')), shot = list && list.querySelector('.lunara-headlines-picture.is-on'), image = shot && shot.querySelector('img');
+        return words && shot && { path: location.pathname + location.search, page: Math.round(scrollY), words: words.innerText.replace(/\\s+/g, ' ').slice(0, 60), at: box(words), picture: box(shot), there: !image || Boolean(image.complete && image.naturalWidth),
+            glass: [document.documentElement.clientWidth, innerHeight], sideways: document.documentElement.scrollWidth - document.documentElement.clientWidth, lent: document.querySelectorAll('[style*="view-transition-name"]').length };`;
+    const reads = async what => {
+        await wait(2000);
+        const now = await phone.until(what, look);
+        phone.say(`${what}: ${JSON.stringify(now)}`);
+        if (!now.there) phone.fault(`${what}: the picture is not there`);
+        if (now.picture[0] > 0 || now.picture[2] < now.glass[0]) phone.fault(`${what}: the picture does not go from side to side`);
+        if (now.at[3] < now.picture[3] || now.at[1] > now.glass[1]) phone.fault(`${what}: the words are not on the screen`);
+        if (now.sideways) phone.fault(`${now.path} is ${now.sideways} too wide`);
+        if (now.lent) phone.fault(`after ${what} a picture is still in the change`);
+        return now;
+    };
+    /** Waits for a page. Without it, the tour goes on there by its address. */
+    const comes = async (what, path) => {
+        const open = 'return document.readyState === "complete" && location.pathname + location.search === arguments[0]';
+        await phone.until(what, open, path).catch(async () => {
+            phone.fault(`${what} does not open ${path}, but ${await phone.run('return location.pathname + location.search')}`);
+            await phone.run('location.href = arguments[0]', path).catch(() => {});
+            await phone.until(path, open, path);
+        });
+    };
+    const start = await phone.run('return location.pathname + location.search'), up = () => phone.slide({ x: 200, y: 600 }, { x: 204, y: 400 }, 0.3); // The finger rests at the end, so the page stops there.
+    const link = async selector => {
+        const node = await phone.element(selector), spot = await phone.rest(node);
+        return { spot, path: await phone.run('const { pathname, search } = new URL(arguments[0].href); return pathname + search', node) };
+    };
+    const back = async () => { await phone.run('history.back()').catch(() => {}); await comes('the way back', start); };
+
+    await phone.run('document.querySelector(".lunara-headlines").scrollIntoView({ block: "start", behavior: "instant" })');
+    for (let turn = 1; turn < 4; turn++) {
+        await up();
+        await reads('a finger that moves up, ' + turn);
+        await phone.picture('read-' + turn);
+    }
+    const bright = await link('.lunara-headlines-line.is-on a'), before = await phone.run(look);
+    await phone.touch(bright.spot);
+    await comes('a tap on a headline', bright.path);
+    const article = await reads('the article');
+    await phone.picture('article');
+    if (article.page) phone.fault(`the article opens ${article.page} below its start`);
+    await phone.run('document.querySelector(".lunara-headlines.is-end").scrollIntoView({ block: "start", behavior: "instant" })');
+    await up();
+    await reads('the end of the article');
+    await phone.picture('end');
+    await back();
+    const after = await reads('the way back');
+    if (after.words !== before.words || Math.abs(after.page - before.page) > 4) phone.fault(`the way back comes to "${after.words}" at ${after.page}, not to "${before.words}" at ${before.page}`);
+    if (!await phone.run('return Boolean(document.querySelector(".lunara-index-names"))')) return;
+
+    const name = await link('.lunara-index-names a');
+    await phone.picture('names');
+    await phone.touch(name.spot);
+    await comes('a tap on a story', name.path);
+    await reads('the story');
+    await phone.picture('story');
+    await up();
+    await reads('a finger that moves up in the story');
+    await back();
+
+    const field = '.lunara-index-search input', typed = 'nolan', matches = '.lunara-index-month li a';
+    await write(phone, field, typed);
+    await wait(1000);
+    const seen = `const eye = visualViewport, top = document.documentElement.getBoundingClientRect().top + eye.pageTop, all = Array.from(document.querySelectorAll(arguments[1])).filter(node => node.checkVisibility()).map(node => node.getBoundingClientRect());
+        return { typed: document.querySelector(arguments[0]).value, field: Math.round(document.querySelector(arguments[0]).getBoundingClientRect().top - top), all: all.length, seen: all.filter(box => box.top >= top && box.bottom <= top + eye.height).length, free: Math.round(eye.height) };`;
+    const found = await phone.run(seen, field, matches);
+    phone.say(`the search: ${JSON.stringify(found)}`);
+    await phone.picture('search');
+    if (found.field < 0 || found.field > found.free) phone.fault('the field is not on the screen while a reader types');
+    if (!found.seen) phone.fault('no match stands above the keyboard');
+    const match = await link(matches);
+    await phone.touch(match.spot);
+    await comes('a tap on a match', match.path);
+    await reads('the article of the match');
+    await back();
+    await wait(1500);
+    const again = await phone.run(seen, field, matches);
+    if (again.typed !== found.typed || again.all !== found.all) phone.fault(`the way back to the search has ${again.all} matches for "${again.typed}", not ${found.all} for "${found.typed}"`);
+    await phone.picture('search-again');
+}
+
 /** What a visitor does on each page. */
 const tours = {
+    '/journal/': headlines,
+    '/': headlines,
     '/oscar-picks/': calls,
     '/oscars/race/': async phone => {
         const year = 'return document.querySelector("[data-llv-year]").innerText.trim()';
@@ -505,8 +603,9 @@ async function openPhone({ plugin, out }) {
         if (process.env.LUNARA_PRINT === 'true') console.log(`::group::${what}.jpg as text\n${fs.readFileSync(file + '.jpg').toString('base64')}\n::endgroup::`);
     };
     // A phone that has just started works on many other things, and Safari shows a tip the first time.
+    // A busy Mac needs up to 7 minutes until it is calm. Before that a page can take longer than a minute.
     await show(server.url + '/oscars/race/?v=1');
-    for (let turn = 0; turn < 20 && (turn < 3 || os.loadavg()[0] > os.cpus().length * 1.5); turn++) await wait(10000);
+    for (let turn = 0; turn < 42 && (turn < 3 || os.loadavg()[0] > os.cpus().length * 1.5); turn++) await wait(10000);
     console.log('The phone is ready. Load: ' + os.loadavg().map(value => value.toFixed(1)).join(', '));
     return { name, runtime, server, device: { show, picture, order: finger.order, top: 62 }, close: async () => { await finger.stop(); server.close(); } };
 }
