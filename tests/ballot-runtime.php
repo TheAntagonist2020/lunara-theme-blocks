@@ -438,7 +438,10 @@ same( array_column( $races['best-picture']['names'], 'key' ), array( 'tt1000001'
 same( $races['best-director']['names'][2], array( 'film' => 'Lantern Story', 'tt' => 'tt1000003', 'person' => 'Iris Vale and Omar Reed', 'id' => 'tt1000003', 'key' => 'tt1000003:iris-vale-and-omar-reed' ), 'Two people stand for one film' );
 same( array( count( $races['best-sound']['names'] ), end( $races['best-sound']['names'] )['key'] ), array( 4, 'low-candle:nora-bell' ), 'Before the nominations a call joins its race' );
 same( $races['best-sound']['pick']['note'], 'Low Candle is the call of the desk – today.', 'The words of the call, without its markup' );
-same( ask( 'note', '<p>The film\'s "quiet" rooms -- and its sea.</p>' ), 'The film’s “quiet” rooms — and its sea.', 'Its marks are those of a book, also when the editor typed others' );
+foreach ( array( 'The film\'s "quiet" rooms -- and its sea.', 'The film&#039;s &quot;quiet&quot; rooms &#8212; and its sea.', 'The film&rsquo;s “quiet” rooms &mdash; and its sea.' ) as $words ) {
+	same( ask( 'note', "<p>{$words}</p>" ), 'The film’s “quiet” rooms — and its sea.', 'Its marks are those of a book, however the text keeps them: ' . $words );
+}
+same( ask( 'note', '<p>Black &amp; white, 4 &lt; 5.</p>' ), 'Black & white, 4 < 5.', 'A sign that is no mark stays as it is' );
 same( array( ask( 'calls' )['best-picture'], ask_with( array( 'date' => '2026-08-05 20:17:18' ), 'calls' )['best-picture'] ), array( array( 12, 13, 11 ), array( 12, 11, 13 ) ), 'Of equal calls the newest is first, and calls of one moment stand as they were written' );
 $whole = 'The first sentence of this call says why the film is the one to beat this year. The second one has a number in it, 1.5, and it ends with a word in quotes, “home.”';
 $one   = 'J. J. Vale made a film of one sentence that goes on and on, ' . str_repeat( 'and on, ', 20 ) . 'until it ends.';
