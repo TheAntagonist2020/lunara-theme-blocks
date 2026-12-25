@@ -113,10 +113,10 @@ advancing. Winners come from the Academy records, not a manual story list.
 These winner controls belong to the Portal; there is no separate Home Winners
 editor. Homepage Picks and Facts remain separate authored placements.
 
-**Oscars → Ledger layouts** controls shared ceremony, category, film and person
-dossier presentation, including preset packages, emphasis and dimensions.
-Preview the representative **Ceremony**, **Category**, **Film** and **Person**
-pages before Apply. A preset changes the candidate, which you can fine-tune.
+**Oscars → Ledger layouts** controls shared category, film and person dossier
+presentation, including preset packages, emphasis and dimensions. The page of a
+ceremony has a layout of its own and no settings here. Preview the representative
+**Category**, **Film** and **Person** pages before Apply. A preset changes the candidate, which you can fine-tune.
 Use **Awards Tracker**, **Poster Library**, **Person Portrait Queue** and
 **Ceremony Write-Ups** for Academy records and artwork. These layout controls change
 their presentation, leaving category identities and records intact.

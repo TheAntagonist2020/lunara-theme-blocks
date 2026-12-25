@@ -1176,6 +1176,10 @@ if ( ! function_exists( 'lunara_site_studio_mod_surface_restore_revision' ) ) {
 		if ( 'review-single' === $surface && is_array( $target ) && isset( $target['mods'] ) && is_array( $target['mods'] ) ) {
 			unset( $target['mods']['lunara_review_single_density'] );
 		}
+		// Oscars revisions from before Oscars Ledger 2.13.0 also hold three settings of the former ceremony page.
+		if ( 'oscars-ledger' === $surface && is_array( $target ) && isset( $target['mods'] ) && is_array( $target['mods'] ) ) {
+			unset( $target['mods']['lunara_oscars_ceremony_rhythm'], $target['mods']['lunara_oscars_major_race_prominence'], $target['mods']['lunara_oscars_writeup_prominence'] );
+		}
 		if ( is_wp_error( $target ) || ! is_array( $target ) || array( 'mods' ) !== array_keys( $target ) || ! lunara_site_studio_valid_mod_snapshot( $target['mods'], $keys ) ) {
 			return is_wp_error( $target ) ? $target : new WP_Error( 'site_studio_revision_invalid', __( 'The selected revision is invalid.', 'lunara-film' ) );
 		}

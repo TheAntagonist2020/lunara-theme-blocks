@@ -17,13 +17,13 @@ function lunara_site_studio_oscars_ledger_spec() {
 function lunara_site_studio_oscars_ledger_state_schema() { return lunara_site_studio_mod_surface_schema( lunara_site_studio_oscars_ledger_spec() ); }
 function lunara_site_studio_oscars_ledger_read_state() { return lunara_site_studio_mod_surface_read_state( lunara_site_studio_oscars_ledger_spec() ); }
 function lunara_site_studio_oscars_ledger_validate_state( $candidate ) { return lunara_site_studio_mod_surface_validate_state( $candidate, lunara_site_studio_oscars_ledger_spec(), 'site_studio_oscars_ledger' ); }
-function lunara_site_studio_oscars_ledger_save_state( $candidate ) { return lunara_site_studio_mod_surface_save_state( $candidate, 'oscars-ledger', lunara_site_studio_oscars_ledger_spec(), array( 'ceremony', 'category', 'title', 'person' ), 'site_studio_oscars_ledger' ); }
+function lunara_site_studio_oscars_ledger_save_state( $candidate ) { return lunara_site_studio_mod_surface_save_state( $candidate, 'oscars-ledger', lunara_site_studio_oscars_ledger_spec(), array( 'category', 'title', 'person' ), 'site_studio_oscars_ledger' ); }
 function lunara_site_studio_oscars_ledger_restore_revision( $id ) { return lunara_site_studio_mod_surface_restore_revision( $id, 'oscars-ledger', lunara_site_studio_oscars_ledger_spec(), 'site_studio_oscars_ledger' ); }
 function lunara_site_studio_oscars_ledger_adapter() { return new Lunara_Site_Studio_Theme_Adapter( 'oscars-ledger', 'theme:oscars-ledger-presentation', array( 'read' => 'lunara_site_studio_oscars_ledger_read_state', 'validate' => 'lunara_site_studio_oscars_ledger_validate_state', 'save' => 'lunara_site_studio_oscars_ledger_save_state', 'restore' => 'lunara_site_studio_oscars_ledger_restore_revision' ) ); }
 
 /** Fixed public examples, never an editor-supplied URL. Tokens retain canonical ceremony scope. */
 function lunara_site_studio_oscars_ledger_preview_routes() {
-    return array( 'ceremony' => '/oscars/ceremony/98/', 'category' => '/oscars/category/best-picture/', 'film' => '/oscars/title/tt30144839/', 'person' => '/oscars/name/nm0000759/' );
+    return array( 'category' => '/oscars/category/best-picture/', 'film' => '/oscars/title/tt30144839/', 'person' => '/oscars/name/nm0000759/' );
 }
 function lunara_site_studio_oscars_ledger_preview_request_path() {
     foreach ( lunara_site_studio_oscars_ledger_preview_routes() as $route ) {
@@ -42,16 +42,16 @@ function lunara_site_studio_oscars_ledger_packages() {
 }
 add_filter( 'lunara_site_studio_surfaces', static function ( $surfaces ) {
     if ( isset( $surfaces['oscars-ledger'] ) ) {
-        $surfaces['oscars-ledger'] = array_merge( $surfaces['oscars-ledger'], array( 'classic_url' => 'admin.php?page=lunara-site-studio&surface=oscars-ledger', 'supports_preview' => true, 'preview_route' => '/oscars/ceremony/98/', 'preview_query_arg' => 'lunara_oscars_ledger_preview', 'preview_params' => array(), 'adapter_factory' => 'lunara_site_studio_oscars_ledger_adapter', 'state_schema_callback' => 'lunara_site_studio_oscars_ledger_state_schema' ) );
+        $surfaces['oscars-ledger'] = array_merge( $surfaces['oscars-ledger'], array( 'classic_url' => 'admin.php?page=lunara-site-studio&surface=oscars-ledger', 'supports_preview' => true, 'preview_route' => '/oscars/category/best-picture/', 'preview_query_arg' => 'lunara_oscars_ledger_preview', 'preview_params' => array(), 'adapter_factory' => 'lunara_site_studio_oscars_ledger_adapter', 'state_schema_callback' => 'lunara_site_studio_oscars_ledger_state_schema' ) );
     }
     return $surfaces;
 } );
 function lunara_site_studio_render_oscars_ledger_inspector( $state, $revisions, $classic_url = '' ) {
     $spec = lunara_site_studio_oscars_ledger_spec();
-    echo '<p>' . esc_html__( 'These settings apply across Academy pages. Preview a representative Ceremony, Category, Film or Person before Apply.', 'lunara-film' ) . '</p><div data-ledger-preview-targets>';
-    foreach ( array( 'ceremony' => 'Ceremony', 'category' => 'Category', 'film' => 'Film', 'person' => 'Person' ) as $key => $label ) { echo '<button type="button" class="button" data-ledger-preview-route="' . esc_attr( $key ) . '">' . esc_html( $label ) . '</button> '; }
+    echo '<p>' . esc_html__( 'These settings apply to the category, film and person pages of the Oscars database. Preview one of each before Apply. The page of a ceremony has a layout of its own.', 'lunara-film' ) . '</p><div data-ledger-preview-targets>';
+    foreach ( array( 'category' => 'Category', 'film' => 'Film', 'person' => 'Person' ) as $key => $label ) { echo '<button type="button" class="button" data-ledger-preview-route="' . esc_attr( $key ) . '">' . esc_html( $label ) . '</button> '; }
     echo '</div><div data-ledger-packages="' . esc_attr( wp_json_encode( lunara_site_studio_oscars_ledger_packages() ) ) . '">';
-    lunara_site_studio_render_details_open( 'presentation', __( 'Dossier presentation', 'lunara-film' ), true, array( 'ceremony', 'category', 'title', 'person' ) );
+    lunara_site_studio_render_details_open( 'presentation', __( 'Dossier presentation', 'lunara-film' ), true, array( 'category', 'title', 'person' ) );
     foreach ( $spec['presentation'] as $field => $definition ) { lunara_site_studio_render_control( 'presentation.' . $field, $state['presentation'][ $field ], $definition ); }
     lunara_site_studio_render_details_close();
     echo '</div>';

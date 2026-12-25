@@ -286,10 +286,8 @@ function lunara_test_serialize_declarations( $declarations ) {
 
 $saved_mods = array(
 	'lunara_oscars_dossier_density'           => 'dense',
-	'lunara_oscars_major_race_prominence'     => 'feature',
 	'lunara_oscars_profile_scale'             => 'cinematic',
 	'lunara_oscars_profile_media_treatment'   => 'archival-fit',
-	'lunara_oscars_writeup_prominence'        => 'compact',
 	'lunara_oscars_related_reviews_treatment' => 'compact-rail',
 	'lunara_oscars_title_image_focus'         => 'center-top',
 	'lunara_oscars_dossier_section_gap'       => 64,
@@ -315,7 +313,7 @@ $vars_serialized = lunara_test_serialize_declarations( $vars_map );
 $em_serialized   = lunara_test_serialize_declarations( $em_map );
 
 $record_check( 'anonymous-vars-and-1002-value-identical', '' !== $vars_serialized && $vars_serialized === $em_serialized, array( 'priority6' => $vars_serialized, 'priority1002' => $em_serialized ) );
-$record_check( 'sixteen-shared-custom-properties', 16 === count( $vars_map ) && 16 === count( $em_map ) );
+$record_check( 'fourteen-shared-custom-properties', 14 === count( $vars_map ) && 14 === count( $em_map ) );
 $record_check( 'saved-values-reach-both-blocks', '64px' === ( $vars_map['--lunara-oscars-dossier-section-gap'] ?? null ) && '.88' === ( $em_map['--lunara-oscars-dossier-density-scale'] ?? null ) );
 
 // An admin preset preview shifts ONLY the preview-aware 1002 emitter; the

@@ -3,8 +3,8 @@
  * Oscars ledger route first-paint geometry and Dossier variable assembly.
  *
  * The plugin-owned ledger routes (ceremony/category/title/person/company —
- * every `body.aat-shell-page` request) paint from three plugin stylesheets
- * (aat-styles → aat-ceremony-dossier → aat-hub-polish) that an optimizer may
+ * every `body.aat-shell-page` request) paint from plugin stylesheets
+ * (aat-styles → aat-hub-polish) that an optimizer may
  * defer, plus the theme's inline priority-1002 Dossier emitter that cannot be
  * deferred. This module owns the two synchronous theme layers that close that
  * gap on ledger routes:
@@ -113,8 +113,8 @@ if ( ! function_exists( 'lunara_oscars_ledger_variable_css' ) ) {
 	 * same defaults the priority-1002 emitter uses.
 	 *
 	 * @param array<string,mixed> $values Resolved raw control values:
-	 *     density, major_race_prominence, profile_scale,
-	 *     profile_media_treatment, writeup_prominence,
+	 *     density, profile_scale,
+	 *     profile_media_treatment,
 	 *     related_reviews_treatment, title_image_focus (select slugs);
 	 *     section_gap, card_min, profile_media_width, profile_media_height,
 	 *     related_reviews_count (bounded integers).
@@ -131,10 +131,8 @@ if ( ! function_exists( 'lunara_oscars_ledger_variable_css' ) ) {
 		};
 
 		$density                   = $select( 'density', 'balanced' );
-		$major_race_prominence     = $select( 'major_race_prominence', 'standard' );
 		$profile_scale             = $select( 'profile_scale', 'standard' );
 		$profile_media_treatment   = $select( 'profile_media_treatment', 'poster-frame' );
-		$writeup_prominence        = $select( 'writeup_prominence', 'inline' );
 		$related_reviews_treatment = $select( 'related_reviews_treatment', 'standard-grid' );
 		$title_image_focus         = $select( 'title_image_focus', 'center-center' );
 
@@ -163,16 +161,6 @@ if ( ! function_exists( 'lunara_oscars_ledger_variable_css' ) ) {
 			'poster-frame'   => '2 / 3',
 			'cinematic-crop' => '4 / 5',
 			'archival-fit'   => '2 / 3',
-		);
-		$writeup_max_map   = array(
-			'inline'  => '880px',
-			'feature' => '1020px',
-			'compact' => '760px',
-		);
-		$race_gap_map      = array(
-			'standard' => '18px',
-			'feature'  => '22px',
-			'compact'  => '12px',
 		);
 		$related_review_min_map = array(
 			'standard-grid' => '280px',
@@ -203,8 +191,6 @@ if ( ! function_exists( 'lunara_oscars_ledger_variable_css' ) ) {
 			'--lunara-oscars-profile-media-height'         => $number( 'profile_media_height', 500 ) . 'px',
 			'--lunara-oscars-profile-media-fit'            => isset( $profile_media_fit_map[ $profile_media_treatment ] ) ? $profile_media_fit_map[ $profile_media_treatment ] : 'cover',
 			'--lunara-oscars-profile-media-aspect'         => isset( $profile_media_aspect_map[ $profile_media_treatment ] ) ? $profile_media_aspect_map[ $profile_media_treatment ] : '2 / 3',
-			'--lunara-oscars-writeup-max'                  => isset( $writeup_max_map[ $writeup_prominence ] ) ? $writeup_max_map[ $writeup_prominence ] : '880px',
-			'--lunara-oscars-major-race-gap'               => isset( $race_gap_map[ $major_race_prominence ] ) ? $race_gap_map[ $major_race_prominence ] : '18px',
 			'--lunara-oscars-related-review-min'           => isset( $related_review_min_map[ $related_reviews_treatment ] ) ? $related_review_min_map[ $related_reviews_treatment ] : '280px',
 			'--lunara-oscars-related-review-media-aspect'  => isset( $related_media_aspect_map[ $related_reviews_treatment ] ) ? $related_media_aspect_map[ $related_reviews_treatment ] : '16 / 10',
 			'--lunara-oscars-related-review-count'         => (string) $number( 'related_reviews_count', 6 ),
@@ -226,9 +212,9 @@ if ( ! function_exists( 'lunara_oscars_ledger_critical_css' ) ) {
 	 *
 	 * Reserves only what the deferred stylesheets would otherwise leave
 	 * unpainted: container width/padding, the hub header grid, the
-	 * hub/winner-circle/crossroads/profile grid columns, and the entity and
-	 * ceremony centered identity stacks. The shell owns page framing and the hub
-	 * header; the Ledger owns profile and ceremony composition. This seed mirrors
+	 * hub/winner-circle/crossroads/profile grid columns, and the entity
+	 * and category centered identity stacks. The shell owns page framing and the hub
+	 * header; the Ledger owns profile and category composition. This seed mirrors
 	 * those owners rather than reinstating the retired shell layout overrides.
 	 * Grid columns and gaps consume the `--lunara-oscars-dossier-*` variables
 	 * (printed one wp_head priority earlier) exactly as the priority-1002
@@ -255,15 +241,9 @@ body.aat-shell-page .aat-profile-file{display:grid;gap:var(--lunara-oscars-dossi
 body.aat-shell-page .aat-entity-hero{align-items:start;display:grid;gap:clamp(20px,3vw,36px);grid-template-columns:minmax(0,1fr);justify-items:center;text-align:center;margin:0;padding:0}
 body.aat-shell-page .aat-entity-hero.is-meta-only,
 body.aat-shell-page .aat-entity-hero.is-no-poster{grid-template-columns:minmax(0,1fr)}
-body.aat-shell-page .aat-profile-file .aat-stats-bar.aat-entity-stats,
-body.aat-shell-page .aat-ceremony-dossier .aat-stats-bar.aat-entity-stats{display:none}
-body.aat-shell-page .aat-ceremony-dossier{display:grid;gap:var(--lunara-oscars-dossier-section-gap,28px);min-width:0}
-body.aat-shell-page .aat-dossier-hero,
-body.aat-shell-page .aat-ceremony-dossier-hero{align-items:start;display:grid;gap:clamp(22px,4vw,48px);grid-template-columns:minmax(0,1fr);justify-items:center;text-align:center;padding:8px 0 0}
+body.aat-shell-page .aat-profile-file .aat-stats-bar.aat-entity-stats{display:none}
+body.aat-shell-page .aat-dossier-hero{align-items:start;display:grid;gap:clamp(22px,4vw,48px);grid-template-columns:minmax(0,1fr);justify-items:center;text-align:center;padding:8px 0 0}
 body.aat-shell-page .aat-profile-file .aat-entity-poster-wrap{margin-inline:auto}
-@media (max-width:980px){
-body.aat-shell-page .aat-ceremony-dossier-hero{grid-template-columns:minmax(0,1fr)}
-}
 @media (max-width:900px){
 body.aat-shell-page .aat-hub-header{grid-template-columns:1fr}
 body.aat-shell-page .aat-entity-hero{gap:20px;grid-template-columns:minmax(0,1fr)}
@@ -273,10 +253,8 @@ body.aat-shell-page .aat-profile-file .aat-entity-poster-wrap{margin-inline:auto
 body.aat-shell-page .aat-profile-file .aat-entity-hero{padding:16px 0}
 }
 @media (max-width:640px){
-body.aat-shell-page .aat-category-dossier,
-body.aat-shell-page .aat-ceremony-dossier{box-sizing:border-box;padding-inline:8px}
-body.aat-shell-page .aat-dossier-hero,
-body.aat-shell-page .aat-ceremony-dossier-hero{padding:0}
+body.aat-shell-page .aat-category-dossier{box-sizing:border-box;padding-inline:8px}
+body.aat-shell-page .aat-dossier-hero{padding:0}
 }
 @media (max-width:560px){
 body.aat-shell-page .aat-container{padding:16px}

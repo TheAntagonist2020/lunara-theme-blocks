@@ -684,7 +684,7 @@ function lunara_frontend_is_oscars_ledger_route() {
  *
  * Priority 112 places it after the plugin's default-priority enqueues and the
  * theme's other route sheets; depending on aat-styles makes WordPress print
- * it after aat-styles → aat-ceremony-dossier → aat-hub-polish. When the
+ * it after aat-styles → aat-hub-polish. When the
  * plugin (or an older build without the route styles) is absent the
  * dependency falls back to the theme shell — and the route detector already
  * returns false without the aat_* query vars, so this is belt and braces.
@@ -876,10 +876,8 @@ add_action( 'wp_head', 'lunara_output_oscars_portal_critical_css', 7 );
 function lunara_get_oscars_dossier_saved_control_values() {
     return array(
         'density'                   => lunara_get_oscars_dossier_studio_select_value( array(), 'lunara_oscars_dossier_density', 'balanced', array( 'balanced', 'dense', 'showcase' ) ),
-        'major_race_prominence'     => lunara_get_oscars_dossier_studio_select_value( array(), 'lunara_oscars_major_race_prominence', 'standard', array( 'standard', 'feature', 'compact' ) ),
         'profile_scale'             => lunara_get_oscars_dossier_studio_select_value( array(), 'lunara_oscars_profile_scale', 'standard', array( 'standard', 'cinematic', 'compact' ) ),
         'profile_media_treatment'   => lunara_get_oscars_dossier_studio_select_value( array(), 'lunara_oscars_profile_media_treatment', 'poster-frame', array( 'poster-frame', 'cinematic-crop', 'archival-fit' ) ),
-        'writeup_prominence'        => lunara_get_oscars_dossier_studio_select_value( array(), 'lunara_oscars_writeup_prominence', 'inline', array( 'inline', 'feature', 'compact' ) ),
         'related_reviews_treatment' => lunara_get_oscars_dossier_studio_select_value( array(), 'lunara_oscars_related_reviews_treatment', 'standard-grid', array( 'standard-grid', 'compact-rail', 'feature-strip' ) ),
         'title_image_focus'         => lunara_get_oscars_dossier_studio_select_value( array(), 'lunara_oscars_title_image_focus', 'center-center', array( 'center-center', 'center-top', 'center-bottom', 'left-center', 'right-center' ) ),
         'section_gap'               => lunara_get_oscars_dossier_studio_number_value( array(), 'lunara_oscars_dossier_section_gap', 48, 24, 96 ),
@@ -4673,18 +4671,6 @@ function lunara_output_oscars_dossier_studio_css() {
         'balanced',
         array( 'balanced', 'dense', 'showcase' )
     );
-    $ceremony_rhythm = lunara_get_oscars_dossier_studio_select_value(
-        $preview_values,
-        'lunara_oscars_ceremony_rhythm',
-        'balanced',
-        array( 'balanced', 'editorial', 'ledger' )
-    );
-    $major_race_prominence = lunara_get_oscars_dossier_studio_select_value(
-        $preview_values,
-        'lunara_oscars_major_race_prominence',
-        'standard',
-        array( 'standard', 'feature', 'compact' )
-    );
     $profile_scale = lunara_get_oscars_dossier_studio_select_value(
         $preview_values,
         'lunara_oscars_profile_scale',
@@ -4696,12 +4682,6 @@ function lunara_output_oscars_dossier_studio_css() {
         'lunara_oscars_profile_media_treatment',
         'poster-frame',
         array( 'poster-frame', 'cinematic-crop', 'archival-fit' )
-    );
-    $writeup_prominence = lunara_get_oscars_dossier_studio_select_value(
-        $preview_values,
-        'lunara_oscars_writeup_prominence',
-        'inline',
-        array( 'inline', 'feature', 'compact' )
     );
     $related_reviews_treatment = lunara_get_oscars_dossier_studio_select_value(
         $preview_values,
@@ -4719,7 +4699,7 @@ function lunara_output_oscars_dossier_studio_css() {
         $preview_values,
         'lunara_oscars_dossier_preset',
         'historical-dossier',
-        array( 'historical-dossier', 'ceremony-feature', 'compact-ledger', 'profile-spotlight' )
+        array( 'historical-dossier', 'compact-ledger', 'profile-spotlight' )
     );
 
     $section_gap = lunara_get_oscars_dossier_studio_number_value( $preview_values, 'lunara_oscars_dossier_section_gap', 48, 24, 96 );
@@ -4753,16 +4733,6 @@ function lunara_output_oscars_dossier_studio_css() {
         'cinematic-crop' => '4 / 5',
         'archival-fit'   => '2 / 3',
     );
-    $writeup_max_map   = array(
-        'inline'  => '880px',
-        'feature' => '1020px',
-        'compact' => '760px',
-    );
-    $race_gap_map      = array(
-        'standard' => '18px',
-        'feature'  => '22px',
-        'compact'  => '12px',
-    );
     $related_review_min_map = array(
         'standard-grid' => '280px',
         'compact-rail'  => '220px',
@@ -4787,8 +4757,6 @@ function lunara_output_oscars_dossier_studio_css() {
     $profile_media_scale_max = isset( $profile_media_map[ $profile_scale ] ) ? $profile_media_map[ $profile_scale ] : '340px';
     $profile_media_fit = isset( $profile_media_fit_map[ $profile_media_treatment ] ) ? $profile_media_fit_map[ $profile_media_treatment ] : 'cover';
     $profile_media_aspect = isset( $profile_media_aspect_map[ $profile_media_treatment ] ) ? $profile_media_aspect_map[ $profile_media_treatment ] : '2 / 3';
-    $writeup_max       = isset( $writeup_max_map[ $writeup_prominence ] ) ? $writeup_max_map[ $writeup_prominence ] : '880px';
-    $race_gap          = isset( $race_gap_map[ $major_race_prominence ] ) ? $race_gap_map[ $major_race_prominence ] : '18px';
     $related_review_min = isset( $related_review_min_map[ $related_reviews_treatment ] ) ? $related_review_min_map[ $related_reviews_treatment ] : '280px';
     $related_media_aspect = isset( $related_media_aspect_map[ $related_reviews_treatment ] ) ? $related_media_aspect_map[ $related_reviews_treatment ] : '16 / 10';
     $image_focus       = isset( $image_focus_map[ $title_image_focus ] ) ? $image_focus_map[ $title_image_focus ] : 'center center';
@@ -4805,8 +4773,6 @@ function lunara_output_oscars_dossier_studio_css() {
         --lunara-oscars-profile-media-height: <?php echo esc_html( absint( $profile_media_height ) ); ?>px;
         --lunara-oscars-profile-media-fit: <?php echo esc_html( $profile_media_fit ); ?>;
         --lunara-oscars-profile-media-aspect: <?php echo esc_html( $profile_media_aspect ); ?>;
-        --lunara-oscars-writeup-max: <?php echo esc_html( $writeup_max ); ?>;
-        --lunara-oscars-major-race-gap: <?php echo esc_html( $race_gap ); ?>;
         --lunara-oscars-related-review-min: <?php echo esc_html( $related_review_min ); ?>;
         --lunara-oscars-related-review-media-aspect: <?php echo esc_html( $related_media_aspect ); ?>;
         --lunara-oscars-related-review-count: <?php echo esc_html( absint( $related_reviews_count ) ); ?>;
@@ -4819,7 +4785,6 @@ function lunara_output_oscars_dossier_studio_css() {
         gap: var(--lunara-oscars-dossier-section-gap) !important;
     }
 
-    body.aat-shell-page .aat-ceremony-dossier,
     body.aat-shell-page .aat-category-dossier,
     body.aat-shell-page .aat-profile-file {
         margin-left: auto !important;
@@ -4833,17 +4798,6 @@ function lunara_output_oscars_dossier_studio_css() {
     body.aat-shell-page .aat-profile-grid {
         gap: calc(18px * var(--lunara-oscars-dossier-density-scale)) !important;
         grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--lunara-oscars-dossier-card-min)), 1fr)) !important;
-    }
-
-    body.aat-shell-page .aat-ceremony-major-races {
-        gap: var(--lunara-oscars-major-race-gap) !important;
-        margin-top: calc(var(--lunara-oscars-dossier-section-gap) * .6) !important;
-    }
-
-    body.aat-shell-page .aat-ceremony-editorial-writeup {
-        margin-left: auto !important;
-        margin-right: auto !important;
-        max-width: var(--lunara-oscars-writeup-max) !important;
     }
 
     body.aat-shell-page .aat-profile-file img,
@@ -4931,26 +4885,9 @@ function lunara_output_oscars_dossier_studio_css() {
         }
     }
 
-    <?php if ( 'editorial' === $ceremony_rhythm || 'feature' === $writeup_prominence ) : ?>
-    body.aat-shell-page .aat-ceremony-editorial-writeup {
-        padding: clamp(22px, 3.4vw, 38px) !important;
-    }
-    <?php endif; ?>
-
-    <?php if ( 'ledger' === $ceremony_rhythm || 'compact-ledger' === $saved_preset ) : ?>
-    body.aat-shell-page .aat-ceremony-dossier,
+    <?php if ( 'compact-ledger' === $saved_preset ) : ?>
     body.aat-shell-page .aat-category-dossier {
         gap: min(42px, var(--lunara-oscars-dossier-section-gap)) !important;
-    }
-    <?php endif; ?>
-
-    <?php if ( 'compact' === $major_race_prominence ) : ?>
-    body.aat-shell-page .aat-ceremony-major-races {
-        grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)) !important;
-    }
-    <?php elseif ( 'feature' === $major_race_prominence ) : ?>
-    body.aat-shell-page .aat-ceremony-major-races {
-        grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)) !important;
     }
     <?php endif; ?>
 

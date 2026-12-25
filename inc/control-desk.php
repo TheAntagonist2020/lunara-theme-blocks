@@ -2359,11 +2359,7 @@ function lunara_control_desk_oscars_dossier_select_specs() {
             'options' => array(
                 'historical-dossier' => array(
                     'label' => __( 'Historical Dossier', 'lunara-film' ),
-                    'copy'  => __( 'Default premium balance for ceremony and category pages.', 'lunara-film' ),
-                ),
-                'ceremony-feature'   => array(
-                    'label' => __( 'Ceremony Feature', 'lunara-film' ),
-                    'copy'  => __( 'A stronger editorial read for ceremony pages and approved write-ups.', 'lunara-film' ),
+                    'copy'  => __( 'Default premium balance for category, title, and person pages.', 'lunara-film' ),
                 ),
                 'compact-ledger'     => array(
                     'label' => __( 'Compact Ledger', 'lunara-film' ),
@@ -2378,7 +2374,7 @@ function lunara_control_desk_oscars_dossier_select_specs() {
         'lunara_oscars_dossier_density'          => array(
             'label'   => __( 'Dossier density', 'lunara-film' ),
             'default' => 'balanced',
-            'note'    => __( 'Tunes how tightly Oscars dossier modules stack across ceremony, category, title, and person routes.', 'lunara-film' ),
+            'note'    => __( 'Tunes how tightly Oscars dossier modules stack across category, title, and person routes.', 'lunara-film' ),
             'options' => array(
                 'balanced' => array(
                     'label' => __( 'Balanced', 'lunara-film' ),
@@ -2391,44 +2387,6 @@ function lunara_control_desk_oscars_dossier_select_specs() {
                 'showcase' => array(
                     'label' => __( 'Showcase', 'lunara-film' ),
                     'copy'  => __( 'More room for hero, profile, and editorial modules.', 'lunara-film' ),
-                ),
-            ),
-        ),
-        'lunara_oscars_ceremony_rhythm'          => array(
-            'label'   => __( 'Ceremony rhythm', 'lunara-film' ),
-            'default' => 'balanced',
-            'note'    => __( 'Controls the emphasis between ceremony context, editorial write-up, major races, and ledger scanning.', 'lunara-film' ),
-            'options' => array(
-                'balanced'  => array(
-                    'label' => __( 'Balanced', 'lunara-film' ),
-                    'copy'  => __( 'The default ceremony dossier mix.', 'lunara-film' ),
-                ),
-                'editorial' => array(
-                    'label' => __( 'Editorial', 'lunara-film' ),
-                    'copy'  => __( 'Gives the ceremony thesis and approved guide copy more authority.', 'lunara-film' ),
-                ),
-                'ledger'    => array(
-                    'label' => __( 'Ledger', 'lunara-film' ),
-                    'copy'  => __( 'Keeps ceremony pages tighter and more data-forward.', 'lunara-film' ),
-                ),
-            ),
-        ),
-        'lunara_oscars_major_race_prominence'    => array(
-            'label'   => __( 'Major-race prominence', 'lunara-film' ),
-            'default' => 'standard',
-            'note'    => __( 'Tunes Picture, Director, Actor, and Actress race cards when the ceremony page has that package.', 'lunara-film' ),
-            'options' => array(
-                'standard' => array(
-                    'label' => __( 'Standard', 'lunara-film' ),
-                    'copy'  => __( 'A clear premium race module without overtaking the page.', 'lunara-film' ),
-                ),
-                'feature'  => array(
-                    'label' => __( 'Feature', 'lunara-film' ),
-                    'copy'  => __( 'Larger race cards for a stronger awards-season read.', 'lunara-film' ),
-                ),
-                'compact'  => array(
-                    'label' => __( 'Compact', 'lunara-film' ),
-                    'copy'  => __( 'Tighter cards when the page needs to move faster.', 'lunara-film' ),
                 ),
             ),
         ),
@@ -2470,29 +2428,10 @@ function lunara_control_desk_oscars_dossier_select_specs() {
                 ),
             ),
         ),
-        'lunara_oscars_writeup_prominence'       => array(
-            'label'   => __( 'Write-up prominence', 'lunara-film' ),
-            'default' => 'inline',
-            'note'    => __( 'Tunes how approved Dalton-authored ceremony guide copy sits near the top of ceremony pages.', 'lunara-film' ),
-            'options' => array(
-                'inline'  => array(
-                    'label' => __( 'Inline', 'lunara-film' ),
-                    'copy'  => __( 'The guide reads as part of the dossier flow.', 'lunara-film' ),
-                ),
-                'feature' => array(
-                    'label' => __( 'Feature', 'lunara-film' ),
-                    'copy'  => __( 'The guide becomes a stronger editorial module.', 'lunara-film' ),
-                ),
-                'compact' => array(
-                    'label' => __( 'Compact', 'lunara-film' ),
-                    'copy'  => __( 'The guide remains visible but more compressed.', 'lunara-film' ),
-                ),
-            ),
-        ),
         'lunara_oscars_related_reviews_treatment' => array(
             'label'   => __( 'Related-review treatment', 'lunara-film' ),
             'default' => 'standard-grid',
-            'note'    => __( 'Controls how Lunara Film review cards behave inside ceremony, category, title, and person Oscar files.', 'lunara-film' ),
+            'note'    => __( 'Controls how Lunara Film review cards behave inside category, title, and person Oscar files.', 'lunara-film' ),
             'options' => array(
                 'standard-grid' => array(
                     'label' => __( 'Standard Grid', 'lunara-film' ),
@@ -2563,7 +2502,7 @@ function lunara_control_desk_oscars_dossier_number_specs() {
             'max'     => 96,
             'step'    => 1,
             'unit'    => 'px',
-            'note'    => __( 'Vertical rhythm between ceremony, category, title, and person dossier modules.', 'lunara-film' ),
+            'note'    => __( 'Vertical rhythm between category, title, and person dossier modules.', 'lunara-film' ),
         ),
         'lunara_oscars_dossier_card_min'    => array(
             'label'   => __( 'Card minimum width', 'lunara-film' ),
@@ -2572,7 +2511,7 @@ function lunara_control_desk_oscars_dossier_number_specs() {
             'max'     => 420,
             'step'    => 1,
             'unit'    => 'px',
-            'note'    => __( 'Minimum card width for responsive Oscars dossier grids and major-race cards.', 'lunara-film' ),
+            'note'    => __( 'Minimum card width for responsive Oscars dossier grids.', 'lunara-film' ),
         ),
         'lunara_oscars_profile_media_width' => array(
             'label'   => __( 'Profile image width', 'lunara-film' ),
@@ -2599,7 +2538,7 @@ function lunara_control_desk_oscars_dossier_number_specs() {
             'max'     => 8,
             'step'    => 1,
             'unit'    => '',
-            'note'    => __( 'Maximum Lunara Film review cards shown on Oscars ceremony, category, title, and person routes.', 'lunara-film' ),
+            'note'    => __( 'Maximum Lunara Film review cards shown on Oscars category, title, and person routes.', 'lunara-film' ),
         ),
     );
 }
@@ -2646,39 +2585,16 @@ function lunara_control_desk_oscars_dossier_preset_specs() {
     return array(
         'historical-dossier' => array(
             'label'  => __( 'Historical Dossier', 'lunara-film' ),
-            'copy'   => __( 'The default premium ledger balance for ceremony and category pages.', 'lunara-film' ),
+            'copy'   => __( 'The default premium ledger balance for category, title, and person pages.', 'lunara-film' ),
             'values' => array(
                 'lunara_oscars_dossier_preset'        => 'historical-dossier',
                 'lunara_oscars_dossier_density'       => 'balanced',
-                'lunara_oscars_ceremony_rhythm'       => 'balanced',
-                'lunara_oscars_major_race_prominence' => 'standard',
                 'lunara_oscars_profile_scale'         => 'standard',
                 'lunara_oscars_profile_media_treatment' => 'poster-frame',
-                'lunara_oscars_writeup_prominence'    => 'inline',
                 'lunara_oscars_related_reviews_treatment' => 'standard-grid',
                 'lunara_oscars_title_image_focus'      => 'center-center',
                 'lunara_oscars_dossier_section_gap'   => 48,
                 'lunara_oscars_dossier_card_min'      => 280,
-                'lunara_oscars_profile_media_width'    => 340,
-                'lunara_oscars_profile_media_height'   => 500,
-                'lunara_oscars_related_reviews_count'  => 6,
-            ),
-        ),
-        'ceremony-feature'   => array(
-            'label'  => __( 'Ceremony Feature', 'lunara-film' ),
-            'copy'   => __( 'Raises ceremony thesis, guide copy, and major-race modules for an editorial awards-file read.', 'lunara-film' ),
-            'values' => array(
-                'lunara_oscars_dossier_preset'        => 'ceremony-feature',
-                'lunara_oscars_dossier_density'       => 'showcase',
-                'lunara_oscars_ceremony_rhythm'       => 'editorial',
-                'lunara_oscars_major_race_prominence' => 'feature',
-                'lunara_oscars_profile_scale'         => 'standard',
-                'lunara_oscars_profile_media_treatment' => 'poster-frame',
-                'lunara_oscars_writeup_prominence'    => 'feature',
-                'lunara_oscars_related_reviews_treatment' => 'feature-strip',
-                'lunara_oscars_title_image_focus'      => 'center-top',
-                'lunara_oscars_dossier_section_gap'   => 64,
-                'lunara_oscars_dossier_card_min'      => 316,
                 'lunara_oscars_profile_media_width'    => 340,
                 'lunara_oscars_profile_media_height'   => 500,
                 'lunara_oscars_related_reviews_count'  => 6,
@@ -2690,11 +2606,8 @@ function lunara_control_desk_oscars_dossier_preset_specs() {
             'values' => array(
                 'lunara_oscars_dossier_preset'        => 'compact-ledger',
                 'lunara_oscars_dossier_density'       => 'dense',
-                'lunara_oscars_ceremony_rhythm'       => 'ledger',
-                'lunara_oscars_major_race_prominence' => 'compact',
                 'lunara_oscars_profile_scale'         => 'compact',
                 'lunara_oscars_profile_media_treatment' => 'archival-fit',
-                'lunara_oscars_writeup_prominence'    => 'compact',
                 'lunara_oscars_related_reviews_treatment' => 'compact-rail',
                 'lunara_oscars_title_image_focus'      => 'center-center',
                 'lunara_oscars_dossier_section_gap'   => 34,
@@ -2706,15 +2619,12 @@ function lunara_control_desk_oscars_dossier_preset_specs() {
         ),
         'profile-spotlight'  => array(
             'label'  => __( 'Profile Spotlight', 'lunara-film' ),
-            'copy'   => __( 'Lets title and person files breathe while keeping category and ceremony pages disciplined.', 'lunara-film' ),
+            'copy'   => __( 'Lets title and person files breathe while keeping category pages disciplined.', 'lunara-film' ),
             'values' => array(
                 'lunara_oscars_dossier_preset'        => 'profile-spotlight',
                 'lunara_oscars_dossier_density'       => 'balanced',
-                'lunara_oscars_ceremony_rhythm'       => 'balanced',
-                'lunara_oscars_major_race_prominence' => 'standard',
                 'lunara_oscars_profile_scale'         => 'cinematic',
                 'lunara_oscars_profile_media_treatment' => 'cinematic-crop',
-                'lunara_oscars_writeup_prominence'    => 'inline',
                 'lunara_oscars_related_reviews_treatment' => 'feature-strip',
                 'lunara_oscars_title_image_focus'      => 'center-top',
                 'lunara_oscars_dossier_section_gap'   => 56,
@@ -2762,10 +2672,7 @@ function lunara_control_desk_oscars_dossier_value_label( $key, $value ) {
 function lunara_control_desk_oscars_dossier_comparison_specs() {
     return array(
         'lunara_oscars_dossier_density',
-        'lunara_oscars_ceremony_rhythm',
-        'lunara_oscars_major_race_prominence',
         'lunara_oscars_profile_scale',
-        'lunara_oscars_writeup_prominence',
         'lunara_oscars_related_reviews_count',
         'lunara_oscars_related_reviews_treatment',
         'lunara_oscars_profile_media_treatment',
@@ -9905,9 +9812,8 @@ function lunara_control_desk_render_oscars_dossier_preset_card( $preset_key, $pr
             <button type="submit" class="button" name="lunara_oscars_dossier_preset" value="<?php echo esc_attr( $preset_key ); ?>">
                 <?php echo esc_html( $is_active ? __( 'Reapply preset', 'lunara-film' ) : __( 'Apply preset', 'lunara-film' ) ); ?>
             </button>
-            <a class="button" href="<?php echo esc_url( lunara_control_desk_oscars_dossier_preset_preview_url( '/oscars/ceremony/98/', $preset_key ) ); ?>" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'Ceremony', 'lunara-film' ); ?></a>
-            <a class="button" href="<?php echo esc_url( lunara_control_desk_oscars_dossier_preset_preview_url( '/oscars/ceremony/98/', $preset_key, true ) ); ?>" target="_blank" rel="noopener noreferrer"><?php esc_html_e( '390px', 'lunara-film' ); ?></a>
             <a class="button" href="<?php echo esc_url( lunara_control_desk_oscars_dossier_preset_preview_url( '/oscars/category/best-picture/', $preset_key ) ); ?>" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'Best Picture', 'lunara-film' ); ?></a>
+            <a class="button" href="<?php echo esc_url( lunara_control_desk_oscars_dossier_preset_preview_url( '/oscars/category/best-picture/', $preset_key, true ) ); ?>" target="_blank" rel="noopener noreferrer"><?php esc_html_e( '390px', 'lunara-film' ); ?></a>
         </div>
     </fieldset>
     <?php
@@ -9915,7 +9821,7 @@ function lunara_control_desk_render_oscars_dossier_preset_card( $preset_key, $pr
 
 function lunara_control_desk_render_oscars_dossier_studio( $context = 'control-desk' ) {
     if ( current_user_can( 'edit_theme_options' ) && function_exists( 'lunara_site_studio_oscars_ledger_adapter' ) ) {
-        echo '<section id="lunara-theme-studio-oscars-dossier-studio" class="lunara-control-desk-homepage-card"><h3>' . esc_html__( 'Academy page presentation', 'lunara-film' ) . '</h3><p>' . esc_html__( 'Edit ceremony, category, film and person layouts with the shared Preview, Apply and History controls.', 'lunara-film' ) . '</p><a class="button" href="' . esc_url( admin_url( 'admin.php?page=lunara-site-studio&surface=oscars-ledger' ) ) . '">' . esc_html__( 'Open Academy page editor', 'lunara-film' ) . '</a></section>';
+        echo '<section id="lunara-theme-studio-oscars-dossier-studio" class="lunara-control-desk-homepage-card"><h3>' . esc_html__( 'Academy page presentation', 'lunara-film' ) . '</h3><p>' . esc_html__( 'Edit category, film and person layouts with the shared Preview, Apply and History controls.', 'lunara-film' ) . '</p><a class="button" href="' . esc_url( admin_url( 'admin.php?page=lunara-site-studio&surface=oscars-ledger' ) ) . '">' . esc_html__( 'Open Academy page editor', 'lunara-film' ) . '</a></section>';
         return;
     }
     if ( ! current_user_can( 'edit_theme_options' ) ) {
@@ -9943,10 +9849,6 @@ function lunara_control_desk_render_oscars_dossier_studio( $context = 'control-d
             'url'   => home_url( '/oscars/' ),
         ),
         array(
-            'label' => __( 'Ceremony Dossier', 'lunara-film' ),
-            'url'   => home_url( '/oscars/ceremony/98/' ),
-        ),
-        array(
             'label' => __( 'Best Picture', 'lunara-film' ),
             'url'   => home_url( '/oscars/category/best-picture/' ),
         ),
@@ -9964,7 +9866,7 @@ function lunara_control_desk_render_oscars_dossier_studio( $context = 'control-d
         <div class="lunara-control-desk-panel-header">
             <p class="lunara-control-desk-kicker"><?php esc_html_e( 'Oscars Dossier Studio', 'lunara-film' ); ?></p>
             <h3><?php esc_html_e( 'Route-family rhythm for the Oscar Ledger', 'lunara-film' ); ?></h3>
-            <p class="lunara-control-desk-subtle"><?php esc_html_e( 'Tune ceremony, category, title, and person pages as a premium historical dossier system while the Academy plugin keeps owning the data.', 'lunara-film' ); ?></p>
+            <p class="lunara-control-desk-subtle"><?php esc_html_e( 'Tune category, title, and person pages as a premium historical dossier system while the Academy plugin keeps owning the data.', 'lunara-film' ); ?></p>
         </div>
         <form class="lunara-control-desk-homepage-form" method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
             <input type="hidden" name="action" value="lunara_save_oscars_dossier_studio" />
@@ -9996,7 +9898,7 @@ function lunara_control_desk_render_oscars_dossier_studio( $context = 'control-d
                     <div class="lunara-control-desk-card-head">
                         <div>
                             <p class="lunara-control-desk-kicker"><?php esc_html_e( 'Editorial Dossier', 'lunara-film' ); ?></p>
-                            <h3><?php esc_html_e( 'Density, ceremony rhythm, profiles, and write-ups', 'lunara-film' ); ?></h3>
+                            <h3><?php esc_html_e( 'Density, profiles, and related reviews', 'lunara-film' ); ?></h3>
                             <p class="lunara-control-desk-subtle"><?php esc_html_e( 'These controls change presentation only. They do not mutate Oscar result data, route slugs, write-up status, or source metadata.', 'lunara-film' ); ?></p>
                         </div>
                     </div>
@@ -15224,7 +15126,7 @@ function lunara_control_desk_render_notice() {
         ),
         'oscars_dossier_studio_saved' => array(
             'class'   => 'notice-success',
-            'message' => __( 'Oscars Dossier Studio saved. Ceremony, category, title, and person routes now read the updated route-family rhythm.', 'lunara-film' ),
+            'message' => __( 'Oscars Dossier Studio saved. Category, title, and person routes now read the updated route-family rhythm.', 'lunara-film' ),
         ),
         'oscars_dossier_preset_applied' => array(
             'class'   => 'notice-success',
