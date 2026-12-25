@@ -595,8 +595,9 @@ async function openPhone({ plugin, out }) {
         if (process.env.LUNARA_PRINT === 'true') console.log(`::group::${what}.jpg as text\n${fs.readFileSync(file + '.jpg').toString('base64')}\n::endgroup::`);
     };
     // A phone that has just started works on many other things, and Safari shows a tip the first time.
+    // A busy Mac needs up to 7 minutes until it is calm. Before that a page can take longer than a minute.
     await show(server.url + '/oscars/race/?v=1');
-    for (let turn = 0; turn < 20 && (turn < 3 || os.loadavg()[0] > os.cpus().length * 1.5); turn++) await wait(10000);
+    for (let turn = 0; turn < 42 && (turn < 3 || os.loadavg()[0] > os.cpus().length * 1.5); turn++) await wait(10000);
     console.log('The phone is ready. Load: ' + os.loadavg().map(value => value.toFixed(1)).join(', '));
     return { name, runtime, server, device: { show, picture, order: finger.order, top: 62 }, close: async () => { await finger.stop(); server.close(); } };
 }
