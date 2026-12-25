@@ -25,6 +25,28 @@ there; `AGENTS.md` is the single canonical copy.)
 
 ---
 
+## 2026-12-25 — The Journal as large headlines with one picture (Theme 5.14.0)
+
+- **Shipped:** Theme 5.14.0. The project wants the same dynamism on every page, and the Journal was the last large part without it. Dalton saw a page to try, two films and three sheets of pictures first, and said yes to all of it, the list on Home included.
+  - The first page of `/journal/` opens with the newest articles as large headlines. One picture follows the reader: the headline that is being read is bright, and its picture dissolves into the last one. On a computer the picture stands behind the words at the right; on an upright phone it stays at the top, and the headlines pass under it.
+  - "Follow a story" comes after them: 65 people and films that three or more headlines name, each with an address of its own (`/journal/?story=clint-eastwood`). A story has its articles and the reviews that belong to it, in the order of time, on one gold line. A scheduled event finds the stories in the headlines, 1 to 10 minutes after a deployment and after each change of an article (`inc/journal-stories.php`).
+  - "All 324 headlines" is the complete Journal by month, with a search that marks the words. The old first page had 12 cards of 324, and "page 2 of 27". Filters, sorted lists, topics and later pages stay as they were.
+  - A headline opens its article with the same picture, which stays on the screen while the words change (view transitions between pages, no library). The article ends with "The story so far" and "Keep reading" in place of the wall of cards.
+  - The Journal list on Home shows five complete headlines without a text below them. Before, a phone cut each headline and each excerpt after two lines, so no headline was complete. Its ground is dark; the light one has a new setting of its own in the Customizer, because the saved one belonged to the cards.
+  - 100 of 253 articles without a picture get one: the still of the film, or the portrait of the person, that the headline names completely. The picture of an editor always wins. An article without either shows its first sentence in the place of the picture.
+  - One new block, "Journal Headlines" (`lunara/journal-headlines`): the newest articles, or one story, on any page outside the Oscars.
+  - Settings that change nothing any more are gone from Site Studio, the Customizer and the Control Desk, and Site Studio says for each section of the Journal on which list it shows. Values that are saved stay in the database.
+- **Live:** Not deployed. Written before the merge. Theme 5.13.4 (`5dc6ebc`, run 341474) is live since 2026-12-25, 17:17 UTC.
+- **Tested:** `tests/journal-headlines-runtime.php` (128 checks: the lists, the stories, the pictures of old articles, the opening and the end of an article, the head, the scheduled event) and `tests/journal-headlines-browser-runtime.js` (more than 600 checks on nine screens from 320px to 3840px: each headline has its turn, the face stays in view, a mouse, a finger, the keys, the search, a slow line, a white picture, a page without the script, paper, and the ground in the Customizer). CI runs them in WebKit, too. For the server 103 parts of the code were broken one at a time, for the browser 72, and a check failed each time.
+  - 171 real pages were drawn with the real articles and read by a program: each headline has its turn on four screen sizes. 17 saved live pages were compared before and after; only the Journal parts change.
+  - A second reading by three other Claudes found about 40 faults, most of them small, and all are corrected. Examples: the search of the headlines moved its own field under the finger; the way back from an article lost the words of the search; "Search the articles too" led to a page that never shows the Journal; the story of James Cameron showed another James.
+- **Holding:** Nothing. Dalton said yes on 2026-12-25, 21:25 UTC, to "Put the new Journal live when its last tests are done?": "Yes, all of it".
+- **Next:** Deploy and make one edge cache purge. The stories, their pictures and the search come with the scheduled event, so purge a second time about ten minutes later. Then look at `/journal/`, one story, one article with a story and one without, and the list on Home (it must be dark).
+- **Found, not fixed:**
+  - 20 articles of April 16 to 29, 2026 have a featured image whose file is gone from the server. They show the picture of their film or person, or their first sentence. Articles 104217, 31881 and some others have small slips in their titles. The list for Dalton is outside the repository; no article was changed.
+  - `assets/css/lunara-calls.css` has a rule for `.lunara-footer`, and the footer is `.lunara-site-footer`. So a strip of 24px stands above the footer of `/oscar-picks/`.
+  - The ten settings `lunara_home_dispatch_*` and the three `lunara_rail_card_*` had no effect before this work and still have none.
+
 ## 2026-12-25 — Only a pair with two IMDb numbers has a tab in the Oscar band (Theme 5.13.5)
 
 - **Shipped:** Theme 5.13.5, on top of 5.13.4 (#412). Dalton asked for a correction of the warning "Array to string conversion" in `inc/home-ledger-band.php`. The report was from 5.9.0, and 5.13.1 (#407) had already corrected the warning and the "Array,Array" of the tabs. One point of the report was still open, and this release closes it.
