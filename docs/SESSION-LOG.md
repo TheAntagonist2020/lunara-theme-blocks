@@ -25,6 +25,18 @@ there; `AGENTS.md` is the single canonical copy.)
 
 ---
 
+## 2026-12-25 — The About page names where the film data comes from (Theme 5.13.4)
+
+- **Shipped:** Theme 5.13.4, on top of 5.13.3 (#409). Dalton chose the place of the credit for the places where a film plays: the About page ("Option A, no question", 2026-12-25, 16:54 UTC).
+  - The About page ends with a section "Data Credits". It says that the streaming, rental and purchase listings come from JustWatch, through TMDB, with a link to each, and it holds the sentence that the terms of TMDB give.
+  - The section is no block. The classic page prints it after "How the Desk Works". A page whose blocks are its layout prints it after its last block, inside the same layout: `lunara_render_page_canvas()` takes a third argument, markup of the page itself. No editor can move or delete it. The About page of today is a classic page.
+  - Nothing on a review changes. Each Debrief keeps its two lines ("Checked ... Data: JustWatch, through TMDB." and the credit under the stage).
+- **Live:** Not deployed. Written before the merge. Theme 5.13.3 (`e0a60ae`, run 341441) is live since 2026-12-25, 16:57 UTC.
+- **Tested:** `tests/about-credits-runtime.php` renders the real `page-about.php` in both layouts: 19 checks. Without the change of the template it stops at the first check of the page. All 123 PHP tests pass. The section was looked at with the real styles at 1280px and 390px.
+- **Holding:** Nothing. Dalton's answer covers this release.
+- **Next:** Deploy, one edge cache purge, then read `/about/`.
+- **Found, not fixed:** With the credit on the About page, the two lines under each Debrief name JustWatch a second and a third time. Dalton has the question whether they go. They stay until he answers; the day of the check stays in any case.
+
 ## 2026-12-25 — The third film of a Debrief shows its newest note (Theme 5.13.3)
 
 - **Shipped:** Theme 5.13.3, on top of 5.13.2 (#408). After 5.13.1 went live, all 273 live reviews were read one after the other. 87 of them store two different third notes ("Career Context"), and the Debrief of 85 shows the one from before the rewrite of 2026-09-23.
