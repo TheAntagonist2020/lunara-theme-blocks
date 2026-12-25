@@ -599,7 +599,15 @@ function lunara_render_oscar_ledger_pill( $tt, $counts = null ) {
     }
 
     $href = home_url( '/oscars/title/' . $tt . '/' );
-    $label = sprintf( '%d nominations • %d wins', $noms, $wins );
+    $label = sprintf(
+        /* translators: %d: number of nominations. */
+        _n( '%d nomination', '%d nominations', $noms, 'lunara-film' ),
+        $noms
+    ) . ' • ' . sprintf(
+        /* translators: %d: number of wins. */
+        _n( '%d win', '%d wins', $wins, 'lunara-film' ),
+        $wins
+    );
 
     return '<a class="lunara-oscar-ledger" href="' . esc_url( $href ) . '">'
         . '<span class="lunara-oscar-ledger-pill">Oscar Ledger</span>'

@@ -174,6 +174,7 @@ function wp_script_is() { return true; }
 function wp_enqueue_script() {}
 function wp_localize_script( $handle, $name, $data ) { $GLOBALS['pc']['editor'] = json_decode( json_encode( $data ), true ); }
 function lunara_draw_line_choices() { return array( '' => 'The newest', 'Iris Vale' => 'Iris Vale (4 films)' ); }
+function lunara_debrief_stage_choices() { return array( '' => 'The newest', '110' => 'Harbor Light' ); }
 require dirname( __DIR__ ) . '/inc/page-blocks.php';
 lunara_page_canvas_enqueue_editor();
 $line = $GLOBALS['pc']['editor']['blocks']['lunara/draw-your-line'];

@@ -92,7 +92,7 @@ function lunara_site_editor_templates() {
 				'hero'    => array( 'lunara-review-single-hero', __( 'Review: Title and credits', 'lunara-film' ) ),
 				'still'   => array( 'lunara-review-single-still', __( 'Review: Film still', 'lunara-film' ) ),
 				'body'    => array( 'lunara-review-single-body', __( 'Review: The criticism', 'lunara-film' ) ),
-				'debrief' => array( 'lunara-review-single-debrief-section', __( 'Review: The Debrief', 'lunara-film' ) ),
+				'debrief' => array( 'lunara-review-part-debrief', __( 'Review: The Debrief', 'lunara-film' ) ), // The stage, or the older layout.
 				'related' => array( 'lunara-review-related', __( 'Review: More reviews', 'lunara-film' ) ),
 			),
 		),
