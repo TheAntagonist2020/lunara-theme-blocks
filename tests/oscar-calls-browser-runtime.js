@@ -349,7 +349,11 @@ const parts = {
         const move = async (from, act, to, parts, message, on = page) => {
             let seen = [];
             for (let tries = 0; tries < 5 && !seen.length; tries++) {
-                if (at(on) !== from) await on.goto('https://example.test' + from);
+                if (at(on) !== from) { // A page that is not drawn yet goes without a movement.
+                    await on.goto('https://example.test' + from);
+                    await on.evaluate(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done))));
+                    await on.waitForTimeout(200 * tries);
+                }
                 same(await turn(on, act), to, `${message}: from ${from} to ${to}`);
                 if (!plays) return;
                 seen = await (await on.waitForFunction(() => window.moved)).jsonValue();

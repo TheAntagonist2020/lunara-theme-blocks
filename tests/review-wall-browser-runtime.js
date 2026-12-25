@@ -197,8 +197,20 @@ async function touch(page, points) {
         same([await film(page), await page.getAttribute('.lunara-review-wall-read', 'href'), await opened(page)], ['Film 121', '/reviews/film-121/', ''], 'The mouse on a poster shows its review');
         same(await page.locator('.lunara-review-wall-facts').textContent(), `${reviews.get(121).year} · ${reviews.get(121).director}`, 'The card says the year and the director');
         const bar = await page.locator('.lunara-review-wall-tools').boundingBox();
-        await page.mouse.move(bar.x + 20, bar.y + 20, { steps: 12 });
+        // The way is one task of the page. A slow machine would hold a mouse of the test on a poster until that one counts.
+        const crossed = await page.evaluate(([x, y, toX, toY]) => {
+            const canvas = document.querySelector('.lunara-review-wall-canvas'), films = new Set();
+            for (let part = 1 / 12, over = true; over && part <= 1; part += 1 / 12) {
+                const point = { pointerType: 'mouse', clientX: x + (toX - x) * part, clientY: y + (toY - y) * part };
+                over = document.elementFromPoint(point.clientX, point.clientY) === canvas;
+                canvas.dispatchEvent(new PointerEvent(over ? 'pointermove' : 'pointerleave', point));
+                if (over) films.add(document.querySelector('.lunara-review-wall-film').textContent);
+            }
+            return films.size;
+        }, [x, y, bar.x + 20, bar.y + 20]);
+        await page.mouse.move(bar.x + 20, bar.y + 20);
         await page.waitForTimeout(80);
+        yes(crossed > 1, `The way to the buttons goes over other posters (${crossed})`);
         same(await film(page), 'Film 121', 'On its way to the buttons, the mouse does not change the review that it rested on');
         await page.mouse.click(x, y);
         same(await opened(page), '/reviews/film-121/', 'A click on a poster opens its review');
