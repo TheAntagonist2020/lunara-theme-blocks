@@ -6,6 +6,8 @@ $article_loop_done = false;
 $article_mods = array();
 $article_filters = array();
 function __( $text, $domain = '' ) { return $text; }
+if ( ! function_exists( '_n' ) ) { function _n( $one, $many, $number, $domain = '' ) { return 1 === (int) $number ? $one : $many; } }
+if ( ! function_exists( 'number_format_i18n' ) ) { function number_format_i18n( $number ) { return number_format( (float) $number ); } }
 function esc_html( $value ) { return htmlspecialchars( (string) $value, ENT_QUOTES, 'UTF-8' ); }
 function esc_attr( $value ) { return esc_html( $value ); }
 function esc_url( $value ) { return esc_attr( $value ); }
@@ -52,17 +54,32 @@ function get_the_author_meta() { return 'Dalton Johnson'; }
 function get_the_date() { return 'September 13, 2026'; }
 function get_the_title( $id = 0 ) { if ( is_object( $id ) ) { return $id->post_title; } return $id >= 100 ? 'Production still' : $GLOBALS['article_case']['title']; }
 function the_title() { echo esc_html( get_the_title() ); }
+class WP_Term { public $slug = 'the-director'; }
+function get_term_by() { return new WP_Term(); }
+function get_term_link( $term ) { return 'https://example.test/director/' . $term->slug . '/'; }
+function get_author_posts_url() { return 'https://example.test/author/dalton/'; }
 function get_post_meta( $id, $key, $single = true ) {
-    if ( 'with-rail' === $GLOBALS['article_case']['scenario'] && in_array( $key, array( '_lunara_year', '_lunara_where' ), true ) ) { return '_lunara_year' === $key ? '2026' : 'Cinema'; }
+    // The credits of a review: one short name, and a list of names that is wider than a phone.
+    $credits = array( 'with-rail' => 'Alex Garland', 'with-two-rail' => 'Matt Bettinelli-Olpin, Tyler Gillett' );
+    // A full spoiler review, the review of the same film without spoilers, and a word about the screening.
+    if ( '_lunara_review_spoiler_mode' === $key ) { return 'spoiler' === $GLOBALS['article_case']['scenario'] && 7 === $id ? 'full_spoiler' : ( 8 === $id && 'with-rail' === $GLOBALS['article_case']['scenario'] ? 'full_spoiler' : '' ); }
+    if ( '_lunara_screening_note' === $key ) { return in_array( $GLOBALS['article_case']['scenario'], array( 'spoiler', 'with-rail' ), true ) ? 'Seen at a press screening, courtesy of the studio.' : ''; }
+    if ( '_lunara_director' === $key ) { return $credits[ $GLOBALS['article_case']['scenario'] ] ?? ''; }
+    if ( '_lunara_score' === $key ) { return isset( $credits[ $GLOBALS['article_case']['scenario'] ] ) ? '4.5' : ''; }
+    if ( 'with-rail' === $GLOBALS['article_case']['scenario'] && in_array( $key, array( '_lunara_year', '_lunara_where' ), true ) ) { return '_lunara_year' === $key ? ( getenv( 'LUNARA_TEST_YEAR' ) ?: '2026' ) : 'Cinema'; }
     if ( '_wp_attachment_image_alt' === $key ) { return 'A film scene with a bright window on the left'; }
-    if ( '_lunara_review_standfirst' === $key ) { return 'A close reading of the film, its choices, and the details that stay with us.'; }
+    if ( '_lunara_review_standfirst' === $key ) { return article_spoiler_poster() ? '' : 'A close reading of the film, its choices, and the details that stay with us.'; }
     if ( '_lunara_journal_carousel_ids' === $key && 'journal' === $GLOBALS['article_case']['type'] && 'normal' === $GLOBALS['article_case']['scenario'] ) { $gallery_count = getenv( 'LUNARA_TEST_GALLERY_COUNT' ); return '0' === $gallery_count ? array() : ( '1' === $gallery_count ? array( 102 ) : array( 102, 103 ) ); }
     return '';
 }
 function get_the_content() {
     return '<p>The camera stays with the room long enough for us to notice the details. Light at the window gives the scene its shape, while the conversation leaves room for a different reading.</p><h2>A scene worth returning to</h2><p>Good criticism makes an argument in ordinary language. It connects a film to the world around it without losing the images, performances, or surprises that first held our attention.</p><p>For further context, read <a href="https://example.test/context">https://example.test/' . str_repeat( 'cinema', 20 ) . '</a> and return to the film.</p><p>The ending rewards another look. Its last image asks us to reconsider what came before, making the familiar feel strange again.</p>' . ( 'review' === $GLOBALS['article_case']['type'] ? '<p></p>' : '' );
 }
-function has_excerpt() { return true; }
+// LUNARA_TEST_SPOILER="poster": the full spoiler review has a poster in place of a still, and nobody wrote a line for its head.
+function article_spoiler_poster() { return 'poster' === getenv( 'LUNARA_TEST_SPOILER' ) && 'spoiler' === $GLOBALS['article_case']['scenario']; }
+function lunara_card_excerpt() { return 'The first words of the text'; }
+function has_excerpt() { return ! article_spoiler_poster(); }
+function current_time( $format ) { return gmdate( $format, strtotime( getenv( 'LUNARA_TEST_TODAY' ) ?: '2026-09-13' ) ); }
 function get_the_excerpt() { return 'A close reading of the film and its place in the current conversation.'; }
 function lunara_get_post_reading_time() { return '6 min read'; }
 function has_shortcode() { return false; }
@@ -77,6 +94,8 @@ function get_footer() {}
 function have_posts() { return ! $GLOBALS['article_loop_done']; }
 function the_post() { $GLOBALS['article_loop_done'] = true; }
 function post_class( $class ) { echo 'class="' . esc_attr( $class ) . '"'; }
+function get_posts() { return array( 8 ); }
+function lunara_get_spoiler_review_category_ids() { return array(); }
 class WP_Query { public function __construct( $args = array() ) {} public function have_posts() { return false; } }
 // Conditional: template-main-landmarks-runtime.php includes this fixture with its own seams.
 if ( ! class_exists( 'WP_Post' ) ) { class WP_Post { public $ID; public $post_title; public function __construct( $id, $title ) { $this->ID = $id; $this->post_title = $title; } } }
@@ -111,7 +130,7 @@ function lunara_get_review_image_profile( $classes ) {
     return array( 'width' => $poster ? 1000 : 1920, 'height' => $poster ? 1500 : 1080, 'sizes' => $poster ? '420px' : '100vw' );
 }
 
-function lunara_get_review_imdb_title_id() { return in_array( $GLOBALS['article_case']['scenario'], array( 'with-rail', 'with-two-rail' ), true ) ? 'tt0100001' : ''; }
+function lunara_get_review_imdb_title_id() { return in_array( $GLOBALS['article_case']['scenario'], array( 'with-rail', 'with-two-rail', 'spoiler' ), true ) ? 'tt0100001' : ''; }
 function lunara_entity_movie_for_review() { return 'with-two-rail' === $GLOBALS['article_case']['scenario'] ? 30 : 0; }
 function lunara_render_connect_films_ends() { return ''; } // tests/connect-films-runtime.php checks it.
 function lunara_render_draw_line_door() { return ''; } // tests/draw-line-runtime.php checks it.
@@ -120,8 +139,8 @@ function lunara_render_debrief_stage() { return 'stage' === getenv( 'LUNARA_TEST
 function lunara_debrief_stage_end() { return ''; }
 if ( 'layout' === getenv( 'LUNARA_TEST_DEBRIEF' ) ) { function lunara_get_review_debrief_render_parts( $id ) { return array( 'has_content' => true, 'signature_html' => '<p>The verdict</p>' ); } }
 function lunara_render_review_where_links( $where ) { return esc_html( $where ); }
-function lunara_get_oscar_ledger_counts() { return array( 'nominations' => 3, 'wins' => 1 ); }
-function lunara_render_oscar_ledger_pill() { return '<a class="lunara-oscar-ledger" href="https://example.test/oscars/title/tt0100001/">3 nominations, 1 win</a>'; }
+// LUNARA_TEST_OSCARS="1,0" gives the film one nomination and no Oscar.
+function lunara_get_oscar_ledger_counts() { $oscars = explode( ',', getenv( 'LUNARA_TEST_OSCARS' ) ?: '3,1' ); return array( 'noms' => (int) $oscars[0], 'wins' => (int) $oscars[1] ); }
 
 // Extract a real named function, respecting braces inside quoted strings.
 function article_fixture_function( $file, $name ) {
@@ -143,6 +162,8 @@ require_once $root . '/inc/review-display-meta.php';
 article_fixture_function( $root . '/inc/setup.php', 'lunara_resolve_theme_asset' );
 article_fixture_function( $root . '/inc/setup.php', 'lunara_theme_asset_version' );
 article_fixture_function( $root . '/inc/review-rendering.php', 'lunara_render_review_visual_slot' );
+foreach ( array( 'lunara_is_full_spoiler_review', 'lunara_get_spoiler_free_review', 'lunara_render_full_spoiler_review_warning', 'lunara_get_linked_spoiler_review', 'lunara_render_spoiler_review_bridge' ) as $spoiler_helper ) { article_fixture_function( $root . '/inc/review-rendering.php', $spoiler_helper ); }
+article_fixture_function( $root . '/inc/debrief.php', 'lunara_render_stars' );
 // The Journal lead-image alt resolves through the real Journal-family helpers.
 if ( ! function_exists( 'sanitize_key' ) ) { function sanitize_key( $value ) { return preg_replace( '/[^a-z0-9_\-]/', '', strtolower( (string) $value ) ); } }
 foreach ( array( 'lunara_journal_field_has_value', 'lunara_get_journal_field_value', 'lunara_get_journal_hero_alt' ) as $journal_helper ) { article_fixture_function( $root . '/inc/journal-family.php', $journal_helper ); }
@@ -152,6 +173,7 @@ article_fixture_function( $root . '/inc/frontend.php', 'lunara_output_journal_si
 foreach ( array( 'lunara_home_brand_number_setting', 'lunara_home_select_setting', 'lunara_get_review_single_preview_preset_values', 'lunara_get_review_single_studio_select_value', 'lunara_get_review_single_studio_number_value', 'lunara_output_review_single_studio_css', 'lunara_review_pair_with_image_focus_position', 'lunara_output_review_pair_it_with_controls_css' ) as $review_helper ) {
     article_fixture_function( $root . '/inc/frontend.php', $review_helper );
 }
+article_fixture_function( $root . '/functions.php', 'lunara_output_review_layout_guardrail_css' );
 require_once $root . '/inc/site-studio-journal-single.php';
 // The Review template splits its headline with the shared helper (3.2.119).
 if ( ! function_exists( 'lunara_split_review_headline' ) ) { require_once $root . '/inc/helpers.php'; }
@@ -163,14 +185,15 @@ function lunara_site_studio_preview_state_safe( $surface, $state ) { return 'jou
 article_fixture_function( $root . '/inc/site-studio-preview.php', 'lunara_site_studio_preview_install_state' );
 $fixtures = array();
 foreach ( array( 'review', 'journal' ) as $type ) {
-    $scenarios = 'journal' === $type ? array( 'normal', 'long-title', 'missing', 'framed-small', 'framed-large' ) : array( 'normal', 'long-title', 'missing', 'with-rail', 'with-two-rail' );
+    $scenarios = 'journal' === $type ? array( 'normal', 'long-title', 'missing', 'framed-small', 'framed-large' ) : array( 'normal', 'long-title', 'missing', 'with-rail', 'with-two-rail', 'spoiler' );
     foreach ( $scenarios as $scenario ) {
         $article_case = array( 'type' => $type, 'scenario' => $scenario, 'title' => 'The films we carry out of the theater', 'art' => 'review' === $type ? 'poster' : 'landscape' );
         $article_mods = array();
         $article_filters = array();
         // A real Review headline: the film, a spaced en dash, then the take.
         if ( 'review' === $type && 'with-rail' === $scenario ) { $article_case['title'] = 'The Social Reckoning – A Procedural Without a Pulse'; $article_case['art'] = 'landscape'; }
-        if ( 'with-two-rail' === $scenario ) { $article_mods = array( 'lunara_review_single_density' => 'feature', 'lunara_review_single_rail_mode' => 'metadata-forward', 'lunara_review_single_pairing_density' => 'showcase' ); }
+        if ( 'spoiler' === $scenario ) { $article_case['title'] = 'The Social Reckoning – The Full Spoiler'; $article_case['art'] = article_spoiler_poster() ? 'poster' : 'landscape'; }
+        if ( 'with-two-rail' === $scenario ) { $article_mods = array( 'lunara_review_single_rail_mode' => 'metadata-forward', 'lunara_review_single_pairing_density' => 'showcase' ); }
         if ( 'long-title' === $scenario ) { $article_case['title'] = 'A late summer conversation about the films that surprise us, the stories we revisit, and ' . str_repeat( 'Cinema', 14 ); $article_case['art'] = 'landscape'; }
         if ( 'missing' === $scenario ) { $article_case['art'] = 'missing'; }
         if ( 0 === strpos( $scenario, 'framed-' ) ) {
@@ -188,7 +211,7 @@ foreach ( array( 'review', 'journal' ) as $type ) {
         $article_loop_done = false;
         ob_start(); include $root . '/single-' . $type . '.php'; $html = ob_get_clean();
         $GLOBALS['article_styles'] = array(); $GLOBALS['article_printed'] = array();
-        ob_start(); lunara_output_journal_single_guardrail_css(); lunara_output_review_single_studio_css(); lunara_output_review_pair_it_with_controls_css(); $authority = ob_get_clean();
+        ob_start(); lunara_output_journal_single_guardrail_css(); lunara_output_review_layout_guardrail_css(); lunara_output_review_single_studio_css(); lunara_output_review_pair_it_with_controls_css(); $authority = ob_get_clean();
         if ( $is_private && array() !== $article_mods ) { throw new RuntimeException( 'Private template read changed public settings.' ); }
         $fixtures[ $type . '-' . $scenario ] = array( 'type' => $type, 'scenario' => $scenario, 'title' => $article_case['title'], 'art' => $article_case['art'], 'html' => $html, 'authority' => $authority, 'mods' => $desired_mods, 'private' => $is_private, 'public_unchanged' => ! $is_private || array() === $article_mods );
     }

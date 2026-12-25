@@ -1288,10 +1288,14 @@ if ( ! function_exists( 'lunara_enqueue_pair_thread_script' ) ) {
 	/**
 	 * The Pair It With thread on single reviews (3.2.96): a gold line drawn
 	 * through the three films as the reader arrives. Styles live in
-	 * lunara-review-components.css, which single reviews already load.
+	 * lunara-review-components.css, which single reviews already load. A Debrief
+	 * on its stage has no thread.
 	 */
 	function lunara_enqueue_pair_thread_script() {
 		if ( is_admin() || ! is_singular( 'review' ) || ! function_exists( 'lunara_resolve_theme_asset' ) ) {
+			return;
+		}
+		if ( function_exists( 'lunara_debrief_stage_films' ) && lunara_debrief_stage_films( get_queried_object_id() ) ) {
 			return;
 		}
 		$asset = lunara_resolve_theme_asset( 'assets/js/lunara-pair-thread.js' );

@@ -127,7 +127,8 @@ function lunara_debrief_stage_films( $review_id ) {
 		if ( '' === $pairing['title'] ) {
 			continue;
 		}
-		$film   = array( 'tt' => preg_match( '/^tt\d{6,10}$/', $pairing['tt'] ) ? $pairing['tt'] : '' ) + $pairing;
+		$known  = preg_match( '/^tt\d{6,10}$/', $pairing['tt'] ) && ! lunara_film_is_another( $pairing['tt'], $pairing['title'], (int) $pairing['year'] );
+		$film   = array( 'tt' => $known ? $pairing['tt'] : '' ) + $pairing;
 		$review = lunara_debrief_stage_review( $film['tt'], $review_id );
 		$movie  = (int) get_post_meta( $review_id, $roles[ $slug ]['relation'] . '_movie', true ); // The page of the film, when the review links it.
 		$ways   = lunara_debrief_stage_ways( $film['tt'], $review );

@@ -955,7 +955,6 @@ if ( ! function_exists( 'lunara_site_studio_review_single_spec' ) ) {
 	function lunara_site_studio_review_single_spec() {
 		return array(
 			'review' => array(
-				'density' => array( 'mod' => 'lunara_review_single_density', 'type' => 'select', 'default' => 'editorial', 'allowed' => array( 'compact', 'editorial', 'feature' ) ),
 				'hero_scale' => array( 'mod' => 'lunara_review_single_hero_scale', 'type' => 'select', 'default' => 'standard', 'allowed' => array( 'standard', 'poster-forward', 'wide-forward' ) ),
 				'rail_mode' => array( 'mod' => 'lunara_review_single_rail_mode', 'type' => 'select', 'default' => 'balanced', 'allowed' => array( 'balanced', 'minimal', 'metadata-forward' ) ),
 				'debrief_prominence' => array( 'mod' => 'lunara_review_single_debrief_prominence', 'type' => 'select', 'default' => 'standard', 'allowed' => array( 'standard', 'poster-forward', 'signature-forward' ) ),
@@ -1172,6 +1171,10 @@ if ( ! function_exists( 'lunara_site_studio_mod_surface_restore_revision' ) ) {
 			$artwork_key = 'lunara_home_oscar_' . ( 'home-oscar-picks' === $surface ? 'picks' : 'facts' ) . '_artwork_overrides';
 			$legacy_keys = array_values( array_diff( $keys, array( $artwork_key ) ) );
 			if ( $legacy_keys === array_keys( $target['mods'] ) ) { $target['mods'][$artwork_key] = array( 'present' => false, 'value' => null ); }
+		}
+		// Review revisions from before Theme 5.13.1 also hold a density. No rule used it any more.
+		if ( 'review-single' === $surface && is_array( $target ) && isset( $target['mods'] ) && is_array( $target['mods'] ) ) {
+			unset( $target['mods']['lunara_review_single_density'] );
 		}
 		if ( is_wp_error( $target ) || ! is_array( $target ) || array( 'mods' ) !== array_keys( $target ) || ! lunara_site_studio_valid_mod_snapshot( $target['mods'], $keys ) ) {
 			return is_wp_error( $target ) ? $target : new WP_Error( 'site_studio_revision_invalid', __( 'The selected revision is invalid.', 'lunara-film' ) );

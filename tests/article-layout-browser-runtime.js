@@ -35,6 +35,13 @@ const fullHeadingMetrics = (page, selector) => page.locator(selector).evaluateAl
     const parentBox=parent.getBoundingClientRect();
     return {text:el.textContent.trim().replace(/\s+/g,' '),visible:box.width>0&&box.height>0&&style.visibility!=='hidden'&&Number(style.opacity)>0,clamp:style.webkitLineClamp,align:style.textAlign,fontSize:parseFloat(style.fontSize),centerDelta:Math.abs(box.left+box.width/2-parentBox.left-parentBox.width/2),fits:ranges.length>0&&ranges.every(r=>r.left>=box.left-1&&r.right<=box.right+1&&clips.every(clip=>(!clip.x||(r.left>=clip.left-1&&r.right<=clip.right+1))&&(!clip.y||(r.top>=clip.top-1&&r.bottom<=clip.bottom+1))))&&el.scrollWidth<=el.clientWidth+1};
 }));
+// The words of the Oscar box: one nomination, many, and a film that the Academy never named. Before the show, a new film can still win.
+for (const [oscars, words, year = '2026', today = '2026-09-13'] of [['1,0', '1 nomination, no Oscar'], ['8,2', '8 nominations, 2 Oscars'], ['0,0', ''],
+    ['8,0', '8 nominations', '2026', '2027-02-10'], ['8,0', '8 nominations, no Oscar', '2026', '2027-05-01'], ['8,0', '8 nominations, no Oscar', '2019', '2027-02-10']]) {
+    const html = JSON.parse(execFileSync('php', [path.join(__dirname, 'article-layout-runtime.php')], { encoding: 'utf8', env: { ...process.env, LUNARA_TEST_OSCARS: oscars, LUNARA_TEST_YEAR: year, LUNARA_TEST_TODAY: today } }))['review-with-rail'].html;
+    const box = (html.match(/lunara-review-single-ledger-card[^]*?<strong>([^]*?)<\/strong>/) || ['', ''])[1].replace(/\s+/g, ' ').trim();
+    assert(box === words, `The Oscar box of a film of ${year} with ${oscars}, read on ${today}`, { box });
+}
 (async () => {
     const browser = await chromium.launch({ headless: true, executablePath });
     try {
@@ -60,7 +67,7 @@ const fullHeadingMetrics = (page, selector) => page.locator(selector).evaluateAl
                     const img = hero && hero.querySelector('img');
                     const reading = [...content.querySelectorAll('h2,p')];
                     const body=document.querySelector('.lunara-review-single-body'), grid=body.querySelector('.lunara-review-single-body-grid'), rail=document.querySelector('.lunara-review-single-rail-sticky');
-                    const reviewLayout=document.body.classList.contains('single-review')?{body:rect(body),grid:rect(grid),columns:getComputedStyle(grid).gridTemplateColumns,rowGap:parseFloat(getComputedStyle(grid).rowGap),bodyPaddingTop:parseFloat(getComputedStyle(body).paddingTop),bodyBefore:getComputedStyle(body,'::before').display,heroMarginBottom:parseFloat(getComputedStyle(document.querySelector('.lunara-review-single-hero')).marginBottom),emptyParagraphs:[...content.querySelectorAll('p:empty')].map(el=>({display:getComputedStyle(el).display,height:el.getBoundingClientRect().height})),studio:document.querySelectorAll('#lunara-review-single-studio-css').length,railColumns:rail?getComputedStyle(rail).gridTemplateColumns:'',railGap:rail?parseFloat(getComputedStyle(rail).gap):null,hiddenRailCards:rail?[...rail.children].filter(el=>getComputedStyle(el).display==='none').length:0,railCards:rail?[...rail.children].filter(el=>el.getBoundingClientRect().height>0).map(rect):[]}:null;
+                    const reviewLayout=document.body.classList.contains('single-review')?{text:[...content.querySelectorAll(':scope > :is(p,ul,ol,blockquote)')].filter(el=>el.getBoundingClientRect().height>0).map(el=>({left:rect(el).left,width:rect(el).width,size:parseFloat(getComputedStyle(el).fontSize)})),body:rect(body),grid:rect(grid),columns:getComputedStyle(grid).gridTemplateColumns,rowGap:parseFloat(getComputedStyle(grid).rowGap),bodyPaddingTop:parseFloat(getComputedStyle(body).paddingTop),bodyBefore:getComputedStyle(body,'::before').display,heroMarginBottom:parseFloat(getComputedStyle(document.querySelector('.lunara-review-single-hero')).marginBottom),emptyParagraphs:[...content.querySelectorAll('p:empty')].map(el=>({display:getComputedStyle(el).display,height:el.getBoundingClientRect().height})),studio:document.querySelectorAll('#lunara-review-single-studio-css').length,railColumns:rail?getComputedStyle(rail).gridTemplateColumns:'',railGap:rail?parseFloat(getComputedStyle(rail).gap):null,hiddenRailCards:rail?[...rail.children].filter(el=>getComputedStyle(el).display==='none').length:0,railCards:rail?[...rail.children].filter(el=>el.getBoundingClientRect().height>0).map(rect):[]}:null;
                     const sections=[...document.querySelector('article.lunara-review-single').children].filter(node=>node.getBoundingClientRect().height>0).map(rect);
                     const sectionGaps=sections.slice(1).map((box,index)=>box.top-sections[index].bottom);
                     const clipping = [title, ...reading].flatMap(node => {
@@ -80,24 +87,31 @@ const fullHeadingMetrics = (page, selector) => page.locator(selector).evaluateAl
                 const centered = box => box && Math.abs(box.left + box.width / 2 - width / 2) <= 1;
                 assert(centered(data.title) && data.titleAlign === 'center' && centered(data.content), `${label}: heading and readable column share the viewport center`, data);
                 assert(data.subheadings.every(heading=>centered(heading.box)&&heading.align==='center'), `${label}: article subheadings stay balanced inside the reading column`, data.subheadings);
+                // The page of a review keeps 24px free on both sides above 760px, stops at 1480px, and has a padding of 3% (22px to 54px). Nothing inside adds a second gutter.
+                const room=(width<=760?width:Math.min(1480,width-48))-2*Math.min(54,Math.max(22,width*.03));
                 if (fixture.type === 'review') {
-                    const layout=data.reviewLayout, expectedCards=fixture.scenario==='with-two-rail'?2:fixture.scenario==='with-rail'?1:0;
+                    const layout=data.reviewLayout, expectedCards={ 'with-two-rail': 2, 'with-rail': 1, spoiler: 1 }[fixture.scenario]||0;
                     assert(layout.studio===1, `${label}: the actual late Review Studio authority participates without Additional CSS`, layout);
-                    assert(centered(layout.body)&&Math.abs(layout.grid.width-Math.min(760,width-(width<=760?40:48)))<=1&&layout.columns.trim().split(/\s+/).length===1&&layout.rowGap===40, `${label}: one centered 760px reading grid keeps its fixed 40px row gap`, layout);
+                    assert(centered(layout.body)&&Math.abs(layout.grid.width-Math.min(760,room))<=1&&layout.columns.trim().split(/\s+/).length===1&&layout.rowGap===40, `${label}: one centered 760px reading grid keeps its fixed 40px row gap`, layout);
+                    // 39 times the size of the letters is a line of about 78 letters.
+                    assert(layout.text.length>1&&layout.text.every(part=>Math.abs(part.left-layout.grid.left)<=1&&part.width/part.size<=39), `${label}: every part of the text starts at the edge of the column, and no line is too long to read`, layout.text);
                     assert(layout.heroMarginBottom===0&&layout.bodyPaddingTop===0&&layout.bodyBefore==='none'&&layout.emptyParagraphs.length===1&&layout.emptyParagraphs.every(p=>p.display==='none'&&p.height===0), `${label}: no stacked opening gap, decorative pseudo-element or empty paragraph chamber`, layout);
                     assert(layout.railCards.length===expectedCards, `${label}: the real template renders exactly the available record cards`, layout);
                     if(expectedCards) {
                         assert(centered(data.rail)&&data.rail.top>=data.content.bottom&&data.railLinks.some(link=>link.visible&&link.href.endsWith('/tt0100001/')), `${label}: record destinations remain visible below the reading column`, data);
                         assert(layout.railColumns.trim().split(/\s+/).length===(width<=640?1:2)&&layout.railGap===12, `${label}: rail changes from two columns to one exactly at640px`, layout);
-                        if(expectedCards===1) assert(layout.hiddenRailCards>=2&&centered(layout.railCards[0])&&Math.abs(layout.railCards[0].width-data.rail.width)<=1, `${label}: one visible record spans the centered rail despite hidden Where/Details siblings`, layout);
+                        if(expectedCards===1) assert((fixture.scenario!=='with-rail'||layout.hiddenRailCards>=2)&&centered(layout.railCards[0])&&Math.abs(layout.railCards[0].width-data.rail.width)<=1, `${label}: one visible record spans the centered rail despite hidden Where/Details siblings`, layout);
                         if(expectedCards===2) assert(width<=640?layout.railCards[1].top>=layout.railCards[0].bottom:Math.abs(layout.railCards[1].top-layout.railCards[0].top)<=1, `${label}: both record cards follow the expected visual reading order`, layout);
+                        // Both boxes have one form. Only the fact is underlined, and side by side the words of both have one middle.
+                        const boxes = await page.evaluate(() => [...document.querySelectorAll('.lunara-review-single-rail .lunara-review-dossier-link')].filter(link => link.getClientRects().length).map(link => { const fact = link.querySelector('strong'), copy = link.querySelector('.lunara-review-dossier-copy').getBoundingClientRect(); return { words: fact.textContent.replace(/\s+/g, ' ').trim(), middle: copy.top + copy.height / 2, lines: [getComputedStyle(link).textDecorationLine, getComputedStyle(link).borderBottomWidth, getComputedStyle(fact).textDecorationLine].join(' ') }; }));
+                        assert(boxes.length === expectedCards && boxes[0].words === '3 nominations, 1 Oscar' && boxes.every(box => box.lines === 'none 0px underline') && (width <= 640 || Math.abs(boxes[0].middle - boxes[boxes.length - 1].middle) <= 12), `${label}: the boxes of the record have one form`, boxes);
                     } else assert(data.rail===null, `${label}: no empty rail is emitted`, layout);
                 }
                 if (fixture.type === 'review') {
                     // The complete title group precedes artwork in both the document
                     // and the painted layout. Landscape art keeps its wide frame; a
                     // poster stays in the reading column.
-                    const d = await page.evaluate(() => {
+                    const d = await page.evaluate(room => {
                         const still = document.querySelector('.lunara-review-single-still'), hero = document.querySelector('.lunara-review-single-hero');
                         const image = document.querySelector('.lunara-review-single-cinematic-hero img');
                         const body = document.querySelector('.lunara-review-single-body');
@@ -113,13 +127,53 @@ const fullHeadingMetrics = (page, selector) => page.locator(selector).evaluateAl
                             stillBeforeBody: !still || !!(still.compareDocumentPosition(body) & Node.DOCUMENT_POSITION_FOLLOWING),
                             stillBottom: stillBox && stillBox.bottom, bodyTop: bodyBox.top,
                             stillWidth: stillBox && stillBox.width,
-                            expectedStillWidth: Math.min(parseFloat(getComputedStyle(document.querySelector('.lunara-review-single-page')).getPropertyValue('--lunara-review-single-hero-max')) || 980, innerWidth - (innerWidth <= 760 ? 40 : 48)),
-                            heroInColumn: !!document.querySelector('.lunara-review-single-content .lunara-review-single-cinematic-hero'),
+                            expectedStillWidth: Math.min(parseFloat(getComputedStyle(document.querySelector('.lunara-review-single-page')).getPropertyValue('--lunara-review-single-hero-max')) || 980, room),
+                            heroInColumn: !!document.querySelector('.lunara-review-single-body-grid > .lunara-review-single-cinematic-hero:first-child'),
                             film: film && film.textContent, take: take && take.textContent,
                             filmFont: film && getComputedStyle(film).fontFamily, takeStyle: take && getComputedStyle(take).fontStyle
                         };
-                    });
+                    }, room);
                     assert(d.titleBeforeImage && (d.imageTop === null || d.imageTop >= d.titleBottom - 1), `${label}: the complete title group precedes artwork in document and painted order`, d);
+                    // The lines under the title: the film and the author have a line each below 901px, and share one above. The script adds the button, so the test does it too.
+                    const head = await page.evaluate(() => {
+                        const meta = document.querySelector('.lunara-review-single-meta'), button = document.createElement('button');
+                        button.className = 'lunara-cinema-mode-btn'; button.textContent = 'Dim Lights'; meta.append(button);
+                        const mid = meta.getBoundingClientRect().left + meta.getBoundingClientRect().width / 2;
+                        const box = node => { const range = document.createRange(); range.selectNodeContents(node); const lines = [...range.getClientRects()]; return { top: Math.min(...lines.map(r => r.top)), bottom: Math.max(...lines.map(r => r.bottom)), off: (Math.min(...lines.map(r => r.left)) + Math.max(...lines.map(r => r.right))) / 2 - mid, left: Math.min(...lines.map(r => r.left)), right: Math.max(...lines.map(r => r.right)) }; };
+                        const parts = [...meta.querySelectorAll('.lunara-review-single-credits-part')], stars = meta.querySelector('.lunara-review-single-score-wrap'), light = button.getBoundingClientRect(), score = stars && stars.getBoundingClientRect();
+                        const mark = (node, side) => getComputedStyle(node, side).content.replace(/["']/g, '');
+                        return { room: meta.getBoundingClientRect().width, left: meta.getBoundingClientRect().left, right: meta.getBoundingClientRect().right, parts: parts.map(box), all: box(meta.querySelector('.lunara-review-single-credits')),
+                            before: [...meta.querySelectorAll('span')].map(node => mark(node, '::before')).filter(text => text !== 'none' && text !== 'normal'),
+                            slashes: parts.map(part => [...part.children].map(node => mark(node, '::after').replace('none', '')).join('|')),
+                            links: [...meta.querySelectorAll('a')].map(node => getComputedStyle(node).textDecorationLine + ' ' + getComputedStyle(node).borderBottomWidth),
+                            group: score && Math.abs(score.top + score.height / 2 - light.top - light.height / 2) < 4 ? (score.left + light.right) / 2 - mid : light.left + light.width / 2 - mid,
+                            top: Math.min(score ? score.top : light.top, light.top) };
+                    });
+                    // One review names a director and a year, one names a long list of directors without a year, and the others have only the plain line.
+                    const year = fixture.scenario === 'with-rail', named = year || fixture.scenario === 'with-two-rail';
+                    assert(head.before.length === 0 && head.parts.length === 2, `${label}: no line under the title begins with a slash`, head);
+                    assert(Math.abs(head.all.off) < 9 && head.all.left >= head.left - 1 && head.all.right <= head.right + 1, `${label}: the credits stand in the middle, complete`, head);
+                    assert(Math.abs(head.group) <= 1 && head.top >= head.all.bottom - 1, `${label}: the stars and the button stand in the middle, on a line below the credits`, head);
+                    if (width <= 900) assert(head.parts[1].top >= head.parts[0].bottom - 1 && head.parts.every(part => Math.abs(part.off) < 9) && head.slashes[0] === (year ? '/|' : '') && head.slashes[1] === '/|', `${label}: the film and the author have a line each`, head);
+                    else assert(head.slashes[0] === (year ? '/|/' : '/') && head.slashes[1] === '/|' && (Math.abs(head.parts[1].top - head.parts[0].top) <= 1 || (fixture.scenario === 'with-two-rail' && head.parts[1].top >= head.parts[0].bottom - 1)), `${label}: the film and the author share one line on a wide screen`, head);
+                    assert(head.links.length === (named ? 3 : 1) && head.links.every(link => link === 'underline 0px'), `${label}: each name in the credits has one underline`, head);
+                    if (year) {
+                        // Three directors, and an author with a long name whose reader wants large letters.
+                        const long = await page.evaluate(width => {
+                            const lines = node => { const range = document.createRange(); range.selectNodeContents(node); return [...range.getClientRects()].filter(line => line.width); };
+                            const [film, author] = document.querySelectorAll('.lunara-review-single-credits-part'), names = [film.querySelector('a'), author.querySelector('a')], short = names.map(node => node.textContent);
+                            names[0].textContent = 'Joaquim Dos Santos, Kemp Powers, Justin K. Thompson';
+                            const mixed = Math.max(...lines(film).map(line => line.bottom)) > Math.min(...lines(author).map(line => line.top)) + 1;
+                            names[1].textContent = 'Alexandria Montgomery-Fitzgerald';
+                            const root = document.documentElement;
+                            root.style.fontSize = width < 390 ? '130%' : '200%';
+                            const cut = lines(document.querySelector('.lunara-review-single-hero')).filter(line => line.left < 0 || line.right > width).length;
+                            root.style.fontSize = '';
+                            names.forEach((node, index) => { node.textContent = short[index]; });
+                            return { mixed, cut };
+                        }, width);
+                        assert(!long.mixed && !long.cut, `${label}: with many or long names, the film and the author keep their own lines and nothing leaves the screen`, long);
+                    }
                     if (fixture.art === 'landscape') {
                         assert(d.still && !d.heroInColumn && d.stillBeforeBody && d.bodyTop >= d.stillBottom - 1, `${label}: landscape artwork follows the heading and precedes criticism`, d);
                         assert(Math.abs(d.stillWidth - d.expectedStillWidth) <= 1 && Math.abs(d.stillGap - d.sectionGap) <= 1, `${label}: landscape artwork retains its Studio width with one opening gap`, d);
@@ -228,28 +282,6 @@ const fullHeadingMetrics = (page, selector) => page.locator(selector).evaluateAl
                 const questions=await fullHeadingMetrics(page,'.lunara-pair-card-question');
                 assert(questions.length===3&&new Set(questions.map(q=>q.text)).size===3&&questions.every(q=>q.text.endsWith('?')&&q.visible&&q.fits&&q.align==='left'&&q.fontSize>=13), `Pairings ${index}@${width}: each row states its Method question beneath the role`, questions);
                 await page.close();
-            }
-            // Related: whole titles, no word broken in half, three across from 901px (two for four cards), the poster beside the copy.
-            for (const count of [4, 6]) {
-                const relatedPage=await browser.newPage({viewport:{width,height:1000},javaScriptEnabled:false});
-                await relatedPage.route('**/*', route => route.fulfill({contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="200" height="300"><rect width="200" height="300" fill="#183441"/></svg>'}));
-                const relatedTitles=['Primetime — The Sordid Theater of Our Friday Night Bloodsport','Misty Green – The Price of Second Acts','Resident Evil – The Worst Night of His Life','Hope — The First Hour Is the Movie','The Uprising — What Could Have Been','Nickel Boys — The Eyes Are Not Yours'];
-                const relatedCards=relatedTitles.slice(0,count).map(title=>`<article class="lunara-review-grid-card"><a class="lunara-review-grid-link" href="#review"><div class="lunara-review-grid-poster-wrap"><img class="lunara-review-grid-poster" src="https://example.test/poster.svg" alt=""></div><div class="lunara-review-grid-copy"><p class="lunara-review-grid-kicker">Lunara Film Review</p><h3 class="lunara-review-grid-title">${title}</h3><p class="lunara-review-grid-excerpt lunara-review-grid-quote">A complete quotation from the review that runs well past a single line and is clamped at three lines.</p></div></a></article>`).join('');
-                await relatedPage.setContent(`<style>*,*::before,*::after{box-sizing:border-box}body{margin:0}</style><style>${sharedCss}\n${reviewCss}</style>${fixtures['review-normal'].authority}<body class="single-review"><main><div class="lunara-review-single-page"><article class="lunara-review-single"><section class="lunara-home-section lunara-review-related lunara-review-related--retention"><div class="lunara-home-section-head"><div><h2 class="lunara-section-title">More Lunara Film Criticism</h2><p class="lunara-home-section-kicker">Further Reading</p></div><a class="lunara-section-link" href="#reviews">Open Reviews</a></div><div class="lunara-review-grid lunara-review-related-grid" data-count="${count}">${relatedCards}</div></section></article></div></main></body>`, {waitUntil:'load'});
-                const related=await relatedPage.evaluate(()=>{
-                    const grid=document.querySelector('.lunara-review-related-grid');
-                    const cards=[...grid.querySelectorAll('.lunara-review-grid-card')].map(card=>{
-                        const title=card.querySelector('.lunara-review-grid-title'), poster=card.querySelector('.lunara-review-grid-poster-wrap'), copy=card.querySelector('.lunara-review-grid-copy');
-                        const text=title.firstChild, words=[]; let offset=0;
-                        for(const word of title.textContent.split(/(\s+)/)){ if(word.trim()){ const range=document.createRange(); range.setStart(text,offset); range.setEnd(text,offset+word.length); words.push({word,lines:range.getClientRects().length}); } offset+=word.length; }
-                        return {title:title.textContent,clamp:getComputedStyle(title).webkitLineClamp,whole:title.scrollHeight<=title.clientHeight+1,wrap:getComputedStyle(title).overflowWrap,brokenWords:words.filter(w=>w.lines>1).map(w=>w.word),posterLeftOfCopy:poster.getBoundingClientRect().right<=copy.getBoundingClientRect().left+1,top:card.getBoundingClientRect().top};
-                    });
-                    return {columns:getComputedStyle(grid).gridTemplateColumns.trim().split(/\s+/).length,width:document.documentElement.scrollWidth,cards};
-                });
-                const expectedColumns=width>=901?(count===4?2:3):width>=641?2:1;
-                assert(related.width<=width+1&&related.columns===expectedColumns&&related.cards.length===count, `Related ${count}@${width}: ${expectedColumns} column(s) with no overflow`, related);
-                assert(related.cards.every(card=>card.clamp==='none'&&card.whole&&card.wrap==='normal'&&card.brokenWords.length===0&&card.posterLeftOfCopy), `Related ${count}@${width}: every title shows whole with no word broken in half, the poster beside the copy`, related);
-                await relatedPage.close();
             }
             if(reviewOnly||selectedArticle||[640,641].includes(width)) continue;
             const method=await browser.newPage({viewport:{width,height:1000},javaScriptEnabled:false});

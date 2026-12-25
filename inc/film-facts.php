@@ -29,12 +29,18 @@ const LUNARA_FILM_FACTS_FRESH = 14 * DAY_IN_SECONDS;
 /**
  * How many days after its first night a film counts as one in theaters: when a
  * reader can rent it at home, and while there is no place at home yet. Then how
- * many days after it came back, and how far ahead a date is news.
+ * many days after it came back, and how far ahead a date is news. Only a film
+ * that is some years old comes back: a second day of a new one is often the day
+ * of another cut at home, with the wrong kind at TMDB.
  */
 const LUNARA_FILM_RUN   = 45;
 const LUNARA_FILM_ALONE = 90;
 const LUNARA_FILM_AGAIN = 14;
 const LUNARA_FILM_AHEAD = 120;
+const LUNARA_FILM_OLD   = 5 * 365;
+
+/** Packages of TV channels, and the apps of such channels. Few readers have them, so they stand behind the other services. */
+const LUNARA_FILM_TV = '/^(?:fubo|philo|sling tv|youtube tv|directv(?: stream)?|spectrum on demand|tnt|tbs|tcm|fxnow|amc|usa network|syfy|bravo tv|lifetime|a&e|history|adult swim|trutv|abc|nbc|cbs|fox|freeform)$/i';
 
 /* --------------------------------------------------------------- Asking ---- */
 
@@ -110,20 +116,20 @@ function lunara_film_facts_ask_one( $tt, $id, &$services ) {
 			$id = '' === $id && ! empty( $found[ $kind . '_results' ][0]['id'] ) ? $kind . '/' . (int) $found[ $kind . '_results' ][0]['id'] : $id;
 		}
 		if ( '' === $id ) {
-			return array( 'id' => '' );
+			return array( 'id' => '', 'names' => array() );
 		}
 	}
 
-	$film = lunara_film_facts_get( $id, array( 'append_to_response' => 'watch/providers,release_dates' ) );
+	$film = lunara_film_facts_get( $id, array( 'append_to_response' => 'watch/providers,release_dates,alternative_titles' ) );
 	if ( null === $film ) {
 		return null;
 	}
 	// TMDB can join two entries. Then the number leads nowhere, or to another film, and the next round looks for the film again.
 	if ( ! $film || ( ! empty( $film['imdb_id'] ) && $tt !== $film['imdb_id'] ) ) {
-		return array( 'id' => '' );
+		return array( 'id' => '', 'names' => array() );
 	}
 
-	$facts = array( 'id' => $id );
+	$facts = array( 'id' => $id, 'names' => lunara_film_names( $film ), 'year' => (int) substr( (string) ( $film['release_date'] ?? '' ), 0, 4 ) );
 	foreach ( array( 'still' => 'backdrop_path', 'poster' => 'poster_path' ) as $name => $field ) {
 		if ( preg_match( '#^/[\w-]+\.(?:jpg|jpeg|png|webp)$#', (string) ( $film[ $field ] ?? '' ) ) ) {
 			$facts[ $name ] = $film[ $field ];
@@ -160,6 +166,17 @@ function lunara_film_facts_ask_one( $tt, $id, &$services ) {
 	return $facts;
 }
 
+/** @return array<int,string> The names of a film as keys: here, in its own country, and the other ones in English. */
+function lunara_film_names( $film ) {
+	$names = array( $film['title'] ?? $film['name'] ?? '', $film['original_title'] ?? $film['original_name'] ?? '' );
+	foreach ( (array) ( $film['alternative_titles']['titles'] ?? $film['alternative_titles']['results'] ?? array() ) as $other ) {
+		if ( in_array( $other['iso_3166_1'] ?? '', array( 'US', 'GB' ), true ) ) {
+			$names[] = $other['title'] ?? '';
+		}
+	}
+	return array_slice( array_values( array_unique( array_filter( array_map( 'lunara_live_names_key', $names ), 'strlen' ) ) ), 0, 10 );
+}
+
 /**
  * One round: the films with the oldest answers first, for some seconds. The
  * first rounds follow each other until TMDB was asked about each film. A film
@@ -173,7 +190,7 @@ function lunara_film_facts_ask() {
 	$due   = array();
 	foreach ( $films as $tt ) {
 		$at = $kept[ $tt ]['at'] ?? 0;
-		if ( $at < time() - LUNARA_FILM_FACTS_EVERY ) {
+		if ( $at < time() - LUNARA_FILM_FACTS_EVERY || ! isset( $kept[ $tt ]['names'] ) ) { // An answer from before 5.13.1 has no names.
 			$due[ $tt ] = max( $at, $kept[ $tt ]['tried'] ?? 0 );
 		}
 	}
@@ -219,6 +236,37 @@ function lunara_film_picture( $tt, $kind ) {
 	return (string) ( lunara_film_facts()['films'][ $tt ][ $kind ] ?? '' );
 }
 
+/**
+ * Whether the IMDb number of a film leads to another film. One wrong digit in a
+ * Debrief would bring the picture, the places and the Oscars of that other one.
+ * A film has several names ("Mad Max 2" is "The Road Warrior"), so one of them
+ * with half of the words is enough. A film with the same name from another time
+ * is another film.
+ *
+ * @param string $tt    IMDb number.
+ * @param string $title Title in the Debrief.
+ * @param int    $year  Year in the Debrief, or 0.
+ * @return bool
+ */
+function lunara_film_is_another( $tt, $title, $year ) {
+	$film = lunara_film_facts()['films'][ $tt ] ?? array();
+	if ( empty( $film['names'] ) ) {
+		return false;
+	}
+	if ( $year && $film['year'] && abs( $year - $film['year'] ) > 2 ) {
+		return true;
+	}
+	$words = static function ( $key ) { return array_values( array_diff( explode( ' ', $key ), array( '', 'a', 'an', 'and', 'of', 'the' ) ) ); };
+	$own   = $words( lunara_live_names_key( $title ) );
+	foreach ( $own ? $film['names'] : array() as $name ) {
+		$same = count( array_intersect( $own, $words( $name ) ) );
+		if ( $same && $same * 2 >= min( count( $own ), count( $words( $name ) ) ) ) {
+			return false;
+		}
+	}
+	return (bool) $own;
+}
+
 /** @return string A day as "December 19". */
 function lunara_film_day( $day ) {
 	return wp_date( _x( 'F j', 'a day without its year', 'lunara-film' ), strtotime( $day . ' 12:00:00 UTC' ), new DateTimeZone( 'UTC' ) );
@@ -259,7 +307,9 @@ function lunara_film_theaters( $days, $kinds ) {
 	$limited = '' !== $wide && $limited >= $wide ? '' : $limited;
 	$first   = '' !== $limited ? $limited : $wide;
 
-	if ( count( $runs ) > 1 ) {
+	if ( count( $runs ) > 1 && min( $runs[0] ) > $shift( $today, -LUNARA_FILM_OLD ) ) {
+		$words = '';
+	} elseif ( count( $runs ) > 1 ) {
 		/* translators: %s: day. */
 		$words = $first > $today ? __( 'Returns to U.S. theaters %s', 'lunara-film' ) : ( $shift( $first, LUNARA_FILM_AGAIN ) >= $today ? __( 'Returned to U.S. theaters %s', 'lunara-film' ) : '' );
 	} elseif ( '' !== $limited && $wide > $today ) {
@@ -300,6 +350,34 @@ function lunara_film_service_name( $name ) {
 	return $said[ $name ] ?? (string) preg_replace( '/ plus$/i', '+', $name );
 }
 
+/** @return string The name of a service without spaces and capitals: all its ways to pay have the same one. */
+function lunara_film_service_key( $name ) {
+	return str_replace( ' ', '', strtolower( lunara_film_service_name( $name ) ) );
+}
+
+/**
+ * The logo of each service. "HBO Max Amazon Channel" has a logo with both names
+ * on it. The service itself has the shortest name, and its logo stands for all.
+ *
+ * @param array<int,array{0:string,1:string}> $services Name and logo of all services that a film has.
+ * @return array<string,string> Key of a service => path of its logo.
+ */
+function lunara_film_service_logos( $services ) {
+	static $from  = null;
+	static $logos = array();
+	if ( $from !== $services ) {
+		$from  = $services;
+		$logos = array();
+		usort( $services, static function ( $a, $b ) { return strlen( $b[0] ) <=> strlen( $a[0] ); } );
+		foreach ( $services as $service ) {
+			if ( '' !== $service[1] ) {
+				$logos[ lunara_film_service_key( $service[0] ) ] = $service[1];
+			}
+		}
+	}
+	return $logos;
+}
+
 /**
  * The page of a service that finds a film, for a service whose address takes
  * its name. The others open from the page of the film at TMDB.
@@ -335,7 +413,8 @@ function lunara_film_where( $tt ) {
 		$one = array();
 		foreach ( $ids as $id ) {
 			$name = lunara_film_service_name( $facts['services'][ $id ][0] ?? '' );
-			$one += '' !== $name ? array( str_replace( ' ', '', strtolower( $name ) ) => array( $name, $facts['services'][ $id ][1] ) ) : array();
+			$key  = lunara_film_service_key( $name );
+			$one += '' !== $name ? array( $key => array( $name, lunara_film_service_logos( $facts['services'] )[ $key ] ?? '' ) ) : array();
 		}
 		return $one;
 	};
@@ -416,6 +495,8 @@ function lunara_render_film_streams( $kinds, $film, $page, $letters ) {
 	if ( ! $list ) {
 		return '';
 	}
+	$tv   = array_filter( $list, static function ( $service ) { return 1 === preg_match( LUNARA_FILM_TV, $service[0] ); } );
+	$list = array_merge( array_diff_key( $list, $tv ), $tv );
 	$fit  = lunara_film_services_that_fit( $list, $letters );
 	$html = '';
 	foreach ( $fit as $service ) {

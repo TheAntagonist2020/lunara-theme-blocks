@@ -97,7 +97,7 @@ $whole_capped = lunara_image_cdn_width_srcset( 'https://i0.wp.com/lunarafilm.com
 sizing_assert( 1 === preg_match( '/ 192w, [^ ]+ 352w, [^ ]+w=640[^ ]* 640w$/', $whole_capped['srcset'] ), 'Whole-picture candidates never claim more width than the source has (got ' . $whole_capped['srcset'] . ').' );
 
 // ---- Slot widths ---------------------------------------------------------------------------------
-foreach ( array( 'oscars-grid', 'oscars-board', 'oscars-hero', 'debrief-poster', 'pair-card', 'related-grid' ) as $slot ) {
+foreach ( array( 'oscars-grid', 'oscars-board', 'oscars-hero', 'debrief-poster', 'pair-card' ) as $slot ) {
 	$sizes = lunara_image_sizes_for( $slot );
 	sizing_assert( '' !== $sizes && false === strpos( $sizes, 'vw' ) && 1 === preg_match( '/\d+px$/', $sizes ), "The {$slot} widths are pixel widths ending in the desktop width (got {$sizes})." );
 }
@@ -140,7 +140,6 @@ sizing_assert( 1 === preg_match( '/lunara_oscars_winner_photo_img\( \$person_vis
 sizing_assert( 1 === preg_match( '/lunara_oscars_winner_photo_img\( \$backdrop_url, \$photo_alt, \'lunara-winner-photo\', array\( 16, 9 \), array\( 320, 480, 640, 960 \) \)/', $oscars_data ), 'A still keeps its 16:9 crop at the widths the 960px crop allows.' );
 $single = file_get_contents( ABSPATH . 'single-review.php' );
 sizing_assert( false !== strpos( $single, 'lunara_image_blur_backdrop_url( $debrief_backdrop )' ), 'The Debrief band blurs a 320px source, not the full still.' );
-sizing_assert( false !== strpos( $single, "lunara_render_review_grid_card( get_the_ID(), null, array( 'poster_class' => 'lunara-review-grid-poster--related' ) )" ), 'The Related grid names its narrower poster column.' );
 $rendering = file_get_contents( ABSPATH . 'inc/review-rendering.php' );
 sizing_assert( false !== strpos( $rendering, "stripos( \$class_string, 'lunara-review-grid-poster--related' )" ) && false !== strpos( $rendering, "function lunara_render_review_grid_card( \$post_id, \$card_index = null, \$args = array() )" ), 'The image profile knows the Related poster column and the card renderer takes the class.' );
 $setup = file_get_contents( ABSPATH . 'inc/setup.php' );

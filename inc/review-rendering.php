@@ -1449,8 +1449,7 @@ if ( ! function_exists( 'lunara_get_review_image_profile' ) ) {
                 'sizes'  => '(max-width: 900px) 88vw, 520px',
             );
         } elseif ( false !== stripos( $class_string, 'lunara-review-grid-poster--related' ) ) {
-            // 3.2.152: the Related grid under a review has a 112px poster column (96px on phones).
-            $profile['sizes'] = function_exists( 'lunara_image_sizes_for' ) ? lunara_image_sizes_for( 'related-grid' ) : '(max-width: 640px) 96px, 112px';
+            $profile['sizes'] = function_exists( 'lunara_image_sizes_for' ) ? lunara_image_sizes_for( 'related-grid' ) : '(max-width: 460px) max(148px, 41vw), (max-width: 899px) 190px, 18vw';
         } elseif ( false !== stripos( $class_string, 'lunara-review-single-debrief-poster' ) ) {
             $profile = array(
                 'size'   => 'lunara-poster-library',
@@ -2720,18 +2719,19 @@ if ( ! function_exists( 'lunara_get_linked_spoiler_review' ) ) {
 }
 
 /**
- * Render the active top-of-review spoiler shield for full spoiler companion files.
+ * The spoiler-free Review of the same film, for a reader who does not want to know the ending yet.
+ *
+ * @param int $post_id The full spoiler review.
+ * @return int The other review, or 0.
  */
-if ( ! function_exists( 'lunara_render_full_spoiler_review_warning' ) ) {
-    function lunara_render_full_spoiler_review_warning( $post_id ) {
-        if ( ! function_exists( 'lunara_is_full_spoiler_review' ) || ! lunara_is_full_spoiler_review( $post_id ) ) {
-            return '';
-        }
+function lunara_get_spoiler_free_review( $post_id ) {
+    $review_tt = function_exists( 'lunara_get_review_imdb_title_id' ) ? lunara_get_review_imdb_title_id( $post_id ) : '';
+    if ( '' === $review_tt ) {
+        return 0; // Without the number of the film, the link would lead to another film.
+    }
 
-        $review_tt      = function_exists( 'lunara_get_review_imdb_title_id' ) ? lunara_get_review_imdb_title_id( $post_id ) : '';
-        $related_link   = '';
-        $spoiler_free   = null;
-        $candidate_args = array(
+    $candidate_ids = get_posts(
+        array(
             'post_type'              => 'review',
             'post_status'            => 'publish',
             'posts_per_page'         => 8,
@@ -2745,81 +2745,70 @@ if ( ! function_exists( 'lunara_render_full_spoiler_review_warning' ) ) {
             'update_post_term_cache' => false,
             'meta_query'             => array(
                 array(
-                    'key'     => '_lunara_review_spoiler_mode',
-                    'value'   => 'full_spoiler',
-                    'compare' => '!=',
-                ),
-            ),
-        );
-
-        if ( '' !== $review_tt ) {
-            $candidate_args['meta_query'] = array(
-                'relation' => 'AND',
-                array(
                     'key'     => '_lunara_imdb_title_id',
                     'value'   => $review_tt,
                     'compare' => '=',
                 ),
-                array(
-                    'relation' => 'OR',
-                    array(
-                        'key'     => '_lunara_review_spoiler_mode',
-                        'value'   => 'full_spoiler',
-                        'compare' => '!=',
-                    ),
-                    array(
-                        'key'     => '_lunara_review_spoiler_mode',
-                        'compare' => 'NOT EXISTS',
-                    ),
-                ),
-            );
+            ),
+        )
+    );
+    foreach ( array_map( 'intval', is_array( $candidate_ids ) ? $candidate_ids : array() ) as $candidate_id ) {
+        if ( $candidate_id > 0 && ! lunara_is_full_spoiler_review( $candidate_id ) ) {
+            return $candidate_id;
+        }
+    }
+
+    return 0;
+}
+
+/**
+ * Render the notice before a full spoiler review. Its text, its Debrief and the reviews below it wait behind it.
+ *
+ * The rule and the script stand directly after the notice, so the text never shows for a moment before it waits,
+ * also when an optimizer brings the stylesheets late. Without JavaScript the text is open and the notice has no
+ * button, because the button could do nothing. One word of the reader counts for the whole visit.
+ */
+if ( ! function_exists( 'lunara_render_full_spoiler_review_warning' ) ) {
+    function lunara_render_full_spoiler_review_warning( $post_id ) {
+        if ( ! function_exists( 'lunara_is_full_spoiler_review' ) || ! lunara_is_full_spoiler_review( $post_id ) ) {
+            return '';
         }
 
-        $candidate_ids = get_posts( $candidate_args );
-        foreach ( array_map( 'intval', is_array( $candidate_ids ) ? $candidate_ids : array() ) as $candidate_id ) {
-            if ( $candidate_id <= 0 || ( function_exists( 'lunara_is_full_spoiler_review' ) && lunara_is_full_spoiler_review( $candidate_id ) ) ) {
-                continue;
-            }
-
-            $spoiler_free = $candidate_id;
-            break;
-        }
-
-        if ( $spoiler_free ) {
-            $related_link = sprintf(
-                '<a class="lunara-full-spoiler-warning-link" href="%s">%s</a>',
-                esc_url( get_permalink( $spoiler_free ) ),
-                esc_html__( 'Read the spoiler-free review instead', 'lunara-film' )
-            );
-        }
+        $spoiler_free = lunara_get_spoiler_free_review( $post_id );
 
         ob_start();
         ?>
-        <aside
-            id="lunara-spoiler-shield-<?php echo esc_attr( intval( $post_id ) ); ?>"
-            class="lunara-full-spoiler-warning lunara-full-spoiler-shield"
-            role="note"
-            aria-label="<?php esc_attr_e( 'Full spoiler warning', 'lunara-film' ); ?>"
-            data-lunara-spoiler-shield
-            data-lunara-spoiler-post="<?php echo esc_attr( intval( $post_id ) ); ?>"
-        >
-            <div class="lunara-full-spoiler-warning-copy lunara-full-spoiler-shield-copy">
-                <h2 class="lunara-full-spoiler-warning-title lunara-full-spoiler-shield-title"><?php esc_html_e( 'This file discusses the ending openly.', 'lunara-film' ); ?></h2>
-                <p class="lunara-full-spoiler-warning-kicker lunara-full-spoiler-shield-kicker"><?php esc_html_e( 'Full Spoiler Review', 'lunara-film' ); ?></p>
-                <p class="lunara-full-spoiler-warning-text lunara-full-spoiler-shield-text"><?php esc_html_e( 'Continue only if you are ready for plot revelations, final images, deaths, reversals, and the complete critical argument.', 'lunara-film' ); ?></p>
-            </div>
-            <div class="lunara-full-spoiler-shield-actions">
-                <button
-                    class="lunara-full-spoiler-shield-button"
-                    type="button"
-                    data-lunara-spoiler-reveal
-                    aria-controls="lunara-spoiler-protected-<?php echo esc_attr( intval( $post_id ) ); ?>"
-                >
-                    <?php esc_html_e( 'I understand. Reveal the spoiler review.', 'lunara-film' ); ?>
-                </button>
-                <?php echo $related_link; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+        <aside id="lunara-spoiler-gate" class="lunara-spoiler-notice lunara-full-spoiler-warning" aria-label="<?php esc_attr_e( 'Full spoiler warning', 'lunara-film' ); ?>">
+            <h2 class="lunara-spoiler-notice-title"><?php esc_html_e( 'This file discusses the ending openly.', 'lunara-film' ); ?></h2>
+            <p class="lunara-spoiler-notice-text"><?php esc_html_e( 'Continue only if you are ready for plot revelations, final images, deaths, reversals, and the complete critical argument.', 'lunara-film' ); ?></p>
+            <div class="lunara-spoiler-notice-ways">
+                <button class="lunara-spoiler-notice-way is-gold" type="button" aria-controls="lunara-review-text" hidden><?php esc_html_e( 'I understand. Reveal the spoiler review.', 'lunara-film' ); ?></button>
+                <?php if ( $spoiler_free ) : ?>
+                    <a class="lunara-spoiler-notice-way" href="<?php echo esc_url( get_permalink( $spoiler_free ) ); ?>"><?php esc_html_e( 'Read the spoiler-free review instead', 'lunara-film' ); ?></a>
+                <?php endif; ?>
             </div>
         </aside>
+        <style id="lunara-spoiler-gate-css">body.has-lunara-spoiler-gate .lunara-spoiler-protected-content, .lunara-spoiler-notice[hidden] { display: none !important; }</style>
+        <script id="lunara-spoiler-gate-js" data-jetpack-boost="ignore">
+        (function () {
+            var gate = document.getElementById('lunara-spoiler-gate'), button = gate.querySelector('button'), page = document.body.classList, said = 'lunaraSpoilers<?php echo intval( $post_id ); ?>';
+            try { if (sessionStorage.getItem(said)) { gate.hidden = true; return; } } catch (error) { /* No storage: the notice asks on each page view. */ }
+            page.add('has-lunara-spoiler-gate'); // On the body, so it counts for the parts of the page that arrive after the reader's word too.
+            button.hidden = false;
+            button.addEventListener('click', function () {
+                var text = document.getElementById('lunara-review-text'), goal = document.querySelector('.lunara-spoiler-protected-content:target, .lunara-spoiler-protected-content :target');
+                try { sessionStorage.setItem(said, '1'); } catch (error) { /* As above. */ }
+                page.replace('has-lunara-spoiler-gate', 'is-past-lunara-spoiler-gate');
+                gate.hidden = true;
+                if (!text) { return; } // The reader was faster than the page.
+                // The text takes the place of the notice, so the page does not jump. The keyboard and a screen reader go on there.
+                text.tabIndex = -1;
+                text.focus({ preventScroll: true });
+                if (goal) { goal.scrollIntoView(); } // The address names a part of the text, and the browser could not go there before.
+                else if (text.getBoundingClientRect().top < 96) { text.scrollIntoView(); }
+            });
+        })();
+        </script>
         <?php
 
         return trim( ob_get_clean() );
@@ -2827,7 +2816,7 @@ if ( ! function_exists( 'lunara_render_full_spoiler_review_warning' ) ) {
 }
 
 /**
- * Render a compact retention bridge from a spoiler-free Review to its full spoiler companion.
+ * Render the way from a spoiler-free Review to its full spoiler companion, below the text.
  */
 if ( ! function_exists( 'lunara_render_spoiler_review_bridge' ) ) {
     function lunara_render_spoiler_review_bridge( $post_id ) {
@@ -2836,26 +2825,14 @@ if ( ! function_exists( 'lunara_render_spoiler_review_bridge' ) ) {
             return '';
         }
 
-        $title_line = '';
-        if ( ! empty( $link['title'] ) ) {
-            $title_line = sprintf(
-                '<p class="lunara-spoiler-review-bridge-source">%s</p>',
-                esc_html( sprintf( __( 'Companion file: %s', 'lunara-film' ), $link['title'] ) )
-            );
-        }
-
         ob_start();
         ?>
-        <aside class="lunara-spoiler-review-bridge" aria-label="<?php esc_attr_e( 'Full spoiler review', 'lunara-film' ); ?>">
-            <div class="lunara-spoiler-review-bridge-copy">
-                <h2 class="lunara-spoiler-review-bridge-title"><?php esc_html_e( 'Ready for the full breakdown?', 'lunara-film' ); ?></h2>
-                <p class="lunara-spoiler-review-bridge-kicker"><?php esc_html_e( 'Spoiler File', 'lunara-film' ); ?></p>
-                <p class="lunara-spoiler-review-bridge-text"><?php esc_html_e( 'For readers who have seen the film, continue into the ending, reversals, and full argument without pulling the spoiler-free review out of shape.', 'lunara-film' ); ?></p>
-                <?php echo $title_line; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+        <aside class="lunara-spoiler-notice lunara-spoiler-review-bridge" aria-label="<?php esc_attr_e( 'Full spoiler review', 'lunara-film' ); ?>">
+            <h2 class="lunara-spoiler-notice-title"><?php esc_html_e( 'Ready for the full breakdown?', 'lunara-film' ); ?></h2>
+            <p class="lunara-spoiler-notice-text"><?php esc_html_e( 'For readers who have seen the film, continue into the ending, reversals, and full argument without pulling the spoiler-free review out of shape.', 'lunara-film' ); ?></p>
+            <div class="lunara-spoiler-notice-ways">
+                <a class="lunara-spoiler-notice-way" href="<?php echo esc_url( $link['url'] ); ?>"><?php echo esc_html( ! empty( $link['label'] ) ? $link['label'] : __( 'Read the full spoiler review', 'lunara-film' ) ); ?></a>
             </div>
-            <a class="lunara-spoiler-review-bridge-link" href="<?php echo esc_url( $link['url'] ); ?>">
-                <?php echo esc_html( ! empty( $link['label'] ) ? $link['label'] : __( 'Read the full spoiler review', 'lunara-film' ) ); ?>
-            </a>
         </aside>
         <?php
 

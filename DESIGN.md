@@ -383,9 +383,15 @@ and links to the owning Review editor. This does not alter pairing content.
   on the day of the review, so they stand there only on a review from the last 14
   days that has no answer yet. An address that an editor typed always stays, and
   without both a link looks the film up. TMDB knows the first day in theaters, not
-  the showtimes of today, so the page never says "now in theaters". That line
+  the showtimes of today, so the page never says "now in theaters". It says
+  "Returns to U.S. theaters" only about a film that is more than five years old. That line
   leaves when a service has the film for its subscribers, after 45 days when one
-  can rent it, and after 90 days in any case.
+  can rent it, and after 90 days in any case. A line has room for about two
+  services: first the ones that many readers have, then the free ones, and at the
+  end the packages of TV channels (Fubo, Philo). Each service has its own logo,
+  also when the film is on its channel inside another service. When the IMDb number
+  of a companion leads to another film (another name, or a year more than two away),
+  the stage shows no picture, no place and no link for it.
 - The pages of the Oscar predictions (5.13.0): `/oscar-picks/` is one wall with
   every call of Lunara Film, each with a film picture. The pictures touch each other
   and the edges of the screen, and no row has a gap: a phone has two columns, a
@@ -447,19 +453,35 @@ and links to the owning Review editor. This does not alter pairing content.
 - A Review opens with its centered title group, followed by landscape artwork
   at the Review Studio hero width with a one-line caption. The full heading,
   editorial label, standfirst and credits precede the artwork on every screen.
-  Poster artwork stays in the reading column. Credits read as one centered line under
-  the title ("Directed by …"), never as a side rail. Each pairing card states
-  its Method question beneath the role name.
+  Poster artwork stays in the reading column. Credits read as one centered text under
+  the title ("Directed by …"), never as a side rail. The film and the author share
+  a line on a wide screen and have a line each below 901px. No line begins with a
+  slash. The stars, the scoring scale and the button for the reading light stand
+  centered on the line below. Each pairing card states its Method question beneath
+  the role name.
 - Single Reviews own a centered 760px reading frame and below-article navigation.
+  The two boxes with the record of the film (the Oscars and its page) stand below
+  the text in one form: a heading, the fact as the link, and where it leads. Only
+  the fact is underlined.
+  A notice about spoilers also has one form: a title, one sentence and the buttons, all
+  centered in the column. Before a full spoiler review it is a gate: the text, the
+  Debrief and the reviews below wait for one tap on the gold button. A picture stands
+  above it. Below a review without spoilers it leads to the full one, and there no
+  button is gold.
+  The page alone supplies the gutters; nothing inside adds a second one. The
+  column is the measure of the text: from 761px the letters have 18.4px to 20px,
+  so a line holds about 78 of them, and every part starts at the same edge.
   A Debrief that names a film stands on its stage, over the full width of the
   screen. A Debrief without a film is one composed module in a 1060px frame, on a
   band of the review's own imagery (the hero still, else the poster; blurred, darkened,
   drifting slowly where motion is allowed, flat on phones): the reviewed
   film's poster beside its signature data as a dossier row (no cells), then
   the pairing cards across the same width, one article-grid gap from the
-  reading column and from Related. Related cards show the whole title with no
-  word broken: three across from 901px (two for two or four cards), two to
-  641px, one on phones, the poster beside the copy.
+  reading column. The reviews below a Debrief are one row of complete posters
+  over the full width of the screen. A gold line on each says why it is there:
+  the same director, the same year, or new here. From 900px all posters stand on
+  the screen; below that the row slides under the finger. A poster is never
+  higher than 62% of the screen, and no word is cut or broken.
   Route CSS owns that geometry; late
   Studio output may change supported presentation choices without restoring a
   side rail. Additional CSS must not be required to hold this layout together.
@@ -596,6 +618,7 @@ variables, Customizer output and first-paint styles can win over a static file.
 | Home Method/forecast and legacy sections | Live renderers in `functions.php`, `assets/css/lunara-home-modules.css`, `inc/debrief.php` |
 | Shared film arguments and review components | `inc/debrief.php`, `assets/css/lunara-review-components.css` |
 | Debrief stage and the places where a film plays | `inc/debrief-stage.php`, `inc/film-facts.php`, `assets/css/lunara-debrief-stage.css`, `assets/js/lunara-debrief-stage.js` |
+| Reviews below a Debrief | `inc/more-reviews.php`, `assets/css/lunara-review-single.css` |
 | Single Review geometry and saved presentation | `assets/css/lunara-review-single.css`, Review Studio emitter in `inc/frontend.php` |
 | Journal archive | `archive-journal.php`, `inc/journal-archive-studio.php`, `assets/css/lunara-journal-archive.css`, `inc/journal-archive-critical.php` |
 | Footer and shared public inline output | `inc/frontend.php`, `assets/css/lunara-public-guardrails.css` |
