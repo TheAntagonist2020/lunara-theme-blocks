@@ -57,7 +57,7 @@ function get_post_type( $id ) { return 'review'; }
 // only counts, and returns an index of the current shape.
 function lunara_debrief_method_build_index() {
 	++$GLOBALS['t']['builds'];
-	return array( 'version' => 3, 'films' => array(), 'recent' => array(), 'reviews_debrief' => $GLOBALS['t']['builds'], 'pairings_total' => 0, 'unique_films' => 0 );
+	return array( 'version' => LUNARA_DEBRIEF_INDEX_VERSION, 'films' => array(), 'recent' => array(), 'reviews_debrief' => $GLOBALS['t']['builds'], 'pairings_total' => 0, 'unique_films' => 0 );
 }
 
 require dirname( __DIR__ ) . '/inc/debrief-method.php';

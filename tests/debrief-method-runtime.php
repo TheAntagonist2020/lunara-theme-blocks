@@ -85,7 +85,8 @@ function dm_extract( $file, $name ) {
 }
 $debrief_source = dirname( __DIR__ ) . '/inc/debrief.php';
 foreach ( array( 'lunara_normalize_title_key', 'lunara_parse_pair_it_with_value', 'lunara_poster_html_with_sizes' ) as $name ) { eval( dm_extract( $debrief_source, $name ) ); }
-function lunara_get_career_context_meta( $post_id ) { $value = get_post_meta( $post_id, '_lunara_career_context', true ); return '' !== trim( (string) $value ) ? $value : get_post_meta( $post_id, '_lunara_craft_mirror', true ); }
+eval( dm_extract( $debrief_source, 'lunara_get_career_context_meta' ) );
+require dirname( __DIR__ ) . '/inc/review-display-meta.php';
 dm_reset();
 require dirname( __DIR__ ) . '/inc/debrief-method.php';
 require dirname( __DIR__ ) . '/inc/page-sections.php';
@@ -123,7 +124,7 @@ dm_assert( array( 'Title (Kubrick, 1968)', '1970' ) === lunara_debrief_method_sp
 // ---- Index ----------------------------------------------------------------------
 dm_catalogue();
 $index = lunara_debrief_method_build_index();
-dm_assert( 3 === $index['version'] && LUNARA_DEBRIEF_INDEX_VERSION === $index['version'], 'The payload records its version.' );
+dm_assert( 4 === $index['version'] && LUNARA_DEBRIEF_INDEX_VERSION === $index['version'], 'The payload records its version.' );
 dm_assert( 5 === $index['reviews_total'], 'Only published reviews are walked.' );
 dm_assert( 4 === $index['reviews_debrief'], 'Reviews without pairings are not counted as debriefed.' );
 dm_assert( 1 === $index['reviews_trio'], 'Only full-trio reviews count as trios.' );
@@ -139,6 +140,16 @@ dm_assert( $hereditary && 2 === $hereditary['count'] && array( 'theme' => 0, 'co
 dm_assert( array( 110, 109, 108, 105 ) === wp_list_pluck( $index['recent'], 'review_id' ), 'Recent Debriefs are newest first and skip reviews without pairings.' );
 dm_assert( array( 'theme', 'counter', 'career' ) === wp_list_pluck( $index['recent'][0]['pairs'], 'role' ), 'Pairs keep canonical role order.' );
 
+// A rewritten review: the index takes the film and the number of the new note.
+dm_reset();
+dm_review( 200, 'The Green Knight', array(
+	'_lunara_career_context'        => "A Ghost Story (2017) tt5052448. Lowery's earlier film.",
+	'_lunara_craft_mirror'          => "A Ghost Story (2017) tt6265828. Lowery's earlier film about time.",
+	'_lunara_engine_prepush_backup' => '<p>Text.</p><li><strong>Career Context:</strong> <em>A Ghost Story</em> (2017) tt5052448. Lowery&rsquo;s earlier film.</li>',
+) );
+$rewritten = lunara_debrief_method_build_index();
+dm_assert( array( 'tt6265828' ) === wp_list_pluck( $rewritten['films'], 'tt' ), 'The newest note of a rewritten review gives the film.' );
+
 dm_reset();
 for ( $i = 1; $i <= 30; $i++ ) { dm_review( $i, 'Review ' . $i, array( '_lunara_theme_echo' => 'Film ' . $i . ' (2001) — Note.' ) ); }
 $big = lunara_debrief_method_build_index();
@@ -147,23 +158,23 @@ dm_assert( LUNARA_DEBRIEF_INDEX_MAX_FILMS === count( $big['films'] ) && 30 === $
 
 // ---- Cache: version, retired keys, invalidation ---------------------------------
 dm_catalogue();
-$GLOBALS['dm']['transients']['lunara_debrief_index_v3'] = array( 'films' => array(), 'recent' => array() ); // v1-shaped payload under the new key.
+$GLOBALS['dm']['transients']['lunara_debrief_index_v4'] = array( 'films' => array(), 'recent' => array() ); // v1-shaped payload under the new key.
 $fresh = lunara_debrief_method_index();
-dm_assert( 3 === $fresh['version'] && 1 === $GLOBALS['dm']['transient_sets'] && 1 === $GLOBALS['dm']['queries'], 'A payload without the current shape is rebuilt, never served.' );
+dm_assert( 4 === $fresh['version'] && 1 === $GLOBALS['dm']['transient_sets'] && 1 === $GLOBALS['dm']['queries'], 'A payload without the current shape is rebuilt, never served.' );
 $again = lunara_debrief_method_index();
 dm_assert( $fresh === $again && 1 === $GLOBALS['dm']['queries'], 'A current payload is served from cache.' );
 $GLOBALS['dm']['transients']['lunara_debrief_index_v1'] = array( 'films' => array(), 'recent' => array() );
 lunara_debrief_method_flush_index( 110 );
-dm_assert( ! isset( $GLOBALS['dm']['transients']['lunara_debrief_index_v3'] ) && ! isset( $GLOBALS['dm']['transients']['lunara_debrief_index_v1'] ) && in_array( 'lunara_debrief_index_v2', $GLOBALS['dm']['deleted'], true ), 'A review change clears the current and retired keys.' );
+dm_assert( ! isset( $GLOBALS['dm']['transients']['lunara_debrief_index_v4'] ) && ! isset( $GLOBALS['dm']['transients']['lunara_debrief_index_v1'] ) && in_array( 'lunara_debrief_index_v2', $GLOBALS['dm']['deleted'], true ) && in_array( 'lunara_debrief_index_v3', $GLOBALS['dm']['deleted'], true ), 'A review change clears the current and retired keys.' );
 lunara_debrief_method_index(); $GLOBALS['dm']['deleted'] = array();
 $GLOBALS['dm']['posts'][900] = new WP_Post( 900, 'journal', 'publish', 'Journal' );
 lunara_debrief_method_flush_index( 900 );
 dm_assert( array() === $GLOBALS['dm']['deleted'], 'Unrelated post types never flush the index.' );
 lunara_debrief_method_flush_index( 501 );
-dm_assert( in_array( 'lunara_debrief_index_v3', $GLOBALS['dm']['deleted'], true ), 'A linked movie change flushes the index.' );
+dm_assert( in_array( 'lunara_debrief_index_v4', $GLOBALS['dm']['deleted'], true ), 'A linked movie change flushes the index.' );
 $GLOBALS['dm']['deleted'] = array();
 lunara_debrief_method_flush_index( 999999, new WP_Post( 999999, 'review', 'trash' ) );
-dm_assert( in_array( 'lunara_debrief_index_v3', $GLOBALS['dm']['deleted'], true ), 'A permanently deleted review flushes via the hook\'s post object.' );
+dm_assert( in_array( 'lunara_debrief_index_v4', $GLOBALS['dm']['deleted'], true ), 'A permanently deleted review flushes via the hook\'s post object.' );
 $GLOBALS['dm']['deleted'] = array();
 lunara_debrief_method_flush_on_meta( 1, 110, '_edit_lock' );
 lunara_debrief_method_flush_on_meta( 1, 900, '_lunara_theme_echo' );
@@ -171,7 +182,7 @@ dm_assert( array() === $GLOBALS['dm']['deleted'], 'Unrelated meta, and pairing-n
 foreach ( array( '_lunara_theme_echo', '_lunara_counter_program', '_lunara_career_context', '_lunara_craft_mirror', 'theme_echo_movie', 'counter_program_movie', 'career_context_movie' ) as $key ) {
 	$GLOBALS['dm']['deleted'] = array();
 	lunara_debrief_method_flush_on_meta( 1, 110, $key );
-	dm_assert( in_array( 'lunara_debrief_index_v3', $GLOBALS['dm']['deleted'], true ), 'Pairing meta flushes the index: ' . $key );
+	dm_assert( in_array( 'lunara_debrief_index_v4', $GLOBALS['dm']['deleted'], true ), 'Pairing meta flushes the index: ' . $key );
 }
 foreach ( array( 'save_post_review', 'save_post_movie', 'deleted_post', 'trashed_post', 'untrashed_post', 'added_post_meta', 'updated_post_meta', 'deleted_post_meta' ) as $hook ) { dm_assert( ! empty( $GLOBALS['dm']['actions'][ $hook ] ), 'Invalidation is wired to ' . $hook ); }
 

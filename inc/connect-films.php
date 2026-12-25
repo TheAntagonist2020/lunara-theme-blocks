@@ -33,7 +33,7 @@ const LUNARA_CONNECT_FILMS_EVENT  = 'lunara_connect_films_build';
 const LUNARA_CONNECT_FILMS_BLOCK  = 'lunara/connect-films';
 
 /** Raise this when the files, or what is in them, change: they are then built again. */
-const LUNARA_CONNECT_FILMS_FORMAT = 2;
+const LUNARA_CONNECT_FILMS_FORMAT = 3;
 
 /** The oldest files that the pages still read. They stay on the site until the new ones are there. */
 const LUNARA_CONNECT_FILMS_READS = 1;
@@ -142,11 +142,8 @@ function lunara_connect_films_pairings( $review_id ) {
 	}
 
 	$pairings = array();
-	foreach ( array( '_lunara_theme_echo', '_lunara_counter_program', '_lunara_career_context' ) as $move => $field ) {
+	foreach ( array( '_lunara_theme_echo', '_lunara_counter_program', lunara_career_context_field( $review_id ) ) as $move => $field ) {
 		$value = trim( lunara_get_review_display_meta( $review_id, $field ) );
-		if ( '' === $value && 2 === $move ) {
-			$value = trim( lunara_get_review_display_meta( $review_id, '_lunara_craft_mirror' ) );
-		}
 		if ( '' === $value ) {
 			continue;
 		}

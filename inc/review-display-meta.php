@@ -88,3 +88,38 @@ if ( ! function_exists( 'lunara_get_review_editor_meta' ) ) {
         return is_scalar( $value ) && ! lunara_review_meta_is_field_reference( $value ) ? (string) $value : '';
     }
 }
+
+if ( ! function_exists( 'lunara_career_context_field' ) ) {
+    /**
+     * The field that holds the newest third note of a Debrief.
+     *
+     * The rewrite of the reviews in September 2026 saved its third note only as
+     * `_lunara_craft_mirror`. `_lunara_career_context` kept the note from before,
+     * sometimes with the number of another film. The review from before the
+     * rewrite is kept as well, with its Debrief at the end. A note that stands
+     * in it is the older one. A note that an editor wrote later does not stand
+     * in it, so it stays. Nothing is written back.
+     *
+     * @param int $post_id Review post ID.
+     * @return string Metadata key.
+     */
+    function lunara_career_context_field( $post_id ) {
+        $context = trim( lunara_get_review_display_meta( $post_id, '_lunara_career_context' ) );
+        $mirror  = trim( lunara_get_review_display_meta( $post_id, '_lunara_craft_mirror' ) );
+        if ( '' === $context ) {
+            return '_lunara_craft_mirror';
+        }
+        if ( '' === $mirror || $mirror === $context ) {
+            return '_lunara_career_context';
+        }
+
+        // Letters and digits only, because the older review has tags, entities and other quotation marks.
+        $letters = static function ( $text ) {
+            return is_string( $text ) ? (string) preg_replace( '/[^\p{L}\p{N}]+/u', '', html_entity_decode( wp_strip_all_tags( $text ), ENT_QUOTES | ENT_HTML5, 'UTF-8' ) ) : '';
+        };
+        $context = $letters( $context );
+        $before  = $letters( get_post_meta( $post_id, '_lunara_engine_prepush_backup', true ) );
+
+        return '' !== $context && false !== strpos( $before, $context ) ? '_lunara_craft_mirror' : '_lunara_career_context';
+    }
+}

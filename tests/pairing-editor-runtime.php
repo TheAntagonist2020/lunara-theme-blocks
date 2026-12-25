@@ -4,6 +4,7 @@ define( 'ABSPATH', __DIR__ );
 $hooks = array(); $routes = array(); $logged_in = true; $can_edit = true;
 function add_action( $name, $callback ) { $GLOBALS['hooks'][$name][] = $callback; }
 function register_rest_route( $ns, $path, $args ) { $GLOBALS['routes'][$path] = $args; }
+function wp_strip_all_tags( $text ) { return trim( strip_tags( $text ) ); }
 function absint( $value ) { return abs( (int) $value ); }
 function is_user_logged_in() { return $GLOBALS['logged_in']; }
 function wp_verify_nonce( $nonce, $action ) { return 'valid' === $nonce && 'wp_rest' === $action; }
@@ -74,6 +75,9 @@ $report=lunara_pairing_editor_report(new PairingRequest(array('review_id'=>30)))
 check_pair_editor(array('reviewed','unreviewed','reviewed')===array_column($report->data['rows'],'status'),'Relational and retained legacy data read together without writes.');
 check_pair_editor(array('Theme Echo','Counter Program','Career Context')===array_column($report->data['rows'],'label'),'Full role titles retained.');
 check_pair_editor(400===lunara_pairing_editor_report(new PairingRequest(array('review_id'=>20)))->status,'Report requires a Review.');
+// The note from before the rewrite of a review does not give the status of its film.
+$wpdb->db->exec("INSERT INTO postmeta VALUES(30,'_lunara_career_context','A film | tt2222222'),(30,'_lunara_engine_prepush_backup','<li>Career Context: <em>A film</em> | tt2222222</li>')");
+check_pair_editor('reviewed'===lunara_pairing_editor_report(new PairingRequest(array('review_id'=>30)))->data['rows'][2]['status'],'The newest note gives the film of Career Context.');
 eval('class Lunara_Debrief_Contract { public static function record_from_review($id) { return array("pairings"=>array(array("role"=>"theme_echo","film"=>array("imdb_title_id"=>"tt2222222")))); } }');
 check_pair_editor('unreviewed'===lunara_pairing_editor_report(new PairingRequest(array('review_id'=>30)))->data['rows'][0]['status'],'Canonical contract wins over retained legacy.');
 foreach($hooks['rest_api_init'] as $callback){$callback();}

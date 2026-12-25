@@ -36,13 +36,15 @@ if ( ! defined( 'ABSPATH' ) ) {
  * v3 (3.2.95): same shape; titles no longer carry a note that followed the year
  * with a full stop ("Under the Skin (2013). The opposite argument…"). Bumped so
  * the corrected titles replace stored ones on deploy instead of after the TTL.
+ * v4 (5.13.3): same shape; the third film comes from the newest note of the
+ * review (lunara_career_context_field()).
  */
 if ( ! defined( 'LUNARA_DEBRIEF_INDEX_CACHE_KEY' ) ) {
-	define( 'LUNARA_DEBRIEF_INDEX_CACHE_KEY', 'lunara_debrief_index_v3' );
+	define( 'LUNARA_DEBRIEF_INDEX_CACHE_KEY', 'lunara_debrief_index_v4' );
 }
 
 if ( ! defined( 'LUNARA_DEBRIEF_INDEX_VERSION' ) ) {
-	define( 'LUNARA_DEBRIEF_INDEX_VERSION', 3 );
+	define( 'LUNARA_DEBRIEF_INDEX_VERSION', 4 );
 }
 
 /*
@@ -75,7 +77,7 @@ if ( ! function_exists( 'lunara_debrief_method_retired_cache_keys' ) ) {
 	 * @return array<int,string>
 	 */
 	function lunara_debrief_method_retired_cache_keys() {
-		return array( 'lunara_debrief_index_v1', 'lunara_debrief_index_v2' );
+		return array( 'lunara_debrief_index_v1', 'lunara_debrief_index_v2', 'lunara_debrief_index_v3' );
 	}
 }
 
@@ -430,7 +432,7 @@ if ( ! function_exists( 'lunara_debrief_method_read_pairing' ) ) {
 			}
 		}
 
-		// Career Context keeps its legacy Craft Mirror fallback.
+		// Career Context comes from the newest of its two fields.
 		$raw = ( '_lunara_career_context' === $role['meta'] && function_exists( 'lunara_get_career_context_meta' ) )
 			? (string) lunara_get_career_context_meta( $review_id )
 			: (string) get_post_meta( $review_id, $role['meta'], true );

@@ -73,8 +73,9 @@ function lunara_ballot_plain( $name ) {
  * @return string At most 180 characters.
  */
 function lunara_ballot_note( $text ) {
-	// The apostrophes, quotation marks and dashes are those of a book, as in the whole text.
-	$text = trim( (string) preg_replace( '/\s+/u', ' ', html_entity_decode( wptexturize( wp_strip_all_tags( $text, true ) ), ENT_QUOTES | ENT_HTML5, 'UTF-8' ) ) );
+	$read = static fn( $words ) => html_entity_decode( $words, ENT_QUOTES | ENT_HTML5, 'UTF-8' );
+	// The apostrophes, quotation marks and dashes are those of a book, as in the whole text. Some calls keep theirs as code (&#039;).
+	$text = trim( (string) preg_replace( '/\s+/u', ' ', $read( wptexturize( $read( wp_strip_all_tags( $text, true ) ) ) ) ) );
 	if ( mb_strlen( $text ) <= 180 ) {
 		return $text;
 	}

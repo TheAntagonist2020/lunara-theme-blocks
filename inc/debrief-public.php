@@ -563,15 +563,10 @@ if ( ! function_exists( 'lunara_debrief_render_legacy_pairing_cards' ) ) {
             return '';
         }
 
-        $career = trim( (string) lunara_get_review_display_meta( $review_id, '_lunara_career_context' ) );
-        if ( '' === $career ) {
-            $career = trim( (string) lunara_get_review_display_meta( $review_id, '_lunara_craft_mirror' ) );
-        }
-
         $legacy_rows = array(
             array( 'slug' => 'theme', 'label' => __( 'Theme Echo', 'lunara-film' ), 'value' => lunara_get_review_display_meta( $review_id, '_lunara_theme_echo' ) ),
             array( 'slug' => 'counter', 'label' => __( 'Counter Program', 'lunara-film' ), 'value' => lunara_get_review_display_meta( $review_id, '_lunara_counter_program' ) ),
-            array( 'slug' => 'career', 'label' => __( 'Career Context', 'lunara-film' ), 'value' => $career ),
+            array( 'slug' => 'career', 'label' => __( 'Career Context', 'lunara-film' ), 'value' => lunara_get_review_display_meta( $review_id, lunara_career_context_field( $review_id ) ) ),
         );
         $rows = array();
 

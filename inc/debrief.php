@@ -64,18 +64,14 @@ if ( ! function_exists( 'lunara_render_stars' ) ) {
  */
 if ( ! function_exists( 'lunara_get_career_context_meta' ) ) {
     /**
-     * Read the current Career Context field with legacy Craft Mirror fallback.
+     * Read the newest Career Context note, from its own field or from the legacy
+     * Craft Mirror field.
      *
      * @param int $post_id Review post ID.
      * @return string
      */
     function lunara_get_career_context_meta( $post_id ) {
-        $career_context = get_post_meta( $post_id, '_lunara_career_context', true );
-        if ( '' !== trim( (string) $career_context ) ) {
-            return $career_context;
-        }
-
-        return get_post_meta( $post_id, '_lunara_craft_mirror', true );
+        return lunara_get_review_display_meta( $post_id, lunara_career_context_field( $post_id ) );
     }
 }
 
@@ -1776,7 +1772,7 @@ if ( ! function_exists( 'lunara_render_pair_it_with_cards' ) ) {
                 'slug'     => 'career',
                 'relation' => 'career_context',
                 'label'    => __( 'Career Context', 'lunara-film' ),
-                'value'    => ( trim( lunara_get_review_display_meta( $post_id, '_lunara_career_context' ) ) ?: lunara_get_review_display_meta( $post_id, '_lunara_craft_mirror' ) ),
+                'value'    => lunara_get_career_context_meta( $post_id ),
             ),
         );
 
@@ -1910,7 +1906,7 @@ function lunara_debrief_shortcode( $atts ) {
     $where = lunara_get_review_display_meta( $post_id, '_lunara_where' );
     $theme_echo = lunara_get_review_display_meta( $post_id, '_lunara_theme_echo' );
     $counter = lunara_get_review_display_meta( $post_id, '_lunara_counter_program' );
-    $craft = ( trim( lunara_get_review_display_meta( $post_id, '_lunara_career_context' ) ) ?: lunara_get_review_display_meta( $post_id, '_lunara_craft_mirror' ) );
+    $craft = lunara_get_career_context_meta( $post_id );
     $review_tt = lunara_get_review_display_meta( $post_id, '_lunara_imdb_title_id' );
     if ( is_string( $review_tt ) && preg_match( '#imdb\.com/title/(tt\d{6,10})#i', $review_tt, $mtt ) ) { $review_tt = $mtt[1]; }
     $review_tt = strtolower( trim( (string) $review_tt ) );
