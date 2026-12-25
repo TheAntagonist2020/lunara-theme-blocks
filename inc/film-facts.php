@@ -36,6 +36,9 @@ const LUNARA_FILM_ALONE = 90;
 const LUNARA_FILM_AGAIN = 14;
 const LUNARA_FILM_AHEAD = 120;
 
+/** Packages of TV channels, and the apps of such channels. Few readers have them, so they stand behind the other services. */
+const LUNARA_FILM_TV = '/^(?:fubo|philo|sling tv|youtube tv|directv(?: stream)?|spectrum on demand|tnt|tbs|tcm|fxnow|amc|usa network|syfy|bravo tv|lifetime|a&e|history|adult swim|trutv|abc|nbc|cbs|fox|freeform)$/i';
+
 /* --------------------------------------------------------------- Asking ---- */
 
 /**
@@ -300,6 +303,34 @@ function lunara_film_service_name( $name ) {
 	return $said[ $name ] ?? (string) preg_replace( '/ plus$/i', '+', $name );
 }
 
+/** @return string The name of a service without spaces and capitals: all its ways to pay have the same one. */
+function lunara_film_service_key( $name ) {
+	return str_replace( ' ', '', strtolower( lunara_film_service_name( $name ) ) );
+}
+
+/**
+ * The logo of each service. "HBO Max Amazon Channel" has a logo with both names
+ * on it. The service itself has the shortest name, and its logo stands for all.
+ *
+ * @param array<int,array{0:string,1:string}> $services Name and logo of all services that a film has.
+ * @return array<string,string> Key of a service => path of its logo.
+ */
+function lunara_film_service_logos( $services ) {
+	static $from  = null;
+	static $logos = array();
+	if ( $from !== $services ) {
+		$from  = $services;
+		$logos = array();
+		usort( $services, static function ( $a, $b ) { return strlen( $b[0] ) <=> strlen( $a[0] ); } );
+		foreach ( $services as $service ) {
+			if ( '' !== $service[1] ) {
+				$logos[ lunara_film_service_key( $service[0] ) ] = $service[1];
+			}
+		}
+	}
+	return $logos;
+}
+
 /**
  * The page of a service that finds a film, for a service whose address takes
  * its name. The others open from the page of the film at TMDB.
@@ -335,7 +366,8 @@ function lunara_film_where( $tt ) {
 		$one = array();
 		foreach ( $ids as $id ) {
 			$name = lunara_film_service_name( $facts['services'][ $id ][0] ?? '' );
-			$one += '' !== $name ? array( str_replace( ' ', '', strtolower( $name ) ) => array( $name, $facts['services'][ $id ][1] ) ) : array();
+			$key  = lunara_film_service_key( $name );
+			$one += '' !== $name ? array( $key => array( $name, lunara_film_service_logos( $facts['services'] )[ $key ] ?? '' ) ) : array();
 		}
 		return $one;
 	};
@@ -416,6 +448,8 @@ function lunara_render_film_streams( $kinds, $film, $page, $letters ) {
 	if ( ! $list ) {
 		return '';
 	}
+	$tv   = array_filter( $list, static function ( $service ) { return 1 === preg_match( LUNARA_FILM_TV, $service[0] ); } );
+	$list = array_merge( array_diff_key( $list, $tv ), $tv );
 	$fit  = lunara_film_services_that_fit( $list, $letters );
 	$html = '';
 	foreach ( $fit as $service ) {

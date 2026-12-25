@@ -385,7 +385,10 @@ and links to the owning Review editor. This does not alter pairing content.
   without both a link looks the film up. TMDB knows the first day in theaters, not
   the showtimes of today, so the page never says "now in theaters". That line
   leaves when a service has the film for its subscribers, after 45 days when one
-  can rent it, and after 90 days in any case.
+  can rent it, and after 90 days in any case. A line has room for about two
+  services: first the ones that many readers have, then the free ones, and at the
+  end the packages of TV channels (Fubo, Philo). Each service has its own logo,
+  also when the film is on its channel inside another service.
 - The Running Order holds Home's `featured` slot until the first build of the
   Review Wall, and where a server cannot build it: a gold letterspaced kicker,
   the GT Sectra line

@@ -131,6 +131,10 @@ const SERVICES = array(
 	387  => array( 'Peacock Premium Plus', '/peacock.jpg' ),
 	99   => array( 'Shudder', '' ),
 	1796 => array( 'Netflix Standard with Ads', '/netflix.jpg' ),
+	1825 => array( 'HBO Max Amazon Channel', '/hbo-at-amazon.jpg' ),
+	1899 => array( 'HBO Max', '/hbo.jpg' ),
+	257  => array( 'fuboTV', '/fubo.jpg' ),
+	2383 => array( 'Philo', '/philo.jpg' ),
 );
 
 /** The answers about some films, all from this minute if `$age` says nothing else. */
@@ -348,6 +352,9 @@ same( $say( array( 'theaters' => array( day( -5 ) => 3 ) ) ), array( 'Opened in 
 same( $say( array( 'flatrate' => array( 386, 387, 8 ), 'ads' => array( 1796, 73 ), 'rent' => array( 10, 2 ), 'buy' => array( 10, 2, 7, 3, 192 ) ) ), array( 'Stream on [Peacock] [Netflix] [1 more]', 'Rent or buy on [Amazon] [Apple TV] [3 more]', $source ), 'Each service stands once, the ones for subscribers first, and a line has the names that fit' );
 same( $say( array( 'free' => array( 73 ) ) ), array( 'Stream on [Tubi free]', $source ), 'A free service says so' );
 same( $say( array( 'ads' => array( 73 ), 'rent' => array( 10 ) ) ), array( 'Stream on [Tubi free with ads]', 'Rent on [Amazon]', $source ), 'One that shows ads says that too' );
+same( array( $say( array( 'flatrate' => array( 257, 2383, 386 ), 'ads' => array( 73 ) ) )[0], $say( array( 'flatrate' => array( 257 ) ) )[0] ), array( 'Stream on [Peacock] [Tubi free with ads] [2 more]', 'Stream on [Fubo]' ), 'A package of TV channels stands behind the services that more readers have' );
+$logo = static fn( array $film ) => find( ask( site( array( 'tt1000001' => $film ) ), 'lunara_render_film_where', 'tt1000001', 'Low Candle' ), '//img/@src' );
+same( array( $logo( array( 'flatrate' => array( 1825, 1899 ) ) ), $logo( array( 'flatrate' => array( 1825 ) ) ) ), array( array( TMDB . 'w92/hbo.jpg' ), array( TMDB . 'w92/hbo.jpg' ) ), 'A service has its own logo, also when a film is on its channel inside another service' );
 same( $say( array( 'buy' => array( 2 ) ) ), array( 'Buy on [Apple TV]', $source ), 'A film that one can only buy' );
 same( array( $say( array( 'rent' => array( 10, 2 ), 'buy' => array( 2, 7 ) ) )[0], $say( array( 'rent' => array( 10 ), 'buy' => array( 2 ) ) )[0] ), array( 'Rent or buy on [Apple TV] [2 more]', 'Rent on [Amazon] [1 more]' ), 'A store that only sells a film, or only rents it, is not named as one that does both' );
 same( $say( array() ), array( 'No U.S. service has it now', $source ), 'A film that nobody has' );
