@@ -66,7 +66,7 @@ body.single-journal .lunara-review-single-content {
 	overflow-wrap: break-word !important;
 }
 
-body.single-journal .lunara-review-single-content :is(h2, h3) {
+body.single-journal .lunara-review-single-content :is(h2, h3):not(.lunara-trailer-title) {
 	margin-inline: 0 !important;
 	text-align: left !important;
 }
@@ -115,7 +115,9 @@ body.single-journal .lunara-journal-subjects a:not(#lunara) {
 	min-height: 44px;
 	color: var(--article-muted) !important;
 	font: 500 1rem/1.3 var(--article-ui);
-	text-decoration: underline 1px var(--article-gold) !important;
+	text-decoration: underline !important;
+	text-decoration-color: var(--article-gold) !important;
+	text-decoration-thickness: 1px !important;
 	text-underline-offset: .4em !important;
 }
 

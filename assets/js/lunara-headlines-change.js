@@ -91,9 +91,10 @@
     window.addEventListener('click', function (event) {
         const down = early, link = event.target.closest && event.target.closest('a[href]');
         early = null;
+        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return; // A new tab, so this page stays.
         asked = link ? link.href : asked;
         if (!down || event.target !== document.documentElement || Math.hypot(event.clientX - down[0], event.clientY - down[1]) > 10) return;
-        const under = document.elementFromPoint(event.clientX, event.clientY), wanted = under && under.closest('a, button');
-        if (wanted) wanted.click();
+        const under = document.elementFromPoint(event.clientX, event.clientY), wanted = under && under.closest('a, button, summary, input');
+        if (wanted) wanted[wanted.matches('input') ? 'focus' : 'click']();
     }, true);
 }());

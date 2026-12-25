@@ -166,7 +166,7 @@ if ( '--request' === ( $argv[1] ?? '' ) ) {
 	/* The rest of the theme, as far as the headlines ask it. */
 	function lunara_get_trailer_placement( $id ) { return get_post_meta( $id, '_lunara_trailer_placement' ) ?: 'end'; }
 	function lunara_render_trailer_module( $id ) { return '<div class="lunara-trailer-module"></div>'; }
-	function lunara_journal_should_show_public_credit() { return false; }
+	function lunara_journal_should_show_public_credit() { return ! empty( $GLOBALS['site']['credit'] ); }
 	function lunara_get_post_reading_time() { return '3 min read'; }
 	function lunara_resolve_theme_asset( $file ) { return array( 'path' => dirname( __DIR__ ) . '/' . $file, 'uri' => home_url( '/wp-content/themes/lunara/' . $file ) ); }
 	function lunara_theme_asset_version( $path ) { return '1'; }
@@ -453,6 +453,8 @@ if ( '--fixture' === ( $argv[1] ?? '' ) ) {
 		$GLOBALS['site']['posts'][ 140 + $n ] = article( gmdate( 'Y-m-d', strtotime( '2026-11-29' ) - 5 * DAY_IN_SECONDS * $n ), $titles[ $n % 5 ] . ( $n < 5 ? '' : ' ' . $n ), $paragraph, array( 'picture' => $pictures[ $n % 7 ] ) );
 	}
 	$GLOBALS['site']['posts'][142]['meta'] = array( '_lunara_trailer_url' => 'https://example.test/trailer', '_lunara_trailer_placement' => 'replace_hero' );
+	$GLOBALS['site']['posts'][145]['meta'] = array( '_lunara_image_credit' => 'Harbor Pictures' );
+	$GLOBALS['site']['posts'][145]['text'] .= '<section class="lunara-trailer-module" style="text-align:center"><h2 class="lunara-trailer-title">Trailer</h2></section>';
 
 	$GLOBALS['site']['uploads'] += array( 504 => array( 'boat-wide.jpg', 3000, 1600 ), 505 => array( 'street-wide.jpg', 3840, 2160 ), 506 => array( 'field-strip.jpg', 2400, 800 ), 507 => array( 'tower-tall.jpg', 1400, 2100 ) );
 	$points = array( 501 => array( .5, .3 ), 502 => array( .5, .3 ), 503 => array( .5, .3 ), 504 => array( .35, .5 ), 505 => array( .9, .4 ), 506 => array( .5, .5 ), 507 => array( .5, .8 ) );
@@ -474,7 +476,7 @@ if ( '--fixture' === ( $argv[1] ?? '' ) ) {
 		'/reviews/amber-harbor/'   => array( 'wp-singular single single-review', '<div id="primary"><h1>The Amber Harbor</h1>' . $blank . '</div>' ),
 	);
 	foreach ( array( 120, 121, 122, 124, 126, 131, 140, 142, 145 ) as $id ) {
-		$pages[ "/journal/article-{$id}/" ] = array( 'wp-singular single single-journal', ask_with( array( 'page' => $id ), 'article' ) );
+		$pages[ "/journal/article-{$id}/" ] = array( 'wp-singular single single-journal', ask_with( array( 'page' => $id, 'credit' => 145 === $id ), 'article' ) );
 	}
 	$named = array();
 	foreach ( $GLOBALS['site']['uploads'] as $id => $upload ) {

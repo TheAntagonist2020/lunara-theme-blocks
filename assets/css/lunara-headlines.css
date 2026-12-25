@@ -62,6 +62,11 @@
 	outline-offset: 6px;
 }
 
+/* The browser scrolls to what gets the focus of the keys, and the header must not lie on it. */
+.lunara-headlines :is(.lunara-headlines-more a, .lunara-index-names a, summary, button, input) {
+	scroll-margin-top: var(--stage-under);
+}
+
 /* ---- The picture ---- */
 
 .lunara-headlines-screen {
@@ -230,14 +235,16 @@
 	color: var(--lines-ink);
 	font-family: var(--lines-ui) !important;
 	letter-spacing: 0;
-	text-decoration: underline 1px var(--lines-gold);
+	text-decoration: underline;
+	text-decoration-color: var(--lines-gold);
+	text-decoration-thickness: 1px;
 	text-transform: none;
 	text-underline-offset: .4em;
 }
 
 .lunara-headlines .lunara-journal-cinematic-hero-credit {
 	position: absolute;
-	z-index: 2;
+	z-index: 10000; /* Over the dark edge of the picture. */
 	right: var(--lines-gutter);
 	bottom: 12px;
 	padding: 6px 10px;
@@ -300,8 +307,14 @@
 }
 
 .lunara-headlines.is-live .lunara-headlines-line:not(.is-on) > :is(a, div) {
-	opacity: .5;
+	opacity: .6;
 	transform: scale(.965);
+}
+
+@media (forced-colors: active) { /* Somebody chose these colors for their contrast. */
+	.lunara-headlines.is-live .lunara-headlines-line:not(.is-on) > :is(a, div) {
+		opacity: 1;
+	}
 }
 
 .lunara-headlines-facts {
@@ -343,7 +356,9 @@
 	align-items: center;
 	min-height: 44px;
 	font: 500 clamp(1rem, .9rem + .3vw, 1.5rem)/1.2 var(--lines-ui);
-	text-decoration: underline 1px var(--lines-gold) !important;
+	text-decoration: underline !important;
+	text-decoration-color: var(--lines-gold) !important;
+	text-decoration-thickness: 1px !important;
 	text-underline-offset: .4em !important;
 }
 
@@ -357,6 +372,10 @@ body.home .lunara-front-page > .lunara-headlines.lunara-home-section[data-lunara
 	padding: 0 !important;
 	border: 0 !important;
 	background: var(--lines-ground) !important;
+}
+
+body.home .lunara-front-page > .lunara-headlines.lunara-home-section[data-lunara-headlines]:not(:last-child) { /* The space up to the next section is as dark as the list. */
+	box-shadow: 0 var(--lunara-home-gap-now, 0) 0 var(--lines-ground);
 }
 
 /* ---- One story in the order of time: a line goes from part to part, and the gold follows the reader ---- */
@@ -427,7 +446,9 @@ body.home .lunara-front-page > .lunara-headlines.lunara-home-section[data-lunara
 	min-height: 48px;
 	color: var(--lines-muted);
 	font: 500 clamp(1rem, .9rem + .3vw, 1.5rem)/1.2 var(--lines-ui);
-	text-decoration: underline 1px var(--lines-gold);
+	text-decoration: underline;
+	text-decoration-color: var(--lines-gold);
+	text-decoration-thickness: 1px;
 	text-underline-offset: .4em;
 	list-style: none;
 	cursor: pointer;
@@ -516,7 +537,9 @@ body.home .lunara-front-page > .lunara-headlines.lunara-home-section[data-lunara
 	font: inherit;
 	font-family: var(--lines-ui) !important;
 	letter-spacing: 0;
-	text-decoration: underline 1px var(--lines-gold);
+	text-decoration: underline;
+	text-decoration-color: var(--lines-gold);
+	text-decoration-thickness: 1px;
 	text-transform: none;
 	text-underline-offset: .4em;
 	cursor: pointer;
@@ -581,11 +604,6 @@ body.home .lunara-front-page > .lunara-headlines.lunara-home-section[data-lunara
 
 .lunara-index-month ol {
 	padding-bottom: clamp(20px, 2.4vw, 44px) !important;
-}
-
-.lunara-index-month li {
-	content-visibility: auto;
-	contain-intrinsic-size: auto 52px;
 }
 
 .lunara-index-month a:not(#lunara) {
@@ -683,6 +701,10 @@ body.home .lunara-front-page > .lunara-headlines.lunara-home-section[data-lunara
 		background: linear-gradient(90deg, var(--lines-ground), color-mix(in srgb, var(--lines-ground) 93%, transparent) 12%, color-mix(in srgb, var(--lines-ground) 74%, transparent) 25%, color-mix(in srgb, var(--lines-ground) 40%, transparent) 38%, color-mix(in srgb, var(--lines-ground) 12%, transparent) 51%, transparent 63%);
 	}
 
+	.lunara-headlines-picture:is(.is-tall, .is-print, .is-face, .is-words) { /* It also covers what a wide picture before it shows at its left. */
+		box-shadow: -32vw 0 0 var(--lines-ground);
+	}
+
 	.lunara-headlines-picture.is-tall {
 		left: 50%;
 	}
@@ -713,6 +735,10 @@ body.home .lunara-front-page > .lunara-headlines.lunara-home-section[data-lunara
 
 	.lunara-headlines-picture.is-words {
 		left: 56%;
+	}
+
+	.lunara-headlines .lunara-headlines-picture.is-words p { /* A phone on its side is low. */
+		font-size: clamp(1rem, min(.8rem + 1.7vw, 5.4svh), 2.25rem);
 	}
 
 	.lunara-headlines-lists {
@@ -831,7 +857,7 @@ body.home .lunara-front-page > .lunara-headlines.lunara-home-section[data-lunara
 	}
 }
 
-@media (min-width: 1024px) {
+@media (min-width: 1021px) { /* From here on the header stays at the top. */
 	.lunara-headlines {
 		--stage-top: var(--head);
 	}
@@ -937,6 +963,13 @@ body.home .lunara-front-page > .lunara-headlines.lunara-home-section[data-lunara
 	from { opacity: 0; }
 }
 
+@media print {
+	.lunara-headlines.is-live .lunara-headlines-line > :is(a, div) {
+		opacity: 1 !important;
+		transform: none !important;
+	}
+}
+
 @media (prefers-reduced-motion: reduce) {
 	.lunara-headlines *,
 	.lunara-headlines *::before,
@@ -945,12 +978,16 @@ body.home .lunara-front-page > .lunara-headlines.lunara-home-section[data-lunara
 	}
 }
 
+body:has(.lunara-headlines) { /* 100vw also counts a scroll bar that takes a place of its own. */
+	overflow-x: clip;
+}
+
 /* On these pages the ground of the headlines goes on to the footer. */
 #primary.lunara-journal-archive-page:has(> .lunara-headlines.is-page) {
 	gap: 0 !important;
 	padding: 0 !important;
 }
 
-body:has(.lunara-headlines:is(.is-page, .is-end)) .lunara-footer {
+body:has(.lunara-headlines:is(.is-page, .is-end)) .lunara-site-footer {
 	margin-top: 0;
 }

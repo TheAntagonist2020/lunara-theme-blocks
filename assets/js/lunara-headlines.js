@@ -15,15 +15,25 @@
         return function (work) { if (waits === null) waits = context.frame(function () { waits = null; work(); }); };
     };
 
-    /** Show one picture. The one that comes lies on the one that goes, so the ground never shows between them. */
+    /**
+     * Show one picture. The one that comes lies on the one that goes, so the ground never shows between them.
+     * On a slow line the one before it stays until this one is there.
+     */
     function theater(screen) {
-        let high = 1;
+        let high = 1, next = null;
         return function (picture) {
-            high += 1;
+            const image = picture.querySelector('img');
+            const rise = function () {
+                if (next !== picture) return;
+                high += 1;
+                picture.style.zIndex = high;
+                void picture.offsetWidth; // A picture that was not there until now starts from the dark.
+                Array.from(screen.children).forEach(function (one) { one.classList.toggle('is-on', one === picture); });
+            };
+            next = picture;
             picture.classList.add('is-near');
-            picture.style.zIndex = high;
-            void picture.offsetWidth; // A picture that was not there until now starts from the dark.
-            Array.from(screen.children).forEach(function (one) { one.classList.toggle('is-on', one === picture); });
+            if (image) image.decode().then(rise, rise);
+            else rise();
         };
     }
 
@@ -174,13 +184,14 @@
         const found = root.querySelector('.lunara-index-found'), says = found.querySelector('[role="status"]'), raise = theater(screen);
         const months = Array.from(root.querySelectorAll('.lunara-index-month')).map(function (month) {
             const count = month.querySelector('summary span');
-            return { box: month, open: month.open, count: count, all: count.textContent, lines: Array.from(month.querySelectorAll('li')).map(function (line) {
+            return { box: month, name: month.querySelector('h3').textContent, open: month.open, count: count, all: count.textContent, lines: Array.from(month.querySelectorAll('li')).map(function (line) {
                 const words = line.querySelector('span');
                 return Object.assign({ box: line, words: words, text: words.textContent, marked: false }, letters(words.textContent));
             }) };
         });
-        const made = {};
-        let looks = null, wanted = '', wait = null, asked = '';
+        const older = root.querySelector('.lunara-index-older'), wide = window.matchMedia('(min-aspect-ratio: 11/10) and (hover: hover)');
+        const made = {}, once = later(context);
+        let looks = null, wanted = '', wait = null, asked = '', here = false;
 
         /** The headline as it is, or with the letters of the search in gold. */
         function write(line, marks) {
@@ -202,6 +213,8 @@
             const query = letters(field.value).plain.trim();
             if (query === asked) return;
             if (!asked) months.forEach(function (month) { month.open = month.box.open; });
+            // A shorter list would move the page, and the field with it. So the list goes on to the end of the screen.
+            root.style.minHeight = query ? Math.max(0, window.innerHeight - root.getBoundingClientRect().top) + 'px' : '';
             asked = query;
             const words = query.split(/\s+/).filter(Boolean);
             let count = 0;
@@ -222,6 +235,22 @@
             says.textContent = !count ? says.dataset.none : count === 1 ? says.dataset.one : says.dataset.many.replace('%s', count);
         }
 
+        /** A reader who comes back finds the list as it was. The browser keeps the place, but not what is open there. */
+        function keep() {
+            const list = { words: field.value, older: !!older && older.open, months: months.filter(function (month) { return asked ? month.open : month.box.open; }).map(function (month) { return month.name; }) };
+            try {
+                window.history.replaceState(Object.assign({}, window.history.state, { lunaraHeadlines: list }), '');
+            } catch (error) { /* Safari refuses it after 100 times in a short time. */ }
+        }
+
+        function kept() {
+            const list = (window.history.state || {}).lunaraHeadlines;
+            if (!list) return;
+            if (older) older.open = list.older;
+            months.forEach(function (month) { month.box.open = list.months.includes(month.name); });
+            field.value = list.words;
+        }
+
         /** The picture of a line comes from one file, and only for somebody who points at lines. */
         function look(id) {
             if (id === wanted) return;
@@ -233,38 +262,38 @@
                     screen.insertAdjacentHTML('beforeend', all[id]);
                     made[id] = screen.lastElementChild;
                 }
-                const image = made[id].querySelector('img');
-                made[id].classList.add('is-near');
-                const show = function () { if (id === wanted) raise(made[id]); };
-                if (image) image.decode().then(show, show);
-                else show();
+                raise(made[id]);
             });
         }
 
         const line = function (event) { return event.target.closest('[data-look]'); };
 
-        context.on(field, 'input', search);
-        if (root.dataset.looks && window.matchMedia('(min-aspect-ratio: 11/10) and (hover: hover)').matches) {
+        kept();
+        search();
+        context.on(field, 'input', function () { search(); once(keep); });
+        context.on(root, 'toggle', function () { once(keep); }, true);
+        if (root.dataset.looks) {
             // A mouse that crosses many lines, or a page that scrolls under it, asks for none of them. A line where it rests does.
             context.on(root, 'pointerover', function (event) {
                 const at = line(event);
                 window.clearTimeout(wait);
-                if (at && event.pointerType === 'mouse') wait = context.timeout(function () { look(at.dataset.look); }, 90);
+                if (at && wide.matches && event.pointerType === 'mouse') wait = context.timeout(function () { look(at.dataset.look); }, 90);
             });
-            context.on(root, 'focusin', function (event) { const at = line(event); if (at && event.target.matches(':focus-visible')) look(at.dataset.look); });
+            context.on(root, 'focusin', function (event) { const at = line(event); if (at && wide.matches && event.target.matches(':focus-visible')) look(at.dataset.look); });
+            // Before that, the picture of the newest headline.
+            const first = function () { if (here && wide.matches && !wanted) look(root.querySelector('[data-look]').dataset.look); };
             const seen = context.observe(new IntersectionObserver(function (entries) {
-                if (!entries.some(function (entry) { return entry.isIntersecting; })) return;
-                seen.disconnect();
-                const first = root.querySelector('[data-look]');
-                if (!wanted && first) look(first.dataset.look);
+                here = entries.some(function (entry) { return entry.isIntersecting; });
+                if (here) seen.disconnect();
+                first();
             }, { rootMargin: '0px 0px -40% 0px' }));
             seen.observe(root);
+            context.on(wide, 'change', first);
         }
 
         const soon = later(context), measure = function () { root.style.setProperty('--stage-top', under() + 'px'); };
         context.on(window, 'resize', function () { soon(measure); });
         measure();
-        search(); // The browser keeps the words of a search when a reader comes back.
     }
 
     window.LunaraApp.register('headlines', function (page, context) {
