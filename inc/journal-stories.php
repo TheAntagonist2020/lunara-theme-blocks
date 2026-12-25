@@ -22,6 +22,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 const LUNARA_STORIES_OPTION = 'lunara_journal_stories';
+const LUNARA_STORIES_BUILT  = 'lunara_journal_stories_built'; // Small, because every request reads it.
 const LUNARA_STORIES_EVENT  = 'lunara_journal_stories_build';
 
 /** Raise this when the stored stories, or the way to find them, change: they are then found again. */
@@ -55,9 +56,10 @@ function lunara_stories_schedule() {
 }
 add_action( LUNARA_LIVE_NAMES_EVENT, 'lunara_stories_schedule', 20 );
 
-/** The first build, and a new one after the format changed. */
+/** The first build, and a new one after the format changed. After one that did not come to its end, the next try is a day later. */
 function lunara_stories_ensure() {
-	if ( ! lunara_stories_state() && lunara_live_names_state() ) {
+	list( $format, $began ) = get_option( LUNARA_STORIES_BUILT, array( 0, 0 ) );
+	if ( LUNARA_STORIES_FORMAT !== $format && $began < time() - DAY_IN_SECONDS && lunara_live_names_state() ) {
 		lunara_stories_schedule();
 	}
 }
@@ -65,8 +67,10 @@ add_action( 'init', 'lunara_stories_ensure', 113 );
 
 /** Find the stories, and write what stands beside the list of all headlines. The scheduled event runs this. */
 function lunara_stories_build() {
+	update_option( LUNARA_STORIES_BUILT, array( 0, time() ), true );
 	$names = lunara_live_names_state();
-	$list  = $names ? json_decode( (string) file_get_contents( lunara_live_names_folder()[0] . '/' . $names['list'] ), true ) : null; // phpcs:ignore WordPress.WP.AlternativeFunctions -- a file of the uploads folder.
+	$file  = $names ? lunara_live_names_folder()[0] . '/' . $names['list'] : '';
+	$list  = is_file( $file ) ? json_decode( (string) file_get_contents( $file ), true ) : null; // phpcs:ignore WordPress.WP.AlternativeFunctions -- a file of the uploads folder.
 	if ( ! is_array( $list ) || empty( $list['articles'] ) ) {
 		return; // The next list plans the next build.
 	}
@@ -83,17 +87,23 @@ function lunara_stories_build() {
 		}
 	}
 	unset( $after['names'] );
-	update_option( LUNARA_STORIES_OPTION, $after + array( 'list' => is_array( $before ) ? $before['list'] ?? '' : '' ), false ); // The headlines below ask for their pictures.
+	foreach ( $after['stories'] as $slug => $story ) {
+		$after['stories'][ $slug ][] = $story[1][0]; // Until the pictures are known.
+	}
+	$after['list'] = is_array( $before ) ? $before['list'] ?? '' : '';
+	update_option( LUNARA_STORIES_OPTION, $after, false ); // The headlines below ask for their pictures.
 	foreach ( array_merge( $articles, array_filter( array_map( 'get_post', array_unique( array_merge( ...array_column( $after['stories'], 2 ) ) ) ) ) ) as $post ) {
 		$looks[ $post->ID ] = lunara_headline_picture( lunara_headline( $post ), 1, false );
 	}
 	foreach ( $after['stories'] as $slug => $story ) {
-		$after['stories'][ $slug ][] = lunara_stories_face( array_merge( $story[1], $story[2] ), $looks );
+		$after['stories'][ $slug ][3] = lunara_stories_face( array_merge( $story[1], $story[2] ), $looks );
 	}
 	list( $folder ) = lunara_stories_folder();
-	$after['list']  = '' !== $folder && wp_mkdir_p( $folder ) ? lunara_live_names_write( $folder, 'headlines', $looks ) : '';
+	$written        = '' !== $folder && wp_mkdir_p( $folder ) ? lunara_live_names_write( $folder, 'headlines', $looks ) : '';
+	$after['list']  = '' !== $written ? $written : $after['list'];
 	lunara_review_wall_retire( $folder, $before, $after );
 	update_option( LUNARA_STORIES_OPTION, $after, false );
+	update_option( LUNARA_STORIES_BUILT, array( LUNARA_STORIES_FORMAT, 0 ), true );
 }
 add_action( LUNARA_STORIES_EVENT, 'lunara_stories_build' );
 
@@ -185,16 +195,17 @@ function lunara_stories_says( $text, $title ) {
  *         or the person of its headline that a picture can show. The story with the newest article is first.
  */
 function lunara_stories_find( $articles, $reviews, $list ) {
-	$path  = static fn( $url ) => untrailingslashit( (string) wp_parse_url( $url, PHP_URL_PATH ) );
-	$heads = array();
-	$texts = array();
-	$days  = array();
-	$at    = array();
+	$path   = static fn( $url ) => untrailingslashit( (string) wp_parse_url( $url, PHP_URL_PATH ) );
+	$titles = array();
+	$heads  = array();
+	$texts  = array();
+	$days   = array();
+	$at     = array();
 	foreach ( $articles as $post ) {
-		$title              = lunara_headline_words( $post->post_title );
-		$heads[ $post->ID ] = lunara_stories_words( $title );
-		$texts[ $post->ID ] = lunara_headline_text( $post );
-		$days[ $post->ID ]  = strtotime( $post->post_date );
+		$titles[ $post->ID ] = lunara_headline_words( $post->post_title );
+		$heads[ $post->ID ]  = lunara_stories_words( $titles[ $post->ID ] );
+		$texts[ $post->ID ]  = lunara_headline_text( $post );
+		$days[ $post->ID ]   = strtotime( $post->post_date );
 
 		$at[ $path( get_permalink( $post ) ) ] = $post->ID;
 	}
@@ -207,6 +218,14 @@ function lunara_stories_find( $articles, $reviews, $list ) {
 		return array_values( array_filter( array_map( static fn( $film ) => $of[ $film[3] ] ?? 0, $films ) ) );
 	};
 
+	$longer = array(); // Place of a review with a title such as "Star Wars: The Mandalorian and Grogu" => its words, and the ones behind the colon.
+	foreach ( $list['reviews'] as $place => $review ) {
+		$behind = strstr( $review[0], ': ' );
+		if ( $behind ) {
+			$longer[ $place ] = array( lunara_stories_words( $review[0] ), lunara_stories_words( $behind ) );
+		}
+	}
+
 	$films = array(); // Words of the title => title, articles, places of its reviews.
 	foreach ( $list['films'] as $film ) {
 		$title = $film[0] ? $list['reviews'][ $film[0][0] ][0] : (string) ( $film[4] ?? '' );
@@ -218,6 +237,11 @@ function lunara_stories_find( $articles, $reviews, $list ) {
 		$names = $told( $film[2] ?? array() );
 		$ids   = array_filter( array_keys( $heads ), static fn( $id ) => false !== strpos( $heads[ $id ], " {$words} " ) && ( in_array( $id, $names, true ) || lunara_stories_says( $texts[ $id ], $short ) ) );
 		if ( $ids ) {
+			foreach ( $longer as $place => list( $long, $behind ) ) { // It belongs to the articles about The Mandalorian when one of them names it.
+				if ( false !== strpos( $long, " {$words} " ) && array_filter( $ids, static fn( $id ) => false !== strpos( lunara_stories_words( $texts[ $id ] ), $behind ) ) ) {
+					$film[0][] = $place;
+				}
+			}
 			$known           = $films[ $words ] ?? array( '', array(), array() );
 			$films[ $words ] = array( strlen( $title ) > strlen( $known[0] ) ? $title : $known[0], $known[1] + array_combine( $ids, $ids ), array_merge( $known[2], $film[0] ) );
 		}
@@ -231,51 +255,66 @@ function lunara_stories_find( $articles, $reviews, $list ) {
 		}
 	};
 
+	$starts = implode( '|', LUNARA_LIVE_NAMES_STARTS );
+	// "When Nolan" is Christopher Nolan. "Jonathan Nolan" is not, and the text has that name too.
+	$another = static fn( $id, $last ) => preg_match( "/(?<!\p{L})(?!(?:{$starts}) )(\p{Lu}[\p{L}\p{M}.'’-]*) (?i:{$last})(?!\p{L})/u", $titles[ $id ], $first )
+		&& preg_match( '/(?<!\p{L})' . preg_quote( $first[1], '/' ) . " (?i:{$last})(?!\p{L})/u", $texts[ $id ] );
+	// "Harris Doesn’t Owe Tarantino a Thing" is about Harris. So a last name alone brings a portrait only where the headline, or a part of it, begins.
+	$opens = static fn( $id, $last ) => preg_match( "/(?:^|[,:;.?!—–] |\band )[\"“‘]?(?:(?:{$starts}) )?{$last}(?!\p{L})/ui", $titles[ $id ] );
+
 	$found = array();
 	foreach ( $list['people'] as $name => $person ) {
-		$name  = (string) $name;
-		$full  = lunara_stories_words( $name );
-		$last  = trim( lunara_stories_words( lunara_live_names_last_of( $name ) ) );
-		$names = $told( $person[2] );
-		$ids   = array();
+		$name    = (string) $name;
+		$full    = lunara_stories_words( $name );
+		$written = lunara_live_names_last_of( $name );
+		$last    = trim( lunara_stories_words( $written ) );
+		$written = preg_quote( $written, '/' );
+		$face    = isset( $list['faces'][ $person[4] ?? '' ] );
+		$names   = $told( $person[2] );
+		$ids     = array();
 		foreach ( $heads as $id => $head ) {
-			// A last name alone counts when the article has the whole name, unless it is a company.
-			if ( false !== strpos( $head, $full ) || ( '' !== $last && in_array( $id, $names, true ) && preg_match( "/ {$last} (?!(?:animation|company|entertainment|pictures|studios?) )/", $head ) ) ) {
+			$whole = false !== strpos( $head, $full );
+			// A last name alone counts when the article has the whole name, unless it is a company or somebody else.
+			$alone = ! $whole && '' !== $last && in_array( $id, $names, true ) && preg_match( "/ {$last} (?!(?:animation|company|entertainment|pictures|studios?) )/", $head ) && ! $another( $id, $written );
+			if ( $whole || $alone ) {
 				$ids[ $id ] = $id;
+			}
+			if ( $face && ( $whole || ( $alone && $opens( $id, $written ) ) ) ) {
+				$show( $id, '' !== $last ? $last : trim( $full ), array( 'face', $person[4], $name ) );
 			}
 		}
 		if ( ! $ids ) {
 			continue;
-		}
-		foreach ( isset( $list['faces'][ $person[4] ?? '' ] ) ? $ids : array() as $id ) {
-			$show( $id, '' !== $last ? $last : trim( $full ), array( 'face', $person[4], $name ) );
 		}
 		$own = $fits( $person[0], $ids );
 		// The articles about a film belong to the story of its director too.
 		foreach ( $films as $film ) {
 			$ids += array_intersect( $fits( $film[2], $film[1] ), $own ) ? $film[1] : array();
 		}
-		$found[] = array( $name, $ids, $own, 0 );
+		$found[] = array( $name, $ids, $own, 0, $face );
 	}
 	$stills = array();
 	foreach ( $films as $film ) {
 		$own     = $fits( $film[2], $film[1] );
-		$found[] = array( $film[0], $film[1], $own, 1 );
+		$found[] = array( $film[0], $film[1], $own, 1, false );
 		foreach ( $own ? $film[1] : array() as $id ) {
 			$stills[ $id ] = array( 'film', $own[0], $film[0] ); // A still fills the screen, so it goes before a portrait.
 		}
 	}
 
-	// Newest first, as the articles came.
-	return lunara_stories_choose( array_map( static fn( $story ) => array( $story[0], array_values( array_intersect( array_keys( $heads ), $story[1] ) ), $story[2], $story[3] ), $found ), $heads )
+	// Newest first, as the articles came, and the same headline only once.
+	foreach ( $found as $place => $story ) {
+		$found[ $place ][1] = array_keys( array_unique( array_intersect_key( $heads, $story[1] ) ) );
+	}
+	return lunara_stories_choose( $found, $heads )
 		+ array( 'names' => $stills + array_map( static fn( $one ) => $one[1], $shows ) );
 }
 
 /**
  * Keep the stories that have more than one part, and no story twice.
  *
- * @param array<int,array{0:string,1:int[],2:int[],3:int}> $found Name, articles, reviews, and 1 for a film.
- * @param array<int,string>                                $heads Words of each headline.
+ * @param array<int,array{0:string,1:int[],2:int[],3:int,4:bool}> $found Name, articles, reviews, 1 for a film, and whether the person has a portrait.
+ * @param array<int,string>                                       $heads Words of each headline.
  * @return array{stories:array<string,array{0:string,1:int[],2:int[]}>,of:array<int,string>}
  */
 function lunara_stories_choose( $found, $heads ) {
@@ -297,12 +336,12 @@ function lunara_stories_choose( $found, $heads ) {
 
 	$stories = array();
 	$of      = array();
-	foreach ( $kept as list( $name, $ids, $reviews, $is_film ) ) {
+	foreach ( $kept as list( $name, $ids, $reviews, $is_film, $face ) ) {
 		$slug             = sanitize_title( $name );
 		$stories[ $slug ] = array( $name, $ids, $reviews );
 		foreach ( $ids as $id ) {
-			// An article about a film and its director belongs to the film.
-			$rank = array( $is_film, count( $ids ) );
+			// An article about a film and its director belongs to the film, and one about 2 people to the one with a portrait.
+			$rank = array( $is_film, count( $ids ), $face );
 			if ( ! isset( $of[ $id ] ) || $rank > $of[ $id ][0] ) {
 				$of[ $id ] = array( $rank, $slug );
 			}
@@ -318,8 +357,9 @@ function lunara_stories_choose( $found, $heads ) {
 
 /** @return string The story that an address asks for, /journal/?story=christopher-nolan, or ''. */
 function lunara_stories_asked() {
-	$slug = is_post_type_archive( 'journal' ) && ! is_paged() ? sanitize_title( wp_unslash( (string) ( $_GET['story'] ?? '' ) ) ) : ''; // phpcs:ignore WordPress.Security -- a public address, and only a known story counts.
-	return isset( lunara_stories_state()['stories'][ $slug ] ) ? $slug : '';
+	$asked = $_GET['story'] ?? ''; // phpcs:ignore WordPress.Security -- a public address, and only a known story counts.
+	$slug  = is_string( $asked ) && '' !== $asked && lunara_headlines_open_archive() ? sanitize_title( wp_unslash( $asked ) ) : '';
+	return lunara_stories_parts( $slug ) ? $slug : '';
 }
 
 /** @return string The address of a story. */
@@ -354,7 +394,7 @@ function lunara_stories_names( $here ) {
 	$names = array();
 	foreach ( lunara_stories_state()['stories'] ?? array() as $slug => list( $name, $articles, $reviews, $face ) ) {
 		$parts = count( $articles ) + count( $reviews );
-		if ( $parts >= LUNARA_STORIES_LONG && $slug !== $here ) {
+		if ( $parts >= LUNARA_STORIES_LONG && (string) $slug !== $here ) { // PHP makes a number of "1917".
 			$names[] = '<li><a href="' . esc_url( lunara_stories_url( $slug ) ) . '" data-look="' . (int) $face . '">' . esc_html( $name ) . ' <span>' . esc_html( number_format_i18n( $parts ) ) . '</span></a></li>';
 		}
 	}
@@ -410,6 +450,13 @@ function lunara_stories_document_title( $parts ) {
 	return '' === $slug ? $parts : array_merge( $parts, array( 'title' => lunara_stories_state()['stories'][ $slug ][0] . ' – ' . __( 'Journal', 'lunara-film' ) ) );
 }
 add_filter( 'document_title_parts', 'lunara_stories_document_title', 20 );
+
+/** A shared story keeps its address. */
+function lunara_stories_share_tags( $tags ) {
+	$slug = lunara_stories_asked();
+	return '' !== $slug && is_array( $tags ) ? array_merge( $tags, array( 'og:url' => lunara_stories_url( $slug ) ) ) : $tags;
+}
+add_filter( 'jetpack_open_graph_tags', 'lunara_stories_share_tags', 20 );
 
 /**
  * The end of an article: the story that it belongs to, and what to read next.

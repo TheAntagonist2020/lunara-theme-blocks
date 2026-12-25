@@ -368,8 +368,8 @@ function lunara_render_headlines_index( $story = '' ) {
 		. lunara_stories_names( $story )
 		/* translators: %s: number of articles. */
 		. '<h2 class="lunara-headlines-title" id="' . esc_attr( $field ) . '-title">' . esc_html( sprintf( _n( '%s headline', 'All %s headlines', $count, 'lunara-film' ), number_format_i18n( $count ) ) ) . '</h2>'
-		. '<form class="lunara-index-search" role="search" method="get" action="' . esc_url( home_url( '/' ) ) . '"><label class="screen-reader-text" for="' . esc_attr( $field ) . '">' . esc_html__( 'Search the headlines', 'lunara-film' ) . '</label>'
-		. '<input id="' . esc_attr( $field ) . '" type="search" name="s" placeholder="' . esc_attr__( 'Search the headlines', 'lunara-film' ) . '" autocomplete="off" enterkeyhint="search"><input type="hidden" name="post_type" value="journal">'
+		. '<form class="lunara-index-search" role="search" method="get" action="' . esc_url( lunara_search_command_url() ) . '"><label class="screen-reader-text" for="' . esc_attr( $field ) . '">' . esc_html__( 'Search the headlines', 'lunara-film' ) . '</label>'
+		. '<input id="' . esc_attr( $field ) . '" type="search" name="q" placeholder="' . esc_attr__( 'Search the headlines', 'lunara-film' ) . '" autocomplete="off" enterkeyhint="search">'
 		. '<p class="lunara-index-found" hidden><span role="status" data-one="' . esc_attr__( '1 headline', 'lunara-film' ) . '" data-many="' . /* translators: %s: number of headlines. */ esc_attr__( '%s headlines', 'lunara-film' ) . '" data-none="' . esc_attr__( 'No headline has these words.', 'lunara-film' ) . '"></span> <button type="submit">'
 		. esc_html__( 'Search the articles too', 'lunara-film' ) . '</button></p></form>'
 		. $lists . '</div></section>';
@@ -434,7 +434,7 @@ function lunara_section_journal_headlines( $attrs = array() ) {
 		'posts'  => $parts,
 		'thread' => true,
 	) : array(
-		'title' => lunara_section_text( $attrs, 'title', __( 'New in the Journal', 'lunara-film' ) ),
+		'title' => lunara_section_text( '' === $slug ? $attrs : array(), 'title', __( 'New in the Journal', 'lunara-film' ) ), // The title of a story that is gone does not stand over other articles.
 		'posts' => lunara_headlines_newest( LUNARA_HEADLINES_HOME ),
 	);
 	return lunara_render_headlines(
