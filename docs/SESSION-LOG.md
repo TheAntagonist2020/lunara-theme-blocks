@@ -25,6 +25,19 @@ there; `AGENTS.md` is the single canonical copy.)
 
 ---
 
+## 2026-12-25 — The third film of a Debrief shows its newest note (Theme 5.13.3)
+
+- **Shipped:** Theme 5.13.3, on top of 5.13.2 (#408). After 5.13.1 went live, all 273 live reviews were read one after the other. 87 of them store two different third notes ("Career Context"), and the Debrief of 85 shows the one from before the rewrite of 2026-09-23.
+  - The rewrite saved its third note in `_lunara_craft_mirror`. The site reads `_lunara_career_context` first, and that field kept the older note. In six Debriefs the older one has no words at all, only the film. In six it has a wrong IMDb number or none, so the film had no picture, or the one of another film.
+  - `lunara_career_context_field()` (`inc/review-display-meta.php`) says which field is the newest. The review from before the rewrite is stored in `_lunara_engine_prepush_backup`, with its Debrief at the end. A note that stands there is the older one. Every place that reads the third note asks this function.
+  - A note that does not stand there stays: one that an editor wrote after the rewrite, and the ones of Ready Player One and Once Upon a Time in Hollywood, where the rewrite kept the note of `_lunara_career_context`.
+  - Nothing is written back. The film map and the index of the Debrief page are built again after the deployment.
+  - Three short texts of the predictions keep their apostrophe as code (`&#039;`). The wall and the ballot show the one of a book there too.
+- **Live:** Not deployed. Written before the merge. Theme 5.13.2 (`7addc65`, run 341142) is live since 2026-12-25, 12:07 UTC.
+- **Tested:** `tests/review-display-meta-runtime.php` (37 checks, eleven of them new: entities, other quotation marks, a damaged copy, a note of an editor), `tests/debrief-stage-runtime.php` (151), `tests/debrief-method-runtime.php` (102), `tests/pairing-editor-runtime.php` (21), `tests/ballot-runtime.php` (215) and `tests/oscar-calls-runtime.php` (93). The stored copies of eight reviews were read on the live site; the function chooses the right note for each.
+- **Holding:** Dalton's go-ahead for this release.
+- **Next:** Deploy, open `/debrief/` once (its first visitor waits while the index is built), make one edge cache purge, then read the third note of all 273 reviews again. Two numbers are wrong in the newer notes too and need a correction of the content: Away in the review of Flow (`tt8787802`, right is `tt8288450`), and She Said in the second Debrief film of review 103731 (`tt14807308`, right is `tt11198810`).
+
 ## 2026-12-25 — Small corrections from the live prediction pages (Theme 5.13.2)
 
 - **Shipped:** Theme 5.13.2, on top of 5.13.1 (#407). After 5.13.0 went live, the 31 live pages were compared with the final design, and a simulated iPhone showed them. Five small faults came out, two of them on every page of the site.
