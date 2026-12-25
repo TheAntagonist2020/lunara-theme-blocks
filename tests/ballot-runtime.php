@@ -30,9 +30,9 @@ if ( '--request' === ( $argv[1] ?? '' ) ) {
 	$_GET              = $site['address'];
 
 	class WP_Post {
-		public $ID, $post_type, $post_content, $post_status = 'publish';
+		public $ID, $post_type, $post_content, $post_date, $post_status = 'publish';
 		public function __construct( int $id, string $content, string $type = 'lunara_oscar_pick' ) {
-			list( $this->ID, $this->post_content, $this->post_type ) = array( $id, $content, $type );
+			list( $this->ID, $this->post_content, $this->post_type, $this->post_date ) = array( $id, $content, $type, $GLOBALS['site']['date'] ?? gmdate( 'Y-m-d H:i:s', 1785900000 + $id ) );
 		}
 	}
 	/** The calls of a year leave newest first, which is the highest ID here. */
@@ -101,6 +101,7 @@ if ( '--request' === ( $argv[1] ?? '' ) ) {
 	function remove_accents( $text ) { return strtr( $text, array( 'á' => 'a', 'ã' => 'a', 'é' => 'e', 'è' => 'e', 'í' => 'i', 'ó' => 'o', 'ö' => 'o', 'ú' => 'u', 'ü' => 'u', 'ñ' => 'n' ) ); }
 	function is_wp_error( $thing ) { return $thing instanceof WP_Error; }
 	function wp_strip_all_tags( $text ) { return trim( strip_tags( $text ) ); }
+	function wptexturize( $text ) { return preg_replace( array( '/ -- /', '/(^|\s)"/', '/"/', "/'/" ), array( ' &#8212; ', '$1&#8220;', '&#8221;', '&#8217;' ), $text ); }
 	function wp_json_encode( $value ) { return json_encode( $value ); }
 	function wp_parse_args( $args, $defaults ) { return $args + $defaults; }
 	function wp_parse_url( $url, $part = -1 ) { return parse_url( $url, $part ); }
@@ -197,6 +198,7 @@ if ( '--request' === ( $argv[1] ?? '' ) ) {
 		'races'  => static fn() => lunara_ballot_races(),
 		'places' => static fn( $calls, $names ) => array_map( static fn( $call ) => lunara_ballot_place( $call, $names ), $calls ),
 		'note'   => static fn( $text ) => lunara_ballot_note( $text ),
+		'calls'  => static fn() => array_map( static fn( $race ) => array_column( $race, 'id' ), lunara_ballot_calls() ),
 		'sizes'  => static fn( $races ) => array_map( static fn( $n ) => lunara_ballot_tile_size( $n, $races ), range( 0, $races - 1 ) ),
 		'render' => static fn( $args = array() ) => array( lunara_render_ballot( $args ), $GLOBALS['assets'] ),
 		'block'  => static fn( $attrs ) => lunara_section_ballot( $attrs ),
@@ -436,6 +438,8 @@ same( array_column( $races['best-picture']['names'], 'key' ), array( 'tt1000001'
 same( $races['best-director']['names'][2], array( 'film' => 'Lantern Story', 'tt' => 'tt1000003', 'person' => 'Iris Vale and Omar Reed', 'id' => 'tt1000003', 'key' => 'tt1000003:iris-vale-and-omar-reed' ), 'Two people stand for one film' );
 same( array( count( $races['best-sound']['names'] ), end( $races['best-sound']['names'] )['key'] ), array( 4, 'low-candle:nora-bell' ), 'Before the nominations a call joins its race' );
 same( $races['best-sound']['pick']['note'], 'Low Candle is the call of the desk – today.', 'The words of the call, without its markup' );
+same( ask( 'note', '<p>The film\'s "quiet" rooms -- and its sea.</p>' ), 'The film’s “quiet” rooms — and its sea.', 'Its marks are those of a book, also when the editor typed others' );
+same( array( ask( 'calls' )['best-picture'], ask_with( array( 'date' => '2026-08-05 20:17:18' ), 'calls' )['best-picture'] ), array( array( 12, 13, 11 ), array( 12, 11, 13 ) ), 'Of equal calls the newest is first, and calls of one moment stand as they were written' );
 $whole = 'The first sentence of this call says why the film is the one to beat this year. The second one has a number in it, 1.5, and it ends with a word in quotes, “home.”';
 $one   = 'J. J. Vale made a film of one sentence that goes on and on, ' . str_repeat( 'and on, ', 20 ) . 'until it ends.';
 same(

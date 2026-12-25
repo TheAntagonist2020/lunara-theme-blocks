@@ -31,7 +31,7 @@ if ( '--request' === ( $argv[1] ?? '' ) ) {
 			list( $this->ID, $this->post_type, $this->post_title, $this->post_content, $this->post_date ) = array( $id, $post['type'] ?? 'lunara_oscar_pick', $post['title'] ?? '', $post['text'] ?? '', $post['date'] ?? '2026-08-06 02:34:45' );
 		}
 	}
-	/** Posts of a type, newest first, as far as the theme asks for them. */
+	/** Posts of a type, newest first, as far as the theme asks for them. Posts of one moment can leave a database in any order: here the last one is first. */
 	class WP_Query {
 		public $posts, $main = true, $set = array();
 		public function __construct( array $args = array() ) {
@@ -50,6 +50,7 @@ if ( '--request' === ( $argv[1] ?? '' ) ) {
 					return ( $post['type'] ?? 'lunara_oscar_pick' ) === ( $args['post_type'] ?? '' ) && 'publish' === ( $post['status'] ?? 'publish' ) && ( ! isset( $args['has_password'] ) || $args['has_password'] === isset( $post['password'] ) ) && ( ! isset( $args['title'] ) || $args['title'] === $post['title'] );
 				}
 			);
+			krsort( $found );
 			uasort( $found, static fn( $a, $b ) => ( $b['date'] ?? '' ) <=> ( $a['date'] ?? '' ) );
 			$found       = array_slice( array_keys( $found ), 0, $args['numberposts'] ?? $args['posts_per_page'] ?? 100 );
 			$this->posts = 'ids' === ( $args['fields'] ?? '' ) ? $found : array_map( static fn( $id ) => new WP_Post( (int) $id ), $found );
@@ -98,7 +99,8 @@ if ( '--request' === ( $argv[1] ?? '' ) ) {
 	function get_queried_object_id() { return (int) $GLOBALS['site']['page']; }
 	function is_post_type_archive( $type ) { return "{$type} archive" === $GLOBALS['site']['page']; }
 	function is_tax( $taxonomy = '' ) { return is_string( $GLOBALS['site']['page'] ) && 0 === strpos( $GLOBALS['site']['page'], 'best-' ); }
-	function is_singular( $type ) { return is_int( $GLOBALS['site']['page'] ) && $type === get_post( $GLOBALS['site']['page'] )->post_type; }
+	function is_singular( $type = '' ) { return is_int( $GLOBALS['site']['page'] ) && in_array( $type, array( '', get_post( $GLOBALS['site']['page'] )->post_type ), true ); }
+	function has_post_thumbnail( $id ) { return (bool) get_post_thumbnail_id( $id ); }
 	function is_admin() { return false; }
 	function is_feed() { return false; }
 	function is_front_page() { return false; }
@@ -109,6 +111,7 @@ if ( '--request' === ( $argv[1] ?? '' ) ) {
 	function remove_accents( $text ) { return strtr( $text, array( 'á' => 'a', 'é' => 'e', 'ö' => 'o', 'ü' => 'u' ) ); }
 	function is_wp_error( $thing ) { return false; }
 	function wp_strip_all_tags( $text ) { return trim( strip_tags( $text ) ); }
+	function wptexturize( $text ) { return preg_replace( array( '/ -- /', '/(^|\s)"/', '/"/', "/'/" ), array( ' &#8212; ', '$1&#8220;', '&#8221;', '&#8217;' ), $text ); }
 	function wp_json_encode( $value ) { return json_encode( $value ); }
 	function wp_parse_args( $args, $defaults ) { return $args + $defaults; }
 	function wp_parse_url( $url, $part = -1 ) { return parse_url( $url, $part ); }
@@ -193,6 +196,7 @@ if ( '--request' === ( $argv[1] ?? '' ) ) {
 	$take( 'inc/oscars-portal.php', 'lunara_oscars_find_post_for_film' );
 	$take( 'inc/entity-surfaces.php', 'lunara_entity_ledger_url' );
 	$take( 'inc/debrief.php', 'lunara_render_stars' );
+	$take( 'inc/frontend.php', 'lunara_should_use_brand_social_image_fallback' );
 	require dirname( __DIR__ ) . '/inc/image-framing.php';
 	require dirname( __DIR__ ) . '/inc/oscar-picks.php';
 	require dirname( __DIR__ ) . '/inc/ballot.php';
@@ -239,7 +243,7 @@ if ( '--request' === ( $argv[1] ?? '' ) ) {
 			lunara_oscar_pick_save_meta( $id );
 			return lunara_call( $id )['year'] . ', ' . get_post_meta( $id, '_lunara_pick_ceremony_year', true );
 		},
-		'names'    => static fn() => array( lunara_calls_document_title( array( 'title' => 'Old', 'site' => 'Lunara Film' ) ), lunara_calls_share_tags( array( 'og:title' => 'Old', 'og:image' => 'old.jpg' ) ) ),
+		'names'    => static fn() => array( lunara_calls_document_title( array( 'title' => 'Old', 'site' => 'Lunara Film' ) ), lunara_calls_share_tags( array( 'og:title' => 'Old', 'og:image' => 'old.jpg' ) ), lunara_should_use_brand_social_image_fallback() ),
 	);
 	echo json_encode( $answers[ $question ]( ...$with ), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES );
 	exit;
@@ -394,6 +398,8 @@ $calls = ask( 'calls' );
 $ids   = array_column( $calls, 'id' );
 same( $ids, array( 12, 11, 19, 13, 15, 14, 16, 17, 18, 21, 22, 23, 24 ), 'The newest show is first. Its races stand in the order of the ballot, the strongest call first, and a race that the ballot does not have is last' );
 $call = array_combine( $ids, $calls );
+$twins = static fn( $day ) => array_slice( array_column( ask_with( array( 'posts' => array( 27 => call( 'Best Picture', 'Low Candle', '', 'contender', array( 'date' => $day ) ), 28 => call( 'Best Picture', 'Quiet Pier', '', 'contender', array( 'date' => '2026-08-09 10:00:00' ) ) ) ), 'calls' ), 'id' ), 0, 4 );
+same( array( $twins( '2026-08-09 10:00:00' ), $twins( '2026-09-01 10:00:00' ) ), array( array( 12, 11, 27, 28 ), array( 12, 27, 11, 28 ) ), 'Of equal calls the newest is first, and calls of one moment stand as they were written' );
 $year = static fn( $status, $date ) => ask_with( array( 'posts' => array( 21 => array( 'date' => $date, 'meta' => array( '_lunara_pick_status' => $status ) ) ) ), 'pictures', 21 ) ? array_column( ask_with( array( 'posts' => array( 21 => array( 'date' => $date, 'meta' => array( '_lunara_pick_status' => $status ) ) ) ), 'calls' ), 'year', 'id' )[21] : 0;
 same( array( $year( 'won', '2026-03-20 10:00:00' ), $year( 'won', '2026-08-06 10:00:00' ), $year( 'lost', '2027-02-01 10:00:00' ), $year( 'contender', '2026-02-01 10:00:00' ), $year( 'contender', '2026-08-06 10:00:00' ) ), array( 2026, 2027, 2027, 2026, 2027 ), 'A call without a year belongs to the show that its date is about, before the show and after it' );
 $empty = array( 'posts' => array( 14 => array( 'meta' => array( '_lunara_pick_ceremony_year' => '' ) ) ) );
@@ -508,6 +514,8 @@ $first = '(' . $tiles . ')[4]';
 same( array( find( $page, $first . '/@href' )[0], find( $page, $first . '//*[' . has( 'lunara-calls-race' ) . ']' )[0], find( $page, $first . '//b' )[0], find( $page, $first . '//*[' . has( 'lunara-calls-film' ) . ']' )[0], find( $page, $first . '//*[' . has( 'lunara-calls-status' ) . ']' )[0] ), array( 'https://example.test/oscar-picks/13/', 'Best Director', 'Lena Holm', 'Glass Orchard', 'Predicted' ), 'A tile has the race, the name, the film and the state, and leads to its page' );
 $note = static fn( $text ) => find( ask_with( array( 'posts' => array( 13 => array( 'text' => $text ) ) ), 'archive' ), $first . '//*[' . has( 'lunara-calls-note' ) . ']' )[0];
 yes( false !== strpos( find( $page, $first . '//*[' . has( 'lunara-calls-note' ) . ']' )[0], 'Glass Orchard is the call of the desk' ), 'Its sentence waits in it' );
+$typed = ask_with( array( 'posts' => array( 12 => array( 'text' => '<p>The film\'s "quiet" rooms.</p>' ) ) ), 'archive' );
+same( find( $typed, '//a[@data-call="12"]//*[' . has( 'lunara-calls-note' ) . ']' ), array( 'The film’s “quiet” rooms.' ), 'Its marks are those of a book, also when the editor typed others' );
 same( array( $note( "<h2>Lena Holm as herself</h2>\n<p>There is a moment.</p>" ), $note( '<h3>Only this.</h3>' ) ), array( 'There is a moment.', 'Only this.' ), 'A heading does not run into it, but it is there when the text has nothing else' );
 same( count( find( $page, $tiles . '//img[@alt=""]' ) ), count( $ids ) - 1, 'Each call with a picture shows it, and the words beside it are enough for a reader who hears the page' );
 same( array( count( find( $page, $tiles . '//img[not(@loading)]' ) ), count( find( $page, $tiles . '//img[@fetchpriority="high"]' ) ) ), array( 2, 1 ), 'Only the first pictures load at once' );
@@ -590,6 +598,9 @@ $share = $told( 13 )[1];
 same( array( $share['og:title'], strpos( $share['og:image'], 'orchard-still.jpg' ) > 0, $share['og:image:width'], $share['og:image:height'] ), array( 'Best Director: Lena Holm, Glass Orchard', true, 1200, 630 ), 'A shared call has the wide picture of its page' );
 same( array( $share['twitter:image'], $share['twitter:text:title'] ), array( $share['og:image'], $share['og:title'] ), 'It is the same on X' );
 same( $told( 41 )[1], array( 'og:title' => 'Old', 'og:image' => 'old.jpg' ), 'Another page keeps its own' );
+$wall = static fn( $page ) => array( basename( strtok( $told( $page )[1]['og:image'], '?' ) ), $told( $page )[1]['og:image:alt'] ?? '', $told( $page )[1]['og:title'], $told( $page )[2] );
+same( array( $wall( 'lunara_oscar_pick archive' ), $wall( 'best-director' ) ), array( array( 'harbor-wide.jpg', 'Best Picture: Amber Harbor', 'Old', false ), array( 'orchard-still.jpg', 'Best Director: Lena Holm, Glass Orchard', 'Old', false ) ), 'A shared wall has the wide picture of its first call, and no icon of the site beside it' );
+same( array( $wall( 'best-song' ), $told( 26 )[2], $told( 13 )[2] ), array( array( 'old.jpg', '', 'Old', true ), true, false ), 'A race without a call, and a call with a password, keep the icon' );
 same( array( $told( 26 )[0]['title'], $told( 26 )[1]['og:title'] ), array( 'Old', 'Old' ), 'A call with a password tells nothing about itself' );
 
 echo "Oscar calls: {$checks} checks passed.\n";

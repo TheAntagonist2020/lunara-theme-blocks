@@ -106,6 +106,9 @@ and links to the owning Review editor. This does not alter pairing content.
   screen; on phones the header scrolls away instead. The hero carousel opener
   is not a cover (the header keeps its wordmark), and `lunara_home_cover_enabled`
   can turn the cover off.
+- The header keeps clear of two things that are not ours: the bar of WordPress for a
+  person who is logged in (32px, on a small screen 46px), and the camera of a phone on
+  its side.
 - Every Home section after the masthead opens on one gold rule with the same
   breathing room: its own one-pixel hairline, or the rule of the panel it
   sits on or follows (below). Its title is set in the signature face at
@@ -400,7 +403,8 @@ and links to the owning Review editor. This does not alter pairing content.
   race the strongest call first; then each older show with its winners. The first
   call of a show is four times as large. The race is gold, the name large, then the
   film and what the call says about it. A pointer brings the first sentence and lets the
-  other pictures step back. The wall of one race is the same wall.
+  other pictures step back. The wall of one race is the same wall. A link to a wall that
+  somebody shares shows the picture of its first call.
   The page of a call has its picture over the whole screen under the header, and the
   words at its lower left beside the complete poster of the film. A small poster and
   a name over the full width stand on a phone. The picture is never cut through a

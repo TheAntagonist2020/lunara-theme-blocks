@@ -73,7 +73,8 @@ function lunara_ballot_plain( $name ) {
  * @return string At most 180 characters.
  */
 function lunara_ballot_note( $text ) {
-	$text = trim( (string) preg_replace( '/\s+/u', ' ', html_entity_decode( wp_strip_all_tags( $text, true ), ENT_QUOTES | ENT_HTML5, 'UTF-8' ) ) );
+	// The apostrophes, quotation marks and dashes are those of a book, as in the whole text.
+	$text = trim( (string) preg_replace( '/\s+/u', ' ', html_entity_decode( wptexturize( wp_strip_all_tags( $text, true ) ), ENT_QUOTES | ENT_HTML5, 'UTF-8' ) ) );
 	if ( mb_strlen( $text ) <= 180 ) {
 		return $text;
 	}
@@ -85,7 +86,7 @@ function lunara_ballot_note( $text ) {
 /**
  * The calls of Lunara Film for this year.
  *
- * @return array<string,array<int,array<string,mixed>>> Race => calls, the strongest first and then the newest.
+ * @return array<string,array<int,array<string,mixed>>> Race => calls, the strongest first and then the newest. Calls of one moment stand as they were written.
  */
 function lunara_ballot_calls() {
 	$strength = array_flip( array( 'front_runner', 'predicted', 'contender', 'watchlist' ) );
@@ -96,7 +97,7 @@ function lunara_ballot_calls() {
 		)
 	);
 	$calls    = array();
-	foreach ( $picks->posts as $n => $post ) {
+	foreach ( $picks->posts as $post ) {
 		$races = get_the_terms( $post->ID, 'oscar_pick_category' );
 		if ( ! $races || is_wp_error( $races ) ) {
 			continue;
@@ -112,13 +113,14 @@ function lunara_ballot_calls() {
 			'tt'     => lunara_oscar_pick_sanitize_imdb_id( $meta( 'imdb_id' ), 'tt' ),
 			'nm'     => $meta( 'person_id' ),
 			'url'    => $meta( 'oscar_entity_url' ),
-			'place'  => ( $strength[ $status ] ?? count( $strength ) ) * 100 + $n,
+			'place'  => $strength[ $status ] ?? count( $strength ),
+			'date'   => $post->post_date,
 			'note'   => lunara_ballot_note( $post->post_content ),
 		);
 	}
 	return array_map(
 		static function ( $race ) {
-			usort( $race, static function ( $a, $b ) { return $a['place'] <=> $b['place']; } );
+			usort( $race, static function ( $a, $b ) { return array( $a['place'], $b['date'], $a['id'] ) <=> array( $b['place'], $a['date'], $b['id'] ); } );
 			return $race;
 		},
 		$calls

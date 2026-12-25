@@ -3002,6 +3002,11 @@ if ( ! function_exists( 'lunara_should_use_brand_social_image_fallback' ) ) {
             return false;
         }
 
+        // A page of the Oscar predictions has the picture of its call, or of its first call.
+        if ( function_exists( 'lunara_calls_share_picture' ) && lunara_calls_share_picture() ) {
+            return false;
+        }
+
         // Journal entries supply their own hero (dispatch image) — don't let the
         // brand icon override it as the social image.
         if ( is_singular( 'journal' ) && function_exists( 'lunara_get_journal_social_image_url' )
