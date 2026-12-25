@@ -279,40 +279,23 @@ async function headlines(phone) {
     const back = async () => { await phone.run('history.back()').catch(() => {}); await comes('the way back', start); };
 
     await phone.run('document.querySelector(".lunara-headlines").scrollIntoView({ block: "start", behavior: "instant" })');
-    await phone.film('film-read', async () => {
-        for (let turn = 1; turn < 4; turn++) {
-            await up();
-            await reads('a finger that moves up, ' + turn);
-        }
-    });
-    await phone.picture('read-3');
-    await phone.run('document.querySelector(".lunara-headlines").scrollIntoView({ block: "start", behavior: "instant" })');
-    await phone.film('film-fling', async () => {
-        for (let turn = 1; turn < 4; turn++) { await phone.slide({ x: 200, y: 620 }, { x: 204, y: 470 }, 0); await wait(1600); }
-    });
-    await phone.run('document.querySelector(".lunara-headlines").scrollIntoView({ block: "start", behavior: "instant" })');
-    for (let turn = 1; turn < 4; turn++) await up();
-    await wait(1500);
+    for (let turn = 1; turn < 4; turn++) {
+        await up();
+        await reads('a finger that moves up, ' + turn);
+        await phone.picture('read-' + turn);
+    }
     const bright = await link('.lunara-headlines-line.is-on a'), before = await phone.run(look);
-    let article;
-    await phone.film('film-open', async () => {
-        await wait(500);
-        await phone.touch(bright.spot);
-        await comes('a tap on a headline', bright.path);
-        article = await reads('the article');
-    });
+    await phone.touch(bright.spot);
+    await comes('a tap on a headline', bright.path);
+    const article = await reads('the article');
     await phone.picture('article');
     if (article.page) phone.fault(`the article opens ${article.page} below its start`);
     await phone.run('document.querySelector(".lunara-headlines.is-end").scrollIntoView({ block: "start", behavior: "instant" })');
     await up();
     await reads('the end of the article');
     await phone.picture('end');
-    let after;
-    await phone.film('film-back', async () => {
-        await wait(500);
-        await back();
-        after = await reads('the way back');
-    });
+    await back();
+    const after = await reads('the way back');
     if (after.words !== before.words || Math.abs(after.page - before.page) > 4) phone.fault(`the way back comes to "${after.words}" at ${after.page}, not to "${before.words}" at ${before.page}`);
     if (!await phone.run('return Boolean(document.querySelector(".lunara-index-names"))')) return;
 
@@ -327,7 +310,7 @@ async function headlines(phone) {
     await back();
 
     const field = '.lunara-index-search input', typed = 'nolan', matches = '.lunara-index-month li a';
-    await phone.film('film-search', async () => { await write(phone, field, typed); await wait(1500); });
+    await write(phone, field, typed);
     await wait(1000);
     const seen = `const eye = visualViewport, top = document.documentElement.getBoundingClientRect().top + eye.pageTop, all = Array.from(document.querySelectorAll(arguments[1])).filter(node => node.checkVisibility()).map(node => node.getBoundingClientRect());
         return { typed: document.querySelector(arguments[0]).value, field: Math.round(document.querySelector(arguments[0]).getBoundingClientRect().top - top), all: all.length, seen: all.filter(box => box.top >= top && box.bottom <= top + eye.height).length, free: Math.round(eye.height) };`;
@@ -459,7 +442,6 @@ async function visit(device, server, paths) {
             ...hand(server.run, device),
             id: field => field.replace(/^#llv-/, '').replace('wall-find', 'search'),
             picture: what => device.picture(`${name}-${what}`),
-            film: (what, job) => device.film(`${name}-${what}`, job),
             say: text => page.seen.push(text),
             fault: text => page.faults.push(text)
         };
@@ -620,33 +602,12 @@ async function openPhone({ plugin, out }) {
         // A program that cannot download the artifact can still read the picture in the log.
         if (process.env.LUNARA_PRINT === 'true') console.log(`::group::${what}.jpg as text\n${fs.readFileSync(file + '.jpg').toString('base64')}\n::endgroup::`);
     };
-    /** Temporary: films the screen while a job runs, and prints the film as text. */
-    const film = async (what, job) => {
-        const file = path.join(out, what);
-        const child = spawn('xcrun', ['simctl', 'io', udid, 'recordVideo', '--codec=h264', '--force', file + '.mov'], { stdio: ['ignore', 'pipe', 'pipe'] });
-        let said = '';
-        for (const stream of [child.stdout, child.stderr]) stream.on('data', data => { said += data; });
-        const over = new Promise(done => child.on('exit', done));
-        for (let turn = 0; turn < 80 && !/Recording started/.test(said); turn++) await wait(100);
-        try { return await job(); } finally {
-            child.kill('SIGINT');
-            await Promise.race([over, wait(20000)]);
-            const small = spawnSync('avconvert', ['--source', file + '.mov', '--output', file + '-small.mov', '--preset', 'Preset1920x1080', '--replace'], { encoding: 'utf8', timeout: 120000 });
-            const ready = fs.existsSync(file + '-small.mov') ? file + '-small.mov' : file + '.mov';
-            if (!fs.existsSync(ready)) console.log('no film: ' + said + small.stderr);
-            else {
-                const text = fs.readFileSync(ready).toString('base64');
-                console.log(`${what}: ${fs.statSync(file + '.mov').size} bytes, small ${fs.statSync(ready).size} ${small.status !== 0 ? small.stderr : ''}`);
-                if (text.length < 14e6) console.log(`::group::${what}.mov as text\n${text.match(/.{1,60000}/g).join('\n')}\n::endgroup::`);
-            }
-        }
-    };
     // A phone that has just started works on many other things, and Safari shows a tip the first time.
     // A busy Mac needs up to 7 minutes until it is calm. Before that a page can take longer than a minute.
-    await show(server.url + '/journal/?v=1');
+    await show(server.url + '/oscars/race/?v=1');
     for (let turn = 0; turn < 42 && (turn < 3 || os.loadavg()[0] > os.cpus().length * 1.5); turn++) await wait(10000);
     console.log('The phone is ready. Load: ' + os.loadavg().map(value => value.toFixed(1)).join(', '));
-    return { name, runtime, server, device: { show, picture, film, order: finger.order, top: 62 }, close: async () => { await finger.stop(); server.close(); } };
+    return { name, runtime, server, device: { show, picture, order: finger.order, top: 62 }, close: async () => { await finger.stop(); server.close(); } };
 }
 
 async function main() {
