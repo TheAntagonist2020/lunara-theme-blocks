@@ -383,7 +383,8 @@ and links to the owning Review editor. This does not alter pairing content.
   on the day of the review, so they stand there only on a review from the last 14
   days that has no answer yet. An address that an editor typed always stays, and
   without both a link looks the film up. TMDB knows the first day in theaters, not
-  the showtimes of today, so the page never says "now in theaters". That line
+  the showtimes of today, so the page never says "now in theaters". It says
+  "Returns to U.S. theaters" only about a film that is more than five years old. That line
   leaves when a service has the film for its subscribers, after 45 days when one
   can rent it, and after 90 days in any case. A line has room for about two
   services: first the ones that many readers have, then the free ones, and at the

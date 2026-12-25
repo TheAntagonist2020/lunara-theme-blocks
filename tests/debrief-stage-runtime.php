@@ -347,6 +347,9 @@ $cases  = array(
 	'an old film came back'                    => array( array( -4000 => 3, -14 => 3 ), $rent, 'Returned to U.S. theaters ' . $long( -14 ) ),
 	'an old film came back some weeks ago'     => array( array( -4000 => 3, -15 => 3 ), $rent, '' ),
 	'an old film comes back much later'        => array( array( -4000 => 3, 200 => 3 ), $rent, '' ),
+	'a film of last year has a second day'     => array( array( -434 => 3, 7 => 3 ), $stream, '' ),
+	'and that day was last week'               => array( array( -434 => 3, -7 => 2 ), $rent, '' ),
+	'a film that came back each year'          => array( array( -4000 => 3, -700 => 3, -350 => 3, 7 => 3 ), $stream, 'Returns to U.S. theaters ' . $long( 7 ) ),
 );
 foreach ( $cases as $name => list( $days, $offers, $words ) ) {
 	$film = $offers + array( 'theaters' => array_combine( array_map( 'day', array_keys( $days ) ), $days ) );

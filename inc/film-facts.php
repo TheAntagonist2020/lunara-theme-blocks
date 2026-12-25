@@ -29,12 +29,15 @@ const LUNARA_FILM_FACTS_FRESH = 14 * DAY_IN_SECONDS;
 /**
  * How many days after its first night a film counts as one in theaters: when a
  * reader can rent it at home, and while there is no place at home yet. Then how
- * many days after it came back, and how far ahead a date is news.
+ * many days after it came back, and how far ahead a date is news. Only a film
+ * that is some years old comes back: a second day of a new one is often the day
+ * of another cut at home, with the wrong kind at TMDB.
  */
 const LUNARA_FILM_RUN   = 45;
 const LUNARA_FILM_ALONE = 90;
 const LUNARA_FILM_AGAIN = 14;
 const LUNARA_FILM_AHEAD = 120;
+const LUNARA_FILM_OLD   = 5 * 365;
 
 /** Packages of TV channels, and the apps of such channels. Few readers have them, so they stand behind the other services. */
 const LUNARA_FILM_TV = '/^(?:fubo|philo|sling tv|youtube tv|directv(?: stream)?|spectrum on demand|tnt|tbs|tcm|fxnow|amc|usa network|syfy|bravo tv|lifetime|a&e|history|adult swim|trutv|abc|nbc|cbs|fox|freeform)$/i';
@@ -304,7 +307,9 @@ function lunara_film_theaters( $days, $kinds ) {
 	$limited = '' !== $wide && $limited >= $wide ? '' : $limited;
 	$first   = '' !== $limited ? $limited : $wide;
 
-	if ( count( $runs ) > 1 ) {
+	if ( count( $runs ) > 1 && min( $runs[0] ) > $shift( $today, -LUNARA_FILM_OLD ) ) {
+		$words = '';
+	} elseif ( count( $runs ) > 1 ) {
 		/* translators: %s: day. */
 		$words = $first > $today ? __( 'Returns to U.S. theaters %s', 'lunara-film' ) : ( $shift( $first, LUNARA_FILM_AGAIN ) >= $today ? __( 'Returned to U.S. theaters %s', 'lunara-film' ) : '' );
 	} elseif ( '' !== $limited && $wide > $today ) {
