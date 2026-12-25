@@ -18,7 +18,7 @@ get_header();
 the_post();
 
 if ( lunara_page_canvas_is_active( get_the_ID() ) ) {
-	echo lunara_render_page_canvas( get_the_ID(), 'lunara-about-page' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- rendered blocks.
+	echo lunara_render_page_canvas( get_the_ID(), 'lunara-about-page', lunara_section_about_credits() ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- rendered blocks, and a section that escapes every value.
 	get_footer();
 	return;
 }
@@ -44,7 +44,10 @@ $about_content = trim( (string) apply_filters( 'the_content', get_the_content() 
 		</section>
 	<?php endif; ?>
 
-	<?php echo lunara_section_about_method(); ?>
+	<?php
+	echo lunara_section_about_method();
+	echo lunara_section_about_credits();
+	?>
 </div>
 
 <?php

@@ -148,6 +148,32 @@ function lunara_section_about_method( $attrs = array() ) {
 	return (string) ob_get_clean();
 }
 
+/**
+ * About: who the film data of the site comes from.
+ *
+ * The services under "Where to watch" come from JustWatch, through TMDB
+ * (inc/film-facts.php). TMDB asks that JustWatch is named as the source, and
+ * that its own sentence stands on the site. The page that introduces the site
+ * is the place for both. This is no block: an editor can move and delete the
+ * sections of this page, and a credit must not be one of them.
+ *
+ * @return string
+ */
+function lunara_section_about_credits() {
+	$link = static function ( $url, $name ) {
+		return '<a href="' . esc_url( $url ) . '" target="_blank" rel="noopener noreferrer">' . esc_html( $name ) . '</a>';
+	};
+
+	return '<section class="lunara-about-credits" aria-label="' . esc_attr__( 'Data credits', 'lunara-film' ) . '">'
+		. '<p class="lunara-about-kicker">' . esc_html__( 'Data Credits', 'lunara-film' ) . '</p>'
+		. '<p class="lunara-about-credits-copy">' . sprintf(
+			/* translators: 1: JustWatch, with a link. 2: TMDB, with a link. */
+			esc_html__( 'Streaming, rental and purchase listings on this site come from %1$s, through %2$s. This product uses the TMDB API but is not endorsed or certified by TMDB.', 'lunara-film' ),
+			$link( 'https://www.justwatch.com/us', 'JustWatch' ),
+			$link( 'https://www.themoviedb.org/', 'TMDB' )
+		) . '</p></section>';
+}
+
 /* ---- Debrief ---- */
 
 /**
