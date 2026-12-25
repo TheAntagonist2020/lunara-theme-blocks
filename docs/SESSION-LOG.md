@@ -36,6 +36,8 @@ there; `AGENTS.md` is the single canonical copy.)
 - **Holding:** Nothing. Dalton's answer covers this release.
 - **Next:** Deploy, one edge cache purge, then read `/about/`.
 - **Found, not fixed:** With the credit on the About page, the two lines under each Debrief name JustWatch a second and a third time. Dalton has the question whether they go. They stay until he answers; the day of the check stays in any case.
+- **Correction (2026-12-25):** Merged as #412 (`5dc6ebc`). The required check, `checks` and the six browser shards passed on `30417e8`, and main used that result for the same tree. Live since 17:17 UTC (run 341474), build `5.13.4+20261225-171731` on three cache-separated reads. `/about/` prints the section once, after "How the Desk Works", and its route stylesheet holds the three rules. Home, Reviews, Debrief, Oscars, Journal and one review return 200 with this build and no PHP error text. One edge cache purge.
+  - Seen at this deployment: a page that the server builds during the seconds of a deployment can hold the old version beside the new moment (`5.13.3+20261225-171731` on Home). The page cache keeps such a page for five minutes, and an edge cache purge before that time stores it again. Here it left by itself after eight minutes. Make the purge five minutes after the deployment, not before.
 
 ## 2026-12-25 — The third film of a Debrief shows its newest note (Theme 5.13.3)
 
