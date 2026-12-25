@@ -113,20 +113,20 @@ function lunara_film_facts_ask_one( $tt, $id, &$services ) {
 			$id = '' === $id && ! empty( $found[ $kind . '_results' ][0]['id'] ) ? $kind . '/' . (int) $found[ $kind . '_results' ][0]['id'] : $id;
 		}
 		if ( '' === $id ) {
-			return array( 'id' => '' );
+			return array( 'id' => '', 'names' => array() );
 		}
 	}
 
-	$film = lunara_film_facts_get( $id, array( 'append_to_response' => 'watch/providers,release_dates' ) );
+	$film = lunara_film_facts_get( $id, array( 'append_to_response' => 'watch/providers,release_dates,alternative_titles' ) );
 	if ( null === $film ) {
 		return null;
 	}
 	// TMDB can join two entries. Then the number leads nowhere, or to another film, and the next round looks for the film again.
 	if ( ! $film || ( ! empty( $film['imdb_id'] ) && $tt !== $film['imdb_id'] ) ) {
-		return array( 'id' => '' );
+		return array( 'id' => '', 'names' => array() );
 	}
 
-	$facts = array( 'id' => $id );
+	$facts = array( 'id' => $id, 'names' => lunara_film_names( $film ), 'year' => (int) substr( (string) ( $film['release_date'] ?? '' ), 0, 4 ) );
 	foreach ( array( 'still' => 'backdrop_path', 'poster' => 'poster_path' ) as $name => $field ) {
 		if ( preg_match( '#^/[\w-]+\.(?:jpg|jpeg|png|webp)$#', (string) ( $film[ $field ] ?? '' ) ) ) {
 			$facts[ $name ] = $film[ $field ];
@@ -163,6 +163,17 @@ function lunara_film_facts_ask_one( $tt, $id, &$services ) {
 	return $facts;
 }
 
+/** @return array<int,string> The names of a film as keys: here, in its own country, and the other ones in English. */
+function lunara_film_names( $film ) {
+	$names = array( $film['title'] ?? $film['name'] ?? '', $film['original_title'] ?? $film['original_name'] ?? '' );
+	foreach ( (array) ( $film['alternative_titles']['titles'] ?? $film['alternative_titles']['results'] ?? array() ) as $other ) {
+		if ( in_array( $other['iso_3166_1'] ?? '', array( 'US', 'GB' ), true ) ) {
+			$names[] = $other['title'] ?? '';
+		}
+	}
+	return array_slice( array_values( array_unique( array_filter( array_map( 'lunara_live_names_key', $names ), 'strlen' ) ) ), 0, 10 );
+}
+
 /**
  * One round: the films with the oldest answers first, for some seconds. The
  * first rounds follow each other until TMDB was asked about each film. A film
@@ -176,7 +187,7 @@ function lunara_film_facts_ask() {
 	$due   = array();
 	foreach ( $films as $tt ) {
 		$at = $kept[ $tt ]['at'] ?? 0;
-		if ( $at < time() - LUNARA_FILM_FACTS_EVERY ) {
+		if ( $at < time() - LUNARA_FILM_FACTS_EVERY || ! isset( $kept[ $tt ]['names'] ) ) { // An answer from before 5.13.1 has no names.
 			$due[ $tt ] = max( $at, $kept[ $tt ]['tried'] ?? 0 );
 		}
 	}
@@ -220,6 +231,37 @@ add_action( LUNARA_CONNECT_FILMS_EVENT, 'lunara_film_facts_soon', 20 );
 /** @return string The path of a picture at TMDB: 'still' or 'poster', '' without one. A picture does not get old. */
 function lunara_film_picture( $tt, $kind ) {
 	return (string) ( lunara_film_facts()['films'][ $tt ][ $kind ] ?? '' );
+}
+
+/**
+ * Whether the IMDb number of a film leads to another film. One wrong digit in a
+ * Debrief would bring the picture, the places and the Oscars of that other one.
+ * A film has several names ("Mad Max 2" is "The Road Warrior"), so one of them
+ * with half of the words is enough. A film with the same name from another time
+ * is another film.
+ *
+ * @param string $tt    IMDb number.
+ * @param string $title Title in the Debrief.
+ * @param int    $year  Year in the Debrief, or 0.
+ * @return bool
+ */
+function lunara_film_is_another( $tt, $title, $year ) {
+	$film = lunara_film_facts()['films'][ $tt ] ?? array();
+	if ( empty( $film['names'] ) ) {
+		return false;
+	}
+	if ( $year && $film['year'] && abs( $year - $film['year'] ) > 2 ) {
+		return true;
+	}
+	$words = static function ( $key ) { return array_values( array_diff( explode( ' ', $key ), array( '', 'a', 'an', 'and', 'of', 'the' ) ) ); };
+	$own   = $words( lunara_live_names_key( $title ) );
+	foreach ( $own ? $film['names'] : array() as $name ) {
+		$same = count( array_intersect( $own, $words( $name ) ) );
+		if ( $same && $same * 2 >= min( count( $own ), count( $words( $name ) ) ) ) {
+			return false;
+		}
+	}
+	return (bool) $own;
 }
 
 /** @return string A day as "December 19". */

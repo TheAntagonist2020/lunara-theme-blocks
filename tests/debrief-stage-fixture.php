@@ -119,7 +119,7 @@ function wp_strip_all_tags( $text ) { return trim( strip_tags( (string) $text ) 
 function wptexturize( $text ) { return preg_replace( array( '/ -- /', '/(^|\s)"/', '/"/', "/'/" ), array( ' &#8212; ', '$1&#8220;', '&#8221;', '&#8217;' ), $text ); }
 function wp_date( $format, $time = null, $zone = null ) { return ( new DateTimeImmutable( '@' . ( $time ?? time() ) ) )->setTimezone( $zone ?? new DateTimeZone( 'America/Chicago' ) )->format( $format ); }
 function number_format_i18n( $number ) { return number_format( $number ); }
-function remove_accents( $text ) { return $text; }
+function remove_accents( $text ) { return strtr( $text, array( 'é' => 'e', 'å' => 'a' ) ); }
 function sanitize_title( $text ) { return trim( (string) preg_replace( '/[^a-z0-9]+/', '-', strtolower( $text ) ), '-' ); }
 function absint( $number ) { return abs( (int) $number ); }
 function __( $text ) { return $text; }
@@ -183,6 +183,7 @@ function stage_borrow( string $file, string ...$names ): void {
 }
 stage_borrow( 'inc/setup.php', 'lunara_resize_tmdb_image_url', 'lunara_resize_wpcom_image_url', 'lunara_image_cdn_source', 'lunara_image_cdn_crop_url', 'lunara_image_cdn_width_url', 'lunara_image_source_size_from_url', 'lunara_image_cdn_crop_limit', 'lunara_image_cdn_crop_srcset', 'lunara_image_cdn_width_srcset' );
 stage_borrow( 'inc/debrief.php', 'lunara_normalize_title_key', 'lunara_parse_pair_it_with_value' );
+stage_borrow( 'inc/live-names.php', 'lunara_live_names_key' );
 stage_borrow( 'inc/review-rendering.php', 'lunara_get_review_where_provider_catalog', 'lunara_split_review_where_entries', 'lunara_infer_review_where_label_from_url', 'lunara_normalize_review_where_entry', 'lunara_render_review_where_links' );
 stage_borrow( 'inc/site-studio-method.php', 'lunara_method_review_available', 'lunara_method_automatic_review_id' );
 stage_borrow( 'functions.php', 'lunara_get_pairing_desk_review_id', 'lunara_render_home_pairing_desk' );

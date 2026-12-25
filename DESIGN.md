@@ -388,8 +388,9 @@ and links to the owning Review editor. This does not alter pairing content.
   can rent it, and after 90 days in any case. A line has room for about two
   services: first the ones that many readers have, then the free ones, and at the
   end the packages of TV channels (Fubo, Philo). Each service has its own logo,
-  also when the film is on its channel inside another service.
-  can rent it, and after 90 days in any case.
+  also when the film is on its channel inside another service. When the IMDb number
+  of a companion leads to another film (another name, or a year more than two away),
+  the stage shows no picture, no place and no link for it.
 - The pages of the Oscar predictions (5.13.0): `/oscar-picks/` is one wall with
   every call of Lunara Film, each with a film picture. The pictures touch each other
   and the edges of the screen, and no row has a gap: a phone has two columns, a

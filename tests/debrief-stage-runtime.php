@@ -235,6 +235,10 @@ $answers['find/tt1000005'] = array( 'movie_results' => array(), 'tv_results' => 
 $answers['movie/101']      = $movie(
 	1,
 	array(
+		'title'              => 'Low Candle',
+		'original_title'     => 'Lågt Ljus',
+		'release_date'       => '2026-05-19',
+		'alternative_titles' => array( 'titles' => array( array( 'iso_3166_1' => 'FR', 'title' => 'La Bougie' ), array( 'iso_3166_1' => 'US', 'title' => 'The House & the Candle' ), array( 'iso_3166_1' => 'GB', 'title' => 'LOW CANDLE' ) ) ),
 		'release_dates'   => array(
 			'results' => array(
 				array( 'iso_3166_1' => 'GB', 'release_dates' => array( array( 'type' => 3, 'release_date' => '2026-01-01T00:00:00.000Z' ) ) ),
@@ -247,18 +251,21 @@ $answers['movie/101']      = $movie(
 $new   = array( 'posts' => posts(), 'answers' => $answers );
 $first = ask( $new, 'rounds' );
 same( array_slice( array_column( $first['asked'], 0 ), 0, 4 ), array( 'find/tt1000001', 'movie/101', 'find/tt1000002', 'movie/102' ), 'It finds a film by its IMDb number, and then asks for all facts at once' );
-same( array( $first['asked'][0][1]['external_source'], $first['asked'][1][1]['append_to_response'], $first['asked'][1][1]['api_key'] ), array( 'imdb_id', 'watch/providers,release_dates', 'a key' ), 'It asks with the key of the Oscars plugin' );
+same( array( $first['asked'][0][1]['external_source'], $first['asked'][1][1]['append_to_response'], $first['asked'][1][1]['api_key'] ), array( 'imdb_id', 'watch/providers,release_dates,alternative_titles', 'a key' ), 'It asks with the key of the Oscars plugin' );
 $film = $first['facts']['films']['tt1000001'];
 same( time() - $film['at'] < 60, true, 'An answer keeps its time' );
 unset( $film['at'] );
-same( $film, array( 'id' => 'movie/101', 'still' => '/film-1-wide.jpg', 'poster' => '/film-1.jpg', 'theaters' => array( '2026-12-04' => 2, '2026-12-18' => 3 ), 'home' => array( '2027-02-02' ), 'rent' => array( 10, 2 ), 'buy' => array( 10 ) ), 'It keeps the pictures, the U.S. days and the U.S. services, in the order of TMDB' );
+same( $film, array( 'id' => 'movie/101', 'names' => array( 'low candle', 'lagt ljus', 'the house and the candle' ), 'year' => 2026, 'still' => '/film-1-wide.jpg', 'poster' => '/film-1.jpg', 'theaters' => array( '2026-12-04' => 2, '2026-12-18' => 3 ), 'home' => array( '2027-02-02' ), 'rent' => array( 10, 2 ), 'buy' => array( 10 ) ), 'It keeps the pictures, the U.S. days and the U.S. services, in the order of TMDB' );
 same( $first['facts']['services'], array( 10 => SERVICES[10], 2 => SERVICES[2], 8 => SERVICES[8] ), 'It keeps the name and the logo of a service once' );
 same( array( $first['facts']['films']['tt1000004']['id'], $first['facts']['films']['tt1000004']['flatrate'], isset( $first['facts']['films']['tt1000004']['poster'] ) ), array( 'tv/204', array( 8 ), false ), 'A series has its services too' );
-same( array_diff_key( $first['facts']['films']['tt1000005'], array( 'at' => 0 ) ), array( 'id' => '' ), 'It remembers that TMDB does not know a film' );
+same( array_diff_key( $first['facts']['films']['tt1000005'], array( 'at' => 0 ) ), array( 'id' => '', 'names' => array() ), 'It remembers that TMDB does not know a film' );
 same( array( count( $first['facts']['films'] ), $first['planned'], $first['autoload'] ), array( 8, 3600, false ), 'After all films it waits for an hour, and the answers do not load with each page' );
 same( strpos( json_encode( $first['facts'] ), 'a key' ), false, 'The key is not in the answers' );
 
 same( ask( array( 'facts' => $first['facts'] ) + $new, 'rounds' )['asked'], array(), 'It does not ask again on the same day' );
+$before = $first['facts'];
+unset( $before['films']['tt1000003']['names'] );
+same( array_column( ask( array( 'facts' => $before ) + $new, 'rounds' )['asked'], 0 ), array( 'movie/103' ), 'An answer from before the names is asked for again' );
 $aged = $first['facts'];
 foreach ( array( 'tt1000001' => 21, 'tt1000002' => 30, 'tt1000005' => 40, 'tt1000003' => 19 ) as $tt => $hours ) {
 	$aged['films'][ $tt ]['at'] -= $hours * 3600;
@@ -291,6 +298,29 @@ same( array( array_column( $down['asked'], 0 ), $down['planned'] ), array( array
 same( array( ask( array( 'key' => '' ) + $new, 'rounds' )['asked'], ask( array( 'key' => null ) + $new, 'rounds' )['asked'] ), array( array(), array() ), 'Without a key, or without the plugin, it asks nothing' );
 $plan = static fn( array $planned ) => ask( array( 'planned' => $planned ) + $new, 'hook', 'init' )['lunara_film_facts_ask'];
 same( array( $plan( array() ), $plan( array( 'lunara_film_facts_ask' => 1500 ) ) ), array( 60, 1500 ), 'The first round starts by itself, and a planned one stays' );
+
+/* ---- The number of another film ---- */
+
+$another = static fn( array $names, int $released, string $title, int $year ) => ask( site( array( 'tt1000002' => array( 'names' => $names, 'year' => $released ) ) ), 'lunara_film_is_another', 'tt1000002', $title, $year );
+$cases   = array(
+	'another film of the same year'         => array( array( 'get out' ), 2017, 'A Ghost Story', 2017, true ),
+	'only "the" is the same'                => array( array( 'the lodge' ), 2019, 'The Return', 2019, true ),
+	'one word of three is the same'         => array( array( 'some other fire', 'algun otro incendio' ), 2019, 'Fire Will Come', 2019, true ),
+	'the same name from another time'       => array( array( 'the housemaid', 'hanyeo' ), 2010, 'The Housemaid', 1960, true ),
+	'the same film'                         => array( array( 'leon the professional', 'leon' ), 1994, 'Léon: The Professional', 1994, false ),
+	'its other name here'                   => array( array( 'mad max 2', 'the road warrior' ), 1981, 'The Road Warrior', 1981, false ),
+	'a longer name in the Debrief'          => array( array( 'superman' ), 1978, 'Superman: The Movie', 1978, false ),
+	'a longer name at TMDB'                 => array( array( 'bo burnham inside' ), 2021, 'Inside', 2021, false ),
+	'another way to write it'               => array( array( 'blue is the warmest color', 'la vie d adele' ), 2013, 'Blue Is the Warmest Colour', 2013, false ),
+	'a festival some months before'         => array( array( 'youre next' ), 2013, "You're Next", 2011, false ),
+	'a series, and a year in the middle'    => array( array( 'mr robot' ), 0, 'Mr. Robot', 2019, false ),
+	'a Debrief without a year'              => array( array( 'low candle' ), 1954, 'Low Candle', 0, false ),
+	'a name without letters that compare'   => array( array( 'low candle' ), 1954, '七人の侍', 1954, false ),
+	'an answer without a name'              => array( array(), 0, 'Low Candle', 1954, false ),
+);
+foreach ( $cases as $name => list( $names, $released, $title, $year, $is ) ) {
+	same( $another( $names, $released, $title, $year ), $is, 'Another film: ' . $name );
+}
 
 /* ---- Theaters ---- */
 
@@ -396,6 +426,14 @@ same( $typed( 15 ), array( 'Where to watch [Tickets] Lunara Film may earn a comm
 $look = ask( site(), 'lunara_debrief_stage_where', 19, array( 'tt' => 'tt1000002', 'film' => 'The Long Echo' ) );
 same( array( lines( $look ), find( $look, '//a/@href' ) ), array( array( 'Where to watch [Look it up on JustWatch]' ), array( 'https://www.justwatch.com/us/search?q=The%20Long%20Echo' ) ), 'Without an answer and without an address, a link looks the film up' );
 same( find( $stage, part( 'debrief-stage-records' ) ), array( '1 Oscar' ), 'For a phone the Oscars of the film are a line' );
+
+/* The number of Bright Room is the one of another film: nothing of that film comes to the stage. */
+$wrong = $site;
+$wrong['facts']['films']['tt1000003'] = array( 'names' => array( 'dark hall' ), 'year' => 2015, 'at' => time(), 'id' => 'movie/3', 'still' => '/dark-hall-wide.jpg', 'poster' => '/dark-hall.jpg', 'flatrate' => array( 8 ) );
+$wrong  = ask( $wrong, 'lunara_render_debrief_stage', 20, array( 'way' => 'scroll' ) );
+$bright = part( 'debrief-stage-part', '[contains(@class, "is-counter")]' );
+same( array( find( $wrong, $bright . '//h3' ), find( $wrong, $bright . '//a' ), find( $wrong, $bright . '//img' ), count( find( $wrong, $bright . '//p[contains(@class, "stage-note")]' ) ) ), array( array( 'Bright Room 2015' ), array(), array(), 1 ), 'A number that leads to another film brings no picture, no place and no link' );
+same( find( $wrong, part( 'debrief-stage-film' ) ), find( $stage, part( 'debrief-stage-film' ) ), 'And the other films stay as they are' );
 same( substr_count( $stage, 'a key' ), 0, 'The key is not on the page' );
 
 $two = ask( $site, 'lunara_render_debrief_stage', 19, array( 'way' => 'scroll' ) );
