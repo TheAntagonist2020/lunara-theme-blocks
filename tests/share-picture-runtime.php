@@ -44,7 +44,7 @@ function lunara_is_oscars_portal_route() { return is_page( 'oscars' ); }
 function has_post_thumbnail( $post = null ) { $post = is_object( $post ) ? $post : ( $GLOBALS['posts'][ $post ?? get_queried_object_id() ] ?? null ); return $post && '' !== $post->picture && 'review' !== $post->post_type; }
 function get_post_thumbnail_id( $id ) { return 0; }
 function get_post_meta( $id, $key, $single = false ) {
-	return array( '_lunara_review_hero_banner' => $GLOBALS['posts'][ $id ]->picture ? 'https://lunarafilm.com/wp-content/uploads/' . $GLOBALS['posts'][ $id ]->picture : '', '_lunara_entity_id' => 'id' . $id )[ $key ] ?? '';
+	return array( '_lunara_review_hero_banner' => $GLOBALS['posts'][ $id ]->picture ? 'https://lunarafilm.com/wp-content/uploads/' . $GLOBALS['posts'][ $id ]->picture : '', '_lunara_entity_id' => 'id' . $id, '_lunara_imdb_title_id' => 'tt000000' . $id )[ $key ] ?? '';
 }
 function get_the_title( $post ) { return 'Title of <em>' . $post->ID . '</em>'; }
 function get_posts( $args ) { return array_slice( array_values( array_filter( $GLOBALS['posts'], static fn( $post ) => $args['post_type'] === $post->post_type ) ), 0, $args['numberposts'] ); }
@@ -66,6 +66,9 @@ function add_query_arg( $args, $url ) { return $url . ( strpos( $url, '?' ) ? '&
 function lunara_calls_share_picture() { return $GLOBALS['open']['call'] ?? array(); }
 function lunara_stories_share_picture() { return $GLOBALS['open']['story'] ?? array(); }
 function lunara_get_journal_social_image_url( $id ) { return ''; }
+function lunara_get_review_visual_slot_data( $id, $slot ) { return array( 'url' => get_post_meta( $id, '_lunara_review_' . $slot, true ) ); }
+function lunara_film_picture( $tt, $kind ) { return $GLOBALS['tmdb'][ $tt . ' ' . $kind ] ?? ''; }
+function lunara_home_stills_that_rhyme_ledger_backdrop( $tt ) { return ''; }
 
 function take( $file, ...$names ) {
 	$source = file_get_contents( dirname( __DIR__ ) . '/' . $file );
@@ -85,6 +88,8 @@ function take( $file, ...$names ) {
 }
 take( 'inc/setup.php', 'lunara_resize_wpcom_image_url', 'lunara_image_cdn_source', 'lunara_image_cdn_crop_url', 'lunara_image_upload_size' );
 take( 'inc/frontend.php', 'lunara_front_page_document_title', 'lunara_get_review_social_image_url', 'lunara_should_use_brand_social_image_fallback' );
+take( 'inc/debrief-stage.php', 'lunara_debrief_stage_still' );
+take( 'inc/review-wall.php', 'lunara_review_wall_key' );
 require dirname( __DIR__ ) . '/inc/share-picture.php';
 
 /** The picture of a page in a message, how it is cut, its words, and whether the logo still stands there. */
@@ -112,6 +117,9 @@ same( lunara_share_tags( array( 'og:title' => 'About' ) )['og:title'], 'About', 
 same( shared( array( 'id' => 21 ) ), array( 'logo.png', '', '', false ), 'A page with its own picture keeps what Jetpack says' );
 same( shared( array( 'archive' => 'review' ), array( 2, 3, 4 ) ), array( 'older.jpg', 'resize', 'Title of 4', false ), 'A list of reviews has the first wide still in it' );
 same( shared( array( 'archive' => 'review' ), array( 2, 3 ) ), array( 'poster.jpg', 'lb', 'Title of 3', false ), 'A poster stands whole on black' );
+$tmdb = array( 'tt0000003 still' => '/scene.jpg' );
+same( shared( array( 'archive' => 'review' ), array( 2, 3, 4 ) ), array( 'scene.jpg', 'resize', 'Title of 3', false ), 'A review with an upright poster has the still of its film at TMDB' );
+$tmdb = array();
 same( shared( array( 'archive' => 'person' ), array( 11, 12 ) ), $newest, 'A list of people without the ledger has the newest review' );
 same( shared( array( 'id' => 11 ) ), $logo, 'No other film stands for a person without a picture' );
 same( shared( array( 'id' => 30 ) ), $logo, 'Nor for an article' );

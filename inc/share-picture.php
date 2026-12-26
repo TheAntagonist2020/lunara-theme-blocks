@@ -13,8 +13,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * The still of the first of these reviews that has one, on 1200 by 630 pixels. A poster stands
- * whole on black, and only where no review has a wide picture.
+ * The still of the first of these reviews whose film has one, on 1200 by 630 pixels. Where none
+ * has one, the poster of the first review stands whole on black.
  *
  * @param WP_Post[] $reviews Reviews.
  * @return array{src?:string,alt?:string}
@@ -22,17 +22,16 @@ if ( ! defined( 'ABSPATH' ) ) {
 function lunara_share_review_still( $reviews ) {
 	$upright = array();
 	foreach ( $reviews as $review ) {
-		$url = lunara_get_review_social_image_url( $review->ID );
-		$src = lunara_image_cdn_crop_url( $url, 1200, 630 );
+		$still = lunara_debrief_stage_still( lunara_review_wall_key( $review->ID ), $review->ID )['src'] ?? '';
+		$src   = lunara_image_cdn_crop_url( '' !== $still ? $still : lunara_get_review_social_image_url( $review->ID ), 1200, 630 );
 		if ( '' === $src ) {
 			continue;
 		}
-		$card = array( 'src' => $src, 'alt' => wp_strip_all_tags( get_the_title( $review ) ) );
-		$size = lunara_image_upload_size( $url );
-		if ( ! $size || $size['width'] >= 1.2 * $size['height'] ) {
+		$card = array( 'src' => '' !== $still ? $src : str_replace( 'resize=', 'lb=', $src ), 'alt' => wp_strip_all_tags( get_the_title( $review ) ) );
+		if ( '' !== $still ) {
 			return $card;
 		}
-		$upright = $upright ? $upright : array( 'src' => str_replace( 'resize=', 'lb=', $src ) ) + $card;
+		$upright = $upright ? $upright : $card;
 	}
 	return $upright;
 }
