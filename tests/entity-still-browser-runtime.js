@@ -88,6 +88,15 @@ const contrast = async (page, reader) => {
             }
             await page.close();
         }
+        // The lists of all films and all people: the letters on the button of the open list are not as gold as its ground.
+        const list = await browser.newPage({ viewport: { width: 390, height: 300 } });
+        await list.setContent(`<style>${css}</style><body><nav class="lunara-entity-sort"><a class="is-current" href="#">Newest</a><a href="#">A–Z</a></nav></body>`);
+        const [open, other] = await list.evaluate(() => [...document.querySelectorAll('.lunara-entity-sort a')].map(link => {
+            const css = getComputedStyle(link), numbers = color => color.match(/[\d.]+/g).map(Number);
+            const light = color => color.slice(0, 3).map(v => (v /= 255) <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4).reduce((sum, v, k) => sum + v * [.2126, .7152, .0722][k], 0);
+            return { ratio: (light(numbers(css.color)) + .05) / (light(numbers(css.backgroundColor)) + .05), ground: css.backgroundImage + css.backgroundColor };
+        }));
+        assert(open.ratio >= 4.5 && open.ground.startsWith('none') && open.ground !== other.ground, 'The open list is legible, and it differs from the others', [open, other]);
     } finally { await browser.close(); }
     console.log(`Entity still browser: ${checks} checks passed.`);
 })().catch(error => { console.error(error); process.exit(1); });

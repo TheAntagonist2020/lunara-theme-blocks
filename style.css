@@ -13777,9 +13777,9 @@ body.home main.lunara-front-page > .lunara-home-section,
     text-decoration: none;
 }
 .lunara-entity-sort a.is-current {
-    background: linear-gradient(135deg, #e0c481, #c9a961);
-    color: #07101b;
-    border-color: transparent;
+    /* 5.17.1: every link is gold (lunara-shell.css), so its ground is not. */
+    background: #132438;
+    border-color: var(--lunara-gold, #c9a961);
 }
 .lunara-entity-wtw { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
 .lunara-entity-wtw-chip {
