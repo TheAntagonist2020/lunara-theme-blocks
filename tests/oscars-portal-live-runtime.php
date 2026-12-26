@@ -50,12 +50,24 @@ lunara_test_assert( array( 'spotlights', 'titles', 'research', 'winners', 'deep-
 lunara_test_assert( array( 'spotlights' ) === lunara_test_find( $page, $lunara_opened ), 'Only the first one stands open.' );
 $headings = lunara_test_find( $page, '//h2' );
 lunara_test_assert( $headings === array_unique( $headings ) && 9 === count( $headings ), 'Every section has one heading: ' . implode( ' | ', $headings ) );
-lunara_test_assert( array( '98th Academy Awards', '5 films', '12,138 nominations', '12 winners', '2 records', '36th Academy Awards / 1963' ) === lunara_test_find( $page, '//summary/span' ), 'Every closed line says what is inside.' );
+lunara_test_assert( array( '98th Academy Awards', '5 films', '12,056 nominations', '12 winners', '4 records', '36th Academy Awards / 1963' ) === lunara_test_find( $page, '//summary/span' ), 'Every closed line says what is inside.' );
 lunara_test_assert( array( 'Latest Ceremony', 'Open Full Ledger', 'Browse Categories' ) === lunara_test_find( $page, '//*[@data-lunara-site-studio-section="hero"]//a' ), 'The three saved buttons stay under the Wall.' );
 lunara_test_assert( 1 === count( lunara_test_find( $page, '//*[@data-ledger-wall]' ) ) && 1 === count( lunara_test_find( $page, '//*[@data-ledger-doors]' ) ), 'The Wall and the previews are there once.' );
 lunara_test_assert( array( 'Full Ceremony' ) === lunara_test_find( $page, '//details[@data-lunara-oscars-fold="winners"]//*[contains(@class,"lunara-section-link")]' ), 'A section keeps the link of its header.' );
 lunara_test_assert( 1 === preg_match( '~<nav class="lunara-pillar-desk">.*?</nav>\s*</div>\s*$~s', $page ), 'The way to Journal and Reviews closes the page.' );
 lunara_test_assert( 37 === count( lunara_test_find( $page, '//img[@sizes="auto, (max-width: 600px) 96px, 240px"]' ) ), 'The posters in the rows declare the width that they have there.' );
+
+// The records of the plugin take turns: 4 each day, and the first follows the last.
+$records = static function ( $day ) {
+	$page = lunara_test_page( array( 'day' => $day ) );
+	return array( lunara_test_find( $page, '//*[contains(@class,"lunara-oscars-portal-fact-card")]' ), lunara_test_find( $page, '//*[contains(@class,"lunara-oscars-portal-fact-card")]/@href' ) );
+};
+lunara_test_assert( array( array( 'Record 9 9 wins Film 9 & others', 'Record 10 10 wins Film 10 & others', 'Record 1 1 wins Film 1 & others', 'Record 2 2 wins Film 2 & others' ), array( 'https://example.test/oscars/record-9/', 'https://example.test/oscars/record-10/', 'https://example.test/oscars/record-1/', 'https://example.test/oscars/record-2/' ) ) === $records( 358 ), 'Each record says the words of the plugin and opens its page: ' . json_encode( $records( 358 ) ) );
+lunara_test_assert( 'Record 10 10 wins Film 10 & others' === $records( 359 )[0][0], 'The next day starts with the next record.' );
+
+// Without them (Oscars Ledger 2.13 or older) the page counts what it knows.
+$page = lunara_test_page( array( 'counts' => false ) );
+lunara_test_assert( array( 'spotlights', 'titles', 'research', 'winners', 'rotating-winners' ) === lunara_test_find( $page, $lunara_folds ) && array( '12,138 nominations' ) === lunara_test_find( $page, '//details[@data-lunara-oscars-fold="research"]/summary/span' ), 'No records means no section, and the total is the number of rows.' );
 
 // 2. The Studio stays the owner of order and visibility.
 $page = lunara_test_page( array( 'mods' => array( 'lunara_oscars_show_spotlights' => false, 'lunara_oscars_show_portal_links' => false ), 'options' => array( 'lunara_oscars_portal_studio' => array( 'section_order' => array( 'winners', 'hero', 'titles', 'board', 'research' ) ) ) ) );

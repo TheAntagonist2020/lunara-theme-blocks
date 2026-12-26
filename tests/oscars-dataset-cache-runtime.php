@@ -6,7 +6,7 @@
  * Run: php tests/oscars-dataset-cache-runtime.php
  *
  * The plugin versions its caches with one dataset stamp that changes when a
- * new dataset goes live. The theme's five long-lived Oscars transients take
+ * new dataset goes live. The theme's four long-lived Oscars transients take
  * the same stamp through lunara_oscars_dataset_cache_key() on the line after
  * their key literal, so a swap retires them without a flush; every delete
  * site deletes both the plain and the stamped key, so review saves and data
@@ -55,14 +55,12 @@ $literals  = array(
 	'showcase'      => 'lunara_oscars_rotating_showcase_v5_' . $day . '_10',
 	'story_cards'   => 'lunara_home_ledger_story_cards_v2',
 	'spotlight'     => 'lunara_home_oscar_spotlight_v1',
-	'deep_cuts'     => 'lunara_home_deep_cuts_v1',
 );
 $builders  = array(
 	'person_index' => array( 'lunara_oscars_person_name_index', array( false ) ),
 	'showcase'     => array( 'lunara_get_rotating_oscars_ceremony_showcase', array( 10 ) ),
 	'story_cards'  => array( 'lunara_get_home_ledger_story_cards', array() ),
 	'spotlight'    => array( 'lunara_get_home_oscar_spotlight', array() ),
-	'deep_cuts'    => array( 'lunara_get_home_deep_cuts', array() ),
 );
 
 /**
@@ -133,7 +131,8 @@ if ( $no_reader ) {
 	lunara_test_assert( ! class_exists( 'Academy_Awards_Table' ), 'The no-reader process must run without Academy_Awards_Table.' );
 	lunara_test_assert( null === lunara_oscars_reader(), 'Without the plugin there is no reader.' );
 	lunara_test_assert( '' === lunara_oscars_dataset_stamp(), 'Without the plugin the stamp is empty.' );
-	lunara_test_assert( 'lunara_home_deep_cuts_v1' === lunara_oscars_dataset_cache_key( 'lunara_home_deep_cuts_v1' ), 'Without the plugin a key is unchanged.' );
+	lunara_test_assert( 'lunara_home_oscar_spotlight_v1' === lunara_oscars_dataset_cache_key( 'lunara_home_oscar_spotlight_v1' ), 'Without the plugin a key is unchanged.' );
+	lunara_test_assert( array() === lunara_get_home_deep_cuts(), 'Without the plugin there are no records of the day.' );
 
 	$keys = lunara_test_read_keys( $builders );
 	lunara_test_assert( $literals === $keys, 'Without the plugin every key must equal its literal: ' . json_encode( $keys ) );
@@ -180,7 +179,7 @@ lunara_test_assert( 'k' === lunara_oscars_dataset_cache_key( 'k' ), 'An empty st
 $reader->stamp = 'abc123def456';
 
 // ---------------------------------------------------------------------------
-// 10. The five keys, from their live inc/ definitions.
+// 10. The four keys, from their live inc/ definitions.
 // ---------------------------------------------------------------------------
 $inc_dir = realpath( $root . '/inc' ) . DIRECTORY_SEPARATOR;
 foreach ( $builders as $name => $builder ) {
@@ -205,19 +204,20 @@ lunara_test_reset_log();
 lunara_test_assert( array() === lunara_oscars_person_name_index( true ), 'A reader without ballots builds an empty index.' );
 lunara_test_assert( array( array( 'lunara_oscars_person_index_v1__abc123def456', 12 * HOUR_IN_SECONDS ) ) === $GLOBALS['lunara_test_log']['set'], 'The person index is stored under the stamped key.' );
 $data_source = file_get_contents( $root . '/inc/oscars-data.php' );
-foreach ( array( 'lunara_get_rotating_oscars_ceremony_showcase', 'lunara_get_home_ledger_story_cards', 'lunara_get_home_oscar_spotlight', 'lunara_get_home_deep_cuts' ) as $builder_name ) {
+foreach ( array( 'lunara_get_rotating_oscars_ceremony_showcase', 'lunara_get_home_ledger_story_cards', 'lunara_get_home_oscar_spotlight' ) as $builder_name ) {
 	$body = lunara_test_extract_function( $data_source, $builder_name );
 	lunara_test_assert( 1 === preg_match( '/\$cache_key\s*=\s*lunara_oscars_dataset_cache_key\(\s*\$cache_key\s*\);/', $body ), $builder_name . '() must stamp $cache_key on the line after its literal.' );
 	lunara_test_assert( preg_match( '/set_transient\(\s*\$cache_key\s*,/', $body ) && ! preg_match( "/set_transient\(\s*'/", $body ), $builder_name . '() must store under $cache_key, never a literal.' );
 }
 
 // ---------------------------------------------------------------------------
-// 11. Every delete site deletes both forms.
+// 11. Every delete site deletes both forms, also of the retired records of the day.
 // ---------------------------------------------------------------------------
-$expect = array(
-	'inc/queries.php lunara_invalidate_review_query_caches'          => array( $literals['story_cards'], $literals['spotlight'], $literals['deep_cuts'] ),
-	'inc/queries.php lunara_invalidate_oscars_data_caches'           => array( $literals['story_cards'], $literals['spotlight'], $literals['deep_cuts'] ),
-	'inc/oscars-data.php lunara_flush_oscars_home_transients'        => array( $literals['story_cards'], $literals['spotlight'], $literals['deep_cuts'] ),
+$retired = 'lunara_home_deep_cuts_v1';
+$expect  = array(
+	'inc/queries.php lunara_invalidate_review_query_caches'          => array( $literals['story_cards'], $literals['spotlight'], $retired ),
+	'inc/queries.php lunara_invalidate_oscars_data_caches'           => array( $literals['story_cards'], $literals['spotlight'], $retired ),
+	'inc/oscars-data.php lunara_flush_oscars_home_transients'        => array( $literals['story_cards'], $literals['spotlight'], $retired ),
 	'inc/oscars-portal.php lunara_oscars_portal_warm_visuals'        => array( $literals['person_index'] ),
 );
 for ( $limit = 4; $limit <= 16; $limit++ ) {
@@ -326,5 +326,5 @@ $output  = array();
 exec( $command, $output, $status );
 lunara_test_assert( 0 === $status && in_array( 'no-reader ok', $output, true ), "The no-plugin process failed:\n" . implode( "\n", $output ) );
 
-fwrite( STDOUT, "Oscars dataset cache runtime passed: 5 stamped keys from their inc/ definitions, 4 delete sites delete both forms, stamped live-search key, unchanged keys without a stamp, and the aat_ledger_swapped listener (3 invalidators once, one warm at +30 s).\n" );
+fwrite( STDOUT, "Oscars dataset cache runtime passed: 4 stamped keys from their inc/ definitions, 4 delete sites delete both forms, stamped live-search key, unchanged keys without a stamp, and the aat_ledger_swapped listener (3 invalidators once, one warm at +30 s).\n" );
 exit( 0 );

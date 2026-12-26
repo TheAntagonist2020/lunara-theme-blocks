@@ -874,6 +874,7 @@ $command_cards = array(
 $oscars_slot_markup['rotating-winners'] = ob_get_clean();
 // 5.2.0: with the live ledger the Wall leads and the long sections close to one line (inc/oscars-portal-live.php).
 if ( function_exists( 'lunara_oscars_portal_live_compose' ) ) {
+    $ledger_totals      = $aat && method_exists( $aat, 'get_hub_page_stats' ) ? (array) $aat->get_hub_page_stats() : array();
     $oscars_slot_markup = lunara_oscars_portal_live_compose(
         $oscars_slot_markup,
         array(
@@ -887,7 +888,7 @@ if ( function_exists( 'lunara_oscars_portal_live_compose' ) ) {
                 /* translators: %s: number of films. */
                 'titles'           => sprintf( _n( '%s film', '%s films', count( $title_cards ), 'lunara-film' ), number_format_i18n( count( $title_cards ) ) ),
                 /* translators: %s: number of nominations. */
-                'research'         => sprintf( __( '%s nominations', 'lunara-film' ), number_format_i18n( intval( $database_spotlight['records_total'] ?? 0 ) ) ),
+                'research'         => sprintf( __( '%s nominations', 'lunara-film' ), number_format_i18n( intval( $ledger_totals['total_nominations'] ?? ( $database_spotlight['records_total'] ?? 0 ) ) ) ),
                 /* translators: %s: number of winners. */
                 'winners'          => sprintf( _n( '%s winner', '%s winners', count( $winner_cards ), 'lunara-film' ), number_format_i18n( count( $winner_cards ) ) ),
                 /* translators: %s: number of records. */

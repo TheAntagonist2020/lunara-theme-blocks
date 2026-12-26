@@ -35,6 +35,7 @@ $GLOBALS['lunara_test'] = array(
 	'transients'   => array(),
 	'rollup_calls' => array(),
 	'hub_stats'    => true,
+	'counted'      => array( 'total_nominations' => 11642 ),
 	'snapshot'     => true,
 	'ceremonies'   => array(
 		98 => array( 'film' => 'Latest Winner', 'film_id' => 'tt0000098', 'poster' => 'https://image.tmdb.org/t/p/original/latest.jpg' ),
@@ -117,7 +118,7 @@ class Lunara_Test_Oscars_Reader {
 		if ( ! $GLOBALS['lunara_test']['hub_stats'] ) {
 			return array();
 		}
-		return array( 'total_records' => 11642, 'total_winners' => 2473, 'total_categories' => 24, 'total_ceremonies' => 98, 'min_ceremony' => 1, 'max_ceremony' => 98 );
+		return array( 'total_records' => 11724 ) + $GLOBALS['lunara_test']['counted'] + array( 'total_winners' => 2473, 'total_categories' => 24, 'total_ceremonies' => 98, 'min_ceremony' => 1, 'max_ceremony' => 98 );
 	}
 	public function get_ceremony_rollup( $ceremony ) {
 		$GLOBALS['lunara_test']['rollup_calls'][] = (int) $ceremony;
@@ -198,6 +199,12 @@ $fallback = lunara_render_home_ledger_band();
 lunara_test_assert( false !== strpos( $fallback, '<p class="lunara-home-ledger-band-record">The latest ceremony: 23 categories and 24 winners.</p>' ), 'without Ledger totals the record states the latest ceremony counts only' );
 lunara_test_assert( false !== strpos( $fallback, 'Walk 98 ceremonies through their posters.' ) && 5 === substr_count( $fallback, '<img ' ), 'the headline and strip are unaffected by the record fallback' );
 $GLOBALS['lunara_test']['hub_stats'] = true;
+$GLOBALS['lunara_test']['transients'] = array();
+
+// Oscars Ledger 2.13 or older knows only the number of rows.
+$GLOBALS['lunara_test']['counted'] = array();
+lunara_test_assert( false !== strpos( lunara_render_home_ledger_band(), '24 categories, 11,724 nominations and 2,473 winners on the record.' ), 'an older plugin gives the number of rows' );
+$GLOBALS['lunara_test']['counted']    = array( 'total_nominations' => 11642 );
 $GLOBALS['lunara_test']['transients'] = array();
 
 // Fewer than three posters: the band renders without the strip.

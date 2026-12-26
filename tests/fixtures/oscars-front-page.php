@@ -4,10 +4,12 @@
  *
  *     php tests/fixtures/oscars-front-page.php '{"live":true,"query":{"view":"table"}}'
  *
- * page-oscars.php, the Portal Studio, the board, the poster sizes and the live
- * composer are the shipped files. WordPress, the ledger data and the plugin's two
- * live blocks are stand-ins. Options:
+ * page-oscars.php, the Portal Studio, the board, the poster sizes, the records of
+ * the day and the live composer are the shipped files. WordPress, the ledger data
+ * and what the plugin offers are stand-ins. Options:
  *   live     the plugin offers the live views (false: an older plugin)
+ *   counts   it also offers its records and the number of official nominations
+ *   day      the day of the year, from 0
  *   empty    the plugin offers them, but its ledger has no rows
  *   ballot   readers can have a ballot (true: the season is open)
  *   options  saved options, mods saved theme mods, query the address
@@ -15,7 +17,7 @@
 
 define( 'ABSPATH', dirname( __DIR__, 2 ) . '/' );
 $lunara_case = json_decode( $argv[1] ?? '{}', true );
-$lunara_case = array_merge( array( 'live' => true, 'empty' => false, 'ballot' => false, 'options' => array(), 'mods' => array(), 'query' => array() ), is_array( $lunara_case ) ? $lunara_case : array() );
+$lunara_case = array_merge( array( 'live' => true, 'counts' => true, 'day' => 0, 'empty' => false, 'ballot' => false, 'options' => array(), 'mods' => array(), 'query' => array() ), is_array( $lunara_case ) ? $lunara_case : array() );
 $_GET        = $lunara_case['query'];
 
 // WordPress.
@@ -49,6 +51,7 @@ function get_post_field() { return '2026-12-01 00:00:00'; }
 function get_transient( $key ) { return 0 === strpos( $key, 'lunara_oscars_board_art_' ) ? array_fill( 1, 14, array( 'src' => 'https://example.test/board.jpg', 'kind' => 'poster' ) ) : false; }
 function lunara_image_cdn_crop_srcset( $url ) { return array( 'src' => $url, 'srcset' => $url . ' 352w, ' . $url . '?w=512 512w' ); }
 function wp_next_scheduled() { return true; }
+function wp_date( $format ) { return 'z' === $format ? (string) $GLOBALS['lunara_case']['day'] : gmdate( $format ); }
 function home_url( $path = '' ) { return 'https://example.test' . $path; }
 function wp_unslash( $value ) { return $value; }
 function sanitize_key( $value ) { return preg_replace( '/[^a-z0-9_-]/', '', strtolower( (string) $value ) ); }
@@ -109,9 +112,6 @@ function lunara_get_home_database_spotlight() {
 	}
 	return array( 'cards' => $cards, 'records_total' => 12138, 'categories_total' => 66 );
 }
-function lunara_get_home_deep_cuts() {
-	return array( array( 'label' => 'Longest career', 'value' => '75', 'title' => 'Record 1', 'url' => 'https://example.test/oscars/' ), array( 'label' => 'Most competitive', 'value' => '162', 'title' => 'Record 2', 'url' => 'https://example.test/oscars/' ) );
-}
 function lunara_build_oscars_ceremony_winner_cards() { return lunara_test_winners( 12, 'Name' ); }
 function lunara_get_rotating_oscars_ceremony_showcase() { return array( 'ceremony_label' => '36th Academy Awards', 'year_label' => '1963', 'ceremony_url' => 'https://example.test/oscars/ceremony/36/', 'summary' => 'Best Picture went to Film 1.', 'winner_cards' => lunara_test_winners( 6, 'Rotating' ) ); }
 function lunara_render_oscars_winner_media_link( $card ) { return '<a class="lunara-ceremony-winner-media" href="' . esc_url( $card['film_url'] ) . '">' . lunara_oscars_poster_sizes( $card['_visual']['poster_html'], lunara_oscars_poster_sizes_for( 'grid' ) ) . '</a>'; }
@@ -130,12 +130,29 @@ if ( $lunara_case['live'] ) {
 		}
 		public static function enqueue_view() {}
 	}
+	function lunara_oscars_reader() {
+		return new class() {
+			public function get_hub_page_stats() { return array( 'total_records' => 12138 ) + ( $GLOBALS['lunara_case']['counts'] ? array( 'total_nominations' => 12056 ) : array() ); }
+		};
+	}
 }
 
-// The slot widths, from the file that owns them.
-$lunara_source = file_get_contents( ABSPATH . 'inc/setup.php' );
-$lunara_start  = strpos( $lunara_source, 'function lunara_image_sizes_for(' );
-eval( substr( $lunara_source, $lunara_start, strpos( $lunara_source, "\n    }\n", $lunara_start ) + 6 - $lunara_start ) );
+// Its records (Oscars Ledger 2.14.0).
+if ( $lunara_case['live'] && $lunara_case['counts'] ) {
+	class AAT_Read_API {
+		public static function record_facts() {
+			$record = static function ( $n ) { return array( 'label' => 'Record ' . $n, 'value' => $n . ' wins', 'context' => 'Film ' . $n . ' & others', 'url' => 'https://example.test/oscars/record-' . $n . '/' ); };
+			return $GLOBALS['lunara_case']['empty'] ? array() : array_map( $record, range( 1, 10 ) );
+		}
+	}
+}
+
+// The slot widths and the records of the day, from the files that own them.
+foreach ( array( 'inc/setup.php' => array( 'lunara_image_sizes_for', "\n    }\n" ), 'inc/oscars-data.php' => array( 'lunara_get_home_deep_cuts', "\n}\n" ) ) as $lunara_file => list( $lunara_name, $lunara_end ) ) {
+	$lunara_source = file_get_contents( ABSPATH . $lunara_file );
+	$lunara_start  = strpos( $lunara_source, 'function ' . $lunara_name . '(' );
+	eval( substr( $lunara_source, $lunara_start, strpos( $lunara_source, $lunara_end, $lunara_start ) + strlen( $lunara_end ) - $lunara_start ) );
+}
 
 require ABSPATH . 'inc/oscars-portal.php';
 require ABSPATH . 'inc/oscars-portal-studio.php';

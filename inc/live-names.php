@@ -378,7 +378,8 @@ function lunara_live_names_discover( $pieces, $people, $titles ) {
 
 /**
  * The Oscars record by person and by film. Honorary and scientific awards are
- * no nominations, and a country stands in the record without being a person.
+ * no nominations, the Academy says the same of some other rows, and a country
+ * stands in the record without being a person.
  *
  * @return array{people:array<int,array{id:string,name:string,rows:array<int,array<int,mixed>>}>,films:array<string,array<int,array<int,mixed>>>}
  *         Rows: year, race, film, IMDb ID of the film, whether it won, group of the race.
@@ -400,6 +401,7 @@ function lunara_live_names_record() {
 	};
 	$row     = 0;
 	$credits = explode( ';', $data['credits'] );
+	$others  = array_flip( (array) ( $data['unofficial'] ?? array() ) );
 	foreach ( $data['ceremonies'] as $ceremony ) {
 		for ( $n = 0; $n < $ceremony[3]; ++$n, ++$row ) {
 			$race   = $data['races'][ ord( $data['race'][ $row ] ) - 35 ];
@@ -410,7 +412,7 @@ function lunara_live_names_record() {
 			foreach ( array_slice( $tokens, 1 ) as $token ) {
 				$named[] = $read( $token, 1 );
 			}
-			if ( in_array( $group[0], array( 'honorary', 'science' ), true ) ) {
+			if ( isset( $others[ $row ] ) || in_array( $group[0], array( 'honorary', 'science' ), true ) ) {
 				continue;
 			}
 			$tt    = null === $film ? '' : $number( $films[0][ $film ], 'tt' );
