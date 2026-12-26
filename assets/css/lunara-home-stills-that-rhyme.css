@@ -7,8 +7,7 @@
  * The lead review's 16:9 still at the pairing-frame width (860px), then the
  * three Debrief pairings in one row of 16:9 frames — Theme Echo, Counter
  * Program, Career Context — each under its full role name. The row stacks
- * at 759px and below. A pairing without a still is a typographic card on
- * the surface colour, never an empty frame.
+ * at 759px and below. A film without a picture is its words alone.
  *
  * Printed by inc/home-stills-that-rhyme.php on the front page after the Home
  * module styles. Same stage as the program masthead: the section spans the
@@ -38,8 +37,6 @@ body.home .lunara-home-stills-three{display:grid;grid-template-columns:repeat(3,
 body.home .lunara-home-stills-three>.lunara-home-stills-item.is-pairing{grid-row:span 3;grid-template-rows:subgrid;}
 body.home .lunara-home-stills-three>.lunara-home-stills-item.is-pairing>.lunara-home-stills-role{align-self:end;}
 body.home .lunara-home-stills-item.is-pairing .lunara-home-stills-role{display:block;margin-bottom:2px;}
-body.home .lunara-home-stills-frame.is-text{display:grid;place-items:center;padding:12px;text-align:center;}
-body.home .lunara-home-stills-text-title{color:var(--lunara-stills-gold-light);font-family:var(--lunara-font-signature,var(--lunara-font-display,Georgia,serif));font-size:clamp(1.1rem,1.6vw,1.5rem);font-weight:400;line-height:1.15;text-wrap:balance;}
 body.home .lunara-home-stills-item.is-pairing .lunara-home-stills-question-text{display:block;margin-top:2px;color:var(--lunara-home-take,rgba(250,251,252,.84));font-size:1rem;line-height:1.4;}
 body.home .lunara-home-stills-item{display:grid;gap:10px;align-content:start;min-width:0;border:0;border-radius:0;background:transparent;box-shadow:none;color:var(--lunara-stills-text)!important;text-decoration:none!important;}
 body.home .lunara-home-stills-frame{display:block;width:100%;aspect-ratio:16/9;overflow:hidden;border-radius:0;background:var(--lunara-stills-surface);}

@@ -1043,6 +1043,9 @@ if ( ! function_exists( 'lunara_image_sizes_for' ) ) {
             // 5.17.0: the search page (inc/search-pictures.php).
             'search-still'         => '(max-width: 700px) 45vw, 420px',
             'search-poster'        => '112px',
+            // 5.17.1: the lists of a tag, a category or a year, measured at 19 widths.
+            'archive-card'         => '(max-width: 640px) calc(100vw - 68px), (max-width: 1680px) 42vw, 710px',
+            'archive-lead'         => '(max-width: 480px) calc(100vw - 68px), (max-width: 1023px) 376px, 220px',
         );
 
         return isset( $sizes[ $slot ] ) ? $sizes[ $slot ] : '';
@@ -1107,7 +1110,7 @@ if ( ! function_exists( 'lunara_normalize_visual_package_image_sizes' ) ) {
             $visual['backdrop_url'] = lunara_resize_tmdb_image_url( $visual['backdrop_url'], $backdrop_size );
         }
 
-        foreach ( array( 'poster_html', 'fallback_html', 'card_fallback_html' ) as $key ) {
+        foreach ( array( 'poster_html', 'fallback_html' ) as $key ) {
             if ( ! empty( $visual[ $key ] ) ) {
                 $visual[ $key ] = lunara_resize_tmdb_image_markup( $visual[ $key ], $poster_size );
             }

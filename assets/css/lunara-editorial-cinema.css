@@ -1422,15 +1422,6 @@ body.home :is(#primary, .lunara-front-page) > :is(.lunara-home-slot-latest-revie
 	color: var(--lunara-ivory-gold, #7c6122) !important;
 }
 
-/* Text-only fallback poster tiles in Running Order keep dark navy frames: preserve bright ink inside them */
-body.home :is(#primary, .lunara-front-page) > .lunara-home-slot-featured .lunara-home-running-order-frame.is-text .lunara-home-running-order-film {
-	color: var(--lunara-gold-light, #e0c481) !important;
-}
-
-body.home :is(#primary, .lunara-front-page) > .lunara-home-slot-featured .lunara-home-running-order-frame.is-text :is(.lunara-home-running-order-headline, .lunara-home-running-order-take) {
-	color: var(--lunara-dark-text, #fafbfc) !important;
-}
-
 html body.home :is(#primary, #main, .lunara-front-page) > :is(.lunara-home-slot-latest-reviews, .lunara-home-slot-featured):where(:not(.lunara-review-wall)) :is(.lunara-home-section-head.is-editorial-split > .lunara-section-link, .lunara-home-section-head > .lunara-section-link, a.lunara-section-link, .lunara-home-running-order-all) {
 	color: var(--lunara-ivory-ink, #111827) !important;
 	background: transparent !important;

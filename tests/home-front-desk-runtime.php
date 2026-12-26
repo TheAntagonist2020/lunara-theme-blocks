@@ -230,6 +230,13 @@ $live_doors = lunara_render_home_front_door();
 $GLOBALS['lunara_test']['journal'][0]['date'] = '2026-10-05 15:00:00';
 lunara_test_assert( 1 === substr_count( $live_doors, 'lunara-home-door-status is-live' ) && false !== strpos( $live_doors, '<span class="lunara-home-door-status is-live"><span class="lunara-pillar-desk-mark" aria-hidden="true"></span>Updated today</span>' ), 'a Journal that moved today marks that door live and says Updated today' );
 
+// An article without an own upload: the door shows the film still of the Journal.
+function lunara_get_journal_card_image_url( $post_id, $size ) { return 21 === $post_id ? 'https://image.tmdb.org/t/p/original/gremlins-still.jpg' : ''; }
+$kept_journal = $GLOBALS['lunara_test']['journal'];
+$GLOBALS['lunara_test']['journal'][0]['thumb'] = 0;
+lunara_test_assert( 1 === preg_match( '#is-door-journal has-image"[^>]*>(?:(?!</a>).)*<img [^>]*gremlins-still\.jpg#s', lunara_render_home_front_door() ), 'the Journal door of an article without an own upload shows its film still' );
+$GLOBALS['lunara_test']['journal'] = $kept_journal;
+
 // Lead story: first feature, with one priority still and a split headline.
 lunara_test_assert( 1 === preg_match( '#<article class="lunara-home-front-desk-lead has-image">.+?<a class="lunara-home-front-desk-lead-link" href="https://example.test/reviews/the-social-reckoning/">.+?Now Showing.+?</article>#s', $html, $lead_article ), 'Now Showing links to the lead review' );
 $lead_image = lunara_test_img_attrs( $lead_article[0], 'lunara-home-front-desk-lead-media' );

@@ -130,52 +130,6 @@ body.post-type-archive-review .lunara-review-archive-run-grid .lunara-review-gri
         object-fit: cover;
     }
 
-    /* Fallback B — title plate carrying the crescent-moon aperture colophon. */
-    .lunara-pair-card-plate {
-        position: absolute;
-        inset: 0;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        padding: 22px;
-        text-align: center;
-        background:
-            transparent;
-    }
-
-    .lunara-pair-card-mark {
-        display: block;
-        width: 44px;
-        height: 44px;
-        margin: 0 0 18px;
-        opacity: 0.95;
-        background-image: var(--lunara-pair-aperture-mark-image,none);
-        background-repeat: no-repeat;
-        background-position: center;
-        background-size: contain;
-    }
-
-    .lunara-pair-card-plate-title {
-        display: -webkit-box;
-        -webkit-line-clamp: 3;
-        -webkit-box-orient: vertical;
-        overflow: hidden;
-        color: #fff;
-        font-family: var(--lunara-body-font, Georgia, serif);
-        font-size: clamp(1.15rem, 1.7vw, 1.5rem);
-        line-height: 1.14;
-        letter-spacing: -0.01em;
-    }
-
-    .lunara-pair-card-plate-rule {
-        width: 40px;
-        height: 2px;
-        margin: 16px auto 0;
-        background: transparent;
-        opacity: 0.85;
-    }
-
     .lunara-pair-card-body {
         display: flex;
         flex: 1;
@@ -368,24 +322,6 @@ body.post-type-archive-review .lunara-review-archive-run-grid .lunara-review-gri
         .lunara-pairing-desk-section .lunara-pair-card::after {
             display: none !important;
             content: none !important;
-        }
-
-        .lunara-pair-card-mark {
-            width: 34px;
-            height: 34px;
-            margin-bottom: 10px;
-        }
-
-        .lunara-pair-card-plate {
-            padding: 14px 10px;
-        }
-
-        .lunara-pair-card-plate-title {
-            font-size: 1.02rem;
-        }
-
-        .lunara-pair-card-plate-rule {
-            margin-top: 12px;
         }
     }
 

@@ -193,6 +193,10 @@ $legacy_revision = lunara_reviews_archive_studio_push_revision( $legacy_snapshot
 $restored = lunara_reviews_archive_studio_restore_revision_transaction( $legacy_revision );
 $opening_assert( ! is_wp_error( $restored ) && $config['labels'] === $restored['state']['labels'], 'An old revision restores retained labels without migration loss.' );
 
+// Neither post has its own photo. The Journal knows a still for the older one only.
+eval( 'function lunara_search_picture( $row ) { return "post:11" === $row ? array( "src" => "https://image.tmdb.org/t/p/original/still.jpg" ) : array(); }' );
+eval( 'function lunara_image_sizes_for( $slot ) { return $slot; }' );
+eval( 'function lunara_calls_image( $art, $sizes, $widths ) { return " src=\\"{$art["src"]}\\" sizes=\\"{$sizes}\\""; }' );
 foreach ( array( 'populated', 'empty' ) as $scenario ) {
 	$html = lunara_render_editorial_archive_shell( array(
 		'title' => 'Journal archive',
@@ -200,6 +204,10 @@ foreach ( array( 'populated', 'empty' ) as $scenario ) {
 		'pagination' => '<a href="?paged=2">Next page</a>',
 	) );
 	$assert_archive_landmark( $html, 'Editorial ' . $scenario );
+	if ( 'populated' === $scenario ) {
+		$opening_assert( 1 === substr_count( $html, '<img ' ) && 1 === preg_match( '#<div class="lunara-dispatch-archive-thumb-wrap"><img class="lunara-dispatch-archive-thumb" alt="" loading="lazy" src="https://image.tmdb.org/t/p/original/still.jpg" sizes="archive-card"></div>#', $html ), 'An article without its own photo shows its film still.' );
+		$opening_assert( str_contains( $html, 'lunara-dispatch-lead-copy' ) && ! str_contains( $html, 'lunara-dispatch-lead-media' ), 'An article without any picture shows its words without a box.' );
+	}
 }
 fwrite( STDOUT, 'reviews-opening-runtime: ' . $opening_checks . " assertions passed.\n" );
 if ( in_array( '--fixtures', $argv, true ) ) { echo "LUNARA_OPENING_FIXTURES\n" . json_encode( $opening_fixtures ); }

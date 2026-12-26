@@ -296,6 +296,9 @@ function lunara_get_home_front_door_journal() {
 		$image_id = absint( $jctx['attachment_id'] ?? 0 );
 	}
 	$image = $image_id && function_exists( 'wp_get_attachment_image_url' ) ? trim( (string) wp_get_attachment_image_url( $image_id, 'full' ) ) : '';
+	if ( '' === $image ) {
+		$image = lunara_get_journal_card_image_url( $post->ID, 'full' ); // The still of an article without an own upload.
+	}
 
 	return array(
 		'post_id'  => absint( $post->ID ),

@@ -984,22 +984,10 @@ if ( ! function_exists( 'lunara_debrief_method_orbit_entries' ) ) {
 	}
 }
 
-if ( ! function_exists( 'lunara_debrief_method_poster_plate' ) ) {
-	/**
-	 * Title plate for a film with no artwork, in the same 2:3 box.
-	 *
-	 * @param string $title Film title.
-	 * @return string
-	 */
-	function lunara_debrief_method_poster_plate( $title ) {
-		return '<span class="lunara-debrief-orbit-plate"><span class="lunara-debrief-orbit-plate-mark" aria-hidden="true"></span>' . esc_html( $title ) . '</span>';
-	}
-}
-
 if ( ! function_exists( 'lunara_debrief_method_review_poster_html' ) ) {
 	/**
 	 * Poster for the reviewed film: its IMDb-keyed poster, else the review's
-	 * featured image, else a title plate.
+	 * featured image. Without one there is no picture box.
 	 *
 	 * @param int    $review_id Review post ID.
 	 * @param string $label     Film label.
@@ -1032,7 +1020,7 @@ if ( ! function_exists( 'lunara_debrief_method_review_poster_html' ) ) {
 				return $html;
 			}
 		}
-		return lunara_debrief_method_poster_plate( $label );
+		return '';
 	}
 }
 
@@ -1094,7 +1082,8 @@ if ( ! function_exists( 'lunara_debrief_method_orbit_html' ) ) {
 
 			// The reviewed film.
 			$html .= '<a class="lunara-debrief-orbit-node lunara-debrief-orbit-node--center" data-orbit-node="center" href="' . esc_url( $url ) . '">';
-			$html .= '<span class="lunara-debrief-orbit-poster"><span class="lunara-debrief-orbit-halo" aria-hidden="true"></span>' . lunara_debrief_method_review_poster_html( $review_id, $label, '(min-width: 760px) 220px, 46vw' ) . '</span>';
+			$poster = lunara_debrief_method_review_poster_html( $review_id, $label, '(min-width: 760px) 220px, 46vw' );
+			$html .= '' !== $poster ? '<span class="lunara-debrief-orbit-poster"><span class="lunara-debrief-orbit-halo" aria-hidden="true"></span>' . $poster . '</span>' : '';
 			$html .= '<span class="lunara-debrief-orbit-caption"><span class="lunara-debrief-orbit-role">' . esc_html__( 'The Review', 'lunara-film' ) . '</span>';
 			$html .= '<span class="lunara-debrief-orbit-title">' . esc_html( $label ) . '</span></span></a>';
 
@@ -1107,11 +1096,8 @@ if ( ! function_exists( 'lunara_debrief_method_orbit_html' ) ) {
 				$poster = ( '' !== (string) $pair['tt'] && function_exists( 'lunara_get_title_poster_html' ) )
 					? (string) lunara_get_title_poster_html( $pair['tt'], 'medium', 'lunara-debrief-orbit-img', $pair['title'], 'lazy', '(min-width: 760px) 150px, 26vw', (string) $pair['year'] )
 					: '';
-				if ( '' === trim( $poster ) ) {
-					$poster = lunara_debrief_method_poster_plate( $pair['title'] );
-				}
 
-				$inner  = '<span class="lunara-debrief-orbit-poster">' . $poster . '</span>';
+				$inner  = '' !== trim( $poster ) ? '<span class="lunara-debrief-orbit-poster">' . $poster . '</span>' : '';
 				$inner .= '<span class="lunara-debrief-orbit-caption"><span class="lunara-debrief-orbit-role">' . esc_html( $role['label'] ) . '</span>';
 				$inner .= '<span class="lunara-debrief-orbit-title">' . esc_html( $pair['title'] );
 				if ( '' !== (string) $pair['year'] ) {

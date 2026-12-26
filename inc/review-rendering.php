@@ -3242,6 +3242,22 @@ function lunara_get_related_dispatch_posts( $post_id, $count = 3 ) {
 }
 
 /**
+ * The picture of an editorial card: the featured image, or the still that the Journal shows for an article without one.
+ *
+ * @param int  $post_id Post ID.
+ * @param bool $lead    The one large card on top of a list.
+ * @return string Empty without a picture. The card then has only its words.
+ */
+function lunara_dispatch_card_picture( $post_id, $lead ) {
+    $class = $lead ? 'lunara-dispatch-lead-image' : 'lunara-dispatch-archive-thumb';
+    if ( has_post_thumbnail( $post_id ) ) {
+        return get_the_post_thumbnail( $post_id, $lead ? 'large' : 'medium_large', array( 'class' => $class, 'loading' => 'lazy' ) );
+    }
+    $picture = lunara_search_picture( 'post:' . $post_id );
+    return $picture ? '<img class="' . $class . '" alt="" loading="lazy"' . lunara_calls_image( $picture, lunara_image_sizes_for( $lead ? 'archive-lead' : 'archive-card' ), array( 240, 320, 480, 640, 840, 1200 ) ) . '>' : '';
+}
+
+/**
  * Render a standard post card for the editorial archive.
  */
 function lunara_render_dispatch_archive_card( $post_id, $featured = false ) {
@@ -3255,6 +3271,7 @@ function lunara_render_dispatch_archive_card( $post_id, $featured = false ) {
     $excerpt        = function_exists( 'lunara_card_excerpt' )
         ? lunara_card_excerpt( $post_id, $excerpt_length )
         : wp_trim_words( get_the_excerpt( $post_id ), $excerpt_length );
+    $picture        = lunara_dispatch_card_picture( $post_id, $featured );
 
     ob_start();
 
@@ -3262,13 +3279,9 @@ function lunara_render_dispatch_archive_card( $post_id, $featured = false ) {
         ?>
         <article class="<?php echo esc_attr( 'lunara-dispatch-lead lunara-archive-lead-card lunara-dispatch-type-card is-' . sanitize_html_class( $type_slug ) ); ?>">
             <a class="lunara-dispatch-lead-link" href="<?php echo esc_url( get_permalink( $post_id ) ); ?>">
-                <div class="lunara-dispatch-lead-media">
-                    <?php if ( has_post_thumbnail( $post_id ) ) : ?>
-                        <?php echo get_the_post_thumbnail( $post_id, 'large', array( 'class' => 'lunara-dispatch-lead-image', 'loading' => 'lazy' ) ); ?>
-                    <?php else : ?>
-                        <div class="lunara-dispatch-lead-placeholder"><?php echo esc_html( $type_label ); ?></div>
-                    <?php endif; ?>
-                </div>
+                <?php if ( '' !== $picture ) : ?>
+                    <div class="lunara-dispatch-lead-media"><?php echo $picture; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></div>
+                <?php endif; ?>
                 <div class="lunara-dispatch-lead-copy">
                     <p class="lunara-dispatch-type"><?php echo esc_html( $type_label ); ?></p>
                     <h2 class="lunara-dispatch-lead-title"><?php echo esc_html( get_the_title( $post_id ) ); ?></h2>
@@ -3293,13 +3306,9 @@ function lunara_render_dispatch_archive_card( $post_id, $featured = false ) {
         ?>
         <article class="<?php echo esc_attr( 'lunara-dispatch-archive-card lunara-dispatch-type-card is-' . sanitize_html_class( $type_slug ) ); ?>">
             <a class="lunara-dispatch-archive-link" href="<?php echo esc_url( get_permalink( $post_id ) ); ?>">
-                <div class="lunara-dispatch-archive-thumb-wrap">
-                    <?php if ( has_post_thumbnail( $post_id ) ) : ?>
-                        <?php echo get_the_post_thumbnail( $post_id, 'medium_large', array( 'class' => 'lunara-dispatch-archive-thumb', 'loading' => 'lazy' ) ); ?>
-                    <?php else : ?>
-                        <div class="lunara-dispatch-rail-thumb-placeholder"><?php echo esc_html( $type_label ); ?></div>
-                    <?php endif; ?>
-                </div>
+                <?php if ( '' !== $picture ) : ?>
+                    <div class="lunara-dispatch-archive-thumb-wrap"><?php echo $picture; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></div>
+                <?php endif; ?>
                 <div class="lunara-dispatch-archive-copy">
                     <p class="lunara-dispatch-type"><?php echo esc_html( $type_label ); ?></p>
                     <h3 class="lunara-dispatch-archive-title"><?php echo esc_html( get_the_title( $post_id ) ); ?></h3>

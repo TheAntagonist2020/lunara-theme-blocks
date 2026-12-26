@@ -98,7 +98,8 @@
             return { element: element, picture: element.querySelector('.lunara-debrief-stage-picture'), image: element.querySelector('.lunara-debrief-stage-picture img'), words: element.querySelector('.lunara-debrief-stage-words'), title: element.querySelector('.lunara-debrief-stage-film'), came: false, here: 0 };
         });
         const buttons = Array.from(root.querySelectorAll('.lunara-debrief-stage-strip button')), last = films.length - 1;
-        if (calm.matches || last < 1) return;
+        // Words must not stand on the picture of another film. So a stage with a film without a picture stays plain.
+        if (calm.matches || last < 1 || films.some(function (film) { return !film.image; })) return;
 
         const scrolls = root.dataset.lunaraDebriefStage === 'scroll' && stays(root);
         let live = false, top = 0, step = 1, widths = [], covers = [], beads = []; // What the layout gives.
@@ -286,7 +287,7 @@
         const near = context.observe(new IntersectionObserver(function (seen) {
             if (!seen.some(function (entry) { return entry.isIntersecting; })) return;
             near.disconnect();
-            films.forEach(function (film) { if (film.image) load(film); });
+            films.forEach(load);
         }, { rootMargin: '150% 0px' }));
         near.observe(root);
         measure();

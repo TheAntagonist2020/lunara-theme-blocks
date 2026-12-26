@@ -19,9 +19,8 @@
  * from the linked movie's `tmdb_backdrop_url` (the Film Dossier hero), else
  * the hero still of a published Lunara review of that film, else the Oscars
  * Ledger's TMDB backdrop for its IMDb id. Stills pass through
- * lunara_rightsize_backdrop_url(), the masthead's 16:9 crop. A pairing
- * without a still renders as a typographic card on the surface colour; it is
- * never dropped and never an empty frame.
+ * lunara_rightsize_backdrop_url(), the masthead's 16:9 crop. A film
+ * without a picture is never dropped: its words stand alone, without a frame.
  *
  * The set comes from the first candidate review that has a still and all
  * three pairings: the lead story, then the review the Pair It With desk
@@ -608,16 +607,13 @@ if ( ! function_exists( 'lunara_home_stills_that_rhyme_still_html' ) ) {
 
 if ( ! function_exists( 'lunara_home_stills_that_rhyme_face_html' ) ) {
 	/**
-	 * A film's face in the chosen media: a 16:9 still, a 2:3 poster, or a
-	 * typographic plate on the surface colour when the film has neither.
+	 * A film's face in the chosen media: a 16:9 still or a 2:3 poster.
 	 *
 	 * @param array<string,mixed> $film  review or partner array.
 	 * @param string              $media 'posters' or 'stills'.
-	 * @param string              $title The film title for the plate.
-	 * @return string
+	 * @return string '' when the film has none.
 	 */
-	function lunara_home_stills_that_rhyme_face_html( $film, $media, $title ) {
-		$title   = trim( (string) $title );
+	function lunara_home_stills_that_rhyme_face_html( $film, $media ) {
 		$film_id = max( 0, (int) ( $film['id'] ?? ( $film['post_id'] ?? ( $film['movie_id'] ?? 0 ) ) ) );
 		if ( 'stills' === $media ) {
 			$still = trim( (string) ( $film['still'] ?? '' ) );
@@ -646,7 +642,7 @@ if ( ! function_exists( 'lunara_home_stills_that_rhyme_face_html' ) ) {
 			}
 		}
 
-		return '<span class="lunara-home-stills-frame is-text' . ( 'stills' === $media ? ' is-still' : ' is-poster' ) . '"><span class="lunara-home-stills-text-title">' . esc_html( $title ) . '</span></span>';
+		return '';
 	}
 }
 
@@ -703,7 +699,7 @@ if ( ! function_exists( 'lunara_render_home_stills_that_rhyme' ) ) {
 
 				<div class="lunara-home-stills-grid">
 					<a class="lunara-home-stills-item is-review" href="<?php echo esc_url( $review['url'] ); ?>">
-						<?php echo lunara_home_stills_that_rhyme_face_html( $review, $media, $review['film'] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+						<?php echo lunara_home_stills_that_rhyme_face_html( $review, $media ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 						<span class="lunara-home-stills-caption">
 							<span class="lunara-home-stills-film"><?php echo esc_html( lunara_home_stills_that_rhyme_caption( $review['film'], $review['year'] ?? '' ) ); ?></span>
 							<?php if ( '' !== $take ) : ?>
@@ -719,9 +715,9 @@ if ( ! function_exists( 'lunara_render_home_stills_that_rhyme' ) ) {
 							$slug     = sanitize_key( (string) ( $role['slug'] ?? '' ) );
 							$label    = trim( (string) ( $role['label'] ?? '' ) );
 							$question = trim( (string) ( $role['question'] ?? '' ) );
-							$face     = lunara_home_stills_that_rhyme_face_html( $partner, $media, $partner['title'] );
+							$face     = lunara_home_stills_that_rhyme_face_html( $partner, $media );
 							?>
-							<a class="lunara-home-stills-item is-pairing<?php echo '' !== $slug ? ' is-role-' . esc_attr( $slug ) : ''; ?><?php echo false !== strpos( $face, 'is-text' ) ? ' has-no-art' : ''; ?>" href="<?php echo esc_url( $partner['url'] ); ?>" role="listitem">
+							<a class="lunara-home-stills-item is-pairing<?php echo '' !== $slug ? ' is-role-' . esc_attr( $slug ) : ''; ?><?php echo '' === $face ? ' has-no-art' : ''; ?>" href="<?php echo esc_url( $partner['url'] ); ?>" role="listitem">
 								<?php if ( '' !== $label ) : ?>
 									<span class="lunara-home-stills-role"><?php echo esc_html( $label ); ?></span>
 								<?php endif; ?>

@@ -16,7 +16,7 @@
  * <section class="lunara-home-section lunara-home-slot-featured …"> or '' when
  * there is nothing to show. Square corners, no ordinal numerals, 2:3 posters
  * from the review's Card / Poster artwork (TMDB w342), lazy below the fold.
- * A review without a poster is a typographic card, never an empty frame.
+ * A review without a poster is its words alone: no frame.
  *
  * @package Lunara_Film
  */
@@ -234,10 +234,8 @@ function lunara_render_home_running_order() {
 						<a class="lunara-home-running-order-card<?php echo '' !== $poster ? ' has-poster' : ' has-no-poster'; ?>" href="<?php echo esc_url( get_permalink( $review ) ); ?>">
 							<?php if ( '' !== $poster ) : ?>
 								<span class="lunara-home-running-order-frame"><?php echo $poster; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></span>
-								<span class="lunara-home-running-order-headline"><?php echo $title; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></span>
-							<?php else : ?>
-								<span class="lunara-home-running-order-frame is-text"><span class="lunara-home-running-order-headline"><?php echo $title; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></span></span>
 							<?php endif; ?>
+							<span class="lunara-home-running-order-headline"><?php echo $title; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></span>
 							<?php if ( '' !== $stars ) : ?>
 								<span class="lunara-home-running-order-score"><?php echo wp_kses_post( $stars ); ?></span>
 							<?php endif; ?>

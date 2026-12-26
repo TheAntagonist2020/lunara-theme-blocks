@@ -52,7 +52,7 @@ $day       = intval( wp_date( 'z' ) );
 $tomorrow  = ( $day + 1 ) % 366;
 $literals  = array(
 	'person_index'  => 'lunara_oscars_person_index_v1',
-	'showcase'      => 'lunara_oscars_rotating_showcase_v5_' . $day . '_10',
+	'showcase'      => 'lunara_oscars_rotating_showcase_v6_' . $day . '_10',
 	'story_cards'   => 'lunara_home_ledger_story_cards_v2',
 	'spotlight'     => 'lunara_home_oscar_spotlight_v1',
 );
@@ -142,7 +142,7 @@ if ( $no_reader ) {
 	// tests/site-studio-oscars-winner-cases.php:28 seeds the unstamped key.
 	foreach ( array( 4, 10, 16 ) as $count ) {
 		$seeded = array( 'winner_cards' => array( array( 'primary_label' => 'Cached winner ' . $count ) ), 'ceremony_label' => 'Cached ceremony ' . $count );
-		set_transient( 'lunara_oscars_rotating_showcase_v5_' . $day . '_' . $count, $seeded, 86400 );
+		set_transient( 'lunara_oscars_rotating_showcase_v6_' . $day . '_' . $count, $seeded, 86400 );
 		lunara_test_assert( $seeded === lunara_get_rotating_oscars_ceremony_showcase( $count ), 'The seeded unstamped showcase key for ' . $count . ' cards must still hit.' );
 	}
 
@@ -221,11 +221,11 @@ $expect  = array(
 	'inc/oscars-portal.php lunara_oscars_portal_warm_visuals'        => array( $literals['person_index'] ),
 );
 for ( $limit = 4; $limit <= 16; $limit++ ) {
+	$expect['inc/oscars-data.php lunara_flush_oscars_home_transients'][] = 'lunara_oscars_rotating_showcase_v6_' . $day . '_' . $limit;
+	$expect['inc/oscars-data.php lunara_flush_oscars_home_transients'][] = 'lunara_oscars_rotating_showcase_v6_' . $tomorrow . '_' . $limit;
+	// 5.17.1 moved the key to v6; the retired v5 copies are cleared too (the 3.2.53 scar).
 	$expect['inc/oscars-data.php lunara_flush_oscars_home_transients'][] = 'lunara_oscars_rotating_showcase_v5_' . $day . '_' . $limit;
 	$expect['inc/oscars-data.php lunara_flush_oscars_home_transients'][] = 'lunara_oscars_rotating_showcase_v5_' . $tomorrow . '_' . $limit;
-	// 3.2.154 moved the key to v5; the retired v4 copies are cleared too (the 3.2.53 scar).
-	$expect['inc/oscars-data.php lunara_flush_oscars_home_transients'][] = 'lunara_oscars_rotating_showcase_v4_' . $day . '_' . $limit;
-	$expect['inc/oscars-data.php lunara_flush_oscars_home_transients'][] = 'lunara_oscars_rotating_showcase_v4_' . $tomorrow . '_' . $limit;
 }
 $sites = lunara_test_delete_sites();
 foreach ( $expect as $site => $plain_keys ) {

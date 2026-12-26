@@ -2278,8 +2278,7 @@ body.lunara-oscars-portal-page .lunara-oscars-portal-title-media {
 
 body.lunara-oscars-portal-page .lunara-oscars-portal-title-media img,
 body.lunara-oscars-portal-page .lunara-oscars-portal-title-media .aat-poster-img,
-body.lunara-oscars-portal-page .lunara-oscars-portal-title-media .aat-entity-poster,
-body.lunara-oscars-portal-page .lunara-oscars-portal-title-media .aat-filmography-poster-placeholder {
+body.lunara-oscars-portal-page .lunara-oscars-portal-title-media .aat-entity-poster {
     display: block !important;
     height: 100% !important;
     max-height: none !important;
@@ -3802,10 +3801,7 @@ body.lunara-oscars-portal-page .lunara-oscars-rotating-winners-section .lunara-c
         touch-action: pan-x pan-y pinch-zoom !important;
     }
 
-    body.home .lunara-journal-home-card-media:has(.lunara-journal-home-card-placeholder),
-body.home .lunara-latest-reviews-section .lunara-review-grid-poster-wrap:has(.lunara-review-grid-poster-placeholder),
-body.home .lunara-oscar-pick-card-media:has(.lunara-oscar-pick-card-placeholder),
-body.home .lunara-oscar-fact-card:not(.has-poster) .lunara-oscar-fact-card-poster {
+    body.home .lunara-oscar-fact-card:not(.has-poster) .lunara-oscar-fact-card-poster {
         display: none !important;
         aspect-ratio: auto !important;
         min-height: 0 !important;
@@ -4196,15 +4192,6 @@ body.lunara-oscars-portal-page .lunara-home-section-head {
         margin: 0 !important;
     }
 
-    body.post-type-archive-review .lunara-review-grid-poster-wrap:has(.lunara-review-grid-poster-placeholder) {
-        display: none !important;
-        aspect-ratio: auto !important;
-        min-height: 0 !important;
-        max-height: 0 !important;
-        padding: 0 !important;
-        margin: 0 !important;
-        background: transparent !important;
-    }
 }
 
     /* === Portal cinematic layer ===

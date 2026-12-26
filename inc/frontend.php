@@ -4041,44 +4041,6 @@ add_action( 'wp_head', 'lunara_output_review_card_image_focus_css', 1009 );
 // lunara-review-pair-it-with-polish-css moved to assets/css/lunara-review-single.css.
 
 /**
- * Pair It With — uniform cinematic cards (the modern renderer).
- *
- * Self-contained, scoped to `.lunara-pair-cards`, so it is inert wherever the
- * cards do not appear. Loaded on single reviews and on any singular post/page
- * that embeds the [lunara_pair_it_with] shortcode.
- */
-function lunara_output_pair_it_with_cards_css() {
-    if ( is_admin() || is_feed() ) {
-        return;
-    }
-
-    // The homepage Pairing Desk showcase reuses the module verbatim, and the
-    // reviews index closes with the same desk — without this CSS the cards
-    // render unstyled there (mismatched sizes, stacked at natural heights).
-    $should_load = is_singular( 'review' )
-        || is_front_page()
-        || is_post_type_archive( 'review' )
-        || is_page_template( 'page-reviews.php' )
-        || is_page( 'reviews' );
-    if ( ! $should_load && is_singular() ) {
-        $current = get_post();
-        if ( $current instanceof WP_Post && has_shortcode( (string) $current->post_content, 'lunara_pair_it_with' ) ) {
-            $should_load = true;
-        }
-    }
-
-    if ( ! $should_load ) {
-        return;
-    }
-    ?>
-    <style id="lunara-pair-it-with-vars">
-    :root { --lunara-pair-aperture-mark-image: <?php echo function_exists( 'lunara_pair_aperture_mark_css_url' ) ? lunara_pair_aperture_mark_css_url() : 'none'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>; }
-    </style>
-    <?php
-}
-add_action( 'wp_head', 'lunara_output_pair_it_with_cards_css', 1006 );
-
-/**
  * On-brand newsletter signup (posts to Mailchimp).
  *
  * Renders a premium Lunara-styled email capture that submits directly to the

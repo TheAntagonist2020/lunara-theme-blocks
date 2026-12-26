@@ -126,7 +126,7 @@ relational_assert( 'none' === $empty['source'] && ! $empty['has_content'] && '' 
 relational_seed( 451 );
 $GLOBALS['relational_posters'] = array();
 $without_art = lunara_get_review_debrief_render_parts( 451 );
-relational_assert( $without_art['has_content'] && 3 === substr_count( $without_art['pairings_html'], 'lunara-pair-card-poster--plate' ), 'Missing optional posters preserve all three selected films and arguments as title plates.' );
+relational_assert( $without_art['has_content'] && 3 === substr_count( $without_art['pairings_html'], '<article class="lunara-pair-card' ) && 0 === substr_count( $without_art['pairings_html'], 'lunara-pair-card-poster' ), 'Missing optional posters preserve all three selected films and arguments, without a box.' );
 relational_assert( 0 === $GLOBALS['lunara_test']['remote_calls'], 'Missing optional artwork does not invent remote calls in this local adapter fixture.' );
 $without_art['expected_notes'] = $notes;
 $without_art['expected_missing_poster'] = true;

@@ -625,14 +625,7 @@ if ( ! function_exists( 'lunara_debrief_render_pair_card_group' ) ) {
             $note        = (string) ( $data['note'] ?? '' );
             $poster_html = trim( (string) ( $data['poster_html'] ?? '' ) );
 
-            if ( '' !== $poster_html ) {
-                $media = '<div class="lunara-pair-card-poster">' . $poster_html . '</div>';
-            } else {
-                $media = '<div class="lunara-pair-card-poster lunara-pair-card-poster--plate"><div class="lunara-pair-card-plate">'
-                    . '<span class="lunara-pair-card-mark" aria-hidden="true"></span>'
-                    . '<span class="lunara-pair-card-plate-title">' . esc_html( $title_base ) . '</span>'
-                    . '<span class="lunara-pair-card-plate-rule"></span></div></div>';
-            }
+            $media       = '' !== $poster_html ? '<div class="lunara-pair-card-poster">' . $poster_html . '</div>' : '';
 
             $title_inner = '<span class="lunara-pair-card-title-text">' . esc_html( $title_base ) . '</span>';
             if ( '' !== $year ) {

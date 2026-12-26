@@ -206,12 +206,22 @@ $posterless_card = array(
 	'film_url'           => 'https://example.test/oscars/title/tt28607951/',
 	'_visual'            => array(),
 );
-$posterless_link = lunara_render_oscars_winner_media_link( $posterless_card + array( 'year' => '2024' ), 'https://example.test/oscars/ceremony/97/' );
-lunara_test_assert(
-	false !== strpos( $posterless_link, 'lunara-winner-title-card' ) && false !== strpos( $posterless_link, '>Anora<' ) && false !== strpos( $posterless_link, '>2024<' )
-		&& false !== strpos( $posterless_link, 'aria-hidden="true"' ) && false !== strpos( $posterless_link, 'tabindex="-1"' ),
-	'A posterless winner gets a vintage title card in the same media box: film name and year, a mouse shortcut hidden from the tab order (the named links stay authoritative).'
-);
+lunara_test_assert( '' === lunara_render_oscars_winner_media_link( $posterless_card, 'https://example.test/oscars/ceremony/97/' ), 'A winner without any picture gets no box: the words stand alone.' );
+
+// An award that names no film: a film of that person stands for the person, and the card names it.
+eval( 'function lunara_search_picture( $row ) { return array( "name:nm0876537" => array( "src" => "https://img.test/cavalcade.jpg", "film" => "Cavalcade" ), "name:nm0000001" => array( "src" => "https://img.test/face.jpg", "film" => "" ) )[ $row ] ?? array(); }' );
+$award = array( 'primary_label' => 'William Tummel', 'nominee_ids' => 'nm0876537|nm0000001', 'secondary_label' => '', '_visual' => array() );
+$named = lunara_oscars_winner_film( $award );
+lunara_test_assert( 'Cavalcade' === $named['secondary_label'] && false !== strpos( lunara_render_oscars_winner_media_link( $named + array( 'primary_url' => 'https://example.test/oscars/name/nm0876537/' ), '' ), 'src="https://img.test/cavalcade.jpg" alt="Cavalcade poster"' ), 'An award without a film shows a film of its winner, with the name of that film.' );
+foreach ( array(
+	'An award with a film keeps its own words.'          => array( 'film_id' => 'tt0024069' ),
+	'A picture that is there stays.'                     => array( '_visual' => array( 'poster_url' => 'https://img.test/own.jpg' ) ),
+	'A portrait is not a film, so the card names none.'  => array( 'nominee_ids' => 'nm0000001' ),
+	'A winner whom nobody has a picture of stays words.' => array( 'nominee_ids' => 'nm0000002' ),
+	'An award without any name stays words.'             => array( 'nominee_ids' => '' ),
+) as $rule => $other ) {
+	lunara_test_assert( array_replace( $award, $other ) === lunara_oscars_winner_film( array_replace( $award, $other ) ), $rule );
+}
 
 $poster_card             = $posterless_card;
 $poster_card['_visual']  = array( 'poster_url' => 'https://img.test/anora.jpg' );
