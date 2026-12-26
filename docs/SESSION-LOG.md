@@ -25,6 +25,15 @@ there; `AGENTS.md` is the single canonical copy.)
 
 ---
 
+## 2026-12-26 — 82 empty film and talent pages are offline (content only, no release)
+
+- **Shipped:** No code. 77 posts of type `person` and 5 of type `movie` are drafts now, between 19:30 and 19:35 UTC. Their pages showed only a name, because the Oscars Ledger does not know their number: old leftovers of the imports ("United States Air Force"), the 9 wrong people of Oscars Ledger 2.14.3, and second copies of a film or a person with a wrong IMDb number.
+- **Live:** Dalton approved it at 19:28 UTC (decision card, "Yes, take them offline"). `/talent/` has 8,396 people, the number of the ledger. `/film/` has 5,264 films: the 5,248 of the ledger, the 15 second films of one nomination, and Ant-Man and the Wasp: Quantumania, which has no nomination and leads to its review.
+- **Tested:** All 82 pages were read again before the change: none had a text, a record or a review, and no article links to one. After it, none of them is public. WordPress leads 11 of the old addresses to the right page by itself (`/talent/joachim-trier/` to `/talent/joachim-trier-2/`), and the others answer 404. The PHP log has no fatal error, warning or deprecated line. One edge cache purge at 19:40 UTC.
+- **Holding:** Nothing. To bring a page back, publish its draft. The list with the number of each post is in the project files (`oscars-ceremony/empty-pages.json`).
+- **Next:** Nothing for these pages.
+- **Found, not fixed:** The list of film drafts in WordPress holds 176 more drafts without an address. They are older than this change, and no visitor sees them.
+
 ## 2026-12-26 — Real pictures in place of placeholders (Oscars Ledger 2.15.0 and 2.15.1, Theme 5.15.0 and 5.16.0)
 
 - **Shipped:** Oscars Ledger 2.15.0 (`lunara-plugin-oscars-ledger` #86) and 2.15.1 (#88), Theme 5.15.0 (#419) and 5.16.0 (#422).
