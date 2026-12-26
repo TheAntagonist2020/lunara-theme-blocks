@@ -34,7 +34,11 @@ Oscars Ledger 2.8.28, Core 0.8.18).
 6. **CSS diet.** A route loads the stylesheet it uses. Dead motion rules
    (hover zooms, sheens, transform/filter transitions) are deleted, not
    neutralised; motion is transform/opacity only and honours
-   `prefers-reduced-motion`.
+   `prefers-reduced-motion`. A type of page loads only the rules whose names
+   the theme's own code can print (theme `inc/css-delivery.php`). A plugin
+   that prints a new `lunara-` name on such a page, outside of a block or a
+   shortcode in the text, needs that name in the theme's code first. On the
+   Oscars pages the names `aat-` and `lle-` always count.
 7. **Contracts both ways.** When a plugin hands the theme a picture, it hands
    the attachment id and the measured size, not only a URL (Core
    `resolve_slot()`); when the theme sizes a plugin frame (the Oscars profile
