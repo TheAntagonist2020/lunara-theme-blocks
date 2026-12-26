@@ -24,8 +24,9 @@ function get_page_by_path() { return false; }
 function wp_trim_words( $value, $count = 55 ) { return implode( ' ', array_slice( preg_split( '/\s+/', strip_tags( $value ) ), 0, $count ) ); }
 function _n( $single, $plural, $count ) { return 1 === $count ? $single : $plural; }
 function the_post_thumbnail( $size, $attrs = array() ) { echo get_the_post_thumbnail( 7, $size, $attrs ); }
-function lunara_entity_render_film_card( $id ) { return '<article class="fixture-entity-card">A film</article>'; }
-function lunara_entity_render_person_card( $id ) { return '<article class="fixture-entity-card">A person</article>'; }
+function wp_list_pluck( $list, $field ) { return array_map( static fn( $item ) => $item->$field, $list ); }
+function lunara_entity_render_grid( $ids, $card, $class = '' ) { return str_repeat( '<article class="fixture-entity-card">A film or a person</article>', count( $ids ) ); }
+function lunara_entity_person_film( $id ) { return array(); }
 
 $header_source = file_get_contents( $root . '/header.php' );
 $footer_source = file_get_contents( $root . '/footer.php' );
@@ -70,6 +71,7 @@ $landmark_fixtures = array();
 foreach ( $cases as list( $file, $type, $class, $empty ) ) {
     $article_case = array( 'type' => $type, 'scenario' => 'normal', 'title' => 'The films we carry out of the theater', 'art' => 'missing' );
     $article_mods = $article_filters = array(); $article_loop_done = $empty;
+    $wp_query = (object) array( 'posts' => $empty ? array() : array( (object) array( 'ID' => 7 ) ) );
     ob_start(); include $root . '/' . $file; $html = ob_get_clean();
     $label = $file . ':' . $type . ( $empty ? ':empty' : ':populated' );
     $assert_landmark( $html, $label, $class, ! ( 'index.php' === $file && $empty ) );

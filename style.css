@@ -4,7 +4,7 @@ Theme URI: https://lunarafilm.com
 Author: Lunara Film
 Author URI: https://lunarafilm.com
 Description: Standalone Lunara Film Living Pulse theme — zero parent-theme dependency, live Customizer, Tiempos & Inter editorial system.
-Version: 5.14.4
+Version: 5.15.0
 Requires at least: 6.2
 Tested up to: 6.4
 Requires PHP: 7.4
@@ -13821,17 +13821,6 @@ body.home main.lunara-front-page > .lunara-home-section,
     height: 100%;
     object-fit: cover;
 }
-.lunara-entity-card-plate {
-    display: grid;
-    place-items: center;
-    height: 100%;
-    padding: 14px;
-    text-align: center;
-    font-family: Georgia, serif;
-    color: #e7dcc0;
-    font-size: 0.92rem;
-    line-height: 1.35;
-}
 .lunara-entity-card-title {
     margin: 10px 0 2px;
     font-family: Georgia, serif;
@@ -13843,6 +13832,24 @@ body.home main.lunara-front-page > .lunara-home-section,
     margin: 0;
     font-size: 0.82rem;
     color: var(--lunara-text-muted, #a8a8b8);
+}
+/* 5.15.0: a film or a person without any picture stands below the grid as a plain name. */
+.lunara-entity-names {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 26px;
+    margin: 18px 0 0;
+    padding: 0;
+    list-style: none;
+}
+.lunara-entity-names a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-family: Georgia, serif;
+    color: #f4efe3;
+    text-decoration-color: rgba(201, 169, 97, 0.5);
+    text-underline-offset: 5px;
 }
 .lunara-entity-archive-head {
     margin: 34px 0 10px;

@@ -350,8 +350,8 @@ function lunara_entity_render_award_history( $rows, $context = 'movie' ) {
  * @param int    $fallback Crop width the src falls back to.
  * @return string
  */
-function lunara_entity_poster_img( $post_id, $size, $attrs, $slot, $widths, $fallback ) {
-    $attachment_id = (int) get_post_thumbnail_id( $post_id );
+function lunara_entity_poster_img( $post_id, $size, $attrs, $slot, $widths, $fallback, $attachment_id = 0 ) {
+    $attachment_id = (int) ( $attachment_id ? $attachment_id : get_post_thumbnail_id( $post_id ) );
     if ( $attachment_id < 1 ) {
         return '';
     }
@@ -397,23 +397,51 @@ function lunara_entity_backdrop_img( $url ) {
 }
 
 /**
- * Poster card for archive grids and filmography lanes.
+ * 5.15.0: the film poster that stands for a person without a portrait. The Oscars Ledger picks
+ * it, a film that won for this person first. The card and the page name the film beside it, so
+ * nobody takes it for a portrait.
+ *
+ * @param int $person_id Talent page.
+ * @return array{attachment:int,film:string}|array{} The poster and the title of its film.
  */
-function lunara_entity_render_film_card( $movie_id ) {
-    $year = get_post_meta( $movie_id, 'release_year', true );
+function lunara_entity_person_film( $person_id ) {
+    $id    = strtolower( trim( (string) get_post_meta( $person_id, '_lunara_entity_id', true ) ) );
+    $media = '' !== $id && is_callable( array( 'AAT_Ledger_Media', 'stand_in' ) ) ? AAT_Ledger_Media::stand_in( $id ) : array();
+    if ( empty( $media['attachment'] ) || empty( $media['film'] ) ) {
+        return array();
+    }
+    return array(
+        'attachment' => (int) $media['attachment'],
+        'film'       => (string) Academy_Awards_Table::get_instance()->lookup_title_label( $media['film'] ),
+    );
+}
+
+/**
+ * The card of a film or a person in a grid, or '' without a picture.
+ *
+ * @param int    $post_id Film or talent page.
+ * @param string $kind    `film` or `person`.
+ * @param string $meta    The line below the name.
+ * @param array  $film    What lunara_entity_person_film() says, for a person without a portrait.
+ * @return string
+ */
+function lunara_entity_render_card( $post_id, $kind, $meta, $film = array() ) {
+    $attrs = array( 'loading' => 'lazy' );
+    if ( $film ) {
+        /* translators: %s: film title. */
+        $attrs['alt'] = sprintf( __( 'Poster of %s', 'lunara-film' ), $film['film'] );
+    }
+    $picture = lunara_entity_poster_img( $post_id, 'medium_large', $attrs, 'entity-card', array( 170, 200, 256, 340, 400, 512, 680 ), 340, $film['attachment'] ?? 0 );
+    if ( '' === $picture ) {
+        return '';
+    }
     ob_start();
     ?>
-    <article class="lunara-entity-card lunara-entity-card--film">
-        <a class="lunara-entity-card-link" href="<?php echo esc_url( get_permalink( $movie_id ) ); ?>">
-            <div class="lunara-entity-card-poster">
-                <?php if ( has_post_thumbnail( $movie_id ) ) : ?>
-                    <?php echo lunara_entity_poster_img( $movie_id, 'medium_large', array( 'loading' => 'lazy' ), 'entity-card', array( 170, 200, 256, 340, 400, 512, 680 ), 340 ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
-                <?php else : ?>
-                    <span class="lunara-entity-card-plate"><?php echo esc_html( get_the_title( $movie_id ) ); ?></span>
-                <?php endif; ?>
-            </div>
-            <h3 class="lunara-entity-card-title"><?php echo esc_html( get_the_title( $movie_id ) ); ?></h3>
-            <?php if ( $year ) : ?><p class="lunara-entity-card-meta"><?php echo esc_html( $year ); ?></p><?php endif; ?>
+    <article class="lunara-entity-card lunara-entity-card--<?php echo esc_attr( $kind ); ?>">
+        <a class="lunara-entity-card-link" href="<?php echo esc_url( get_permalink( $post_id ) ); ?>">
+            <div class="lunara-entity-card-poster<?php echo 'person' === $kind && ! $film ? ' is-portrait' : ''; ?>"><?php echo $picture; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></div>
+            <h3 class="lunara-entity-card-title"><?php echo esc_html( get_the_title( $post_id ) ); ?></h3>
+            <?php if ( '' !== $meta ) : ?><p class="lunara-entity-card-meta"><?php echo esc_html( $meta ); ?></p><?php endif; ?>
         </a>
     </article>
     <?php
@@ -421,28 +449,45 @@ function lunara_entity_render_film_card( $movie_id ) {
 }
 
 /**
- * Portrait card for the talent archive.
+ * Poster card for archive grids and filmography lanes.
+ */
+function lunara_entity_render_film_card( $movie_id ) {
+    return lunara_entity_render_card( $movie_id, 'film', (string) get_post_meta( $movie_id, 'release_year', true ) );
+}
+
+/**
+ * Portrait card for the talent archive. Beside a film poster stands the title of that film.
  */
 function lunara_entity_render_person_card( $person_id ) {
+    $film  = has_post_thumbnail( $person_id ) ? array() : lunara_entity_person_film( $person_id );
     $roles = get_post_meta( $person_id, 'roles', true );
     $roles = is_array( $roles ) ? $roles : ( is_string( $roles ) ? (array) maybe_unserialize( $roles ) : array() );
-    ob_start();
-    ?>
-    <article class="lunara-entity-card lunara-entity-card--person">
-        <a class="lunara-entity-card-link" href="<?php echo esc_url( get_permalink( $person_id ) ); ?>">
-            <div class="lunara-entity-card-poster is-portrait">
-                <?php if ( has_post_thumbnail( $person_id ) ) : ?>
-                    <?php echo lunara_entity_poster_img( $person_id, 'medium_large', array( 'loading' => 'lazy' ), 'entity-card', array( 170, 200, 256, 340, 400, 512, 680 ), 340 ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
-                <?php else : ?>
-                    <span class="lunara-entity-card-plate"><?php echo esc_html( get_the_title( $person_id ) ); ?></span>
-                <?php endif; ?>
-            </div>
-            <h3 class="lunara-entity-card-title"><?php echo esc_html( get_the_title( $person_id ) ); ?></h3>
-            <?php if ( ! empty( $roles ) ) : ?><p class="lunara-entity-card-meta"><?php echo esc_html( implode( ' · ', array_map( 'ucfirst', array_filter( array_map( 'strval', $roles ) ) ) ) ); ?></p><?php endif; ?>
-        </a>
-    </article>
-    <?php
-    return ob_get_clean();
+    $roles = array_map( 'ucfirst', array_filter( array_map( 'strval', $roles ) ) );
+    return lunara_entity_render_card( $person_id, 'person', implode( ' · ', array_filter( array_merge( $roles, array( $film['film'] ?? '' ) ) ) ), $film );
+}
+
+/**
+ * A grid of films or people. One without any picture stands below the grid as a plain name,
+ * because an empty frame looks like a picture that did not load.
+ *
+ * @param int[]    $ids   Film or talent pages.
+ * @param callable $card  What draws one of them.
+ * @param string   $class More classes of the grid.
+ * @return string
+ */
+function lunara_entity_render_grid( $ids, $card, $class = '' ) {
+    if ( 'lunara_entity_render_person_card' === $card && is_callable( array( 'AAT_Ledger_Media', 'stand_ins' ) ) ) {
+        // One question for the films of everybody who has no portrait.
+        AAT_Ledger_Media::stand_ins( array_filter( array_map( static fn( $id ) => has_post_thumbnail( $id ) ? '' : (string) get_post_meta( $id, '_lunara_entity_id', true ), $ids ) ) );
+    }
+    $cards = $names = '';
+    foreach ( $ids as $id ) {
+        $html   = $card( $id );
+        $cards .= $html;
+        $names .= '' === $html ? '<li><a href="' . esc_url( get_permalink( $id ) ) . '">' . esc_html( get_the_title( $id ) ) . '</a></li>' : '';
+    }
+    return ( '' === $cards ? '' : '<div class="' . esc_attr( trim( 'lunara-entity-grid ' . $class ) ) . '">' . $cards . '</div>' )
+        . ( '' === $names ? '' : '<ul class="lunara-entity-names">' . $names . '</ul>' );
 }
 
 /* ---------------------------------------------------------------------------

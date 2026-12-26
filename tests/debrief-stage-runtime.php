@@ -259,6 +259,9 @@ same( $film, array( 'id' => 'movie/101', 'names' => array( 'low candle', 'lagt l
 same( $first['facts']['services'], array( 10 => SERVICES[10], 2 => SERVICES[2], 8 => SERVICES[8] ), 'It keeps the name and the logo of a service once' );
 same( array( $first['facts']['films']['tt1000004']['id'], $first['facts']['films']['tt1000004']['flatrate'], isset( $first['facts']['films']['tt1000004']['poster'] ) ), array( 'tv/204', array( 8 ), false ), 'A series has its services too' );
 same( array_diff_key( $first['facts']['films']['tt1000005'], array( 'at' => 0 ) ), array( 'id' => '', 'names' => array() ), 'It remembers that TMDB does not know a film' );
+$episode = array( 'find/tt1000005' => array( 'movie_results' => array(), 'tv_results' => array(), 'tv_episode_results' => array( array( 'id' => 9, 'show_id' => 204, 'still_path' => '/small.jpg' ) ) ) );
+$episode = ask( array( 'answers' => $episode + $answers ) + $new, 'rounds' )['facts']['films']['tt1000005'];
+same( array( $episode['id'], $episode['still'] ?? '', $episode['flatrate'] ?? array() ), array( 'tv/204', '/film-4-wide.jpg', array( 8 ) ), 'One episode has the still and the services of its series' );
 same( array( count( $first['facts']['films'] ), $first['planned'], $first['autoload'] ), array( 8, 3600, false ), 'After all films it waits for an hour, and the answers do not load with each page' );
 same( strpos( json_encode( $first['facts'] ), 'a key' ), false, 'The key is not in the answers' );
 

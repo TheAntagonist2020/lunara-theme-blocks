@@ -22,16 +22,7 @@ $total   = isset( $total->publish ) ? (int) $total->publish : 0;
     </header>
 
     <?php if ( have_posts() ) : ?>
-        <div class="lunara-entity-grid is-archive">
-            <?php
-            while ( have_posts() ) :
-                the_post();
-                if ( function_exists( 'lunara_entity_render_film_card' ) ) {
-                    echo lunara_entity_render_film_card( get_the_ID() ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
-                }
-            endwhile;
-            ?>
-        </div>
+        <?php echo lunara_entity_render_grid( wp_list_pluck( $wp_query->posts, 'ID' ), 'lunara_entity_render_film_card', 'is-archive' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
         <div class="lunara-archive-pagination">
             <?php echo wp_kses_post( paginate_links( array( 'add_args' => 'year' === $sort ? false : array( 'sort' => $sort ) ) ) ); ?>
         </div>
