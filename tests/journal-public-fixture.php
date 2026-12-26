@@ -30,7 +30,7 @@ function get_queried_object() { return $GLOBALS['jp_term'] ?? null; }
 function term_description() { return 'Reported film news and commentary.'; }
 function is_wp_error() { return false; }
 function remove_query_arg( $keys, $url ) { return $url; }
-function add_query_arg( $key, $value, $url ) { return $url . '?' . $key . '=' . $value; }
+function add_query_arg( ...$with ) { return end( $with ) . '?' . http_build_query( is_array( $with[0] ) ? $with[0] : array( $with[0] => $with[1] ) ); }
 function get_pagenum_link() { return home_url( '/journal/' ); }
 function get_post_type_archive_link( $type ) { return home_url( 'review' === $type ? '/reviews/' : '/journal/' ); }
 function wp_count_posts() { return (object) array( 'publish' => 317 ); }
@@ -70,6 +70,7 @@ function lunara_journal_archive_studio_get_public_config() { return $GLOBALS['jp
 function is_paged() { return ! empty( $GLOBALS['jp_paged'] ); }
 function lunara_journal_archive_card_image_markup( $id, $attrs ) { return ! empty( $GLOBALS['jp_failed_media'] ) ? '' : '<img src="/tests/fixtures/home-carousel-landscape.svg" width="1280" height="800" alt="' . esc_attr( $attrs['alt'] ) . '">'; }
 require dirname( __DIR__ ) . '/inc/journal-archive-media.php';
+function lunara_stories_picture( $id ) { return $GLOBALS['jp_found'][ $id ] ?? array(); }
 require dirname( __DIR__ ) . '/inc/archive-urls.php';
 function lunara_get_journal_visual_context( $id ) { return array( 'has_provenance' => in_array( $id, array( 1, 2, 3, 4, 6 ), true ), 'source_label' => 6 === $id ? 'Deadline' : 'Dark Horizons', 'has_carousel' => false ); }
 function jp_extract( $file, $name ) {
@@ -92,6 +93,7 @@ require dirname( __DIR__ ) . '/inc/site-studio-footer-navigation.php';
 foreach ( array( 'lunara_render_custom_footer', 'lunara_render_footer_link_list' ) as $fn ) { jp_extract( 'inc/frontend.php', $fn ); }
 foreach ( array( 'lunara_journal_field_has_value', 'lunara_get_journal_field_value', 'lunara_journal_should_show_public_credit' ) as $fn ) { jp_extract( 'inc/journal-family.php', $fn ); }
 jp_extract( 'functions.php', 'lunara_render_journal_card_provenance' );
+foreach ( array( 'lunara_image_cdn_width_srcset', 'lunara_image_cdn_width_url', 'lunara_image_source_size_from_url', 'lunara_image_cdn_source', 'lunara_image_upload_size' ) as $fn ) { jp_extract( 'inc/setup.php', $fn ); }
 jp_extract( 'inc/trailers.php', 'lunara_render_trailer_card_badge' );
 $GLOBALS['jp_config'] = lunara_journal_archive_studio_defaults();
 $titles = array( 'Gremlins 3 Slides to 2028, and It Needs to Pick a Lane', 'Of Course Robert Eggers Isn’t Modernizing Shakespeare', 'Stanley Tucci Is Stealing the Mona Lisa, and That’s All I Needed', 'Clayface Looks Like It’s Going to Be Gnarly', 'Casablanca and Chinatown Now Share a Landlord', 'Letterboxd Is Getting Treated Like a Taste Machine', 'Sacrifice Points the Knife at Famous People', 'Angel Finally Gets a Face That Can Fly' );

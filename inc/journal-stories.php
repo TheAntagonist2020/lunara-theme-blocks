@@ -11,8 +11,9 @@
  * An article ends with its story. The Journal page offers the longer ones by name, and
  * each has an address of its own: /journal/?story=christopher-nolan
  *
- * An older article without a picture gets one to show: the first large one in its text, a
- * still of the film that its headline names, or a portrait of the person.
+ * An older article without a picture gets one to show: the one that an editor chose for it
+ * (inc/journal-pictures.php), else the first large one in its text, a still of the film that
+ * its headline names, or a portrait of the person.
  *
  * @package Lunara_Film
  */
@@ -26,7 +27,7 @@ const LUNARA_STORIES_BUILT  = 'lunara_journal_stories_built'; // Small, because 
 const LUNARA_STORIES_EVENT  = 'lunara_journal_stories_build';
 
 /** Raise this when the stored stories, or the way to find them, change: they are then found again. */
-const LUNARA_STORIES_FORMAT = 2;
+const LUNARA_STORIES_FORMAT = 3;
 
 /** The most parts of one story on a page. */
 const LUNARA_STORIES_MOST = 8;
@@ -77,18 +78,26 @@ function lunara_stories_build() {
 	$articles = lunara_headlines_newest( -1 );
 	$before   = get_option( LUNARA_STORIES_OPTION );
 	$after    = array( 'format' => LUNARA_STORIES_FORMAT ) + lunara_stories_find( $articles, lunara_review_wall_rows(), $list );
+	$chosen   = require __DIR__ . '/journal-pictures.php';
 	$looks    = array();
-	$shown    = array(); // Article => the film or the person on a picture that nobody chose for it.
+	$shown    = array(); // Article => the film or the person on its picture, where that is not the one of every story about it.
 
 	$after['pictures'] = array();
 	foreach ( $articles as $post ) {
+		if ( lunara_headline_upload( $post->ID ) ) {
+			continue;
+		}
 		$named   = $after['names'][ $post->ID ] ?? array();
-		$picture = lunara_headline_upload( $post->ID ) ? null : lunara_stories_find_picture( $post, $named, $list['faces'] ?? array() );
-		if ( $picture ) {
-			$after['pictures'][ $post->ID ] = $picture;
-			if ( 'text' !== $picture[4] ) {
-				$shown[ $post->ID ] = $named;
-			}
+		$picture = $chosen[ $post->ID ] ?? lunara_stories_find_picture( $post, $named, $list['faces'] ?? array() );
+		if ( ! $picture ) {
+			continue;
+		}
+		$after['pictures'][ $post->ID ] = $picture;
+		if ( isset( $chosen[ $post->ID ] ) ) {
+			$named = 'film' === $picture[4] ? array() : array( 'face', 0, $picture[3] ); // Somebody saw that the film belongs to the headline. `other` belongs to nobody in it.
+		}
+		if ( $named && 'text' !== $picture[4] ) {
+			$shown[ $post->ID ] = $named;
 		}
 	}
 	unset( $after['names'] );
@@ -118,7 +127,7 @@ add_action( LUNARA_STORIES_EVENT, 'lunara_stories_build' );
  *
  * @param array{0:string,1:int[],2:int[]}                  $story Name, articles, reviews.
  * @param array<int,string>                                $looks The picture of each part, or its first words.
- * @param array<int,array{0:string,1:int|string,2:string}> $shown For a person: what the pictures show that nobody chose.
+ * @param array<int,array{0:string,1:int|string,2:string}> $shown For a person: the one film or person that a picture belongs to.
  * @return int 0 when every part shows somebody else.
  */
 function lunara_stories_face( $story, $looks, $shown ) {
@@ -171,11 +180,14 @@ function lunara_stories_upload( $src, $wide, $high ) {
 
 /** @return array<string,mixed> The picture that lunara_stories_build() found for an article without one, as lunara_headline_art(), with `from`. */
 function lunara_stories_picture( $id ) {
-	list( $src, $width, $height, $name, $from ) = lunara_stories_state()['pictures'][ $id ] ?? array( '', 0, 0, '', '' );
+	list( $src, $width, $height, $name, $from, $point ) = ( lunara_stories_state()['pictures'][ $id ] ?? array( '', 0, 0, '', '' ) ) + array( 5 => array() );
 
 	$art = lunara_calls_art( $src, $width, $height );
 	if ( $art && 'face' === $from && .3 === $art['y'] ) {
 		$art['y'] = .36; // The eyes of a portrait.
+	}
+	if ( $art && $point ) { // An editor looked at it.
+		list( $art['x'], $art['y'] ) = $point;
 	}
 	return $art ? $art + array( 'whole' => false, 'from' => $from, 'alt' => $name ) : array();
 }
@@ -489,7 +501,8 @@ function lunara_stories_share_picture() {
 	$upright = array();
 	foreach ( $posts as $post ) {
 		$art = lunara_headline_art( $post->ID );
-		$src = $art && ( ! $art['width'] || max( $art['width'], $art['height'] ) >= 800 ) ? lunara_image_cdn_crop_url( $art['src'], 1200, 630 ) : '';
+		// A wide picture fills the card, and an upright one stands whole in its height.
+		$src = $art && ( ! $art['width'] || $art['width'] >= 800 || ( $art['ratio'] < 1.2 && $art['height'] >= 630 ) ) ? lunara_image_cdn_crop_url( $art['src'], 1200, 630 ) : '';
 		if ( '' === $src ) {
 			continue;
 		}
@@ -536,10 +549,9 @@ function lunara_stories_share_tags( $tags ) {
 }
 add_filter( 'jetpack_open_graph_tags', 'lunara_stories_share_tags', 99 ); // The last word, also after the logo of the site.
 
-/** Whether an article names a picture in its text that is no longer in the library. A message shows the logo then. */
+/** Whether an article names a picture in its text whose file is gone. A message shows the logo then. */
 function lunara_stories_share_lost( $src ) {
-	return is_string( $src ) && is_singular( 'journal' ) && '' === lunara_get_journal_social_image_url( get_queried_object_id() )
-		&& false !== strpos( $src, wp_parse_url( home_url(), PHP_URL_HOST ) . '/wp-content/uploads/' ) && ! lunara_image_upload_size( $src );
+	return is_string( $src ) && is_singular( 'journal' ) && '' === lunara_get_journal_social_image_url( get_queried_object_id() ) && lunara_picture_is_lost( $src );
 }
 
 /** A search engine finds a story at its own address. Jetpack names /journal/ for every view of that page. */

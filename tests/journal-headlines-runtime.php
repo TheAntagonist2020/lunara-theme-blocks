@@ -238,6 +238,7 @@ if ( '--request' === ( $argv[1] ?? '' ) ) {
 	$take( 'inc/live-names.php', 'lunara_live_names_key', 'lunara_live_names_last_of', 'lunara_live_names_state', 'lunara_live_names_folder', 'lunara_live_names_write' );
 	$take( 'inc/review-wall.php', 'lunara_review_wall_folder', 'lunara_review_wall_write', 'lunara_review_wall_retire' );
 	$take( 'inc/debrief.php', 'lunara_render_stars' );
+	$take( 'inc/attachment-lookups.php', 'lunara_url_is_local_upload' );
 	$take( 'inc/journal-archive-studio.php', 'lunara_journal_archive_studio_defaults', 'lunara_journal_archive_studio_compose_retention_lane', 'lunara_journal_archive_studio_render_sections' );
 	require dirname( __DIR__ ) . '/inc/image-framing.php';
 	$GLOBALS['hooks'] = array(); // Only what the headlines plan.
@@ -249,6 +250,7 @@ if ( '--request' === ( $argv[1] ?? '' ) ) {
 	require dirname( __DIR__ ) . '/inc/journal-headlines.php';
 	require dirname( __DIR__ ) . '/inc/journal-stories.php';
 	require dirname( __DIR__ ) . '/inc/journal-article.php';
+	require dirname( __DIR__ ) . '/inc/lost-pictures.php';
 
 	/** Build the stories first, as the scheduled event does, unless the site has its own. */
 	$built = static function ( $answer ) {
@@ -646,6 +648,27 @@ same( array( $stands( $three, $both )['Ada Coal'], $stands( $three, $both, array
 $three[0] = 'Lind Joins Amber Harbor';
 same( $stands( $three, $both, array( 'films' => array( 'tt1000001' => array( array(), array( 122, 150 ), 'The Amber Harbor' ) ) ) )['The Amber Harbor'], 150, 'A film has no face, so the portrait of somebody in its news stands for it' );
 
+// A picture that somebody chose for an older article (inc/journal-pictures.php).
+$chosen = require dirname( __DIR__ ) . '/inc/journal-pictures.php';
+$listed = array_map( static fn( $id ) => article( '2026-05-20', "Older News {$id}", '<p>It rained.</p>' ), array_combine( array_keys( $chosen ), array_keys( $chosen ) ) );
+$frames = array_intersect_key( ask_with( array( 'posts' => $listed ), 'build' )[1], $chosen );
+$wrong  = array_filter( $chosen, static fn( $one, $id ) => array( 'lunara-headlines-picture ' . ( 'face' === $one[4] ? 'is-face' : 'is-wide' ) ) !== find( $frames[ $id ], '//figure/@class' ) || false === strpos( $frames[ $id ], '/t/p/original' . $one[0] ) || array_filter( $one[5], static fn( $part ) => $part < 0 || $part > 1 ) || '' === $one[3], ARRAY_FILTER_USE_BOTH );
+same( array( $wrong, count( array_unique( array_column( $chosen, 0 ) ) ) ), array( array(), count( $chosen ) ), 'Every one of them fills the screen or is a portrait, has a name, and stands on one article only' );
+$first = static fn( string $kind ): int => (int) array_key_first( array_filter( $chosen, static fn( $one ) => $kind === $one[4] ) );
+list( $film, $other, $face ) = array_map( $first, array( 'film', 'other', 'face' ) );
+$older = array( 'posts' => array( $film => article( '2026-05-20', 'Ada Coal Shows Amber Harbor', '<p>Ada Coal and Amber Harbor.</p>' ), $face => article( '2026-05-19', 'A Portrait', '<p>It rained.</p>' ) ) );
+$older['options'] = array( 'lunara_journal_stories' => ask_with( $older, 'build' )[0] );
+same( array_intersect_key( $older['options']['lunara_journal_stories']['pictures'], array( $film => 0 ) ), array( $film => $chosen[ $film ] ), 'It goes before the still of the film that the headline names' );
+same( ask_with( array( 'posts' => array( $film => array( 'picture' => 501 ) + $older['posts'][ $film ] ) ), 'build' )[0]['pictures'][ $film ] ?? null, null, 'The picture that an editor gave the article goes before it' );
+same( array_values( array_intersect_key( ask_with( $older, 'headline', $film )['art'], array_flip( array( 'x', 'y' ) ) ) ), $chosen[ $film ][5], 'It stands around the point that somebody chose' );
+same( find( ask_with( array( 'page' => $film ) + $older, 'article' ), '(//img)[1]/@alt' ), array( $chosen[ $film ][3] ), 'The page of the article says what it shows' );
+$talks = static fn( int $id, string $who = 'Ada Coal' ) => array( 'posts' => array( $id => article( '2026-12-23', "{$who} Talks to Ada Coal", "<p>{$who} and Ada Coal.</p>" ) ) );
+$three = array( 'Lind and Coal Make a Film', 'Ada Coal Builds a Harbor', 'Cora Lind Buys a Boat' );
+same( array( $stands( $three, $both, $talks( $film ) )['Ada Coal'], $stands( $three, $both, $talks( $other ) )['Ada Coal'] ), array( $film, 120 ), 'A still of her film stands for a person, and one of a film that is not hers does not' );
+$who   = $chosen[ $face ][3];
+$stood = $stands( array( $three[0], $three[1], "{$who} Buys a Boat" ), array( $who => 'nm8' ) + $both, $talks( $face, $who ) );
+same( array( $stood[ $who ], $stood['Ada Coal'] ), array( $face, 120 ), 'A portrait stands for the person on it, and for nobody else' );
+
 // 4. How a picture stands beside the words.
 $shape = static fn( $id, $changes = array() ) => find( ask_with( $changes + $known, 'headlines', array(), 9 ), '(//*[' . has( 'lunara-headlines-picture' ) . '])[' . ( 1 + array_search( $id, array( 120, 121, 122, 123, 124, 125, 130, 131, 126 ), true ) ) . ']/@class' )[0];
 same( $shape( 120 ), 'lunara-headlines-picture is-wide is-on is-near', 'A large wide picture fills the screen. The first one is there when the page opens' );
@@ -778,9 +801,11 @@ same( array( find( ask_with( $stand( 121 ), 'index' ), '//ul/li/a/@data-look' ),
 $one   = static fn( $id ) => array( 'page' => $id );
 same( array( $sent( '', $one( 122 ) ), $sent( '', $one( 121 ) ) ), array( array_merge( $plain, $with( 'i0.wp.com/image.tmdb.org/t/p/original/harbor-still.jpg', 'The Trailer for Amber Harbor Is Here' ) ), array_merge( $plain, $whole( 'ada.jpg', 'Coal’s Next Film Has a Name' ) ) ), 'An article without a picture of its own has the still or the portrait of its page' );
 same( array( $sent( '', $one( 120 ) ), $sent( '', $one( 125 ) ) ), array( $plain, $plain ), 'One with its own has a rule of its own, and one that shows no picture sends none' );
+same( $sent( '', $one( $face ) + $older ), array_merge( $plain, $with( 'i0.wp.com/image.tmdb.org/t/p/original' . $chosen[ $face ][0], 'A Portrait', 'lb' ) ), 'A portrait that is as high as the message stands whole in it' );
 // Jetpack names the first picture of a text, 2 times and with its size, also when the file is gone.
 $names = static fn( $src ) => array( 'jetpack' => array( 'og:image' => $src, 'og:image:secure_url' => $src . '?quality=80', 'og:image:width' => 1000, 'og:image:height' => 392, 'og:image:alt' => 'A still', 'twitter:card' => 'summary', 'twitter:image' => $src . '?w=1200', 'twitter:image:alt' => 'A still' ) );
 $gone  = 'https://example.test/wp-content/uploads/gone.webp';
+touch( "{$folder}/icon.png" );
 $as    = static function ( $tags ) { ksort( $tags ); return $tags; };
 same( array( $as( $sent( '', $one( 121 ) + $names( $gone ) ) ), $as( $sent( '', $one( 131 ) + $names( 'https://example.test/wp-content/uploads/sonny-inside.jpg' ) ) ) ), array( $as( $sent( '', $one( 121 ) ) ), $as( $sent( '', $one( 131 ) ) ) ), 'Beside the picture of the page there is no other one' );
 same( array( $sent( '', $one( 125 ) + $names( $gone ) ), $sent( '', $one( 125 ) + $names( str_replace( '//', '//i0.wp.com/', $gone ) ) ) ), array_fill( 0, 2, array_diff_key( $plain, array( 'og:image' => 0 ) ) + array( 'twitter:card' => 'summary' ) ), 'A message does not ask for a picture whose file is gone' );
