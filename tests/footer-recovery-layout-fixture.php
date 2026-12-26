@@ -23,7 +23,14 @@ function lunara_search_picture( $key ) {
     $shape = $GLOBALS['layout_pictures'][ $key ] ?? '';
     return '' === $shape ? array() : array( 'src' => 'https://image.tmdb.org/t/p/original/x.jpg', 'width' => 'still' === $shape ? 1920 : 1000, 'height' => 'still' === $shape ? 1080 : 1500, 'ratio' => 'still' === $shape ? 1.778 : .667, 'x' => .4, 'y' => .3, 'shape' => $shape, 'film' => 'post:405' === $key ? 'The Film on This Poster' : '' );
 }
-utility_load_functions( dirname(__DIR__).'/inc/entity-surfaces.php', array( 'lunara_entity_still_frame' ) );
+utility_load_functions( dirname(__DIR__).'/inc/entity-surfaces.php', array( 'lunara_entity_still_frame', 'lunara_card_still' ) );
+utility_load_functions( dirname(__DIR__).'/inc/pillar-desk.php', array( 'lunara_pillar_desk_fresh_label', 'lunara_pillar_desk_movement', 'lunara_pillar_desk_url', 'lunara_pillar_desk_items', 'lunara_pillar_desk_picture', 'lunara_render_pillar_desk' ) );
+/** The newest article with an upright portrait, the newest review without a still, and the last Best Picture. */
+class Lunara_Layout_Post extends WP_Post { public $post_date = '2026-12-01 09:00:00'; }
+function lunara_pillar_desk_latest( $type ) { return empty( $GLOBALS['layout_still'] ) ? null : new Lunara_Layout_Post( 'journal' === $type ? 403 : 402, $type, 'publish' ); }
+function lunara_headline_art( $id ) { return array( 'src' => 'https://image.tmdb.org/t/p/original/portrait.jpg', 'width' => 1000, 'height' => 1500, 'ratio' => .667, 'x' => .5, 'y' => .3 ); }
+function lunara_headline_still( $id ) { return array(); }
+class AAT_Read_API { public static function lead_film( $by, $key ) { return 'tt0000001'; } }
 /** The still of the day for one scenario; the others show what a site without the ledger shows. */
 function lunara_film_still( $id ) {
     return empty( $GLOBALS['layout_still'] ) ? array() : array( 'src' => 'https://image.tmdb.org/t/p/original/' . $id . '.jpg', 'width' => 1920, 'height' => 1080, 'ratio' => 1.778, 'x' => .5, 'y' => .3, 'film' => 'A Film With a Rather Long English Title' );
@@ -56,6 +63,8 @@ foreach ( array( 'search-blank', 'search-query', 'search-pictures', 'search-no-r
     if ( '404-long' === $scenario ) {
         $GLOBALS['lunara_pilot_theme_mods']['lunara_404_title'] = $long_title;
         $GLOBALS['lunara_pilot_theme_mods']['lunara_404_explanation'] = 'This page has moved, but the conversation continues. Return to the latest criticism, explore the Journal, or find a film, filmmaker, or Academy Awards record using the search below.';
+        $GLOBALS['lunara_pilot_theme_mods']['lunara_404_reset_label'] = 'Start with the newest review';
+        $GLOBALS['lunara_pilot_theme_mods']['lunara_404_hubs_desc'] = 'A note without a label, which an editor wrote for readers who arrive from an old link.';
         $GLOBALS['lunara_pilot_theme_mods']['lunara_404_reentry_title'] = 'Choose the next story, rediscover a favorite filmmaker, or start a completely unexpected journey through the archive.';
     }
     $expected_lists = array(5);
@@ -91,7 +100,7 @@ foreach ( array( 'search-blank', 'search-query', 'search-pictures', 'search-no-r
         'footer_only'=>$footer_only,'expected_lists'=>$expected_lists,'compact_default'=>!$custom_footer && 'footer-brand'!==$scenario,
         'titles'=>'search-query'===$scenario?array_values($GLOBALS['layout_titles']):array(),
         'footer_labels'=>$footer_labels,
-        'saved_copy'=>'404-long'===$scenario?array($long_title,$GLOBALS['lunara_pilot_theme_mods']['lunara_404_explanation'],$GLOBALS['lunara_pilot_theme_mods']['lunara_404_reentry_title']):array(),
+        'saved_copy'=>'404-long'===$scenario?array($long_title,$GLOBALS['lunara_pilot_theme_mods']['lunara_404_explanation'],$GLOBALS['lunara_pilot_theme_mods']['lunara_404_reset_label'],$GLOBALS['lunara_pilot_theme_mods']['lunara_404_hubs_desc'],$GLOBALS['lunara_pilot_theme_mods']['lunara_404_reentry_title']):array(),
     );
 }
 echo json_encode($fixtures, JSON_THROW_ON_ERROR|JSON_UNESCAPED_SLASHES);

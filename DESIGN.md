@@ -107,7 +107,9 @@ and links to the owning Review editor. This does not alter pairing content.
   them. A film without a poster stands beside the portrait of a nominee, and the
   page names that person (5.18.0).
 - The page "not found" opens the same way (5.18.0), on a still of a film about
-  somebody who is lost, another one each day. The page names the film.
+  somebody who is lost, another one each day. The page names the film. Below it
+  stand the newest article, the newest review and the Oscars, each with its
+  picture. A list of notes shows only what the editor wrote in Site Studio.
 - The four link cards of the Oscars portal each open with a film still in its
   own colors, square on a phone and 16:9 on a wide screen, with the title of the
   film on its lower edge. The two cards at the end of that page open with the

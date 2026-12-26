@@ -60,7 +60,7 @@ function lunara_share_picture() {
 			}
 		}
 	}
-	if ( $picture || $dossier || ( is_page() && has_post_thumbnail() ) ) {
+	if ( $picture || $dossier || '' !== (string) get_query_var( 'aat_entity_id' ) || ( is_page() && has_post_thumbnail() ) ) {
 		return $picture;
 	}
 	$listed = array_filter( (array) $posts, static fn( $post ) => 'review' === $post->post_type );

@@ -35,6 +35,7 @@ $open  = array();
 function add_filter( $hook, $callback, $priority = 10 ) { $GLOBALS['hooks'][ $hook ][ $priority ][] = $callback; }
 function get_queried_object() { return $GLOBALS['posts'][ $GLOBALS['open']['id'] ?? 0 ] ?? null; }
 function get_queried_object_id() { return $GLOBALS['open']['id'] ?? 0; }
+function get_query_var( $name ) { return 'aat_entity_id' === $name ? ( $GLOBALS['open']['entity'] ?? '' ) : ''; }
 function is_404() { return ! empty( $GLOBALS['open']['lost'] ); }
 function is_front_page() { return ! empty( $GLOBALS['open']['front'] ); }
 function is_singular( $types = array() ) { $post = get_queried_object(); return $post && ( ! $types || in_array( $post->post_type, (array) $types, true ) ); }
@@ -143,6 +144,7 @@ same( shared( array( 'archive' => 'person' ), array( 12, 11 ) ), array( 'id11.jp
 same( shared( array( 'archive' => 'movie' ), array( 10 ) ), array( 'id10.jpg', 'lb', 'id10', false ), 'So has the list of films' );
 same( shared( array( 'id' => 20, 'slug' => 'oscars' ) ), array( 'winner.jpg', 'lb', 'The winner', false ), 'The Oscars page has the last Best Picture' );
 same( shared( array( 'ledger' => array( 'src' => 'https://cdn.test/page.jpg?lb=1200,630', 'alt' => 'Its film' ) ) ), array( 'page.jpg', 'lb', 'Its film', false ), 'A page of the ledger has its own' );
+same( shared( array( 'entity' => 'tt0000012' ) ), $logo, 'A film of the ledger that nobody has a picture of keeps the logo: no other film stands for it' );
 same( shared( array( 'front' => true, 'id' => 20 ) ), $newest, 'Home still shows the newest review' );
 
 echo "share-picture-runtime: {$checks} checks passed\n";

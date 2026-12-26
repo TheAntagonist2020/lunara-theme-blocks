@@ -116,19 +116,26 @@ require dirname( __DIR__ ) . '/inc/home-front-desk.php';
 $oscars = lunara_render_pillar_desk( 'oscars' );
 pillar_check( false !== strpos( $oscars, 'Every ceremony, every nominee, and Sweep Watch.' ) && 1 === substr_count( $oscars, 'aria-current="page"' ) && false !== strpos( $oscars, 'href="https://example.test/oscars/"' ), 'the Oscars pillar uses the same door line the Home masthead uses when the ledger has no counts' );
 
-// 5.18.0: on /oscars/ the other two open with the picture of what they name. A review can have none.
+// 5.18.0: with a slot, each other pillar opens with the picture of what it names. A review can have none.
+class AAT_Read_API {
+	public static function lead_film( $by, $key ) { return "winner of {$key}"; }
+}
+function lunara_film_still( $id ) { return array( 'film' => 'still of the ' . $id ); }
 function lunara_headline_art( $id ) { return array( 'film' => 'art of article ' . $id ); }
 function lunara_headline_still( $id ) { return $GLOBALS['pillar_still'] ? array( 'film' => 'still of review ' . $id ) : array(); }
 function lunara_card_still( $still, $slot ) { return '<span class="still">' . $slot . ': ' . $still['film'] . '</span>'; }
 $GLOBALS['pillar_still'] = true;
-$pictures = pillar_dom( lunara_render_pillar_desk( 'oscars', true ) );
-$first    = array();
-foreach ( $pictures->query( '//nav/a/*[1]' ) as $node ) {
-	$first[] = $node->textContent;
-}
-pillar_check( array( 'oscars-way-on: art of article 7', 'oscars-way-on: still of review 8', 'Oscars' ) === $first, 'each of the other two opens with its own picture, and the page the visitor is on has none' );
+$first = static function ( $current, $slot ) {
+	$found = array();
+	foreach ( pillar_dom( lunara_render_pillar_desk( $current, $slot ) )->query( '//nav/a/*[1]' ) as $node ) {
+		$found[] = $node->textContent;
+	}
+	return $found;
+};
+pillar_check( array( 'a: art of article 7', 'a: still of review 8', 'Oscars' ) === $first( 'oscars', 'a' ), 'each of the other two opens with its own picture, and the page the visitor is on has none' );
+pillar_check( array( 'b: art of article 7', 'b: still of review 8', 'b: still of the winner of best-picture' ) === $first( '', 'b' ), 'on a page of no pillar all three have one, the Oscars the last Best Picture' );
 $GLOBALS['pillar_still'] = false;
-pillar_check( 1 === substr_count( lunara_render_pillar_desk( 'oscars', true ), 'class="still"' ) && false === strpos( $oscars . $journal, 'class="still"' ), 'without a picture the words stand alone, and the other pages keep the plain desk' );
+pillar_check( array( 'a: art of article 7', 'Reviews', 'Oscars' ) === $first( 'oscars', 'a' ) && false === strpos( $oscars . $journal, 'class="still"' ), 'without a picture the words stand alone, and the other pages keep the plain desk' );
 
 $GLOBALS['pillar_posts']['journal'][0]->post_date = $now->format( 'Y-m-d H:i:s' );
 $items = lunara_home_front_door_dateline_items( 248 );

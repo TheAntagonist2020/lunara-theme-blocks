@@ -109,6 +109,13 @@ $lost_films = array(
 );
 $lost_film  = $lost_films[ (int) gmdate( 'z' ) % count( $lost_films ) ];
 $lost_still = function_exists( 'lunara_film_still' ) ? lunara_film_still( $lost_film ) : array();
+
+// Up to 3 notes of the editor (Site Studio). Without words there is no list.
+$lost_notes = array();
+foreach ( array( 'reset', 'fastest', 'hubs' ) as $note ) {
+    $lost_notes[] = array( trim( (string) get_theme_mod( 'lunara_404_' . $note . '_label', '' ) ), trim( (string) get_theme_mod( 'lunara_404_' . $note . '_desc', '' ) ) );
+}
+$lost_notes = array_filter( $lost_notes, 'array_filter' );
 ?>
 <div id="primary" class="site-main lunara-404-page lunara-404-page--primary-<?php echo esc_attr( $reentry_primary ); ?><?php echo $lost_still ? ' has-still' : ''; ?>">
     <section data-lunara-site-studio-section="search-command">
@@ -118,7 +125,7 @@ $lost_still = function_exists( 'lunara_film_still' ) ? lunara_film_still( $lost_
                 <div class="lunara-entity-hero-copy">
                     <h1 class="lunara-archive-hero-title"><?php echo esc_html( get_theme_mod( 'lunara_404_title', __( 'This page is not on the record.', 'lunara-film' ) ) ); ?></h1>
                     <?php $context_label = trim( (string) get_theme_mod( 'lunara_404_kicker', '' ) ); if ( '' !== $context_label && 'Lost Signal' !== $context_label ) : ?><p class="lunara-archive-hero-context"><?php echo esc_html( $context_label ); ?></p><?php endif; ?>
-                    <p class="lunara-archive-hero-copy"><?php echo esc_html( get_theme_mod( 'lunara_404_explanation', __( 'The route you followed does not currently resolve inside Lunara Film. The publication shell is still intact, and the quickest way back is through the front door, the reviews, or the Oscars ledger.', 'lunara-film' ) ) ); ?></p>
+                    <p class="lunara-archive-hero-copy"><?php echo esc_html( get_theme_mod( 'lunara_404_explanation', __( 'Wrong turn. It happens in the best films.', 'lunara-film' ) ) ); ?></p>
                     <?php if ( $lost_still ) : ?>
                         <?php /* translators: %s: film title. */ ?>
                         <p class="lunara-404-film"><a href="<?php echo esc_url( home_url( '/oscars/title/' . $lost_film . '/' ) ); ?>"><?php echo esc_html( sprintf( __( 'The still: %s', 'lunara-film' ), $lost_still['film'] ) ); ?></a></p>
@@ -126,32 +133,27 @@ $lost_still = function_exists( 'lunara_film_still' ) ? lunara_film_still( $lost_
                 </div>
             </div>
         </div>
+        <?php if ( $lost_notes ) : ?>
         <aside class="lunara-editorial-archive-debrief" aria-label="<?php esc_attr_e( 'Recovery options', 'lunara-film' ); ?>">
-            <p class="lunara-editorial-archive-debrief-kicker"><?php esc_html_e( 'Recovery Route', 'lunara-film' ); ?></p>
             <ul class="lunara-editorial-archive-debrief-list">
+                <?php foreach ( $lost_notes as $note ) : ?>
                 <li>
-                    <strong><?php echo esc_html( get_theme_mod( 'lunara_404_reset_label', __( 'Best Reset', 'lunara-film' ) ) ); ?></strong>
-                    <span><?php echo esc_html( get_theme_mod( 'lunara_404_reset_desc', __( 'Return to the homepage and start fresh.', 'lunara-film' ) ) ); ?></span>
+                    <?php echo '' !== $note[0] ? '<strong>' . esc_html( $note[0] ) . '</strong>' : ''; ?>
+                    <?php echo '' !== $note[1] ? '<span>' . esc_html( $note[1] ) . '</span>' : ''; ?>
                 </li>
-                <li>
-                    <strong><?php echo esc_html( get_theme_mod( 'lunara_404_fastest_label', __( 'Fastest Route', 'lunara-film' ) ) ); ?></strong>
-                    <span><?php echo esc_html( get_theme_mod( 'lunara_404_fastest_desc', __( 'Search a title, name, or keyword.', 'lunara-film' ) ) ); ?></span>
-                </li>
-                <li>
-                    <strong><?php echo esc_html( get_theme_mod( 'lunara_404_hubs_label', __( 'Stable Hubs', 'lunara-film' ) ) ); ?></strong>
-                    <span><?php echo esc_html( get_theme_mod( 'lunara_404_hubs_desc', __( 'Reviews / Journal / Oscar Ledger', 'lunara-film' ) ) ); ?></span>
-                </li>
+                <?php endforeach; ?>
             </ul>
         </aside>
+        <?php endif; ?>
     </section>
+
+    <?php echo function_exists( 'lunara_render_pillar_desk' ) ? lunara_render_pillar_desk( '', 'lost-way-on' ) : ''; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where it is built. ?>
 
     <section class="lunara-home-section lunara-404-shell" data-lunara-site-studio-section="recovery">
         <div class="lunara-404-panel">
             <div class="lunara-home-section-head">
                 <div>
-                    <h2 class="lunara-section-title"><?php echo esc_html( get_theme_mod( 'lunara_404_reentry_title', __( 'Choose the cleanest way back in.', 'lunara-film' ) ) ); ?></h2>
-
-                    <p class="lunara-editorial-archive-run-copy"><?php esc_html_e( 'The goal here is recovery without friction: get back to criticism, the Journal, or the Oscar ledger in one move.', 'lunara-film' ); ?></p>
+                    <h2 class="lunara-section-title"><?php echo esc_html( get_theme_mod( 'lunara_404_reentry_title', __( 'Where to next?', 'lunara-film' ) ) ); ?></h2>
                 </div>
             </div>
 

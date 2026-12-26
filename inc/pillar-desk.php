@@ -181,13 +181,30 @@ function lunara_pillar_desk_dateline_freshness() {
 }
 
 /**
+ * 5.18.0: the picture of what a pillar names: the newest article, the newest review, or the film
+ * that won Best Picture last.
+ *
+ * @param array{key:string,post:int} $item One of lunara_pillar_desk_items().
+ * @return array<string,mixed> For lunara_card_still(). Empty without a picture.
+ */
+function lunara_pillar_desk_picture( $item ) {
+	if ( 'oscars' === $item['key'] ) {
+		return is_callable( array( 'AAT_Read_API', 'lead_film' ) ) ? lunara_film_still( AAT_Read_API::lead_film( 'category', 'best-picture' ) ) : array();
+	}
+	if ( ! $item['post'] ) {
+		return array();
+	}
+	return 'journal' === $item['key'] ? lunara_headline_art( $item['post'] ) : lunara_headline_still( $item['post'] );
+}
+
+/**
  * The three-pillar nav. `$current` is journal, reviews, or oscars.
  *
- * @param string $current  Pillar key for the page the visitor is on.
- * @param bool   $pictures 5.18.0: the other two open with the picture of what they name.
+ * @param string $current Pillar key for the page the visitor is on, or '' on a page of none.
+ * @param string $slot    5.18.0: the other pillars open with a picture in this slot of lunara_image_sizes_for().
  * @return string
  */
-function lunara_render_pillar_desk( $current, $pictures = false ) {
+function lunara_render_pillar_desk( $current, $slot = '' ) {
 	if ( function_exists( 'get_theme_mod' ) && ! get_theme_mod( 'lunara_show_pillar_desk', true ) && ( ! function_exists( 'is_customize_preview' ) || ! is_customize_preview() ) ) {
 		return '';
 	}
@@ -200,10 +217,10 @@ function lunara_render_pillar_desk( $current, $pictures = false ) {
 		<?php foreach ( $items as $item ) : ?>
 			<?php
 			$is_current = $item['key'] === $current;
-			$picture    = $pictures && ! $is_current && $item['post'] ? ( 'journal' === $item['key'] ? lunara_headline_art( $item['post'] ) : lunara_headline_still( $item['post'] ) ) : array();
+			$picture    = '' !== $slot && ! $is_current ? lunara_pillar_desk_picture( $item ) : array();
 			?>
 			<a class="lunara-pillar-desk-link<?php echo $is_current ? ' is-current' : ''; ?>" href="<?php echo esc_url( $item['url'] ); ?>"<?php echo $is_current ? ' aria-current="page"' : ''; ?>>
-				<?php echo $picture ? lunara_card_still( $picture, 'oscars-way-on' ) : ''; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where it is built. ?>
+				<?php echo $picture ? lunara_card_still( $picture, $slot ) : ''; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where it is built. ?>
 				<span class="lunara-pillar-desk-kicker"><?php echo esc_html( $item['label'] ); ?></span>
 				<span class="lunara-pillar-desk-title"><?php echo esc_html( $item['title'] ); ?></span>
 				<?php if ( '' !== $item['fresh'] ) : ?>

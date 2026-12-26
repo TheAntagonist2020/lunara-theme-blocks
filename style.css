@@ -13801,6 +13801,18 @@ body.home main.lunara-front-page > .lunara-home-section,
 .error404 .lunara-404-page .lunara-404-panel {
     padding-inline: 0;
 }
+.lunara-404-page > .lunara-pillar-desk {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px clamp(14px, 2vw, 24px);
+    max-width: 1400px;
+    margin: clamp(20px, 3vw, 40px) auto 0;
+    padding-inline: clamp(16px, 4vw, 48px);
+}
+@media (max-width: 640px) {
+    .lunara-404-page > .lunara-pillar-desk {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
 @media (min-width: 761px) {
     .lunara-404-page .lunara-editorial-archive-debrief-list {
         grid-template-columns: repeat(3, minmax(0, 1fr));
