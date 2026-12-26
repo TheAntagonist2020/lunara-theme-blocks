@@ -80,7 +80,10 @@ if ( '--request' === ( $argv[1] ?? '' ) ) {
 	function wp_date( $format ) { return date( $format, strtotime( $GLOBALS['site']['today'] ?? '2026-12-25' ) ); }
 	function get_the_date( $format, $post ) { return date( $format, strtotime( get_post( $post )->post_date ) ); }
 	function get_the_ID() { return (int) $GLOBALS['site']['page']; }
-	function get_post_thumbnail_id( $post ) { return $GLOBALS['site']['posts'][ get_post( $post )->ID ]['picture'] ?? 0; }
+	function get_post_thumbnail_id( $post ) {
+		$post = get_post( $post );
+		return array_reduce( array_merge( array(), ...( $GLOBALS['hooks']['post_thumbnail_id'] ?? array() ) ), static fn( $upload, $filter ) => $filter( $upload, $post ), $GLOBALS['site']['posts'][ $post->ID ]['picture'] ?? 0 );
+	}
 	function wp_get_attachment_url( $id ) { return isset( $GLOBALS['site']['uploads'][ $id ] ) ? home_url( '/wp-content/uploads/' . $GLOBALS['site']['uploads'][ $id ][0] ) : false; }
 	function wp_get_attachment_image_url( $id ) { return wp_get_attachment_url( $id ); }
 	function wp_get_attachment_metadata( $id ) { return isset( $GLOBALS['site']['uploads'][ $id ] ) ? array( 'width' => $GLOBALS['site']['uploads'][ $id ][1], 'height' => $GLOBALS['site']['uploads'][ $id ][2] ) : false; }
@@ -298,6 +301,7 @@ if ( '--request' === ( $argv[1] ?? '' ) ) {
 		'end'       => $built( static fn( $id ) => lunara_render_journal_end( get_post( $id ) ) ),
 		'block'     => $built( static fn( $attrs ) => lunara_section_journal_headlines( $attrs ) ),
 		'choices'   => $built( static fn() => lunara_headlines_choices() ),
+		'left'      => static fn() => LUNARA_STORIES_LEFT_UPLOADS,
 		// What the browser, a search engine and a shared link say.
 		'title'     => $built(
 			static function ( $story ) {
@@ -652,7 +656,9 @@ same( $stands( $three, $both, array( 'films' => array( 'tt1000001' => array( arr
 $chosen = require dirname( __DIR__ ) . '/inc/journal-pictures.php';
 $listed = array_map( static fn( $id ) => article( '2026-05-20', "Older News {$id}", '<p>It rained.</p>' ), array_combine( array_keys( $chosen ), array_keys( $chosen ) ) );
 $frames = array_intersect_key( ask_with( array( 'posts' => $listed ), 'build' )[1], $chosen );
-$wrong  = array_filter( $chosen, static fn( $one, $id ) => array( 'lunara-headlines-picture ' . ( 'face' === $one[4] ? 'is-face' : 'is-wide' ) ) !== find( $frames[ $id ], '//figure/@class' ) || false === strpos( $frames[ $id ], '/t/p/original' . $one[0] ) || array_filter( $one[5], static fn( $part ) => $part < 0 || $part > 1 ) || '' === $one[3], ARRAY_FILTER_USE_BOTH );
+$shapes = array( 'film' => array( 'is-wide', 'is-tall' ), 'other' => array( 'is-wide', 'is-tall' ), 'face' => array( 'is-face' ) );
+$source = static fn( $one ) => '/' === $one[0][0] ? '/t/p/original' . $one[0] : (string) parse_url( $one[0], PHP_URL_PATH ); // A picture of TMDB, or a file of the site.
+$wrong  = array_filter( $chosen, static fn( $one, $id ) => ! in_array( str_replace( 'lunara-headlines-picture ', '', find( $frames[ $id ], '//figure/@class' )[0] ), $shapes[ $one[4] ], true ) || false === strpos( $frames[ $id ], $source( $one ) ) || array_filter( $one[5], static fn( $part ) => $part < 0 || $part > 1 ) || '' === $one[3], ARRAY_FILTER_USE_BOTH );
 same( array( $wrong, count( array_unique( array_column( $chosen, 0 ) ) ) ), array( array(), count( $chosen ) ), 'Every one of them fills the screen or is a portrait, has a name, and stands on one article only' );
 $first = static fn( string $kind ): int => (int) array_key_first( array_filter( $chosen, static fn( $one ) => $kind === $one[4] ) );
 list( $film, $other, $face ) = array_map( $first, array( 'film', 'other', 'face' ) );
@@ -662,6 +668,19 @@ same( array_intersect_key( $older['options']['lunara_journal_stories']['pictures
 same( ask_with( array( 'posts' => array( $film => array( 'picture' => 501 ) + $older['posts'][ $film ] ) ), 'build' )[0]['pictures'][ $film ] ?? null, null, 'The picture that an editor gave the article goes before it' );
 same( array_values( array_intersect_key( ask_with( $older, 'headline', $film )['art'], array_flip( array( 'x', 'y' ) ) ) ), $chosen[ $film ][5], 'It stands around the point that somebody chose' );
 same( find( ask_with( array( 'page' => $film ) + $older, 'article' ), '(//img)[1]/@alt' ), array( $chosen[ $film ][3] ), 'The page of the article says what it shows' );
+
+// An upload that shows another film or person: the chosen picture stands in its place.
+$left  = ask_with( array(), 'left' );
+$other_than = static function ( array $given, callable $right ): array {
+	$posts  = array_map( static fn( $upload ) => article( '2026-05-20', 'Older News', '<p>It rained.</p>', array( 'picture' => $upload ) ), $given );
+	$frames = ask_with( array( 'posts' => $posts, 'uploads' => array_fill_keys( $given, array( 'given.jpg', 1600, 900 ) ) ), 'build' )[1];
+	return array_filter( $given, static fn( $upload, $id ) => false === strpos( $frames[ $id ], $right( $id ) ), ARRAY_FILTER_USE_BOTH );
+};
+same( $other_than( $left, static fn( $id ) => $source( $chosen[ $id ] ) ), array(), 'Nobody sees such an upload, and each of these articles has a chosen picture' );
+same( $other_than( array_map( static fn() => 508, $left ) + array( 120 => current( $left ) ), static fn() => 'given.jpg' ), array(), 'A new upload of an editor is there again, and the same file is right on another article' );
+$first_left = array_key_first( $left );
+$page       = ask_with( array( 'page' => $first_left, 'posts' => array( $first_left => article( '2026-05-20', 'Older News', '<p>It rained.</p>', array( 'picture' => $left[ $first_left ] ) ) ), 'uploads' => array( $left[ $first_left ] => array( 'given.jpg', 1600, 900 ) ) ), 'article' );
+same( array( find( $page, '(//img)[1]/@alt' ), strpos( $page, 'given.jpg' ) ), array( array( $chosen[ $first_left ][3] ), false ), 'The page of the article opens with the chosen picture too' );
 $talks = static fn( int $id, string $who = 'Ada Coal' ) => array( 'posts' => array( $id => article( '2026-12-23', "{$who} Talks to Ada Coal", "<p>{$who} and Ada Coal.</p>" ) ) );
 $three = array( 'Lind and Coal Make a Film', 'Ada Coal Builds a Harbor', 'Cora Lind Buys a Boat' );
 same( array( $stands( $three, $both, $talks( $film ) )['Ada Coal'], $stands( $three, $both, $talks( $other ) )['Ada Coal'] ), array( $film, 120 ), 'A still of her film stands for a person, and one of a film that is not hers does not' );

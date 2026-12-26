@@ -175,6 +175,11 @@ $assert( false !== strpos( $pill10, '/oscars/title/tt1234567890/' ) && false !==
 // F17: Home composition revision bumped to 4
 $assert( lunara_home_composition_revision() >= 4, 'Home composition revision must be bumped to >= 4.' );
 
+/** The pictures of the search (inc/search-pictures.php): for the review and for the film, not for the article or the ceremony. */
+function lunara_search_thumb( $key ) {
+	return in_array( $key, array( 'post:101', 'https://lunarafilm.com/oscars/title/tt0120338/' ), true ) ? array( 'src' => $key . '.jpg' ) : array();
+}
+
 // F18: Bounded per-pillar federated Live Search + Reviews -> Journal -> Oscar Ledger order + lunara_ls_v2_ key
 $res = lunara_live_search_rest_callback( new WP_REST_Request( array( 'q' => 'Titanic' ) ) );
 $labels = array_column( $res['groups'], 'label' );
@@ -182,6 +187,8 @@ $assert( array( 'Reviews', 'Journal', 'Oscar Ledger' ) === array_slice( $labels,
 $assert( false !== strpos( $res['groups'][0]['items'][0]['meta'], '4.5 / 5' ), 'Review search hit includes formatted score in meta.' );
 $assert( false !== strpos( $res['groups'][1]['items'][0]['meta'], 'Breaking' ), 'Journal search hit includes dispatch type in meta.' );
 $assert( count( $res['groups'][2]['items'] ) === 2 && '70th Academy Awards' === $res['groups'][2]['items'][1]['title'], 'Oscar Ledger search group uses AAT_Read_API::search_data() grouped results.' );
+$pictures = array_map( static fn( $group ) => array_map( static fn( $item ) => $item['image']['src'] ?? ( array_key_exists( 'image', $item ) ? 'empty' : '' ), $group['items'] ), array_slice( $res['groups'], 0, 3 ) );
+$assert( array( array( 'post:101.jpg' ), array( '' ), array( 'https://lunarafilm.com/oscars/title/tt0120338/.jpg', '' ) ) === $pictures, 'Each hit with a picture brings it, and the others say nothing about one; got ' . json_encode( $pictures ) );
 $v2_keys = array_filter( array_keys( $GLOBALS['t_transients'] ), static function ( $k ) { return 0 === strpos( $k, 'lunara_ls_v2_' ); } );
 $assert( count( $v2_keys ) === 1, 'Live Search stores payload under bumped lunara_ls_v2_ cache prefix.' );
 $assert( count( $GLOBALS['t_queries'] ) >= 2 && 'review' === $GLOBALS['t_queries'][0]['post_type'] && 'journal' === $GLOBALS['t_queries'][1]['post_type'], 'Each pillar runs its own bounded WP_Query to prevent starvation.' );

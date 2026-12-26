@@ -27,7 +27,7 @@ const LUNARA_STORIES_BUILT  = 'lunara_journal_stories_built'; // Small, because 
 const LUNARA_STORIES_EVENT  = 'lunara_journal_stories_build';
 
 /** Raise this when the stored stories, or the way to find them, change: they are then found again. */
-const LUNARA_STORIES_FORMAT = 3;
+const LUNARA_STORIES_FORMAT = 4;
 
 /** The most parts of one story on a page. */
 const LUNARA_STORIES_MOST = 8;
@@ -177,6 +177,36 @@ function lunara_stories_upload( $src, $wide, $high ) {
 		? array( (string) preg_replace( array( '#^https?://i[0-3]\.wp\.com/#', '/\?.*$/' ), array( 'https://', '' ), html_entity_decode( $src, ENT_QUOTES, 'UTF-8' ) ), $size['width'], $size['height'] )
 		: array();
 }
+
+/**
+ * Article => its upload that a reader must not see: the picture of another film (Project Hail Mary, I Am Legend 2, Masters of
+ * the Universe, Jimpa, a war film) or of another person, a plain portrait, or one of 452 pixels. The chosen picture
+ * (inc/journal-pictures.php) stands in its place, until an editor gives the article a new one.
+ */
+const LUNARA_STORIES_LEFT_UPLOADS = array(
+	104219 => 33793,
+	103433 => 103435,
+	32663  => 32686,
+	32654  => 32651,
+	32617  => 32614,
+	32612  => 32609,
+	29556  => 28360,
+	29555  => 28360,
+	29554  => 28360,
+	29553  => 28360,
+	29552  => 28360,
+	29540  => 29198,
+	29539  => 29198,
+	29538  => 29198,
+	29537  => 29198,
+	29535  => 29198,
+);
+
+/** Such an upload is nobody's picture: not on a page, in a list, in a shared link or in a build. */
+function lunara_stories_right_upload( $upload, $post ) {
+	return $post && $upload && (int) $upload === ( LUNARA_STORIES_LEFT_UPLOADS[ $post->ID ] ?? 0 ) ? 0 : $upload;
+}
+add_filter( 'post_thumbnail_id', 'lunara_stories_right_upload', 10, 2 );
 
 /** @return array<string,mixed> The picture that lunara_stories_build() found for an article without one, as lunara_headline_art(), with `from`. */
 function lunara_stories_picture( $id ) {

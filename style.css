@@ -4,7 +4,7 @@ Theme URI: https://lunarafilm.com
 Author: Lunara Film
 Author URI: https://lunarafilm.com
 Description: Standalone Lunara Film Living Pulse theme — zero parent-theme dependency, live Customizer, Tiempos & Inter editorial system.
-Version: 5.16.0
+Version: 5.17.0
 Requires at least: 6.2
 Tested up to: 6.4
 Requires PHP: 7.4
@@ -1079,25 +1079,6 @@ body.single-post article h1,
 
 .lunara-search-overlay .lunara-search-input::placeholder {
     color: rgba(212,212,212,0.4);
-}
-
-.lunara-search-overlay-close {
-    position: absolute;
-    top: 50%;
-    right: 14px;
-    transform: translateY(-50%);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 36px;
-    height: 36px;
-    color: var(--lunara-text-muted, #888);
-    border-radius: 0;
-    transition: color 0.2s ease;
-}
-
-.lunara-search-overlay-close:hover {
-    color: var(--lunara-gold, #c9a961);
 }
 
 /* Live search panel inside overlay */
@@ -14545,7 +14526,21 @@ body.lunara-search-open {
     outline-offset: -2px;
 }
 
+.lunara-search-hit-picture {
+    flex: 0 0 auto;
+    width: 80px;
+    height: 45px;
+    background: #0b1420;
+    object-fit: cover;
+}
+
+.lunara-search-hit-picture.is-poster {
+    width: 40px;
+    height: 60px;
+}
+
 .lunara-search-hit-title {
+    flex: 1 1 auto;
     min-width: 0;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -14558,6 +14553,37 @@ body.lunara-search-open {
     font-size: 0.8125rem;
     letter-spacing: 0;
     color: var(--lunara-text-muted);
+}
+
+@media (max-width: 600px) {
+    /* The picture takes a part of a narrow line, so the title goes on in a second one. */
+    .lunara-search-hit.has-picture {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr);
+        gap: 2px 12px;
+    }
+
+    .has-picture > .lunara-search-hit-picture {
+        grid-row: 1 / span 2;
+    }
+
+    .has-picture > .lunara-search-hit-title {
+        display: -webkit-box;
+        align-self: end;
+        white-space: normal;
+        line-height: 1.3;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
+    }
+
+    .has-picture > .lunara-search-hit-title:last-child {
+        grid-row: 1 / span 2;
+        align-self: center;
+    }
+
+    .has-picture > .lunara-search-hit-meta {
+        align-self: start;
+    }
 }
 
 .lunara-search-hit--more {

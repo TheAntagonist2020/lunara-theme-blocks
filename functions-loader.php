@@ -116,6 +116,7 @@ require_once $lunara_inc . 'portrait-organizer.php';
 // Layer 9 — Entity surfaces (Phase 2B): movie/person dossiers, archives,
 // and their JSON-LD. Depends only on the Lunara Core entity models.
 require_once $lunara_inc . 'entity-surfaces.php';
+require_once $lunara_inc . 'search-pictures.php'; // 5.17.0: a picture for each result of the search.
 
 // Layer 10 — Hero Command: curated hero deck + overlay intensity. Front-end
 // feed override plus the Control Desk studio and its save/search handlers.
