@@ -154,8 +154,9 @@ function lunara_home_ledger_band_default_presets( $explore_url ) {
 }
 
 /**
- * The IMDb numbers of a pair. The Oscars plugin gives each entry as a card with
- * an `id`, and its comparison takes only the numbers.
+ * The two IMDb numbers of a pair, or an empty list when it does not have two.
+ * The Oscars plugin gives each entry as a card with an `id`. Its comparison
+ * takes only the numbers and refuses a single one, so such a pair has no tab.
  *
  * @param mixed $entities The `entities` of a pair.
  * @return array<int,string>
@@ -164,12 +165,12 @@ function lunara_home_ledger_pair_ids( $entities ) {
 	$ids = array();
 	foreach ( is_array( $entities ) ? $entities : array() as $entity ) {
 		$id = is_array( $entity ) ? ( $entity['id'] ?? '' ) : $entity;
-		if ( is_string( $id ) && '' !== $id ) {
+		if ( is_string( $id ) && preg_match( '/^(?:tt|nm|co)\d{6,10}$/', $id ) && ! in_array( $id, $ids, true ) ) {
 			$ids[] = $id;
 		}
 	}
 
-	return $ids;
+	return 2 === count( $ids ) ? $ids : array();
 }
 
 /**
@@ -297,8 +298,16 @@ function lunara_get_home_ledger_band_data() {
 				}
 			}
 			if ( ! empty( $api_showcase['matchups'] ) && is_array( $api_showcase['matchups'] ) ) {
-				$matchups = array_values( $api_showcase['matchups'] );
-				if ( ! empty( $matchups[0]['entities'] ) && is_array( $matchups[0]['entities'] ) && method_exists( 'AAT_Read_API', 'head_to_head_data' ) ) {
+				// Only the pairs that can be compared: the band opens with the first one, and its tab is the current one.
+				$matchups = array_values(
+					array_filter(
+						$api_showcase['matchups'],
+						static function ( $matchup ) {
+							return array() !== lunara_home_ledger_pair_ids( $matchup['entities'] ?? null );
+						}
+					)
+				);
+				if ( ! empty( $matchups ) && method_exists( 'AAT_Read_API', 'head_to_head_data' ) ) {
 					$h2h = AAT_Read_API::head_to_head_data( lunara_home_ledger_pair_ids( $matchups[0]['entities'] ) );
 					if ( is_array( $h2h ) && ! empty( $h2h['left'] ) && ! empty( $h2h['right'] ) ) {
 						$initial_h2h = $h2h;

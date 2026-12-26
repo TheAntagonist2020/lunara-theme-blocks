@@ -25,6 +25,14 @@ there; `AGENTS.md` is the single canonical copy.)
 
 ---
 
+## 2026-12-26 — The tabs of the Oscar band come back (Theme 5.14.2)
+
+- **Shipped:** Theme 5.14.2, on top of 5.14.1. It brings back the code of 5.13.5 (#411) without a change: only a pair with two different IMDb numbers has a tab in the Oscar band, and the band opens with such a pair. 5.14.0 had taken that code out of `main`, because a deployment takes all of `main` and this change had no go-ahead. The entry of 5.13.5 below describes it.
+- **Live:** Not deployed. Written before the merge.
+- **Tested:** `tests/home-ledger-band-runtime.php` and `tests/editorial-cinema-overhaul-runtime.js`, as they were in 5.13.5. `inc/home-ledger-band.php` is the same file as in `31ecc0c`.
+- **Holding:** Dalton's go-ahead for the deployment (asked on 2026-12-26, 00:04 UTC).
+- **Next:** After a yes: merge, deploy, one edge cache purge. A visitor sees no difference, because the four pairs of today all have two numbers.
+
 ## 2026-12-25 — The page of one Oscar ceremony goes through the night (Oscars Ledger 2.13.0 and 2.13.1, Theme 5.14.1)
 
 - **Shipped:** Oscars Ledger 2.13.0 (`lunara-plugin-oscars-ledger` #81) and 2.13.1 (#82), and Theme 5.14.1 (#414).
