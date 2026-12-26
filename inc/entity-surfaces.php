@@ -7,8 +7,9 @@
  * the Movie / Person JSON-LD emitters. The templates themselves live at
  * single-movie.php, single-person.php, archive-movie.php, archive-person.php.
  *
- * Query discipline: one batched ledger query per page, relationship lookups
- * via the standard serialized-ID LIKE pattern, imagery local-only.
+ * Query discipline: the Oscars Ledger answers the award record of a page, one
+ * query finds the pages it links to, relationship lookups use the standard
+ * serialized-ID LIKE pattern, imagery is local-only.
  *
  * @package Lunara_Film
  */
@@ -22,75 +23,109 @@ if ( ! defined( 'ABSPATH' ) ) {
  * ------------------------------------------------------------------------ */
 
 /**
- * All ledger entries for a movie, oldest ceremony first.
- * One query; rows come back as light arrays, never WP_Post loops per entry.
+ * The Oscar record of a film or a person, oldest ceremony first.
+ *
+ * The Oscars Ledger answers by the IMDb number of the post, so this page and
+ * the Oscars page of the same film or person tell the same record. The
+ * ledger_entry posts are a copy from the last import: they know no later
+ * correction and only the first nominee of an award, so no page reads them.
+ *
+ * @param int    $post_id Film or talent record.
+ * @param string $entity  What the plugin calls it: 'title' or 'name'.
+ * @return array<int,array{category:string,ceremony:int,year:string,won:bool,official:bool,links:string[]}>
+ *         `links`: the IMDb numbers of the nominees of a film, or of the films of a person.
+ */
+function lunara_entity_oscar_record( $post_id, $entity ) {
+    $reader = function_exists( 'lunara_oscars_reader' ) ? lunara_oscars_reader() : null;
+    if ( ! $reader || ! method_exists( $reader, 'get_entity_rows' ) ) {
+        return array();
+    }
+    $id     = strtolower( trim( (string) get_post_meta( $post_id, '_lunara_entity_id', true ) ) );
+    $names  = is_callable( array( 'AAT_Read_API', 'category_name' ) );
+    $counts = is_callable( array( 'AAT_Read_API', 'is_nomination' ) );
+    $record = array();
+    foreach ( (array) $reader->get_entity_rows( $entity, $id ) as $row ) {
+        $ceremony = (int) ( $row['ceremony'] ?? 0 );
+        $category = (string) ( $row['canonical_category'] ?? '' );
+        preg_match_all( 'title' === $entity ? '/\bnm\d+/' : '/\btt\d+/', strtolower( (string) ( $row[ 'title' === $entity ? 'nominee_ids' : 'film_id' ] ?? '' ) ), $links );
+        $record[] = array(
+            'category' => $names ? AAT_Read_API::category_name( $category, $ceremony ) : $category,
+            'ceremony' => $ceremony,
+            'year'     => (string) ( $row['year'] ?? '' ),
+            'won'      => ! empty( $row['winner'] ),
+            'official' => ! $counts || AAT_Read_API::is_nomination( $row ),
+            'links'    => array_values( array_unique( $links[0] ) ),
+        );
+    }
+    usort(
+        $record,
+        static function ( $a, $b ) {
+            return array( $a['ceremony'], $a['won'], $a['category'] ) <=> array( $b['ceremony'], $b['won'], $b['category'] );
+        }
+    );
+    return $record;
+}
+
+/**
+ * All awards of a film, oldest ceremony first.
  */
 function lunara_entity_movie_awards( $movie_id ) {
-    global $wpdb;
-    $rows = $wpdb->get_results(
-        $wpdb->prepare(
-            "SELECT p.ID AS entry_id,
-                    MAX(CASE WHEN pm.meta_key = 'category' THEN pm.meta_value END)        AS category,
-                    MAX(CASE WHEN pm.meta_key = 'ceremony_number' THEN pm.meta_value END) AS ceremony,
-                    MAX(CASE WHEN pm.meta_key = 'ceremony_year' THEN pm.meta_value END)   AS year,
-                    MAX(CASE WHEN pm.meta_key = 'won' THEN pm.meta_value END)             AS won,
-                    MAX(CASE WHEN pm.meta_key = 'person' THEN pm.meta_value END)          AS person_id
-             FROM {$wpdb->posts} p
-             INNER JOIN {$wpdb->postmeta} link ON link.post_id = p.ID AND link.meta_key = 'movie' AND link.meta_value = %s
-             LEFT JOIN {$wpdb->postmeta} pm ON pm.post_id = p.ID AND pm.meta_key IN ('category','ceremony_number','ceremony_year','won','person')
-             WHERE p.post_type = 'ledger_entry' AND p.post_status != 'trash'
-             GROUP BY p.ID
-             ORDER BY CAST(MAX(CASE WHEN pm.meta_key = 'ceremony_number' THEN pm.meta_value END) AS UNSIGNED) ASC,
-                      CAST(MAX(CASE WHEN pm.meta_key = 'won' THEN pm.meta_value END) AS UNSIGNED) ASC,
-                      MAX(CASE WHEN pm.meta_key = 'category' THEN pm.meta_value END) ASC",
-            (string) $movie_id
-        ),
-        ARRAY_A
-    );
-    return is_array( $rows ) ? $rows : array();
+    return lunara_entity_oscar_record( $movie_id, 'title' );
 }
 
 /**
- * All ledger entries for a person, oldest first.
+ * All awards of a person, oldest first.
  */
 function lunara_entity_person_awards( $person_id ) {
-    global $wpdb;
-    $rows = $wpdb->get_results(
-        $wpdb->prepare(
-            "SELECT p.ID AS entry_id,
-                    MAX(CASE WHEN pm.meta_key = 'category' THEN pm.meta_value END)        AS category,
-                    MAX(CASE WHEN pm.meta_key = 'ceremony_number' THEN pm.meta_value END) AS ceremony,
-                    MAX(CASE WHEN pm.meta_key = 'ceremony_year' THEN pm.meta_value END)   AS year,
-                    MAX(CASE WHEN pm.meta_key = 'won' THEN pm.meta_value END)             AS won,
-                    MAX(CASE WHEN pm.meta_key = 'movie' THEN pm.meta_value END)           AS movie_id
-             FROM {$wpdb->posts} p
-             INNER JOIN {$wpdb->postmeta} link ON link.post_id = p.ID AND link.meta_key = 'person' AND link.meta_value = %s
-             LEFT JOIN {$wpdb->postmeta} pm ON pm.post_id = p.ID AND pm.meta_key IN ('category','ceremony_number','ceremony_year','won','movie')
-             WHERE p.post_type = 'ledger_entry' AND p.post_status != 'trash'
-             GROUP BY p.ID
-             ORDER BY CAST(MAX(CASE WHEN pm.meta_key = 'ceremony_number' THEN pm.meta_value END) AS UNSIGNED) ASC,
-                      CAST(MAX(CASE WHEN pm.meta_key = 'won' THEN pm.meta_value END) AS UNSIGNED) ASC,
-                      MAX(CASE WHEN pm.meta_key = 'category' THEN pm.meta_value END) ASC",
-            (string) $person_id
-        ),
-        ARRAY_A
-    );
-    return is_array( $rows ) ? $rows : array();
+    return lunara_entity_oscar_record( $person_id, 'name' );
 }
 
 /**
- * Wins / nominations tally out of a ledger row set.
+ * The published film or talent records with these IMDb numbers, in one query.
+ *
+ * @param string[] $ids       IMDb numbers.
+ * @param string   $post_type 'movie' or 'person'.
+ * @return array<string,int> IMDb number => post ID.
+ */
+function lunara_entity_posts_by_ledger_id( $ids, $post_type ) {
+    global $wpdb;
+    $ids = array_values( array_unique( (array) $ids ) );
+    if ( empty( $ids ) ) {
+        return array();
+    }
+    $found = $wpdb->get_results(
+        $wpdb->prepare(
+            "SELECT pm.meta_value AS ledger_id, p.ID AS post_id
+             FROM {$wpdb->postmeta} pm
+             INNER JOIN {$wpdb->posts} p ON p.ID = pm.post_id
+             WHERE pm.meta_key = '_lunara_entity_id' AND pm.meta_value IN (" . implode( ',', array_fill( 0, count( $ids ), '%s' ) ) . ")
+               AND p.post_type = %s AND p.post_status = 'publish'
+             ORDER BY p.ID DESC",
+            array_merge( $ids, array( $post_type ) )
+        ),
+        ARRAY_A
+    );
+    $posts = array_map( 'intval', array_column( (array) $found, 'post_id', 'ledger_id' ) );
+    if ( $posts && function_exists( '_prime_post_caches' ) ) {
+        _prime_post_caches( array_values( $posts ), false, false );
+    }
+    return $posts;
+}
+
+/**
+ * Wins / nominations tally out of an Oscar record. A name that was never an
+ * official nominee stands in the record, and no number holds it.
  */
 function lunara_entity_award_tally( $rows ) {
-    $wins = 0;
-    foreach ( (array) $rows as $row ) {
-        if ( ! empty( $row['won'] ) ) {
-            $wins++;
+    $rows = array_filter(
+        (array) $rows,
+        static function ( $row ) {
+            return $row['official'] ?? true;
         }
-    }
+    );
     return array(
-        'wins'        => $wins,
-        'nominations' => count( (array) $rows ),
+        'wins'        => count( array_filter( array_column( $rows, 'won' ) ) ),
+        'nominations' => count( $rows ),
     );
 }
 
@@ -294,6 +329,7 @@ function lunara_entity_render_award_history( $rows, $context = 'movie' ) {
         return '';
     }
     $tally = lunara_entity_award_tally( $rows );
+    $pages = lunara_entity_posts_by_ledger_id( array_merge( array(), ...array_column( $rows, 'links' ) ), 'movie' === $context ? 'person' : 'movie' );
     ob_start();
     ?>
     <section class="lunara-entity-awards" aria-label="<?php esc_attr_e( 'Academy Award record', 'lunara-film' ); ?>">
@@ -311,20 +347,16 @@ function lunara_entity_render_award_history( $rows, $context = 'movie' ) {
                 // The Academy's own year label, verbatim: a split season such
                 // as 1932/33 is never flattened to its start year.
                 $year  = trim( (string) ( $row['year'] ?? '' ) );
-                $other = 0;
-                if ( 'movie' === $context && ! empty( $row['person_id'] ) ) {
-                    $other = (int) $row['person_id'];
-                } elseif ( 'person' === $context && ! empty( $row['movie_id'] ) ) {
-                    $other = (int) $row['movie_id'];
-                }
+                $state = $won ? __( 'WINNER', 'lunara-film' ) : ( $row['official'] ?? true ? __( 'Nominee', 'lunara-film' ) : __( 'Not official', 'lunara-film' ) );
+                $links = array_filter( array_map( static fn( $id ) => $pages[ $id ] ?? 0, $row['links'] ?? array() ) );
                 ?>
                 <li class="lunara-entity-award<?php echo $won ? ' is-win' : ''; ?>">
                     <span class="lunara-entity-award-year"><?php echo preg_match( '/^\d{4}(\/\d{2})?$/', $year ) ? esc_html( $year ) : '&mdash;'; ?></span>
                     <span class="lunara-entity-award-cat"><?php echo esc_html( (string) $row['category'] ); ?></span>
-                    <?php if ( $other && 'publish' === get_post_status( $other ) ) : ?>
-                        <a class="lunara-entity-award-link" href="<?php echo esc_url( get_permalink( $other ) ); ?>"><?php echo esc_html( get_the_title( $other ) ); ?></a>
-                    <?php endif; ?>
-                    <span class="lunara-entity-award-state"><?php echo $won ? esc_html__( 'WINNER', 'lunara-film' ) : esc_html__( 'Nominee', 'lunara-film' ); ?></span>
+                    <?php foreach ( $links as $page ) : ?>
+                        <a class="lunara-entity-award-link" href="<?php echo esc_url( get_permalink( $page ) ); ?>"><?php echo esc_html( get_the_title( $page ) ); ?></a>
+                    <?php endforeach; ?>
+                    <span class="lunara-entity-award-state"><?php echo esc_html( $state ); ?></span>
                 </li>
             <?php endforeach; ?>
         </ul>
@@ -551,7 +583,7 @@ function lunara_entity_schema_id( $post_id, $fragment ) {
 
 /**
  * Machine-readable award record (Design Spec §16 GEO): one plain string per
- * ledger row — "Won — Best Picture (93rd Academy Awards, 2021)" — so AI
+ * official ledger row — "Won — Best Picture (93rd Academy Awards, 2021)" — so AI
  * retrieval and rich results can quote the record without parsing HTML.
  *
  * @param array $rows Award rows (category / ceremony / year / won).
@@ -561,7 +593,7 @@ function lunara_entity_award_schema_strings( $rows ) {
     $strings = array();
     foreach ( (array) $rows as $row ) {
         $category = trim( (string) ( $row['category'] ?? '' ) );
-        if ( '' === $category ) {
+        if ( '' === $category || ! ( $row['official'] ?? true ) ) {
             continue;
         }
         $ceremony = (int) ( $row['ceremony'] ?? 0 );

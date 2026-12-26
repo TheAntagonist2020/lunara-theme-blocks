@@ -456,6 +456,7 @@ same( $plan( $status( 'journal', 'draft', 'auto-draft' ) ), false, 'A draft plan
 same( $plan( $status( 'page', 'publish', 'publish' ) ), false, 'A page plans nothing' );
 same( $plan( static fn() => lunara_live_names_on_delete( 201, get_post( 201 ) ) ), 60, 'An article that is deleted at once' );
 same( $plan( static function () { foreach ( $GLOBALS['town']['filters'][ LUNARA_REVIEW_WALL_EVENT ] as $callback ) { if ( 'lunara_live_names_after_others' === $callback ) { $callback(); } } } ), 60, 'The build of the Wall plans this one' );
+same( $plan( static function () { foreach ( $GLOBALS['town']['filters']['aat_reporting_tables_rebuilt'] ?? array() as $callback ) { $callback(); } } ), 60, 'A new count of the Oscars plans this one, so no card keeps an old number' );
 same( $plan( 'town_map' ), 60, 'A new film map plans it as well' );
 unset( $GLOBALS['town']['options'][ LUNARA_CONNECT_FILMS_OPTION ] );
 same( $plan( 'town_map' ), 60, 'And so does the first one' );
