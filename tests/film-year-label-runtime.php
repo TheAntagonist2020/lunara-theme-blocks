@@ -61,13 +61,12 @@ function maybe_unserialize( $value ) { return $value; }
 function get_post_type_archive_link( $type ) { return 'https://example.test/film/'; }
 function wp_json_encode( $data, $flags = 0 ) { return json_encode( $data, $flags ); }
 
-class wpdb {
-	public $posts    = 'wp_posts';
-	public $postmeta = 'wp_postmeta';
-	public function prepare( $query, ...$args ) { return $query; }
-	public function get_results( $sql, $output = null ) { return $GLOBALS['lunara_test_awards']; }
+/** The Oscars Ledger: its rows carry the year label of the Academy. */
+function lunara_oscars_reader() {
+	return new class() {
+		public function get_entity_rows( $entity, $id ) { return 'title' === $entity && 'tt0023876' === $id ? $GLOBALS['lunara_test_awards'] : array(); }
+	};
 }
-$GLOBALS['wpdb'] = new wpdb();
 
 require dirname( __DIR__ ) . '/inc/entity-surfaces.php';
 require dirname( __DIR__ ) . '/inc/debrief-resolver.php';
@@ -111,7 +110,7 @@ $movie_graph = static function ( $release_year ) {
 };
 
 $GLOBALS['lunara_test_awards'] = array(
-	array( 'entry_id' => 1, 'category' => 'OUTSTANDING PRODUCTION', 'ceremony' => '6', 'year' => '1932/33', 'won' => '1', 'person_id' => '' ),
+	array( 'canonical_category' => 'BEST PICTURE', 'ceremony' => '6', 'year' => '1932/33', 'winner' => '1', 'film_id' => 'tt0023876', 'nominee_ids' => '' ),
 );
 
 $movie = $movie_graph( '2025' );

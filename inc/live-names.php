@@ -35,8 +35,8 @@ const LUNARA_LIVE_NAMES_OPTION = 'lunara_live_names';
 const LUNARA_LIVE_NAMES_INDEX  = 'lunara_live_names_index';
 const LUNARA_LIVE_NAMES_EVENT  = 'lunara_live_names_build';
 
-/** Raise this when the list, or the index, changes shape: both are then built again. */
-const LUNARA_LIVE_NAMES_FORMAT = 1;
+/** Raise this when the list, or the index, changes shape or holds an old number: both are then built again. */
+const LUNARA_LIVE_NAMES_FORMAT = 2;
 
 /** The texts that are read and marked. */
 const LUNARA_LIVE_NAMES_TYPES = array( 'review', 'journal', 'post' );
@@ -806,13 +806,14 @@ function lunara_live_names_schedule( $delay = MINUTE_IN_SECONDS ) {
 	}
 }
 
-/** The Wall is built after a review or its poster changes, and the film map knows films without a review. Both plan this build too. */
+/** The Wall is built after a review or its poster changes, the film map knows films without a review, and the Oscars Ledger counts its awards again after a correction. All of them plan this build too. */
 function lunara_live_names_after_others() {
 	lunara_live_names_schedule();
 }
 add_action( LUNARA_REVIEW_WALL_EVENT, 'lunara_live_names_after_others', 20 );
 add_action( 'add_option_' . LUNARA_CONNECT_FILMS_OPTION, 'lunara_live_names_after_others' );
 add_action( 'update_option_' . LUNARA_CONNECT_FILMS_OPTION, 'lunara_live_names_after_others' );
+add_action( 'aat_reporting_tables_rebuilt', 'lunara_live_names_after_others' );
 
 /** A piece is published, changed or taken down. */
 function lunara_live_names_on_status( $new_status, $old_status, $post ) {
