@@ -1694,6 +1694,53 @@ body.home .lunara-home-masthead.lunara-home-doors .lunara-home-cinema-stage .lun
 	object-position: var(--lunara-hero-focus, 50% 4%) !important;
 }
 
+/* The lead picture in the light (5.17.1). A computer shows it on the right, and only its left edge goes dark
+ * below the words. A phone shows it free above the words, and only its lower edge goes dark. The words start
+ * where each section below starts. */
+body.home .lunara-home-cinema-stage.is-streamlined-stage .lunara-home-front-desk-lead-link {
+	background: none !important;
+}
+
+body.home .lunara-home-cinema-stage.is-streamlined-stage :is(.lunara-home-front-desk-grid, .lunara-home-front-desk-text) {
+	width: 100% !important;
+	max-width: none !important;
+}
+
+body.home .lunara-home-cinema-stage.is-streamlined-stage .lunara-home-front-desk-text {
+	padding-inline: max(18px, 4vw) !important;
+}
+
+body.home .lunara-home-cinema-stage.is-streamlined-stage .lunara-home-front-desk-frame {
+	left: 24% !important;
+	width: 76% !important;
+}
+
+body.home .lunara-home-cinema-stage.is-streamlined-stage .lunara-home-front-desk-frame::after {
+	background:
+		linear-gradient(90deg, var(--lunara-theater, #050b12), rgba(5, 11, 18, 0.86) 11%, rgba(5, 11, 18, 0.5) 31%, rgba(5, 11, 18, 0.14) 45%, rgba(5, 11, 18, 0) 58%),
+		linear-gradient(180deg, rgba(5, 11, 18, 0.25), rgba(5, 11, 18, 0) 18%, rgba(5, 11, 18, 0) 58%, rgba(5, 11, 18, 0.55) 84%, var(--lunara-theater, #050b12)) !important;
+}
+
+@media (max-width: 820px) {
+	body.home .lunara-home-cinema-stage.is-streamlined-stage .lunara-home-front-desk-frame {
+		position: relative !important;
+		left: 0 !important;
+		width: 100% !important;
+		height: max(210px, min(75vw, calc(var(--lunara-hero-screen, 66) * 0.64vh))) !important;
+		height: max(210px, min(75vw, calc(var(--lunara-hero-screen, 66) * 0.64svh))) !important;
+	}
+
+	body.home .lunara-home-cinema-stage.is-streamlined-stage .lunara-home-front-desk-frame::after {
+		background: linear-gradient(180deg, rgba(5, 11, 18, 0) 50%, rgba(5, 11, 18, 0.8) 86%, var(--lunara-theater, #050b12)) !important;
+	}
+
+	/* The label stands on the lower edge of the picture. */
+	body.home .lunara-home-cinema-stage.is-streamlined-stage .has-image .lunara-home-front-desk-text {
+		margin-top: -62px !important;
+		padding-top: 0 !important;
+	}
+}
+
 /* A large screen gets words that fit the size of the picture. */
 @media (min-width: 2000px) {
 	body.home .lunara-home-cinema-stage.is-streamlined-stage .lunara-home-front-desk-film {

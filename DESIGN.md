@@ -90,6 +90,13 @@ and links to the owning Review editor. This does not alter pairing content.
   slates, tabs, and filter pills never fill with solid gold over gold text:
   active and hover states illuminate deep slate (`#132438`) with a gold top or
   border indicator and crisp white text (`>= 7:1` contrast).
+- The lead picture of Home stands in the light (5.17.1). The logo and the story
+  reel are off by default, and then no shade lies over the whole picture. A
+  phone shows it free above the words, with the label on its lower edge. A
+  computer shows it in the right 76% of the stage, and only its left edge goes
+  dark below the words. The words start at the 4vw gutter of the sections below,
+  end before the middle of the picture, and stay legible on a white one (`>= 3:1`
+  for the headline, `>= 4.5:1` for the rest).
 - The Journal archive, the Reviews archive, and the Oscars portal each carry
   the same three-pillar desk under the masthead: Journal, Reviews, Oscars.
   The pillar the visitor is reading is the lead: display type at headline

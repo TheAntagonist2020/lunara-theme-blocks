@@ -1029,7 +1029,8 @@ if ( ! function_exists( 'lunara_image_sizes_for' ) ) {
             // 5.13.1: the posters below a review. They slide up to 899px, then five share the width.
             'related-grid'         => '(max-width: 460px) max(148px, 41vw), (max-width: 899px) 190px, 18vw',
             'front-desk-companion' => '(max-width: 820px) calc(100vw - 64px), (max-width: 1100px) 440px, (max-width: 1280px) 340px, 420px',
-            'front-desk-lead'      => '100vw',
+            // 5.17.1: a 16:9 picture that covers its frame: 100vw by min(75vw, 42svh) to 820px, 76vw by two thirds of the screen above.
+            'front-desk-lead'      => '(max-width: 820px) max(100vw, min(134vw, 75vh)), max(76vw, min(118vh, 100vw))',
             // Edge-to-edge 3-pillar marquee strip: 100vw to 640px, 2-up to 820px, 3-up above,
             // floored at the 16:9 cover width of the door height.
             'front-door'           => '(max-width: 640px) 100vw, (max-width: 820px) max(calc((100vw - 1px) / 2), 392px), max(calc((100vw - 2px) / 3), 427px)',
