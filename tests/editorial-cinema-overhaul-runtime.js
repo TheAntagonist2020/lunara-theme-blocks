@@ -231,36 +231,9 @@ function contrastEvaluatorScript() {
 			.replace(/src="https?:[^"]*"/g, `src="${svgData(1600, 900)}"`);
 		const journalHtml = JSON.parse(php('journal-headlines-runtime.php', ['--fixture'])).pages['/'][1].match(/<section class="lunara-headlines is-home[\s\S]*?<\/section>/)[0].replace(/src="(?:https?:|\/)[^"]*"/g, `src="${svgData(1200, 750)}"`).replace(/\ssrcset="[^"]*"/g, '');
 		const debriefHtml = php('home-stills-that-rhyme-runtime.php', ['--fixture']).replace(/src="https?:[^"]*"/g, `src="${svgData(600, 900)}"`).replace(/\ssrcset="[^"]*"/g, '');
-		const matchupBlockHtml = `
-			<div class="lunara-home-ledger-matchup" data-lunara-ledger-matchup>
-				<div class="lunara-home-ledger-matchup-head">
-					<span class="lunara-home-ledger-matchup-kicker">Head-to-Head Oscar Matchup</span>
-					<div class="lunara-home-ledger-matchup-tabs" role="group" aria-label="Choose an Oscar matchup">
-						<a class="lunara-home-ledger-matchup-tab is-active" href="https://example.test/oscars/explore/" data-lunara-matchup-entities="nm0000229,nm0000217" aria-current="true">Spielberg vs. Scorsese</a>
-						<a class="lunara-home-ledger-matchup-tab" href="https://example.test/oscars/explore/" data-lunara-matchup-entities="nm0000031,nm0000658">Hepburn vs. Streep</a>
-						<a class="lunara-home-ledger-matchup-tab" href="https://example.test/oscars/explore/" data-lunara-matchup-entities="tt0120338,tt0042192">Titanic vs. All About Eve</a>
-					</div>
-				</div>
-				<div class="lunara-home-ledger-matchup-stage" data-lunara-matchup-stage>
-					<div class="lunara-home-ledger-contender is-left" data-contender="left">
-						<strong class="lunara-home-ledger-contender-name" data-contender-name>Steven Spielberg</strong>
-						<span class="lunara-home-ledger-contender-stats" data-contender-stats>3 wins · 23 nominations</span>
-						<span class="lunara-home-ledger-contender-track" aria-hidden="true"><span class="lunara-home-ledger-contender-bar" data-contender-bar style="transform:scaleX(1.000);"></span></span>
-					</div>
-					<div class="lunara-home-ledger-contender is-right" data-contender="right">
-						<strong class="lunara-home-ledger-contender-name" data-contender-name>Martin Scorsese</strong>
-						<span class="lunara-home-ledger-contender-stats" data-contender-stats>1 win · 16 nominations</span>
-						<span class="lunara-home-ledger-contender-track" aria-hidden="true"><span class="lunara-home-ledger-contender-bar" data-contender-bar style="transform:scaleX(0.696);"></span></span>
-					</div>
-				</div>
-				<div class="lunara-home-ledger-matchup-foot">
-					<a class="lunara-home-ledger-matchup-cta" href="https://example.test/oscars/explore/" data-lunara-matchup-link>Compare full record in Explorer <span aria-hidden="true">&rarr;</span></a>
-				</div>
-			</div>`;
-		const ledgerHtml = php('home-ledger-band-runtime.php', ['--fixture'])
+		const ledgerHtml = php('home-ledger-band-runtime.php', ['--pairs-fixture'])
 			.replace(/src="https?:[^"]*"/g, `src="${svgData(342, 513)}"`)
-			.replace(/\ssrcset="[^"]*"/g, '')
-			.replace(/<\/div>\s*<\/section>\s*$/, `${matchupBlockHtml}</div></section>`);
+			.replace(/\ssrcset="[^"]*"/g, '');
 		const runningHtml = php('home-running-order-runtime.php', ['--fixture']).replace(/src="https?:[^"]*"/g, `src="${svgData(342, 513)}"`).replace(/\ssrcset="[^"]*"/g, '');
 		const coverHeaderHtml = headerFixture.cover_html
 			.replace(/\ssrcset="[^"]*"/g, '')
@@ -274,14 +247,20 @@ function contrastEvaluatorScript() {
 			contentType: 'application/json',
 			body: JSON.stringify({ films: [{ title: 'Anora (2024)', subtitle: '5 wins · 6 nominations', url: 'https://example.test/oscars/title/tt28607951/' }] }),
 		}));
-		await homePage.route('**/wp-json/lunara-ledger/v1/compare**', route => route.fulfill({
-			contentType: 'application/json',
-			body: JSON.stringify({
-				left: { name: 'Katharine Hepburn', wins: 4, nominations: 12 },
-				right: { name: 'Meryl Streep', wins: 3, nominations: 21 },
-				explore_url: 'https://example.test/oscars/explore/?entities=nm0000031,nm0000658',
-			}),
-		}));
+		const ledgerCards = {
+			tt0120338: { name: 'Titanic', wins: 11, nominations: 14 },
+			tt0052618: { name: 'Ben-Hur', wins: 11, nominations: 12 },
+			nm0000658: { name: 'Meryl Streep', wins: 3, nominations: 21 },
+			nm0000031: { name: 'Katharine Hepburn', wins: 4, nominations: 12 },
+			tt15398776: { name: 'Oppenheimer', wins: 7, nominations: 13 },
+			tt6710474: { name: 'Everything Everywhere All at Once', wins: 7, nominations: 11 },
+		};
+		// The comparison refuses everything that is not two IMDb numbers, as the Oscars plugin does.
+		await homePage.route('**/wp-json/lunara-ledger/v1/compare**', route => {
+			const [left, right, ...more] = new URL(route.request().url()).searchParams.get('entities').split(',').map(id => ledgerCards[id]);
+			const known = left && right && !more.length;
+			return route.fulfill({ status: known ? 200 : 400, contentType: 'application/json', body: JSON.stringify(known ? { available: true, entities: [left, right], left, right } : { code: 'aat_invalid_param' }) });
+		});
 
 		await homePage.setContent(`<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><style>*,*::before,*::after{box-sizing:border-box}body{margin:0;background:#0a1520}${homeCssStack}</style>${headerFixture.css}</head><body class="home lunara-home-cover lunara-header-takeover lunara-header-cover">${coverHeaderHtml}<main id="main"><div id="primary" class="site-main lunara-front-page">${mastheadHtml}${journalHtml}${debriefHtml}${ledgerHtml}${runningHtml}</div></main><script>${lifecycleJs}</script><script>${dynamicsJs}</script></body></html>`, { waitUntil: 'load' });
 
@@ -354,14 +333,12 @@ function contrastEvaluatorScript() {
 
 		const matchupTabs = homePage.locator('[data-lunara-matchup-entities]');
 		check(await matchupTabs.count() === 3, 'Head-to-Head duel switcher renders 3 curated Oscar rivalries');
-		const firstContender = await homePage.locator('[data-contender-name]').first().textContent();
-		await matchupTabs.nth(1).click();
-		await homePage.waitForFunction(() => {
-			const el = document.querySelector('[data-contender-name]');
-			return el && el.textContent.includes('Katharine Hepburn');
-		}, null, { timeout: 3000 });
-		const secondContender = await homePage.locator('[data-contender-name]').first().textContent();
-		check(secondContender !== firstContender && secondContender.includes('Katharine Hepburn'), 'Clicking Head-to-Head rivalry tab updates contenders via REST compare');
+		for (const [index, label, contenders] of [[1, 'Acting Legends', 'Meryl Streep / Katharine Hepburn'], [2, 'Modern Sweeps', 'Oppenheimer / Everything Everywhere All at Once'], [0, '11-Win Record Holders', 'Titanic / Ben-Hur']]) {
+			await matchupTabs.nth(index).click();
+			const shown = await homePage.waitForFunction(expected => [...document.querySelectorAll('[data-contender-name]')].map(el => el.textContent).join(' / ') === expected, contenders, { timeout: 3000 }).then(() => true, () => false);
+			const current = await homePage.locator('.lunara-home-ledger-matchup-tab[aria-current="true"]').allTextContents();
+			check(shown && current.join() === label, `A click on "${label}" loads its comparison`, { current, stage: await homePage.locator('[data-contender-name]').allTextContents() });
+		}
 
 		check(homeErrors.length === 0, 'Zero pageerrors on Homepage', homeErrors);
 		await homeCtx.close();

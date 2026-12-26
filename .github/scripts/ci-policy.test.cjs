@@ -38,9 +38,9 @@ function repository(t) {
 
 const push = (before, after) => ({ before, after });
 const pr = (base, head) => ({ pull_request: { base: { sha: base }, head: { sha: head } } });
-const results = (docsOnly, checks, browser, scope = 'success', tested = 'false') => ({
+const results = (docsOnly, checks, browser, scope = 'success', tested = 'false', safari = browser) => ({
   scope: { result: scope, outputs: { docs_only: docsOnly, tested } },
-  checks: { result: checks }, browser: { result: browser },
+  checks: { result: checks }, browser: { result: browser }, safari: { result: safari },
 });
 
 test('only explicit documentation locations qualify', () => {
@@ -131,6 +131,10 @@ test('required gate accepts only verified skips or complete full-suite success',
       }
     }
   }
+  for (const safari of ['failure', 'cancelled', 'skipped', undefined]) {
+    assert.throws(() => requireSuccess({ ...results('false', 'success', 'success'), safari: { result: safari } }), /safari/);
+  }
+  assert.throws(() => requireSuccess(results('true', 'skipped', 'skipped', 'success', 'false', 'success')), /safari/);
   for (const scope of ['failure', 'cancelled', 'skipped', undefined]) {
     const needs = results('true', 'skipped', 'skipped');
     needs.scope.result = scope;

@@ -26,7 +26,7 @@ const LUNARA_STORIES_BUILT  = 'lunara_journal_stories_built'; // Small, because 
 const LUNARA_STORIES_EVENT  = 'lunara_journal_stories_build';
 
 /** Raise this when the stored stories, or the way to find them, change: they are then found again. */
-const LUNARA_STORIES_FORMAT = 1;
+const LUNARA_STORIES_FORMAT = 2;
 
 /** The most parts of one story on a page. */
 const LUNARA_STORIES_MOST = 8;
@@ -78,12 +78,17 @@ function lunara_stories_build() {
 	$before   = get_option( LUNARA_STORIES_OPTION );
 	$after    = array( 'format' => LUNARA_STORIES_FORMAT ) + lunara_stories_find( $articles, lunara_review_wall_rows(), $list );
 	$looks    = array();
+	$shown    = array(); // Article => the film or the person on a picture that nobody chose for it.
 
 	$after['pictures'] = array();
 	foreach ( $articles as $post ) {
-		$picture = lunara_headline_upload( $post->ID ) ? null : lunara_stories_find_picture( $post, $after['names'][ $post->ID ] ?? array(), $list['faces'] ?? array() );
+		$named   = $after['names'][ $post->ID ] ?? array();
+		$picture = lunara_headline_upload( $post->ID ) ? null : lunara_stories_find_picture( $post, $named, $list['faces'] ?? array() );
 		if ( $picture ) {
 			$after['pictures'][ $post->ID ] = $picture;
+			if ( 'text' !== $picture[4] ) {
+				$shown[ $post->ID ] = $named;
+			}
 		}
 	}
 	unset( $after['names'] );
@@ -96,7 +101,7 @@ function lunara_stories_build() {
 		$looks[ $post->ID ] = lunara_headline_picture( lunara_headline( $post ), 1, false );
 	}
 	foreach ( $after['stories'] as $slug => $story ) {
-		$after['stories'][ $slug ][3] = lunara_stories_face( array_merge( $story[1], $story[2] ), $looks );
+		$after['stories'][ $slug ][3] = lunara_stories_face( $story, $looks, isset( $list['people'][ $story[0] ] ) ? $shown : array() );
 	}
 	list( $folder ) = lunara_stories_folder();
 	$written        = '' !== $folder && wp_mkdir_p( $folder ) ? lunara_live_names_write( $folder, 'headlines', $looks ) : '';
@@ -107,14 +112,28 @@ function lunara_stories_build() {
 }
 add_action( LUNARA_STORIES_EVENT, 'lunara_stories_build' );
 
-/** @return int The part of a story whose picture stands for all of it: the newest one that has a picture. */
-function lunara_stories_face( $ids, $looks ) {
-	foreach ( $ids as $id ) {
+/**
+ * The part of a story whose picture stands for all of it: the newest one that has a picture. Beside the name of a person
+ * the portrait of somebody else would be wrong, and so would a still of a film that is not theirs.
+ *
+ * @param array{0:string,1:int[],2:int[]}                  $story Name, articles, reviews.
+ * @param array<int,string>                                $looks The picture of each part, or its first words.
+ * @param array<int,array{0:string,1:int|string,2:string}> $shown For a person: what the pictures show that nobody chose.
+ * @return int 0 when every part shows somebody else.
+ */
+function lunara_stories_face( $story, $looks, $shown ) {
+	$words = 0;
+	foreach ( array_merge( $story[1], $story[2] ) as $id ) {
+		list( $kind, $which, $name ) = $shown[ $id ] ?? array( '', 0, '' );
+		if ( ( 'face' === $kind && $name !== $story[0] ) || ( 'film' === $kind && ! in_array( $which, $story[2], true ) ) ) {
+			continue;
+		}
 		if ( false !== strpos( $looks[ $id ] ?? '', '<img' ) ) {
 			return $id;
 		}
+		$words = $words ? $words : $id;
 	}
-	return (int) $ids[0];
+	return $words;
 }
 
 /**
@@ -395,7 +414,7 @@ function lunara_stories_names( $here ) {
 	foreach ( lunara_stories_state()['stories'] ?? array() as $slug => list( $name, $articles, $reviews, $face ) ) {
 		$parts = count( $articles ) + count( $reviews );
 		if ( $parts >= LUNARA_STORIES_LONG && (string) $slug !== $here ) { // PHP makes a number of "1917".
-			$names[] = '<li><a href="' . esc_url( lunara_stories_url( $slug ) ) . '" data-look="' . (int) $face . '">' . esc_html( $name ) . ' <span>' . esc_html( number_format_i18n( $parts ) ) . '</span></a></li>';
+			$names[] = '<li><a href="' . esc_url( lunara_stories_url( $slug ) ) . '"' . ( $face ? ' data-look="' . (int) $face . '"' : '' ) . '>' . esc_html( $name ) . ' <span>' . esc_html( number_format_i18n( $parts ) ) . '</span></a></li>';
 		}
 	}
 	if ( ! $names ) {
@@ -451,12 +470,84 @@ function lunara_stories_document_title( $parts ) {
 }
 add_filter( 'document_title_parts', 'lunara_stories_document_title', 20 );
 
-/** A shared story keeps its address. */
-function lunara_stories_share_tags( $tags ) {
-	$slug = lunara_stories_asked();
-	return '' !== $slug && is_array( $tags ) ? array_merge( $tags, array( 'og:url' => lunara_stories_url( $slug ) ) ) : $tags;
+/**
+ * The picture that a message shows for the Journal page, for a story, and for an article without a picture of its own.
+ * The page has the newest wide one of its articles, a story the one that stands for it, and an article the one that
+ * opens it. An upright picture stands whole on black.
+ *
+ * @return array{src?:string,alt?:string} Empty without one, and on another page.
+ */
+function lunara_stories_share_picture() {
+	$posts = array();
+	if ( is_singular( 'journal' ) ) {
+		$posts = '' === lunara_get_journal_social_image_url( get_queried_object_id() ) ? array( get_queried_object() ) : array();
+	} elseif ( lunara_headlines_open_archive() ) {
+		$slug  = lunara_stories_asked();
+		$face  = lunara_stories_state()['stories'][ $slug ][3] ?? 0;
+		$posts = '' === $slug ? $GLOBALS['wp_query']->posts : array_filter( lunara_stories_parts( $slug ), static fn( $post ) => $post->ID === $face );
+	}
+	$upright = array();
+	foreach ( $posts as $post ) {
+		$art = lunara_headline_art( $post->ID );
+		$src = $art && ( ! $art['width'] || max( $art['width'], $art['height'] ) >= 800 ) ? lunara_image_cdn_crop_url( $art['src'], 1200, 630 ) : '';
+		if ( '' === $src ) {
+			continue;
+		}
+		$card = array( 'src' => $src, 'alt' => lunara_headline_words( get_the_title( $post ) ) );
+		if ( $art['ratio'] >= 1.2 ) {
+			return $card;
+		}
+		$upright = $upright ? $upright : array( 'src' => str_replace( 'resize=', 'lb=', $src ) ) + $card;
+	}
+	return $upright;
 }
-add_filter( 'jetpack_open_graph_tags', 'lunara_stories_share_tags', 20 );
+
+/** The Journal in a message: each page with that picture, and a story with its address and its newest part. */
+function lunara_stories_share_tags( $tags ) {
+	if ( ! is_array( $tags ) ) {
+		return $tags;
+	}
+	$slug    = lunara_stories_asked();
+	$picture = lunara_stories_share_picture();
+	if ( '' !== $slug ) {
+		$parts = lunara_stories_parts( $slug );
+		$last  = end( $parts );
+
+		$tags['og:url'] = lunara_stories_url( $slug );
+		/* translators: 1: number of articles, 2: day, 3: headline. */
+		$tags['og:description'] = sprintf( __( '%1$s parts, the newest on %2$s: %3$s', 'lunara-film' ), number_format_i18n( count( $parts ) ), get_the_date( lunara_headline_year( $last, 'F j', 'F j, Y' ), $last ), lunara_headline_words( get_the_title( $last ) ) );
+	}
+	if ( $picture || lunara_stories_share_lost( $tags['og:image'] ?? '' ) ) {
+		// Jetpack names the first picture of a text, and often a second time as `secure_url`.
+		$tags = array_diff_key( $tags, array_flip( array( 'og:image', 'og:image:secure_url', 'og:image:width', 'og:image:height', 'og:image:alt', 'twitter:image', 'twitter:image:alt' ) ) );
+	}
+	return ! $picture ? $tags : array_merge(
+		$tags,
+		array(
+			'og:image'          => $picture['src'],
+			'og:image:width'    => 1200,
+			'og:image:height'   => 630,
+			'og:image:alt'      => $picture['alt'],
+			'twitter:card'      => 'summary_large_image',
+			'twitter:image'     => $picture['src'],
+			'twitter:image:alt' => $picture['alt'],
+		)
+	);
+}
+add_filter( 'jetpack_open_graph_tags', 'lunara_stories_share_tags', 99 ); // The last word, also after the logo of the site.
+
+/** Whether an article names a picture in its text that is no longer in the library. A message shows the logo then. */
+function lunara_stories_share_lost( $src ) {
+	return is_string( $src ) && is_singular( 'journal' ) && '' === lunara_get_journal_social_image_url( get_queried_object_id() )
+		&& false !== strpos( $src, wp_parse_url( home_url(), PHP_URL_HOST ) . '/wp-content/uploads/' ) && ! lunara_image_upload_size( $src );
+}
+
+/** A search engine finds a story at its own address. Jetpack names /journal/ for every view of that page. */
+function lunara_stories_main_address( $url ) {
+	$slug = lunara_stories_asked();
+	return '' !== $slug ? lunara_stories_url( $slug ) : $url;
+}
+add_filter( 'jetpack_canonical_url', 'lunara_stories_main_address', 20 );
 
 /**
  * The end of an article: the story that it belongs to, and what to read next.

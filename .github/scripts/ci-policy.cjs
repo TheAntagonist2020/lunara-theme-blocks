@@ -60,13 +60,13 @@ function requireSuccess(needs) {
     throw new Error('CI scope output is missing or invalid.');
   }
   const expected = docsOnly === 'true' || tested === 'true' ? 'skipped' : 'success';
-  for (const job of ['checks', 'browser']) {
+  for (const job of ['checks', 'browser', 'safari']) {
     if (needs[job]?.result !== expected) throw new Error(`${job} must be ${expected} for this CI scope.`);
   }
   if (docsOnly === 'true') return 'Documentation-only CI passed; runtime checks intentionally skipped.';
   return tested === 'true'
     ? 'This exact tree already passed full CI on its pull request; runtime checks intentionally skipped.'
-    : 'Full CI passed, including every browser shard.';
+    : 'Full CI passed, including every browser and Safari shard.';
 }
 
 if (require.main === module) {
