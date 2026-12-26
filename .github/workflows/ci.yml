@@ -99,13 +99,6 @@ jobs:
             php "$t"
           done
 
-      # Every browser on an iPhone uses the engine of Safari, so the pages that a finger drives run in it too.
-      - name: Oscars front page, Review Wall, Connect two films, Live names, Draw your line, Name the film, the ballot, the Oscar predictions, the headlines of the Journal, the Debrief stage, the reviews below it, the notice about spoilers and the trailer in the engine of Safari
-        run: |
-          npm ci
-          npx playwright-core install --with-deps webkit
-          LUNARA_BROWSER_ENGINE=webkit node --test tests/oscars-portal-live-browser.js tests/review-wall-browser-runtime.js tests/connect-films-browser-runtime.js tests/live-names-browser-runtime.js tests/draw-line-browser-runtime.js tests/name-film-browser-runtime.js tests/ballot-browser-runtime.js tests/oscar-calls-browser-runtime.js tests/journal-headlines-browser-runtime.js tests/debrief-stage-browser-runtime.js tests/more-reviews-browser-runtime.js tests/spoiler-gate-browser-runtime.js tests/trailer-picture-browser-runtime.js
-
   browser:
     name: Browser tests (${{ matrix.shard }}/6)
     needs: scope
@@ -154,12 +147,60 @@ jobs:
           mapfile -t shard <<< "$list"
           node --test --test-concurrency=1 "${shard[@]}"
 
+  # Every browser on an iPhone uses the engine of Safari, so the pages that a finger drives run in it too: the
+  # Oscars front page, the Review Wall, Connect two films, Live names, Draw your line, Name the film, the ballot,
+  # the Oscar predictions, the headlines of the Journal, the Debrief stage, the reviews below it, the notice about
+  # spoilers and the trailer.
+  safari:
+    name: Safari tests (${{ matrix.shard }}/2)
+    needs: scope
+    if: needs.scope.outputs.docs_only != 'true' && needs.scope.outputs.tested != 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2]
+    steps:
+      - uses: actions/checkout@v5
+
+      # Browser fixtures render the real PHP components.
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          extensions: gd
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+
+      - name: Install test dependencies
+        run: |
+          npm ci
+          npx playwright-core install --with-deps webkit
+
+      - name: Browser behavior tests in the engine of Safari
+        env:
+          LUNARA_BROWSER_ENGINE: webkit
+          TEST_SHARD: ${{ matrix.shard }}/2
+        run: |
+          set -e
+          list=$(node .github/scripts/browser-shards.cjs shard "$TEST_SHARD" \
+            tests/oscars-portal-live-browser.js tests/review-wall-browser-runtime.js tests/connect-films-browser-runtime.js \
+            tests/live-names-browser-runtime.js tests/draw-line-browser-runtime.js tests/name-film-browser-runtime.js \
+            tests/ballot-browser-runtime.js tests/oscar-calls-browser-runtime.js tests/journal-headlines-browser-runtime.js \
+            tests/debrief-stage-browser-runtime.js tests/more-reviews-browser-runtime.js tests/spoiler-gate-browser-runtime.js \
+            tests/trailer-picture-browser-runtime.js)
+          test -n "$list"
+          mapfile -t shard <<< "$list"
+          node --test "${shard[@]}"
+
   # Always report the existing required check. Only a successful documentation
   # classification or a verified identical-tree result permits skipped runtime
   # jobs; failures/cancellation fail CI.
   ci:
     if: always()
-    needs: [scope, checks, browser]
+    needs: [scope, checks, browser, safari]
     runs-on: ubuntu-latest
     timeout-minutes: 2
     steps:
