@@ -257,10 +257,12 @@ return array(
 	30169 => array( '/leT6tupwfYea4T0zYBafP73gXj9.jpg', 1920, 1080, 'Do the Right Thing', 'film', array( .6, .4 ) ), // Spike Lee’s “Double Down” on Michael: A Masterclass in Creative Gymnastics
 	30159 => array( '/r57L2UBLPKcHdZQYg8tagv9XqK2.jpg', 3840, 2160, 'The Odyssey', 'other', array( .5, .45 ) ), // The new trailer for Christopher Nolan’s The Odyssey will premiere Monday on The Late Show with Stephen Colbert
 	30158 => array( '/7V2kemoqqMDLpeF84jW1BWcI1pI.jpg', 3840, 2160, 'Narnia: The Magician\'s Nephew', 'film', array( .42, .5 ) ), // Greta Gerwig Picks the Lock: Is Netflix’s Wardrobe Finally Swinging Open for Theaters?
+	29685 => array( '/9b4IBCeXkbTd1NVOreDSlXyEJJn.jpg', 3840, 2160, 'The Devil Wears Prada', 'film', array( .55, .35 ) ), // Streep Leveraged Prada Twice, Once in 2006, Once Last Week
 	29680 => array( '/kjSqCrnX5n2hsRvqYxtWDOdJg8P.jpg', 3840, 2160, 'The Girl with the Needle', 'film', array( .45, .5 ) ), // Strong Books von Horn’s English Debut, A 1938 Adaptation Escape Picture
 	29679 => array( '/e2oEEk8O0Ia1pU7OfNpsgToQj3.jpg', 1920, 1080, 'You Were Never Really Here', 'film', array( .5, .4 ) ), // Ramsay Calls It Her 2001, Phoenix Walks Into the Arctic
 	29620 => array( '/d8uIAcQLDHcMUYX0RZneCLl0DUG.jpg', 2834, 1594, 'The Devil Wears Prada 2', 'film', array( .4, .35 ) ), // The Prada Math Still Works
 	29602 => array( '/hiKmpZMGZsrkA3cdce8a7Dpos1j.jpg', 3840, 2160, 'Parasite', 'film', array( .42, .4 ) ), // Bong Goes Animated, Neon Goes Patient
+	29578 => array( '/4MCKNAc6AbWjEsM2h9Xc29owo4z.jpg', 3840, 2160, 'The Beekeeper', 'film', array( .55, .3 ) ), // Ayer and Statham Do the Math
 	29560 => array( '/zSkmzfFZAg1ly2nKUMB4G6cqmmq.jpg', 3840, 2160, 'Lee Cronin\'s The Mummy', 'film', array( .47, .4 ) ), // Cronin’s The Mummy Struggles for Identity
 	29559 => array( '/srgsydOqmy9oBGK6uBteJm7QqE.jpg', 3840, 2160, 'Parallel Tales', 'film', array( .5, .35 ) ), // Farhadi’s Parallel Tales Ahead of Cannes
 	29558 => array( '/v68cVspeNHIbSWKMubHAu5qRvF3.jpg', 1408, 792, 'Spaceballs: The New One', 'film', array( .47, .4 ) ), // Moranis Returns to Comedy’s Fold
@@ -284,6 +286,7 @@ return array(
 	29521 => array( '/wPnJX2EPLMtqUL7Rnk43KRfJOJ8.jpg', 1920, 1080, 'Crouching Tiger, Hidden Dragon', 'other', array( .62, .4 ) ), // Lubezki Out, Richards In — Lee’s Gamble Gets Sharper
 	29520 => array( '/qU3kOz3ml9LwnG1CRHG995b82g6.jpg', 3838, 2160, 'Artificial', 'film', array( .37, .4 ) ), // Guadagnino’s AI Play Screens Hot
 	29519 => array( '/dVsHY2PPAiFhhPD5x9pmOBZd8tB.jpg', 3676, 2068, 'Michael', 'film', array( .42, .4 ) ), // The Critic-Audience Gap Has Become the Story
+	29513 => array( '/ksndiPqPjUpS3fWeLNHAg2cFfd1.jpg', 1920, 1080, 'Lady Vengeance', 'film', array( .5, .5 ) ), // Park Chan-wook Gets His Western
 	29502 => array( '/wyIhlSbqBS7ZsDbCQwGhuNIDYyq.jpg', 3840, 2160, 'The Mummy', 'film', array( .45, .45 ) ), // Universal Reshuffles the Legacy Deck
 	29501 => array( '/1RCZdSxyx3Ho8V6KtcAr0fLwa4d.jpg', 3840, 2160, 'Fjord', 'film', array( .37, .35 ) ), // Stan Disappears Into Mungiu’s Romania
 	29500 => array( '/AeP1o1KeOufEVePgTPgBO7xncSZ.jpg', 3840, 2160, 'Mission: Impossible - Fallout', 'film', array( .5, .45 ) ), // McQuarrie Takes the Battlefield Bet

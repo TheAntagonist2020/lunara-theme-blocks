@@ -25,24 +25,35 @@ body.search .lunara-search-page .lunara-search-oscar-card {
 }
 
 .lunara-search-picture {
-	aspect-ratio: 16 / 9;
+	position: relative;
 	overflow: hidden;
 	background: #0b1420;
 }
 
-.lunara-search-picture img {
+/* The picture is never flatter than this. */
+.lunara-search-picture::before {
+	content: "";
 	display: block;
+	aspect-ratio: 16 / 9;
+}
+
+.has-poster > .lunara-search-picture::before {
+	aspect-ratio: 2 / 3;
+}
+
+.lunara-search-picture img {
+	position: absolute;
+	inset: 0;
 	width: 100%;
 	height: 100%;
 	object-position: calc(100% * var(--x, .5)) calc(100% * var(--y, .3));
 }
 
+/* Beside the words, it is as high as the card. */
 .lunara-search-page .has-poster {
 	grid-template-columns: 112px minmax(0, 1fr);
-}
-
-.has-poster > .lunara-search-picture {
-	aspect-ratio: 2 / 3;
+	align-content: stretch;
+	height: 100%;
 }
 
 .lunara-search-film {
@@ -55,6 +66,8 @@ body.search .lunara-search-page .lunara-search-oscar-card {
 @container lunara-search-card (min-width: 560px) {
 	.lunara-search-page .has-still {
 		grid-template-columns: min(46%, 480px) minmax(0, 1fr);
+		align-content: stretch;
+		height: 100%;
 	}
 }
 
@@ -87,12 +100,8 @@ body.search-results .lunara-search-page.site-main {
 		padding: 18px 0 0;
 	}
 
-	.lunara-search-page .has-still {
-		grid-template-columns: minmax(0, 9fr) minmax(0, 11fr);
-	}
-
-	.has-still > .lunara-search-picture {
-		aspect-ratio: 4 / 3;
+	.lunara-search-picture {
+		align-self: start;
 	}
 
 	.lunara-search-words {
@@ -104,10 +113,25 @@ body.search-results .lunara-search-page.site-main {
 		padding-left: 0;
 	}
 
-	.lunara-search-result-copy {
-		display: -webkit-box;
-		overflow: hidden;
-		-webkit-box-orient: vertical;
-		-webkit-line-clamp: var(--lunara-utility-result-copy-lines, 3);
+	/* The title stands beside a still, and the excerpt below both, so a reader sees all of its words. */
+	.lunara-search-page .has-still {
+		grid-template: auto 1fr / minmax(0, 9fr) minmax(0, 11fr);
+		gap: 8px 16px;
+	}
+
+	.has-still > .lunara-search-picture {
+		grid-row: 1 / span 2;
+	}
+
+	.has-still > .lunara-search-picture::before {
+		aspect-ratio: 4 / 3;
+	}
+
+	.has-still > .lunara-search-words {
+		display: contents;
+	}
+
+	.has-still > .lunara-search-words > :nth-child(n + 3) {
+		grid-column: 1 / -1;
 	}
 }
