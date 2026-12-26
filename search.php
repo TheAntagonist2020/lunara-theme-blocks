@@ -214,22 +214,73 @@ if ( ! function_exists( 'lunara_search_group_posts' ) ) {
     }
 }
 
+if ( ! function_exists( 'lunara_search_render_card' ) ) {
+    /**
+     * One result: its picture (inc/search-pictures.php) and its words.
+     *
+     * @param string               $family `result` for a page of the site, `oscar` for the ledger. The class names start with it.
+     * @param string               $class  More classes.
+     * @param string               $key    What lunara_search_picture() asks for.
+     * @param array<string,string> $words  `url`, `title`, `kicker` and `text`.
+     */
+    function lunara_search_render_card( $family, $class, $key, $words ) {
+        $picture = function_exists( 'lunara_search_picture' ) ? lunara_search_picture( $key ) : array();
+        $name    = 'lunara-search-' . $family;
+        ?>
+        <article class="<?php echo esc_attr( trim( $name . '-card ' . $class ) ); ?>">
+            <a class="<?php echo esc_attr( $name . '-link' . ( $picture ? ' has-' . $picture['shape'] : '' ) ); ?>" href="<?php echo esc_url( $words['url'] ); ?>">
+                <?php echo $picture ? lunara_search_picture_markup( $picture ) : ''; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped there. ?>
+                <div class="lunara-search-words">
+                    <h3 class="<?php echo esc_attr( $name ); ?>-title"><?php echo esc_html( $words['title'] ); ?></h3>
+                    <p class="<?php echo esc_attr( $name ); ?>-kicker"><?php echo esc_html( $words['kicker'] ); ?></p>
+                    <?php if ( '' !== $words['text'] ) : ?>
+                        <p class="<?php echo esc_attr( $name . ( 'oscar' === $family ? '-meta' : '-copy' ) ); ?>"><?php echo esc_html( $words['text'] ); ?></p>
+                    <?php endif; ?>
+                    <?php if ( ! empty( $picture['film'] ) ) : ?>
+                        <?php /* translators: %s: film title. */ ?>
+                        <p class="lunara-search-film"><?php echo esc_html( sprintf( __( 'On the poster: %s', 'lunara-film' ), $picture['film'] ) ); ?></p>
+                    <?php endif; ?>
+                </div>
+            </a>
+        </article>
+        <?php
+    }
+}
+
 if ( ! function_exists( 'lunara_search_render_post_result_card' ) ) {
     function lunara_search_render_post_result_card( $post_item ) {
         if ( ! ( $post_item instanceof WP_Post ) ) {
             return;
         }
 
-        $type_label = lunara_search_group_label( $post_item->post_type );
-        ?>
-        <article class="lunara-search-result-card is-type-<?php echo esc_attr( sanitize_html_class( $post_item->post_type ) ); ?>">
-            <a class="lunara-search-result-link" href="<?php echo esc_url( get_permalink( $post_item ) ); ?>">
-                <h3 class="lunara-search-result-title"><?php echo esc_html( get_the_title( $post_item ) ); ?></h3>
-                <p class="lunara-search-result-kicker"><?php echo esc_html( $type_label ); ?></p>
-                <p class="lunara-search-result-copy"><?php echo esc_html( wp_trim_words( wp_strip_all_tags( get_the_excerpt( $post_item ) ), absint( get_theme_mod( 'lunara_search_excerpt_words', 22 ) ) ) ); ?></p>
-            </a>
-        </article>
-        <?php
+        lunara_search_render_card(
+            'result',
+            'is-type-' . sanitize_html_class( $post_item->post_type ),
+            'post:' . $post_item->ID,
+            array(
+                'url'    => get_permalink( $post_item ),
+                'title'  => get_the_title( $post_item ),
+                'kicker' => lunara_search_group_label( $post_item->post_type ),
+                'text'   => wp_trim_words( wp_strip_all_tags( get_the_excerpt( $post_item ) ), absint( get_theme_mod( 'lunara_search_excerpt_words', 22 ) ) ),
+            )
+        );
+    }
+}
+
+if ( ! function_exists( 'lunara_search_render_match_card' ) ) {
+    /** A film, a person or a company of the ledger, or a page whose name is close to the words of the reader. */
+    function lunara_search_render_match_card( $match, $class = '' ) {
+        lunara_search_render_card(
+            'oscar',
+            $class,
+            (string) ( $match['key'] ?? '' ),
+            array(
+                'url'    => $match['url'],
+                'title'  => $match['title'],
+                'kicker' => $match['kicker'],
+                'text'   => (string) ( $match['meta'] ?? '' ),
+            )
+        );
     }
 }
 
@@ -249,15 +300,7 @@ if ( ! function_exists( 'lunara_search_render_oscar_matches' ) ) {
 
             <div class="lunara-search-oscar-grid">
                 <?php foreach ( $oscar_matches as $match ) : ?>
-                    <article class="lunara-search-oscar-card">
-                        <a class="lunara-search-oscar-link" href="<?php echo esc_url( $match['url'] ); ?>">
-                            <h3 class="lunara-search-oscar-title"><?php echo esc_html( $match['title'] ); ?></h3>
-                            <p class="lunara-search-oscar-kicker"><?php echo esc_html( $match['kicker'] ); ?></p>
-                            <?php if ( ! empty( $match['meta'] ) ) : ?>
-                                <p class="lunara-search-oscar-meta"><?php echo esc_html( $match['meta'] ); ?></p>
-                            <?php endif; ?>
-                        </a>
-                    </article>
+                    <?php lunara_search_render_match_card( $match ); ?>
                 <?php endforeach; ?>
             </div>
         </section>
@@ -414,15 +457,7 @@ if ( empty( $result_posts ) && empty( $oscar_matches ) && ! empty( $recovery_hit
 
             <div class="lunara-search-oscar-grid lunara-search-recovery-grid">
                 <?php foreach ( $recovery_hits as $match ) : ?>
-                    <article class="lunara-search-oscar-card lunara-search-recovery-card">
-                        <a class="lunara-search-oscar-link" href="<?php echo esc_url( $match['url'] ); ?>">
-                            <h3 class="lunara-search-oscar-title"><?php echo esc_html( $match['title'] ); ?></h3>
-                            <p class="lunara-search-oscar-kicker"><?php echo esc_html( $match['kicker'] ); ?></p>
-                            <?php if ( ! empty( $match['meta'] ) ) : ?>
-                                <p class="lunara-search-oscar-meta"><?php echo esc_html( $match['meta'] ); ?></p>
-                            <?php endif; ?>
-                        </a>
-                    </article>
+                    <?php lunara_search_render_match_card( $match, 'lunara-search-recovery-card' ); ?>
                 <?php endforeach; ?>
             </div>
         </section>

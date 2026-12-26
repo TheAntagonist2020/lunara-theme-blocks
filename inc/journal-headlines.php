@@ -46,12 +46,11 @@ function lunara_headline( $post ) {
 	);
 	if ( 'review' === $post->post_type ) {
 		$score = lunara_get_review_display_meta( $id, '_lunara_score' );
-		$still = lunara_debrief_stage_still( lunara_get_review_imdb_title_id( $id ), $id );
 		return $line + array(
 			'notes' => array( __( 'Review', 'lunara-film' ) ),
 			'stars' => is_numeric( $score ) && $score > 0 ? wp_kses_post( lunara_render_stars( $score ) ) : '',
 			'deck'  => '',
-			'art'   => $still ? lunara_calls_art( $still['src'], $still['width'] ?? 0, $still['height'] ?? 0 ) + array( 'whole' => false ) : array(),
+			'art'   => lunara_headline_still( $id ),
 		);
 	}
 	return $line + array(
@@ -153,6 +152,12 @@ function lunara_headline_text( $post ) {
 function lunara_headline_art( $id ) {
 	$art = lunara_headline_upload( $id );
 	return $art ? $art : lunara_stories_picture( $id );
+}
+
+/** @return array<string,mixed> The still of a reviewed film, as lunara_headline_art(). */
+function lunara_headline_still( $review_id ) {
+	$still = lunara_debrief_stage_still( lunara_get_review_imdb_title_id( $review_id ), $review_id );
+	return $still ? lunara_calls_art( $still['src'], $still['width'] ?? 0, $still['height'] ?? 0 ) + array( 'whole' => false ) : array();
 }
 
 /** @return array<string,mixed> The picture that an editor gave the article, as lunara_headline_art(). */

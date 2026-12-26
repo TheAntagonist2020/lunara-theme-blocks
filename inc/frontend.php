@@ -1779,7 +1779,7 @@ if ( ! function_exists( 'lunara_get_search_recovery_routes' ) ) {
             }
 
             if ( ! isset( $matches[ $key ] ) || intval( $match['score'] ) > intval( $matches[ $key ]['score'] ) ) {
-                $matches[ $key ] = $match;
+                $matches[ $key ] = array( 'key' => $key ) + $match;
             }
         };
 
@@ -2272,7 +2272,7 @@ if ( ! function_exists( 'lunara_get_oscars_search_matches' ) ) {
             }
 
             if ( ! isset( $matches[ $key ] ) || intval( $match['score'] ) > intval( $matches[ $key ]['score'] ) ) {
-                $matches[ $key ] = $match;
+                $matches[ $key ] = array( 'key' => $key ) + $match;
             }
         };
 

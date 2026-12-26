@@ -1,0 +1,70 @@
+/* The pictures of the search results (inc/search-pictures.php, 5.17.0).
+   A still stands above its words, and beside them where a card is wide or the screen is
+   narrow. A poster always stands beside them. */
+
+.lunara-search-result-card,
+.lunara-search-oscar-card {
+	container: lunara-search-card / inline-size;
+}
+
+.lunara-search-result-link,
+.lunara-search-oscar-link {
+	gap: 16px;
+	align-content: start;
+	padding: 0;
+}
+
+.lunara-search-words {
+	display: grid;
+	gap: 10px;
+	align-content: start;
+	min-width: 0;
+}
+
+.lunara-search-picture {
+	aspect-ratio: 16 / 9;
+	overflow: hidden;
+	background: #0b1420;
+}
+
+.lunara-search-picture img {
+	display: block;
+	width: 100%;
+	height: 100%;
+	object-position: calc(100% * var(--x, .5)) calc(100% * var(--y, .3));
+}
+
+.lunara-search-result-link.has-poster,
+.lunara-search-oscar-link.has-poster {
+	grid-template-columns: 96px minmax(0, 1fr);
+	gap: 18px;
+}
+
+.has-poster > .lunara-search-picture {
+	aspect-ratio: 2 / 3;
+}
+
+.lunara-search-film {
+	margin: 0;
+	color: rgba(224, 196, 129, .86);
+	font-size: .875rem;
+	line-height: 1.45;
+}
+
+@container lunara-search-card (min-width: 520px) {
+	.lunara-search-result-link.has-still {
+		grid-template-columns: minmax(0, 420px) minmax(0, 1fr);
+		gap: 28px;
+	}
+}
+
+@media (max-width: 700px) {
+	.lunara-search-result-link.has-still {
+		grid-template-columns: 34vw minmax(0, 1fr);
+		gap: 16px;
+	}
+
+	.has-still > .lunara-search-picture {
+		aspect-ratio: 4 / 3;
+	}
+}
