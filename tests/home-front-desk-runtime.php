@@ -213,7 +213,7 @@ lunara_test_assert( 1 === preg_match( '#<span class="lunara-home-masthead-route-
 lunara_test_assert( 3 === substr_count( $html, '<span class="lunara-home-door-line">' ) && 3 === substr_count( $html, '<span class="lunara-home-door-cta">Enter <span aria-hidden="true">&rarr;</span></span>' ), 'every door carries one line and the Enter cue' );
 lunara_test_assert( 1 === preg_match( '#<a class="lunara-home-masthead-route lunara-home-door is-door-reviews has-image" href="https://example.test/reviews/">(.+?)</a>#s', $html, $reviews_door ), 'the Reviews door opens the reviews archive' );
 $reviews_image = lunara_test_img_attrs( $reviews_door[1], 'lunara-home-door-media' );
-lunara_test_assert( 'lazy' === ( $reviews_image['loading'] ?? '' ) && ! isset( $reviews_image['fetchpriority'] ) && ! isset( $reviews_image['srcset'] ), 'the Reviews door defers the shared single source' );
+lunara_test_assert( 'lazy' === ( $reviews_image['loading'] ?? '' ) && ! isset( $reviews_image['fetchpriority'] ) && 1 === preg_match( '#reckoning\.jpg[^ ]* 420w, .* 1600w$#', $reviews_image['srcset'] ?? '' ), 'the Reviews door defers the still of the newest review, at the width of a door' );
 lunara_test_assert( false !== strpos( $reviews_door[1], 'Updated October 18' ) && false !== strpos( $reviews_door[1], '248 reviews. Newest: The Social Reckoning.' ), 'the Reviews door shows the update, count, and newest film' );
 lunara_test_assert( 1 === preg_match( '#<a class="lunara-home-masthead-route lunara-home-door is-door-journal has-image" href="https://example.test/journals/">(.+?)</a>#s', $html, $journal_door ), 'the Journal door opens the archive' );
 $journal_image = lunara_test_img_attrs( $journal_door[1], 'lunara-home-door-media' );
@@ -230,12 +230,19 @@ $live_doors = lunara_render_home_front_door();
 $GLOBALS['lunara_test']['journal'][0]['date'] = '2026-10-05 15:00:00';
 lunara_test_assert( 1 === substr_count( $live_doors, 'lunara-home-door-status is-live' ) && false !== strpos( $live_doors, '<span class="lunara-home-door-status is-live"><span class="lunara-pillar-desk-mark" aria-hidden="true"></span>Updated today</span>' ), 'a Journal that moved today marks that door live and says Updated today' );
 
+// An article without an own upload: the door shows the film still of the Journal.
+function lunara_get_journal_card_image_url( $post_id, $size ) { return 21 === $post_id ? 'https://image.tmdb.org/t/p/original/gremlins-still.jpg' : ''; }
+$kept_journal = $GLOBALS['lunara_test']['journal'];
+$GLOBALS['lunara_test']['journal'][0]['thumb'] = 0;
+lunara_test_assert( 1 === preg_match( '#is-door-journal has-image"[^>]*>(?:(?!</a>).)*<img [^>]*gremlins-still\.jpg#s', lunara_render_home_front_door() ), 'the Journal door of an article without an own upload shows its film still' );
+$GLOBALS['lunara_test']['journal'] = $kept_journal;
+
 // Lead story: first feature, with one priority still and a split headline.
 lunara_test_assert( 1 === preg_match( '#<article class="lunara-home-front-desk-lead has-image">.+?<a class="lunara-home-front-desk-lead-link" href="https://example.test/reviews/the-social-reckoning/">.+?Now Showing.+?</article>#s', $html, $lead_article ), 'Now Showing links to the lead review' );
 $lead_image = lunara_test_img_attrs( $lead_article[0], 'lunara-home-front-desk-lead-media' );
 lunara_test_assert( 'eager' === ( $lead_image['loading'] ?? '' ) && 'high' === ( $lead_image['fetchpriority'] ?? '' ) && 1 === substr_count( $html, 'fetchpriority="high"' ), 'only the lead image has eager high-priority delivery' );
-lunara_test_assert( lunara_image_sizes_for( 'front-desk-lead' ) === ( $lead_image['sizes'] ?? '' ) && ! isset( $lead_image['srcset'] ), 'the lead declares its rendered frame and keeps its single source' );
-lunara_test_assert( 'https://image.tmdb.org/t/p/w1280/reckoning.jpg' === ( $lead_image['src'] ?? '' ) && ( $lead_image['src'] ?? '' ) === ( $reviews_image['src'] ?? '' ), 'the lead and Reviews door share the same right-sized still URL' );
+lunara_test_assert( lunara_image_sizes_for( 'front-desk-lead' ) === ( $lead_image['sizes'] ?? '' ) && 1 === preg_match( '#^[^ ]*/original/reckoning\.jpg\?w=640[^ ]* 640w, .* 960w, .* 1280w, .* 1600w, .* 1920w, .* 2560w$#', html_entity_decode( $lead_image['srcset'] ?? '' ) ) && false === strpos( $lead_image['srcset'], 'resize=' ), 'the lead offers the whole still from the width of a phone to the width of a large screen' );
+lunara_test_assert( 1 === preg_match( '#/original/reckoning\.jpg\?w=1280#', $lead_image['src'] ?? '' ), 'a browser without srcset gets the lead at 1280 pixels' );
 lunara_test_assert( false !== strpos( $html, '<h2 class="lunara-home-front-desk-title"><span class="lunara-home-front-desk-film">The Social Reckoning</span><span class="lunara-screen-reader-text"> – </span><span class="lunara-home-front-desk-take">A Procedural Without a Pulse</span></h2>' ), 'the lead headline splits into film and take with the separator kept for assistive technology' );
 lunara_test_assert( false === strpos( $html, 'lunara-home-front-desk-companion' ) && false === strpos( $html, 'lunara-home-front-desk-stack' ) && false === strpos( $html, 'misty' ), 'the companions left with the doors: the Running Order carries every review' );
 lunara_test_assert( false !== strpos( $html, 'lunara-home-front-desk-grid has-no-companions' ), 'the lead grid says it stands alone' );
@@ -273,7 +280,7 @@ lunara_test_assert( false !== strpos( $no_counts, '<span class="lunara-home-door
 // Without hero slides the lead falls back to the newest review with its right-sized still.
 $GLOBALS['lunara_test']['slides'] = false;
 $fallback = lunara_render_home_front_door();
-lunara_test_assert( false !== strpos( $fallback, 'src="https://image.tmdb.org/t/p/w1280/reckoning.jpg"' ) && false !== strpos( $fallback, '>Latest Review<' ), 'the newest review leads with its Latest Review kicker when no hero slide is saved' );
+lunara_test_assert( 1 === preg_match( '#front-desk-frame"><img [^>]*/reckoning\.jpg#', $fallback ) && false !== strpos( $fallback, '>Latest Review<' ), 'the newest review leads with its Latest Review kicker when no hero slide is saved' );
 
 // No Journal entry yet, no lead still: typographic doors, no empty frame.
 $GLOBALS['lunara_test']['journal'] = array();

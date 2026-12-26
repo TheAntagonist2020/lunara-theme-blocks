@@ -2059,6 +2059,12 @@ body.single-review .lunara-pair-card-title {
         align-self: start !important;
     }
 
+    /* A film without a poster: its words take the whole width. */
+    html body.single-review article.lunara-review-single .lunara-review-single-debrief-section .lunara-pair-card:not(:has(> .lunara-pair-card-poster)) {
+        --lunara-pair-card-poster: 0px;
+        column-gap: 0 !important;
+    }
+
     html body.single-review article.lunara-review-single .lunara-review-single-debrief-section .lunara-pair-card-body {
         display: contents !important;
     }
@@ -2158,27 +2164,6 @@ body.single-review .lunara-pair-card-title {
     html body.single-review article.lunara-review-single .lunara-review-single-debrief-section .lunara-pair-card-chips .lunara-oscar-ledger {
         min-height: 44px !important;
         align-items: center !important;
-    }
-
-    /* The title plate for a missing poster, at the compact poster size. */
-    html body.single-review article.lunara-review-single .lunara-review-single-debrief-section .lunara-pair-card-plate {
-        padding: 8px !important;
-    }
-
-    html body.single-review article.lunara-review-single .lunara-review-single-debrief-section .lunara-pair-card-mark {
-        width: 26px !important;
-        height: 26px !important;
-        margin: 0 0 8px !important;
-    }
-
-    html body.single-review article.lunara-review-single .lunara-review-single-debrief-section .lunara-pair-card-plate-title {
-        -webkit-line-clamp: 4 !important;
-        font-size: 0.8125rem !important; /* 3.2.153: the 13px floor (was 12.8px) */
-        line-height: 1.15 !important;
-    }
-
-    html body.single-review article.lunara-review-single .lunara-review-single-debrief-section .lunara-pair-card-plate-rule {
-        margin-top: 8px !important;
     }
 
     /* Three across only once a card can be about 300px wide (3.2.149: from
@@ -2349,12 +2334,6 @@ body.single-review .lunara-pair-card-title {
 
     html body.single-review .lunara-review-single-page .lunara-review-single-debrief .lunara-debrief-list--signature .lunara-review-watch-links {
         margin-top: 4px !important;
-    }
-
-    /* A title plate for a missing poster reads on the band. */
-    html body.single-review article.lunara-review-single .lunara-review-single-debrief-section .lunara-pair-card-poster--plate {
-        border: 1px solid rgba(201, 169, 97, 0.28) !important;
-        background: rgba(255, 255, 255, 0.06) !important;
     }
 
     /* Pairing posters stand on the band, brighten as the thread reaches them, and lift on hover. */

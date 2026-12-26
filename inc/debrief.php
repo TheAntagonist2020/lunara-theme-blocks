@@ -1556,74 +1556,6 @@ if ( ! function_exists( 'lunara_render_pair_it_with_admin_preview' ) ) {
     }
 }
 
-if ( ! function_exists( 'lunara_pair_aperture_mark_svg_raw' ) ) {
-    /**
-     * Standalone SVG for the Lunara crescent-moon aperture mark.
-     *
-     * Returned as a complete, self-contained <svg> document (no <use>/<symbol>)
-     * so it can be embedded as a CSS background-image data URI. That keeps the
-     * mark entirely out of the page body, where an HTML sanitizer was stripping
-     * <use>/<symbol> elements. This is a placeholder interpretation of Dalton's
-     * mark; the whole SVG is filterable so the finished production art can be
-     * dropped in without touching the renderer or its CSS.
-     *
-     * @return string Complete <svg>…</svg> markup.
-     */
-    function lunara_pair_aperture_mark_svg_raw() {
-        $svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">'
-            . '<defs>'
-            . '<linearGradient id="g" x1="0" y1="0" x2="1" y2="1">'
-            . '<stop offset="0" stop-color="#f0dca6"/>'
-            . '<stop offset="0.45" stop-color="#cdac68"/>'
-            . '<stop offset="1" stop-color="#997a43"/>'
-            . '</linearGradient>'
-            . '<mask id="m">'
-            . '<rect width="120" height="120" fill="#000"/>'
-            . '<circle cx="55" cy="63" r="45" fill="#fff"/>'
-            . '<circle cx="78" cy="47" r="39" fill="#000"/>'
-            . '</mask>'
-            . '</defs>'
-            . '<circle cx="55" cy="63" r="45" fill="url(#g)" mask="url(#m)"/>'
-            . '<g fill="url(#g)">'
-            . '<path d="M66 56 L98 47 L91 67 Z"/>'
-            . '<path d="M66 56 L98 47 L91 67 Z" transform="rotate(126 66 56)"/>'
-            . '<path d="M66 56 L98 47 L91 67 Z" transform="rotate(252 66 56)"/>'
-            . '</g>'
-            . '</svg>';
-
-        /**
-         * Filter the crescent-moon aperture mark SVG.
-         *
-         * Return a complete, self-contained <svg xmlns="…">…</svg> string to
-         * replace the placeholder with the finished production mark.
-         *
-         * @param string $svg Default placeholder SVG markup.
-         */
-        return (string) apply_filters( 'lunara_pair_aperture_mark_svg', $svg );
-    }
-}
-
-if ( ! function_exists( 'lunara_pair_aperture_mark_css_url' ) ) {
-    /**
-     * The aperture mark as a CSS url() value (an SVG data URI).
-     *
-     * Lives in the stylesheet, not the page body, so no HTML sanitizer can touch
-     * it. Used as the background-image for `.lunara-pair-card-mark`.
-     *
-     * @return string e.g. url("data:image/svg+xml,...")
-     */
-    function lunara_pair_aperture_mark_css_url() {
-        $svg = trim( (string) lunara_pair_aperture_mark_svg_raw() );
-        if ( '' === $svg ) {
-            return 'none';
-        }
-
-        // rawurlencode is the safe, lossless encoding for a data URI: it escapes
-        // '#', '<', '>', quotes and spaces so the value survives inside url("…").
-        return 'url("data:image/svg+xml,' . rawurlencode( $svg ) . '")';
-    }
-}
-
 if ( ! function_exists( 'lunara_pair_render_where_to_watch' ) ) {
     /**
      * "Where to watch" slot for a paired film — JustWatch integration point.
@@ -1740,11 +1672,10 @@ if ( ! function_exists( 'lunara_render_pair_it_with_cards' ) ) {
      * Render the "Pair It With" trio as uniform, self-contained cinematic cards.
      *
      * Reuses lunara_parse_pair_it_with_value() for data resolution, then renders
-     * each pairing into an identical card shape: poster (or Fallback B title
-     * plate with the crescent-moon colophon when no poster resolves), role label,
-     * linked title + year, note, an always-on IMDb chip, an Oscar Ledger pill
-     * when the film has Oscar history, and a reserved JustWatch "Where to watch"
-     * slot. Uniformity is enforced structurally — every card carries every slot.
+     * each pairing into an identical card shape: poster (no box without one),
+     * role label, linked title + year, note, an always-on IMDb chip, an Oscar
+     * Ledger pill when the film has Oscar history, and a reserved JustWatch
+     * "Where to watch" slot. Uniformity is enforced structurally — every card carries every slot.
      *
      * @param int $post_id Review post ID (defaults to the current post).
      * @return string Card markup, or '' when no pairings are filled.
@@ -1800,22 +1731,9 @@ if ( ! function_exists( 'lunara_render_pair_it_with_cards' ) ) {
             $note   = (string) $data['note'];
             $counts = is_array( $data['counts'] ) ? $data['counts'] : array( 'noms' => 0, 'wins' => 0 );
 
-            // -- Poster, or Fallback B title plate with the aperture colophon. --
+            // A film without a poster has no picture box: its words stand alone.
             $poster_html = trim( (string) $data['poster_html'] );
-            if ( '' !== $poster_html ) {
-                $media = '<div class="lunara-pair-card-poster">' . $poster_html . '</div>';
-            } else {
-                $plate_title = '' !== trim( (string) $title_base ) ? $title_base : (string) $data['title'];
-                // The crescent-moon mark is painted via CSS background-image (see
-                // lunara_pair_aperture_mark_css_url), so the body stays free of the
-                // <use>/<symbol> SVG that the page sanitizer strips.
-                $media       = '<div class="lunara-pair-card-poster lunara-pair-card-poster--plate">'
-                    . '<div class="lunara-pair-card-plate">'
-                    . '<span class="lunara-pair-card-mark" aria-hidden="true"></span>'
-                    . '<span class="lunara-pair-card-plate-title">' . esc_html( $plate_title ) . '</span>'
-                    . '<span class="lunara-pair-card-plate-rule"></span>'
-                    . '</div></div>';
-            }
+            $media       = '' !== $poster_html ? '<div class="lunara-pair-card-poster">' . $poster_html . '</div>' : '';
 
             // -- Title (+ year). Internal Lunara destination preferred; IMDb is the chip. --
             $title_inner = '<span class="lunara-pair-card-title-text">' . esc_html( $title_base ) . '</span>';

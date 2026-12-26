@@ -2,13 +2,6 @@
 body.home .lunara-home-curated-hero { margin-block: 0 !important; padding: 0 !important; }
 .lunara-home-curated-hero.splide,
 .lunara-home-journal-carousel.splide { visibility: visible; }
-.lunara-home-carousel-placeholder {
-    display: grid; place-items: center; width: 100%; height: 100%; min-height: 120px;
-    background: #132431 !important;
-    color: #c9a961;
-}
-.lunara-home-carousel-placeholder > span { padding: 24px; font: inherit; font-size: 0.8125rem; letter-spacing: .2em; }
-.lunara-home-curated-hero .lunara-home-carousel-placeholder { min-height: 100%; }
 .lunara-home-curated-hero .lunara-home-carousel-heading {
     position: absolute; z-index: 3; top: 16px; inset-inline: 20px; max-width: 100%; margin: 0; text-align: center;
     color: #e0c481; font: inherit; font-size: 0.8125rem; letter-spacing: .12em;
@@ -160,10 +153,6 @@ body.home .lunara-home-curated-journal .lunara-home-section-title { max-width: 2
         flex: none;
         transform: none !important;
         background: #07111b !important;
-    }
-    body.home .lunara-home-curated-hero .lunara-cinematic-hero-bg .lunara-home-carousel-placeholder {
-        position: absolute;
-        inset: 0;
     }
     body.home .lunara-home-curated-hero .lunara-cinematic-hero-overlay { display: none; }
     body.home .lunara-home-curated-hero .lunara-cinematic-hero-shell {

@@ -232,7 +232,7 @@ if ( '--request' === ( $argv[1] ?? '' ) ) {
 	$take( 'inc/oscars-data.php', 'lunara_oscars_attachment_size' );
 	$take( 'inc/ballot.php', 'lunara_ballot_path' );
 	$take( 'inc/oscar-calls.php', 'lunara_calls_art', 'lunara_calls_upload', 'lunara_calls_focus', 'lunara_calls_image' );
-	$take( 'functions.php', 'lunara_get_journal_first_meta_value', 'lunara_get_journal_visual_context' );
+	$take( 'functions.php', 'lunara_get_journal_first_meta_value', 'lunara_get_journal_visual_context', 'lunara_get_journal_card_image_url' );
 	$take( 'inc/journal-family.php', 'lunara_journal_field_has_value', 'lunara_get_journal_field_value', 'lunara_get_journal_hero_alt', 'lunara_get_journal_section_label', 'lunara_get_journal_kicker', 'lunara_get_journal_signal_note', 'lunara_get_journal_primary_classification_terms' );
 	$take( 'inc/review-rendering.php', 'lunara_get_dispatch_type_label' );
 	$take( 'inc/connect-films.php', 'lunara_connect_films_plain' );
@@ -302,6 +302,7 @@ if ( '--request' === ( $argv[1] ?? '' ) ) {
 		'block'     => $built( static fn( $attrs ) => lunara_section_journal_headlines( $attrs ) ),
 		'choices'   => $built( static fn() => lunara_headlines_choices() ),
 		'left'      => static fn() => LUNARA_STORIES_LEFT_UPLOADS,
+		'card'      => $built( static fn( ...$ids ) => array_map( 'lunara_get_journal_card_image_url', $ids ) ),
 		// What the browser, a search engine and a shared link say.
 		'title'     => $built(
 			static function ( $story ) {
@@ -687,6 +688,9 @@ same( array( $stands( $three, $both, $talks( $film ) )['Ada Coal'], $stands( $th
 $who   = $chosen[ $face ][3];
 $stood = $stands( array( $three[0], $three[1], "{$who} Buys a Boat" ), array( $who => 'nm8' ) + $both, $talks( $face, $who ) );
 same( array( $stood[ $who ], $stood['Ada Coal'] ), array( $face, 120 ), 'A portrait stands for the person on it, and for nobody else' );
+
+// The rows and the door of Home, and each older card.
+same( ask_with( $known, 'card', 120, 121, 122, 124 ), array( 'https://example.test/wp-content/uploads/tank-wide.jpg', '', 'https://image.tmdb.org/t/p/original/harbor-still.jpg', '' ), 'A wide card shows the upload of an article, else its film still, and never a portrait' );
 
 // 4. How a picture stands beside the words.
 $shape = static fn( $id, $changes = array() ) => find( ask_with( $changes + $known, 'headlines', array(), 9 ), '(//*[' . has( 'lunara-headlines-picture' ) . '])[' . ( 1 + array_search( $id, array( 120, 121, 122, 123, 124, 125, 130, 131, 126 ), true ) ) . ']/@class' )[0];

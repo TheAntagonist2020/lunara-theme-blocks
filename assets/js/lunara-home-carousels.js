@@ -10,20 +10,16 @@
 		}
 		function dispose() { cleanups.reverse().forEach(function (cleanup) { cleanup(); }); }
 		var motion = window.matchMedia('(prefers-reduced-motion: reduce)');
-		// Failed remote artwork receives the same treatment as an absent image.
+		// A picture that does not load leaves its place to the words, like an absent one.
 		pageRoot.querySelectorAll('.lunara-home-curated-journal img, .lunara-home-curated-reviews img, .lunara-home-curated-hero img').forEach(function (img) {
-			function fallback() {
+			function leave() {
 				// A source-less distant hero has not failed; Splide owns when
 				// its request starts and removes these attributes on activation.
 				if (img.hasAttribute('data-splide-lazy') || img.hasAttribute('data-splide-lazy-srcset')) { return; }
-				var placeholder = document.createElement('span');
-				placeholder.className = 'lunara-home-carousel-placeholder';
-				placeholder.setAttribute('aria-hidden', 'true');
-				var label = document.createElement('span'); label.textContent = 'LUNARA FILM'; placeholder.appendChild(label);
-				img.replaceWith(placeholder);
+				(img.closest('.lunara-cinematic-hero-bg, .lunara-home-news-media') || img).remove();
 			}
-			listen(img, 'error', fallback, { once: true });
-			if (img.complete && img.naturalWidth === 0) { fallback(); }
+			listen(img, 'error', leave, { once: true });
+			if (img.complete && img.naturalWidth === 0) { leave(); }
 		});
 		if (!window.Splide) { return dispose; }
 		pageRoot.querySelectorAll('[data-lunara-journal-carousel], [data-lunara-reviews-carousel]').forEach(function (root) {

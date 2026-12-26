@@ -1,9 +1,8 @@
 'use strict';
 // The Home Full-Bleed Widescreen Cinema Stage (3.4.0) in the real public
-// cascade with JavaScript off. Checks the lead story under the header, the Gold
-// Eclipse Ring + custom-typeset LUNARA FILM lockup, the 100vw Now Showing lead
-// frame & Unison sizes="100vw", the docked Story Reel slates (zero gold-on-gold
-// hover/active!), and the edge-to-edge 3-pillar cinema marquee doors.
+// cascade with JavaScript off. Checks the lead story under the header: its
+// picture stands free above the words on a phone and beside them on a computer,
+// and the words stay legible on a white picture.
 const fs = require('fs'), path = require('path'), { execFileSync } = require('child_process');
 const { chromium } = require('playwright-core');
 const assertSquareSurfaces = require('./tools/assert-square-surfaces.cjs');
@@ -19,14 +18,42 @@ const bebasData = fs.existsSync(bebasFile)
     : '';
 const css = ['style.css', 'assets/css/lunara-shell.css', 'assets/css/lunara-home-modules.css', 'assets/css/lunara-public-guardrails.css', 'assets/css/lunara-editorial-cinema.css'].map(f => fs.readFileSync(path.join(root, f), 'utf8')).join('\n') + '\n' + shellRule + '\n' + bebasData;
 const liveTokens = ':root{--lunara-border:rgba(255,255,255,0.24)}';
-const still = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080"><rect width="1920" height="1080" fill="#1c2633"/></svg>');
+const still = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080"><rect width="1920" height="1080" fill="#fff"/></svg>');
+/** The least contrast behind each part of the words, with a long headline on a white still. `reader` is a page that runs scripts. */
+const contrast = async (page, reader) => {
+    const parts = await page.evaluate(() => ['film', 'take', 'copy'].map(name => {
+        document.querySelector('.lunara-home-front-desk-film').textContent = 'The Last Thing Clint Eastwood Showed Us Was a Door';
+        const element = document.querySelector(`.lunara-home-front-desk-${name}`), range = document.createRange();
+        range.selectNodeContents(element);
+        return { name, color: getComputedStyle(element).color.match(/[\d.]+/g).slice(0, 3).map(Number), lines: [...range.getClientRects()].map(b => [b.left, b.top, b.width, b.height].map(Math.round)) };
+    }));
+    await page.evaluate(() => { document.querySelector('.lunara-home-front-desk-text').style.visibility = 'hidden'; });
+    const shot = (await page.screenshot()).toString('base64');
+    return reader.evaluate(async ([list, png]) => {
+        const image = await createImageBitmap(await (await fetch('data:image/png;base64,' + png)).blob());
+        const brush = new OffscreenCanvas(image.width, image.height).getContext('2d');
+        brush.drawImage(image, 0, 0);
+        const light = color => color.map(v => (v /= 255) <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4).reduce((sum, v, k) => sum + v * [.2126, .7152, .0722][k], 0);
+        return Object.fromEntries(list.map(({ name, color, lines }) => {
+            let ground = 0;
+            for (const box of lines) {
+                const data = brush.getImageData(...box).data;
+                for (let i = 0; i < data.length; i += 4) ground = Math.max(ground, light([data[i], data[i + 1], data[i + 2]]));
+            }
+            return [name, Math.round((light(color) + .05) / (ground + .05) * 10) / 10];
+        }));
+    }, [parts, shot]);
+};
 let checks = 0;
 const assert = (ok, message, detail) => { checks++; if (!ok) { console.error(JSON.stringify(detail, null, 1)); throw new Error(message); } };
 (async () => {
     const browser = await chromium.launch({ headless: true, executablePath });
     try {
-        for (const width of [320, 390, 640, 641, 820, 821, 1100, 1440, 1920, 3840]) {
-            const height = width === 3840 ? 1990 : 1000;
+        const reader = await browser.newPage();
+        // The first screen of an iPhone SE and of an iPhone 14, between the bars of Safari.
+        const phones = { 375: 553, 390: 664 };
+        for (const width of [320, 375, 390, 640, 641, 820, 821, 1100, 1440, 1920, 3840]) {
+            const height = width === 3840 ? 1990 : phones[width] || 1000;
             const page = await browser.newPage({ viewport: { width, height }, javaScriptEnabled: false });
             // Exercise the bundled authentic 1:1 brushed-gold 5-blade crescent-aperture PNG inside .lunara-masthead-ring-crop.is-icon-mark.
             const aperturePng = 'data:image/png;base64,' + fs.readFileSync(path.join(root, 'assets/images/lunara-film-icon-320.png')).toString('base64');
@@ -101,6 +128,8 @@ const assert = (ok, message, detail) => { checks++; if (!ok) { console.error(JSO
                     header: r('.lunara-header'), headerBrand: (() => { const e = document.querySelector('.lunara-header-brand'); return e ? getComputedStyle(e).visibility : null; })(), headerSearch: r('.lunara-header-search'), headerMenu: r('.lunara-header-burger'), searchControls: document.querySelectorAll('[data-lunara-search-open]').length,
                     dateline: r('.lunara-home-program-dateline'), identity: r('.lunara-home-masthead-identity'), lead, coverDesk: r('.lunara-home-cover-desk'), routes: r('.lunara-home-masthead-routes'), doors,
                     leadMediaWidth: sourceWidth(document.querySelector('.lunara-home-front-desk-lead-media')),
+                    leadNeeds: (() => { const image = document.querySelector('.lunara-home-front-desk-lead-media'); return Math.max(image.offsetWidth, image.offsetHeight * 16 / 9); })(),
+                    wordsRight: Math.max(...[film, take].map(e => { const range = document.createRange(); range.selectNodeContents(e); return Math.max(...[...range.getClientRects()].map(b => b.right)); })), wordsTop: film.getBoundingClientRect().top,
                     leadFrame: r('.lunara-home-front-desk-lead .lunara-home-front-desk-frame'), leadText: r('.lunara-home-front-desk-text'), leadCta: r('.lunara-home-front-desk-cta'),
                     leadCtaColor: getComputedStyle(document.querySelector('.lunara-home-front-desk-cta')).color,
                     leadCtaBg: getComputedStyle(document.querySelector('.lunara-home-front-desk-cta')).backgroundColor,
@@ -125,13 +154,20 @@ const assert = (ok, message, detail) => { checks++; if (!ok) { console.error(JSO
             assert(Math.abs(d.masthead.width - width) <= 1, `${label}: masthead spans 100vw`, d);
             assert(d.dateline === null && Math.abs(d.stage.top - d.header.bottom) <= 1.1, `${label}: the lead story starts directly under the header, with no bar between them`, { stage: d.stage, header: d.header, dateline: d.dateline });
             assert(d.identity === null && d.coverDesk === null && d.routes === null && d.doors.length === 0, `${label}: streamlined default omits duplicate hero logo, 3-tab story switcher, and 3-photo doors wall`, { identity: d.identity, coverDesk: d.coverDesk, routes: d.routes });
-            assert(d.stage.height >= 340 && d.stage.height <= (width > 820 ? Math.max(480, Math.min(height * .66, width * .5625)) : 580) + 1, `${label}: the hero takes no more than two thirds of the screen, nor more than its 16:9 image can fill (${Math.round(d.stage.height)}px)`, d.stage);
+            if (width > 820) assert(d.stage.height >= 340 && d.stage.height <= Math.max(480, Math.min(height * .66, width * .5625)) + 1, `${label}: the hero takes no more than two thirds of the screen, nor more than its 16:9 image can fill (${Math.round(d.stage.height)}px)`, d.stage);
+            else if (phones[width]) assert(d.leadCta.bottom <= height, `${label}: the picture, the words and the button stand on the first screen`, { cta: d.leadCta, height });
             // The live hero of 5.4 showed a fifth of the image on a 4K screen and began below the actor's eyes.
             assert(d.cropTop <= .03 && d.cropShown >= .55, `${label}: the hero shows the top of the image, where heads stand, and more than half of its height`, { cropTop: d.cropTop, cropShown: d.cropShown });
             assert(Math.abs(d.mastheadToSection) <= 1, `${label}: no empty band stands between the hero and the next section`, d.mastheadToSection);
             assert(d.emptyFrames === 0, `${label}: zero empty media frames`, d);
-            assert(Math.abs(d.leadFrame.width - width) <= 1 && Math.abs(d.leadFrame.height - d.stage.height) <= 1, `${label}: lead art spans the full-bleed 100vw cinema stage`, d);
-            assert(Math.abs(d.leadFrame.width - d.leadMediaWidth) <= 2, `${label}: the lead source size (100vw) matches its full-bleed frame`, d);
+            if (width > 820) {
+                assert(Math.abs(d.leadFrame.right - width) <= 1 && Math.abs(d.leadFrame.height - d.stage.height) <= 1 && d.leadFrame.width >= width * .75, `${label}: the picture fills the right side of the stage`, { frame: d.leadFrame, stage: d.stage });
+                assert(d.wordsRight <= d.leadFrame.left + d.leadFrame.width * .4, `${label}: the words end before the middle of the picture, where a face stands`, { words: d.wordsRight, frame: d.leadFrame });
+            } else {
+                assert(Math.abs(d.leadFrame.width - width) <= 1 && Math.abs(d.leadFrame.top - d.stage.top) <= 1 && d.leadFrame.height >= 210 && d.leadFrame.height <= height * .5, `${label}: the picture spans the screen, and leaves half of it for the words`, { frame: d.leadFrame, stage: d.stage });
+                assert(d.wordsTop >= d.leadFrame.bottom - 24, `${label}: the picture stands free above the words`, { words: d.wordsTop, frame: d.leadFrame });
+            }
+            assert(Math.abs(d.leadNeeds - d.leadMediaWidth) <= d.leadNeeds * .06, `${label}: the lead asks for the width at which it covers its frame`, { asks: d.leadMediaWidth, needs: d.leadNeeds });
             assert(d.filmFont.includes('Tiempos Headline') && d.takeStyle === 'italic' && d.takeFont.startsWith('"Tiempos Text"') && d.filmSize >= 32 && d.copySize >= 15 && d.leadCta.height >= 44, `${label}: legible Tiempos Headline, deck, and 44px review action`, d);
             assert(d.leadCtaColor === 'rgb(5, 11, 18)' && d.leadCtaBg === 'rgb(201, 169, 97)', `${label}: primary hero CTA pairs #050b12 dark ink with #c9a961 Oscar Gold`, d);
             assert(d.headerBrand === 'visible' && d.searchBox === null && d.searchControls === 1 && d.headerSearch.height >= 44 && d.headerMenu.height >= 44, `${label}: header shows consistent LUNARA FILM brand on Home and keeps the single Search control`, d);
@@ -139,6 +175,9 @@ const assert = (ok, message, detail) => { checks++; if (!ok) { console.error(JSO
             assert(d.sectionRule.bg === 'rgba(201, 169, 97, 0.28)' && Math.abs(d.sectionRule.h - 1) < .6 && d.sectionRule.titleFont.includes('Tiempos Headline') && d.sectionRule.titleWeight === '400', `${label}: a Home section opens on the gold hairline with a Tiempos Headline title`, d);
             assert(d.sectionRule.titleSize >= (width >= 1440 ? 56 : 34) && d.sectionRule.kickerSize >= 15 && d.sectionRule.summarySize >= 17 && d.sectionRule.h3Size >= 21, `${label}: section titles ${width >= 1440 ? 56 : 34}px or larger, kickers 15px, summaries 17px, card titles 21px`, d.sectionRule);
             await assertSquareSurfaces(page, label);
+            const seen = await contrast(page, reader);
+            assert(seen.film >= 3 && seen.take >= 4.5 && seen.copy >= 4.5, `${label}: the words stay legible on a white picture`, seen);
+            if (process.env.SHOW) console.log(label, JSON.stringify(seen), Math.round(d.leadFrame.height), Math.round(d.leadCta.bottom), height);
             await page.close();
         }
         process.stdout.write(`Home front desk browser: ${checks} checks passed.\n`);

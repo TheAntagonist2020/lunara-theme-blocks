@@ -173,7 +173,7 @@ function lunara_debrief_stage_films( $review_id ) {
  * screen need. Without a still it is the poster.
  *
  * @param array<string,mixed> $film One film of the stage.
- * @return string
+ * @return string '' without both: then the words stand alone.
  */
 function lunara_debrief_stage_picture( $film ) {
 	$still = $film['still'];
@@ -181,7 +181,7 @@ function lunara_debrief_stage_picture( $film ) {
 	$alt   = esc_attr( sprintf( $still ? __( 'Still from %s', 'lunara-film' ) : __( 'Poster of %s', 'lunara-film' ), $film['film'] ) );
 	if ( ! $still ) {
 		if ( '' === $film['poster'] ) {
-			return '<figure class="lunara-debrief-stage-picture is-empty"></figure>';
+			return '';
 		}
 		$size = lunara_image_upload_size( $film['poster'] );
 		if ( $size && min( $size ) < 480 ) { // Too small for a screen: it gives its colors, and the strip shows the poster itself.
@@ -209,18 +209,19 @@ function lunara_debrief_stage_picture( $film ) {
 		. ' alt="' . $alt . '" width="1280" height="720" loading="lazy" decoding="async"></picture></figure>';
 }
 
-/** The small poster of a film on the strip. */
+/** The small poster of a film on the strip. Without a poster it is a part of the still. */
 function lunara_debrief_stage_thumb( $film ) {
-	if ( '' === $film['poster'] ) {
-		return '<span class="lunara-debrief-stage-blank" aria-hidden="true"></span>';
+	$picture = '' !== $film['poster'] ? $film['poster'] : ( $film['still']['src'] ?? '' );
+	if ( '' === $picture ) {
+		return '';
 	}
-	if ( 0 === strpos( $film['poster'], 'https://image.tmdb.org/' ) ) {
-		$small = lunara_resize_tmdb_image_url( $film['poster'], 'w154' );
-		$set   = array( 'src' => $small, 'srcset' => $small . ' 154w, ' . lunara_resize_tmdb_image_url( $film['poster'], 'w342' ) . ' 342w' );
+	if ( '' !== $film['poster'] && 0 === strpos( $picture, 'https://image.tmdb.org/' ) ) {
+		$small = lunara_resize_tmdb_image_url( $picture, 'w154' );
+		$set   = array( 'src' => $small, 'srcset' => $small . ' 154w, ' . lunara_resize_tmdb_image_url( $picture, 'w342' ) . ' 342w' );
 	} else {
-		$set = lunara_image_cdn_crop_srcset( $film['poster'], 2, 3, array( 104, 160, 240 ), 160 );
+		$set = lunara_image_cdn_crop_srcset( $picture, 2, 3, array( 104, 160, 240 ), 160 );
 	}
-	return '<img src="' . esc_url( '' !== $set['src'] ? $set['src'] : $film['poster'] ) . '"'
+	return '<img src="' . esc_url( '' !== $set['src'] ? $set['src'] : $picture ) . '"'
 		. ( '' !== $set['srcset'] ? ' srcset="' . esc_attr( $set['srcset'] ) . '" sizes="max(52px, 4.4vw)"' : '' )
 		. ' alt="" width="160" height="240" loading="lazy" decoding="async">';
 }

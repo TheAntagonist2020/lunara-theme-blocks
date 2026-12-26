@@ -4113,8 +4113,7 @@
     position: relative;
 }
 
-.lunara-control-desk-public-card-frame .lunara-review-grid-poster,
-.lunara-control-desk-public-card-frame .lunara-review-grid-poster-placeholder {
+.lunara-control-desk-public-card-frame .lunara-review-grid-poster {
     display: block;
     height: 100%;
     object-fit: cover;

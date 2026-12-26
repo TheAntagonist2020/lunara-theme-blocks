@@ -455,7 +455,7 @@ same( substr_count( $stage, 'a key' ), 0, 'The key is not on the page' );
 
 $two = ask( $site, 'lunara_render_debrief_stage', 19, array( 'way' => 'scroll' ) );
 same( array( roles( $two ), find( $two, part( 'debrief-stage-film' ) ) ), array( array( 'own', 'theme', 'career' ), array( 'The Long Echo 1999', 'Bright Room 2015', 'A Film Without a Number 1970' ) ), 'A Debrief with two companions' );
-same( array( find( $two, part( 'debrief-stage-part', '[contains(@class, "is-career")]//a' ) ), find( $two, part( 'debrief-stage-picture', '[contains(@class, "is-empty")]' ) ), count( find( $two, part( 'debrief-stage-blank' ) ) ) ), array( array(), array( '' ), 1 ), 'A film without a number has no link and no picture, and keeps its words' );
+same( array( find( $two, part( 'debrief-stage-part', '[contains(@class, "is-career")]//a' ) ), count( find( $two, part( 'debrief-stage-picture' ) ) ), count( find( $two, part( 'debrief-stage-strip', '//img' ) ) ) ), array( array(), 2, 2 ), 'A film without a number has no link and no picture, and nothing takes the place of its picture' );
 same( ask( $site, 'lunara_render_debrief_stage', 18, array( 'way' => 'scroll' ) ), '', 'A review without a pairing has no stage' );
 same( ask( $site, 'lunara_render_debrief_stage', 0 ), '', 'And no review has none' );
 $linked = ask( $site, 'lunara_render_debrief_stage', 17, array( 'way' => 'scroll' ) );

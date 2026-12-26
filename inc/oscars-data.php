@@ -406,51 +406,12 @@ function lunara_oscars_winner_photo_img( $url, $alt, $class = 'lunara-winner-pho
 }
 
 /**
- * Build a curated media-library visual override for an Oscars winner card.
- */
-function lunara_get_oscars_curated_visual( $entry, $photo_map ) {
-    $entry_category = trim( (string) ( $entry['canonical_category'] ?? '' ) );
-    $photo_id       = isset( $photo_map[ $entry_category ] ) ? absint( $photo_map[ $entry_category ] ) : 0;
-
-    if ( $photo_id <= 0 ) {
-        return array();
-    }
-
-    $photo_url = wp_get_attachment_image_url( $photo_id, 'medium_large' );
-    if ( ! $photo_url ) {
-        return array();
-    }
-
-    $entry_category = strtoupper( trim( (string) $entry_category ) );
-    $photo_alt      = '';
-
-    if ( 'BEST PICTURE' === $entry_category ) {
-        $photo_alt = trim( (string) ( $entry['film'] ?? '' ) );
-    }
-
-    if ( '' === $photo_alt ) {
-        $photo_alt = ! empty( $entry['name'] ) ? trim( (string) $entry['name'] ) : '';
-    }
-
-    if ( '' === $photo_alt ) {
-        $photo_alt = trim( (string) ( $entry['film'] ?? '' ) );
-    }
-
-    return array(
-        'poster_url'  => $photo_url,
-        // 3.2.152: a curated photo may be any shape; it is shown whole, so its candidates are plain downscales.
-        'poster_html' => lunara_oscars_winner_photo_img( $photo_url, $photo_alt, 'lunara-winner-photo', null, array( 192, 256, 352, 512, 704, 768 ), lunara_oscars_attachment_size( $photo_id ) ),
-    );
-}
-
-/**
  * Resolve the best visual package for an Oscars winner entry.
  */
 function lunara_get_oscars_entry_visual( $entry, $aat_instance = null, $args = array() ) {
     $args = wp_parse_args(
         $args,
         array(
-            'use_curated_photos'    => true,
             'prefer_backdrop'       => false,
             'prefer_person_visuals' => false,
             'title_visual_size'     => 'medium',
@@ -518,13 +479,6 @@ function lunara_get_oscars_entry_visual( $entry, $aat_instance = null, $args = a
         }
     }
 
-    if ( empty( $visual['poster_url'] ) && empty( $visual['backdrop_url'] ) && ! empty( $args['use_curated_photos'] ) ) {
-        $visual = lunara_get_oscars_curated_visual( $entry, lunara_get_oscars_winner_photo_map() );
-        if ( ! empty( $visual ) ) {
-            $visual_source = 'curated';
-        }
-    }
-
     if ( empty( $visual['poster_url'] ) && empty( $visual['backdrop_url'] ) && $aat_instance && method_exists( $aat_instance, 'get_title_visual_package' ) && ! empty( $entry['film_id'] ) ) {
         $visual = $aat_instance->get_title_visual_package( $entry['film_id'], $args['title_visual_size'] );
         if ( ! empty( $visual ) ) {
@@ -581,11 +535,10 @@ function lunara_flush_oscars_home_transients() {
     $today = function_exists( 'wp_date' ) ? intval( wp_date( 'z' ) ) : intval( date( 'z' ) );
     foreach ( array( $today, ( $today + 1 ) % 366 ) as $day ) {
         for ( $limit = 4; $limit <= 16; $limit++ ) {
+            delete_transient( 'lunara_oscars_rotating_showcase_v6_' . $day . '_' . $limit );
+            delete_transient( lunara_oscars_dataset_cache_key( 'lunara_oscars_rotating_showcase_v6_' . $day . '_' . $limit ) );
             delete_transient( 'lunara_oscars_rotating_showcase_v5_' . $day . '_' . $limit );
             delete_transient( lunara_oscars_dataset_cache_key( 'lunara_oscars_rotating_showcase_v5_' . $day . '_' . $limit ) );
-            delete_transient( 'lunara_oscars_rotating_showcase_v4_' . $day . '_' . $limit );
-            delete_transient( lunara_oscars_dataset_cache_key( 'lunara_oscars_rotating_showcase_v4_' . $day . '_' . $limit ) );
-            delete_transient( 'lunara_oscars_rotating_showcase_v3_' . $day . '_' . $limit );
         }
     }
 
@@ -729,8 +682,7 @@ function lunara_get_home_oscars_snapshot() {
             $entry,
             $aat,
             array(
-                'use_curated_photos'    => true,
-                'prefer_person_visuals' => true,
+                    'prefer_person_visuals' => true,
                 'title_visual_size'     => 'medium_large',
                 'person_visual_size'    => 'medium_large',
             )
@@ -811,22 +763,23 @@ function lunara_get_home_oscars_snapshot() {
 }
 
 /**
- * Curated winner-photo overrides shared by Oscars winner lanes.
+ * An award that names no film, and a winner without a portrait: the poster of a film that the Ledger knows for the
+ * winner. The card names that film.
+ *
+ * @param array<string,mixed> $entry A winner card.
+ * @return array<string,mixed>
  */
-function lunara_get_oscars_winner_photo_map() {
-    return array(
-        'BEST PICTURE'                  => 30253,
-        'DIRECTING'                     => 30249,
-        'ACTOR IN A LEADING ROLE'       => 30247,
-        'ACTRESS IN A LEADING ROLE'     => 30251,
-        'ACTOR IN A SUPPORTING ROLE'    => 30255,
-        'ACTRESS IN A SUPPORTING ROLE'  => 30256,
-        'WRITING (Original Screenplay)' => 30252,
-        'WRITING (Adapted Screenplay)'  => 28520,
-        'CINEMATOGRAPHY'                => 30248,
-        'FILM EDITING'                  => 30250,
-        'MUSIC (Original Score)'        => 30254,
-    );
+function lunara_oscars_winner_film( $entry ) {
+    $id = strtok( (string) ( $entry['nominee_ids'] ?? '' ), '|' );
+    if ( ! empty( $entry['film_id'] ) || ! $id || ! empty( $entry['_visual']['poster_html'] ) || ! empty( $entry['_visual']['poster_url'] ) ) {
+        return $entry;
+    }
+    $picture = lunara_search_picture( 'name:' . $id );
+    if ( ! empty( $picture['film'] ) ) {
+        $entry['_visual']['poster_html'] = lunara_oscars_winner_photo_img( $picture['src'], $picture['film'] . ' poster', '', array( 2, 3 ) );
+        $entry['secondary_label']        = $picture['film'];
+    }
+    return $entry;
 }
 
 /**
@@ -841,7 +794,6 @@ function lunara_build_oscars_ceremony_winner_cards( $winner_map, $aat_instance =
     $args  = wp_parse_args(
         $args,
         array(
-            'use_curated_photos' => true,
             'prefer_backdrop'    => false,
             'prefer_person_visuals' => false,
             'title_visual_size'  => 'medium',
@@ -894,8 +846,8 @@ function lunara_build_oscars_ceremony_winner_cards( $winner_map, $aat_instance =
         $entry['primary_label']   = lunara_home_winner_primary_label( $entry );
         $entry['secondary_label'] = lunara_home_winner_secondary_label( $entry );
         $entry                    = lunara_enrich_oscars_entry_links( $entry, $aat_instance );
-        $entry['_visual'] = lunara_get_oscars_entry_visual( $entry, $aat_instance, $args );
-        $winner_cards[]   = $entry;
+        $entry['_visual']         = lunara_get_oscars_entry_visual( $entry, $aat_instance, $args );
+        $winner_cards[]           = lunara_oscars_winner_film( $entry );
     };
 
     foreach ( $preferred_categories as $canonical ) {
@@ -940,7 +892,7 @@ function lunara_render_oscars_winner_media_link( $winner_card, $fallback_url = '
     $poster_url  = isset( $visual['poster_url'] ) && is_scalar( $visual['poster_url'] ) ? trim( (string) $visual['poster_url'] ) : '';
 
     if ( '' === $poster_html && '' === $poster_url ) {
-        return lunara_render_oscars_winner_title_card( $winner_card, $fallback_url );
+        return '';
     }
 
     $label = '';
@@ -990,66 +942,13 @@ function lunara_render_oscars_winner_media_link( $winner_card, $fallback_url = '
 }
 
 /**
- * Vintage title card for a winner with no portrait and no poster (3.2.98).
- *
- * Fills the same media box a photo would, so the category, name and film
- * line up with the cards beside it. It shows the film's name like an old
- * studio opening title. It is a mouse shortcut to the film only: hidden from
- * assistive tech and out of the tab order, because the named links in the
- * card copy already lead to the same place.
- */
-function lunara_render_oscars_winner_title_card( $winner_card, $fallback_url = '' ) {
-    $title = '';
-    foreach ( array( 'film', 'primary_label', 'name', 'category_label' ) as $key ) {
-        if ( isset( $winner_card[ $key ] ) && is_scalar( $winner_card[ $key ] ) ) {
-            $parts = explode( '|', (string) $winner_card[ $key ] );
-            $title = trim( $parts[0] );
-        }
-        if ( '' !== $title ) {
-            break;
-        }
-    }
-    if ( '' === $title ) {
-        return '';
-    }
-
-    $url = '';
-    foreach ( array( 'film_url', 'primary_url' ) as $key ) {
-        if ( '' === $url && isset( $winner_card[ $key ] ) && is_scalar( $winner_card[ $key ] ) ) {
-            $url = trim( (string) $winner_card[ $key ] );
-        }
-    }
-    if ( '' === $url ) {
-        $url = trim( (string) $fallback_url );
-    }
-
-    $year = isset( $winner_card['year'] ) && is_scalar( $winner_card['year'] ) ? trim( (string) $winner_card['year'] ) : '';
-    $size = function_exists( 'mb_strlen' ) ? mb_strlen( $title ) : strlen( $title );
-    $size = $size > 28 ? ' is-long' : ( $size > 14 ? ' is-medium' : '' );
-
-    $card = '<div class="lunara-ceremony-winner-poster is-title-card"><div class="lunara-winner-title-card' . $size . '">'
-        . '<span class="lunara-winner-title-card__kicker">' . esc_html( __( 'Academy Award Winner', 'lunara-film' ) ) . '</span>'
-        . '<span class="lunara-winner-title-card__title">' . esc_html( $title ) . '</span>'
-        . ( '' !== $year ? '<span class="lunara-winner-title-card__year">' . esc_html( $year ) . '</span>' : '' )
-        . '</div></div>';
-
-    if ( '' === $url ) {
-        return '<div class="lunara-ceremony-winner-media-link is-title-card" aria-hidden="true">' . $card . '</div>';
-    }
-
-    return '<a class="lunara-ceremony-winner-media-link is-title-card" href="' . esc_url( $url ) . '" tabindex="-1" aria-hidden="true">' . $card . '</a>';
-}
-
-/**
  * Daily rotating Oscars ceremony showcase for the /oscars/ deep-dive lane.
  */
 function lunara_get_rotating_oscars_ceremony_showcase( $card_limit = 10 ) {
     $card_limit = max( 4, min( 16, absint( $card_limit ) ) );
     $day_index  = function_exists( 'wp_date' ) ? intval( wp_date( 'z' ) ) : intval( date( 'z' ) );
-    // v4 keeps film posters intact for the shared portrait-card presentation;
-    // v5 (3.2.154): the cards carry 3.2.152's poster candidates, so a copy
-    // stored before the deploy must not outlive it.
-    $cache_key  = 'lunara_oscars_rotating_showcase_v5_' . $day_index . '_' . $card_limit;
+    // v6 (5.17.1): a winner without a film can have the poster of one, and the card names it.
+    $cache_key  = 'lunara_oscars_rotating_showcase_v6_' . $day_index . '_' . $card_limit;
     $cache_key  = lunara_oscars_dataset_cache_key( $cache_key );
     $cached     = get_transient( $cache_key );
 
@@ -1088,7 +987,6 @@ function lunara_get_rotating_oscars_ceremony_showcase( $card_limit = 10 ) {
         $aat,
         $card_limit,
         array(
-            'use_curated_photos' => false,
             'prefer_backdrop'    => false,
             'prefer_person_visuals' => true,
             'title_visual_size'  => 'large',

@@ -471,7 +471,7 @@ $GLOBALS['lunara_test']['movies'][24] = lunara_test_movie( 24 );
 $poster_fallback = lunara_get_review_debrief_render_parts( 206 );
 lunara_test_assert( 'canonical' === $poster_fallback['source'], 'Missing optional posters must not invalidate a public Movie.' );
 lunara_test_assert( '' === $poster_fallback['media_html'], 'Missing reviewed-film poster must leave the media lane empty.' );
-lunara_test_assert( false !== strpos( $poster_fallback['pairings_html'], 'lunara-pair-card-poster--plate' ), 'Missing companion poster must render the controlled title plate.' );
+lunara_test_assert( 3 === substr_count( $poster_fallback['pairings_html'], '<article class="lunara-pair-card' ) && 2 === substr_count( $poster_fallback['pairings_html'], 'lunara-pair-card-poster' ), 'A companion without a poster keeps its card and its words, without a box.' );
 lunara_test_assert( 0 === $GLOBALS['lunara_test']['remote_calls'], 'Poster fallback must remain local-only.' );
 
 echo json_encode(

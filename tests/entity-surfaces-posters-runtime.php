@@ -1,17 +1,18 @@
 <?php
 /**
- * Theme 3.2.156: the film and talent records (/film/, /talent/ and their
- * dossiers) print pictures sized to their frames, and the dossier backdrop is
- * a picture rather than an inline background.
+ * The film and talent records (/film/, /talent/ and their dossiers) print
+ * pictures sized to their frames (3.2.156), and a large still stands at the top
+ * of a dossier (5.17.1). `--fixture` prints the real templates for the test in
+ * a browser (entity-still-browser-runtime.js).
  *
  * Run: php tests/entity-surfaces-posters-runtime.php
  *
  * Measured on live 3.2.154 at 390px (2x): ten 170px index posters fetched
  * 683-768px crops (666 KB) because the cards carried WordPress's default
  * sizes; uploads with no intermediate sizes printed no candidates at all;
- * the dossier poster fetched a 780px file for a 218px frame; the backdrop
- * (when a published dossier carries one) was an inline background of the
- * TMDB original. Real functions are extracted from the theme; WordPress is
+ * the dossier poster fetched a 780px file for a 218px frame. On December 26,
+ * 2026, 5,152 of 5,269 film pages and every talent page had an empty box at
+ * the top, while the library held 1,176 stills. Real functions are extracted from the theme; WordPress is
  * stubbed to WordPress's own behaviour (srcset of the registered sizes,
  * "auto, " in front of a lazy image's sizes).
  */
@@ -50,6 +51,8 @@ $GLOBALS['entity_attachments'] = array(
 	102 => array( 'width' => 500, 'height' => 750, 'file' => '2026/07/tt0000002-poster.jpg' ),
 	103 => array( 'width' => 683, 'height' => 1024, 'file' => '2026/06/nm0000003-profile.jpg' ),
 	104 => array( 'file' => '2026/07/unmeasured.jpg' ),
+	105 => array( 'width' => 1280, 'height' => 720, 'file' => '2026/03/tt0000005-backdrop.jpg' ),
+	106 => array( 'width' => 2400, 'height' => 1350, 'file' => '2026/08/chosen.jpg' ),
 );
 function wp_get_attachment_metadata( $id ) { return $GLOBALS['entity_attachments'][ (int) $id ] ?? false; }
 function wp_get_attachment_image_url( $id, $size = 'thumbnail' ) {
@@ -96,7 +99,7 @@ function entity_extract( $file, $name ) {
 }
 foreach ( array( 'lunara_resize_wpcom_image_url', 'lunara_image_cdn_source', 'lunara_image_cdn_crop_url', 'lunara_image_cdn_width_url', 'lunara_image_source_size_from_url', 'lunara_image_upload_size', 'lunara_image_cdn_crop_limit', 'lunara_image_cdn_crop_srcset', 'lunara_image_cdn_width_srcset', 'lunara_image_sizes_for' ) as $name ) { entity_extract( 'inc/setup.php', $name ); }
 entity_extract( 'inc/oscars-data.php', 'lunara_oscars_attachment_size' );
-foreach ( array( 'lunara_entity_poster_img', 'lunara_entity_backdrop_img', 'lunara_entity_person_film', 'lunara_entity_render_card', 'lunara_entity_render_film_card', 'lunara_entity_render_person_card', 'lunara_entity_render_grid' ) as $name ) { entity_extract( 'inc/entity-surfaces.php', $name ); }
+foreach ( array( 'lunara_entity_poster_img', 'lunara_entity_still', 'lunara_entity_still_frame', 'lunara_entity_person_film', 'lunara_entity_render_card', 'lunara_entity_render_film_card', 'lunara_entity_render_person_card', 'lunara_entity_render_grid' ) as $name ) { entity_extract( 'inc/entity-surfaces.php', $name ); }
 
 function attr( $html, $name ) { return preg_match( '/\s' . $name . '="([^"]*)"/', $html, $m ) ? html_entity_decode( $m[1], ENT_QUOTES ) : null; }
 function widths( $html ) { preg_match_all( '/\s(\d+)w(?:,|$)/', attr( $html, 'srcset' ) ?? '', $m ); $w = array_map( 'intval', $m[1] ); sort( $w ); return $w; }
@@ -160,13 +163,79 @@ entity_assert( attr( $hero, 'sizes' ) === lunara_image_sizes_for( 'entity-hero' 
 entity_assert( widths( $hero ) === $hero_widths && false !== strpos( attr( $hero, 'src' ), 'resize=250%2C375' ), 'The hero offers crops from 160 to 500px and falls back to the 250px crop.' );
 entity_assert( '' === lunara_entity_poster_img( 5, 'large', array(), 'entity-hero', $hero_widths, 250 ), 'A record with no poster prints no hero picture.' );
 
-// ---- The backdrop: a proxied picture with widths, never the TMDB original ----
-$backdrop = lunara_entity_backdrop_img( 'https://image.tmdb.org/t/p/original/abc123.jpg' );
-entity_assert( 0 === strpos( $backdrop, '<img ' ) && false === strpos( $backdrop, 'background' ), 'The backdrop is a picture.' );
-entity_assert( widths( $backdrop ) === array( 640, 960, 1280, 1600, 1920 ) && attr( $backdrop, 'sizes' ) === '100vw', 'The backdrop offers 640-1920px widths of the proxied original for the full-width band.' );
-entity_assert( false !== strpos( attr( $backdrop, 'src' ), 'i0.wp.com/image.tmdb.org/t/p/original/abc123.jpg' ) && false !== strpos( attr( $backdrop, 'src' ), 'w=1280' ), 'The src is the 1280px proxied file, not the original.' );
-entity_assert( attr( $backdrop, 'loading' ) === 'eager' && attr( $backdrop, 'fetchpriority' ) === 'low' && attr( $backdrop, 'alt' ) === '', 'The backdrop loads with the hero at low priority and is decorative.' );
-entity_assert( '' === lunara_entity_backdrop_img( '' ), 'No backdrop URL, no picture.' );
+// ---- The still at the top: what the editor chose, then the address of an older import, then the Oscars Ledger ----
+foreach ( array( 'lunara_calls_upload', 'lunara_calls_art', 'lunara_calls_image' ) as $name ) { entity_extract( 'inc/oscar-calls.php', $name ); }
+entity_extract( 'inc/ballot.php', 'lunara_ballot_path' );
+function lunara_calls_focus( $src, $id = 0 ) { return 106 === $id ? array( .7, .4 ) : array( .5, .3 ); } // An editor placed the point of picture 106.
+function wp_get_attachment_url( $id ) { return 'https://lunarafilm.com/wp-content/uploads/' . wp_get_attachment_metadata( $id )['file']; }
+$at_tmdb = 'https://image.tmdb.org/t/p/original/abc123.jpg';
+$GLOBALS['entity_meta'] += array(
+	11 => array( '_lunara_entity_id' => 'tt0000011', 'backdrop_image' => 106, 'tmdb_backdrop_url' => $at_tmdb ),
+	12 => array( '_lunara_entity_id' => 'tt0000012', 'tmdb_backdrop_url' => 'https://image.tmdb.org/t/p/w1280/abc123.jpg' ),
+	13 => array( '_lunara_entity_id' => 'tt0000013', 'release_year' => '2004' ),
+	14 => array( '_lunara_entity_id' => 'tt0000014' ),
+	15 => array( '_lunara_entity_id' => 'nm0000015' ),
+	16 => array( '_lunara_entity_id' => 'nm0000016' ),
+	17 => array( '_lunara_entity_id' => 'nm0000006' ),
+);
+$GLOBALS['entity_thumbs'] += array( 11 => 101, 13 => 101, 14 => 101, 15 => 103 );
+entity_assert( array() === lunara_entity_still( 13 ) && '' === lunara_entity_still_frame( array() ), 'Without the Oscars Ledger nobody knows a still, and no frame stands there.' );
+if ( ! class_exists( 'AAT_Film_Stills' ) ) { // From here on the ledger knows some.
+	class AAT_Film_Stills {
+		public static function of( $id ) {
+			return array(
+				'tt0000011' => array( 'film' => 'tt0000011', 'attachment' => 105, 'url' => '', 'width' => 0, 'height' => 0 ),
+				'tt0000013' => array( 'film' => 'tt0000013', 'attachment' => 105, 'url' => '', 'width' => 0, 'height' => 0 ),
+				'nm0000015' => array( 'film' => 'tt0000001', 'attachment' => 0, 'url' => 'https://image.tmdb.org/t/p/original/won.jpg', 'width' => 3840, 'height' => 2160 ),
+				'nm0000016' => array( 'film' => 'tt0000001', 'attachment' => 105, 'url' => '', 'width' => 0, 'height' => 0 ),
+			)[ $id ] ?? array();
+		}
+	}
+}
+$chosen = lunara_entity_still_frame( lunara_entity_still( 11 ) );
+entity_assert( false !== strpos( attr( $chosen, 'src' ), 'chosen.jpg' ) && false !== strpos( attr( $chosen, 'style' ), '--x:0.7;--y:0.4' ), 'The Backdrop Image that an editor chose comes first, around the point that they placed.' );
+entity_assert( widths( $chosen ) === array( 640, 960, 1280, 1600, 1920 ) && attr( $chosen, 'sizes' ) === lunara_image_sizes_for( 'entity-still' ), 'The still offers 640 to 1920 pixels for its frame.' );
+entity_assert( attr( $chosen, 'loading' ) === 'eager' && attr( $chosen, 'fetchpriority' ) === 'high' && attr( $chosen, 'alt' ) === '', 'It loads first, and the words beside it say what it is.' );
+entity_assert( false !== strpos( attr( lunara_entity_still_frame( lunara_entity_still( 12 ) ), 'src' ), 'i0.wp.com/image.tmdb.org/t/p/original/abc123.jpg' ), 'The address of an older import comes next, from its original through the CDN.' );
+$library = lunara_entity_still_frame( lunara_entity_still( 13 ) );
+entity_assert( false !== strpos( attr( $library, 'src' ), 'tt0000005-backdrop.jpg' ) && widths( $library ) === array( 640, 960, 1280 ), 'Then the still of the library, never wider than its file (got ' . implode( '/', widths( $library ) ) . ').' );
+entity_assert( ! isset( lunara_entity_still( 13 )['film'] ) && 'Film tt0000001' === lunara_entity_still( 15 )['film'], 'Only a person needs the name of the film.' );
+
+// ---- The real templates ----
+function get_post_type() { return $GLOBALS['entity_page'][1]; }
+function get_header() {}
+function get_footer() {}
+function have_posts() { return ! $GLOBALS['entity_done']; }
+function the_post() { $GLOBALS['entity_done'] = true; }
+function get_the_ID() { return $GLOBALS['entity_page'][0]; }
+function the_title() { echo esc_html( $GLOBALS['entity_page'][2] ); }
+function get_the_content() { return ''; }
+function get_the_terms() { return false; }
+function is_wp_error() { return false; }
+function esc_html_e( $text ) { echo esc_html( $text ); }
+function entity_page( $id, $type, $title ) {
+	$GLOBALS['entity_page'] = array( $id, $type, $title );
+	$GLOBALS['entity_done'] = false;
+	$GLOBALS['entity_thumbs'][0] = $GLOBALS['entity_thumbs'][ $id ] ?? 0; // has_post_thumbnail() without a number means the open page.
+	ob_start();
+	include dirname( __DIR__ ) . '/single-' . $type . '.php';
+	return ob_get_clean();
+}
+$pages = array(
+	'film'   => entity_page( 13, 'movie', 'The Lord of the Rings: The Return of the King' ),
+	'bare'   => entity_page( 14, 'movie', 'An Officer and a Gentleman' ),
+	'person' => entity_page( 15, 'person', 'Philip Seymour Hoffman' ),
+	'alone'  => entity_page( 16, 'person', 'A Technician of the First Years' ),
+	'poster' => entity_page( 17, 'person', 'A Person With a Poster' ),
+);
+$count = static function ( $page, $what ) use ( $pages ) { return substr_count( $pages[ $page ], $what ); };
+entity_assert( array( 1, 1, 1 ) === array( $count( 'film', 'class="lunara-entity-still"' ), $count( 'film', ' has-still"' ), $count( 'film', '<div class="lunara-entity-hero-poster">' ) ), 'A film page: the still, and the poster beside it.' );
+entity_assert( 1 === $count( 'film', 'fetchpriority="high"' ) && 1 === $count( 'bare', 'fetchpriority="high"' ), 'One picture comes first: the still, and the poster where there is no still.' );
+entity_assert( 0 === $count( 'bare', 'lunara-entity-still' ) + $count( 'bare', 'has-still' ), 'A film without a still has no frame for one.' );
+entity_assert( 1 === $count( 'person', 'The still: Film tt0000001' ) && 1 === $count( 'person', 'is-portrait' ) && 0 === $count( 'film', 'The still:' ), 'A person stands beside the still of a film, and the page names that film.' );
+entity_assert( 1 === $count( 'alone', 'lunara-entity-still"' ) && 0 === $count( 'alone', 'lunara-entity-hero-poster' ) && 0 === $count( 'alone', 'On the poster' ), 'A person without a portrait needs no poster of a film beside its still.' );
+entity_assert( 1 === $count( 'poster', 'On the poster: Film tt0000001' ) && 0 === $count( 'poster', 'has-still' ), 'Without a still the poster of a film stands there, as before.' );
+if ( in_array( '--fixture', $argv ?? array(), true ) ) { echo json_encode( $pages ); exit; }
 
 // ---- Source facts: the templates print no inline backgrounds ----
 foreach ( array( 'single-movie.php', 'single-person.php', 'inc/entity-surfaces.php' ) as $file ) {

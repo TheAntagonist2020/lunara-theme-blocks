@@ -14,15 +14,21 @@ const properties = {
     '.lunara-entity-awards': ['padding','borderTopWidth','borderTopColor','borderRadius'],
     '.lunara-entity-award': ['display','flexWrap','alignItems','gap','padding'],
     '.lunara-entity-award-state': ['marginLeft','padding'],
+    '.has-still': ['maxWidth','paddingLeft'],
+    '.has-still .lunara-entity-still': ['position','left','top','right','height','overflow'],
+    '.has-still .lunara-entity-hero-inner': ['flexDirection','alignItems','gap','minHeight','maxWidth','paddingTop','paddingLeft'],
+    '.has-still .lunara-entity-hero-poster': ['width','height','marginTop'],
+    '.has-still .lunara-entity-hero-copy': ['maxWidth'],
 };
 const markup = '<main style="width:100%"><div class="lunara-entity-hero-inner"><div class="lunara-entity-hero-poster"></div></div><div class="lunara-entity-body"><div></div><section class="lunara-entity-awards"><div class="lunara-entity-award"><span class="lunara-entity-award-state" style="width:100px">Won</span></div></section></div><div class="lunara-entity-grid"><div>Film</div><div>Person</div></div></main>';
+const withStill = '<div class="lunara-entity-page has-still"><header class="lunara-entity-hero"><div class="lunara-entity-still"><img alt=""></div><div class="lunara-entity-hero-inner"><div class="lunara-entity-hero-poster"></div><div class="lunara-entity-hero-copy">A film</div></div></header></div>';
 (async () => {
     const executablePath = process.env.LUNARA_BROWSER_EXECUTABLE || ['C:/Program Files/Google/Chrome/Application/chrome.exe','/usr/bin/google-chrome'].find(fs.existsSync);
     const browser = await chromium.launch({ headless: true, executablePath });
     try {
-        for (const width of [320,390,768,1440]) {
-            const page = await browser.newPage({ viewport: { width, height: 1000 } });
-            await page.setContent('<style>*{box-sizing:border-box}body{margin:0}</style>' + seed + markup);
+        for (const [width, height] of [[320, 1000], [390, 1000], [768, 1000], [900, 600], [1440, 1000]]) {
+            const page = await browser.newPage({ viewport: { width, height } });
+            await page.setContent('<style>*{box-sizing:border-box}body{margin:0}</style>' + seed + markup + withStill);
             const measure = () => page.evaluate(properties => Object.fromEntries(Object.entries(properties).map(([selector, props]) => {
                 const css = getComputedStyle(document.querySelector(selector));
                 return [selector, Object.fromEntries(props.map(prop => [prop, css[prop]]))];
@@ -36,6 +42,6 @@ const markup = '<main style="width:100%"><div class="lunara-entity-hero-inner"><
             await page.close();
         }
     } finally { await browser.close(); }
-    console.log('Entity seed/final computed geometry: four viewport sizes passed.');
+    console.log('Entity seed/final computed geometry: five viewport sizes passed.');
 })().catch(error => { console.error(error); process.exit(1); });
 

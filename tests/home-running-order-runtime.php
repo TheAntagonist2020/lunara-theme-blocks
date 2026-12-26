@@ -226,12 +226,11 @@ $seventeen = lunara_test_card( $html, 'review-seventeen' );
 lunara_test_assert( false !== strpos( $seventeen, 'src="https://example.test/wp-content/uploads/2026/10/seventeen.jpg?resize=342%2C513&quality=86&ssl=1" alt="" width="342" height="513" loading="lazy" decoding="async" sizes=' ) && false === strpos( $seventeen, 'srcset=' ), 'an uploaded card image is cropped to the frame through Site Accelerator, without a guessed srcset' );
 lunara_test_assert( 0 === substr_count( $html, 'loading="eager"' ) && 0 === substr_count( $html, 'fetchpriority' ), 'the wall is below the fold: nothing eager' );
 
-// No poster, or Card / Poster artwork switched off: a typographic card, never an empty frame.
+// No poster, or Card / Poster artwork switched off: the words alone, without a frame.
 $sixteen = lunara_test_card( $html, 'review-sixteen' );
-lunara_test_assert( false !== strpos( $sixteen, 'class="lunara-home-running-order-card has-no-poster"' ) && false === strpos( $sixteen, '<img' ) && false !== strpos( $sixteen, '<span class="lunara-home-running-order-frame is-text"><span class="lunara-home-running-order-headline"><span class="lunara-home-running-order-film">Review Sixteen</span></span></span>' ), 'a review without a poster is a text card with its title in the frame' );
+lunara_test_assert( false !== strpos( $sixteen, 'class="lunara-home-running-order-card has-no-poster"' ) && false === strpos( $sixteen, '<img' ) && false === strpos( $sixteen, 'lunara-home-running-order-frame' ) && false !== strpos( $sixteen, '<span class="lunara-home-running-order-headline"><span class="lunara-home-running-order-film">Review Sixteen</span></span>' ), 'a review without a poster is its words alone' );
 $eighteen = lunara_test_card( $html, 'review-eighteen' );
 lunara_test_assert( false !== strpos( $eighteen, 'has-no-poster' ) && false === strpos( $eighteen, 'eighteen.jpg' ), 'Image Studio off keeps the poster off the wall' );
-lunara_test_assert( 0 === preg_match( '#<span class="lunara-home-running-order-frame">\s*</span>#', $html ), 'no empty frame' );
 
 // Headlines split into film and take; the separator stays for assistive technology.
 lunara_test_assert( false !== strpos( $fourteen, '<span class="lunara-home-running-order-headline"><span class="lunara-home-running-order-film">Review Fourteen</span><span class="lunara-screen-reader-text"> – </span><span class="lunara-home-running-order-take">The Fourteenth Take</span></span>' ), 'the headline splits at the dash with the separator kept for screen readers' );

@@ -4,7 +4,7 @@ Theme URI: https://lunarafilm.com
 Author: Lunara Film
 Author URI: https://lunarafilm.com
 Description: Standalone Lunara Film Living Pulse theme — zero parent-theme dependency, live Customizer, Tiempos & Inter editorial system.
-Version: 5.17.0
+Version: 5.17.1
 Requires at least: 6.2
 Tested up to: 6.4
 Requires PHP: 7.4
@@ -1937,6 +1937,7 @@ footer.site-footer .lunara-footer-copyright {
     width: 100%;
     height: 100%;
     object-fit: cover;
+    object-position: calc(100% * var(--x, .5)) calc(100% * var(--y, .5));
     display: block;
     transition: transform .48s ease, filter .32s ease;
 }
@@ -1971,21 +1972,6 @@ footer.site-footer .lunara-footer-copyright {
     line-height: 1.5;
 }
 
-.lunara-review-grid-poster-placeholder {
-    width: 100%;
-    height: 100%;
-    display: grid;
-    place-items: center;
-    padding: 18px;
-    background:
-        linear-gradient(180deg, rgba(23,44,67,.92), rgba(7,15,26,.96));
-    color: #FAFBFC;
-    text-align: center;
-    text-transform: uppercase;
-    letter-spacing: 0.12em;
-    font-size: 0.8125rem;
-    line-height: 1.5;
-}
 
 .lunara-archive-empty {
     display: grid;
@@ -2952,19 +2938,6 @@ footer.site-footer .lunara-footer-copyright {
     transition: transform .55s ease;
 }
 
-.lunara-journal-single-placeholder {
-    width: 100%;
-    min-height: 420px;
-    display: grid;
-    place-items: center;
-    padding: 28px;
-    background:
-        linear-gradient(180deg, rgba(23,44,67,.92), rgba(7,15,26,.96));
-    color: #FAFBFC;
-    text-align: center;
-    text-transform: uppercase;
-    letter-spacing: 0.16em;
-}
 
 .lunara-journal-single-body-grid {
     display: grid;
@@ -4249,52 +4222,9 @@ footer.site-footer .lunara-footer-copyright {
     filter: saturate(1.06) contrast(1.04);
 }
 
-.lunara-review-feature-placeholder {
-    width: 100%;
-    height: 100%;
-    display: grid;
-    place-items: center;
-    padding: 22px;
-    background:
-        linear-gradient(180deg, rgba(23,44,67,.92), rgba(7,15,26,.96));
-    color: #FAFBFC;
-    text-align: center;
-    text-transform: uppercase;
-    letter-spacing: 0.12em;
-    font-size: 0.82rem;
-    line-height: 1.5;
-}
 
-.lunara-review-feature-card.is-lead .lunara-review-feature-placeholder {
-    align-content: end;
-    justify-items: start;
-    padding: 26px;
-    text-align: left;
-}
 
-.lunara-review-feature-card.is-compact .lunara-review-feature-placeholder {
-    align-content: end;
-    justify-items: start;
-    padding: 12px;
-    text-align: left;
-    font-size: 0.8125rem;
-    line-height: 1.35;
-    letter-spacing: 0.1em;
-}
 
-.lunara-review-feature-card.is-compact .lunara-review-feature-placeholder::after {
-    content: "Archive standby";
-    display: inline-flex;
-    align-items: center;
-    margin-top: 10px;
-    padding: 5px 8px;
-    border-radius: 0;
-    border: 1px solid rgba(201,169,97,.22);
-    color: rgba(224,196,129,.9);
-    font-size: 0.8125rem;
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
-}
 
 .lunara-review-feature-copy {
     display: grid;
@@ -4562,8 +4492,7 @@ footer.site-footer .lunara-footer-copyright {
         position: static;
     }
 
-    .lunara-journal-single-media,
-    .lunara-journal-single-placeholder {
+    .lunara-journal-single-media {
         min-height: 320px;
     }
 
@@ -4855,9 +4784,7 @@ footer.site-footer .lunara-footer-copyright {
 .lunara-review-grid-footer{display:flex;align-items:center;justify-content:flex-start;gap:12px;margin-top:14px;padding-top:14px;border-top:1px solid rgba(255,255,255,.06)}
 .lunara-review-grid-ledger{display:flex;align-items:center;min-height:32px}
 .lunara-review-grid-card .lunara-oscar-ledger{font-size:0.8125rem}
-.lunara-review-grid-poster,.lunara-review-grid-poster-placeholder{width:100%;height:100%;display:block;object-fit:cover}
-.lunara-review-grid-poster-placeholder{min-height:100%;display:grid;align-content:end;justify-items:start;padding:22px;background:linear-gradient(180deg, rgba(23,44,67,.92), rgba(7,15,26,.98));}
-.lunara-review-grid-poster-placeholder::after{content:'No poster in archive';display:inline-block;margin-top:12px;padding:6px 10px;border-radius:0;border:1px solid rgba(201,169,97,.26);color:rgba(224,196,129,.92);font-size:0.8125rem;letter-spacing:.14em;text-transform:uppercase}
+.lunara-review-grid-poster{width:100%;height:100%;display:block;object-fit:cover}
 .lunara-journal-single-media:hover{transform:translateY(-4px);border-color:rgba(201,169,97,.34);box-shadow:0 30px 66px rgba(0,0,0,.28);}
 .lunara-home-hero-copy{max-width:860px;}
 .lunara-review-archive-grid{grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:26px;}
@@ -5093,6 +5020,10 @@ footer.site-footer .lunara-footer-copyright {
     min-height: 0;
     align-items: start;
 }
+/* No picture, no box: the words take the whole width. */
+.lunara-dispatch-lead-link:not(:has(> .lunara-dispatch-lead-media)) {
+    grid-template-columns: minmax(0, 1fr);
+}
 .lunara-dispatch-lead-media {
     position: relative;
     min-height: 0;
@@ -5115,6 +5046,7 @@ footer.site-footer .lunara-footer-copyright {
     width: 100%;
     height: 100%;
     object-fit: cover;
+    object-position: calc(100% * var(--x, .5)) calc(100% * var(--y, .5));
     display: block;
     transition: transform .52s ease, filter .3s ease;
 }
@@ -5132,19 +5064,6 @@ footer.site-footer .lunara-footer-copyright {
     height: auto;
     max-height: 100%;
     object-fit: contain;
-}
-.lunara-dispatch-lead-placeholder,
-.lunara-dispatch-rail-thumb-placeholder {
-    width: 100%;
-    height: 100%;
-    display: grid;
-    place-items: center;
-    background:
-        linear-gradient(180deg, rgba(23,44,67,.92), rgba(7,15,26,.98));
-    color: #FAFBFC;
-    text-transform: uppercase;
-    letter-spacing: .14em;
-    font-size: 0.8125rem;
 }
 .lunara-dispatch-lead-copy {
     display: grid;
@@ -5947,10 +5866,6 @@ body.aat-shell-page article {
     display: block;
     object-fit: cover;
 }
-.lunara-oscars-portal-feature-poster .aat-filmography-poster-placeholder,
-.lunara-oscars-portal-title-media .aat-filmography-poster-placeholder {
-    height: 100%;
-}
 .lunara-oscars-portal-feature-copy {
     display: grid;
     gap: 12px;
@@ -6218,21 +6133,6 @@ body.aat-shell-page article {
     height: 100%;
     object-fit: cover;
     display: block;
-}
-.lunara-oscars-spotlight-poster--fallback {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 16px;
-    background: linear-gradient(135deg, rgba(201,169,97,.14), rgba(201,169,97,.06));
-}
-.lunara-oscars-spotlight-poster--fallback span {
-    font-size: 0.8125rem;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: .06em;
-    color: rgba(201,169,97,.8);
-    text-align: center;
 }
 .lunara-oscars-text-link {
     color: inherit;
@@ -13607,39 +13507,57 @@ body.home main.lunara-front-page > .lunara-home-section,
 }
 .lunara-entity-hero {
     position: relative;
-    overflow: hidden;
     margin: 28px 0 34px;
-    border: 1px solid var(--lunara-border, rgba(201, 169, 97, 0.22));
-    border-radius: 0;
-    background: linear-gradient(160deg, #101f31, #0a1520);
 }
-.lunara-entity-hero-backdrop {
+.lunara-entity-hero-inner {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    gap: clamp(22px, 3.4vw, 44px);
+    align-items: flex-end;
+}
+/* 5.17.1: the still stands in the light, on the right of the words, and reaches the edges of the
+   screen. Only its left edge and its lower edge go dark. The words start where each section below
+   starts. A film without a still has no box for one. */
+.lunara-entity-page.has-still {
+    max-width: none;
+    padding-inline: 0;
+}
+.has-still .lunara-entity-hero-inner,
+.has-still .lunara-entity-body {
+    max-width: 1400px;
+    margin-inline: auto;
+    padding-inline: clamp(16px, 4vw, 48px);
+}
+.has-still .lunara-entity-hero {
+    margin-top: 0;
+}
+.has-still .lunara-entity-hero-inner {
+    min-height: clamp(300px, 34vw, 480px);
+    padding-block: clamp(28px, 4.4vw, 56px);
+}
+.has-still .lunara-entity-hero-copy {
+    max-width: min(32vw, 26rem);
+}
+.lunara-entity-still {
     position: absolute;
-    inset: -4%;
-    background-position: center 30%;
-    background-size: cover;
-    filter: saturate(0.92);
+    inset: 0 0 0 max(34%, 380px);
+    overflow: hidden;
 }
-/* 3.2.156: the backdrop is a picture with candidates, not an inline background. */
-.lunara-entity-hero-backdrop img {
+.lunara-entity-still img {
     display: block;
     width: 100%;
     height: 100%;
     object-fit: cover;
-    object-position: center 30%;
+    object-position: calc(var(--x, .5) * 100%) calc(var(--y, .3) * 100%);
 }
-.lunara-entity-hero-overlay {
+.lunara-entity-still::after {
+    content: "";
     position: absolute;
     inset: 0;
-    background: linear-gradient(to top, rgba(7, 15, 26, 0.92) 0%, rgba(7, 15, 26, 0.55) 45%, rgba(7, 15, 26, 0.25) 100%);
-}
-.lunara-entity-hero-inner {
-    position: relative;
-    z-index: 2;
-    display: flex;
-    gap: clamp(22px, 3.4vw, 44px);
-    align-items: flex-end;
-    padding: clamp(28px, 4.4vw, 56px);
+    background:
+        linear-gradient(90deg, #0a1520, rgba(10, 21, 32, .84) 14%, rgba(10, 21, 32, .5) 28%, rgba(10, 21, 32, .14) 44%, rgba(10, 21, 32, 0) 58%),
+        linear-gradient(0deg, #0a1520, rgba(10, 21, 32, .4) 16%, rgba(10, 21, 32, 0) 38%);
 }
 .lunara-entity-hero-poster {
     flex: 0 0 clamp(160px, 18vw, 250px);
@@ -13859,9 +13777,9 @@ body.home main.lunara-front-page > .lunara-home-section,
     text-decoration: none;
 }
 .lunara-entity-sort a.is-current {
-    background: linear-gradient(135deg, #e0c481, #c9a961);
-    color: #07101b;
-    border-color: transparent;
+    /* 5.17.1: every link is gold (lunara-shell.css), so its ground is not. */
+    background: #132438;
+    border-color: var(--lunara-gold, #c9a961);
 }
 .lunara-entity-wtw { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
 .lunara-entity-wtw-chip {
@@ -13892,7 +13810,17 @@ body.home main.lunara-front-page > .lunara-home-section,
         align-items: flex-start;
     }
     .lunara-entity-hero-poster { flex-basis: auto; width: min(58vw, 220px); }
+    .has-still .lunara-entity-hero-inner { gap: 16px; }
+    .has-still .lunara-entity-hero-poster { width: min(30vw, 150px); }
     .lunara-entity-award-state { margin-left: 0; }
+}
+/* A phone, and a tablet held upright: the still above the words, and the poster over its lower edge. */
+@media (max-width: 760px), (max-width: 1024px) and (orientation: portrait) {
+    .has-still .lunara-entity-still { position: relative; inset: auto; height: min(67vw, 72vh); }
+    .has-still .lunara-entity-still::after { background: linear-gradient(0deg, #0a1520 1%, rgba(10, 21, 32, .7) 14%, rgba(10, 21, 32, 0) 42%); }
+    .has-still .lunara-entity-hero-inner { align-items: flex-start; min-height: 0; padding-block: 0; }
+    .has-still .lunara-entity-hero-copy { max-width: none; }
+    .has-still .lunara-entity-hero-poster { margin-top: max(-32vw, -160px); }
 }
 
 /* ============================================================================
@@ -14742,7 +14670,7 @@ body.lunara-search-open {
    ============================================================ */
 @media (prefers-reduced-motion: no-preference) {
     /* --- 1. Hero Breath ----------------------------------------- */
-    .lunara-entity-hero-backdrop {
+    .lunara-entity-still img {
         animation: lunara-hero-breath 18s ease-in-out infinite alternate;
     }
 
@@ -14759,12 +14687,11 @@ body.lunara-search-open {
     }
 
     /* --- 2. Dust Motes ------------------------------------------ */
-    .lunara-entity-hero::after,
     .lunara-oscars-portal-hero-grid::after {
         content: "";
         position: absolute;
         inset: -14%;
-        z-index: 1; /* over the backdrop wash, under .lunara-entity-hero-inner (z:2) */
+        z-index: 1; /* over the backdrop wash */
         pointer-events: none;
         background-image:
             none;

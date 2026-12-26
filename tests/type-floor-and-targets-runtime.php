@@ -43,8 +43,6 @@ foreach ( array( 'body.single-review .lunara-review-single-debrief .lunara-debri
 	$body = floor_block( $review_single, preg_quote( $selector, '/' ), 'font-size' );
 	floor_assert( '' !== $body && floor_declared( $body, 'font-size' ) >= 13, "The Signature list labels (Score, Where to Watch) are at least 13px in `{$selector}`." );
 }
-$plate = floor_block( $review_single, preg_quote( '.lunara-review-single-debrief-section .lunara-pair-card-plate-title', '/' ), 'font-size' );
-floor_assert( '' !== $plate && floor_declared( $plate, 'font-size' ) >= 13, 'A pairing card title plate reads at 13px or more (was 12.8px).' );
 
 $rendering = floor_read( 'inc/review-rendering.php' );
 foreach ( array( 'lunara-review-watch-eyebrow', 'lunara-review-watch-meta', 'lunara-review-watch-disclosure' ) as $class ) {

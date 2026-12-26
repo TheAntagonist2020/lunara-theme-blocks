@@ -38,8 +38,8 @@ const assert = (ok, message, detail) => { checks++; if (!ok) { console.error(JSO
                     scroll: document.documentElement.scrollWidth,
                     section: r('.lunara-home-stills-that-rhyme'), head: r('.lunara-home-stills-head'), grid: r('.lunara-home-stills-grid'),
                     review: r('.lunara-home-stills-item.is-review'), three: r('.lunara-home-stills-three'),
-                    pairings: [...document.querySelectorAll('.lunara-home-stills-item.is-pairing')].map(e => { const b = e.getBoundingClientRect(); return { left: b.left, right: b.right, top: b.top, bottom: b.bottom, width: b.width, role: e.querySelector('.lunara-home-stills-role').textContent.trim(), text: e.classList.contains('has-no-still') }; }),
-                    textCard: (() => { const t = document.querySelector('.lunara-home-stills-frame.is-text'); if (!t) return null; const b = t.getBoundingClientRect(); const cs = getComputedStyle(t); const title = t.querySelector('.lunara-home-stills-text-title'); const tb = title.getBoundingClientRect(); return { ratio: b.width / b.height, bg: cs.backgroundColor, titleFont: getComputedStyle(title).fontFamily, titleInside: tb.left >= b.left && tb.right <= b.right && tb.top >= b.top && tb.bottom <= b.bottom }; })(),
+                    pairings: [...document.querySelectorAll('.lunara-home-stills-item.is-pairing')].map(e => { const b = e.getBoundingClientRect(); return { left: b.left, right: b.right, top: b.top, bottom: b.bottom, width: b.width, role: e.querySelector('.lunara-home-stills-role').textContent.trim() }; }),
+                    words: (() => { const e = document.querySelector('.lunara-home-stills-item.has-no-art'); if (!e) return null; const top = s => e.querySelector(s).getBoundingClientRect(), role = top('.lunara-home-stills-role'), film = top('.lunara-home-stills-film'); return { gap: film.top - role.bottom, inside: film.left >= e.getBoundingClientRect().left - 1 && film.right <= e.getBoundingClientRect().right + 1 }; })(),
                     frames,
                     titleFont: style('.lunara-home-stills-title', 'fontFamily'), titleSize: parseFloat(style('.lunara-home-stills-title', 'fontSize')),
                     kickerSize: parseFloat(style('.lunara-home-stills-kicker', 'fontSize')), roleSize: parseFloat(style('.lunara-home-stills-role', 'fontSize')), roleText: document.querySelector('.lunara-home-stills-role').textContent.trim(),
@@ -65,9 +65,8 @@ const assert = (ok, message, detail) => { checks++; if (!ok) { console.error(JSO
             const label = `stills that rhyme (${media})@${width}`;
             assert(d.scroll <= width + 1, `${label}: no document overflow`, d);
             const ratio = media === 'stills' ? 16 / 9 : 2 / 3;
-            assert(d.frames.length === 4 && d.frames.every(f => Math.abs(f.ratio - ratio) < .02), `${label}: four ${media === 'stills' ? '16:9' : '2:3'} frames`, d);
-            if (media === 'posters') assert(d.frames.filter(f => f.empty).length === 1 && d.textCard && d.textCard.titleInside && d.textCard.bg === 'rgb(15, 29, 46)' && d.textCard.titleFont.startsWith('"GT Sectra Display"'), `${label}: the film without a poster is a typographic plate on the surface colour`, d);
-            else assert(d.frames.every(f => !f.empty) && !d.textCard, `${label}: every frame holds a still`, d);
+            assert(d.frames.length === (media === 'stills' ? 4 : 3) && d.frames.every(f => !f.empty && Math.abs(f.ratio - ratio) < .02), `${label}: each film with a picture has a ${media === 'stills' ? '16:9' : '2:3'} frame, and no frame is empty`, d);
+            if (media === 'posters') assert(d.words && d.words.inside && d.words.gap >= 0 && d.words.gap <= 24, `${label}: the words of a film without a poster stand under its role, without a box`, d.words);
             assert(d.pairings.length === 3 && d.pairings.map(p => p.role).join('|') === 'Theme Echo|Counter Program|Career Context', `${label}: three pairings, full role names, Method order`, d);
             if (media === 'posters' && width >= 960) {
                 assert(d.three.left >= d.review.right - 1 && d.review.width >= 240 && d.review.width <= 420 && d.review.top < d.three.bottom, `${label}: 4-up widescreen marquee places the reviewed dossier left of the three pairings`, d);

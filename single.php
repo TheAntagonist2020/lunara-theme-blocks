@@ -194,78 +194,6 @@ if ( ! function_exists( 'lunara_get_related_dispatch_posts' ) ) {
     }
 }
 
-if ( ! function_exists( 'lunara_render_dispatch_archive_card' ) ) {
-    function lunara_render_dispatch_archive_card( $post_id, $featured = false ) {
-        $post_id        = intval( $post_id );
-        $featured       = (bool) $featured;
-        $type_label     = lunara_get_dispatch_type_label( $post_id );
-        $category_line  = lunara_get_dispatch_category_line( $post_id );
-        $excerpt_length = $featured ? 40 : 22;
-        $excerpt        = lunara_card_excerpt( $post_id, $excerpt_length );
-
-        ob_start();
-
-        if ( $featured ) :
-            ?>
-            <article class="lunara-dispatch-lead lunara-archive-lead-card">
-                <a class="lunara-dispatch-lead-link" href="<?php echo esc_url( get_permalink( $post_id ) ); ?>">
-                    <div class="lunara-dispatch-lead-media">
-                        <?php if ( has_post_thumbnail( $post_id ) ) : ?>
-                            <?php echo get_the_post_thumbnail( $post_id, 'large', array( 'class' => 'lunara-dispatch-lead-image', 'loading' => 'lazy' ) ); ?>
-                        <?php else : ?>
-                            <div class="lunara-dispatch-lead-placeholder"><?php echo esc_html( $type_label ); ?></div>
-                        <?php endif; ?>
-                    </div>
-                    <div class="lunara-dispatch-lead-copy">
-                        <p class="lunara-dispatch-type"><?php echo esc_html( $type_label ); ?></p>
-                        <h2 class="lunara-dispatch-lead-title"><?php echo esc_html( get_the_title( $post_id ) ); ?></h2>
-                        <?php if ( '' !== $excerpt ) : ?>
-                            <p class="lunara-dispatch-lead-excerpt"><?php echo esc_html( $excerpt ); ?></p>
-                        <?php endif; ?>
-                        <div class="lunara-dispatch-lead-meta">
-                            <span><?php echo esc_html( get_the_date( 'F j, Y', $post_id ) ); ?></span>
-                            <?php if ( '' !== $category_line ) : ?>
-                                <span><?php echo esc_html( $category_line ); ?></span>
-                            <?php endif; ?>
-                            <span class="lunara-dispatch-meta-link"><?php esc_html_e( 'Read or listen', 'lunara-film' ); ?></span>
-                        </div>
-                    </div>
-                </a>
-            </article>
-            <?php
-        else :
-            ?>
-            <article class="lunara-dispatch-archive-card">
-                <a class="lunara-dispatch-archive-link" href="<?php echo esc_url( get_permalink( $post_id ) ); ?>">
-                    <div class="lunara-dispatch-archive-thumb-wrap">
-                        <?php if ( has_post_thumbnail( $post_id ) ) : ?>
-                            <?php echo get_the_post_thumbnail( $post_id, 'medium_large', array( 'class' => 'lunara-dispatch-archive-thumb', 'loading' => 'lazy' ) ); ?>
-                        <?php else : ?>
-                            <div class="lunara-dispatch-rail-thumb-placeholder"><?php echo esc_html( $type_label ); ?></div>
-                        <?php endif; ?>
-                    </div>
-                    <div class="lunara-dispatch-archive-copy">
-                        <p class="lunara-dispatch-type"><?php echo esc_html( $type_label ); ?></p>
-                        <h3 class="lunara-dispatch-archive-title"><?php echo esc_html( get_the_title( $post_id ) ); ?></h3>
-                        <?php if ( '' !== $excerpt ) : ?>
-                            <p class="lunara-dispatch-archive-excerpt"><?php echo esc_html( $excerpt ); ?></p>
-                        <?php endif; ?>
-                        <p class="lunara-dispatch-archive-meta">
-                            <span><?php echo esc_html( get_the_date( 'F j, Y', $post_id ) ); ?></span>
-                            <?php if ( '' !== $category_line ) : ?>
-                                <span><?php echo esc_html( $category_line ); ?></span>
-                            <?php endif; ?>
-                        </p>
-                    </div>
-                </a>
-            </article>
-            <?php
-        endif;
-
-        return ob_get_clean();
-    }
-}
-
 $post_type = get_post_type();
 
 if ( 'review' === $post_type ) {
@@ -668,13 +596,13 @@ if ( have_posts() ) :
                 );
             }
         }
-        $use_stacked_hero_media = ! $hide_hero_media && '' !== $hero_secondary_markup && 'single' !== $hero_media_layout;
+        $use_stacked_hero_media = '' !== $hero_image_markup && '' !== $hero_secondary_markup && 'single' !== $hero_media_layout;
         $article_classes = array(
             'lunara-journal-single',
             'lunara-dispatch-single',
             'is-' . sanitize_html_class( $type_slug ),
         );
-        if ( $hide_hero_media ) {
+        if ( '' === $hero_image_markup ) {
             $article_classes[] = 'has-no-hero-media';
         }
         if ( $use_stacked_hero_media ) {
@@ -716,7 +644,7 @@ if ( have_posts() ) :
                             </div>
                         </div>
 
-                        <?php if ( ! $hide_hero_media ) : ?>
+                        <?php if ( '' !== $hero_image_markup ) : ?>
                             <div class="lunara-journal-single-media">
                                 <?php if ( $use_stacked_hero_media ) : ?>
                                     <div class="lunara-journal-single-media-stack">
@@ -727,10 +655,8 @@ if ( have_posts() ) :
                                             <?php echo $hero_secondary_markup; ?>
                                         </div>
                                     </div>
-                                <?php elseif ( '' !== $hero_image_markup ) : ?>
-                                    <?php echo $hero_image_markup; ?>
                                 <?php else : ?>
-                                    <div class="lunara-journal-single-placeholder"><?php echo esc_html( $type_label ); ?></div>
+                                    <?php echo $hero_image_markup; ?>
                                 <?php endif; ?>
                             </div>
                         <?php endif; ?>

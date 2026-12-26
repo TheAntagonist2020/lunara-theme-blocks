@@ -47,7 +47,7 @@ function lunara_render_square_content( $html ) {
     $processor = new WP_HTML_Tag_Processor( $html );
     while ( $processor->next_tag() ) {
         $classes = preg_split( '/\s+/', (string) $processor->get_attribute( 'class' ) );
-        if ( array_intersect( $classes, array( 'lunara-debrief-seal', 'lunara-debrief-seal-inner', 'lunara-debrief-orbit-plate-mark', 'lunara-pair-thread-origin', 'lunara-pair-thread-node', 'splide__spinner' ) ) ) { continue; }
+        if ( array_intersect( $classes, array( 'lunara-debrief-seal', 'lunara-debrief-seal-inner', 'lunara-pair-thread-origin', 'lunara-pair-thread-node', 'splide__spinner' ) ) ) { continue; }
         $style = $processor->get_attribute( 'style' );
         $square = lunara_square_inline_geometry( $style );
         if ( $square !== $style ) { $processor->set_attribute( 'style', $square ); }

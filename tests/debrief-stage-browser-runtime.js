@@ -243,9 +243,14 @@ const parts = {
         same([...await on(page), await page.evaluate(look)], [FILMS[1], FILMS[1], []], 'Upright again, the stage is back');
         await done();
 
-        // A Debrief with two companions, one of them without a picture.
+        // One of these companions has no picture. Its words must not stand on the picture of another film, so the stage stays a plain list.
         const two = await open('/two/', { width: 1440, height: 900 });
-        same(await two.page.locator('.lunara-debrief-stage-strip button').count(), 3, 'Two companions have three posters');
+        same([await two.page.locator('.lunara-debrief-stage.is-live').count(), await two.page.locator('.lunara-debrief-stage-strip').isVisible()], [0, false], 'A film without a picture starts no stage');
+        const parts = await two.page.locator('.lunara-debrief-stage-part').evaluateAll(parts => parts.map(part => {
+            const words = part.querySelector('.lunara-debrief-stage-words').getBoundingClientRect(), box = part.getBoundingClientRect();
+            return [!!part.querySelector('.lunara-debrief-stage-picture'), words.height > 0 && words.left >= box.left - 1 && words.right <= box.right + 1];
+        }));
+        same(parts, [[true, true], [true, true], [false, true]], 'Nothing takes the place of its picture, and all words stay');
         await two.done();
     },
 

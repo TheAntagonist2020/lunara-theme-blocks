@@ -1029,7 +1029,8 @@ if ( ! function_exists( 'lunara_image_sizes_for' ) ) {
             // 5.13.1: the posters below a review. They slide up to 899px, then five share the width.
             'related-grid'         => '(max-width: 460px) max(148px, 41vw), (max-width: 899px) 190px, 18vw',
             'front-desk-companion' => '(max-width: 820px) calc(100vw - 64px), (max-width: 1100px) 440px, (max-width: 1280px) 340px, 420px',
-            'front-desk-lead'      => '100vw',
+            // 5.17.1: a 16:9 picture that covers its frame: 100vw by min(75vw, 42svh) to 820px, 76vw by two thirds of the screen above.
+            'front-desk-lead'      => '(max-width: 820px) max(100vw, min(134vw, 75vh)), max(76vw, min(118vh, 100vw))',
             // Edge-to-edge 3-pillar marquee strip: 100vw to 640px, 2-up to 820px, 3-up above,
             // floored at the 16:9 cover width of the door height.
             'front-door'           => '(max-width: 640px) 100vw, (max-width: 820px) max(calc((100vw - 1px) / 2), 392px), max(calc((100vw - 2px) / 3), 427px)',
@@ -1040,9 +1041,15 @@ if ( ! function_exists( 'lunara_image_sizes_for' ) ) {
             // then clamp(160px, 18vw, 250px)), measured at 15 widths on live.
             'entity-card'          => '(max-width: 389px) calc(100vw - 32px), (max-width: 599px) 50vw, (max-width: 759px) 34vw, (max-width: 1023px) 25vw, 170px',
             'entity-hero'          => '(max-width: 760px) min(58vw, 220px), clamp(160px, 18vw, 250px)',
+            // 5.17.1: the still at the top of such a page, 16:9 in a frame of 3:2 to 760px and 66vw wide above. The poster beside it.
+            'entity-still'         => '(max-width: 760px) 119vw, (max-width: 1024px) and (orientation: portrait) 119vw, (max-width: 1100px) 74vw, 66vw',
+            'entity-beside'        => '(max-width: 760px) min(30vw, 150px), clamp(160px, 18vw, 250px)',
             // 5.17.0: the search page (inc/search-pictures.php).
             'search-still'         => '(max-width: 700px) 45vw, 420px',
             'search-poster'        => '112px',
+            // 5.17.1: the lists of a tag, a category or a year, measured at 19 widths.
+            'archive-card'         => '(max-width: 640px) calc(100vw - 68px), (max-width: 1680px) 42vw, 710px',
+            'archive-lead'         => '(max-width: 480px) calc(100vw - 68px), (max-width: 1023px) 376px, 220px',
         );
 
         return isset( $sizes[ $slot ] ) ? $sizes[ $slot ] : '';
@@ -1107,7 +1114,7 @@ if ( ! function_exists( 'lunara_normalize_visual_package_image_sizes' ) ) {
             $visual['backdrop_url'] = lunara_resize_tmdb_image_url( $visual['backdrop_url'], $backdrop_size );
         }
 
-        foreach ( array( 'poster_html', 'fallback_html', 'card_fallback_html' ) as $key ) {
+        foreach ( array( 'poster_html', 'fallback_html' ) as $key ) {
             if ( ! empty( $visual[ $key ] ) ) {
                 $visual[ $key ] = lunara_resize_tmdb_image_markup( $visual[ $key ], $poster_size );
             }

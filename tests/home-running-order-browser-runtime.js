@@ -30,9 +30,8 @@ const assert = (ok, message, detail) => { checks++; if (!ok) { console.error(JSO
                 const r = s => { const e = document.querySelector(s); if (!e) return null; const b = e.getBoundingClientRect(); return { left: b.left, right: b.right, top: b.top, bottom: b.bottom, width: b.width, height: b.height }; };
                 const items = [...document.querySelectorAll('.lunara-home-running-order-item')];
                 const rects = items.map(e => e.getBoundingClientRect());
-                const frames = [...document.querySelectorAll('.lunara-home-running-order-frame')].map(e => { const b = e.getBoundingClientRect(); return { ratio: b.width / b.height, width: b.width, text: e.classList.contains('is-text'), hasImg: !!e.querySelector('img'), hasText: e.textContent.trim().length > 0 }; });
-                const textFrame = document.querySelector('.lunara-home-running-order-frame.is-text');
-                const textFilm = textFrame && textFrame.querySelector('.lunara-home-running-order-film');
+                const frames = [...document.querySelectorAll('.lunara-home-running-order-frame')].map(e => { const b = e.getBoundingClientRect(); return { ratio: b.width / b.height, width: b.width, hasImg: !!e.querySelector('img') }; });
+                const words = [...document.querySelectorAll('.lunara-home-running-order-card')].filter(e => !e.querySelector('.lunara-home-running-order-frame'));
                 const cs = (s, p) => { const e = document.querySelector(s); return e ? getComputedStyle(e)[p] : null; };
                 const firstTop = rects[0] ? rects[0].top : 0;
                 return {
@@ -44,15 +43,15 @@ const assert = (ok, message, detail) => { checks++; if (!ok) { console.error(JSO
                     frames,
                     linksPerItem: [...new Set(items.map(e => e.querySelectorAll('a').length))],
                     textOutsideLink: items.filter(e => e.textContent.trim() !== e.querySelector('a').textContent.trim()).length,
-                    textFrameCentered: textFrame && textFilm ? Math.abs((textFilm.getBoundingClientRect().left + textFilm.getBoundingClientRect().right) / 2 - (textFrame.getBoundingClientRect().left + textFrame.getBoundingClientRect().right) / 2) : null,
+                    words: words.map(e => { const film = e.querySelector('.lunara-home-running-order-film').getBoundingClientRect(), item = e.closest('.lunara-home-running-order-item'); return { fromTop: film.top - e.getBoundingClientRect().top, visible: film.height > 0 && film.right <= item.getBoundingClientRect().right + 1 }; }),
                     titleFont: cs('.lunara-home-running-order-title', 'fontFamily'), filmFont: cs('.lunara-home-running-order-film', 'fontFamily'),
                     takeFont: cs('.lunara-home-running-order-take', 'fontFamily'), takeStyle: cs('.lunara-home-running-order-take', 'fontStyle'), takeSize: parseFloat(cs('.lunara-home-running-order-take', 'fontSize')),
                     kickerTransform: cs('.lunara-home-running-order-kicker', 'textTransform'), kickerSpacing: parseFloat(cs('.lunara-home-running-order-kicker', 'letterSpacing')), kickerColor: cs('.lunara-home-running-order-kicker', 'color'),
                     starSize: parseFloat(cs('.lunara-home-running-order-score .lunara-stars', 'fontSize')),
-                    filmSizes: [...document.querySelectorAll('.lunara-home-running-order-card:not(:has(.is-text)) .lunara-home-running-order-film')].map(e => parseFloat(getComputedStyle(e).fontSize)),
+                    filmSizes: [...document.querySelectorAll('.lunara-home-running-order-film')].map(e => parseFloat(getComputedStyle(e).fontSize)),
                     takeContrast: (() => {
                         const rgb = c => (c.match(/[\d.]+/g) || []).map(Number);
-                        const take = document.querySelector('.lunara-home-running-order-card:not(:has(.is-text)) .lunara-home-running-order-take');
+                        const take = document.querySelector('.lunara-home-running-order-take');
                         let n = take.parentElement, ground = [10, 21, 32];
                         while (n) { const c = rgb(getComputedStyle(n).backgroundColor); if (c.length >= 3 && (c.length < 4 || c[3] > .5)) { ground = c.slice(0, 3); break; } n = n.parentElement; }
                         const t = rgb(getComputedStyle(take).color), a = t.length > 3 ? t[3] : 1;
@@ -61,7 +60,6 @@ const assert = (ok, message, detail) => { checks++; if (!ok) { console.error(JSO
                         const L1 = lum(fg), L2 = lum(ground);
                         return (Math.max(L1, L2) + .05) / (Math.min(L1, L2) + .05);
                     })(),
-                    frameBackground: cs('.lunara-home-running-order-frame.is-text', 'backgroundColor'),
                     posterFit: cs('.lunara-home-running-order-poster', 'objectFit'), posterLoading: document.querySelector('.lunara-home-running-order-poster').getAttribute('loading'),
                 };
             });
@@ -71,9 +69,9 @@ const assert = (ok, message, detail) => { checks++; if (!ok) { console.error(JSO
             assert(mastheadBottom <= d.section.top + 1 && d.head.bottom <= d.grid.top, `${label}: the wall follows the masthead, head before grid`, d);
             assert(d.items === 12 && d.columns === columnsFor(width) && d.itemWidths.length <= 2 && Math.abs(d.itemWidths[0] - (d.itemWidths[1] ?? d.itemWidths[0])) <= 1, `${label}: ${columnsFor(width)} equal columns`, d);
             assert(Math.abs((d.inner.left + d.inner.right) / 2 - width / 2) <= 1 && d.inner.width <= 1321, `${label}: the wall sits centered on the 1320px editorial measure`, d);
-            assert(d.frames.length === 12 && d.frames.every(f => Math.abs(f.ratio - 2 / 3) < .02) && d.frames.every(f => f.text ? f.hasText && !f.hasImg : f.hasImg), `${label}: every frame is 2:3, a poster or a text card, never empty`, d);
+            assert(d.frames.length === 12 - d.words.length && d.frames.every(f => Math.abs(f.ratio - 2 / 3) < .02 && f.hasImg), `${label}: every frame is 2:3 and holds a poster`, d);
             assert(d.linksPerItem.length === 1 && d.linksPerItem[0] === 1 && d.textOutsideLink === 0, `${label}: each card is one link`, d);
-            assert(d.textFrameCentered !== null && d.textFrameCentered <= 2 && d.frameBackground === 'rgb(15, 29, 46)', `${label}: a text card centers its title on the screening-room slate surface`, d);
+            assert(d.words.length > 0 && d.words.every(w => w.fromTop <= 2 && w.visible), `${label}: a review without a poster starts with its words, without a box`, d);
             assert(d.titleFont.includes('Tiempos Headline') && d.takeFont.startsWith('"Tiempos Text"') && d.takeStyle === 'italic', `${label}: Tiempos Headline for the title, Tiempos Text italic for the take (3.4.3)`, d);
             assert(d.kickerTransform === 'uppercase' && d.kickerSpacing > 0 && (d.kickerColor === 'rgb(124, 97, 34)' || d.kickerColor === 'rgb(201, 169, 97)'), `${label}: the kicker is letterspaced gold capitals`, d);
             assert(d.takeSize >= 16 && d.starSize >= 15 && d.filmSizes.length && d.filmSizes.every(v => v >= 17) && d.all.height >= 44, `${label}: the film reads at 17px or more, the take at 16px, the stars at 15px, and the count link keeps a 44px target`, d);

@@ -67,7 +67,7 @@ it live and what depends on it*.
 | `lunara_home_oscars_snapshot_v7` | 15 min | `lunara_flush_oscars_home_transients()` on `aat_after_data_import` (also clears v6) |
 | `lunara_home_database_spotlight_v1` | 15 min | same flush |
 | `lunara_home_deep_cuts_v1` | 1 day | same flush |
-| `lunara_oscars_rotating_showcase_v4_{day}_{limit}` | 1 day | same flush (today and tomorrow, limits 4–16, plus v3) |
+| `lunara_oscars_rotating_showcase_v6_{day}_{limit}` | 1 day | same flush (today and tomorrow, limits 4–16, plus v5) |
 | `lunara_oscars_board_art_{md5}` | 12 h | keyed on pick modified times plus the `lunara_oscars_board_visuals_stamp` option |
 
 A data import purges the homepage page cache only, not `/oscars/`. The edge

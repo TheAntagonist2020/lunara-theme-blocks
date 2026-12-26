@@ -140,11 +140,14 @@ function lunara_home_front_door_still( $image_url, $is_lead, $post_id = 0, $slot
 
 	// 3.2.152: a companion frame is 358px wide on a phone and 420px on desktop,
 	// but its only source was the 1600px crop. The candidates are CDN crops to
-	// the same 16:9 frame. The Reviews door can reuse the remote lead's
-	// single source.
-	$still_set = ! $is_lead && function_exists( 'lunara_image_cdn_crop_srcset' )
-		? lunara_image_cdn_crop_srcset( $image_url, 16, 9, array( 420, 640, 840, 1200, 1600 ), 1600 )
-		: array( 'src' => '', 'srcset' => '' );
+	// the same 16:9 frame. The lead's frame has another shape on each screen, so
+	// its candidates are uncropped (5.17.1).
+	$still_set = array( 'src' => '', 'srcset' => '' );
+	if ( $is_lead && function_exists( 'lunara_image_cdn_width_srcset' ) ) {
+		$still_set = lunara_image_cdn_width_srcset( $image_url, array( 640, 960, 1280, 1600, 1920, 2560 ), 1280 );
+	} elseif ( ! $is_lead && function_exists( 'lunara_image_cdn_crop_srcset' ) ) {
+		$still_set = lunara_image_cdn_crop_srcset( $image_url, 16, 9, array( 420, 640, 840, 1200, 1600 ), 1600 );
+	}
 
 	$html = sprintf(
 		'<img class="%1$s" src="%2$s" alt="" width="1920" height="1080" loading="%3$s" decoding="async"%4$s sizes="%5$s"%6$s>',
@@ -165,17 +168,15 @@ function lunara_home_front_door_still( $image_url, $is_lead, $post_id = 0, $slot
 
 /**
  * Render a lazy door image. The covering frame changes shape at breakpoints,
- * so the responsive sources are uncropped. The Reviews door uses the
- * lead's single URL and can reuse its download.
+ * so the responsive sources are uncropped.
  *
  * @param string $image_url Image URL.
  * @param int    $image_id  Attachment ID when the picture is an upload, else 0.
- * @param bool   $shared    Whether the door uses the lead still's single URL.
  * @param int    $post_id   Optional owning post ID for focal-point framing.
  * @param string $slot      Optional framing slot slug.
  * @return string
  */
-function lunara_home_front_door_door_still( $image_url, $image_id = 0, $shared = false, $post_id = 0, $slot = 'card' ) {
+function lunara_home_front_door_door_still( $image_url, $image_id = 0, $post_id = 0, $slot = 'card' ) {
 	$image_url = trim( (string) $image_url );
 	if ( '' === $image_url ) {
 		return '';
@@ -193,25 +194,23 @@ function lunara_home_front_door_door_still( $image_url, $image_id = 0, $shared =
 		'sizes'    => $sizes,
 	);
 
-	if ( ! $shared ) {
-		$image_id = absint( $image_id );
-		if ( ! $image_id && function_exists( 'attachment_url_to_postid' ) ) {
-			$clean    = (string) preg_replace( '/\?.*$/', '', $image_url );
-			$image_id = absint( function_exists( 'lunara_attachment_id_for_url' ) ? lunara_attachment_id_for_url( $clean ) : attachment_url_to_postid( $clean ) );
-		}
-		if ( $image_id && function_exists( 'wp_get_attachment_image' ) ) {
-			// 'full' with its sizes: WordPress lists the same-ratio renditions.
-			$image_html = wp_get_attachment_image( $image_id, 'full', false, $attrs );
-			if ( '' !== trim( (string) $image_html ) ) {
-				if ( $post_id > 0 && function_exists( 'lunara_apply_post_image_framing' ) ) {
-					$image_html = lunara_apply_post_image_framing( (string) $image_html, $post_id, $slot, $image_id );
-				}
-				return (string) $image_html;
+	$image_id = absint( $image_id );
+	if ( ! $image_id && function_exists( 'attachment_url_to_postid' ) ) {
+		$clean    = (string) preg_replace( '/\?.*$/', '', $image_url );
+		$image_id = absint( function_exists( 'lunara_attachment_id_for_url' ) ? lunara_attachment_id_for_url( $clean ) : attachment_url_to_postid( $clean ) );
+	}
+	if ( $image_id && function_exists( 'wp_get_attachment_image' ) ) {
+		// 'full' with its sizes: WordPress lists the same-ratio renditions.
+		$image_html = wp_get_attachment_image( $image_id, 'full', false, $attrs );
+		if ( '' !== trim( (string) $image_html ) ) {
+			if ( $post_id > 0 && function_exists( 'lunara_apply_post_image_framing' ) ) {
+				$image_html = lunara_apply_post_image_framing( (string) $image_html, $post_id, $slot, $image_id );
 			}
+			return (string) $image_html;
 		}
 	}
 
-	$still_set = ! $shared && function_exists( 'lunara_image_cdn_width_srcset' )
+	$still_set = function_exists( 'lunara_image_cdn_width_srcset' )
 		? lunara_image_cdn_width_srcset( $image_url, array( 420, 640, 840, 1200, 1600 ), 1600 )
 		: array( 'src' => '', 'srcset' => '' );
 
@@ -296,6 +295,9 @@ function lunara_get_home_front_door_journal() {
 		$image_id = absint( $jctx['attachment_id'] ?? 0 );
 	}
 	$image = $image_id && function_exists( 'wp_get_attachment_image_url' ) ? trim( (string) wp_get_attachment_image_url( $image_id, 'full' ) ) : '';
+	if ( '' === $image ) {
+		$image = lunara_get_journal_card_image_url( $post->ID, 'full' ); // The still of an article without an own upload.
+	}
 
 	return array(
 		'post_id'  => absint( $post->ID ),
@@ -570,7 +572,6 @@ function lunara_render_home_front_door() {
 			'image'   => $latest_review_img,
 			'id'      => 0,
 			'post_id' => $latest_review_id ?: absint( $lead['post_id'] ?? 0 ),
-			'shared'  => ( '' !== $latest_review_img && $latest_review_img === (string) ( $lead['image'] ?? '' ) ),
 		),
 		array(
 			'index'   => '02',
@@ -587,7 +588,6 @@ function lunara_render_home_front_door() {
 			'image'   => $journal['image'],
 			'id'      => $journal['image_id'],
 			'post_id' => absint( $journal['post_id'] ?? 0 ),
-			'shared'  => false,
 		),
 		array(
 			'index'   => '03',
@@ -598,7 +598,6 @@ function lunara_render_home_front_door() {
 			'image'   => $oscars['image'],
 			'id'      => $oscars['image_id'],
 			'post_id' => 0,
-			'shared'  => false,
 		),
 	);
 
@@ -767,7 +766,7 @@ function lunara_render_home_front_door() {
 			<?php if ( $show_section_doors ) : ?>
 			<nav class="lunara-home-masthead-routes" aria-label="<?php esc_attr_e( 'Lunara Film section doors', 'lunara-film' ); ?>">
 				<?php foreach ( $routes as $route ) : ?>
-					<?php $door_image = lunara_home_front_door_door_still( $route['image'], $route['id'], $route['shared'], $route['post_id'], 'card' ); ?>
+					<?php $door_image = lunara_home_front_door_door_still( $route['image'], $route['id'], $route['post_id'], 'card' ); ?>
 					<a class="lunara-home-masthead-route lunara-home-door is-door-<?php echo esc_attr( $route['key'] ); ?><?php echo $door_image ? ' has-image' : ' has-no-image'; ?>" href="<?php echo esc_url( $route['url'] ); ?>">
 						<?php if ( $door_image ) : ?>
 							<span class="lunara-home-door-frame" aria-hidden="true"><?php echo $door_image; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></span>

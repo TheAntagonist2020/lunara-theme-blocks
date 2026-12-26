@@ -177,7 +177,7 @@ foreach ( array( 'Theme Echo' => 'What is this film really about — and who els
 }
 lunara_test_assert( 1 === preg_match( '#is-pairing is-role-theme" href="https://example.test/movie/night-ferry/" role="listitem">\s*<span class="lunara-home-stills-role">Theme Echo</span>\s*<span class="lunara-home-stills-frame is-poster"><img class="lunara-home-stills-media" src="https://image.tmdb.org/t/p/w342/ferry-poster.jpg"#s', $html ) && false !== strpos( $html, '<span class="lunara-home-stills-film">Night Ferry, 1998.</span>' ), 'Theme Echo shows the movie entity poster, captioned "Film, Year."' );
 lunara_test_assert( 1 === preg_match( '#is-pairing is-role-counter" href="https://example.test/movie/dry-season/" role="listitem">\s*<span class="lunara-home-stills-role">Counter Program</span>\s*<span class="lunara-home-stills-frame is-poster"><img class="lunara-home-stills-media" src="https://image.tmdb.org/t/p/w500/dry-poster.jpg" alt="Dry Season poster"#s', $html ), 'Counter Program shows the poster the shared helper finds by IMDb id' );
-lunara_test_assert( 1 === preg_match( '#is-pairing is-role-career has-no-art" href="https://example.test/movie/salt-road/" role="listitem">\s*<span class="lunara-home-stills-role">Career Context</span>\s*<span class="lunara-home-stills-frame is-text is-poster"><span class="lunara-home-stills-text-title">Salt Road</span></span>#s', $html ) && false !== strpos( $html, 'Salt Road, 2004.' ), 'a pairing with no poster anywhere is a typographic plate, never dropped and never an empty frame' );
+lunara_test_assert( 1 === preg_match( '#is-pairing is-role-career has-no-art" href="https://example.test/movie/salt-road/" role="listitem">\s*<span class="lunara-home-stills-role">Career Context</span>\s*<span class="lunara-home-stills-caption">#s', $html ) && false !== strpos( $html, 'Salt Road, 2004.' ), 'a pairing with no poster anywhere is never dropped: its words stand alone, without a frame' );
 lunara_test_assert( 3 === substr_count( $html, '<img ' ) && 0 === substr_count( $html, 'is-still' ) && false === strpos( $html, 'backdrop' ), 'posters only: no still is drawn in posters media even where one exists' );
 lunara_test_assert( 1 === substr_count( $html, 'lunara-home-stills-take' ), 'only the reviewed film carries a take' );
 
@@ -191,7 +191,7 @@ if ( in_array( '--fixture=stills', $argv ?? array(), true ) ) {
 	exit( 0 );
 }
 lunara_test_assert( false !== strpos( $html, 'lunara-home-stills-that-rhyme is-media-stills' ) && false !== strpos( $html, 'data-lunara-stills-media="stills"' ), 'with a still for the reviewed film and all three pairings the set shows stills' );
-lunara_test_assert( 4 === substr_count( $html, 'class="lunara-home-stills-frame is-still"' ) && 4 === substr_count( $html, '<img ' ) && false === strpos( $html, 'is-poster' ) && false === strpos( $html, 'has-no-art' ), 'four 16:9 stills, no poster, no plate' );
+lunara_test_assert( 4 === substr_count( $html, 'class="lunara-home-stills-frame is-still"' ) && 4 === substr_count( $html, '<img ' ) && false === strpos( $html, 'is-poster' ) && false === strpos( $html, 'has-no-art' ), 'four 16:9 stills, no poster' );
 lunara_test_assert( false !== strpos( $html, 'src="https://image.tmdb.org/t/p/w1280/harbor.jpg"' ) && false !== strpos( $html, 'src="https://image.tmdb.org/t/p/w1280/ferry-backdrop.jpg"' ) && false !== strpos( $html, 'src="https://image.tmdb.org/t/p/w1280/dry-backdrop.jpg"' ) && false !== strpos( $html, 'src="https://image.tmdb.org/t/p/w1280/salt-backdrop.jpg"' ), 'the stills are the right-sized backdrops' );
 
 lunara_test_reset();
@@ -207,7 +207,7 @@ lunara_test_trio();
 lunara_test_all_stills();
 add_filter( 'lunara_home_stills_that_rhyme_media', static function ( $media, $set ) { lunara_test_assert( 'stills' === $media && isset( $set['pairings']['theme'] ), 'the media filter receives the automatic choice and the set' ); return 'posters'; }, 10, 2 );
 $html = lunara_render_home_stills_that_rhyme();
-lunara_test_assert( false !== strpos( $html, 'is-media-posters' ) && 4 === substr_count( $html, 'is-poster' ), 'a filter can hold the set on posters even when stills exist' );
+lunara_test_assert( false !== strpos( $html, 'is-media-posters' ) && 3 === substr_count( $html, 'is-poster' ), 'a filter can hold the set on posters even when stills exist' );
 lunara_test_reset();
 lunara_test_trio();
 add_filter( 'lunara_home_stills_that_rhyme_media', static function ( $media ) { return 'stills'; } );
@@ -229,7 +229,7 @@ lunara_test_trio();
 $GLOBALS['lunara_test']['posts'][21]['meta']['career_context_movie'] = 0;
 $GLOBALS['lunara_test']['pairings'][21]['_lunara_career_context']    = array( 'title' => 'Quiet Harbor', 'year' => '1961', 'tt' => 'tt1000009', 'href' => 'https://www.imdb.com/title/tt1000009/' );
 $html = lunara_render_home_stills_that_rhyme();
-lunara_test_assert( false !== strpos( $html, 'is-role-career has-no-art" href="https://example.test/reviews/harbor-light/"' ) && false === strpos( $html, 'imdb.com' ), 'an IMDb-only pairing with no art is a plate that links back to the review, never off-site' );
+lunara_test_assert( false !== strpos( $html, 'is-role-career has-no-art" href="https://example.test/reviews/harbor-light/"' ) && false === strpos( $html, 'imdb.com' ), 'an IMDb-only pairing with no art links back to the review, never off-site' );
 $GLOBALS['lunara_test']['tt_posters']['tt1000009'] = 'https://image.tmdb.org/t/p/w500/quiet-poster.jpg';
 $html = lunara_render_home_stills_that_rhyme();
 lunara_test_assert( false !== strpos( $html, 'is-media-posters' ) && false !== strpos( $html, 'src="https://image.tmdb.org/t/p/w500/quiet-poster.jpg"' ) && false !== strpos( $html, 'Quiet Harbor, 1961.' ), 'a poster found by IMDb id dresses an IMDb-only pairing' );
@@ -260,7 +260,7 @@ lunara_test_trio();
 $GLOBALS['lunara_test']['posts'][21]['meta']['_lunara_tmdb_poster_url'] = '';
 $GLOBALS['lunara_test']['stills'][21]                                   = '';
 $html = lunara_render_home_stills_that_rhyme();
-lunara_test_assert( false !== strpos( $html, 'is-review" href="https://example.test/reviews/harbor-light/">' ) && 1 === preg_match( '#is-review" href="[^"]+">\s*<span class="lunara-home-stills-frame is-text is-poster"><span class="lunara-home-stills-text-title">Harbor Light</span>#s', $html ), 'a reviewed film with neither poster nor still still leads, as a plate: the trio is what matters' );
+lunara_test_assert( false !== strpos( $html, 'is-review" href="https://example.test/reviews/harbor-light/">' ) && 1 === preg_match( '#is-review" href="[^"]+">\s*<span class="lunara-home-stills-caption">\s*<span class="lunara-home-stills-film">Harbor Light#s', $html ), 'a reviewed film with neither poster nor still still leads with its words: the trio is what matters' );
 
 lunara_test_reset();
 $GLOBALS['lunara_test']['posts'][21]['meta']['theme_echo_movie']      = 501;
@@ -318,7 +318,7 @@ add_filter( 'lunara_home_stills_that_rhyme_set', static function ( $set ) {
 	);
 } );
 $html = lunara_render_home_stills_that_rhyme();
-lunara_test_assert( 3 === substr_count( $html, 'is-pairing' ) && 2 === substr_count( $html, 'has-no-art' ) && false !== strpos( $html, 'Supplied.' ) && false === strpos( $html, 'legacy-pair-it-with-desk' ), 'a supplied set renders, plates where posters are missing' );
+lunara_test_assert( 3 === substr_count( $html, 'is-pairing' ) && 2 === substr_count( $html, 'has-no-art' ) && false !== strpos( $html, 'Supplied.' ) && false === strpos( $html, 'legacy-pair-it-with-desk' ), 'a supplied set renders, also where posters are missing' );
 
 // ---- The Lunara Film Debrief editor drives the words (3.2.132) ----
 // What Dalton types in Site Studio (the same fields that head the Reviews

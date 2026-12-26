@@ -135,10 +135,6 @@ foreach ( array( 'save_post', 'deleted_post', 'transition_post_status', 'updated
 	add_action( $hook, 'lunara_home_carousel_reset_delivery' );
 }
 
-function lunara_home_carousel_placeholder() {
-	return '<span class="lunara-home-carousel-placeholder" aria-hidden="true"><span>LUNARA FILM</span></span>';
-}
-
 /** Shared arrow and playback row for each adopted Home carousel. */
 function lunara_home_carousel_controls() {
     return '<div class="lunara-slider-controls"><div class="splide__arrows"><button type="button" class="splide__arrow splide__arrow--prev lunara-hero-arrow-prev" data-lunara-slide-prev aria-label="Previous slide"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></button><button type="button" class="splide__arrow splide__arrow--next lunara-hero-arrow-next" data-lunara-slide-next aria-label="Next slide"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></button></div> ' . lunara_home_carousel_toggle() . '</div>';
@@ -201,7 +197,7 @@ function lunara_render_home_story_carousel( $kind ) {
 				}
 			?>
 				<li class="splide__slide"><article class="lunara-home-news-card<?php echo $reviews ? ' lunara-home-review-card' : ''; ?>"><a href="<?php echo esc_url( $slide['url'] ); ?>">
-					<div class="lunara-home-news-media<?php echo $reviews ? ' lunara-home-review-media' : ''; ?><?php echo 'full' === $slide['fit'] ? ' is-full-frame' : ''; ?>" style="<?php echo esc_attr( $style ); ?>"><?php echo $image ?: lunara_home_carousel_placeholder(); /* phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped */ ?></div>
+					<?php if ( $image ) : ?><div class="lunara-home-news-media<?php echo $reviews ? ' lunara-home-review-media' : ''; ?><?php echo 'full' === $slide['fit'] ? ' is-full-frame' : ''; ?>" style="<?php echo esc_attr( $style ); ?>"><?php echo $image; /* phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped */ ?></div><?php endif; ?>
 					<div class="lunara-home-news-copy"><h3><?php echo esc_html( $slide['title'] ); ?></h3><?php if ( '' !== trim( (string) $slide['kicker'] ) && ! in_array( $slide['kicker'], array( 'Journal', 'Latest Review' ), true ) ) : ?><p class="lunara-home-news-kicker"><?php echo esc_html( $slide['kicker'] ); ?></p><?php endif; ?><p class="lunara-home-news-excerpt"><?php echo esc_html( $slide['excerpt'] ); ?></p><div class="lunara-home-news-meta"><time datetime="<?php echo esc_attr( $slide['date'] ); ?>"><?php echo esc_html( $slide['date_label'] ); ?></time><span><?php echo esc_html( $slide['cta'] ); ?> <span aria-hidden="true">&rarr;</span></span></div></div>
 				</a></article></li>
 			<?php endforeach; ?>

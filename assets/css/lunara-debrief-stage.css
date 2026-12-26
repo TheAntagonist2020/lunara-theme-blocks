@@ -502,6 +502,11 @@
 		grid-template-columns: 3fr 2fr;
 		align-items: center;
 	}
+
+	/* A film without any picture: its words stand alone. */
+	.lunara-debrief-stage:not(.is-live) .lunara-debrief-stage-part:not(:has(> .lunara-debrief-stage-picture)) {
+		grid-template-columns: 1fr;
+	}
 }
 
 /* ---- After the stage, under a review: where else the film leads ---- */

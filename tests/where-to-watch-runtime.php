@@ -37,6 +37,8 @@ function get_the_terms() { return false; }
 function has_post_thumbnail() { return false; }
 function the_title() { echo 'Fixture Film'; }
 function get_the_content() { return ''; }
+function lunara_entity_still() { return array(); }
+function lunara_entity_still_frame() { return ''; }
 
 fpf_extract( 'inc/entity-surfaces.php', 'lunara_entity_normalize_where_to_watch_rows' );
 fpf_extract( 'inc/entity-surfaces.php', 'lunara_entity_where_to_watch_rows' );

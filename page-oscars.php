@@ -141,7 +141,6 @@ if ( function_exists( 'lunara_build_oscars_ceremony_winner_cards' ) ) {
         $aat_instance,
         12,
         array(
-            'use_curated_photos'   => false,
             'prefer_backdrop'      => false,
             'prefer_person_visuals' => true,
             'title_visual_size'    => 'medium_large',
@@ -459,17 +458,15 @@ $command_cards = array(
                             $hero_feature_poster_url = '';
                         }
                         ?>
+                        <?php if ( '' !== $hero_feature_poster_html . $hero_feature_poster_url ) : ?>
                         <div class="lunara-oscars-portal-feature-poster<?php echo '' !== $hero_feature_poster_url ? ' has-poster-bg' : ''; ?>"><?php // 3.2.154: no inline background; the deferred stylesheet hides it, but the download had started. ?>
-                            <?php if ( ! empty( $hero_title_card['visual']['poster_html'] ) ) : ?>
+                            <?php if ( '' !== $hero_feature_poster_html ) : ?>
                                 <?php echo $hero_feature_poster_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
-                            <?php elseif ( ! empty( $hero_title_card['visual']['poster_url'] ) ) : ?>
-                                <img src="<?php echo esc_url( $hero_title_card['visual']['poster_url'] ); ?>" alt="<?php echo esc_attr( $hero_title_card['title'] ); ?>" loading="eager" fetchpriority="high" decoding="async" />
-                            <?php elseif ( ! empty( $hero_title_card['visual']['card_fallback_html'] ) ) : ?>
-                                <?php echo $hero_title_card['visual']['card_fallback_html']; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
                             <?php else : ?>
-                                <div class="aat-filmography-poster-placeholder"><div class="aat-fallback-inner"><div class="aat-fallback-kicker">Oscar Portal</div><div class="aat-fallback-title small"><?php echo esc_html( $hero_title_card['title'] ); ?></div></div></div>
+                                <img src="<?php echo esc_url( $hero_title_card['visual']['poster_url'] ); ?>" alt="<?php echo esc_attr( $hero_title_card['title'] ); ?>" loading="eager" fetchpriority="high" decoding="async" />
                             <?php endif; ?>
                         </div>
+                        <?php endif; ?>
                         <div class="lunara-oscars-portal-feature-copy">
                             <p class="lunara-oscars-portal-feature-kicker"><?php echo esc_html( $hero_title_card['eyebrow'] ); ?></p>
                             <h2><?php echo esc_html( $hero_title_card['title'] ); ?></h2>
@@ -574,12 +571,6 @@ $command_cards = array(
                                         <?php echo function_exists( 'lunara_oscars_winner_photo_img' ) ? lunara_oscars_winner_photo_img( $sl_visual['poster_url'], (string) ( $spotlight['primary_label'] ?? '' ), '', array( 2, 3 ) ) : '<img src="' . esc_url( $sl_visual['poster_url'] ) . '" alt="' . esc_attr( $spotlight['primary_label'] ?? '' ) . '" loading="lazy" decoding="async" />'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by the builder. ?>
                                     </div>
                                 </a>
-                            <?php else : ?>
-                                <a class="lunara-oscars-spotlight-media-link" href="<?php echo esc_url( $spotlight_primary_url ); ?>">
-                                    <div class="lunara-oscars-spotlight-poster lunara-oscars-spotlight-poster--fallback">
-                                        <span><?php echo esc_html( $spotlight['primary_label'] ?? '' ); ?></span>
-                                    </div>
-                                </a>
                             <?php endif; ?>
                             <div class="lunara-oscars-spotlight-card-copy">
                                 <?php if ( ! empty( $spotlight['category_url'] ) ) : ?>
@@ -630,17 +621,15 @@ $command_cards = array(
                         $card_poster_url = trim( (string) ( $card_visual['poster_url'] ?? '' ) );
                         ?>
                         <a class="lunara-oscars-portal-title-card" href="<?php echo esc_url( $card['url'] ?? $database_url ); ?>">
+                            <?php if ( ! empty( $card_visual['poster_html'] ) || '' !== $card_poster_url ) : ?>
                             <div class="lunara-oscars-portal-title-media<?php echo '' !== $card_poster_url ? ' has-poster-bg' : ''; ?>"><?php // 3.2.154: no inline background. ?>
                                 <?php if ( ! empty( $card_visual['poster_html'] ) ) : ?>
                                     <?php echo function_exists( 'lunara_oscars_poster_sizes' ) ? lunara_oscars_poster_sizes( $card_visual['poster_html'], lunara_oscars_poster_sizes_for( 'grid' ) ) : $card_visual['poster_html']; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
-                                <?php elseif ( ! empty( $card_visual['poster_url'] ) ) : ?>
-                                    <?php echo function_exists( 'lunara_oscars_winner_photo_img' ) ? lunara_oscars_winner_photo_img( $card_visual['poster_url'], (string) ( $card['title'] ?? 'Oscar title' ), '', array( 2, 3 ) ) : '<img src="' . esc_url( $card_visual['poster_url'] ) . '" alt="' . esc_attr( $card['title'] ?? 'Oscar title' ) . '" loading="lazy" decoding="async" />'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by the builder. ?>
-                                <?php elseif ( ! empty( $card_visual['card_fallback_html'] ) ) : ?>
-                                    <?php echo $card_visual['card_fallback_html']; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
                                 <?php else : ?>
-                                    <div class="aat-filmography-poster-placeholder"><div class="aat-fallback-inner"><div class="aat-fallback-kicker">Oscar Title</div><div class="aat-fallback-title small"><?php echo esc_html( $card['title'] ?? '' ); ?></div></div></div>
+                                    <?php echo function_exists( 'lunara_oscars_winner_photo_img' ) ? lunara_oscars_winner_photo_img( $card_visual['poster_url'], (string) ( $card['title'] ?? 'Oscar title' ), '', array( 2, 3 ) ) : '<img src="' . esc_url( $card_visual['poster_url'] ) . '" alt="' . esc_attr( $card['title'] ?? 'Oscar title' ) . '" loading="lazy" decoding="async" />'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by the builder. ?>
                                 <?php endif; ?>
                             </div>
+                            <?php endif; ?>
                             <div class="lunara-oscars-portal-title-copy">
                                 <h3><?php echo esc_html( $card['title'] ?? '' ); ?></h3>
                                 <?php if ( ! empty( $card['year'] ) ) : ?>

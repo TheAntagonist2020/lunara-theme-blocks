@@ -123,21 +123,11 @@ if ( ! function_exists( 'lunara_pairing_showcase_build_card' ) ) {
 		$note   = '' !== trim( (string) $note_override ) ? (string) $note_override : (string) $data['note'];
 		$counts = is_array( $data['counts'] ) ? $data['counts'] : array( 'noms' => 0, 'wins' => 0 );
 
-		// Poster, or the Fallback B title plate with the aperture colophon.
 		$poster_html = trim( (string) $poster_html );
 		if ( '' === $poster_html ) {
 			$poster_html = trim( (string) $data['poster_html'] );
 		}
-		if ( '' !== $poster_html ) {
-			$media = '<div class="lunara-pair-card-poster">' . $poster_html . '</div>';
-		} else {
-			$media = '<div class="lunara-pair-card-poster lunara-pair-card-poster--plate">'
-				. '<div class="lunara-pair-card-plate">'
-				. '<span class="lunara-pair-card-mark" aria-hidden="true"></span>'
-				. '<span class="lunara-pair-card-plate-title">' . esc_html( $title_base ) . '</span>'
-				. '<span class="lunara-pair-card-plate-rule"></span>'
-				. '</div></div>';
-		}
+		$media = '' !== $poster_html ? '<div class="lunara-pair-card-poster">' . $poster_html . '</div>' : '';
 
 		$title_inner = '<span class="lunara-pair-card-title-text">' . esc_html( $title_base ) . '</span>';
 		if ( '' !== $year ) {
@@ -248,7 +238,7 @@ if ( ! function_exists( 'lunara_render_pairing_showcase' ) ) {
 			}
 
 			// When only a poster + label were given (no resolvable title), still
-			// show a card using the typed title as the plate/title text.
+			// show a card with the typed title.
 			if ( '' === trim( (string) $data['title_base'] ) && '' === trim( (string) $data['title'] ) && '' !== $pair['title'] ) {
 				$data['title']      = $pair['title'];
 				$data['title_base'] = $pair['title'];

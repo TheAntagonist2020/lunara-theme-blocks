@@ -185,7 +185,7 @@ function lunara_output_entity_geometry_css() {
         return;
     }
 
-    echo '<style id="lunara-entity-geometry-css">.lunara-entity-hero{position:relative;overflow:hidden;margin:28px 0 34px}.lunara-entity-hero-backdrop{position:absolute;inset:-4%}.lunara-entity-hero-overlay{position:absolute;inset:0}.lunara-entity-hero-inner{position:relative;z-index:2;display:flex;gap:clamp(22px,3.4vw,44px);align-items:flex-end;padding:clamp(28px,4.4vw,56px)}.lunara-entity-hero-poster{flex:0 0 clamp(160px,18vw,250px);aspect-ratio:2/3;overflow:hidden}.lunara-entity-hero-poster img,.lunara-entity-card-poster img{display:block;width:100%;height:100%;object-fit:cover}.lunara-entity-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,158px),1fr));gap:clamp(14px,2vw,22px);margin-top:14px}.lunara-entity-card-poster{aspect-ratio:2/3;overflow:hidden}.lunara-entity-body>*+*{margin-top:clamp(28px,4vw,44px)}.lunara-entity-awards{padding:clamp(20px,3vw,32px);border:1px solid rgba(201,169,97,.24);border-radius:0}.lunara-entity-awards-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:14px}.lunara-entity-awards-tally{margin:0}.lunara-entity-award-list{margin:0;padding:0;list-style:none}.lunara-entity-award{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 14px;padding:10px 4px}.lunara-entity-award-year{min-width:52px}.lunara-entity-award-state{margin-left:auto;padding:3px 10px;font-size:.72rem;letter-spacing:.22em;text-transform:uppercase}@media (max-width:760px){.lunara-entity-hero-inner{flex-direction:column;align-items:flex-start}.lunara-entity-hero-poster{flex-basis:auto;width:min(58vw,220px)}.lunara-entity-award-state{margin-left:0}}</style>';
+    echo '<style id="lunara-entity-geometry-css">.lunara-entity-hero{position:relative;margin:28px 0 34px}.lunara-entity-hero-inner{position:relative;z-index:1;display:flex;gap:clamp(22px,3.4vw,44px);align-items:flex-end}.lunara-entity-page.has-still{max-width:none;padding-inline:0}.has-still .lunara-entity-hero-inner,.has-still .lunara-entity-body{max-width:1400px;margin-inline:auto;padding-inline:clamp(16px,4vw,48px)}.has-still .lunara-entity-hero{margin-top:0}.has-still .lunara-entity-hero-inner{min-height:clamp(300px,34vw,480px);padding-block:clamp(28px,4.4vw,56px)}.has-still .lunara-entity-hero-copy{max-width:min(32vw,26rem)}.lunara-entity-still{position:absolute;inset:0 0 0 max(34%,380px);overflow:hidden}.lunara-entity-still img{display:block;width:100%;height:100%;object-fit:cover}.lunara-entity-hero-poster{flex:0 0 clamp(160px,18vw,250px);aspect-ratio:2/3;overflow:hidden}.lunara-entity-hero-poster img,.lunara-entity-card-poster img{display:block;width:100%;height:100%;object-fit:cover}.lunara-entity-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,158px),1fr));gap:clamp(14px,2vw,22px);margin-top:14px}.lunara-entity-card-poster{aspect-ratio:2/3;overflow:hidden}.lunara-entity-body>*+*{margin-top:clamp(28px,4vw,44px)}.lunara-entity-awards{padding:clamp(20px,3vw,32px);border:1px solid rgba(201,169,97,.24);border-radius:0}.lunara-entity-awards-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:14px}.lunara-entity-awards-tally{margin:0}.lunara-entity-award-list{margin:0;padding:0;list-style:none}.lunara-entity-award{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 14px;padding:10px 4px}.lunara-entity-award-year{min-width:52px}.lunara-entity-award-state{margin-left:auto;padding:3px 10px;font-size:.72rem;letter-spacing:.22em;text-transform:uppercase}@media (max-width:760px){.lunara-entity-hero-inner{flex-direction:column;align-items:flex-start}.lunara-entity-hero-poster{flex-basis:auto;width:min(58vw,220px)}.has-still .lunara-entity-hero-inner{gap:16px}.has-still .lunara-entity-hero-poster{width:min(30vw,150px)}.lunara-entity-award-state{margin-left:0}}@media (max-width:760px),(max-width:1024px) and (orientation:portrait){.has-still .lunara-entity-still{position:relative;inset:auto;height:min(67vw,72vh)}.has-still .lunara-entity-hero-inner{align-items:flex-start;min-height:0;padding-block:0}.has-still .lunara-entity-hero-copy{max-width:none}.has-still .lunara-entity-hero-poster{margin-top:max(-32vw,-160px)}}</style>';
 }
 add_action( 'wp_head', 'lunara_output_entity_geometry_css', 2 );
 
@@ -4039,44 +4039,6 @@ add_action( 'wp_head', 'lunara_output_review_card_image_focus_css', 1009 );
 // lunara-review-mobile-editorial-repair-css moved to assets/css/lunara-review-single.css.
 
 // lunara-review-pair-it-with-polish-css moved to assets/css/lunara-review-single.css.
-
-/**
- * Pair It With — uniform cinematic cards (the modern renderer).
- *
- * Self-contained, scoped to `.lunara-pair-cards`, so it is inert wherever the
- * cards do not appear. Loaded on single reviews and on any singular post/page
- * that embeds the [lunara_pair_it_with] shortcode.
- */
-function lunara_output_pair_it_with_cards_css() {
-    if ( is_admin() || is_feed() ) {
-        return;
-    }
-
-    // The homepage Pairing Desk showcase reuses the module verbatim, and the
-    // reviews index closes with the same desk — without this CSS the cards
-    // render unstyled there (mismatched sizes, stacked at natural heights).
-    $should_load = is_singular( 'review' )
-        || is_front_page()
-        || is_post_type_archive( 'review' )
-        || is_page_template( 'page-reviews.php' )
-        || is_page( 'reviews' );
-    if ( ! $should_load && is_singular() ) {
-        $current = get_post();
-        if ( $current instanceof WP_Post && has_shortcode( (string) $current->post_content, 'lunara_pair_it_with' ) ) {
-            $should_load = true;
-        }
-    }
-
-    if ( ! $should_load ) {
-        return;
-    }
-    ?>
-    <style id="lunara-pair-it-with-vars">
-    :root { --lunara-pair-aperture-mark-image: <?php echo function_exists( 'lunara_pair_aperture_mark_css_url' ) ? lunara_pair_aperture_mark_css_url() : 'none'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>; }
-    </style>
-    <?php
-}
-add_action( 'wp_head', 'lunara_output_pair_it_with_cards_css', 1006 );
 
 /**
  * On-brand newsletter signup (posts to Mailchimp).

@@ -39,7 +39,7 @@ Automatic for Journal and Manual for the hero, or any other combination.
 
 An empty manual list hides its section. Unpublished or deleted selections stay
 listed with a warning but are skipped on the homepage. One eligible story shows
-as a static feature; missing artwork uses a Lunara placeholder. Visitors can
+as a static feature; a story without artwork shows its words alone. Visitors can
 navigate with arrows, swipe or the keyboard and pause rotation. Reduced-motion
 preferences stop automatic movement.
 

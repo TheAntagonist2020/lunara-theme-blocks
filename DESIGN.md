@@ -48,6 +48,12 @@ and links to the owning Review editor. This does not alter pairing content.
   masthead into unequal columns. Group actions beneath the centered heading.
   Keep long prose and tabular records readable within those centered frames.
   Check actual box centers at phone and desktop sizes, including odd card counts.
+- A real picture stands wherever the site knows one: the editor's own, else a
+  still or the poster of the right film, else the portrait of the right person.
+  A wrong picture is worse than none. Without one, the words stand alone: no
+  initials, no logo, no title in a box and no empty frame (Dalton, 2026-12-26:
+  "I really cannot overstate how much I hate placeholders when images are
+  widely available").
 - Use one clear heading per section. Do not precede it with a second label that
   repeats its meaning. Preserve a saved editorial label when it adds information.
 - Always display the full pairing titles: Theme Echo, Counter Program and Career
@@ -84,6 +90,21 @@ and links to the owning Review editor. This does not alter pairing content.
   slates, tabs, and filter pills never fill with solid gold over gold text:
   active and hover states illuminate deep slate (`#132438`) with a gold top or
   border indicator and crisp white text (`>= 7:1` contrast).
+- The lead picture of Home stands in the light (5.17.1). The logo and the story
+  reel are off by default, and then no shade lies over the whole picture. A
+  phone shows it free above the words, with the label on its lower edge. A
+  computer shows it in the right 76% of the stage, and only its left edge goes
+  dark below the words. The words start at the 4vw gutter of the sections below,
+  end before the middle of the picture, and stay legible on a white one (`>= 3:1`
+  for the headline, `>= 4.5:1` for the rest).
+- A film page and a talent page open the same way (5.17.1): a still of the film
+  in full light, from edge to edge above the words on an upright screen up to
+  1024px, and in the right 66% of the page on a wide one. The poster or the
+  portrait stands over its lower edge or on its left. The still is the Backdrop
+  Image that the editor chose, else one that the Oscars Ledger knows by the IMDb
+  ID. A person stands beside a film that won for them, and the page names that
+  film. Without a still the poster and the words stand alone, with no box around
+  them.
 - The Journal archive, the Reviews archive, and the Oscars portal each carry
   the same three-pillar desk under the masthead: Journal, Reviews, Oscars.
   The pillar the visitor is reading is the lead: display type at headline
@@ -171,9 +192,9 @@ and links to the owning Review editor. This does not alter pairing content.
   (role, face, caption), so their faces start on one line whatever their role
   names wrap to. Stills (16:9) are the option, taken only when the reviewed
   film and all three pairings have one; the row then stacks on phones. A film
-  with no art is a typographic plate on the surface colour, never dropped and
-  never an empty frame. The set is never cut to one pair. Without a review
-  that carries all three, the legacy Pair It With desk renders.
+  with no art keeps its place with its words alone. The set is never cut to one
+  pair. Without a review that carries all three, the legacy Pair It With desk
+  renders.
 - A film's poster comes from what the site already holds first (a Lunara Film
   review of the film, the movie entity), then the Oscars Ledger, then TMDB. A
   failed lookup is never remembered as "no poster".
@@ -439,11 +460,10 @@ and links to the owning Review editor. This does not alter pairing content.
   poster frames, newest first, skipping the three reviews Now Showing carries.
   Each poster is one link: film in GT Sectra Display at 18px (17px on
   phones), take in Tiempos Text italic at 16px, score beneath. A review
-  without a poster is a typographic card on the surface color, never an
-  empty frame. Six across from 1200px, four from 760px, two on phones, so
-  the text has room (Dalton, 2026-10-26: "the text needs to be much more
-  legible"); the wall shares the masthead's frame and edges. No ordinal
-  numerals.
+  without a poster is its words alone. Six across from 1200px, four from
+  760px, two on phones, so the text has room (Dalton, 2026-10-26: "the text
+  needs to be much more legible"); the wall shares the masthead's frame and
+  edges. No ordinal numerals.
 - The Oscar Ledger band is a full-bleed intermission on the surface navy with
   one gold rule above and one below: the kicker, a GT Sectra headline carrying
   the live ceremony count as digits, a Tiempos record line of Ledger totals,
