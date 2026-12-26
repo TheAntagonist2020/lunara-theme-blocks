@@ -15,10 +15,18 @@ utility_load_functions( dirname(__DIR__).'/inc/frontend.php', array(
     'lunara_get_utility_search_preview_preset_values', 'lunara_get_utility_search_studio_select_value',
     'lunara_get_utility_search_studio_number_value', 'lunara_output_utility_search_studio_css',
 ) );
+utility_load_functions( dirname(__DIR__).'/inc/setup.php', array( 'lunara_image_sizes_for', 'lunara_image_cdn_width_srcset', 'lunara_image_cdn_width_url', 'lunara_image_cdn_source', 'lunara_image_source_size_from_url', 'lunara_image_upload_size' ) );
+utility_load_functions( dirname(__DIR__).'/inc/oscar-calls.php', array( 'lunara_calls_image' ) );
+utility_load_functions( dirname(__DIR__).'/inc/search-pictures.php', array( 'lunara_search_picture_markup' ) );
+/** A still or a poster for some results of one scenario; the others have none. */
+function lunara_search_picture( $key ) {
+    $shape = $GLOBALS['layout_pictures'][ $key ] ?? '';
+    return '' === $shape ? array() : array( 'src' => 'https://image.tmdb.org/t/p/original/x.jpg', 'width' => 'still' === $shape ? 1920 : 1000, 'height' => 'still' === $shape ? 1080 : 1500, 'ratio' => 'still' === $shape ? 1.778 : .667, 'x' => .4, 'y' => .3, 'shape' => $shape, 'film' => 'post:405' === $key ? 'The Film on This Poster' : '' );
+}
 
 $fixtures = array();
 $long_title = 'The extraordinary, unfinished conversation between a filmmaker, a city, and everyone who still believes that cinema can change how we see the world';
-foreach ( array( 'search-blank', 'search-query', 'search-no-results', '404', '404-long', 'footer-standard', 'footer-brand', 'footer-zero', 'footer-one', 'footer-flat', 'footer-custom12' ) as $scenario ) {
+foreach ( array( 'search-blank', 'search-query', 'search-pictures', 'search-no-results', '404', '404-long', 'footer-standard', 'footer-brand', 'footer-zero', 'footer-one', 'footer-flat', 'footer-custom12' ) as $scenario ) {
     utility_reset();
     $GLOBALS['wp_query'] = new WP_Query();
     $footer_only = str_starts_with( $scenario, 'footer-' );
@@ -26,12 +34,16 @@ foreach ( array( 'search-blank', 'search-query', 'search-no-results', '404', '40
     $GLOBALS['wp_query']->is_search = ! $footer_only && ! $missing;
     $GLOBALS['wp_query']->is_404 = $missing;
     $_GET = array(); $_SERVER['REQUEST_URI'] = $missing ? '/definitely-not-a-real-lunara-route/' : '/search/';
-    $GLOBALS['utility_results'] = array();
+    $GLOBALS['utility_results'] = $GLOBALS['layout_pictures'] = array();
     $GLOBALS['layout_titles'] = array( 401 => $long_title, 402 => 'CinemaWithoutBorders'.str_repeat( 'AndBeyond', 12 ), 403 => 'A Journal dispatch about the enduring pleasure of finding a film that surprises you' );
     if ( 'search-query' === $scenario ) {
         $_GET['q'] = 'Lunara';
         $GLOBALS['utility_results'] = array( new WP_Post(401,'review','publish'), new WP_Post(402,'review','publish'), new WP_Post(403,'journal','publish') );
         $GLOBALS['lunara_pilot_theme_mods']['lunara_search_excerpt_words'] = 50;
+    } elseif ( 'search-pictures' === $scenario ) {
+        $_GET['q'] = 'Lunara';
+        $GLOBALS['utility_results'] = array( new WP_Post(401,'review','publish'), new WP_Post(402,'review','publish'), new WP_Post(403,'journal','publish'), new WP_Post(404,'movie','publish'), new WP_Post(405,'person','publish'), new WP_Post(406,'page','publish') );
+        $GLOBALS['layout_pictures'] = array( 'post:401' => 'still', 'post:402' => 'still', 'post:403' => 'still', 'post:404' => 'poster', 'post:405' => 'poster' );
     } elseif ( 'search-no-results' === $scenario ) {
         $_GET['q'] = 'An extraordinarily specific film title with no matching entry';
     }
@@ -69,7 +81,7 @@ foreach ( array( 'search-blank', 'search-query', 'search-no-results', '404', '40
     if ( $footer_only ) { ob_start(); get_header(); get_footer(); $html=ob_get_clean(); }
     else { $html=utility_render($missing ? '404.php' : 'search.php'); }
     $fixtures[$scenario] = array(
-        'html'=>$html,'authority'=>$authority,'body_class'=>$missing?'error404':($footer_only?'home':'search'),
+        'html'=>$html,'authority'=>$authority,'body_class'=>$missing?'error404':($footer_only?'home':'search search-results'),
         'footer_only'=>$footer_only,'expected_lists'=>$expected_lists,'compact_default'=>!$custom_footer && 'footer-brand'!==$scenario,
         'titles'=>'search-query'===$scenario?array_values($GLOBALS['layout_titles']):array(),
         'footer_labels'=>$footer_labels,

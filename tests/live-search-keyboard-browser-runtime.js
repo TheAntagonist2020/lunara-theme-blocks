@@ -18,7 +18,7 @@ async function install(page,scripts=true){
   if(url.pathname==='/wp-json/lunara/v1/search'){
    const q=url.searchParams.get('q');
    if(q==='error')return route.abort();
-   return route.fulfill({contentType:'application/json',body:JSON.stringify(q==='empty'?{groups:[]}:{groups:[{label:'Reviews',items:[{title:'First Review',url:'https://lunara.test/reviews/first/'},{title:'Second Review',url:'https://lunara.test/reviews/second/'}]},{label:'Journal',items:[{title:'Journal Story',url:'https://lunara.test/journal/story/'}]}],more_url:'https://lunara.test/search/?q='+encodeURIComponent(q)})});
+   return route.fulfill({contentType:'application/json',body:JSON.stringify(q==='empty'?{groups:[]}:{groups:[{label:'Reviews',items:[{title:'First Review',url:'https://lunara.test/reviews/first/',image:{src:'https://lunara.test/first.jpg',shape:'still',at:'36% 40%'}},{title:'Second Review',url:'https://lunara.test/reviews/second/'}]},{label:'Journal',items:[{title:'Journal Story',url:'https://lunara.test/journal/story/'}]}],more_url:'https://lunara.test/search/?q='+encodeURIComponent(q)})});
   }
   if(url.pathname==='/search/'||url.pathname.startsWith('/reviews/'))return route.fulfill({contentType:'text/html',body:'<!doctype html><main>Native destination</main>'});
   return route.abort();
@@ -43,6 +43,9 @@ async function waitClosed(page){await page.waitForFunction(()=>document.querySel
    await page.keyboard.press('Tab');check(await active(close),'Ordinary forward Tab order stays native');
    await input.fill('Lunara');await page.waitForSelector('.lunara-search-hit--more'); await assertSquareSurfaces(page, 'Search results');
    check(await input.inputValue()==='Lunara','Typing remains unchanged while results refresh');
+   const pictures=await page.locator('.lunara-search-hit').evaluateAll(hits=>hits.map(hit=>[...hit.querySelectorAll('img')].map(img=>[img.getAttribute('alt'),img.offsetWidth,img.offsetHeight,getComputedStyle(img).objectPosition].join('|')).join()));
+   check(pictures[0]==='|80|45|36% 40%'&&pictures.slice(1).every(one=>one===''),'A result with a picture shows it small, around its point and without words; another one has no empty frame: '+JSON.stringify(pictures));
+   check(await overlay.evaluate(el=>{const box=name=>el.querySelector('.lunara-search-overlay-'+name).getBoundingClientRect(),button=box('close'),field=box('form');return button.top>=field.top&&button.bottom<=field.bottom&&button.width>=44&&button.height>=44;}),'The close button stands beside the field, not over the results');
    await page.locator('.lunara-search-hit--more').focus();await page.keyboard.press('Tab');check(await active(input),'New result and More links participate in forward containment');
    await page.keyboard.press('Shift+Tab');check(await active(page.locator('.lunara-search-hit--more')),'Current dynamic More link is the reverse boundary');
    await page.getByRole('button',{name:'Reviews',exact:true}).click();

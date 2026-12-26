@@ -1,0 +1,137 @@
+/* The pictures of the search results (inc/search-pictures.php, 5.17.0).
+   A still stands above its words, and beside them where a card is wide or a screen is narrow. A poster always stands
+   beside them. The picture reaches the edge of its card, so the words have the space around them. */
+
+body.search .lunara-search-page .lunara-search-result-card,
+body.search .lunara-search-page .lunara-search-oscar-card {
+	container: lunara-search-card / inline-size;
+	margin: 0;
+	padding: 0;
+}
+
+.lunara-search-page .lunara-search-result-link,
+.lunara-search-page .lunara-search-oscar-link {
+	gap: 0;
+	align-content: start;
+	padding: 0;
+}
+
+.lunara-search-words {
+	display: grid;
+	gap: 10px;
+	align-content: start;
+	min-width: 0;
+	padding: 20px 22px 24px;
+}
+
+.lunara-search-picture {
+	position: relative;
+	overflow: hidden;
+	background: #0b1420;
+}
+
+/* The picture is never flatter than this. */
+.lunara-search-picture::before {
+	content: "";
+	display: block;
+	aspect-ratio: 16 / 9;
+}
+
+.has-poster > .lunara-search-picture::before {
+	aspect-ratio: 2 / 3;
+}
+
+.lunara-search-picture img {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	object-position: calc(100% * var(--x, .5)) calc(100% * var(--y, .3));
+}
+
+/* Beside the words, it is as high as the card. */
+.lunara-search-page .has-poster {
+	grid-template-columns: 112px minmax(0, 1fr);
+	align-content: stretch;
+	height: 100%;
+}
+
+.lunara-search-film {
+	margin: 0;
+	color: rgba(224, 196, 129, .86);
+	font-size: .875rem;
+	line-height: 1.45;
+}
+
+@container lunara-search-card (min-width: 560px) {
+	.lunara-search-page .has-still {
+		grid-template-columns: min(46%, 480px) minmax(0, 1fr);
+		align-content: stretch;
+		height: 100%;
+	}
+}
+
+/* The page stands inside another .site-main, which has the same space at its top and its end. */
+body.search-results .lunara-search-page.site-main {
+	padding-block: 0;
+}
+
+@media (max-width: 700px) {
+	/* The words of a phone lose nothing to the frames around the lists. */
+	body.search .lunara-search-page {
+		padding-inline: 0 !important;
+	}
+
+	.lunara-search-page .lunara-search-results-shell,
+	.lunara-search-page .lunara-search-oscar-shell,
+	.lunara-search-page .lunara-search-command-lane {
+		padding-inline: 0;
+	}
+
+	.lunara-search-page .lunara-search-command-lane {
+		border-width: 0;
+		background: none;
+	}
+
+	body.search .lunara-search-page .lunara-search-result-card,
+	body.search .lunara-search-page .lunara-search-oscar-card {
+		min-height: 0;
+		border-width: 1px 0 0;
+		padding: 18px 0 0;
+	}
+
+	.lunara-search-picture {
+		align-self: start;
+	}
+
+	.lunara-search-words {
+		gap: 8px;
+		padding: 0 0 0 16px;
+	}
+
+	:not(.has-still):not(.has-poster) > .lunara-search-words {
+		padding-left: 0;
+	}
+
+	/* The title stands beside a still, and the excerpt below both, so a reader sees all of its words. */
+	.lunara-search-page .has-still {
+		grid-template: auto 1fr / minmax(0, 9fr) minmax(0, 11fr);
+		gap: 8px 16px;
+	}
+
+	.has-still > .lunara-search-picture {
+		grid-row: 1 / span 2;
+	}
+
+	.has-still > .lunara-search-picture::before {
+		aspect-ratio: 4 / 3;
+	}
+
+	.has-still > .lunara-search-words {
+		display: contents;
+	}
+
+	.has-still > .lunara-search-words > :nth-child(n + 3) {
+		grid-column: 1 / -1;
+	}
+}

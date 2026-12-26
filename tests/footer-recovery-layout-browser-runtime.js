@@ -9,6 +9,7 @@ const fixtures = JSON.parse(execFileSync('php', [path.join(__dirname, 'footer-re
 // Optional scratch stylesheet supports isolated mutation proofs without changing
 // the shared candidate while the full release suite is running.
 const css = ['style.css', 'assets/css/lunara-shell.css', 'assets/css/lunara-review-components.css', 'assets/css/lunara-public-guardrails.css'].map(file => fs.readFileSync(file === 'style.css' && process.env.LUNARA_RECOVERY_STYLE_SOURCE ? process.env.LUNARA_RECOVERY_STYLE_SOURCE : path.join(root, file), 'utf8')).join('\n');
+const pictureCss = fs.readFileSync(path.join(root, 'assets/css/lunara-search-pictures.css'), 'utf8'); // Only a search page loads it.
 let checks = 0;
 const failures = [], metrics = [];
 function check(condition, message, evidence) { checks++; if (!condition) failures.push({ message, evidence }); }
@@ -29,7 +30,7 @@ function check(condition, message, evidence) { checks++; if (!condition) failure
                 // Blocksy supplies this reset and WordPress screen-reader utility.
                 // The main opener/closer, public body
                 // and footer are extracted from their actual production templates.
-                let document = fixture.html.replace('</head>', `<meta name="viewport" content="width=device-width,initial-scale=1"><style>*,*::before,*::after{box-sizing:border-box}body{margin:0}.screen-reader-text{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(1px,1px,1px,1px);white-space:nowrap;border:0}</style><style>${css}</style>${fixture.authority}</head>`).replace('<body>', `<body class="${fixture.body_class}">`);
+                let document = fixture.html.replace('</head>', `<meta name="viewport" content="width=device-width,initial-scale=1"><style>*,*::before,*::after{box-sizing:border-box}body{margin:0}.screen-reader-text{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(1px,1px,1px,1px);white-space:nowrap;border:0}</style><style>${css}</style>${fixture.authority}${fixture.body_class.startsWith('search')?`<style>${pictureCss}</style>`:''}</head>`).replace('<body>', `<body class="${fixture.body_class}">`);
                 if (fixture.native_size) document = document.replace(/<input\b(?=[^>]*\btype="search")/g, `<input size="${fixture.native_size}"`);
                 await page.setContent(document, { waitUntil: 'load' });
                 await assertSquareSurfaces(page, `Footer/recovery ${name} ${width}`);
@@ -61,6 +62,10 @@ function check(condition, message, evidence) { checks++; if (!condition) failure
                         titles:[...document.querySelectorAll('.lunara-search-result-title')].map(node=>node.textContent),
                         excerpts:[...document.querySelectorAll('.lunara-search-result-copy')].map(node=>({text:node.textContent,...rect(node)})),
                         images:document.querySelectorAll('.lunara-search-result-card img').length,
+                        pictures:[...document.querySelectorAll('.lunara-search-result-card')].map(card=>{
+                            const frame=card.querySelector('.lunara-search-picture');
+                            return {card:rect(card),words:rect(card.querySelector('.lunara-search-words').firstElementChild),frame:frame&&rect(frame),image:frame&&rect(frame.querySelector('img')),poster:!!card.querySelector('.has-poster')};
+                        }),
                         forms:[...document.querySelectorAll('form[role=search]')].map(node=>{
                             const box=rect(node),style=getComputedStyle(node);
                             const left=box.left+parseFloat(style.borderLeftWidth)+parseFloat(style.paddingLeft),right=box.right-parseFloat(style.borderRightWidth)-parseFloat(style.paddingRight);
@@ -105,6 +110,14 @@ function check(condition, message, evidence) { checks++; if (!condition) failure
                 if (name==='search-query') {
                     check(JSON.stringify(data.titles)===JSON.stringify(fixture.titles), `${tag}: long source headlines remain complete`, data.titles);
                     check(data.excerpts.length===3&&data.excerpts.every(row=>row.text.includes('word50')&&!row.text.includes('word51'))&&data.images===0, `${tag}: configured excerpts and missing-art cards render without empty artwork`, data.excerpts);
+                }
+                if (name==='search-pictures') {
+                    const framed=data.pictures.filter(one=>one.frame), beside=framed.filter(one=>one.words.left>=one.frame.right-1);
+                    check(data.pictures.length===6&&framed.length===5, `${tag}: a result without a picture has no empty frame`, data.pictures);
+                    check(framed.every(({frame,image})=>Math.abs(image.width-frame.width)<1&&Math.abs(image.height-frame.height)<1&&frame.width/frame.height<=1.79), `${tag}: each picture fills its frame, and none is a flat strip`, framed);
+                    check(framed.every(({frame,words,poster})=>words.left>=frame.right-1||(!poster&&width>700&&words.top>=frame.bottom-1)), `${tag}: the title stands beside a poster, and beside or below a still`, framed);
+                    check(framed.every(({words})=>words.width>=130), `${tag}: the title keeps room beside a picture`, framed);
+                    check(width<=700||beside.every(({card,frame})=>card.bottom-frame.bottom<=1.5), `${tag}: a picture beside the title is as high as its card`, beside);
                 }
                 // Native tab navigation remains available even with scripts disabled.
                 await page.keyboard.press('Tab');
