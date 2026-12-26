@@ -21,19 +21,26 @@ while ( have_posts() ) :
     $ledgerurl = function_exists( 'lunara_entity_ledger_url' ) ? lunara_entity_ledger_url( $person_id ) : '';
     $roles     = get_post_meta( $person_id, 'roles', true );
     $roles     = array_filter( array_map( 'strval', is_array( $roles ) ? $roles : (array) maybe_unserialize( $roles ) ) );
+    $film      = has_post_thumbnail() ? array() : lunara_entity_person_film( $person_id );
+    /* translators: %s: film title. */
+    $hero_alt  = $film ? array( 'alt' => sprintf( __( 'Poster of %s', 'lunara-film' ), $film['film'] ) ) : array();
     ?>
     <div id="primary" class="site-main lunara-entity-page lunara-talent-page">
         <header class="lunara-entity-hero is-talent">
             <div class="lunara-entity-hero-overlay" aria-hidden="true"></div>
             <div class="lunara-entity-hero-inner">
-                <?php if ( has_post_thumbnail() ) : ?>
-                    <div class="lunara-entity-hero-poster is-portrait"><?php echo function_exists( 'lunara_entity_poster_img' ) ? lunara_entity_poster_img( get_the_ID(), 'large', array( 'loading' => 'eager', 'fetchpriority' => 'high' ), 'entity-hero', array( 160, 220, 250, 320, 440, 500 ), 250 ) : get_the_post_thumbnail( get_the_ID(), 'large', array( 'fetchpriority' => 'high' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></div>
+                <?php if ( $film || has_post_thumbnail() ) : ?>
+                    <div class="lunara-entity-hero-poster<?php echo $film ? '' : ' is-portrait'; ?>"><?php echo lunara_entity_poster_img( $person_id, 'large', array( 'loading' => 'eager', 'fetchpriority' => 'high' ) + $hero_alt, 'entity-hero', array( 160, 220, 250, 320, 440, 500 ), 250, $film['attachment'] ?? 0 ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></div>
                 <?php endif; ?>
                 <div class="lunara-entity-hero-copy">
                     <h1 class="lunara-entity-title"><?php the_title(); ?></h1>
                     <p class="lunara-home-section-kicker"><?php esc_html_e( 'Talent File', 'lunara-film' ); ?></p>
                     <?php if ( ! empty( $roles ) ) : ?>
                         <p class="lunara-entity-meta"><span><?php echo esc_html( implode( ' · ', array_map( 'ucfirst', $roles ) ) ); ?></span></p>
+                    <?php endif; ?>
+                    <?php if ( $film ) : ?>
+                        <?php /* translators: %s: film title. */ ?>
+                        <p class="lunara-entity-meta"><span><?php echo esc_html( sprintf( __( 'On the poster: %s', 'lunara-film' ), $film['film'] ) ); ?></span></p>
                     <?php endif; ?>
                 </div>
             </div>
@@ -61,15 +68,7 @@ while ( have_posts() ) :
                 ?>
                 <section class="lunara-entity-section" aria-label="<?php echo esc_attr( $label ); ?>">
                     <p class="lunara-home-section-kicker"><?php echo esc_html( $label ); ?></p>
-                    <div class="lunara-entity-grid">
-                        <?php
-                        foreach ( $lanes[ $lane ] as $mid ) {
-                            if ( function_exists( 'lunara_entity_render_film_card' ) ) {
-                                echo lunara_entity_render_film_card( $mid ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
-                            }
-                        }
-                        ?>
-                    </div>
+                    <?php echo lunara_entity_render_grid( $lanes[ $lane ], 'lunara_entity_render_film_card' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
                 </section>
             <?php endforeach; ?>
 

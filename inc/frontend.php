@@ -3013,6 +3013,11 @@ if ( ! function_exists( 'lunara_should_use_brand_social_image_fallback' ) ) {
             return false;
         }
 
+        // Every other page has a film: the one of the page or of its list, else the newest review.
+        if ( function_exists( 'lunara_share_picture' ) && lunara_share_picture() ) {
+            return false;
+        }
+
         // Journal entries supply their own hero (dispatch image) — don't let the
         // brand icon override it as the social image.
         if ( is_singular( 'journal' ) && function_exists( 'lunara_get_journal_social_image_url' )

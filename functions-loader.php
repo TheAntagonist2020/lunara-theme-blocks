@@ -103,6 +103,7 @@ require_once $lunara_inc . 'oscar-calls.php'; // 5.13.0: every Oscar prediction 
 require_once $lunara_inc . 'journal-headlines.php'; // 5.14.0: the Journal as large headlines, with one picture that follows the reader.
 require_once $lunara_inc . 'journal-stories.php'; // 5.14.0: the articles that follow one person or one film, and the page of such a story.
 require_once $lunara_inc . 'journal-article.php'; // 5.14.0: the opening picture of an article, and the films and people that it names.
+require_once $lunara_inc . 'share-picture.php'; // 5.15.0: a film in place of the logo, when somebody shares a page without a picture.
 require_once $lunara_inc . 'home-stills-that-rhyme.php';
 require_once $lunara_inc . 'home-ledger-band.php';
 require_once $lunara_inc . 'home-panels.php'; // 3.2.136: which sections sit on the Ledger navy.

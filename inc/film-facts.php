@@ -112,8 +112,10 @@ function lunara_film_facts_ask_one( $tt, $id, &$services ) {
 		if ( null === $found ) {
 			return null;
 		}
-		foreach ( array( 'movie', 'tv' ) as $kind ) {
-			$id = '' === $id && ! empty( $found[ $kind . '_results' ][0]['id'] ) ? $kind . '/' . (int) $found[ $kind . '_results' ][0]['id'] : $id;
+		// One episode has the picture and the places of its series (5.15.0).
+		foreach ( array( 'movie' => 'id', 'tv' => 'id', 'tv_episode' => 'show_id' ) as $kind => $field ) {
+			$number = (int) ( $found[ $kind . '_results' ][0][ $field ] ?? 0 );
+			$id     = '' === $id && $number ? strtok( $kind, '_' ) . '/' . $number : $id;
 		}
 		if ( '' === $id ) {
 			return array( 'id' => '', 'names' => array() );

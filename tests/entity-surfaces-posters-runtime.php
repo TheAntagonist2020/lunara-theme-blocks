@@ -24,6 +24,7 @@ function esc_url( $url ) { return str_replace( '&', '&#038;', (string) $url ); }
 function esc_attr( $text ) { return htmlspecialchars( (string) $text, ENT_QUOTES, 'UTF-8', false ); }
 function esc_html( $text ) { return htmlspecialchars( (string) $text, ENT_QUOTES, 'UTF-8', false ); }
 function absint( $value ) { return abs( (int) $value ); }
+function __( $text, $domain = '' ) { return $text; }
 function wp_parse_url( $url, $component = -1 ) { return parse_url( $url, $component ); }
 function home_url( $path = '' ) { return 'https://lunarafilm.com/' . ltrim( (string) $path, '/' ); }
 function remove_query_arg( $keys, $url ) {
@@ -95,12 +96,12 @@ function entity_extract( $file, $name ) {
 }
 foreach ( array( 'lunara_resize_wpcom_image_url', 'lunara_image_cdn_source', 'lunara_image_cdn_crop_url', 'lunara_image_cdn_width_url', 'lunara_image_source_size_from_url', 'lunara_image_upload_size', 'lunara_image_cdn_crop_limit', 'lunara_image_cdn_crop_srcset', 'lunara_image_cdn_width_srcset', 'lunara_image_sizes_for' ) as $name ) { entity_extract( 'inc/setup.php', $name ); }
 entity_extract( 'inc/oscars-data.php', 'lunara_oscars_attachment_size' );
-foreach ( array( 'lunara_entity_poster_img', 'lunara_entity_backdrop_img', 'lunara_entity_render_film_card', 'lunara_entity_render_person_card' ) as $name ) { entity_extract( 'inc/entity-surfaces.php', $name ); }
+foreach ( array( 'lunara_entity_poster_img', 'lunara_entity_backdrop_img', 'lunara_entity_person_film', 'lunara_entity_render_card', 'lunara_entity_render_film_card', 'lunara_entity_render_person_card', 'lunara_entity_render_grid' ) as $name ) { entity_extract( 'inc/entity-surfaces.php', $name ); }
 
 function attr( $html, $name ) { return preg_match( '/\s' . $name . '="([^"]*)"/', $html, $m ) ? html_entity_decode( $m[1], ENT_QUOTES ) : null; }
 function widths( $html ) { preg_match_all( '/\s(\d+)w(?:,|$)/', attr( $html, 'srcset' ) ?? '', $m ); $w = array_map( 'intval', $m[1] ); sort( $w ); return $w; }
 
-$GLOBALS['entity_meta']   = array( 1 => array( 'release_year' => '2026' ), 3 => array( 'roles' => array( 'director' ) ) );
+$GLOBALS['entity_meta']   = array( 1 => array( 'release_year' => '2026' ), 3 => array( 'roles' => array( 'director' ) ), 6 => array( 'roles' => array( 'writer' ), '_lunara_entity_id' => 'nm0000006' ), 7 => array( '_lunara_entity_id' => 'nm0000007' ) );
 $GLOBALS['entity_thumbs'] = array( 1 => 101, 2 => 102, 3 => 103, 4 => 104, 5 => 0 );
 $card_widths = array( 170, 200, 256, 340, 400, 512, 680 );
 $hero_widths = array( 160, 220, 250, 320, 440, 500 );
@@ -120,13 +121,37 @@ $small = lunara_entity_render_film_card( 2 );
 entity_assert( widths( $small ) === array( 170, 200, 256, 340, 400, 500 ), 'A 500x750 upload offers crops to 400w and its own 500px crop, never a 512 or 680px upscale (got ' . implode( '/', widths( $small ) ) . ').' );
 $unmeasured = lunara_entity_render_film_card( 4 );
 entity_assert( attr( $unmeasured, 'sizes' ) === null && widths( $unmeasured ) === array(), 'An upload without measurements offers no candidates rather than crops the CDN would scale up, and carries no sizes for them.' );
-$plate = lunara_entity_render_film_card( 5 );
-entity_assert( false !== strpos( $plate, 'lunara-entity-card-plate' ) && false === strpos( $plate, '<img' ), 'A record with no poster keeps its typographic plate.' );
+entity_assert( '' === lunara_entity_render_film_card( 5 ), 'A record with no poster is no card, because an empty frame looks like a picture that did not load.' );
 
 // ---- A talent card: the portrait takes the same 2:3 crops ----
 $person = lunara_entity_render_person_card( 3 );
 entity_assert( false !== strpos( $person, 'is-portrait' ) && widths( $person ) === array( 170, 200, 256, 340, 400, 512, 680 ), 'A 683x1024 portrait in the 2:3 card offers crops to 680px (683 wide, 1024 x 2/3 = 682 tall), none wider (got ' . implode( '/', widths( $person ) ) . ').' );
 entity_assert( attr( $person, 'sizes' ) === 'auto, ' . lunara_image_sizes_for( 'entity-card' ), 'The talent card says the same card sizes.' );
+
+// ---- A person without a portrait: the poster of a film, and the card names that film ----
+entity_assert( '' === lunara_entity_render_person_card( 6 ), 'Without the Oscars Ledger nobody knows a film.' );
+if ( ! class_exists( 'AAT_Ledger_Media' ) ) { // From here on the ledger knows a film of person 6 only. It counts the questions.
+	class AAT_Ledger_Media {
+		public static $asked = array();
+		public static function stand_ins( $ids ) { self::$asked[] = array_values( $ids ); return array(); }
+		public static function stand_in( $id ) { return 'nm0000006' === $id ? array( 'attachment' => 101, 'film' => 'tt0000001' ) : array(); }
+	}
+	class Academy_Awards_Table {
+		public static function get_instance() { return new self(); }
+		public function lookup_title_label( $id ) { return 'Film ' . $id; }
+	}
+}
+$film_of = lunara_entity_render_person_card( 6 );
+entity_assert( false !== strpos( $film_of, 'tt0000001-poster.jpg' ) && 'Poster of Film tt0000001' === attr( $film_of, 'alt' ), 'A person without a portrait has the poster of a film, and the picture says so.' );
+entity_assert( false !== strpos( $film_of, '>Writer · Film tt0000001<' ) && false === strpos( $film_of, 'is-portrait' ), 'The card names the film, so nobody takes the poster for a portrait.' );
+entity_assert( false === strpos( $person, 'Film tt' ), 'A person with a portrait has no film beside it.' );
+
+// ---- A grid: pictures first, and who has none stands below as a name ----
+$grid = lunara_entity_render_grid( array( 7, 3, 6 ), 'lunara_entity_render_person_card', 'is-people' );
+entity_assert( 2 === substr_count( $grid, '<article' ) && 2 === substr_count( $grid, '<img' ), 'Every card of a grid has a picture.' );
+entity_assert( false !== strpos( $grid, '<ul class="lunara-entity-names"><li><a href="https://lunarafilm.com/film/record-7/">Record 7</a></li></ul>' ), 'A person without any picture keeps a link below the grid.' );
+entity_assert( array( array( 'nm0000007', 'nm0000006' ) ) === AAT_Ledger_Media::$asked, 'One question for everybody without a portrait.' );
+entity_assert( false === strpos( lunara_entity_render_grid( array( 1, 2 ), 'lunara_entity_render_film_card' ), '<ul' ) && false === strpos( lunara_entity_render_grid( array( 5 ), 'lunara_entity_render_film_card' ), '<div' ), 'There is no empty list, and no empty grid.' );
 
 // ---- The dossier hero: eager, no auto, the hero sizes ----
 $hero = lunara_entity_poster_img( 1, 'large', array( 'loading' => 'eager', 'fetchpriority' => 'high' ), 'entity-hero', $hero_widths, 250 );

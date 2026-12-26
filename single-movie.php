@@ -84,15 +84,7 @@ while ( have_posts() ) :
             <?php if ( ! empty( $cast ) ) : ?>
                 <section class="lunara-entity-section" aria-label="<?php esc_attr_e( 'Principal cast', 'lunara-film' ); ?>">
                     <p class="lunara-home-section-kicker"><?php esc_html_e( 'Principal Cast', 'lunara-film' ); ?></p>
-                    <div class="lunara-entity-grid is-people">
-                        <?php
-                        foreach ( array_slice( $cast, 0, 12 ) as $pid ) {
-                            if ( 'publish' === get_post_status( $pid ) && function_exists( 'lunara_entity_render_person_card' ) ) {
-                                echo lunara_entity_render_person_card( $pid ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
-                            }
-                        }
-                        ?>
-                    </div>
+                    <?php echo lunara_entity_render_grid( array_filter( array_slice( $cast, 0, 12 ), static fn( $pid ) => 'publish' === get_post_status( $pid ) ), 'lunara_entity_render_person_card', 'is-people' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
                 </section>
             <?php endif; ?>
 
