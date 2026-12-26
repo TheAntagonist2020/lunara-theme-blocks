@@ -505,7 +505,7 @@ $page  = ask( 'archive' );
 $tiles = '//ul/li/a[' . has( 'lunara-calls-tile' ) . ']';
 same( find( $page, '//h1' ), array( 'Oscar predictions' ), 'It has a name' );
 same( find( $page, '//h2' ), array( '99th Academy Awards', '98th Academy Awards', '97th Academy Awards' ), 'Each show has its part' );
-same( find( $page, '//section/header/p' ), array( gmdate( 'F j, Y', time() + 80 * DAY_IN_SECONDS - 8 * HOUR_IN_SECONDS ), 'The winners', '1 of 2 races called right' ), 'A show says its day, or how the calls did' );
+same( find( $page, '//section/header/p' ), array( wp_date( 'F j, Y', time() + 80 * DAY_IN_SECONDS, new DateTimeZone( 'America/Los_Angeles' ) ), 'The winners', '1 of 2 races called right' ), 'A show says its day, or how the calls did' );
 $night = array( 'posts' => array_map( static fn( $status ) => array( 'meta' => array( '_lunara_pick_status' => $status ) ), array( 12 => 'won', 11 => 'lost', 19 => 'lost', 13 => 'won', 15 => 'lost', 14 => 'won', 16 => 'lost', 17 => 'won', 18 => 'won' ) ) );
 same( find( ask_with( $night, 'archive' ), '//section/header/p' )[0], '5 of 6 races called right', 'After the show the races count: one with 3 calls has only one winner' );
 same( array_map( 'intval', find( $page, $tiles . '/@data-call' ) ), $ids, 'Every call is on this one page' );
