@@ -72,6 +72,7 @@ function check(condition, message, evidence) { checks++; if (!condition) failure
                             return {action:node.getAttribute('action'),method:node.method,input:node.querySelector('input')?.name,nativeSize:node.querySelector('input')?.size,box,
                                 outside:[...node.querySelectorAll('input:not([type=hidden]),button')].filter(visible).map(child=>({selector:label(child),...rect(child)})).filter(child=>child.left<left-1||child.right>right+1)};
                         }),
+                        still:[...document.querySelectorAll('.lunara-404-page .lunara-entity-still')].map(node=>({frame:rect(node),image:rect(node.querySelector('img')),title:rect(document.querySelector('h1')),name:document.querySelector('.lunara-404-film a')?.textContent,link:document.querySelector('.lunara-404-film a')?.getAttribute('href'),source:node.querySelector('img').getAttribute('src')})),
                         footerBox:rect(document.querySelector('.lunara-site-footer')),
                         footerGeometry:{
                             frame:rect(document.querySelector('.lunara-footer-inner')),
@@ -118,6 +119,13 @@ function check(condition, message, evidence) { checks++; if (!condition) failure
                     check(framed.every(({frame,words,poster})=>words.left>=frame.right-1||(!poster&&width>700&&words.top>=frame.bottom-1)), `${tag}: the title stands beside a poster, and beside or below a still`, framed);
                     check(framed.every(({words})=>words.width>=130), `${tag}: the title keeps room beside a picture`, framed);
                     check(width<=700||beside.every(({card,frame})=>card.bottom-frame.bottom<=1.5), `${tag}: a picture beside the title is as high as its card`, beside);
+                }
+                if (name.startsWith('404')) check(data.still.length===(name==='404-still'?1:0), `${tag}: a page without a still has no empty frame`, data.still);
+                if (name==='404-still') {
+                    const {frame,image,title,name:film,link,source}=data.still[0];
+                    check(frame.top<=1&&frame.width>=width*.6&&frame.right>=width-1&&frame.height>=150&&Math.abs(image.width-frame.width)<1&&Math.abs(image.height-frame.height)<1, `${tag}: the still is large and opens the page`, data.still);
+                    check(width>768?title.right<=frame.right&&title.top<frame.bottom:title.bottom>frame.bottom-frame.height*.4, `${tag}: the words stand on the dark side of the still, or at its lower edge on a phone`, data.still);
+                    check(film==='The still: A Film With a Rather Long English Title'&&source.includes(link.match(/\/oscars\/title\/(tt\d+)\/$/)[1]), `${tag}: the page names the film of its still and leads to it`, data.still);
                 }
                 // Native tab navigation remains available even with scripts disabled.
                 await page.keyboard.press('Tab');

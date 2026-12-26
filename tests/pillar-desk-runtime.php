@@ -115,6 +115,21 @@ function add_action() { return true; }
 require dirname( __DIR__ ) . '/inc/home-front-desk.php';
 $oscars = lunara_render_pillar_desk( 'oscars' );
 pillar_check( false !== strpos( $oscars, 'Every ceremony, every nominee, and Sweep Watch.' ) && 1 === substr_count( $oscars, 'aria-current="page"' ) && false !== strpos( $oscars, 'href="https://example.test/oscars/"' ), 'the Oscars pillar uses the same door line the Home masthead uses when the ledger has no counts' );
+
+// 5.18.0: on /oscars/ the other two open with the picture of what they name. A review can have none.
+function lunara_headline_art( $id ) { return array( 'film' => 'art of article ' . $id ); }
+function lunara_headline_still( $id ) { return $GLOBALS['pillar_still'] ? array( 'film' => 'still of review ' . $id ) : array(); }
+function lunara_card_still( $still, $slot ) { return '<span class="still">' . $slot . ': ' . $still['film'] . '</span>'; }
+$GLOBALS['pillar_still'] = true;
+$pictures = pillar_dom( lunara_render_pillar_desk( 'oscars', true ) );
+$first    = array();
+foreach ( $pictures->query( '//nav/a/*[1]' ) as $node ) {
+	$first[] = $node->textContent;
+}
+pillar_check( array( 'oscars-way-on: art of article 7', 'oscars-way-on: still of review 8', 'Oscars' ) === $first, 'each of the other two opens with its own picture, and the page the visitor is on has none' );
+$GLOBALS['pillar_still'] = false;
+pillar_check( 1 === substr_count( lunara_render_pillar_desk( 'oscars', true ), 'class="still"' ) && false === strpos( $oscars . $journal, 'class="still"' ), 'without a picture the words stand alone, and the other pages keep the plain desk' );
+
 $GLOBALS['pillar_posts']['journal'][0]->post_date = $now->format( 'Y-m-d H:i:s' );
 $items = lunara_home_front_door_dateline_items( 248 );
 pillar_check( in_array( 'Dallas', $items, true ) && in_array( '248 reviews', $items, true ) && in_array( 'Updated today', $items, true ), 'the Home dateline keeps place and the review count and adds updated today' );

@@ -204,13 +204,17 @@ if ( ! function_exists( 'lunara_oscars_portal_landing_sections' ) ) {
  * when something fetched them, so a daily cron warms them off-request.
  * ------------------------------------------------------------------------ */
 
-if ( ! function_exists( 'lunara_oscars_portal_door_backdrop_map' ) ) {
-	function lunara_oscars_portal_door_backdrop_map() {
-		return array(
-			'Ceremonies' => 'tt7286456',  // Joker
-			'Categories' => 'tt1375666',  // Inception
-			'Ledger'     => 'tt0111161',  // The Shawshank Redemption
-			'About'      => 'tt0068646',  // The Godfather
+if ( ! function_exists( 'lunara_oscars_portal_door_stills' ) ) {
+	/** 5.18.0: the film on each link card, chosen by eye: four strong colors, and a scene that fits the page behind it. */
+	function lunara_oscars_portal_door_stills() {
+		return array_map(
+			'lunara_film_still',
+			array(
+				'ceremonies' => 'tt3783958', // La La Land
+				'categories' => 'tt2278388', // The Grand Budapest Hotel
+				'ledger'     => 'tt1392190', // Mad Max: Fury Road
+				'method'     => 'tt1895587', // Spotlight
+			)
 		);
 	}
 }
@@ -490,15 +494,12 @@ if ( ! function_exists( 'lunara_oscars_pick_visuals' ) ) {
 
 if ( ! function_exists( 'lunara_oscars_portal_collect_title_ids' ) ) {
 	/**
-	 * Every tt id the portal paints a backdrop or poster for: the door films,
-	 * the latest ceremony's best picture and spotlights, the board's picks and
-	 * the rotation's winners. Bounded so a warm run stays short.
+	 * Every tt id the portal paints a backdrop or poster for: the latest
+	 * ceremony's best picture and spotlights, the board's picks and the
+	 * rotation's winners. Bounded so a warm run stays short.
 	 */
 	function lunara_oscars_portal_collect_title_ids() {
 		$ids = array();
-		foreach ( lunara_oscars_portal_door_backdrop_map() as $tt ) {
-			$ids[ $tt ] = true;
-		}
 		if ( function_exists( 'lunara_get_home_oscars_snapshot' ) ) {
 			$snapshot = lunara_get_home_oscars_snapshot();
 			$bp       = lunara_oscars_pick_id_from_text( (string) ( $snapshot['best_picture']['film_id'] ?? '' ), 'tt' );

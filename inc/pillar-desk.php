@@ -107,7 +107,7 @@ function lunara_pillar_desk_url( $post_type, $path ) {
 /**
  * Three pillars, in the order the doors use: Journal, Reviews, Oscars.
  *
- * @return array<int,array{key:string,label:string,url:string,title:string,fresh:string,live:bool}>
+ * @return array<int,array{key:string,label:string,url:string,title:string,fresh:string,live:bool,post:int}>
  */
 function lunara_pillar_desk_items() {
 	$journal = lunara_pillar_desk_latest( 'journal' );
@@ -142,6 +142,7 @@ function lunara_pillar_desk_items() {
 			'title' => '' !== $journal_title ? $journal_title : __( 'Film news from the desk.', 'lunara-film' ),
 			'fresh' => $journal_move['fresh'],
 			'live'  => (bool) $journal_move['live'],
+			'post'  => $journal instanceof WP_Post ? (int) $journal->ID : 0,
 		),
 		array(
 			'key'   => 'reviews',
@@ -150,6 +151,7 @@ function lunara_pillar_desk_items() {
 			'title' => '' !== $review_title ? $review_title : __( 'Criticism from the desk.', 'lunara-film' ),
 			'fresh' => $review_move['fresh'],
 			'live'  => (bool) $review_move['live'],
+			'post'  => $review instanceof WP_Post ? (int) $review->ID : 0,
 		),
 		array(
 			'key'   => 'oscars',
@@ -158,6 +160,7 @@ function lunara_pillar_desk_items() {
 			'title' => $oscars_title,
 			'fresh' => __( 'On record', 'lunara-film' ),
 			'live'  => false,
+			'post'  => 0,
 		),
 	);
 }
@@ -180,10 +183,11 @@ function lunara_pillar_desk_dateline_freshness() {
 /**
  * The three-pillar nav. `$current` is journal, reviews, or oscars.
  *
- * @param string $current Pillar key for the page the visitor is on.
+ * @param string $current  Pillar key for the page the visitor is on.
+ * @param bool   $pictures 5.18.0: the other two open with the picture of what they name.
  * @return string
  */
-function lunara_render_pillar_desk( $current ) {
+function lunara_render_pillar_desk( $current, $pictures = false ) {
 	if ( function_exists( 'get_theme_mod' ) && ! get_theme_mod( 'lunara_show_pillar_desk', true ) && ( ! function_exists( 'is_customize_preview' ) || ! is_customize_preview() ) ) {
 		return '';
 	}
@@ -194,8 +198,12 @@ function lunara_render_pillar_desk( $current ) {
 	?>
 	<nav class="lunara-pillar-desk" aria-label="<?php esc_attr_e( 'Journal, Reviews, and the Oscars', 'lunara-film' ); ?>">
 		<?php foreach ( $items as $item ) : ?>
-			<?php $is_current = $item['key'] === $current; ?>
+			<?php
+			$is_current = $item['key'] === $current;
+			$picture    = $pictures && ! $is_current && $item['post'] ? ( 'journal' === $item['key'] ? lunara_headline_art( $item['post'] ) : lunara_headline_still( $item['post'] ) ) : array();
+			?>
 			<a class="lunara-pillar-desk-link<?php echo $is_current ? ' is-current' : ''; ?>" href="<?php echo esc_url( $item['url'] ); ?>"<?php echo $is_current ? ' aria-current="page"' : ''; ?>>
+				<?php echo $picture ? lunara_card_still( $picture, 'oscars-way-on' ) : ''; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where it is built. ?>
 				<span class="lunara-pillar-desk-kicker"><?php echo esc_html( $item['label'] ); ?></span>
 				<span class="lunara-pillar-desk-title"><?php echo esc_html( $item['title'] ); ?></span>
 				<?php if ( '' !== $item['fresh'] ) : ?>

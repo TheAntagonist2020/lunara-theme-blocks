@@ -181,7 +181,7 @@ function lunara_oscars_portal_live_compose( $markup, $page ) {
 		$last = $shows( $slot ) && '' !== trim( $live[ $slot ] ) ? $slot : $last;
 	}
 	if ( $shows( 'hero' ) && function_exists( 'lunara_render_pillar_desk' ) ) {
-		$live[ $last ] .= (string) lunara_render_pillar_desk( 'oscars' );
+		$live[ $last ] .= (string) lunara_render_pillar_desk( 'oscars', true );
 	}
 	return $live;
 }

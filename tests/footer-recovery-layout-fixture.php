@@ -23,10 +23,15 @@ function lunara_search_picture( $key ) {
     $shape = $GLOBALS['layout_pictures'][ $key ] ?? '';
     return '' === $shape ? array() : array( 'src' => 'https://image.tmdb.org/t/p/original/x.jpg', 'width' => 'still' === $shape ? 1920 : 1000, 'height' => 'still' === $shape ? 1080 : 1500, 'ratio' => 'still' === $shape ? 1.778 : .667, 'x' => .4, 'y' => .3, 'shape' => $shape, 'film' => 'post:405' === $key ? 'The Film on This Poster' : '' );
 }
+utility_load_functions( dirname(__DIR__).'/inc/entity-surfaces.php', array( 'lunara_entity_still_frame' ) );
+/** The still of the day for one scenario; the others show what a site without the ledger shows. */
+function lunara_film_still( $id ) {
+    return empty( $GLOBALS['layout_still'] ) ? array() : array( 'src' => 'https://image.tmdb.org/t/p/original/' . $id . '.jpg', 'width' => 1920, 'height' => 1080, 'ratio' => 1.778, 'x' => .5, 'y' => .3, 'film' => 'A Film With a Rather Long English Title' );
+}
 
 $fixtures = array();
 $long_title = 'The extraordinary, unfinished conversation between a filmmaker, a city, and everyone who still believes that cinema can change how we see the world';
-foreach ( array( 'search-blank', 'search-query', 'search-pictures', 'search-no-results', '404', '404-long', 'footer-standard', 'footer-brand', 'footer-zero', 'footer-one', 'footer-flat', 'footer-custom12' ) as $scenario ) {
+foreach ( array( 'search-blank', 'search-query', 'search-pictures', 'search-no-results', '404', '404-long', '404-still', 'footer-standard', 'footer-brand', 'footer-zero', 'footer-one', 'footer-flat', 'footer-custom12' ) as $scenario ) {
     utility_reset();
     $GLOBALS['wp_query'] = new WP_Query();
     $footer_only = str_starts_with( $scenario, 'footer-' );
@@ -35,6 +40,7 @@ foreach ( array( 'search-blank', 'search-query', 'search-pictures', 'search-no-r
     $GLOBALS['wp_query']->is_404 = $missing;
     $_GET = array(); $_SERVER['REQUEST_URI'] = $missing ? '/definitely-not-a-real-lunara-route/' : '/search/';
     $GLOBALS['utility_results'] = $GLOBALS['layout_pictures'] = array();
+    $GLOBALS['layout_still'] = '404-still' === $scenario;
     $GLOBALS['layout_titles'] = array( 401 => $long_title, 402 => 'CinemaWithoutBorders'.str_repeat( 'AndBeyond', 12 ), 403 => 'A Journal dispatch about the enduring pleasure of finding a film that surprises you' );
     if ( 'search-query' === $scenario ) {
         $_GET['q'] = 'Lunara';

@@ -96,33 +96,53 @@ $reentry_actions = lunara_404_order_reentry_actions(
     ),
     $reentry_primary
 );
+
+// 5.18.0: a film about somebody who is lost, another one each day. Each still was chosen by eye.
+$lost_films = array(
+    'tt0120382', // The Truman Show
+    'tt0454876', // Life of Pi
+    'tt1454468', // Gravity
+    'tt0032138', // The Wizard of Oz
+    'tt3659388', // The Martian
+    'tt0816692', // Interstellar
+    'tt9770150', // Nomadland
+);
+$lost_film  = $lost_films[ (int) gmdate( 'z' ) % count( $lost_films ) ];
+$lost_still = function_exists( 'lunara_film_still' ) ? lunara_film_still( $lost_film ) : array();
 ?>
-<div id="primary" class="site-main lunara-archive-page lunara-404-page lunara-404-page--primary-<?php echo esc_attr( $reentry_primary ); ?>">
-    <section class="lunara-home-section lunara-archive-hero" data-lunara-site-studio-section="search-command">
-        <div class="lunara-editorial-archive-hero-shell">
-            <div class="lunara-editorial-archive-hero-copy-wrap">
-                <h1 class="lunara-archive-hero-title"><?php echo esc_html( get_theme_mod( 'lunara_404_title', __( 'This page is not on the record.', 'lunara-film' ) ) ); ?></h1>
-                <?php $context_label = trim( (string) get_theme_mod( 'lunara_404_kicker', '' ) ); if ( '' !== $context_label && 'Lost Signal' !== $context_label ) : ?><p class="lunara-archive-hero-context"><?php echo esc_html( $context_label ); ?></p><?php endif; ?>
-                <p class="lunara-archive-hero-copy"><?php echo esc_html( get_theme_mod( 'lunara_404_explanation', __( 'The route you followed does not currently resolve inside Lunara Film. The publication shell is still intact, and the quickest way back is through the front door, the reviews, or the Oscars ledger.', 'lunara-film' ) ) ); ?></p>
+<div id="primary" class="site-main lunara-404-page lunara-404-page--primary-<?php echo esc_attr( $reentry_primary ); ?><?php echo $lost_still ? ' has-still' : ''; ?>">
+    <section data-lunara-site-studio-section="search-command">
+        <div class="lunara-entity-hero">
+            <?php echo $lost_still ? lunara_entity_still_frame( $lost_still ) : ''; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where it is built. ?>
+            <div class="lunara-entity-hero-inner">
+                <div class="lunara-entity-hero-copy">
+                    <h1 class="lunara-archive-hero-title"><?php echo esc_html( get_theme_mod( 'lunara_404_title', __( 'This page is not on the record.', 'lunara-film' ) ) ); ?></h1>
+                    <?php $context_label = trim( (string) get_theme_mod( 'lunara_404_kicker', '' ) ); if ( '' !== $context_label && 'Lost Signal' !== $context_label ) : ?><p class="lunara-archive-hero-context"><?php echo esc_html( $context_label ); ?></p><?php endif; ?>
+                    <p class="lunara-archive-hero-copy"><?php echo esc_html( get_theme_mod( 'lunara_404_explanation', __( 'The route you followed does not currently resolve inside Lunara Film. The publication shell is still intact, and the quickest way back is through the front door, the reviews, or the Oscars ledger.', 'lunara-film' ) ) ); ?></p>
+                    <?php if ( $lost_still ) : ?>
+                        <?php /* translators: %s: film title. */ ?>
+                        <p class="lunara-404-film"><a href="<?php echo esc_url( home_url( '/oscars/title/' . $lost_film . '/' ) ); ?>"><?php echo esc_html( sprintf( __( 'The still: %s', 'lunara-film' ), $lost_still['film'] ) ); ?></a></p>
+                    <?php endif; ?>
+                </div>
             </div>
-            <aside class="lunara-editorial-archive-debrief" aria-label="<?php esc_attr_e( 'Recovery options', 'lunara-film' ); ?>">
-                <p class="lunara-editorial-archive-debrief-kicker"><?php esc_html_e( 'Recovery Route', 'lunara-film' ); ?></p>
-                <ul class="lunara-editorial-archive-debrief-list">
-                    <li>
-                        <strong><?php echo esc_html( get_theme_mod( 'lunara_404_reset_label', __( 'Best Reset', 'lunara-film' ) ) ); ?></strong>
-                        <span><?php echo esc_html( get_theme_mod( 'lunara_404_reset_desc', __( 'Return to the homepage and start fresh.', 'lunara-film' ) ) ); ?></span>
-                    </li>
-                    <li>
-                        <strong><?php echo esc_html( get_theme_mod( 'lunara_404_fastest_label', __( 'Fastest Route', 'lunara-film' ) ) ); ?></strong>
-                        <span><?php echo esc_html( get_theme_mod( 'lunara_404_fastest_desc', __( 'Search a title, name, or keyword.', 'lunara-film' ) ) ); ?></span>
-                    </li>
-                    <li>
-                        <strong><?php echo esc_html( get_theme_mod( 'lunara_404_hubs_label', __( 'Stable Hubs', 'lunara-film' ) ) ); ?></strong>
-                        <span><?php echo esc_html( get_theme_mod( 'lunara_404_hubs_desc', __( 'Reviews / Journal / Oscar Ledger', 'lunara-film' ) ) ); ?></span>
-                    </li>
-                </ul>
-            </aside>
         </div>
+        <aside class="lunara-editorial-archive-debrief" aria-label="<?php esc_attr_e( 'Recovery options', 'lunara-film' ); ?>">
+            <p class="lunara-editorial-archive-debrief-kicker"><?php esc_html_e( 'Recovery Route', 'lunara-film' ); ?></p>
+            <ul class="lunara-editorial-archive-debrief-list">
+                <li>
+                    <strong><?php echo esc_html( get_theme_mod( 'lunara_404_reset_label', __( 'Best Reset', 'lunara-film' ) ) ); ?></strong>
+                    <span><?php echo esc_html( get_theme_mod( 'lunara_404_reset_desc', __( 'Return to the homepage and start fresh.', 'lunara-film' ) ) ); ?></span>
+                </li>
+                <li>
+                    <strong><?php echo esc_html( get_theme_mod( 'lunara_404_fastest_label', __( 'Fastest Route', 'lunara-film' ) ) ); ?></strong>
+                    <span><?php echo esc_html( get_theme_mod( 'lunara_404_fastest_desc', __( 'Search a title, name, or keyword.', 'lunara-film' ) ) ); ?></span>
+                </li>
+                <li>
+                    <strong><?php echo esc_html( get_theme_mod( 'lunara_404_hubs_label', __( 'Stable Hubs', 'lunara-film' ) ) ); ?></strong>
+                    <span><?php echo esc_html( get_theme_mod( 'lunara_404_hubs_desc', __( 'Reviews / Journal / Oscar Ledger', 'lunara-film' ) ) ); ?></span>
+                </li>
+            </ul>
+        </aside>
     </section>
 
     <section class="lunara-home-section lunara-404-shell" data-lunara-site-studio-section="recovery">
