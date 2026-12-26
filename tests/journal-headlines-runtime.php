@@ -595,13 +595,13 @@ $new = static function ( string $title, array $people, array $more = array() ): 
 	$GLOBALS['site']['posts']     = array_replace( $kept['posts'], array( 150 => article( '2026-12-22', $title, '<p>With ' . implode( ' and ', array_keys( $people ) ) . '.</p>' ) ), $more['posts'] ?? array() );
 	$GLOBALS['site']['sizes']    += array( 'cora.jpg' => array( 900, 1300 ) );
 	$GLOBALS['site']['names']     = names(
-		array_map( static fn( $number ) => array( array(), array_keys( array_filter( $GLOBALS['site']['posts'], static fn( $post ) => 'journal' === ( $post['type'] ?? 'journal' ) ) ), $number ), $people ),
+		array_map( static fn( $number ) => array( $more['made'] ?? array(), array_keys( array_filter( $GLOBALS['site']['posts'], static fn( $post ) => 'journal' === ( $post['type'] ?? 'journal' ) ) ), $number ), $people ),
 		( $more['films'] ?? array() ) + array( 'tt1000001' => array( array( 201 ), array( 122, 150 ), '' ) ),
 		$kept['names']['faces'] + array( 'nm3' => 'https://example.test/wp-content/uploads/cora.jpg' )
 	);
 	$state                        = ask( 'build' )[0];
 	$GLOBALS['site']              = $kept;
-	return array( $state['pictures'][150][3] ?? '', array_map( static fn( $story ) => array_merge( $story[1], $story[2] ), $state['stories'] ), $state['of'][150] ?? '' );
+	return array( $state['pictures'][150][3] ?? '', array_map( static fn( $story ) => array_merge( $story[1], $story[2] ), $state['stories'] ), $state['of'][150] ?? '', array_column( $state['stories'], 3, 0 ) );
 };
 $both = array( 'Ada Coal' => 'nm1', 'Cora Lind' => 'nm3' );
 same(
@@ -615,6 +615,29 @@ foreach ( array( 'Animation', 'Company', 'Entertainment', 'Pictures', 'Studio', 
 yes( in_array( 150, $new( 'The Studio Pays Coal', $both )[1]['ada-coal'], true ), 'A last name in the middle still counts for the story' );
 list( $shown, $stories ) = $new( 'Jonas Coal Is Not Finished', array( 'Ada Coal' => 'nm1', 'Jonas Coal' => '' ) );
 same( array( $shown, in_array( 150, $stories['ada-coal'], true ) ), array( '', false ), 'Somebody else with the same last name has another story and no portrait of hers' );
+
+// The part whose picture stands for a story.
+same( array( $state['stories']['ada-coal'][3], $state['stories']['sonny'][3] ), array( 120, 131 ), 'It is the newest one with a picture' );
+/** The same for 3 new headlines without a picture of an editor: the newest (150), and the ones of articles 120 and 121. */
+$stands = static function ( array $titles, array $people, array $more = array() ) use ( $new ): array {
+	$text  = '<p>Ada Coal, Cora Lind and Vera Holm.</p>';
+	$posts = array( 120 => article( '2026-12-20', $titles[1], $text ), 121 => article( '2026-12-10', $titles[2], $text ) );
+	return $new( $titles[0], $people, array( 'posts' => ( $more['posts'] ?? array() ) + $posts ) + $more )[3];
+};
+$three = array( 'Lind and Coal Make a Film', 'Ada Coal Builds a Harbor', 'Cora Lind Buys a Boat' );
+$bare  = array( 'Ada Coal' => 'nm9' ) + $both; // Without a portrait of her.
+same( $stands( $three, $both )['Ada Coal'], 120, 'A person never has the portrait of somebody else, whom a newer headline names first' );
+same( $stands( $three, $both )['Cora Lind'], 150, 'For that person it is the right one' );
+same( $stands( $three, $both, array( 'posts' => array( 150 => article( '2026-12-22', $three[0], '<p>Ada Coal and Cora Lind.</p><p><img src="https://example.test/wp-content/uploads/sonny-inside.jpg"></p>' ) ) ) )['Ada Coal'], 150, 'A picture in the text of an article is a choice, so it stands for everybody in the headline' );
+same( $stands( array( 'The Studio Pays Coal', $three[1], $three[2] ), $both )['Ada Coal'], 120, 'A part with a picture goes before a newer one without' );
+same( $stands( array( $three[0], $three[1], 'Ada Coal Buys a Boat' ), $bare )['Ada Coal'], 120, 'Without any picture the words of the newest part are there' );
+$posts = $GLOBALS['site']['posts'];
+same( $stands( $three, $bare, array( 'made' => array( 201 ), 'posts' => array( 122 => array( 'status' => 'draft' ) + $posts[122], 201 => array( 'picture' => 501 ) + $posts[201] ) ) )['Ada Coal'], 201, 'A review has a picture too' );
+same( $stands( array( $three[0], 'Holm Calls Ada Coal', $three[2] ), $both + array( 'Vera Holm' => 'nm3' ) )['Ada Coal'], 0, 'When each part shows somebody else, no part stands for the story' );
+$three[0] = 'Ada Coal Shows Amber Harbor';
+same( array( $stands( $three, $both )['Ada Coal'], $stands( $three, $both, array( 'made' => array( 201 ) ) )['Ada Coal'] ), array( 120, 150 ), 'A still of a film stands for a person who made that film' );
+$three[0] = 'Lind Joins Amber Harbor';
+same( $stands( $three, $both, array( 'films' => array( 'tt1000001' => array( array(), array( 122, 150 ), 'The Amber Harbor' ) ) ) )['The Amber Harbor'], 150, 'A film has no face, so the portrait of somebody in its news stands for it' );
 
 // 4. How a picture stands beside the words.
 $shape = static fn( $id, $changes = array() ) => find( ask_with( $changes + $known, 'headlines', array(), 9 ), '(//*[' . has( 'lunara-headlines-picture' ) . '])[' . ( 1 + array_search( $id, array( 120, 121, 122, 123, 124, 125, 130, 131, 126 ), true ) ) . ']/@class' )[0];
@@ -738,10 +761,13 @@ same( $sent( 'ada-coal' ), array( 'og:url' => 'https://example.test/journal/?sto
 same( array( $sent( '' ), $look( $sent( 'sonny' ) ) ), array( array_merge( $plain, $tank ), $look( $with( 'example.test/wp-content/uploads/sonny-inside.jpg', 'Sonny Finds a Home' ) ) ), 'The Journal page has the one of the newest article, and each story has its own' );
 $from  = static fn( $picture, $pictures = null ) => array( 'posts' => array( 120 => array( 'picture' => $picture ) ), 'uploads' => array( 504 => array( 'small.jpg', 640, 360 ) ), 'options' => array( 'lunara_journal_stories' => array( 'pictures' => $pictures ?? $state['pictures'] ) + $state ) );
 $whole = static fn( $file, $alt ) => $with( "example.test/wp-content/uploads/{$file}", $alt, 'lb' );
-same( array( $look( $sent( 'ada-coal', $from( 502 ) ) ), $look( $sent( 'ada-coal', $from( 504 ) ) ) ), array( $still, $still ), 'An upright or a small picture makes room for the wide one of the next part' );
-same( $look( $sent( 'ada-coal', $from( 502, array( 122 => array( 1 => 0, 2 => 0 ) + $state['pictures'][122] ) ) ) ), $still, 'A still of a film without a known size is wide' );
+same( array( $look( $sent( '', $from( 502 ) ) ), $look( $sent( '', $from( 504 ) ) ) ), array( $still, $still ), 'An upright or a small one makes room for the wide one of the next article' );
+same( $look( $sent( '', $from( 502, array( 122 => array( 1 => 0, 2 => 0 ) + $state['pictures'][122] ) ) ) ), $still, 'A still of a film without a known size is wide' );
 same( $sent( '', $from( 502, array( 121 => $state['pictures'][121] ) ) ), array_merge( $plain, $whole( 'rain-tall.jpg', $tank['og:image:alt'] ) ), 'Without a wide one, the newest upright one stands whole on black' );
 same( array( $sent( '', $from( 504, array() ) ), $sent( 'ada-coal', array( 'paged' => 2 ) ) ), array( $plain, $plain ), 'Without a picture, and on another list of the Journal, the one of the site stays' );
+$stand = static fn( $id ) => array( 'options' => array( 'lunara_journal_stories' => array_replace_recursive( $state, array( 'stories' => array( 'ada-coal' => array( 3 => $id ) ) ) ) ) );
+same( array( $look( $sent( 'ada-coal', $stand( 121 ) ) ), $sent( 'ada-coal', $stand( 0 ) )['og:image'] ), array( $look( $whole( 'ada.jpg', 'Coal’s Next Film Has a Name' ) ), 'logo.png' ), 'A story has the picture that stands for it, or none' );
+same( array( find( ask_with( $stand( 121 ), 'index' ), '//ul/li/a/@data-look' ), find( ask_with( $stand( 0 ), 'index' ), '//ul/li/a/@data-look' ) ), array( array( '121' ), array() ), 'So has its name on the Journal page' );
 $one   = static fn( $id ) => array( 'page' => $id );
 same( array( $sent( '', $one( 122 ) ), $sent( '', $one( 121 ) ) ), array( array_merge( $plain, $with( 'i0.wp.com/image.tmdb.org/t/p/original/harbor-still.jpg', 'The Trailer for Amber Harbor Is Here' ) ), array_merge( $plain, $whole( 'ada.jpg', 'Coal’s Next Film Has a Name' ) ) ), 'An article without a picture of its own has the still or the portrait of its page' );
 same( array( $sent( '', $one( 120 ) ), $sent( '', $one( 125 ) ) ), array( $plain, $plain ), 'One with its own has a rule of its own, and one that shows no picture sends none' );
@@ -834,10 +860,10 @@ $names = array( 'options' => array( 'lunara_live_names' => array( 'format' => 1,
 $build = array( 'lunara_journal_stories_build' );
 $plans = static fn( $built, ...$hooks ) => ask_with( array_replace_recursive( $names, array( 'options' => array( 'lunara_journal_stories_built' => $built ) ) ), 'plans', ...$hooks );
 same( array( ask( 'plans', 'lunara_live_names_build' ), ask_with( $names, 'plans', 'init', 'init' ), ask( 'plans', 'init' ) ), array( $build, $build, array() ), 'The stories are found again after each new list of names, and once when there are none yet' );
-same( array( $plans( array( 1, 0 ), 'init' ), $plans( array( 2, 0 ), 'init' ), $plans( array( 0, time() - 2 * DAY_IN_SECONDS ), 'init' ) ), array( array(), $build, $build ), 'Not when they are there. Again when they have another form, or a day after a build that did not come to its end' );
+same( array( $plans( array( $state['format'], 0 ), 'init' ), $plans( array( $state['format'] - 1, 0 ), 'init' ), $plans( array( 0, time() - 2 * DAY_IN_SECONDS ), 'init' ) ), array( array(), $build, $build ), 'Not when they are there. Again when they have another form, or a day after a build that did not come to its end' );
 same( ask_with( $names, 'plans', 'lunara_journal_stories_build', 'init' ), array(), 'A list of names that is gone does not plan a build with each request' );
 $steps = ask( 'build' )[3];
-same( array( array_column( $steps['lunara_journal_stories'], 1 ), array_column( $steps['lunara_journal_stories_built'], 1 ), end( $steps['lunara_journal_stories_built'] )[0] ), array( array( false, false ), array( true, true ), array( 1, 0 ) ), 'Every page loads only the small note about the last build' );
+same( array( array_column( $steps['lunara_journal_stories'], 1 ), array_column( $steps['lunara_journal_stories_built'], 1 ), end( $steps['lunara_journal_stories_built'] )[0] ), array( array( false, false ), array( true, true ), array( $state['format'], 0 ) ), 'Every page loads only the small note about the last build' );
 same( array_map( static fn( $story ) => $story[3] ?? null, $steps['lunara_journal_stories'][0][0]['stories'] ), array( 'ada-coal' => 120, 'sonny' => 131 ), 'While a build looks for the pictures, a page has complete stories' );
 same( ask_with( array( 'folder' => "{$folder}/full", 'closed' => 'lunara-journal' ) + $last, 'build' )[0]['list'], $state['list'], 'When a file cannot be written, the last one stays' );
 
