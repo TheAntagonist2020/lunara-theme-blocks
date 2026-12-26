@@ -179,26 +179,32 @@ function lunara_stories_upload( $src, $wide, $high ) {
 }
 
 /**
- * Article => an upload that belongs to another article: a still of Project Hail Mary, of I Am Legend 2 or of Masters of the
- * Universe. The chosen picture (inc/journal-pictures.php) stands in its place, until an editor gives the article a new one.
+ * Article => its upload that a reader must not see: the picture of another film (Project Hail Mary, I Am Legend 2, Masters of
+ * the Universe, Jimpa, a war film) or of another person, a plain portrait, or one of 452 pixels. The chosen picture
+ * (inc/journal-pictures.php) stands in its place, until an editor gives the article a new one.
  */
-const LUNARA_STORIES_WRONG_UPLOADS = array(
-	32612 => 32609,
-	29556 => 28360,
-	29555 => 28360,
-	29554 => 28360,
-	29553 => 28360,
-	29552 => 28360,
-	29540 => 29198,
-	29539 => 29198,
-	29538 => 29198,
-	29537 => 29198,
-	29535 => 29198,
+const LUNARA_STORIES_LEFT_UPLOADS = array(
+	104219 => 33793,
+	103433 => 103435,
+	32663  => 32686,
+	32654  => 32651,
+	32617  => 32614,
+	32612  => 32609,
+	29556  => 28360,
+	29555  => 28360,
+	29554  => 28360,
+	29553  => 28360,
+	29552  => 28360,
+	29540  => 29198,
+	29539  => 29198,
+	29538  => 29198,
+	29537  => 29198,
+	29535  => 29198,
 );
 
 /** Such an upload is nobody's picture: not on a page, in a list, in a shared link or in a build. */
 function lunara_stories_right_upload( $upload, $post ) {
-	return $post && $upload && (int) $upload === ( LUNARA_STORIES_WRONG_UPLOADS[ $post->ID ] ?? 0 ) ? 0 : $upload;
+	return $post && $upload && (int) $upload === ( LUNARA_STORIES_LEFT_UPLOADS[ $post->ID ] ?? 0 ) ? 0 : $upload;
 }
 add_filter( 'post_thumbnail_id', 'lunara_stories_right_upload', 10, 2 );
 

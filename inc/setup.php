@@ -1041,8 +1041,8 @@ if ( ! function_exists( 'lunara_image_sizes_for' ) ) {
             'entity-card'          => '(max-width: 389px) calc(100vw - 32px), (max-width: 599px) 50vw, (max-width: 759px) 34vw, (max-width: 1023px) 25vw, 170px',
             'entity-hero'          => '(max-width: 760px) min(58vw, 220px), clamp(160px, 18vw, 250px)',
             // 5.17.0: the search page (inc/search-pictures.php).
-            'search-still'         => '(max-width: 700px) 34vw, 420px',
-            'search-poster'        => '96px',
+            'search-still'         => '(max-width: 700px) 45vw, 420px',
+            'search-poster'        => '112px',
         );
 
         return isset( $sizes[ $slot ] ) ? $sizes[ $slot ] : '';

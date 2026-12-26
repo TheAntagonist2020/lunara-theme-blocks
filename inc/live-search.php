@@ -183,7 +183,12 @@ if ( ! function_exists( 'lunara_live_search_rest_callback' ) ) {
 		$types         = lunara_live_search_post_types();
 		$per_group_cap = max( 1, (int) apply_filters( 'lunara_live_search_per_group', 5 ) );
 
-		$append_post_group = static function ( $type ) use ( $types, $q, $per_group_cap, &$groups ) {
+		$with_picture  = static function ( $item, $key ) {
+			$image = function_exists( 'lunara_search_thumb' ) ? lunara_search_thumb( $key ) : array();
+			return $image ? $item + array( 'image' => $image ) : $item;
+		};
+
+		$append_post_group = static function ( $type ) use ( $types, $q, $per_group_cap, $with_picture, &$groups ) {
 			if ( ! isset( $types[ $type ] ) ) {
 				return;
 			}
@@ -233,10 +238,13 @@ if ( ! function_exists( 'lunara_live_search_rest_callback' ) ) {
 					$meta = (string) get_the_date( 'Y', $post );
 				}
 
-				$items[] = array(
-					'title' => html_entity_decode( get_the_title( $post ), ENT_QUOTES, 'UTF-8' ),
-					'url'   => (string) get_permalink( $post ),
-					'meta'  => $meta,
+				$items[] = $with_picture(
+					array(
+						'title' => html_entity_decode( get_the_title( $post ), ENT_QUOTES, 'UTF-8' ),
+						'url'   => (string) get_permalink( $post ),
+						'meta'  => $meta,
+					),
+					"post:{$pid}"
 				);
 			}
 			if ( ! empty( $items ) ) {
@@ -314,7 +322,7 @@ if ( ! function_exists( 'lunara_live_search_rest_callback' ) ) {
 			if ( $ledger_items ) {
 				$groups['aat_ledger'] = array(
 					'label' => __( 'Oscar Ledger', 'lunara-film' ),
-					'items' => $ledger_items,
+					'items' => array_map( $with_picture, $ledger_items, array_column( $ledger_items, 'url' ) ),
 				);
 			}
 		}

@@ -223,6 +223,18 @@
 				link.className = 'lunara-search-hit';
 				link.href = item.url;
 
+				if (item.image) {
+					var picture = document.createElement('img');
+					link.classList.add('has-picture');
+					picture.className = 'lunara-search-hit-picture is-' + item.image.shape;
+					picture.alt = ''; // The title beside it says what it is.
+					picture.loading = 'lazy';
+					picture.decoding = 'async';
+					picture.style.objectPosition = item.image.at;
+					picture.src = item.image.src;
+					link.appendChild(picture);
+				}
+
 				var title = document.createElement('span');
 				title.className = 'lunara-search-hit-title';
 				title.textContent = item.title || '';

@@ -3,7 +3,7 @@
  * A picture for each result of the search (5.17.0): the still of a review or of an article, the
  * poster of a film, and the portrait of a person. A person without a portrait, and a company,
  * have the poster of one of their films, and the result names that film. A page of the site has
- * no picture.
+ * no picture. The quick search of the header has the same pictures, small.
  *
  * @package Lunara_Film
  */
@@ -43,8 +43,29 @@ function lunara_search_picture( $key ) {
 /** @return string That picture in its frame. The result says its name, so the picture says nothing more. */
 function lunara_search_picture_markup( $picture ) {
 	$slot   = 'search-' . $picture['shape'];
-	$widths = 'poster' === $picture['shape'] ? array( 96, 144, 192, 288 ) : array( 160, 240, 360, 480, 640, 840 );
+	$widths = 'poster' === $picture['shape'] ? array( 112, 224, 336 ) : array( 160, 240, 360, 480, 640, 840 );
 	return '<div class="lunara-search-picture"><img alt="" loading="lazy"' . lunara_calls_image( $picture, lunara_image_sizes_for( $slot ), $widths ) . '></div>';
+}
+
+/**
+ * The same picture for one line of the quick search (inc/live-search.php). Such a line is too small to say which film is
+ * on a poster, so somebody without a portrait has no picture there.
+ *
+ * @param string $key `post:` with the number of a post, or the address of a page of the Oscars Ledger.
+ * @return array{src:string,shape:string,at:string}|array{}
+ */
+function lunara_search_thumb( $key ) {
+	$key     = preg_match( '#/oscars/(title|name|company)/(\w+)/#', $key, $page ) ? "{$page[1]}:{$page[2]}" : $key;
+	$picture = preg_match( '/^(post|title|name|company):/', $key ) ? lunara_search_picture( $key ) : array();
+	if ( ! $picture || '' !== $picture['film'] ) {
+		return array();
+	}
+	$small = lunara_image_cdn_width_url( $picture['src'], 'poster' === $picture['shape'] ? 120 : 240 );
+	return array(
+		'src'   => '' !== $small ? html_entity_decode( $small, ENT_QUOTES, 'UTF-8' ) : $picture['src'],
+		'shape' => $picture['shape'],
+		'at'    => 100 * $picture['x'] . '% ' . 100 * $picture['y'] . '%',
+	);
 }
 
 /** Print the stylesheet of the results after the theme's own rules. */

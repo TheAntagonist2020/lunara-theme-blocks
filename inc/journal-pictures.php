@@ -1,12 +1,12 @@
 <?php
 /**
- * The pictures that somebody chose for the articles of the Journal that have no upload of their own. Every one of them
- * was looked at in the size and the cut that a reader sees (5.16.0 for the articles that had only words, 5.17.0 for a
- * plain portrait or a picture that stood on more than one article).
+ * The pictures that somebody chose for the articles of the Journal that have no right upload of their own. Every one of
+ * them was looked at in the size and the cut that a reader sees (5.16.0 for the articles that had only words, 5.17.0 for
+ * a plain portrait, a picture that stood on more than one article, or the picture of another film).
  *
- * Article => the path of the picture at TMDB, its width and height, what it shows (the text for a screen reader), its
- * kind, and the point that stands in the middle of the frame, from 0 to 1. A subject stands best to the right of that
- * point, because the words of the article lie on the left of a wide screen.
+ * Article => the path of the picture at TMDB or the address of one in the media library, its width and height, what it
+ * shows (the text for a screen reader), its kind, and the point that stands in the middle of the frame, from 0 to 1. A
+ * subject stands best to the right of that point, because the words of the article lie on the left of a wide screen.
  *
  * The kinds: `film` is a still, `face` a portrait, and `other` a still of a film that somebody in the headline did not
  * make, such as the first film of a remake. That one never stands for the story of a person.
@@ -22,8 +22,13 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 return array(
+	104219 => array( '/9gMkOYzk7P9QXwndhLRAC8cMZcJ.jpg', 1920, 1080, 'A Fistful of Dollars', 'film', array( .47, .25 ) ), // Clint Eastwood Went to Italy and Took Notes
 	103543 => array( '/bsoAg22remHKL5O0xJH0m9DX6Pu.jpg', 2560, 1440, 'Chinatown', 'film', array( .36, .42 ) ), // Casablanca and Chinatown Now Share a Landlord
+	103433 => array( 'https://lunarafilm.com/wp-content/uploads/2026/03/tt5040012-backdrop.jpg', 1280, 720, 'Nosferatu', 'film', array( .49, .35 ) ), // Of Course Robert Eggers Isn’t Modernizing Shakespeare
 	100189 => array( '/6t1Ea7Oq46jmtUpcm5ZTYws57Tq.jpg', 3840, 2160, 'Manhunter', 'film', array( .39, .4 ) ), // The Manhunter Final Cut Problem Is Really a Director’s Cut Problem
+	32663 => array( '/tq8COKsI99Bivjd4CZIYVGoKcIx.jpg', 1920, 1080, 'Challengers', 'film', array( .5, .35 ) ), // Justin Kuritzkes Writing Spider-Man Is the Most Interesting Blockbuster Hire in Years
+	32654 => array( 'https://lunarafilm.com/wp-content/uploads/2026/03/tt0970179-backdrop.jpg', 1280, 720, 'Hugo', 'film', array( .57, .4 ) ), // Martin Scorsese Advising an AI Company Is Exactly the Fight You Think It Is
+	32617 => array( 'https://lunarafilm.com/wp-content/uploads/2026/03/tt0027125-poster.jpg', 780, 1170, 'Top Hat', 'film', array( .5, .2 ) ), // The Fred Astaire Biopic Nobody Asked For — Except Maybe Tom Holland
 	32612 => array( '/ckzFq680gsZ9V2hmtC2tFs5cZAr.jpg', 3840, 2160, 'Teenage Sex and Death at Camp Miasma', 'film', array( .5, .4 ) ), // Jane Schoenbrun Gets the MUBI Fest Spotlight, and Chicago Gets Lucky
 	32315 => array( '/jcS8CiR6ePflY4SfjwJKiS8mlET.jpg', 3840, 2160, 'The Mandalorian and Grogu', 'film', array( .42, .45 ) ), // The Mandalorian Number Tells the Real Disney Story
 	32314 => array( '/4R47iCjnTgwICFPxAJOxzE99Wzj.jpg', 3840, 2160, 'Mother Mary', 'film', array( .4, .4 ) ), // Anne Hathaway Saying “This Is Really Bad” Is the Most Interesting Thing About Mother Mary
