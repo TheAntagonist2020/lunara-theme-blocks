@@ -95,7 +95,8 @@ function get_post_field( $field, $id = 0 ) {
 	return '';
 }
 function get_post_meta( $id, $key, $single = true ) { return $GLOBALS['post_meta'][ $id ][ $key ] ?? ''; }
-function has_post_thumbnail( $id = 0 ) { return true; }
+function has_post_thumbnail( $id = 0 ) { return ! in_array( $id, array( 203, 204 ), true ); }
+function lunara_stories_picture( $id ) { return 204 === $id ? array() : array( 'src' => "https://lunarafilm.com/wp-content/uploads/page-of-{$id}.jpg" ); }
 function get_the_post_thumbnail_url( $id = 0, $size = 'full' ) { return 'https://lunarafilm.com/wp-content/uploads/still.jpg'; }
 function get_the_excerpt( $id = 0 ) { return 'Film excerpt.'; }
 function lunara_get_review_seo_summary( $id ) { return 'A sharp, sweeping review.'; }
@@ -174,6 +175,14 @@ $news_node = $journal_graph['@graph'][0];
 $assert( 'NewsArticle' === $news_node['@type'], 'journal node has NewsArticle type' );
 $assert( 180 === ( $news_node['wordCount'] ?? 0 ), 'journal NewsArticle reports wordCount' );
 $assert( 'BreadcrumbList' === ( $journal_graph['@graph'][1]['@type'] ?? '' ), 'journal emits BreadcrumbList' );
+$images = array();
+foreach ( array( 202, 203, 204 ) as $GLOBALS['post_id'] ) {
+	ob_start();
+	lunara_output_journal_seo_meta();
+	preg_match( '/<script type="application\/ld\+json">(.+?)<\/script>/s', (string) ob_get_clean(), $jm );
+	$images[] = json_decode( $jm[1], true )['@graph'][0]['image'] ?? null;
+}
+$assert( array( array( 'https://lunarafilm.com/wp-content/uploads/still.jpg' ), array( 'https://lunarafilm.com/wp-content/uploads/page-of-203.jpg' ), null ) === $images, 'journal NewsArticle has its own picture, else the one of its page, and never an invented one' );
 
 // 7. Page About template avoids inline background-image and uses full Debrief role names.
 $about_src = (string) file_get_contents( dirname( __DIR__ ) . '/page-about.php' ) . file_get_contents( dirname( __DIR__ ) . '/inc/page-sections.php' );

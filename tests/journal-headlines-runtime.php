@@ -82,6 +82,7 @@ if ( '--request' === ( $argv[1] ?? '' ) ) {
 	function get_the_ID() { return (int) $GLOBALS['site']['page']; }
 	function get_post_thumbnail_id( $post ) { return $GLOBALS['site']['posts'][ get_post( $post )->ID ]['picture'] ?? 0; }
 	function wp_get_attachment_url( $id ) { return isset( $GLOBALS['site']['uploads'][ $id ] ) ? home_url( '/wp-content/uploads/' . $GLOBALS['site']['uploads'][ $id ][0] ) : false; }
+	function wp_get_attachment_image_url( $id ) { return wp_get_attachment_url( $id ); }
 	function wp_get_attachment_metadata( $id ) { return isset( $GLOBALS['site']['uploads'][ $id ] ) ? array( 'width' => $GLOBALS['site']['uploads'][ $id ][1], 'height' => $GLOBALS['site']['uploads'][ $id ][2] ) : false; }
 	function wp_get_attachment_caption( $id ) { return ''; }
 	function wp_get_upload_dir() { return array( 'basedir' => $GLOBALS['site']['folder'] ?? '/nowhere', 'baseurl' => home_url( '/wp-content/uploads' ) ); }
@@ -102,6 +103,8 @@ if ( '--request' === ( $argv[1] ?? '' ) ) {
 	function is_paged() { return ( $GLOBALS['site']['paged'] ?? 1 ) > 1; }
 	function is_singular( $type = '' ) { return is_int( $GLOBALS['site']['page'] ) && in_array( $type, array( '', get_post_type( $GLOBALS['site']['page'] ) ), true ); }
 	function is_front_page() { return 'home' === $GLOBALS['site']['page']; }
+	function has_post_thumbnail( $id ) { return get_post_thumbnail_id( $id ) > 0; }
+	function get_queried_object_id() { return (int) $GLOBALS['site']['page']; }
 	function is_admin() { return ! empty( $GLOBALS['site']['admin'] ); }
 	function is_feed() { return false; }
 	function sanitize_hex_color( $color ) { return preg_match( '/^#([0-9a-f]{3}){1,2}$/i', $color ) ? $color : null; }
@@ -219,7 +222,7 @@ if ( '--request' === ( $argv[1] ?? '' ) ) {
 			eval( str_replace( '__DIR__', var_export( dirname( __DIR__ ) . '/' . dirname( $file ), true ), $code ) );
 		}
 	};
-	$take( 'inc/setup.php', 'lunara_image_cdn_width_srcset', 'lunara_image_cdn_width_url', 'lunara_image_source_size_from_url', 'lunara_image_cdn_source' );
+	$take( 'inc/setup.php', 'lunara_image_cdn_width_srcset', 'lunara_image_cdn_width_url', 'lunara_image_source_size_from_url', 'lunara_image_cdn_source', 'lunara_image_cdn_crop_url', 'lunara_resize_wpcom_image_url' );
 	$take( 'inc/oscars-data.php', 'lunara_oscars_attachment_size' );
 	$take( 'inc/ballot.php', 'lunara_ballot_path' );
 	$take( 'inc/oscar-calls.php', 'lunara_calls_art', 'lunara_calls_upload', 'lunara_calls_focus', 'lunara_calls_image' );
@@ -228,6 +231,7 @@ if ( '--request' === ( $argv[1] ?? '' ) ) {
 	$take( 'inc/review-rendering.php', 'lunara_get_dispatch_type_label' );
 	$take( 'inc/connect-films.php', 'lunara_connect_films_plain' );
 	$take( 'inc/live-search.php', 'lunara_search_command_url' );
+	$take( 'inc/frontend.php', 'lunara_should_use_brand_social_image_fallback', 'lunara_get_journal_social_image_url' );
 	$take( 'inc/live-names.php', 'lunara_live_names_key', 'lunara_live_names_last_of', 'lunara_live_names_state', 'lunara_live_names_folder', 'lunara_live_names_write' );
 	$take( 'inc/review-wall.php', 'lunara_review_wall_folder', 'lunara_review_wall_write', 'lunara_review_wall_retire' );
 	$take( 'inc/debrief.php', 'lunara_render_stars' );
@@ -289,11 +293,14 @@ if ( '--request' === ( $argv[1] ?? '' ) ) {
 		'end'       => $built( static fn( $id ) => lunara_render_journal_end( get_post( $id ) ) ),
 		'block'     => $built( static fn( $attrs ) => lunara_section_journal_headlines( $attrs ) ),
 		'choices'   => $built( static fn() => lunara_headlines_choices() ),
-		// What the browser and a shared link say.
+		// What the browser, a search engine and a shared link say.
 		'title'     => $built(
 			static function ( $story ) {
-				$_GET['story'] = $story;
-				return array( lunara_stories_document_title( array( 'title' => 'Journal' ) )['title'], lunara_stories_share_tags( array( 'og:url' => 'https://example.test/journal/' ) )['og:url'] );
+				$_GET['story']       = $story;
+				$GLOBALS['wp_query'] = (object) array( 'posts' => lunara_headlines_newest( 8 ) );
+				$address             = 'https://example.test/journal/';
+				$jetpack             = static fn( $hook, $value ) => $GLOBALS['hooks'][ $hook ][20][0]( $value );
+				return array( lunara_stories_document_title( array( 'title' => 'Journal' ) )['title'], $jetpack( 'jetpack_canonical_url', $address ), $jetpack( 'jetpack_open_graph_tags', array( 'og:url' => $address, 'og:description' => 'The Journal', 'og:image' => 'logo.png' ) ), lunara_should_use_brand_social_image_fallback() );
 			}
 		),
 		// What a build stores, what stands in its file, which files are there after it, and each step on the way.
@@ -714,12 +721,31 @@ $story = ask_with( $known, 'archive', 'ada-coal' );
 same( array( find( $story, '//h1' ), find( $story, $at( 'lunara-headlines-note' ) ), find( $story, '//ol[' . has( 'is-thread' ) . ']/li//time' ), find( $story, '(//li)[3]' . $at( 'lunara-headlines-facts' ) ) ), array( array( 'Ada Coal' ), array( 'From November 30 to December 20' ), array( 'November 30', 'December 10', 'December 12', 'December 20' ), array( 'December 12Review★★★★½' ) ), 'A story has its page: a name, its days, and its parts from the first to the last' );
 same( ask_with( $known, 'archive', 'nobody' ), $page, 'An address with another word is the Journal page' );
 yes( false !== strpos( ask_with( $known + array( 'gallery' => '<p>The gallery</p>' ), 'archive' ), '<p>The gallery</p>' ), 'The gallery of Site Studio stands on it' );
-$says = static fn( $story, $changes = array() ) => ask_with( $changes + $known, 'title', $story );
+$says = static fn( $story, $changes = array() ) => array_slice( ask_with( $changes + $known, 'title', $story ), 0, 2 );
 $none = array( 'Journal', 'https://example.test/journal/' );
-same( array( $says( 'ada-coal' ), $says( '' ), $says( 'nobody' ), $says( array( 'x' ) ) ), array( array( 'Ada Coal – Journal', 'https://example.test/journal/?story=ada-coal' ), $none, $none, $none ), 'The browser shows the name of the story, and a shared link leads to it' );
+same( array( $says( 'ada-coal' ), $says( '' ), $says( 'nobody' ), $says( array( 'x' ) ) ), array( array( 'Ada Coal – Journal', 'https://example.test/journal/?story=ada-coal' ), $none, $none, $none ), 'The browser shows the name of the story, and a search engine finds it at its own address' );
 same( array( $says( 'ada-coal', array( 'sort' => 'date_asc' ) ), $says( 'ada-coal', array( 'paged' => 2 ) ), $says( 'ada-coal', array( 'page' => 120 ) ) ), array( $none, $none, $none ), 'Not on a page that shows another list' );
 $gone = array( 'posts' => array( 131 => array( 'status' => 'trash' ) ) );
 same( array( $says( 'sonny', $gone ), find( ask_with( $gone + $known, 'archive', 'sonny' ), '//h1' ) ), array( $none, find( $page, '//h1' ) ), 'A story with one part left is the Journal page, also before the next build' );
+$sent  = static fn( $story, $changes = array() ) => ask_with( $changes + $known, 'title', $story )[2];
+$brand = static fn( $story, $changes = array() ) => ask_with( $changes + $known, 'title', $story )[3];
+$look  = static fn( $tags ) => array( $tags['og:image'], $tags['og:image:alt'] ?? '' );
+$with  = static fn( $file, $alt, $way = 'resize' ) => array( 'og:image' => "https://{$file}?{$way}=1200%2C630&#038;quality=86&#038;ssl=1", 'og:image:width' => 1200, 'og:image:height' => 630, 'og:image:alt' => $alt, 'twitter:card' => 'summary_large_image', 'twitter:image' => "https://{$file}?{$way}=1200%2C630&#038;quality=86&#038;ssl=1", 'twitter:image:alt' => $alt );
+$tank  = $with( 'example.test/wp-content/uploads/tank-wide.jpg', 'Ada Coal Builds a “Harbor” in a Studio' );
+$still = $look( $with( 'i0.wp.com/image.tmdb.org/t/p/original/harbor-still.jpg', 'The Trailer for Amber Harbor Is Here' ) );
+$plain = array( 'og:url' => $none[1], 'og:description' => 'The Journal', 'og:image' => 'logo.png' );
+same( $sent( 'ada-coal' ), array( 'og:url' => 'https://example.test/journal/?story=ada-coal', 'og:description' => '4 parts, the newest on December 20: Ada Coal Builds a “Harbor” in a Studio' ) + $tank, 'A shared story leads to its address, says what is new in it, and has the wide picture of its newest part' );
+same( array( $sent( '' ), $look( $sent( 'sonny' ) ) ), array( array_merge( $plain, $tank ), $look( $with( 'example.test/wp-content/uploads/sonny-inside.jpg', 'Sonny Finds a Home' ) ) ), 'The Journal page has the one of the newest article, and each story has its own' );
+$from  = static fn( $picture, $pictures = null ) => array( 'posts' => array( 120 => array( 'picture' => $picture ) ), 'uploads' => array( 504 => array( 'small.jpg', 640, 360 ) ), 'options' => array( 'lunara_journal_stories' => array( 'pictures' => $pictures ?? $state['pictures'] ) + $state ) );
+$whole = static fn( $file, $alt ) => $with( "example.test/wp-content/uploads/{$file}", $alt, 'lb' );
+same( array( $look( $sent( 'ada-coal', $from( 502 ) ) ), $look( $sent( 'ada-coal', $from( 504 ) ) ) ), array( $still, $still ), 'An upright or a small picture makes room for the wide one of the next part' );
+same( $look( $sent( 'ada-coal', $from( 502, array( 122 => array( 1 => 0, 2 => 0 ) + $state['pictures'][122] ) ) ) ), $still, 'A still of a film without a known size is wide' );
+same( $sent( '', $from( 502, array( 121 => $state['pictures'][121] ) ) ), array_merge( $plain, $whole( 'rain-tall.jpg', $tank['og:image:alt'] ) ), 'Without a wide one, the newest upright one stands whole on black' );
+same( array( $sent( '', $from( 504, array() ) ), $sent( 'ada-coal', array( 'paged' => 2 ) ) ), array( $plain, $plain ), 'Without a picture, and on another list of the Journal, the one of the site stays' );
+$one   = static fn( $id ) => array( 'page' => $id );
+same( array( $sent( '', $one( 122 ) ), $sent( '', $one( 121 ) ) ), array( array_merge( $plain, $with( 'i0.wp.com/image.tmdb.org/t/p/original/harbor-still.jpg', 'The Trailer for Amber Harbor Is Here' ) ), array_merge( $plain, $whole( 'ada.jpg', 'Coal’s Next Film Has a Name' ) ) ), 'An article without a picture of its own has the still or the portrait of its page' );
+same( array( $sent( '', $one( 120 ) ), $sent( '', $one( 125 ) ) ), array( $plain, $plain ), 'One with its own has a rule of its own, and one that shows no picture sends none' );
+same( array_map( $brand, array( 'ada-coal', '', '', '', '', '', '' ), array( array(), array(), $one( 120 ), $one( 121 ), $from( 504, array() ), array( 'paged' => 2 ), $one( 125 ) ) ), array( false, false, false, false, true, true, true ), 'The logo is not a second picture beside it' );
 same( count( find( ask_with( array( 'asked' => 20, 'posts' => array_replace( $many, array( 312 => article( '2026-05-01', 'One More', '' ) ) ) ) + $known, 'archive' ), '(//section)[1]//li' ) ), 12, 'It opens with 12 headlines at most' );
 same(
 	array( ask( 'opens' ), ask_with( array( 'paged' => 2 ), 'opens' ), ask_with( array( 'sort' => 'date_asc' ), 'opens' ), ask_with( array( 'page' => 'review archive' ), 'opens' ), ask_with( array( 'canvas' => array( 'journal' => 900 ), 'posts' => array( 900 => article( '2026-01-01', '', '<!-- wp:lunara/journal-headlines /-->' ) + array( 'type' => 'page' ) ) ), 'opens' ) ),

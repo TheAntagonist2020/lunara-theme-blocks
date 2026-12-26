@@ -3008,6 +3008,11 @@ if ( ! function_exists( 'lunara_should_use_brand_social_image_fallback' ) ) {
             return false;
         }
 
+        // The Journal page, a story and an article without a picture of its own have the one of their page.
+        if ( function_exists( 'lunara_stories_share_picture' ) && lunara_stories_share_picture() ) {
+            return false;
+        }
+
         // Journal entries supply their own hero (dispatch image) — don't let the
         // brand icon override it as the social image.
         if ( is_singular( 'journal' ) && function_exists( 'lunara_get_journal_social_image_url' )
@@ -3499,6 +3504,9 @@ if ( ! function_exists( 'lunara_output_journal_seo_meta' ) ) {
         $image_url = '';
         if ( has_post_thumbnail( $post_id ) ) {
             $image_url = (string) get_the_post_thumbnail_url( $post_id, 'full' );
+        }
+        if ( '' === $image_url && function_exists( 'lunara_stories_picture' ) ) {
+            $image_url = (string) ( lunara_stories_picture( $post_id )['src'] ?? '' ); // The still or the portrait that its page shows.
         }
 
         $body_words = str_word_count( wp_strip_all_tags( (string) get_post_field( 'post_content', $post_id ) ) );

@@ -25,13 +25,17 @@ there; `AGENTS.md` is the single canonical copy.)
 
 ---
 
-## 2026-12-26 — The tabs of the Oscar band come back (Theme 5.14.2)
+## 2026-12-26 — The Journal in a message, and the tabs of the Oscar band (Theme 5.14.2)
 
-- **Shipped:** Theme 5.14.2, on top of 5.14.1. It brings back the code of 5.13.5 (#411) without a change: only a pair with two different IMDb numbers has a tab in the Oscar band, and the band opens with such a pair. 5.14.0 had taken that code out of `main`, because a deployment takes all of `main` and this change had no go-ahead. The entry of 5.13.5 below describes it.
+- **Shipped:** Theme 5.14.2, on top of 5.14.1.
+  - A shared Journal page, a shared story and a shared article without a picture of its own show the picture of their page. Until now all of them showed the logo of the site. A wide picture fills the card (1200 by 630). An upright portrait stands whole on black. A story also says how many parts it has, and names the newest one.
+  - A search engine finds each story at its own address. Jetpack prints `<link rel="canonical">` for archives and names `/journal/` for every view of that page, so the 65 stories of 5.14.0 looked like copies of one page. The test pages of 5.14.0 have no Jetpack, so only the live page showed this.
+  - The data of an article for search engines (`NewsArticle`) has that picture too, when the article has none of its own.
+  - It brings back the code of 5.13.5 (#411) without a change: only a pair with two different IMDb numbers has a tab in the Oscar band, and the band opens with such a pair. 5.14.0 had taken that code out of `main`, because a deployment takes all of `main` and this change had no go-ahead. The entry of 5.13.5 below describes it.
 - **Live:** Not deployed. Written before the merge.
-- **Tested:** `tests/home-ledger-band-runtime.php` and `tests/editorial-cinema-overhaul-runtime.js`, as they were in 5.13.5. `inc/home-ledger-band.php` is the same file as in `31ecc0c`.
-- **Holding:** Dalton's go-ahead for the deployment (asked on 2026-12-26, 00:04 UTC).
-- **Next:** After a yes: merge, deploy, one edge cache purge. A visitor sees no difference, because the four pairs of today all have two numbers.
+- **Tested:** `tests/journal-headlines-runtime.php` (137 checks) sends the tags of the Journal page, of two stories and of four articles, and each new line of the code was broken once to see that a check fails. `tests/press-credibility-runtime.php` reads the data for search engines. The CDN of the site was asked for a wide card and for a portrait on black: both come back with 1200 by 630 pixels. For the Oscar band: its two tests as they were in 5.13.5, and `inc/home-ledger-band.php` is the same file as in `31ecc0c`.
+- **Holding:** Dalton's go-ahead for the deployment.
+- **Next:** After a yes: merge, deploy, one edge cache purge, then read the head of `/journal/`, of one story and of two old articles on the live site.
 
 ## 2026-12-25 — The page of one Oscar ceremony goes through the night (Oscars Ledger 2.13.0 and 2.13.1, Theme 5.14.1)
 

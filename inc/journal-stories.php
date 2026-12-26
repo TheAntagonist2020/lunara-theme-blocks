@@ -451,12 +451,67 @@ function lunara_stories_document_title( $parts ) {
 }
 add_filter( 'document_title_parts', 'lunara_stories_document_title', 20 );
 
-/** A shared story keeps its address. */
+/**
+ * The picture that a message shows for the Journal page, for a story, and for an article without a picture of its own:
+ * the one of the page, or of the newest part that has a wide one. An upright picture stands whole on black.
+ *
+ * @return array{src?:string,alt?:string} Empty without one, and on another page.
+ */
+function lunara_stories_share_picture() {
+	$posts = array();
+	if ( is_singular( 'journal' ) ) {
+		$posts = '' === lunara_get_journal_social_image_url( get_queried_object_id() ) ? array( get_queried_object() ) : array();
+	} elseif ( lunara_headlines_open_archive() ) {
+		$slug  = lunara_stories_asked();
+		$posts = '' !== $slug ? array_reverse( lunara_stories_parts( $slug ) ) : $GLOBALS['wp_query']->posts;
+	}
+	$upright = array();
+	foreach ( $posts as $post ) {
+		$art = lunara_headline_art( $post->ID );
+		$src = $art && ( ! $art['width'] || max( $art['width'], $art['height'] ) >= 800 ) ? lunara_image_cdn_crop_url( $art['src'], 1200, 630 ) : '';
+		if ( '' === $src ) {
+			continue;
+		}
+		$card = array( 'src' => $src, 'alt' => lunara_headline_words( get_the_title( $post ) ) );
+		if ( $art['ratio'] >= 1.2 ) {
+			return $card;
+		}
+		$upright = $upright ? $upright : array( 'src' => str_replace( 'resize=', 'lb=', $src ) ) + $card;
+	}
+	return $upright;
+}
+
+/** The Journal in a message: each page with that picture, and a story with its address and its newest part. */
 function lunara_stories_share_tags( $tags ) {
-	$slug = lunara_stories_asked();
-	return '' !== $slug && is_array( $tags ) ? array_merge( $tags, array( 'og:url' => lunara_stories_url( $slug ) ) ) : $tags;
+	$slug    = is_array( $tags ) ? lunara_stories_asked() : '';
+	$picture = is_array( $tags ) ? lunara_stories_share_picture() : array();
+	if ( '' !== $slug ) {
+		$parts = lunara_stories_parts( $slug );
+		$last  = end( $parts );
+
+		$tags['og:url'] = lunara_stories_url( $slug );
+		/* translators: 1: number of articles, 2: day, 3: headline. */
+		$tags['og:description'] = sprintf( __( '%1$s parts, the newest on %2$s: %3$s', 'lunara-film' ), number_format_i18n( count( $parts ) ), get_the_date( lunara_headline_year( $last, 'F j', 'F j, Y' ), $last ), lunara_headline_words( get_the_title( $last ) ) );
+	}
+	if ( $picture ) {
+		$tags['og:image']          = $picture['src'];
+		$tags['og:image:width']    = 1200;
+		$tags['og:image:height']   = 630;
+		$tags['og:image:alt']      = $picture['alt'];
+		$tags['twitter:card']      = 'summary_large_image';
+		$tags['twitter:image']     = $picture['src'];
+		$tags['twitter:image:alt'] = $picture['alt'];
+	}
+	return $tags;
 }
 add_filter( 'jetpack_open_graph_tags', 'lunara_stories_share_tags', 20 );
+
+/** A search engine finds a story at its own address. Jetpack names /journal/ for every view of that page. */
+function lunara_stories_main_address( $url ) {
+	$slug = lunara_stories_asked();
+	return '' !== $slug ? lunara_stories_url( $slug ) : $url;
+}
+add_filter( 'jetpack_canonical_url', 'lunara_stories_main_address', 20 );
 
 /**
  * The end of an article: the story that it belongs to, and what to read next.
