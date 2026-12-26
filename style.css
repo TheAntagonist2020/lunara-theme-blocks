@@ -13507,39 +13507,57 @@ body.home main.lunara-front-page > .lunara-home-section,
 }
 .lunara-entity-hero {
     position: relative;
-    overflow: hidden;
     margin: 28px 0 34px;
-    border: 1px solid var(--lunara-border, rgba(201, 169, 97, 0.22));
-    border-radius: 0;
-    background: linear-gradient(160deg, #101f31, #0a1520);
 }
-.lunara-entity-hero-backdrop {
+.lunara-entity-hero-inner {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    gap: clamp(22px, 3.4vw, 44px);
+    align-items: flex-end;
+}
+/* 5.17.1: the still stands in the light, on the right of the words, and reaches the edges of the
+   screen. Only its left edge and its lower edge go dark. The words start where each section below
+   starts. A film without a still has no box for one. */
+.lunara-entity-page.has-still {
+    max-width: none;
+    padding-inline: 0;
+}
+.has-still .lunara-entity-hero-inner,
+.has-still .lunara-entity-body {
+    max-width: 1400px;
+    margin-inline: auto;
+    padding-inline: clamp(16px, 4vw, 48px);
+}
+.has-still .lunara-entity-hero {
+    margin-top: 0;
+}
+.has-still .lunara-entity-hero-inner {
+    min-height: clamp(300px, 34vw, 480px);
+    padding-block: clamp(28px, 4.4vw, 56px);
+}
+.has-still .lunara-entity-hero-copy {
+    max-width: min(32vw, 26rem);
+}
+.lunara-entity-still {
     position: absolute;
-    inset: -4%;
-    background-position: center 30%;
-    background-size: cover;
-    filter: saturate(0.92);
+    inset: 0 0 0 max(34%, 380px);
+    overflow: hidden;
 }
-/* 3.2.156: the backdrop is a picture with candidates, not an inline background. */
-.lunara-entity-hero-backdrop img {
+.lunara-entity-still img {
     display: block;
     width: 100%;
     height: 100%;
     object-fit: cover;
-    object-position: center 30%;
+    object-position: calc(var(--x, .5) * 100%) calc(var(--y, .3) * 100%);
 }
-.lunara-entity-hero-overlay {
+.lunara-entity-still::after {
+    content: "";
     position: absolute;
     inset: 0;
-    background: linear-gradient(to top, rgba(7, 15, 26, 0.92) 0%, rgba(7, 15, 26, 0.55) 45%, rgba(7, 15, 26, 0.25) 100%);
-}
-.lunara-entity-hero-inner {
-    position: relative;
-    z-index: 2;
-    display: flex;
-    gap: clamp(22px, 3.4vw, 44px);
-    align-items: flex-end;
-    padding: clamp(28px, 4.4vw, 56px);
+    background:
+        linear-gradient(90deg, #0a1520, rgba(10, 21, 32, .84) 14%, rgba(10, 21, 32, .5) 28%, rgba(10, 21, 32, .14) 44%, rgba(10, 21, 32, 0) 58%),
+        linear-gradient(0deg, #0a1520, rgba(10, 21, 32, .4) 16%, rgba(10, 21, 32, 0) 38%);
 }
 .lunara-entity-hero-poster {
     flex: 0 0 clamp(160px, 18vw, 250px);
@@ -13792,7 +13810,17 @@ body.home main.lunara-front-page > .lunara-home-section,
         align-items: flex-start;
     }
     .lunara-entity-hero-poster { flex-basis: auto; width: min(58vw, 220px); }
+    .has-still .lunara-entity-hero-inner { gap: 16px; }
+    .has-still .lunara-entity-hero-poster { width: min(30vw, 150px); }
     .lunara-entity-award-state { margin-left: 0; }
+}
+/* A phone, and a tablet held upright: the still above the words, and the poster over its lower edge. */
+@media (max-width: 760px), (max-width: 1024px) and (orientation: portrait) {
+    .has-still .lunara-entity-still { position: relative; inset: auto; height: min(67vw, 72vh); }
+    .has-still .lunara-entity-still::after { background: linear-gradient(0deg, #0a1520 1%, rgba(10, 21, 32, .7) 14%, rgba(10, 21, 32, 0) 42%); }
+    .has-still .lunara-entity-hero-inner { align-items: flex-start; min-height: 0; padding-block: 0; }
+    .has-still .lunara-entity-hero-copy { max-width: none; }
+    .has-still .lunara-entity-hero-poster { margin-top: max(-32vw, -160px); }
 }
 
 /* ============================================================================
@@ -14642,7 +14670,7 @@ body.lunara-search-open {
    ============================================================ */
 @media (prefers-reduced-motion: no-preference) {
     /* --- 1. Hero Breath ----------------------------------------- */
-    .lunara-entity-hero-backdrop {
+    .lunara-entity-still img {
         animation: lunara-hero-breath 18s ease-in-out infinite alternate;
     }
 
@@ -14659,12 +14687,11 @@ body.lunara-search-open {
     }
 
     /* --- 2. Dust Motes ------------------------------------------ */
-    .lunara-entity-hero::after,
     .lunara-oscars-portal-hero-grid::after {
         content: "";
         position: absolute;
         inset: -14%;
-        z-index: 1; /* over the backdrop wash, under .lunara-entity-hero-inner (z:2) */
+        z-index: 1; /* over the backdrop wash */
         pointer-events: none;
         background-image:
             none;

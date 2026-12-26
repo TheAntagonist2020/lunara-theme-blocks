@@ -407,25 +407,36 @@ function lunara_entity_poster_img( $post_id, $size, $attrs, $slot, $widths, $fal
 }
 
 /**
- * 3.2.156: a dossier backdrop as a picture, never an inline background.
- * Core writes a TMDB original (2,000-3,840px); the CDN proxies it and offers
- * widths from 640 to 1920px, so the hero never downloads the original.
+ * 5.17.1: the wide picture at the top of a film page or a talent page. The Backdrop Image that an
+ * editor chose comes first, then the address that an older import left, then the still that the
+ * Oscars Ledger knows. A person stands beside a film that won for them, and the page names it.
  *
- * @param string $url Backdrop URL.
+ * @param int $post_id Film or talent page.
+ * @return array<string,mixed> As lunara_calls_art(), for a person with the title of the film under `film`. Empty without a still.
+ */
+function lunara_entity_still( $post_id ) {
+    $still = lunara_calls_upload( get_post_meta( $post_id, 'backdrop_image', true ) );
+    $still = $still ? $still : lunara_calls_art( trim( (string) get_post_meta( $post_id, 'tmdb_backdrop_url', true ) ) );
+    if ( $still || ! is_callable( array( 'AAT_Film_Stills', 'of' ) ) ) {
+        return $still;
+    }
+    $id    = strtolower( trim( (string) get_post_meta( $post_id, '_lunara_entity_id', true ) ) );
+    $found = AAT_Film_Stills::of( $id );
+    if ( ! $found ) {
+        return array();
+    }
+    $still = $found['attachment'] ? lunara_calls_upload( $found['attachment'] ) : lunara_calls_art( $found['url'], $found['width'], $found['height'] );
+    return $still && $found['film'] !== $id ? $still + array( 'film' => (string) Academy_Awards_Table::get_instance()->lookup_title_label( $found['film'] ) ) : $still;
+}
+
+/**
+ * That picture in its frame, the first one that the page loads. The words beside it say what it is.
+ *
+ * @param array<string,mixed> $still lunara_entity_still().
  * @return string
  */
-function lunara_entity_backdrop_img( $url ) {
-    $url = trim( (string) $url );
-    if ( '' === $url ) {
-        return '';
-    }
-    $set = function_exists( 'lunara_image_cdn_width_srcset' ) ? lunara_image_cdn_width_srcset( $url, array( 640, 960, 1280, 1600, 1920 ), 1280 ) : array( 'src' => '', 'srcset' => '' );
-    $candidates = '' !== $set['srcset'] ? ' srcset="' . esc_attr( $set['srcset'] ) . '" sizes="100vw"' : '';
-    return sprintf(
-        '<img src="%s"%s alt="" loading="eager" fetchpriority="low" decoding="async" />',
-        esc_url( '' !== $set['src'] ? $set['src'] : $url ),
-        $candidates
-    );
+function lunara_entity_still_frame( $still ) {
+    return $still ? '<div class="lunara-entity-still" aria-hidden="true"><img' . lunara_calls_image( $still, lunara_image_sizes_for( 'entity-still' ), array( 640, 960, 1280, 1600, 1920 ) ) . ' alt="" loading="eager" fetchpriority="high" /></div>' : '';
 }
 
 /**

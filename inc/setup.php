@@ -1041,6 +1041,9 @@ if ( ! function_exists( 'lunara_image_sizes_for' ) ) {
             // then clamp(160px, 18vw, 250px)), measured at 15 widths on live.
             'entity-card'          => '(max-width: 389px) calc(100vw - 32px), (max-width: 599px) 50vw, (max-width: 759px) 34vw, (max-width: 1023px) 25vw, 170px',
             'entity-hero'          => '(max-width: 760px) min(58vw, 220px), clamp(160px, 18vw, 250px)',
+            // 5.17.1: the still at the top of such a page, 16:9 in a frame of 3:2 to 760px and 66vw wide above. The poster beside it.
+            'entity-still'         => '(max-width: 760px) 119vw, (max-width: 1024px) and (orientation: portrait) 119vw, (max-width: 1100px) 74vw, 66vw',
+            'entity-beside'        => '(max-width: 760px) min(30vw, 150px), clamp(160px, 18vw, 250px)',
             // 5.17.0: the search page (inc/search-pictures.php).
             'search-still'         => '(max-width: 700px) 45vw, 420px',
             'search-poster'        => '112px',

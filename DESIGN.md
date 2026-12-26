@@ -97,6 +97,14 @@ and links to the owning Review editor. This does not alter pairing content.
   dark below the words. The words start at the 4vw gutter of the sections below,
   end before the middle of the picture, and stay legible on a white one (`>= 3:1`
   for the headline, `>= 4.5:1` for the rest).
+- A film page and a talent page open the same way (5.17.1): a still of the film
+  in full light, from edge to edge above the words on an upright screen up to
+  1024px, and in the right 66% of the page on a wide one. The poster or the
+  portrait stands over its lower edge or on its left. The still is the Backdrop
+  Image that the editor chose, else one that the Oscars Ledger knows by the IMDb
+  ID. A person stands beside a film that won for them, and the page names that
+  film. Without a still the poster and the words stand alone, with no box around
+  them.
 - The Journal archive, the Reviews archive, and the Oscars portal each carry
   the same three-pillar desk under the masthead: Journal, Reviews, Oscars.
   The pillar the visitor is reading is the lead: display type at headline

@@ -18,7 +18,7 @@ while ( have_posts() ) :
     $movie_id  = get_the_ID();
     $year      = get_post_meta( $movie_id, 'release_year', true );
     $runtime   = get_post_meta( $movie_id, 'runtime', true );
-    $backdrop  = trim( (string) get_post_meta( $movie_id, 'tmdb_backdrop_url', true ) );
+    $still     = lunara_entity_still( $movie_id );
     $awards    = function_exists( 'lunara_entity_movie_awards' ) ? lunara_entity_movie_awards( $movie_id ) : array();
     $review_id = function_exists( 'lunara_entity_review_for_movie' ) ? lunara_entity_review_for_movie( $movie_id ) : null;
     $ledgerurl = function_exists( 'lunara_entity_ledger_url' ) ? lunara_entity_ledger_url( $movie_id ) : '';
@@ -29,15 +29,12 @@ while ( have_posts() ) :
     $cast      = get_post_meta( $movie_id, 'principal_cast', true );
     $cast      = array_filter( array_map( 'intval', is_array( $cast ) ? $cast : (array) maybe_unserialize( $cast ) ) );
     ?>
-    <div id="primary" class="site-main lunara-entity-page lunara-film-dossier">
-        <header class="lunara-entity-hero<?php echo '' !== $backdrop ? ' has-backdrop' : ''; ?>">
-            <?php if ( '' !== $backdrop ) : ?>
-                <div class="lunara-entity-hero-backdrop" aria-hidden="true"><?php echo function_exists( 'lunara_entity_backdrop_img' ) ? lunara_entity_backdrop_img( $backdrop ) : ''; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></div>
-            <?php endif; ?>
-            <div class="lunara-entity-hero-overlay" aria-hidden="true"></div>
+    <div id="primary" class="site-main lunara-entity-page lunara-film-dossier<?php echo $still ? ' has-still' : ''; ?>">
+        <header class="lunara-entity-hero">
+            <?php echo lunara_entity_still_frame( $still ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
             <div class="lunara-entity-hero-inner">
                 <?php if ( has_post_thumbnail() ) : ?>
-                    <div class="lunara-entity-hero-poster"><?php echo function_exists( 'lunara_entity_poster_img' ) ? lunara_entity_poster_img( get_the_ID(), 'large', array( 'loading' => 'eager', 'fetchpriority' => 'high' ), 'entity-hero', array( 160, 220, 250, 320, 440, 500 ), 250 ) : get_the_post_thumbnail( get_the_ID(), 'large', array( 'fetchpriority' => 'high' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></div>
+                    <div class="lunara-entity-hero-poster"><?php echo function_exists( 'lunara_entity_poster_img' ) ? lunara_entity_poster_img( get_the_ID(), 'large', array( 'loading' => 'eager', 'fetchpriority' => $still ? 'auto' : 'high' ), $still ? 'entity-beside' : 'entity-hero', array( 160, 220, 250, 320, 440, 500 ), 250 ) : get_the_post_thumbnail( get_the_ID(), 'large', array( 'fetchpriority' => 'high' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></div>
                 <?php endif; ?>
                 <div class="lunara-entity-hero-copy">
                     <h1 class="lunara-entity-title"><?php the_title(); ?></h1>
