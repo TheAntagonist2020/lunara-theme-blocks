@@ -153,7 +153,7 @@ return array(
 	31881 => array( '/6IlrZ8uqyN2hgCKx5izdu4hLiHW.jpg', 3648, 2052, 'Obsession', 'film', array( .45, .35 ) ), // The Nightmare of Possession: How Curry Barker’s Obsession Subverts the “Hopeless Romantic”
 	31880 => array( '/ldUVeDfA5ID2vchHGejrEltoBSN.jpg', 3840, 2160, 'Propeller One-Way Night Coach', 'film', array( .5, .5 ) ), // Travolta’s 61-Minute Cannes Disaster Is the Best Thing That Could Happen to Him
 	31873 => array( '/iTqTvjMcmeujtf5g9kh4Bl8V0xm.jpg', 1600, 900, 'The Talented Mr. Ripley', 'other', array( .5, .35 ) ), // Jude Law as Putin in The Wizard of the Kremlin Feels Like Stunt Casting Until You Remember Olivier Assayas Directed It
-	31872 => array( '/5lTZyuBTNOfawsfPT8Q0cIg6qAF.jpg', 3840, 2160, 'Obsession', 'film', array( .5, .45 ) ), // Obsession Opens to $15M and a 79 Metacritic, Which Means It Is Already Being Underestimated
+	31872 => array( '/fnASfC4pJ4NSzJ1ch7FBD99PiaZ.jpg', 3840, 2160, 'Obsession', 'film', array( .72, .35 ) ), // Obsession Opens to $15M and a 79 Metacritic, Which Means It Is Already Being Underestimated
 	31871 => array( '/ed1w4D49Zno1lqs9h9X2qzbcPpH.jpg', 3840, 2160, 'All of a Sudden', 'film', array( .42, .5 ) ), // Hamaguchi’s All of a Sudden Tests How Much Running Time Trust Can Buy
 	31870 => array( '/MTKRsyB0DXhlbmJ6jQEUgjoIJK.jpg', 1920, 1080, 'Magic', 'other', array( .37, .4 ) ), // Sam Raimi Returns to Malevolent Object Horror With Magic Remake
 	31862 => array( '/oAnoPXMcyfiDkWwbVyyhO5KLo1e.jpg', 3840, 2160, 'The Comeback King', 'film', array( .42, .4 ) ), // Judd Apatow Assembles the Comedian Murderer’s Row for The Comeback King, Which Means the Script Is Either Great or Nonexistent
@@ -232,7 +232,7 @@ return array(
 	31518 => array( '/3HgNb4XRFVxwWP6XrES2oGOvHit.jpg', 3840, 2160, 'Silent Friend', 'film', array( .37, .45 ) ), // Lunara Film Journal — May 10, 2026
 	31488 => array( '/lbRx0NYsWg11aVho3y8P3UEM4Ur.jpg', 1280, 720, 'Pencils Down! The 100 Days of the Writers Guild Strike', 'film', array( .36, .5 ) ), // Lunara Film Journal — May 10, 2026
 	31451 => array( '/oSaXm7IK75DAGrPqohg39azR7OO.jpg', 3840, 2160, 'A Quiet Place Part II', 'film', array( .37, .35 ) ), // A Quiet Place Part III Is Shooting in New York, Which Means Krasinski Is Chasing Scale Again
-	31450 => array( '/dqmMWNWfLnExDRpMtIMqI97GQFR.jpg', 3840, 2160, 'Backrooms', 'film', array( .47, .4 ) ), // Kane Parsons Got Osgood Perkins as a Producer, Which Is Either Perfect or Very Funny
+	31450 => array( '/QNE9Ihuas4duMHJYGQgAcuRtXz.jpg', 3840, 2160, 'Backrooms', 'film', array( .6, .35 ) ), // Kane Parsons Got Osgood Perkins as a Producer, Which Is Either Perfect or Very Funny
 	31449 => array( '/xBT0oNq6rsTFv4SxG5uGRIEOrq6.jpg', 3840, 2160, 'Michael', 'film', array( .52, .5 ) ), // Michael Holds Like an Event, Not a Biopic
 	30789 => array( '/dB0CxRwLXJoOrRPUvsJjb2hnPtq.jpg', 3840, 2160, 'The Matrix Resurrections', 'film', array( .36, .45 ) ), // Village Roadshow Pays Warner Bros. $57M to Walk Away From The Matrix Resurrections
 	30788 => array( '/4uaHnYDDpUTj0nCg6YqBKab50YW.jpg', 2855, 1606, 'The Batman: Part II', 'film', array( .47, .4 ) ), // Matt Reeves Teases The Batman Part II Test Shots and Snow Tires
