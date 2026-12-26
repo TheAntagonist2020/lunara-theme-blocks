@@ -186,7 +186,10 @@ if ( '--request' === ( $argv[1] ?? '' ) ) {
 	function lunara_archive_canvas_post( $type ) { return get_post( $GLOBALS['site']['canvas'][ $type ] ?? 0 ); }
 	function lunara_post_has_trailer( $id ) { return '' !== get_post_meta( $id, '_lunara_trailer_url' ); }
 	function lunara_section_text( $attrs, $key, $default = '' ) { return trim( (string) ( $attrs[ $key ] ?? '' ) ) ?: $default; }
-	function lunara_image_upload_size( $url ) { return array_combine( array( 'width', 'height' ), $GLOBALS['site']['sizes'][ basename( strtok( $url, '?' ) ) ] ?? array( 0, 0 ) ); }
+	function lunara_image_upload_size( $url ) {
+		$size = $GLOBALS['site']['sizes'][ basename( strtok( $url, '?' ) ) ] ?? array();
+		return $size ? array_combine( array( 'width', 'height' ), $size ) : array();
+	}
 	function lunara_get_review_display_meta( $id, $key ) { return get_post_meta( $id, $key ); }
 	function lunara_get_review_imdb_title_id( $id ) { return get_post_meta( $id, '_lunara_imdb_title_id' ); }
 	function lunara_debrief_stage_still( $tt, $id ) { return $GLOBALS['site']['stills'][ $id ] ?? array(); }
@@ -299,8 +302,12 @@ if ( '--request' === ( $argv[1] ?? '' ) ) {
 				$_GET['story']       = $story;
 				$GLOBALS['wp_query'] = (object) array( 'posts' => lunara_headlines_newest( 8 ) );
 				$address             = 'https://example.test/journal/';
-				$jetpack             = static fn( $hook, $value ) => $GLOBALS['hooks'][ $hook ][20][0]( $value );
-				return array( lunara_stories_document_title( array( 'title' => 'Journal' ) )['title'], $jetpack( 'jetpack_canonical_url', $address ), $jetpack( 'jetpack_open_graph_tags', array( 'og:url' => $address, 'og:description' => 'The Journal', 'og:image' => 'logo.png' ) ), lunara_should_use_brand_social_image_fallback() );
+				$jetpack             = static function ( $hook, $value ) {
+					ksort( $GLOBALS['hooks'][ $hook ] );
+					return array_reduce( array_merge( ...$GLOBALS['hooks'][ $hook ] ), static fn( $value, $filter ) => $filter( $value ), $value );
+				};
+				$tags                = array( 'og:url' => $address, 'og:description' => 'The Journal' ) + ( $GLOBALS['site']['jetpack'] ?? array( 'og:image' => 'logo.png' ) );
+				return array( lunara_stories_document_title( array( 'title' => 'Journal' ) )['title'], $jetpack( 'jetpack_canonical_url', $address ), $jetpack( 'jetpack_open_graph_tags', $tags ), lunara_should_use_brand_social_image_fallback() );
 			}
 		),
 		// What a build stores, what stands in its file, which files are there after it, and each step on the way.
@@ -771,6 +778,15 @@ same( array( find( ask_with( $stand( 121 ), 'index' ), '//ul/li/a/@data-look' ),
 $one   = static fn( $id ) => array( 'page' => $id );
 same( array( $sent( '', $one( 122 ) ), $sent( '', $one( 121 ) ) ), array( array_merge( $plain, $with( 'i0.wp.com/image.tmdb.org/t/p/original/harbor-still.jpg', 'The Trailer for Amber Harbor Is Here' ) ), array_merge( $plain, $whole( 'ada.jpg', 'Coal’s Next Film Has a Name' ) ) ), 'An article without a picture of its own has the still or the portrait of its page' );
 same( array( $sent( '', $one( 120 ) ), $sent( '', $one( 125 ) ) ), array( $plain, $plain ), 'One with its own has a rule of its own, and one that shows no picture sends none' );
+// Jetpack names the first picture of a text, 2 times and with its size, also when the file is gone.
+$names = static fn( $src ) => array( 'jetpack' => array( 'og:image' => $src, 'og:image:secure_url' => $src . '?quality=80', 'og:image:width' => 1000, 'og:image:height' => 392, 'og:image:alt' => 'A still', 'twitter:card' => 'summary', 'twitter:image' => $src . '?w=1200', 'twitter:image:alt' => 'A still' ) );
+$gone  = 'https://example.test/wp-content/uploads/gone.webp';
+$as    = static function ( $tags ) { ksort( $tags ); return $tags; };
+same( array( $as( $sent( '', $one( 121 ) + $names( $gone ) ) ), $as( $sent( '', $one( 131 ) + $names( 'https://example.test/wp-content/uploads/sonny-inside.jpg' ) ) ) ), array( $as( $sent( '', $one( 121 ) ) ), $as( $sent( '', $one( 131 ) ) ) ), 'Beside the picture of the page there is no other one' );
+same( array( $sent( '', $one( 125 ) + $names( $gone ) ), $sent( '', $one( 125 ) + $names( str_replace( '//', '//i0.wp.com/', $gone ) ) ) ), array_fill( 0, 2, array_diff_key( $plain, array( 'og:image' => 0 ) ) + array( 'twitter:card' => 'summary' ) ), 'A message does not ask for a picture whose file is gone' );
+$stays = static fn( $changes, $src ) => $sent( '', $changes + $names( $src ) ) === array_diff_key( $plain, array( 'og:image' => 0 ) ) + $names( $src )['jetpack'];
+same( array( $stays( $one( 125 ), 'https://example.test/wp-content/uploads/icon.png' ), $stays( $one( 125 ), 'https://other.test/wp-content/uploads/gone.webp' ), $stays( $one( 120 ), $gone ), $stays( array( 'paged' => 2 ), $gone ) ), array_fill( 0, 4, true ), 'A small one, one of another site, the own one of an article, and those of other pages stay' );
+same( $sent( '', $one( 125 ) + array( 'jetpack' => array( 'og:image' => array( $gone, $gone ) ) ) )['og:image'], array( $gone, $gone ), 'So do 2 pictures of a gallery' );
 same( array_map( $brand, array( 'ada-coal', '', '', '', '', '', '' ), array( array(), array(), $one( 120 ), $one( 121 ), $from( 504, array() ), array( 'paged' => 2 ), $one( 125 ) ) ), array( false, false, false, false, true, true, true ), 'The logo is not a second picture beside it' );
 same( count( find( ask_with( array( 'asked' => 20, 'posts' => array_replace( $many, array( 312 => article( '2026-05-01', 'One More', '' ) ) ) ) + $known, 'archive' ), '(//section)[1]//li' ) ), 12, 'It opens with 12 headlines at most' );
 same(

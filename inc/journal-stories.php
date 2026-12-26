@@ -504,8 +504,11 @@ function lunara_stories_share_picture() {
 
 /** The Journal in a message: each page with that picture, and a story with its address and its newest part. */
 function lunara_stories_share_tags( $tags ) {
-	$slug    = is_array( $tags ) ? lunara_stories_asked() : '';
-	$picture = is_array( $tags ) ? lunara_stories_share_picture() : array();
+	if ( ! is_array( $tags ) ) {
+		return $tags;
+	}
+	$slug    = lunara_stories_asked();
+	$picture = lunara_stories_share_picture();
 	if ( '' !== $slug ) {
 		$parts = lunara_stories_parts( $slug );
 		$last  = end( $parts );
@@ -514,18 +517,30 @@ function lunara_stories_share_tags( $tags ) {
 		/* translators: 1: number of articles, 2: day, 3: headline. */
 		$tags['og:description'] = sprintf( __( '%1$s parts, the newest on %2$s: %3$s', 'lunara-film' ), number_format_i18n( count( $parts ) ), get_the_date( lunara_headline_year( $last, 'F j', 'F j, Y' ), $last ), lunara_headline_words( get_the_title( $last ) ) );
 	}
-	if ( $picture ) {
-		$tags['og:image']          = $picture['src'];
-		$tags['og:image:width']    = 1200;
-		$tags['og:image:height']   = 630;
-		$tags['og:image:alt']      = $picture['alt'];
-		$tags['twitter:card']      = 'summary_large_image';
-		$tags['twitter:image']     = $picture['src'];
-		$tags['twitter:image:alt'] = $picture['alt'];
+	if ( $picture || lunara_stories_share_lost( $tags['og:image'] ?? '' ) ) {
+		// Jetpack names the first picture of a text, and often a second time as `secure_url`.
+		$tags = array_diff_key( $tags, array_flip( array( 'og:image', 'og:image:secure_url', 'og:image:width', 'og:image:height', 'og:image:alt', 'twitter:image', 'twitter:image:alt' ) ) );
 	}
-	return $tags;
+	return ! $picture ? $tags : array_merge(
+		$tags,
+		array(
+			'og:image'          => $picture['src'],
+			'og:image:width'    => 1200,
+			'og:image:height'   => 630,
+			'og:image:alt'      => $picture['alt'],
+			'twitter:card'      => 'summary_large_image',
+			'twitter:image'     => $picture['src'],
+			'twitter:image:alt' => $picture['alt'],
+		)
+	);
 }
-add_filter( 'jetpack_open_graph_tags', 'lunara_stories_share_tags', 20 );
+add_filter( 'jetpack_open_graph_tags', 'lunara_stories_share_tags', 99 ); // The last word, also after the logo of the site.
+
+/** Whether an article names a picture in its text that is no longer in the library. A message shows the logo then. */
+function lunara_stories_share_lost( $src ) {
+	return is_string( $src ) && is_singular( 'journal' ) && '' === lunara_get_journal_social_image_url( get_queried_object_id() )
+		&& false !== strpos( $src, wp_parse_url( home_url(), PHP_URL_HOST ) . '/wp-content/uploads/' ) && ! lunara_image_upload_size( $src );
+}
 
 /** A search engine finds a story at its own address. Jetpack names /journal/ for every view of that page. */
 function lunara_stories_main_address( $url ) {
