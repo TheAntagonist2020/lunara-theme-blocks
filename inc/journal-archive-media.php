@@ -381,3 +381,35 @@ if ( ! function_exists( 'lunara_journal_archive_card_image_markup' ) ) {
 		return lunara_journal_archive_inject_srcset( $full_html, $srcset, $sizes );
 	}
 }
+
+/**
+ * The picture of a card whose article has no upload: the one that the Journal found for it, or that somebody chose
+ * (inc/journal-stories.php, 5.16.0).
+ *
+ * It fills the 16:10 chamber around its own point of view, and the eyes of a portrait stay in the upper half.
+ *
+ * @param int                  $post_id    Article.
+ * @param array<string,string> $attributes lunara_journal_archive_card_image_attributes(). An empty `alt` gets what the picture shows.
+ * @return string '' without one.
+ */
+function lunara_journal_archive_found_image_markup( $post_id, $attributes ) {
+	$art = lunara_stories_picture( $post_id );
+	if ( ! $art ) {
+		return '';
+	}
+	$place = static fn( $point, $seen, $at ) => $seen < 1 ? round( 100 * min( 1, max( 0, ( $point - $at * $seen ) / ( 1 - $seen ) ) ) ) : 50;
+	$set   = lunara_image_cdn_width_srcset( $art['src'], array( 480, 768, 1080, 1440, 1920 ), 768, array_filter( array( 'width' => $art['width'], 'height' => $art['height'] ) ) );
+	$image = array(
+		'src'    => '' !== $set['src'] ? $set['src'] : $art['src'],
+		'srcset' => $set['srcset'],
+		'width'  => $art['width'] ? $art['width'] : '',
+		'height' => $art['height'] ? $art['height'] : '',
+		'style'  => sprintf( 'object-position:%d%% %d%%', $place( $art['x'], 1.6 / $art['ratio'], .5 ), $place( $art['y'], $art['ratio'] / 1.6, .4 ) ),
+		'alt'    => '' !== $attributes['alt'] ? $attributes['alt'] : $art['alt'],
+	);
+	$html  = '<img';
+	foreach ( array_filter( $image + $attributes, static fn( $value, $name ) => '' !== (string) $value || 'alt' === $name, ARRAY_FILTER_USE_BOTH ) as $name => $value ) {
+		$html .= ' ' . $name . '="' . ( 'src' === $name ? esc_url( $value ) : esc_attr( $value ) ) . '"';
+	}
+	return $html . '>';
+}

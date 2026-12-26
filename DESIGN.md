@@ -637,7 +637,8 @@ variables, Customizer output and first-paint styles can win over a static file.
 | Reviews below a Debrief | `inc/more-reviews.php`, `assets/css/lunara-review-single.css` |
 | Single Review geometry and saved presentation | `assets/css/lunara-review-single.css`, Review Studio emitter in `inc/frontend.php` |
 | Headlines of the Journal: its first page, the list on Home, the block, the opening and the end of an article | `inc/journal-headlines.php`, `inc/journal-article.php`, `assets/css/lunara-headlines.css`, `assets/js/lunara-headlines.js`; from a headline to its article `assets/js/lunara-headlines-change.js` |
-| Stories of the Journal, and pictures for entries that have none | `inc/journal-stories.php` (built by a scheduled event) |
+| Stories of the Journal, and pictures for entries that have none | `inc/journal-stories.php` (built by a scheduled event); the pictures that somebody chose `inc/journal-pictures.php` |
+| Pictures in a text whose file is gone | `inc/lost-pictures.php` |
 | Other lists of the Journal archive | `archive-journal.php`, `inc/journal-archive-studio.php`, `assets/css/lunara-journal-archive.css`, `inc/journal-archive-critical.php` |
 | Footer and shared public inline output | `inc/frontend.php`, `assets/css/lunara-public-guardrails.css` |
 | Menu and search | `inc/header-command.php`, `inc/live-search.php`, scoped public CSS |
