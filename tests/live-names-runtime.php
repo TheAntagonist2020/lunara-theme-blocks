@@ -107,8 +107,9 @@ function town_pieces(): array {
  * in the order in which the credits meet them for the first time.
  *
  * @param array<int,array{0:int,1:string,2:string,3:bool,4:array<string,string>}> $nominations Year, race, film with its number, whether it won, IMDb ID => name.
+ * @param int[]                                                                   $unofficial  The rows of which the Academy says that they are no nomination.
  */
-function town_record( array $nominations ): array {
+function town_record( array $nominations, array $unofficial ): array {
 	$races = array( 'sound' => 'Sound', 'effects' => 'Visual Effects', 'writing' => 'Original Writing', 'actor' => 'Actor', 'actress' => 'Actress', 'supporting-actress' => 'Supporting Actress', 'directing' => 'Directing', 'picture' => 'Best Picture', 'international' => 'International', 'honorary' => 'Honorary' );
 	$keys  = array_keys( $races );
 	$list  = array( 'films' => array(), 'names' => array() );
@@ -144,6 +145,7 @@ function town_record( array $nominations ): array {
 		'races'      => array_map( static fn( $n ) => array( $keys[ $n ], $races[ $keys[ $n ] ], $n ), array_keys( $keys ) ),
 		'race'       => $race,
 		'won'        => $won,
+		'unofficial' => $unofficial,
 		'credits'    => implode( ';', $rows ),
 		'films'      => $pack( $list['films'] ),
 		'names'      => $pack( $list['names'] ),
@@ -160,6 +162,7 @@ $GLOBALS['town'] = array(
 			array( 2001, 'writing', 'tt1000104 Copper Moon', true, array( 'nm0000032' => 'Tom Birch' ) ),
 			array( 2001, 'actress', 'tt1000104 Copper Moon', false, array( 'nm0000051' => 'Ruth Calder' ) ),
 			array( 2001, 'actor', 'tt1000104 Copper Moon', false, array( 'nm0000071' => "Peter O'Dell" ) ),
+			array( 2010, 'actress', 'tt1000101 Night Harbor', false, array( 'nm0000051' => 'Ruth Calder' ) ),
 			array( 2010, 'supporting-actress', 'tt1000101 Night Harbor', true, array( 'nm0000051' => 'Ruth Calder' ) ),
 			array( 2010, 'directing', 'tt1000101 Night Harbor', true, array( 'nm0000061' => 'Ada Villiers' ) ),
 			array( 2010, 'picture', 'tt1000101 Night Harbor', false, array( 'co2' => 'Harbor Pictures', 'nm0000061' => 'Ada Villiers' ) ),
@@ -168,7 +171,8 @@ $GLOBALS['town'] = array(
 			array( 2020, 'international', 'tt3000005 Two Rivers', false, array( 'nm0000091' => 'Ada Street' ) ),
 			array( 2020, 'actress', 'tt3000006 High Water', false, array( 'nm0000092' => 'Rosa Del Mar', 'nm0000093' => 'Kwon Min Seo' ) ),
 			array( 2020, 'honorary', '', true, array( 'nm0000051' => 'Ruth Calder' ) ),
-		)
+		),
+		array( 6 )
 	),
 	'faces'   => array( 'nm0000051' => 'https://i0.wp.com/example.test/wp-content/uploads/ruth.jpg?fit=600%2C900&amp;ssl=1', 'nm0000061' => 'https://example.test/wp-content/uploads/ada.jpg' ),
 	'options' => array(),

@@ -571,6 +571,7 @@ function lunara_flush_oscars_home_transients() {
     delete_transient( lunara_oscars_dataset_cache_key( 'lunara_home_ledger_story_cards_v2' ) );
     delete_transient( 'lunara_home_oscar_spotlight_v1' );
     delete_transient( lunara_oscars_dataset_cache_key( 'lunara_home_oscar_spotlight_v1' ) );
+    // Retired: the plugin stores the records since Oscars Ledger 2.14.0.
     delete_transient( 'lunara_home_deep_cuts_v1' );
     delete_transient( lunara_oscars_dataset_cache_key( 'lunara_home_deep_cuts_v1' ) );
 
@@ -1885,194 +1886,20 @@ function lunara_get_home_oscar_spotlight() {
    ======================================== */
 
 /**
- * Build the homepage Deep Cut Stats section.
- * Queries the database for 4 interesting stats, rotating daily using date('z').
- * Cached as a 24-hour transient.
+ * The 4 records of the day for "Oscar Deep Cuts" on the Oscars page.
+ *
+ * The plugin counts and stores them (Oscars Ledger 2.14.0). One person stands
+ * in the ledger under many credit lines, and only the IMDb ID brings them
+ * together. An older plugin has no records, and the section stays away.
+ *
+ * @return array<int,array{label:string,value:string,context:string,url:string}>
  */
 function lunara_get_home_deep_cuts() {
-    $cache_key = 'lunara_home_deep_cuts_v1';
-    $cache_key = lunara_oscars_dataset_cache_key( $cache_key );
-    $cached    = get_transient( $cache_key );
-
-    if ( is_array( $cached ) && ! empty( $cached ) ) {
-        return $cached;
+    $records = is_callable( array( 'AAT_Read_API', 'record_facts' ) ) ? array_values( AAT_Read_API::record_facts() ) : array();
+    $total   = count( $records );
+    $today   = array();
+    for ( $n = 0; $n < min( 4, $total ); $n++ ) {
+        $today[] = $records[ ( intval( wp_date( 'z' ) ) + $n ) % $total ];
     }
-
-    $table = lunara_awards_table_name();
-    if ( $table === '' ) {
-        return array();
-    }
-
-    global $wpdb;
-    $aat = lunara_get_oscars_plugin();
-    $day = intval( date( 'z' ) );
-
-    // Build a pool of stats, then pick 4 based on the day.
-    $pool = array();
-
-    // 1. Most wins by a single film.
-    // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-    $most_wins_film = $wpdb->get_row(
-        "SELECT film, film_id, SUM(CASE WHEN winner = 1 THEN 1 ELSE 0 END) AS wins FROM {$table} WHERE film_id != '' GROUP BY film_id ORDER BY wins DESC LIMIT 1",
-        ARRAY_A
-    );
-    if ( ! empty( $most_wins_film ) ) {
-        $pool[] = array(
-            'label'   => 'Most Wins by a Single Film',
-            'value'   => number_format_i18n( intval( $most_wins_film['wins'] ) ),
-            'context' => trim( (string) $most_wins_film['film'] ),
-            'url'     => ! empty( $most_wins_film['film_id'] ) ? home_url( '/oscars/title/' . $most_wins_film['film_id'] . '/' ) : home_url( '/oscars/' ),
-        );
-    }
-
-    // 2. Total unique films in database.
-    // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-    $unique_films = intval( $wpdb->get_var( "SELECT COUNT(DISTINCT film_id) FROM {$table} WHERE film_id != ''" ) );
-    if ( $unique_films > 0 ) {
-        $pool[] = array(
-            'label'   => 'Unique Films in the Ledger',
-            'value'   => number_format_i18n( $unique_films ),
-            'context' => 'Every nominated and winning film, tracked',
-            'url'     => home_url( '/oscars/' ),
-        );
-    }
-
-    // 3. Total unique people in database.
-    // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-    $unique_people = intval( $wpdb->get_var( "SELECT COUNT(DISTINCT name) FROM {$table} WHERE name != ''" ) );
-    if ( $unique_people > 0 ) {
-        $pool[] = array(
-            'label'   => 'Unique People Nominated',
-            'value'   => number_format_i18n( $unique_people ),
-            'context' => 'Actors, directors, writers, and craftspeople',
-            'url'     => home_url( '/oscars/' ),
-        );
-    }
-
-    // 4. Most nominated film without winning Best Picture.
-    $bp_categories = "'BEST PICTURE','BEST MOTION PICTURE','OUTSTANDING PICTURE','OUTSTANDING PRODUCTION','OUTSTANDING MOTION PICTURE','UNIQUE AND ARTISTIC PICTURE'";
-    // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-    $most_nom_no_bp = $wpdb->get_row(
-        "SELECT film, film_id, COUNT(*) AS noms FROM {$table}
-         WHERE film_id != '' AND film_id NOT IN (
-             SELECT film_id FROM {$table} WHERE category IN ({$bp_categories}) AND winner = 1 AND film_id != ''
-         )
-         GROUP BY film_id ORDER BY noms DESC LIMIT 1",
-        ARRAY_A
-    );
-    if ( ! empty( $most_nom_no_bp ) ) {
-        $pool[] = array(
-            'label'   => 'Most Nominated Without Best Picture',
-            'value'   => number_format_i18n( intval( $most_nom_no_bp['noms'] ) ) . ' noms',
-            'context' => trim( (string) $most_nom_no_bp['film'] ),
-            'url'     => ! empty( $most_nom_no_bp['film_id'] ) ? home_url( '/oscars/title/' . $most_nom_no_bp['film_id'] . '/' ) : home_url( '/oscars/' ),
-        );
-    }
-
-    // 5. Most nominated person without a win.
-    // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-    $most_nom_no_win = $wpdb->get_row(
-        "SELECT name, COUNT(*) AS noms FROM {$table} WHERE name != '' GROUP BY name HAVING SUM(CASE WHEN winner = 1 THEN 1 ELSE 0 END) = 0 ORDER BY noms DESC LIMIT 1",
-        ARRAY_A
-    );
-    if ( ! empty( $most_nom_no_win ) ) {
-        $pool[] = array(
-            'label'   => 'Most Nominated Without a Win',
-            'value'   => number_format_i18n( intval( $most_nom_no_win['noms'] ) ) . ' noms',
-            'context' => trim( (string) $most_nom_no_win['name'] ),
-            'url'     => home_url( '/oscars/' ),
-        );
-    }
-
-    // 6. Director with most Best Picture wins.
-    // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-    $top_director = $wpdb->get_row(
-        "SELECT name, COUNT(*) AS wins FROM {$table} WHERE canonical_category = 'DIRECTING' AND winner = 1 AND name != '' GROUP BY name ORDER BY wins DESC LIMIT 1",
-        ARRAY_A
-    );
-    if ( ! empty( $top_director ) ) {
-        $pool[] = array(
-            'label'   => 'Most Best Director Wins',
-            'value'   => number_format_i18n( intval( $top_director['wins'] ) ),
-            'context' => trim( (string) $top_director['name'] ),
-            'url'     => home_url( '/oscars/' ),
-        );
-    }
-
-    // 7. Total ceremonies.
-    // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-    $total_ceremonies = intval( $wpdb->get_var( "SELECT COUNT(DISTINCT ceremony) FROM {$table}" ) );
-    if ( $total_ceremonies > 0 ) {
-        $pool[] = array(
-            'label'   => 'Ceremonies in the Ledger',
-            'value'   => number_format_i18n( $total_ceremonies ),
-            'context' => 'From the 1st Academy Awards to the latest',
-            'url'     => home_url( '/oscars/' ),
-        );
-    }
-
-    // 8. Most competitive ceremony (highest ratio of nominees to winners).
-    // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-    $competitive = $wpdb->get_row(
-        "SELECT ceremony, COUNT(*) AS total, SUM(CASE WHEN winner = 1 THEN 1 ELSE 0 END) AS wins FROM {$table} GROUP BY ceremony HAVING wins > 0 ORDER BY (COUNT(*) / SUM(CASE WHEN winner = 1 THEN 1 ELSE 0 END)) DESC LIMIT 1",
-        ARRAY_A
-    );
-    if ( ! empty( $competitive ) ) {
-        $comp_ceremony = intval( $competitive['ceremony'] );
-        $comp_label    = ( $aat && method_exists( $aat, 'ordinal' ) ) ? $aat->ordinal( $comp_ceremony ) : (string) $comp_ceremony;
-        $pool[] = array(
-            'label'   => 'Most Competitive Ceremony',
-            'value'   => sprintf( '%s:%s', number_format_i18n( intval( $competitive['total'] ) ), number_format_i18n( intval( $competitive['wins'] ) ) ),
-            'context' => sprintf( '%s ceremony (nominees to winners)', $comp_label ),
-            'url'     => ( $aat && method_exists( $aat, 'get_ceremony_url' ) ) ? $aat->get_ceremony_url( $comp_ceremony ) : home_url( '/oscars/ceremony/' . $comp_ceremony . '/' ),
-        );
-    }
-
-    // 9. Person with longest span between first and last nomination.
-    // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-    $longest_span = $wpdb->get_row(
-        "SELECT name, MIN(ceremony) AS first_nom, MAX(ceremony) AS last_nom, (MAX(ceremony) - MIN(ceremony)) AS span FROM {$table} WHERE name != '' GROUP BY name HAVING COUNT(*) >= 2 ORDER BY span DESC LIMIT 1",
-        ARRAY_A
-    );
-    if ( ! empty( $longest_span ) && intval( $longest_span['span'] ) > 0 ) {
-        $pool[] = array(
-            'label'   => 'Longest Career Span',
-            'value'   => number_format_i18n( intval( $longest_span['span'] ) ) . ' ceremonies',
-            'context' => trim( (string) $longest_span['name'] ),
-            'url'     => home_url( '/oscars/' ),
-        );
-    }
-
-    // 10. Category with most nominees per year (on average).
-    // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-    $busiest_cat = $wpdb->get_row(
-        "SELECT canonical_category, COUNT(*) AS total, COUNT(DISTINCT ceremony) AS ceremonies FROM {$table} WHERE canonical_category != '' GROUP BY canonical_category HAVING ceremonies >= 5 ORDER BY (COUNT(*) / COUNT(DISTINCT ceremony)) DESC LIMIT 1",
-        ARRAY_A
-    );
-    if ( ! empty( $busiest_cat ) ) {
-        $cat_label = ( $aat && method_exists( $aat, 'format_category_display' ) ) ? $aat->format_category_display( $busiest_cat['canonical_category'] ) : $busiest_cat['canonical_category'];
-        $avg = round( intval( $busiest_cat['total'] ) / max( 1, intval( $busiest_cat['ceremonies'] ) ), 1 );
-        $pool[] = array(
-            'label'   => 'Most Nominees Per Year (Avg)',
-            'value'   => number_format( $avg, 1 ),
-            'context' => $cat_label,
-            'url'     => ( $aat && method_exists( $aat, 'get_category_url' ) ) ? $aat->get_category_url( $busiest_cat['canonical_category'] ) : home_url( '/oscars/' ),
-        );
-    }
-
-    if ( count( $pool ) < 4 ) {
-        return array();
-    }
-
-    // Deterministic daily rotation: pick 4 stats based on day of year.
-    $pool_count = count( $pool );
-    $start      = $day % $pool_count;
-    $selected   = array();
-    for ( $i = 0; $i < 4; $i++ ) {
-        $selected[] = $pool[ ( $start + $i ) % $pool_count ];
-    }
-
-    set_transient( $cache_key, $selected, DAY_IN_SECONDS );
-
-    return $selected;
+    return $today;
 }
