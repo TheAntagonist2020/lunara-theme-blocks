@@ -212,7 +212,7 @@ function lunara_get_home_ledger_band_data() {
 		$stats = $reader->get_hub_page_stats();
 		if ( is_array( $stats ) ) {
 			$record['categories']  = absint( $stats['total_categories'] ?? 0 );
-			$record['nominations'] = absint( $stats['total_records'] ?? 0 );
+			$record['nominations'] = absint( $stats['total_nominations'] ?? ( $stats['total_records'] ?? 0 ) ); // Records also hold names that were no official nominee.
 			$record['winners']     = absint( $stats['total_winners'] ?? 0 );
 		}
 	}
