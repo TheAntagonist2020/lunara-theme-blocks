@@ -425,7 +425,230 @@ async function headlines(phone) {
 }
 
 /** What a visitor does on each page. */
+/** The place of an element on the glass. */
+const area = 'const { left, top, width, height } = document.querySelector(arguments[0]).getBoundingClientRect(); return { left, top, width, height }';
+/** The film that is open over the page, or null. */
+const over = `(() => {
+    const box = document.querySelector('.lunara-frames-view[open]');
+    if (!box) return null;
+    const link = box.querySelector('.lunara-frames-button'), image = box.querySelector('.lunara-frames-face img');
+    return { film: box.querySelector('h2').textContent, count: box.querySelector('.lunara-frames-view-count').textContent, url: link.pathname, button: Math.round(link.getBoundingClientRect().bottom), glass: Math.round(visualViewport.height), picture: image && image.complete ? image.naturalWidth : 0 };
+})()`;
+/** Pictures on the screen that are not there yet. */
+const waits = `return Array.from(document.querySelectorAll('.lunara-frames img')).filter(image => { const box = image.getBoundingClientRect(); return image.checkVisibility() && box.width && box.bottom > 0 && box.top < innerHeight && !(image.complete && image.naturalWidth); }).length`;
+
+/** One film over the page: its picture, its button, and a finger that brings the next film. */
+async function overPage(phone, what) {
+    const now = await phone.until(what, `const now = ${over}; return now && now.picture && now`);
+    await wait(1000);
+    phone.say(`${what}: ${JSON.stringify(now)}`);
+    if (now.button > now.glass) phone.fault(`"Read the review" of ${now.film} ends ${now.button - now.glass} below the screen`);
+    return now;
+}
+async function closed(phone, before) {
+    await phone.until('the page without the film', `return !${over}`);
+    await wait(600);
+    const page = await phone.run('return scrollY');
+    if (Math.abs(page - before) > 4) phone.fault(`the page stands at ${page} after the film, and it was at ${before}`);
+}
+
+/**
+ * The page of a critic: the light goes through the city, a finger takes it, a film opens over the page, its review
+ * opens and the way back leads to the film. Below the city the wall, and the line of its colors.
+ */
+async function critic(phone) {
+    const path = await phone.run('return location.pathname');
+    const lit = 'return document.querySelector(".lunara-frames-sight b").textContent';
+    await phone.until('the city', 'return document.querySelector(".lunara-frames-byline.is-ready .lunara-frames-city-paper")');
+    const first = await phone.run(lit);
+    const second = await phone.until('the next film with the light', `const now = (() => { ${lit} })(); return now !== arguments[0] && now`, first);
+    phone.say(`the light goes on by itself: ${first}, ${second}`);
+    await wait(1200);
+    await phone.picture('light');
+
+    const city = await phone.run(area, '.lunara-frames-city-paper'), low = Math.round(city.top + city.height - 16);
+    phone.say(`the city ends at ${low + 16} of ${await phone.run('return innerHeight')}`);
+    await phone.run('window.lunaraLit = []; new MutationObserver(() => { const name = document.querySelector(".lunara-frames-sight b").textContent; if (window.lunaraLit.at(-1) !== name) window.lunaraLit.push(name); }).observe(document.querySelector(".lunara-frames-sight"), { childList: true, characterData: true, subtree: true })');
+    const held = phone.slide({ x: 40, y: low }, { x: 360, y: low - 8 }, 3);
+    held.catch(() => {});
+    await wait(2200);
+    await phone.picture('finger');
+    await held;
+    const names = await phone.run('return window.lunaraLit');
+    phone.say(`a finger along the city lights ${names.length} films`);
+    if (names.length < 4) phone.fault('a finger along the city lights only ' + names.join(', '));
+    if (await phone.run('return scrollY') > 4) phone.fault('a finger along the city moves the page');
+    await phone.slide({ x: 200, y: low - 30 }, { x: 205, y: low - 330 }, 0);
+    await wait(1200);
+    const moved = await phone.run('return scrollY');
+    if (moved < 100) phone.fault(`a finger that goes up on the city moves the page by ${moved}`);
+    await phone.run('scrollTo({ top: 0, behavior: "instant" })');
+
+    for (const order of ['year', 'director', 'color', 'score']) {
+        await phone.tap(`.lunara-frames-ways button[value="${order}"]`);
+        await wait(1500);
+        if (await phone.run('return document.querySelector(".lunara-frames-ways [aria-pressed=true]").value') !== order) phone.fault('a tap does not order the city by ' + order);
+        await phone.run('scrollTo({ top: 0, behavior: "instant" })');
+        await wait(300);
+        await phone.picture(order);
+    }
+
+    await phone.tap('.lunara-frames-sight');
+    const film = await overPage(phone, 'a tap on the name');
+    await phone.picture('film');
+    await phone.slide({ x: 330, y: 260 }, { x: 70, y: 266 }, 0);
+    await phone.until('the next film after a finger to the left', `const now = ${over}; return now && now.count !== arguments[0]`, film.count);
+    const next = await overPage(phone, 'a finger to the left');
+    await phone.picture('next-film');
+    await phone.tap('.lunara-frames-view .lunara-frames-button');
+    await phone.until('the review', 'return document.readyState !== "loading" && location.pathname === arguments[0]', next.url);
+    await wait(1500);
+    await phone.run('history.back()').catch(() => {});
+    const back = await phone.until('the way back to the film', `return location.pathname === arguments[0] && ${over}`, path);
+    if (back.film !== next.film) phone.fault(`the way back shows ${back.film}, and the visitor left ${next.film}`);
+    await wait(900);
+    await phone.picture('back');
+    await phone.run('history.back()');
+    await closed(phone, 0);
+
+    await phone.run('document.querySelector(".lunara-frames-wall").scrollIntoView({ block: "start", behavior: "instant" })');
+    await wait(1200);
+    for (let turn = 0; turn < 2; turn++) {
+        await phone.slide({ x: 180, y: 600 }, { x: 184, y: 200 }, 0);
+        await wait(2200);
+        const late = await phone.run(waits);
+        if (late) phone.fault(`${late} pictures of the wall are not there`);
+        await phone.picture('wall-' + (turn + 1));
+    }
+    const line = await phone.run(area, '.lunara-frames-ribbon'), from = await phone.run('return scrollY'), x = Math.round(line.left + line.width / 2);
+    const along = phone.slide({ x, y: Math.round(line.top + 60) }, { x: x - 4, y: Math.round(line.top + line.height * 0.6) }, 3);
+    along.catch(() => {});
+    await wait(2200);
+    await phone.picture('line');
+    await along;
+    const to = await phone.run('return scrollY');
+    if (to - from < 1500) phone.fault(`a finger on the line of the colors moves the wall by ${to - from}`);
+    await wait(1500);
+    const late = await phone.run(waits);
+    if (late) phone.fault(`${late} pictures of the wall are not there after the line`);
+
+    const tile = await phone.run('return Array.from(document.querySelectorAll(".lunara-frames-tile")).find(node => { const box = node.getBoundingClientRect(); return box.top > innerHeight * 0.25 && box.bottom < innerHeight * 0.8 && box.left < innerWidth / 2; })');
+    await phone.touch(await phone.rest(tile));
+    await overPage(phone, 'a tap on a still of the wall');
+    await phone.picture('from-the-wall');
+    const place = await phone.run('return scrollY');
+    await phone.tap('.lunara-frames-view [aria-label="Close"]');
+    await closed(phone, place);
+}
+
+/** The films of one year: a finger opens the strips, and another year comes from a button and from the line of all years. */
+async function years(phone) {
+    const now = `const at = name => document.querySelector('.lunara-frames-' + name); return { year: at('year-line').getAttribute('aria-valuenow'), strip: at('strips canvas').getAttribute('aria-valuenow'), film: at('cap b').textContent, path: location.pathname, title: document.title, page: Math.round(scrollY) };`;
+    await phone.until('the strips', 'return document.querySelector(".lunara-frames-strips.is-ready canvas")');
+    const first = await phone.run(now);
+    const second = await phone.until('the next strip', `const now = (() => { ${now} })(); return now.strip !== arguments[0] && now`, first.strip);
+    phone.say(`the strips open by themselves: ${first.film}, ${second.film}`);
+    await phone.rest(await phone.element('.lunara-frames-strips canvas'));
+    const strips = await phone.run(area, '.lunara-frames-strips canvas'), y = Math.round(strips.top + strips.height / 2);
+    const held = phone.slide({ x: 40, y }, { x: 350, y: y + 6 }, 3);
+    held.catch(() => {});
+    await wait(2200);
+    await phone.picture('strips');
+    await held;
+    const slid = await phone.run(now);
+    if (slid.strip === second.strip) phone.fault('a finger along the strips opens no other one');
+    if (slid.page !== second.page && slid.page > 4) phone.say(`the page stands at ${slid.page}`);
+
+    const wide = await phone.run('const node = document.querySelector(".lunara-frames-strips canvas"), n = node.getAttribute("aria-valuenow") - 1, count = node.getAttribute("aria-valuemax"); return count > 1 ? n / (count - 1) : .5');
+    await phone.touch({ x: Math.round(strips.left + strips.width * (.38 + .24 * wide)), y });
+    const film = await overPage(phone, 'a tap on the open strip');
+    if (film.film !== slid.film) phone.fault(`the open strip shows ${slid.film}, and a tap on it opens ${film.film}`);
+    const place = await phone.run('return scrollY');
+    await phone.tap('.lunara-frames-view [aria-label="Close"]');
+    await closed(phone, place);
+
+    const other = async (what, year) => {
+        const came = await phone.until(what, `const now = (() => { ${now} })(); return now.path === '/review-year/' + now.year + '/' && now.title.includes(now.year) && (arguments[0] ? now.year === arguments[0] : now.year !== arguments[1]) && now`, year, slid.year);
+        await wait(1800);
+        phone.say(`${what}: ${JSON.stringify(came)}`);
+        const late = await phone.run(waits);
+        if (late) phone.fault(`${late} pictures of ${came.year} are not there`);
+        return came;
+    };
+    await phone.tap('[aria-label="The next year"]');
+    await other('a tap on the next year', String(Number(slid.year) + 1));
+    await phone.picture('next-year');
+    await phone.rest(await phone.element('.lunara-frames-year-line'));
+    const line = await phone.run(area, '.lunara-frames-year-line'), middle = Math.round(line.top + line.height / 2);
+    const along = phone.slide({ x: Math.round(line.left + line.width - 8), y: middle }, { x: Math.round(line.left + line.width * 0.4), y: middle + 4 }, 3);
+    along.catch(() => {});
+    await wait(2200);
+    await phone.picture('line');
+    await along;
+    await other('a finger on the line of all years', '');
+    await phone.picture('other-year');
+}
+
+/** The Oscar facts: the links, a finger and a picture further down bring another fact. */
+async function facts(phone) {
+    const now = `const at = name => document.querySelector('.lunara-frames-fact-' + name); return { count: at('count').textContent, text: at('text').textContent.replace(/\\s+/g, ' ').trim().slice(0, 90), path: location.pathname, page: Math.round(scrollY), foot: Math.round(at('foot').getBoundingClientRect().bottom), glass: innerHeight };`;
+    const next = async (what, last) => {
+        const came = await phone.until(what, `const now = (() => { ${now} })(); return now.count !== arguments[0] && now`, last.count);
+        await wait(1500);
+        phone.say(`${what}: ${JSON.stringify(came)}`);
+        const late = await phone.run(waits);
+        if (late) phone.fault(`${late} pictures are not there after ${what}`);
+        return came;
+    };
+    await phone.until('the deck', 'return document.querySelector(".lunara-frames-cells")');
+    let fact = await phone.run(now);
+    await phone.tap('.lunara-frames-fact-foot [rel="next"]');
+    fact = await next('a tap on the next fact', fact);
+    await phone.picture('next');
+    await phone.run('scrollTo({ top: 0, behavior: "instant" })');
+    await phone.slide({ x: 330, y: 220 }, { x: 70, y: 226 }, 0);
+    fact = await next('a finger to the left', fact);
+    await phone.picture('finger');
+    await phone.slide({ x: 200, y: 560 }, { x: 205, y: 200 }, 0);
+    await wait(1500);
+    const down = await phone.run(now);
+    if (down.count !== fact.count || down.page < 100) phone.fault(`a finger that goes up moves the page by ${down.page}, at ${down.count}`);
+    await phone.run('document.querySelector(".lunara-frames-fact-index").scrollIntoView({ block: "start", behavior: "instant" })');
+    await wait(1800);
+    const late = await phone.run(waits);
+    if (late) phone.fault(`${late} pictures of the facts are not there`);
+    await phone.picture('all');
+    const card = await phone.run('return Array.from(document.querySelectorAll(".lunara-frames-fact-card")).find(node => node.getBoundingClientRect().top > innerHeight * 0.3)');
+    await phone.touch(await phone.rest(card));
+    fact = await next('a tap on a picture', fact);
+    await phone.until('the fact at the top of the page', 'return scrollY < 4');
+    await phone.picture('from-below');
+}
+
+/** A search that finds nothing: the nearest film, and a visitor who types another word with the keyboard of the phone. */
+async function nearest(phone) {
+    const now = `const at = name => { const node = document.querySelector('.lunara-frames-ask-' + name); return node && node.checkVisibility() ? node.textContent.replace(/\\s+/g, ' ').trim() : ''; };
+        return { say: at('say'), film: at('words h2'), name: at('name'), field: document.querySelector('#lunara-frames-field').value };`;
+    const film = await phone.until('the nearest film', `const now = (() => { ${now} })(); return now.film && now`);
+    phone.say(JSON.stringify(film));
+    await wait(1200);
+    await phone.picture('film');
+    await phone.tap('.lunara-frames-ask-clear');
+    await phone.until('an empty field', 'return document.querySelector("#lunara-frames-field").value === ""');
+    await write(phone, '#lunara-frames-field', 'fargi');
+    const typed = await phone.until('the film for "fargi"', `const now = (() => { ${now} })(); return /fargi/i.test(now.say) && now.film && now`);
+    await wait(1800);
+    const room = await phone.run('const page = document.documentElement.getBoundingClientRect(), eye = visualViewport, box = document.querySelector(".lunara-frames-ask-stage").getBoundingClientRect(), field = document.querySelector("#lunara-frames-field").getBoundingClientRect(); return { field: Math.round(field.top - page.top - eye.pageTop), still: Math.round(box.top - page.top - eye.pageTop), free: Math.round(eye.height) }');
+    phone.say(`${JSON.stringify(typed)}, above the keyboard: ${JSON.stringify(room)}`);
+    if (room.free - room.still < 120) phone.fault('the keyboard covers the film');
+    await phone.picture('keyboard');
+}
+
 const tours = {
+    '/author/lunarafilm/': critic,
+    '/review-year/2025/': years,
+    '/oscar-facts/': facts,
+    '/search/?q=opennheimer': nearest,
     '/oscars/ceremony/98/': ceremony,
     '/journal/': headlines,
     '/': headlines,
@@ -509,6 +732,12 @@ const tours = {
         await wait(700);
         if (await phone.run(closed) !== before - 1) phone.fault('a tap does not open a section');
         else phone.say('a tap opens a section');
+        const fact = 'return document.querySelector(".lunara-frames-day-text").textContent';
+        const today = await phone.run(fact);
+        await phone.tap('.lunara-frames-day button');
+        phone.say('another fact: ' + await phone.until('another fact', `const now = (() => { ${fact} })().replace(/\\s+/g, ' ').trim(); return now !== arguments[0].replace(/\\s+/g, ' ').trim() && now`, today));
+        await wait(1500);
+        await phone.picture('fact');
         // The small race plays when it comes into view, and its link has to work at that moment.
         const link = await phone.element('a[data-llv-open][href*="/oscars/race/"]');
         await phone.touch(await phone.rest(link));
@@ -543,7 +772,7 @@ async function visit(device, server, paths) {
         report.push(page);
         try {
             const visitor = String(Date.now());
-            await device.show(`${server.url}${route}?v=${visitor}`);
+            await device.show(`${server.url}${route}${route.includes('?') ? '&' : '?'}v=${visitor}`);
             let ready = false;
             for (let turn = 0; turn < 5 && !ready; turn++) ready = await phone.until(route, 'return document.readyState === "complete" && location.search.includes(arguments[0])', visitor).catch(() => false);
             if (!ready) throw new Error('The page did not load in one minute.');
