@@ -319,8 +319,9 @@ const parts = {
                     await new Promise(done => requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(done))));
                     const from = box.getBoundingClientRect();
                     box.querySelectorAll('.lunara-frames-sheet:not(.is-out) > *').forEach(part => {
-                        const area = part.getBoundingClientRect(), star = part.querySelector('[role="img"]');
-                        all.set(part.style.transform, { film: part.getAttribute('href'), name: part.matches('.lunara-frames-chapter') ? star ? star.getAttribute('aria-label') : part.querySelector('h2').textContent : '', x: area.left - from.left, y: area.top - from.top, w: area.width, h: area.height });
+                        const area = part.getBoundingClientRect(), star = part.querySelector('[role="img"]'), title = part.querySelector('.lunara-frames-tile-words b');
+                        if (title) title.textContent = 'Star Wars: The Mandalorian and Grogu'; // One of the longest titles
+                        all.set(part.style.transform, { film: part.getAttribute('href'), name: part.matches('.lunara-frames-chapter') ? star ? star.getAttribute('aria-label') : part.querySelector('h2').textContent : '', x: area.left - from.left, y: area.top - from.top, w: area.width, h: area.height, words: title ? title.parentElement.offsetHeight / area.height : 0 });
                     });
                 }
                 return { wide: box.clientWidth, tall: box.clientHeight, parts: [...all.values()].sort((a, b) => a.y - b.y || a.x - b.x) };
@@ -333,6 +334,7 @@ const parts = {
             const full = wall.parts.reduce((sum, { w, h }) => sum + w * h, 0) / (wall.wide * wall.tall);
             yes(Math.abs(full - 1) < .0005, `${where} is ${(full * 100).toFixed(2)}% full`);
             same(tiles.filter(({ w, h }) => Math.abs(w / h - 16 / 9) > .06).map(tile => tile.film), [], `${where}: each still is 16:9`);
+            if (width > 999) same(tiles.filter(({ words }) => words > .72).map(({ w, words }) => `${Math.round(words * 100)}% of ${Math.round(w)}px`), [], `${where}: a long title leaves room for its still under the mouse`);
             if (kind === 'score') yes(tiles.find(tile => film('url', tile.film).score === 5).w > tiles.find(tile => film('url', tile.film).score === 1).w * (width < 700 ? 1 : 1.5), `${where}: a better film has a larger still`);
             await done();
         });
