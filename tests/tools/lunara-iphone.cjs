@@ -370,6 +370,11 @@ async function race(phone) {
         if (!here.picture || here.empty) phone.fault(`${here.year} comes with ${here.empty} empty faces${here.picture ? '' : ', and without its scene'}`);
         await phone.picture('plays-' + turn);
     }
+    // 7 years play, and then the page rests. A slow Mac can need longer than that for its pictures.
+    if (!/^Pause/.test((await phone.run(now)).word)) {
+        await phone.tap('[data-llv-play]');
+        await phone.until('years that play again', `const now = (() => { ${now} })(); return /^Pause/.test(now.word)`);
+    }
     await phone.touch(middle(first.screen));
     await phone.until('a stage that stands still', `const now = (() => { ${now} })(); return /^Play/.test(now.word) && !now.whole`);
     let here = await rests('a tap on the stage', undefined, first.page);
