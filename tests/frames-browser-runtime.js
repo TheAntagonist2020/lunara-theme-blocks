@@ -822,6 +822,7 @@ const parts = {
                 if (luck) yes(best.includes(is.film) && is.mean === (words ? 'A five-star film instead' : 'A five-star film'), `${where} brings a five-star film: ${JSON.stringify(is)}`);
                 else same(is, { ...none, ...must }, where);
                 same(await look(page), [], where);
+                if (is.note) same(await page.locator('.lunara-frames-ask-note span').evaluate(node => { const words = document.createRange(); words.selectNodeContents(node); return words.getClientRects().length; }), 1, `${where}: the nominations and the wins stay on one line`);
                 same([await field.evaluate(node => node.defaultValue), await clear.isVisible(), await page.locator('#x').count()], [words, words !== '', 0], `${where}: the field keeps the words, and has a button to empty it`);
                 if (!is.strips) yes((await discs(page, await cuts(page, '.lunara-frames-ask-one'))).every(count => count > 25) || (await box(page, '.lunara-frames-ask-one .lunara-frames-scene')).y + 60 > height, `${where}: the main point is in view`);
                 if (await page.locator('.lunara-frames-ask-one .is-whole').isVisible()) {

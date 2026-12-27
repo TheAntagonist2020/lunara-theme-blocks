@@ -1075,6 +1075,11 @@ html.lunara-frames-is-open {
 	margin-top: 8px;
 }
 
+/* "10 Oscar nominations, 7 wins." goes to the next line as a whole, so that no line holds only its last word. */
+.lunara-frames-ask-note span {
+	display: inline-block;
+}
+
 .lunara-frames-ask-words .lunara-frames-stars {
 	display: flex;
 	gap: 3px;

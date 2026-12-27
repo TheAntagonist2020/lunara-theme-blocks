@@ -153,7 +153,9 @@
                 parts.push(make('p', 'ask-take', film.take), F.stars(film.score));
                 foot.append(F.link('Read the review', film.url, 'button'));
             } else {
-                parts.push(make('p', 'ask-take', String(film.year)), make('p', 'ask-note', 'No review yet. ' + F.count(film.noms, 'Oscar nomination', 'Oscar nominations') + (film.wins ? ', ' + F.count(film.wins, 'win', 'wins') : '') + '.'));
+                const note = make('p', 'ask-note', 'No review yet. ');
+                note.append(make('span', '', F.count(film.noms, 'Oscar nomination', 'Oscar nominations') + (film.wins ? ', ' + F.count(film.wins, 'win', 'wins') : '') + '.'));
+                parts.push(make('p', 'ask-take', String(film.year)), note);
                 foot.append(F.link('See its Oscar page', '/oscars/title/' + film.tt + '/', 'button'));
             }
             if (kind === 'lost' || kind === 'none') {
