@@ -913,9 +913,11 @@ async function visit(device, server, paths) {
         });
     }
     await device.order('side');
+    level = false; // The bar of Safari has another height now.
     for (const route of paths.slice(0, 2)) {
         await look(route, async phone => {
             await phone.picture('side');
+            if (!level) { await phone.level(); level = true; }
             await rival(phone, 'side-rival');
         });
     }
