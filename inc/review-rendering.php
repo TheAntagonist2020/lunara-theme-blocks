@@ -1837,6 +1837,9 @@ if ( ! function_exists( 'lunara_get_review_card_image_data' ) ) {
                 if ( ! empty( $remote['html'] ) && function_exists( 'lunara_apply_post_image_framing' ) ) {
                     $remote['html'] = lunara_apply_post_image_framing( (string) $remote['html'], $post_id, 'card', 0 );
                 }
+                if ( $is_priority_image ) {
+                    $remote['html'] = lunara_first_view_picture( $remote['html'] );
+                }
                 return $remote;
             }
         }
@@ -1852,7 +1855,7 @@ if ( ! function_exists( 'lunara_get_review_card_image_data' ) ) {
 
         return array(
             'url'       => (string) $url,
-            'html'      => (string) $html,
+            'html'      => $is_priority_image ? lunara_first_view_picture( $html ) : (string) $html,
             'has_image' => '' !== $html || '' !== $url,
         );
     }

@@ -58,7 +58,7 @@ function get_post_meta( $post_id, $key ) {
         return 'tt1234567';
     }
     if ( '_lunara_review_card_image' === $key ) {
-        return 'https://image.tmdb.org/t/p/original/runtime-review.jpg';
+        return 905 === $post_id ? 'https://i0.wp.com/lunarafilm.com/wp-content/uploads/2026/03/tt0405094-poster.jpg?fit=1200%2C1800' : 'https://image.tmdb.org/t/p/original/runtime-review.jpg';
     }
     if ( '_lunara_pull_quote' === $key ) {
         return 'A precise runtime argument for the feature card.';
@@ -94,7 +94,7 @@ function add_query_arg( $args, $url ) {
     parse_str( $parts[1] ?? '', $query );
     return $parts[0] . '?' . http_build_query( array_merge( $query, $args ) );
 }
-foreach ( array( 'lunara_image_cdn_source', 'lunara_image_cdn_width_url', 'lunara_image_source_size_from_url', 'lunara_image_upload_size', 'lunara_image_cdn_width_srcset', 'lunara_image_sizes_for' ) as $name ) {
+foreach ( array( 'lunara_image_cdn_source', 'lunara_image_cdn_width_url', 'lunara_image_source_size_from_url', 'lunara_image_upload_size', 'lunara_image_cdn_width_srcset', 'lunara_image_sizes_for', 'lunara_first_view_picture' ) as $name ) {
     preg_match( '/^ {4}function ' . $name . '\(.*?^ {4}}$/ms', file_get_contents( dirname( __DIR__ ) . '/inc/setup.php' ), $match );
     eval( $match[0] );
 }
@@ -185,6 +185,12 @@ foreach ( $copies as list( $file, $width ) ) {
     lunara_test_assert( ! isset( $asks['fit'] ) && (int) $width === (int) $asks['w'], 'A copy is as wide as it says: ' . $file . ' ' . $width );
 }
 lunara_test_assert( 1 === preg_match( '# src="[^"]*[;&]w=500"#', $upload['html'] ), 'A browser that knows no copies gets the one of 500 pixels.' );
+
+// The poster that opens a list comes from the server of the page. A phone must connect to i0.wp.com first.
+foreach ( array( 'eager' => 0, 'lazy' => 7 ) as $loading => $elsewhere ) {
+    $lead = lunara_get_review_card_image_data( 905, 'large', array( 'class' => 'lunara-review-feature-image', 'loading' => $loading ) );
+    lunara_test_assert( $elsewhere === substr_count( $lead['html'], 'i0.wp.com' ) && 7 === substr_count( $lead['html'], 'lunarafilm.com/wp-content/uploads/' ), "A poster with loading={$loading}: " . $lead['html'] );
+}
 
 $feature_html = lunara_render_review_feature_card(
     901,

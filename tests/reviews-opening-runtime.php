@@ -25,7 +25,7 @@ if ( ! function_exists( 'has_excerpt' ) ) { function has_excerpt( $id ) { return
 if ( ! function_exists( 'get_post_field' ) ) { function get_post_field( $key, $id ) { return 'A close reading of the film and the details that stay with us.'; } }
 if ( ! function_exists( 'wp_get_theme' ) ) { function wp_get_theme() { return new class { public function get( $key ) { preg_match( '/^Version:\s*(.+)$/m', file_get_contents( dirname( __DIR__ ) . '/style.css' ), $match ); return trim( $match[1] ); } }; } }
 
-foreach ( array( 'lunara_image_cdn_source', 'lunara_image_cdn_width_url', 'lunara_image_source_size_from_url', 'lunara_image_upload_size', 'lunara_image_cdn_width_srcset', 'lunara_image_sizes_for' ) as $name ) {
+foreach ( array( 'lunara_image_cdn_source', 'lunara_image_cdn_width_url', 'lunara_image_source_size_from_url', 'lunara_image_upload_size', 'lunara_image_cdn_width_srcset', 'lunara_image_sizes_for', 'lunara_first_view_picture' ) as $name ) {
 	preg_match( '/^ {4}function ' . $name . '\(.*?^ {4}}$/ms', file_get_contents( dirname( __DIR__ ) . '/inc/setup.php' ), $match );
 	eval( $match[0] );
 }
