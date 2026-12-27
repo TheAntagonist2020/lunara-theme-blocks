@@ -21,26 +21,31 @@ if ( ! defined( 'ABSPATH' ) ) {
 return array(
 	// The scale of the scores. Its words lie on the left third of a picture, and a small phone shows only the upper part: here the subject stands at the left, or low.
 	'pRMe2ZnH6ifrlJzity0lWyIGI3c'                       => array( .44, .72 ), // 28 Years Later.
+	'g0xaEzy1UZTq4YJHP5QpTW3l3Sq'                       => array( .5, .66 ),  // All Quiet on the Western Front.
+	'gxNVpK5veZERXc0t8HIlHv7Iteu'                       => array( .42, .48 ), // The Apartment.
 	'backrooms-backdrop'                                => array( .28, .42 ), // Backrooms.
 	'mjVIlewPMlmTR6PCggsasmaMcac'                       => array( .35, .4 ),  // Black Panther.
 	'fCuVVVoU3vU3ereCCwfvQgRGaqN'                       => array( .38, .35 ), // Blue Moon.
 	'kEaTBHjzpI86pJyzqPgMA1zdNN1'                       => array( .25, .4 ),  // Captain America: The Winter Soldier.
+	'8nFVTRLFHuAojivUuAIGIXanASx'                       => array( .41, .52 ), // Clayface.
 	'lJiJ1bhcsNwVXdJb0yNJj6eRCBp'                       => array( .5, .62 ),  // Conclave.
+	'iBO0plSXxdLNsND9HSjoTIWrXXp'                       => array( .43, .38 ), // The Drama.
 	'A3SFGbU7HVnqn176Fg3PDYgj9c6'                       => array( .33, .42 ), // Dunkirk.
-	'8ZU8SjPaxTKWBedU9oCohrLc3CF'                       => array( .62, .8 ),  // F1.
+	'bS4xMbASLGh8LdhtWWhHYT3SFLU'                       => array( .55, .72 ), // F1.
 	'GOwNU7Z9G3ORjNxdZnURfuIGS6'                        => array( .42, .72 ), // The Florida Project.
 	'pu6twJJq87vzYvtu0OftcN0AkNU'                       => array( .42, .38 ), // Godzilla Minus One.
+	'oxUx25drnvvxT7UpoihxYWCUlxW'                       => array( .45, .4 ),  // Guardians of the Galaxy.
 	'4F9vrCLgqyzPA0WzE0sCbEtbAcF'                       => array( .58, .72 ), // A History of Violence.
 	'7U8EvrqZDPxafnucxWAttMaFYbc'                       => array( .48, .58 ), // Inside Out 2.
 	'tCWHYJQi70r6W9dxXfT6n8wV6Ib'                       => array( .68, .68 ), // It Was Just an Accident.
 	'nogFh7eQFbBm0wTr9bb6YlnNoiI'                       => array( .28, .42 ), // Miami Vice.
 	'ckVlt79HSfP8rKSAaJ2NRokfhlz'                       => array( .36, .55 ), // Michael Clayton.
 	'3EJ7lQ9VOnvFLv2KrJOtlGA3uzT'                       => array( .42, .66 ), // Miller’s Crossing.
-	'vb8ynrTs7xp7gaEIplf0zcjJZeh'                       => array( .4, .33 ),  // Misty Green.
 	'kvT8CNRX6kFl7pIW7AEp4UTJE2k'                       => array( .47, .68 ), // Phantom Thread.
+	'kFLNpc0Ua5ajE10FUDrJgpASBoQ'                       => array( .5, .66 ),  // Return to Silent Hill.
 	'f9SoRyh5M7Scjy5LS2dG8Jc6ZK6'                       => array( .44, .62 ), // Sentimental Value.
 	'gccL2a4QTFX0ILQJDtoph7dOWI2'                       => array( .38, .6 ),  // A Simple Plan.
-	'l7YISsScUdvsyHoLlM7x4PIqbiA'                       => array( .3, .35 ),  // Spider-Man 2.
+	'2Hi0jLOzDHMek1uZH3SgsLDfjEh'                       => array( .38, .28 ), // Spider-Man: No Way Home.
 	'oZIXTk9bLk2TzuVddJzl8kKGgeJ'                       => array( .7, .78 ),  // The Super Mario Galaxy Movie.
 	'likwkrUBFaCe5TXsL0kwAjnhwZv'                       => array( .52, .72 ), // Superman.
 	'zyHVjaLxEMv8IJ7Wq1K34nunFXH'                       => array( .4, .42 ),  // Teenage Sex and Death at Camp Miasma.
