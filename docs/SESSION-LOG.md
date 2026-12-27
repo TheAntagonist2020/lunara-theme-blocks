@@ -25,6 +25,18 @@ there; `AGENTS.md` is the single canonical copy.)
 
 ---
 
+## 2026-12-27 — The site asks TMDB for all stills of every Oscar film (Oscars Ledger 2.16.1)
+
+- **Shipped:** Oscars Ledger 2.16.1 (`lunara-plugin-oscars-ledger` #100). No change of the Theme, and no page looks different.
+  - Why: a scene on Lunara has to be a frame of the film. Dalton: "way too many of them are either posters or publicity stills that aren't in the movie". TMDB lists the frames of a film behind its posters and its photos from the set. The site had asked for 1,984 films and people only, and had kept the first 24 or 60 stills of each.
+  - `data/picture-choices.txt` names 4,234 more films: every other film of the Oscars, the films whose page shows poster art or a posed portrait today, and 3 films for the Oscar facts. The site keeps up to 120 stills of a film, and it asked again for the 878 films whose list had ended after 24 or 60.
+  - It asks 10 questions at the same time, 25 seconds in each minute. `/wp-json/lunara-ledger/v1/pictures?part=N` gives the answers in 63 parts of 100 lines.
+- **Live:** Dalton approved it at 14:17 UTC on a decision card. Live since 14:26 UTC (run 344061, main 9d341b7). Back: Oscars Ledger 2.16.0 = e458e25.
+- **Tested:** CI was green on the head of #100, after one new start of a job. The test "The Race brings no link into view while it plays" had failed there: its clock also runs in real time, so a slow machine ends the small race before the test looks. After the release: the route answers, Home and `/oscars/` answer, and the error log of PHP shows no entry since the release. All 6,218 answers were there at 14:38 UTC, with 138,997 stills. 13 lines have no answer, because TMDB does not find these films by name and year.
+- **Holding:** The scenes for the reviews (#432, `lunara-plugin-core` #58, `lunara-plugin-oscars-ledger` #98) and for 308 more films (`lunara-plugin-oscars-ledger` #99) do not go live yet. Each picture is looked at again, and photos from the set give way to frames of the film.
+- **Next:** After this check Dalton gets a new question for both releases. The clock of that test stands still in the next release of the Oscars Ledger. When all sessions have what they need, a small release removes the list, the import and the route.
+- **Found, not fixed:** The 283 stills that Dalton approved on 2026-12-26, the 4,458 stills of the import and about 120 pictures of the Journal can hold photos from the set too. The Journal article 104219 shows the painting of a poster.
+
 ## 2026-12-27 — The byline page shows its reviews again (Theme 5.18.1)
 
 - **Shipped:** Theme 5.18.1 (#430).
