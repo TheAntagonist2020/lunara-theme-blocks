@@ -299,7 +299,7 @@ $is = static function ( ...$page ) {
 	frames_visit( ...$page );
 	return array( lunara_frames_page(), basename( lunara_frames_template( '/old/index.php' ) ) );
 };
-same( array( $is( 'author', 1 ), $is( 'year', 2025 ), $is( 'category', 'A' ), $is( 'tag', 'A' ), $is( 'date', 'May' ), $is( 'facts' ), $is( 'fact', 31361 ), $is( 'kind', 'Firsts' ) ), array( array( 'byline', 'frames.php' ), array( 'years', 'frames.php' ), array( 'archive', 'frames.php' ), array( 'archive', 'frames.php' ), array( 'archive', 'frames.php' ), array( 'facts', 'frames.php' ), array( 'facts', 'frames.php' ), array( 'facts', 'frames.php' ) ), 'A byline, a year, a category, a tag, a date and the Oscar facts' );
+same( array( $is( 'author', 1 ), $is( 'year', 2025 ), $is( 'category', 'A' ), $is( 'tag', 'A' ), $is( 'date', 'May' ), $is( 'facts' ), $is( 'fact', 31361 ), $is( 'kind', 'Firsts' ) ), array( array( 'byline', 'stills.php' ), array( 'years', 'stills.php' ), array( 'archive', 'stills.php' ), array( 'archive', 'stills.php' ), array( 'archive', 'stills.php' ), array( 'facts', 'stills.php' ), array( 'facts', 'stills.php' ), array( 'facts', 'stills.php' ) ), 'A byline, a year, a category, a tag, a date and the Oscar facts' );
 same( array( $is( 'home' ), $is( 'page', 'about' ), $is( 'page', 'oscars' ), $is( 'author', 1, array( 'feed' => true ) ), $is( 'fact', 31361, array( 'embed' => true ) ) ), array( array( '', 'index.php' ), array( '', 'index.php' ), array( 'day', 'index.php' ), array( '', 'index.php' ), array( '', 'index.php' ) ), 'The Oscars page keeps its template, and a feed is a feed' );
 same( $is( 'fact', 101 ), array( '', 'index.php' ), 'A fact that is newer than the last build has its old page' );
 $GLOBALS['site']['options'][ LUNARA_FRAMES_OPTION ] = array();

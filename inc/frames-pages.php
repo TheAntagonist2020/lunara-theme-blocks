@@ -1,7 +1,7 @@
 <?php
 /**
  * The pages that show films as stills: the byline, the years, the categories, tags and dates, and a search that
- * finds nothing. inc/oscar-facts.php has the pages of the Oscar facts. The template is frames.php.
+ * finds nothing. inc/oscar-facts.php has the pages of the Oscar facts. The template is stills.php.
  *
  * Each page prints its words, its first still and all its links, so it says the same without JavaScript. The
  * scripts add the movement, from the lists that inc/frames.php wrote:
@@ -412,7 +412,7 @@ function lunara_render_frames_archive( $title ) {
 	$strips  = count( $stills ) > 3;
 	$pages   = (int) ( $GLOBALS['wp_query']->max_num_pages ?? 1 );
 	if ( $strips ) {
-		lunara_frames_scripts( array( 'frames', 'years' ) );
+		lunara_frames_scripts( array( 'lunara-frames.js', 'lunara-years.js' ) );
 	}
 
 	ob_start();
@@ -577,7 +577,7 @@ function lunara_render_frames_search( $words, $near = '', $results = array() ) {
 		<?php echo lunara_frames_doors( array( 'journal', 'reviews', 'oscars' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped there. ?>
 	</div>
 	<?php
-	lunara_frames_scripts( array( 'frames', 'frames-wall', 'years', 'search-near' ) );
+	lunara_frames_scripts( array( 'lunara-frames.js', 'lunara-frames-wall.js', 'lunara-years.js', 'lunara-search-near.js' ) );
 	return (string) ob_get_clean();
 }
 
@@ -601,13 +601,13 @@ function lunara_frames_page() {
 }
 
 /**
- * The page is printed by frames.php. Without the files of inc/frames.php the old templates print it.
+ * The page is printed by stills.php. Without the files of inc/frames.php the old templates print it.
  *
  * @param string $template Path of a template.
  * @return string
  */
 function lunara_frames_template( $template ) {
-	return in_array( lunara_frames_page(), array( 'byline', 'years', 'archive', 'facts' ), true ) ? get_theme_file_path( 'frames.php' ) : $template;
+	return in_array( lunara_frames_page(), array( 'byline', 'years', 'archive', 'facts' ), true ) ? get_theme_file_path( 'stills.php' ) : $template;
 }
 add_filter( 'template_include', 'lunara_frames_template', 20 );
 
@@ -664,18 +664,20 @@ function lunara_frames_head() {
 add_action( 'wp_head', 'lunara_frames_head', 1011 );
 
 /**
- * Ask for scripts by the end of their names.
+ * Ask for scripts. Each one waits for the one before it.
  *
- * @param string[] $names Without `lunara-` and `.js`.
+ * @param string[] $files Names of files in assets/js/. They stand in full in the code: the build of the small CSS
+ *                        files reads them there (tests/tools/route-css-words.cjs).
  */
-function lunara_frames_scripts( $names ) {
+function lunara_frames_scripts( $files ) {
 	$needs = array( 'lunara-page-lifecycle' );
-	foreach ( $names as $name ) {
-		$script = lunara_resolve_theme_asset( 'assets/js/lunara-' . $name . '.js' );
+	foreach ( $files as $file ) {
+		$script = lunara_resolve_theme_asset( 'assets/js/' . $file );
+		$name   = basename( $file, '.js' );
 		if ( ! empty( $script['uri'] ) ) {
-			wp_enqueue_script( 'lunara-' . $name, $script['uri'], $needs, lunara_theme_asset_version( $script['path'] ), true );
-			wp_script_add_data( 'lunara-' . $name, 'strategy', 'defer' );
-			$needs = array( 'lunara-' . $name );
+			wp_enqueue_script( $name, $script['uri'], $needs, lunara_theme_asset_version( $script['path'] ), true );
+			wp_script_add_data( $name, 'strategy', 'defer' );
+			$needs = array( $name );
 		}
 	}
 }
@@ -683,10 +685,10 @@ function lunara_frames_scripts( $names ) {
 /** The scripts of a page. A search and an archive ask for theirs when they print. */
 function lunara_frames_assets() {
 	$scripts = array(
-		'byline' => is_paged() ? array() : array( 'frames', 'frames-wall', 'byline' ),
-		'years'  => array( 'frames', 'frames-wall', 'years' ),
-		'facts'  => array( 'frames', 'facts' ),
-		'day'    => array( 'frames', 'facts' ),
+		'byline' => is_paged() ? array() : array( 'lunara-frames.js', 'lunara-frames-wall.js', 'lunara-byline.js' ),
+		'years'  => array( 'lunara-frames.js', 'lunara-frames-wall.js', 'lunara-years.js' ),
+		'facts'  => array( 'lunara-frames.js', 'lunara-facts.js' ),
+		'day'    => array( 'lunara-frames.js', 'lunara-facts.js' ),
 	);
 	lunara_frames_scripts( $scripts[ lunara_frames_page() ] ?? array() );
 }

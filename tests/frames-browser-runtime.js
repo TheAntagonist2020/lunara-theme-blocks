@@ -22,10 +22,8 @@ const films = data('films').filter(film => film.still), facts = data('facts'), m
 const film = (key, value) => films.find(one => one[key] === value);
 
 const css = (...files) => files.map(file => read(`assets/css/${file}.css`)).join('\n');
-const styles = {
-    utility: css('lunara-block-canvas', 'lunara-base', 'generated/style-utility', 'lunara-granular-tokens', 'lunara-shell-non-portal', 'generated/guardrails-utility', 'lunara-editorial-cinema'),
-    oscars: css('generated/style-oscars', 'lunara-granular-tokens', 'lunara-shell', 'lunara-oscars-portal', 'generated/guardrails-oscars', 'lunara-editorial-cinema')
-};
+// The small files that each type of page loads on the live site (inc/css-delivery.php), in their order.
+const styles = Object.fromEntries(['frames', 'pages', 'oscars'].map(type => [type, css(`generated/page-${type}-core`, 'lunara-granular-tokens', `generated/page-${type}-shell`, ...(type === 'oscars' ? ['lunara-oscars-portal'] : []), `generated/page-${type}-late`)]));
 // The settings of the live site, and its header: on a computer it stays, on a phone it goes with the page.
 // A bar at the side takes no room on a phone.
 const phone = '::-webkit-scrollbar{display:none}';
@@ -70,7 +68,7 @@ async function open(address, { width = 1440, height = 900, touch = width < 900, 
         const { class: kind, head, html, scripts } = made.pages[url.pathname + url.search] || { class: 'wp-singular', head: '', html: '<h1>Another page</h1>', scripts: [] }, oscars = kind.includes('lunara-oscars');
         return route.fulfill({
             contentType: 'text/html; charset=utf-8',
-            body: `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${title(url.pathname)}</title><style>${around}${styles[oscars ? 'oscars' : 'utility']}html{font-size:${letters}%}${touch ? phone : ''}</style>${head}</head>
+            body: `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${title(url.pathname)}</title><style>${around}${styles[oscars ? 'oscars' : /search/.test(kind) ? 'pages' : 'frames']}html{font-size:${letters}%}${touch ? phone : ''}</style>${head}</head>
                 <body class="${kind} lunara-header-takeover lunara-has-granular-tokens"><header class="lunara-header"></header><div id="main-container"><main id="main" class="site-main${oscars ? ' lunara-oscars-portal' : ''}">${oscars ? '<section class="around" style="height:500px"></section>' : ''}${html}${oscars ? '<section class="around" id="after">More</section>' : ''}</main></div><footer class="lunara-site-footer around">Lunara Film</footer>
                 ${scripts.length && !early ? ['page-lifecycle', ...scripts].map(script => `<script>${read(`assets/js/lunara-${script}.js`)}</script>`).join('') : ''}</body></html>`
         });

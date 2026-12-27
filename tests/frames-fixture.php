@@ -441,9 +441,9 @@ function frames_print( callable $print ): string {
 	return (string) ob_get_clean();
 }
 
-/** @return string The page that frames.php prints. */
+/** @return string The page that stills.php prints. */
 function frames_page(): string {
-	return frames_print( static function () { require dirname( __DIR__ ) . '/frames.php'; } );
+	return frames_print( static function () { require dirname( __DIR__ ) . '/stills.php'; } );
 }
 
 if ( '--pages' === ( $argv[1] ?? '' ) && realpath( $argv[0] ) === __FILE__ ) {
