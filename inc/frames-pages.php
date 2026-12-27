@@ -254,6 +254,7 @@ function lunara_render_frames_byline( $author_id ) {
 			<?php if ( $city ) : ?>
 				<div class="lunara-frames-city">
 					<div class="lunara-frames-sky"><?php echo lunara_frames_face( array( $first ), '(max-width: 700px) 180vw, 116vw', $first['film'] . ', ' . $first['year'] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped there. ?></div>
+					<div class="lunara-frames-signs"></div>
 					<?php echo lunara_frames_sight( $first, 'sight' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped there. ?>
 				</div>
 				<div class="lunara-frames-ways" role="group" aria-label="<?php esc_attr_e( 'Order of the films', 'lunara-film' ); ?>">
@@ -297,23 +298,20 @@ function lunara_frames_tours( $films ) {
  * @return string
  */
 function lunara_render_frames_year( $term ) {
-	$films = array_map( 'lunara_frames_film', lunara_get_loop_posts() );
-	usort( $films, static function ( $one, $two ) { return ( $one['o'] ?? 9999 ) <=> ( $two['o'] ?? 9999 ); } );
-	$films = array_values( $films );
+	$films = lunara_frames_by_color( array_map( 'lunara_frames_film', lunara_get_loop_posts() ) );
 	$count = count( $films );
 	$years = lunara_frames_all_years();
 	$list  = array_keys( $years );
 	$at    = array_search( (int) $term->slug, $list, true );
-	$best  = lunara_frames_best( $films );
+	$first = lunara_frames_middle( $films );
 	$doors = array();
 	foreach ( false !== $at ? array( $at - 1, $at + 1 ) : array() as $n ) {
 		if ( isset( $list[ $n ] ) ) {
-			$doors[ $list[ $n ] ] = lunara_frames_best( array_filter( lunara_frames_list( 'films' ), static function ( $film ) use ( $list, $n ) { return $list[ $n ] === $film['year']; } ) );
+			$doors[ $list[ $n ] ] = lunara_frames_middle( array_filter( lunara_frames_list( 'films' ), static function ( $film ) use ( $list, $n ) { return $list[ $n ] === $film['year']; } ) );
 		}
 	}
 	/* translators: %s: number of films. */
 	$say   = static function ( $sum ) { return sprintf( _n( '%s film', '%s films', $sum, 'lunara-film' ), number_format_i18n( $sum ) ); };
-	$sizes = '(min-width: 1000px) 70vw, 100vw';
 
 	ob_start();
 	?>
@@ -328,7 +326,7 @@ function lunara_render_frames_year( $term ) {
 					<a href="<?php echo esc_url( $url ); ?>"<?php echo (int) $term->slug === $year ? ' aria-current="page"' : ''; ?>><?php echo esc_html( (string) $year ); ?></a>
 				<?php endforeach; ?>
 			</nav>
-			<?php echo $best ? lunara_frames_strips( $best, $sizes ) : ''; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped there. ?>
+			<?php echo $first ? lunara_frames_strips( $first ) : ''; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped there. ?>
 		</section>
 		<div class="lunara-frames-wall">
 			<?php echo lunara_frames_tiles( $films ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped there. ?>
@@ -352,16 +350,28 @@ function lunara_frames_all_years() {
 	return $years;
 }
 
-/** @return array<string,mixed> The film with the best score that has a still. */
-function lunara_frames_best( $films ) {
-	$films = array_filter( $films, static function ( $film ) { return '' !== $film['still']; } );
-	usort( $films, static function ( $one, $two ) { return $two['score'] <=> $one['score']; } );
-	return $films[0] ?? array();
+/**
+ * The film that stands for others: in the middle of those with the best score. lunara-years.js chooses it the same way.
+ *
+ * @param array<int,array<string,mixed>> $films Films.
+ * @return array<string,mixed> Empty without a still.
+ */
+function lunara_frames_middle( $films ) {
+	$films = lunara_frames_by_color( array_filter( $films, static function ( $film ) { return '' !== $film['still']; } ) );
+	$best  = $films ? max( array_column( $films, 'score' ) ) : 0;
+	$good  = array_values( array_filter( $films, static function ( $film ) use ( $best ) { return (float) $film['score'] === (float) $best; } ) );
+	return $good ? $good[ intdiv( count( $good ), 2 ) ] : array();
+}
+
+/** @return array<int,array<string,mixed>> Films in the order of their colors. */
+function lunara_frames_by_color( $films ) {
+	usort( $films, static function ( $one, $two ) { return ( $one['o'] ?? 9999 ) <=> ( $two['o'] ?? 9999 ); } );
+	return $films;
 }
 
 /** @return string The place of the strips, with the first still and its words. */
-function lunara_frames_strips( $film, $sizes ) {
-	return '<div class="lunara-frames-strips">' . lunara_frames_face( array( $film ), $sizes, $film['film'] ) . '</div>'
+function lunara_frames_strips( $film ) {
+	return '<div class="lunara-frames-strips">' . lunara_frames_face( array( $film ), '100vw', $film['film'] ) . '</div>'
 		. '<div class="lunara-frames-cap-row"><div class="lunara-frames-cap-box">' . lunara_frames_sight( $film, 'cap' ) . '</div></div>';
 }
 
@@ -381,7 +391,7 @@ function lunara_render_frames_archive( $title ) {
 
 	ob_start();
 	?>
-	<div id="primary" class="lunara-frames lunara-frames-archive<?php echo $strips ? ' has-strips' : ''; ?>"<?php echo $strips ? lunara_frames_data( 'archive' ) : ''; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped there. ?>>
+	<div id="primary" class="lunara-frames lunara-frames-archive<?php echo $strips ? ' has-strips' : ''; ?>"<?php echo $strips ? lunara_frames_data( 'archive', array( 'pattern' => lunara_frames_pattern() ) ) : ''; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped there. ?>>
 		<header class="lunara-frames-archive-head">
 			<h1><?php echo esc_html( $title ); ?></h1>
 			<?php if ( $pages > 1 ) : ?>
@@ -389,7 +399,7 @@ function lunara_render_frames_archive( $title ) {
 				<p><?php echo esc_html( sprintf( __( 'Page %1$s of %2$s', 'lunara-film' ), number_format_i18n( max( 1, (int) get_query_var( 'paged' ) ) ), number_format_i18n( $pages ) ) ); ?></p>
 			<?php endif; ?>
 		</header>
-		<?php echo $strips ? lunara_frames_strips( $stills[ intdiv( count( $stills ), 2 ) ], '(min-width: 1000px) 70vw, 100vw' ) : ''; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped there. ?>
+		<?php echo $strips ? lunara_frames_strips( $stills[ intdiv( count( $stills ), 2 ) ] ) : ''; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped there. ?>
 		<?php echo $entries ? lunara_frames_tiles( $entries, ! $strips ) . lunara_frames_pages() : '<p class="lunara-frames-none">' . esc_html__( 'Nothing is here yet.', 'lunara-film' ) . '</p>' . lunara_frames_doors( array( 'journal', 'reviews', 'oscars' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped there. ?>
 	</div>
 	<?php
@@ -564,7 +574,7 @@ function lunara_frames_share_still() {
 		$films = lunara_frames_list( 'films' );
 		$film  = $films[ lunara_frames_tours( $films )['score'][0] ] ?? array();
 	} else {
-		$film = in_array( $page, array( 'years', 'archive' ), true ) ? lunara_frames_best( array_map( 'lunara_frames_entry', lunara_get_loop_posts() ) ) : array();
+		$film = in_array( $page, array( 'years', 'archive' ), true ) ? lunara_frames_middle( array_map( 'lunara_frames_entry', lunara_get_loop_posts() ) ) : array();
 	}
 	return $film ? $film + array( 'alt' => $film['film'] ) : array();
 }
