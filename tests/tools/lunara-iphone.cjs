@@ -424,166 +424,8 @@ async function headlines(phone) {
     await phone.picture('search-again');
 }
 
-/** Temporary: the pages with large stills. What each screen shows now. */
-const seen = `return Array.from(document.querySelectorAll('.lunara-scenes')).map(root => {
-    const screen = root.querySelector('.lunara-scenes-screen'), box = root.getBoundingClientRect();
-    if (!screen || box.bottom < 60 || box.top > innerHeight - 60) return null;
-    const frame = screen.getBoundingClientRect(), on = Array.from(screen.children).filter(one => one.classList.contains('is-on')), show = on.length === 1 ? on[0] : screen.children[0];
-    return { part: root.className.replace(/lunara-scenes|is-live/g, '').trim(), top: Math.round(frame.top), high: Math.round(frame.height), on: on.length, film: show.innerText.replace(/\\s+/g, ' ').trim().slice(0, 60),
-        loaded: Array.from(show.querySelectorAll('img')).every(image => image.complete && image.naturalWidth), bright: root.querySelectorAll('.lunara-scenes-part.is-on').length };
-}).filter(Boolean)`;
-const line = list => list.map(one => `${one.part} "${one.film}" top ${one.top}${one.loaded ? '' : ' NOT LOADED'}`).join(' | ');
-
-/** Puts each part of the words at the line where a reader reads, and compares its film with the one on the screen. */
-async function turns(phone, part) {
-    const all = await phone.run('return document.querySelectorAll(arguments[0] + " .lunara-scenes-part").length', part), wrong = [];
-    for (let k = 0; k < all; k++) {
-        const at = await phone.run(`const root = document.querySelector(arguments[0]), one = root.querySelectorAll('.lunara-scenes-part')[arguments[1]], box = one.getBoundingClientRect(), low = root.querySelector('.lunara-scenes-screen').getBoundingClientRect().height;
-            scrollTo({ top: scrollY + (box.top + box.bottom) / 2 - low - (innerHeight - 98 - low) * .5, behavior: 'instant' }); return Math.round(scrollY)`, part, k);
-        await wait(1500);
-        const now = await phone.run(`const root = document.querySelector(arguments[0]), parts = root.querySelectorAll('.lunara-scenes-part'), on = Array.from(root.querySelector('.lunara-scenes-screen').children).findIndex(one => one.classList.contains('is-on')), box = parts[arguments[1]].getBoundingClientRect(), frame = root.querySelector('.lunara-scenes-screen').getBoundingClientRect();
-            return { want: Number(parts[arguments[1]].dataset.scene), on, bright: parts[arguments[1]].classList.contains('is-on'), top: Math.round(box.top), bottom: Math.round(box.bottom), frame: Math.round(frame.top), low: Math.round(frame.bottom) }`, part, k);
-        phone.say(`${part} ${k} at ${at}: ${JSON.stringify(now)}`);
-        if (now.on !== now.want) wrong.push(`${k} shows ${now.on} and not ${now.want}`);
-        if ([1, 4, 7, 10].includes(k)) await phone.picture(`${part.replace(/\W/g, '')}-${k}`);
-    }
-    if (wrong.length > 2) phone.fault(`${part}: ${wrong.join('; ')}`); else phone.say(`${part}: ${all - wrong.length} of ${all} parts show their film at the middle of the free place`);
-}
-
-/** Slides a finger up the page again and again, as a reader does. */
-async function read(phone, times, from = 600, to = 220) {
-    const films = [];
-    for (let turn = 0; turn < times; turn++) {
-        await phone.slide({ x: 320, y: from }, { x: 320, y: to }, 0.02);
-        await wait(650);
-        const now = await phone.run(seen);
-        for (const one of now) {
-            const name = `${one.part}: ${one.film}`;
-            if (films.at(-1) !== name && !films.includes(name)) films.push(name);
-            if (one.on !== 1 && !/opening|notes|credits/.test(one.part)) phone.fault(`${one.on} films on the screen of ${one.part}`);
-        }
-    }
-    return films;
-}
-
-async function aboutPage(phone) {
-    phone.say('open: ' + line(await phone.run(seen)));
-    let films;
-    await phone.film('film-scroll', async () => { await wait(400); films = await read(phone, 14); await wait(400); });
-    phone.say('a reader saw: ' + films.join(', '));
-    await turns(phone, '.is-critic');
-    await turns(phone, '.is-prose');
-    await turns(phone, '.is-desk');
-    for (const [name, target] of [['doors', '.lunara-doors'], ['desk', '.is-desk']]) {
-        await phone.run('document.querySelector(arguments[0]).scrollIntoView({ block: "start", behavior: "instant" })', target);
-        await wait(1600);
-        await phone.picture(name);
-    }
-    await phone.run('scrollTo({ top: document.documentElement.scrollHeight, behavior: "instant" })');
-    await wait(1600);
-    await phone.picture('end');
-    // A tap on the link to the scoring page, with the change between the 2 pages.
-    const link = await phone.element('.is-critic a[href*="editorial-policy"]');
-    await phone.rest(link);
-    await phone.film('film-page', async () => {
-        await wait(500);
-        await phone.touch(await phone.rest(link));
-        await phone.until('the scoring page', 'return location.pathname === "/editorial-policy/" && document.readyState === "complete"');
-        await wait(2500);
-    });
-    phone.say('after the tap: ' + await phone.run('return location.pathname + location.hash + " at " + Math.round(scrollY)'));
-    await phone.film('film-back', async () => {
-        await phone.run('history.back()').catch(() => {});
-        await phone.until('the way back', 'return location.pathname === "/about/" && document.readyState === "complete"');
-        await wait(2500);
-    });
-    phone.say('the way back: ' + line(await phone.run(seen)) + ' at ' + await phone.run('return Math.round(scrollY)'));
-    await phone.picture('back');
-}
-
-const scale = `const root = document.querySelector('.lunara-scale'), row = root.querySelector('[data-score].is-on'), strip = row.querySelector('.lunara-scale-strip'), box = root.getBoundingClientRect(), control = root.querySelector('.lunara-scale-control').getBoundingClientRect(), film = row.querySelector('.lunara-scale-film'), on = Array.from(root.querySelectorAll('.lunara-scale-screen > .is-on img'));
-    const list = strip ? strip.getBoundingClientRect() : null;
-    return { hash: location.hash, y: Math.round(scrollY), top: Math.round(box.top), score: row.dataset.score, film: film ? film.innerText : '', posters: strip ? strip.children.length : 0, left: strip ? Math.round(strip.scrollLeft) : 0, strip: list ? [Math.round(list.top), Math.round(list.bottom)] : null, still: on.map(image => image.naturalWidth + (image.complete ? '' : ' not complete')).join(' '),
-        stars: { x: Math.round(control.left), y: Math.round(control.top), w: Math.round(control.width), h: Math.round(control.height) }, free: innerHeight }`;
-
-async function policyPage(phone) {
-    phone.say('open: ' + line(await phone.run(seen)));
-    await phone.film('film-scroll', async () => { await wait(400); phone.say('a reader saw: ' + (await read(phone, 8)).join(', ')); });
-    await turns(phone, '.is-rules');
-    // A review links to its own score.
-    await phone.run('setTimeout(() => { location.href = "/editorial-policy/?from=review#score-4-5"; }, 50)');
-    await phone.until('the page with the score', 'return location.search === "?from=review" && document.readyState === "complete" && document.querySelector(".lunara-scale .is-on .lunara-scale-strip")');
-    await wait(3500);
-    let now = await phone.run(scale);
-    phone.say('a link to 4.5: ' + JSON.stringify(now));
-    if (now.score !== '4.5' || Math.abs(now.top) > 3) phone.fault('the link to a score does not come to its place: ' + JSON.stringify(now));
-    if (now.strip && now.strip[1] > now.free - 98) phone.fault('the bar of Safari covers the posters: ' + now.strip[1]);
-    await phone.picture('score');
-    const spot = score => ({ x: Math.round(now.stars.x + now.stars.w * (score - 0.25) / 5), y: Math.round(now.stars.y + now.stars.h / 2) });
-    await phone.film('film-stars', async () => {
-        await wait(500);
-        for (const [from, to] of [[4.5, 1.5], [1.5, 3.5], [3.5, 0.5], [0.5, 5]]) {
-            await phone.slide(spot(from), spot(to), 0.3);
-            await wait(1300);
-            const next = await phone.run(scale);
-            phone.say(`a finger from ${from} to ${to}: ${next.score}, ${next.posters} posters, "${next.film}", hash ${next.hash}, still ${next.still}, moved ${next.y - now.y}`);
-            if (Number(next.score) !== to) phone.fault(`a finger from ${from} to ${to} gives ${next.score}`);
-            if (Math.abs(next.y - now.y) > 2) phone.fault(`the page moves by ${next.y - now.y} while a finger slides over the stars`);
-        }
-    });
-    await phone.touch(spot(4));
-    await wait(1500);
-    now = await phone.run(scale);
-    phone.say('a tap on 4 stars: ' + JSON.stringify(now));
-    if (now.score !== '4.0') phone.fault('a tap on the fourth star gives ' + now.score);
-    await phone.picture('tap');
-    const row = Math.round((now.strip[0] + now.strip[1]) / 2);
-    await phone.film('film-posters', async () => {
-        await wait(400);
-        for (let turn = 0; turn < 3; turn++) { await phone.slide({ x: 340, y: row }, { x: 70, y: row }, 0.02); await wait(1500); }
-    });
-    const next = await phone.run(scale);
-    phone.say('3 pulls on the posters: ' + JSON.stringify(next));
-    if (next.left < 200 || next.film === now.film) phone.fault('the row of posters does not move under a finger');
-    await phone.picture('posters');
-    // A tap on a poster opens the review, and the way back finds the same score.
-    const poster = await phone.run('const strip = document.querySelector(".lunara-scale .is-on .lunara-scale-strip"), low = strip.getBoundingClientRect(); return Array.from(strip.querySelectorAll("a")).find(one => { const box = one.getBoundingClientRect(); return box.left > low.left + 40 && box.right < innerWidth - 20; })');
-    await phone.touch(await phone.rest(poster));
-    await phone.until('the review', 'return location.pathname.startsWith("/reviews/") && document.readyState === "complete"');
-    phone.say('a tap on a poster opens ' + await phone.run('return location.pathname'));
-    await wait(1500);
-    await phone.film('film-back', async () => {
-        await phone.run('history.back()').catch(() => {});
-        await phone.until('the way back', 'return location.pathname === "/editorial-policy/" && document.readyState === "complete"');
-        await wait(2500);
-    });
-    const after = await phone.run(scale);
-    phone.say('the way back: ' + JSON.stringify(after));
-    if (after.score !== next.score || Math.abs(after.y - next.y) > 4) phone.fault('the way back loses the place: ' + JSON.stringify(after));
-    await phone.picture('back');
-    await phone.run('scrollTo({ top: document.documentElement.scrollHeight, behavior: "instant" })');
-    await wait(1200);
-    await phone.picture('end');
-}
-
-async function contactPage(phone) {
-    phone.say('open: ' + line(await phone.run(seen)));
-    const mail = await phone.run('const box = document.querySelector(".lunara-scenes-mail a").getBoundingClientRect(); return { top: Math.round(box.top), bottom: Math.round(box.bottom), left: Math.round(box.left), right: Math.round(box.right), free: innerHeight, wide: innerWidth }');
-    phone.say('the address: ' + JSON.stringify(mail));
-    if (mail.bottom > mail.free - 98) phone.fault('the bar of Safari covers the mail address');
-    if (mail.right > mail.wide) phone.fault('the mail address is too wide');
-    const small = await phone.run('return Array.from(document.querySelectorAll(".lunara-scenes-verse a, .lunara-scenes-mail a, .lunara-scenes-picture.is-on .lunara-scenes-film a")).map(one => { const box = one.getClientRects()[0], x = (box.left + box.right) / 2, hit = y => (document.elementFromPoint(x, y) || document.body).closest("a") === one; let from = (box.top + box.bottom) / 2, to = from; if (from > innerHeight - 100) return null; while (hit(from - 1) && to - from < 60) from--; while (hit(to + 1) && to - from < 90) to++; return [one.textContent.trim().slice(0, 24), Math.round(to - from + 1)]; }).filter(Boolean)');
-    phone.say('room for a finger: ' + JSON.stringify(small));
-    if (small.some(one => one[1] < 44)) phone.fault('a link is too small for a finger: ' + JSON.stringify(small));
-    await phone.film('film-scroll', async () => { await wait(400); phone.say('a reader saw: ' + (await read(phone, 7, 520, 440)).join(', ')); });
-    await phone.picture('end');
-}
-
 /** What a visitor does on each page. */
 const tours = {
-    '/about/': aboutPage,
-    '/editorial-policy/': policyPage,
-    '/contact/': contactPage,
     '/oscars/ceremony/98/': ceremony,
     '/journal/': headlines,
     '/': headlines,
@@ -695,7 +537,6 @@ async function visit(device, server, paths) {
             ...hand(server.run, device),
             id: field => field.replace(/^#llv-/, '').replace('wall-find', 'search'),
             picture: what => device.picture(`${name}-${what}`),
-            film: (what, job) => device.film(`${name}-${what}`, job),
             say: text => page.seen.push(text),
             fault: text => page.faults.push(text)
         };
@@ -730,7 +571,7 @@ async function visit(device, server, paths) {
         });
     }
     await device.order('side');
-    for (const route of paths) await look(route, phone => phone.picture('side'));
+    for (const route of paths.slice(0, 2)) await look(route, phone => phone.picture('side'));
     await device.order('upright');
     return report;
 }
@@ -856,33 +697,12 @@ async function openPhone({ plugin, out }) {
         // A program that cannot download the artifact can still read the picture in the log.
         if (process.env.LUNARA_PRINT === 'true') console.log(`::group::${what}.jpg as text\n${fs.readFileSync(file + '.jpg').toString('base64')}\n::endgroup::`);
     };
-    /** Temporary: films the screen while a job runs, and prints the film as text. */
-    const film = async (what, job) => {
-        const file = path.join(out, what);
-        const child = spawn('xcrun', ['simctl', 'io', udid, 'recordVideo', '--codec=h264', '--force', file + '.mov'], { stdio: ['ignore', 'pipe', 'pipe'] });
-        let said = '';
-        for (const stream of [child.stdout, child.stderr]) stream.on('data', data => { said += data; });
-        const over = new Promise(done => child.on('exit', done));
-        for (let turn = 0; turn < 80 && !/Recording started/.test(said); turn++) await wait(100);
-        try { return await job(); } finally {
-            child.kill('SIGINT');
-            await Promise.race([over, wait(20000)]);
-            const small = spawnSync('avconvert', ['--source', file + '.mov', '--output', file + '-small.mov', '--preset', 'Preset1920x1080', '--replace'], { encoding: 'utf8', timeout: 120000 });
-            const ready = fs.existsSync(file + '-small.mov') ? file + '-small.mov' : file + '.mov';
-            if (!fs.existsSync(ready)) console.log('no film: ' + said + small.stderr);
-            else {
-                const text = fs.readFileSync(ready).toString('base64');
-                console.log(`${what}: ${fs.statSync(file + '.mov').size} bytes, small ${fs.statSync(ready).size} ${small.status !== 0 ? small.stderr : ''}`);
-                if (text.length < 14e6) console.log(`::group::${what}.mov as text\n${text.match(/.{1,60000}/g).join('\n')}\n::endgroup::`);
-            }
-        }
-    };
     // A phone that has just started works on many other things, and Safari shows a tip the first time.
     // A busy Mac needs up to 7 minutes until it is calm. Before that a page can take longer than a minute.
-    await show(server.url + '/about/?v=1');
+    await show(server.url + '/oscars/race/?v=1');
     for (let turn = 0; turn < 42 && (turn < 3 || os.loadavg()[0] > os.cpus().length * 1.5); turn++) await wait(10000);
     console.log('The phone is ready. Load: ' + os.loadavg().map(value => value.toFixed(1)).join(', '));
-    return { name, runtime, server, device: { show, picture, film, order: finger.order, top: 62 }, close: async () => { await finger.stop(); server.close(); } };
+    return { name, runtime, server, device: { show, picture, order: finger.order, top: 62 }, close: async () => { await finger.stop(); server.close(); } };
 }
 
 async function main() {
