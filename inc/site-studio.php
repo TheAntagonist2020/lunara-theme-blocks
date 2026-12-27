@@ -63,7 +63,7 @@ if ( ! function_exists( 'lunara_site_studio_workspace_surface' ) ) {
 if ( ! function_exists( 'lunara_site_studio_workspace_editable_surfaces' ) ) {
 	/** @return array<int,string> */
 	function lunara_site_studio_workspace_editable_surfaces() {
-		return array( 'home-oscar-picks', 'home-oscar-facts', 'global-design', 'homepage-structure', 'lunara-method', 'reviews-archive', 'review-single', 'journal-archive', 'journal-single', 'utility-search', 'utility-404', 'site-footer', 'hero-carousel', 'journal-carousel', 'reviews-carousel', 'oscars-portal', 'oscars-ledger', 'debrief-method' );
+		return array( 'home-oscar-picks', 'home-oscar-facts', 'global-design', 'homepage-structure', 'lunara-method', 'reviews-archive', 'review-single', 'journal-archive', 'journal-single', 'utility-search', 'utility-404', 'site-footer', 'hero-carousel', 'journal-carousel', 'reviews-carousel', 'oscars-portal', 'debrief-method' );
 	}
 }
 
@@ -89,11 +89,6 @@ if ( ! function_exists( 'lunara_site_studio_workspace_state_schema' ) ) {
 }
 
 if ( ! function_exists( 'lunara_site_studio_workspace_config' ) ) {
-	/** Site-prefixed versions of the provider's four fixed preview destinations. */
-	function lunara_site_studio_workspace_ledger_routes() {
-		if ( ! function_exists( 'lunara_site_studio_oscars_ledger_preview_routes' ) ) { return array(); }
-		return array_map( static function ( $route ) { return (string) wp_parse_url( home_url( $route ), PHP_URL_PATH ); }, lunara_site_studio_oscars_ledger_preview_routes() );
-	}
 	function lunara_site_studio_workspace_config( $surface_id, $surface ) {
 		static $page_uuid = null; if ( null === $page_uuid ) { $page_uuid = strtolower( wp_generate_uuid4() ); }
 		$urls = lunara_site_studio_workspace_urls( $surface );
@@ -122,7 +117,6 @@ if ( ! function_exists( 'lunara_site_studio_workspace_config' ) ) {
 				'desktop' => __( 'Desktop', 'lunara-film' ), 'tablet' => __( 'Tablet', 'lunara-film' ), 'mobile' => __( 'Mobile', 'lunara-film' ), 'searchCount' => __( '%d destinations', 'lunara-film' ), 'moved' => __( 'Section order updated.', 'lunara-film' ), 'chooseBackdrop' => __( 'Choose backdrop', 'lunara-film' ),
 			),
 		);
-		if ( 'oscars-ledger' === $surface_id ) { $config['previewRoutes'] = lunara_site_studio_workspace_ledger_routes(); }
 		if ( 'utility-search' === $surface_id ) { $config['previewCases'] = array( 'results' => (object) array( 'q' => 'Lunara' ), 'start' => (object) array() ); }
 		return $config;
 	}
@@ -156,10 +150,6 @@ if ( ! function_exists( 'lunara_site_studio_origin_key' ) ) {
 	function lunara_site_studio_workspace_config_is_safe( $config ) {
 		$top_keys = array( 'protocol', 'clientVersion', 'surface', 'pageUuid', 'previewInstanceArg', 'endpoints', 'nonce', 'previewOrigin', 'previewRoute', 'previewQueryArg', 'previewParams', 'stateSchema', 'widths', 'markers', 'strings' );
 		if ( ! is_array( $config ) ) { return false; }
-		if ( isset( $config['surface'] ) && 'oscars-ledger' === $config['surface'] ) {
-			$top_keys[] = 'previewRoutes';
-			if ( ! isset( $config['previewRoutes'] ) || ! is_array( $config['previewRoutes'] ) || array( 'category', 'film', 'person' ) !== array_keys( $config['previewRoutes'] ) || $config['previewRoutes'] !== lunara_site_studio_workspace_ledger_routes() ) { return false; }
-		}
 		if ( isset( $config['surface'] ) && 'utility-search' === $config['surface'] ) {
 			$top_keys[] = 'previewCases';
 			if ( ! isset( $config['previewCases'] ) || wp_json_encode( $config['previewCases'] ) !== wp_json_encode( array( 'results' => (object) array( 'q' => 'Lunara' ), 'start' => (object) array() ) ) ) { return false; }

@@ -508,12 +508,6 @@ if ( ! function_exists( 'lunara_site_studio_oscars_portal_dependency' ) ) {
 		return function_exists( 'lunara_oscars_portal_studio_get_public_config' ) && function_exists( 'lunara_oscars_portal_studio_validate_config' ) && function_exists( 'lunara_oscars_portal_studio_promote_config_transaction' ) && function_exists( 'lunara_oscars_portal_studio_store_preview' ) && function_exists( 'lunara_oscars_portal_studio_get_revisions' ) && function_exists( 'lunara_oscars_portal_studio_restore_revision_transaction' );
 	}
 }
-if ( ! function_exists( 'lunara_site_studio_oscars_ledger_dependency' ) ) {
-	function lunara_site_studio_oscars_ledger_dependency() {
-		return function_exists( 'lunara_oscars_reader' ) && is_object( lunara_oscars_reader() );
-	}
-}
-
 if ( ! function_exists( 'lunara_site_studio_schema_from_shape' ) ) {
 	/** Build a private scalar/list/object allowlist from a theme-owned shape. */
 	function lunara_site_studio_schema_from_shape( $shape ) {
@@ -1175,10 +1169,6 @@ if ( ! function_exists( 'lunara_site_studio_mod_surface_restore_revision' ) ) {
 		// Review revisions from before Theme 5.13.1 also hold a density. No rule used it any more.
 		if ( 'review-single' === $surface && is_array( $target ) && isset( $target['mods'] ) && is_array( $target['mods'] ) ) {
 			unset( $target['mods']['lunara_review_single_density'] );
-		}
-		// Oscars revisions from before Oscars Ledger 2.13.0 also hold three settings of the former ceremony page.
-		if ( 'oscars-ledger' === $surface && is_array( $target ) && isset( $target['mods'] ) && is_array( $target['mods'] ) ) {
-			unset( $target['mods']['lunara_oscars_ceremony_rhythm'], $target['mods']['lunara_oscars_major_race_prominence'], $target['mods']['lunara_oscars_writeup_prominence'] );
 		}
 		if ( is_wp_error( $target ) || ! is_array( $target ) || array( 'mods' ) !== array_keys( $target ) || ! lunara_site_studio_valid_mod_snapshot( $target['mods'], $keys ) ) {
 			return is_wp_error( $target ) ? $target : new WP_Error( 'site_studio_revision_invalid', __( 'The selected revision is invalid.', 'lunara-film' ) );
