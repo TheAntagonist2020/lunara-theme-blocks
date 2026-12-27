@@ -63,6 +63,14 @@ finger, and takes the ways back. In the headlines of the Journal (`/journal/`,
 and their list on `/`) it reads with a finger, opens an article, comes back to
 the same place, follows a story, and types in the search.
 
+It also uses the walls of stills. On the page of a critic
+(`/author/lunarafilm/`) it moves the light along the city, opens a film and its
+review, comes back, and slides along the colors of the wall. In the films of a
+year (`/review-year/2025/`) it opens the strips and goes to other years. In the
+Oscar facts (`/oscar-facts/`) it takes the next fact and a picture further
+down. After a search without a result (`/search/?q=opennheimer`) it types
+another word.
+
 Start it before a release of the Oscars Ledger, with the name of the plugin
 branch: it shows the live content with the files of that branch. Without a
 branch it shows the live site. Safari on an iPhone does things that no engine
