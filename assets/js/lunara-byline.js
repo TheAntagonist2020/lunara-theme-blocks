@@ -337,6 +337,7 @@
             };
             paper.addEventListener('pointerup', up);
             paper.addEventListener('pointercancel', up);
+            F.hand(paper);
             paper.addEventListener('keydown', event => {
                 const now = this.film && this.tiles[this.film.n], way = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[event.key];
                 if (!now || (!way && event.key !== 'Enter')) return;

@@ -51,7 +51,11 @@ async function open(address, { width = 1440, height = 900, touch = width < 900, 
     page.setDefaultTimeout(8000);
     page.on('pageerror', error => errors.push(error.message));
     if (time) await page.clock.install({ time });
-    await page.addInitScript(() => addEventListener('lunara:page:error', event => { throw event.detail.error; }));
+    await page.addInitScript(() => {
+        addEventListener('lunara:page:error', event => { throw event.detail.error; });
+        window.pressed = [];
+        addEventListener('click', event => { if (event.target.closest('dialog')) window.pressed.push(event.target.className); }, true);
+    });
     await page.route('**/*', route => {
         const url = new URL(route.request().url()), name = path.basename(url.pathname), headers = { 'access-control-allow-origin': '*' };
         if (lost.test(url.pathname)) return route.fulfill({ status: 404, headers, body: '' });
@@ -156,6 +160,9 @@ const strip = page => page.evaluate(() => {
 
 /** The film that the city shows: its name and its address. */
 const lit = page => page.evaluate(() => { const sight = document.querySelector('.lunara-frames-sight'); return [sight.querySelector('b').textContent, sight.getAttribute('href')]; });
+
+/** What clicks reached in the view of a film since the last question. The tap that opens the view must not press a part of it. */
+const pressed = page => page.evaluate(() => window.pressed.splice(0));
 
 /** A finger goes over a part of the page, from one place to another. Places are shares of its width and height. */
 const slide = (page, name, from, to, { steps = 8, end = 'pointerup' } = {}) => page.evaluate(async ([part, [x1, y1], [x2, y2], count, last]) => {
@@ -299,6 +306,14 @@ const parts = {
                     if (now !== before && must >= 0 && one.id !== 119) yes(drawn.some(all => all[n].some(near)), `${where}, by ${kind}: the window of ${now} has the colors ${drawn.map(all => all[n].join(' '))}, not ${paint(one)}`); // Black bars belong to 119.
                 }
                 yes(found.size > (kind === 'director' ? 0 : 3) || height < 500, `${where}, by ${kind}: the windows are ${[...found]}`);
+            }
+            if (touch) { // One tap on a window gives it the light, the next one opens its film.
+                const spot = [width * .5, Math.min(paper.y + paper.height, height) - 4], open = () => page.locator('.lunara-frames-view[open]').count();
+                await page.touchscreen.tap(...spot);
+                await rest(page);
+                if (!await open()) await page.touchscreen.tap(...spot);
+                await rest(page);
+                same([await open(), await text(page, 'view[open] h2'), await pressed(page)], [1, (await lit(page))[0], []], `${where}: a tap on the window with the light opens its film, and does nothing else`);
             }
             await done();
         }
@@ -577,7 +592,7 @@ const parts = {
                 const wide = await strip(page);
                 await page.touchscreen.tap(wide.x + wide.width / 2, wide.y + wide.height / 2);
                 await rest(page);
-                same(await text(page, 'view-count'), '12 of 12', `${where}: a tap on the open strip opens the film`);
+                same([await text(page, 'view-count'), await pressed(page)], ['12 of 12', []], `${where}: a tap on the open strip opens the film, and does nothing else`);
                 await page.getByRole('button', { name: 'Close' }).click();
                 await until(page, () => !document.querySelector('.lunara-frames-view[open]'));
             }

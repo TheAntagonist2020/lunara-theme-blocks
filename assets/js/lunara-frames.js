@@ -92,6 +92,11 @@
         context.observe(new ResizeObserver(soon)).observe(part);
         context.on(document, 'close', soon, true);
     };
+    /**
+     * A part that answers a finger by itself, before the browser makes a click of the tap. That click would go to what
+     * stands below the finger then: a link of the view that has just come up.
+     */
+    F.hand = part => part.addEventListener('touchend', event => { if (event.cancelable) event.preventDefault(); }, { passive: false });
     /** To the top of the page, from far away at once. On the way only the reader can stop it: new words change the height of the page, and that must not. */
     F.top = () => {
         const soft = !quiet.matches && window.scrollY < window.innerHeight * 4;
@@ -370,6 +375,7 @@
                 if (n !== last) { last = n; on(n, false); }
             });
             ['pointerup', 'pointercancel'].forEach(kind => box.addEventListener(kind, () => { if (held) { held = false; on(last, true); } }));
+            F.hand(box);
             box.addEventListener('keydown', event => {
                 const step = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[event.key], n = this.list.length;
                 if (!step) return;

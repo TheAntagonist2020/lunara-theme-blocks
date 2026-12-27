@@ -214,6 +214,7 @@
             };
             paper.addEventListener('pointerup', up);
             paper.addEventListener('pointercancel', up);
+            F.hand(paper);
             paper.addEventListener('keydown', event => {
                 const step = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
                 if (!step && event.key !== 'Enter') return;
@@ -390,6 +391,7 @@
                 this.strips.quick = false;
                 this.settle();
             }));
+            F.hand(line);
             line.addEventListener('keydown', event => {
                 const step = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1, PageUp: 5, PageDown: -5, Home: -99, End: 99 }[event.key];
                 if (!step) return;

@@ -361,6 +361,7 @@
             });
             box.addEventListener('pointermove', event => { if (held) ride(event); });
             ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(kind => box.addEventListener(kind, () => { held = false; box.classList.remove('is-held'); }));
+            F.hand(box);
             box.addEventListener('keydown', event => {
                 const step = { ArrowDown: .01, ArrowUp: -.01, PageDown: .08, PageUp: -.08 }[event.key], ends = { Home: 0, End: 1 };
                 if (step) this.go(this.place + step); else if (event.key in ends) this.go(ends[event.key]); else return;
