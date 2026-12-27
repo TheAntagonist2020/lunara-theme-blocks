@@ -41,7 +41,8 @@ function lunara_place_review_scenes( $html, $review_id ) {
 	foreach ( array( 'context_shot' => .3, 'visual_evidence' => .55, 'thematic_echo' => .8 ) as $slot => $share ) {
 		$own = lunara_get_review_visual_slot_data( $review_id, $slot );
 		if ( $own ) {
-			$art  = $own['id'] ? lunara_calls_upload( $own['id'] ) : lunara_calls_art( html_entity_decode( $own['url'], ENT_QUOTES, 'UTF-8' ) );
+			$art  = $own['id'] ? lunara_calls_upload( $own['id'] ) : array();
+			$art  = $art ? $art : lunara_calls_art( html_entity_decode( $own['url'], ENT_QUOTES, 'UTF-8' ) ); // Also an upload whose size nobody noted.
 			$spot = max( 2, (int) round( $many * $share ) );
 			$at[ isset( $at[ $spot ] ) ? $spot + 1 : $spot ] = lunara_review_scene( $art, $own['alt'], $own['caption'] ); // In a short text two of them meet.
 		}

@@ -20,7 +20,7 @@ function esc_html( $text ) { return esc_attr( $text ); }
 function wp_strip_all_tags( $text ) { return trim( strip_tags( (string) $text ) ); }
 function lunara_image_sizes_for( $slot ) { return $slot; }
 function lunara_calls_art( $src, $width = 0, $height = 0 ) { return array( 'src' => $src, 'ratio' => $width ? round( $width / $height, 3 ) : 1.778 ); }
-function lunara_calls_upload( $id ) { return array( 'src' => "upload-$id.jpg", 'ratio' => 1.778 ); }
+function lunara_calls_upload( $id ) { return 733 === $id ? array() : array( 'src' => "upload-$id.jpg", 'ratio' => 1.778 ); } // Nobody noted the size of 733.
 function lunara_calls_image( $art, $sizes ) { return ' src="' . $art['src'] . '" sizes="' . $sizes . '"'; }
 $own = array(); // What an editor chose in the Image Studio.
 function lunara_get_review_visual_slot_data( $id, $slot ) { return $GLOBALS['own'][ $slot ] ?? array(); }
@@ -104,6 +104,8 @@ $own += array( 'visual_evidence' => $own['thematic_echo'] );
 $own['visual_evidence']['id'] = 732;
 same( places( lunara_place_review_scenes( text_of( 4 ), 7 ) ), array( 'upload-731.jpg' => 3, 'upload-732.jpg' => 4, 'https://image.tmdb.org/t/p/original/echo.jpg' => 5 ), 'In a short text all 3 pictures of an editor have a place' );
 same( lunara_place_review_scenes( text_of( 3 ), 7 ), text_of( 3 ), 'A text of 3 paragraphs stays alone' );
+$own = array( 'context_shot' => array( 'id' => 733, 'url' => 'https://lunarafilm.com/a.jpg?w=2&amp;h=1' ) + $own['context_shot'] );
+same( places( lunara_place_review_scenes( text_of( 8 ), 7 ) ), array( 'https://lunarafilm.com/a.jpg?w=2&h=1' => 3 ), 'An upload without a known size shows by its address' );
 $own = array();
 same( lunara_place_review_scenes( text_of( 8 ), 7 ), text_of( 8 ), 'A review without scenes stays as it is' );
 
