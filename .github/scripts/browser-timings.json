@@ -12,6 +12,7 @@
   "tests/editorial-cinema-overhaul-runtime.js": 5.1,
   "tests/entity-seed-browser-runtime.js": 1.1,
   "tests/footer-recovery-layout-browser-runtime.js": 11.8,
+  "tests/frames-browser-runtime.js": 225,
   "tests/header-navigation-browser-runtime.js": 6.7,
   "tests/home-carousel-editor-runtime.js": 15.9,
   "tests/home-carousels-browser-runtime.js": 24.2,

@@ -235,6 +235,34 @@ and links to the owning Review editor. This does not alter pairing content.
   page prints a small sheet of posters (56 × 84 each); the script fetches the
   large one (112 × 168) where the posters show larger than that, so a 4K screen
   shows them sharp and a phone does not pay for it.
+- The walls of stills show films where the site had plain lists (Dalton,
+  2026-12-26: "I don't like boring text no one wants to look at that they click
+  away"): the page of a critic, a year of reviews, a category, a tag or a date,
+  the Oscar facts, and a search that finds nothing. A film shows the scene that
+  stands at the top of its review, in its own colors, cut around its main point.
+  No scene stands on a wall two times: the older of two reviews of one film has
+  a scene of its own. The words stand on a solid ground beside or below the
+  scene, in a dark color of that scene. "Read the review" is the one gold
+  button. A row of a wall is always full.
+  The page of a critic opens with a city: each window is one review, in towers by
+  score, by year or by director, or in the order of the colors. One window has
+  the light, and its scene fills the sky. The light goes on by itself, a mouse
+  or a finger takes it to any window, and a click or a second tap opens the film.
+  Below the city stands the wall of all reviews. Its line of colors at the side
+  shows the place of the reader, and a finger on it goes to any other place.
+  A film opens large over the page, with its words beside or below the scene.
+  A year shows its films as strips in the order of their colors, and one strip is
+  open. The line of all years is a slider, and each year is also a link.
+  An Oscar fact stands beside one large scene, or beside one cut of a scene for
+  each film that it names. All other facts follow as pictures. The Oscars page
+  shows one fact each day.
+  A search that finds nothing shows the film with the nearest name, also when the
+  reader wrote it wrong: with its review, else with its Oscar numbers. Without a
+  near name it shows a film with 5 stars.
+  Each page prints its words, its first scene and all its links, so nothing is
+  lost without JavaScript. With less motion nothing goes on by itself, and each
+  change is there at once. A scene that comes later has no empty place: its
+  color stands there first.
 - Connect two films (5.4.0): one map with every film that the reviews cover,
   and the thread between any two of them. It stands on the Debrief page, where
   the constellation and the recent Debriefs stood, and it is a block for any
@@ -669,6 +697,7 @@ variables, Customizer output and first-paint styles can win over a static file.
 | Stories of the Journal, and pictures for entries that have none | `inc/journal-stories.php` (built by a scheduled event); the pictures that somebody chose `inc/journal-pictures.php` |
 | Pictures in a text whose file is gone | `inc/lost-pictures.php` |
 | Other lists of the Journal archive | `archive-journal.php`, `inc/journal-archive-studio.php`, `assets/css/lunara-journal-archive.css`, `inc/journal-archive-critical.php` |
+| Walls of stills: the page of a critic, a year, a category, a tag, a date, the Oscar facts, a search without a result | `inc/frames.php` and `inc/frames-colors.php` (lists of the films and the facts, built by a scheduled event), `inc/frames-pages.php`, `inc/oscar-facts.php`, `assets/css/lunara-frames.css`, `assets/css/lunara-frames-wall.css`; what somebody chose by eye `inc/frames-chosen.php`, `inc/oscar-facts-scenes.php` |
 | Footer and shared public inline output | `inc/frontend.php`, `assets/css/lunara-public-guardrails.css` |
 | Menu and search | `inc/header-command.php`, `inc/live-search.php`, scoped public CSS |
 | Oscars landing page | `page-oscars.php`, `assets/css/lunara-oscars-portal.css`, `inc/oscars-portal-critical.php`; shared shell must not restore the retired split masthead |
