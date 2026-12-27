@@ -82,10 +82,15 @@
     F.glide = (part, frames, ms, delay = 0, curve = 'cubic-bezier(.22,.8,.24,1)') => part.animate(frames, { duration: quiet.matches ? 0 : ms, delay: quiet.matches ? 0 : delay, easing: curve, fill: 'both' }).finished.catch(() => {});
     F.rest = ms => new Promise(done => window.setTimeout(done, ms));
     F.release = part => part.getAnimations().forEach(move => move.cancel());
-    /** Calls `act` with the next frame after a part got its size, and after each other size. At once, that work can change a size again, and Safari warns. */
+    /**
+     * Calls `act` with the next frame after a part got its size, and after each other size. At once, that work can
+     * change a size again, and Safari warns. Some parts wait while a film covers the page, so they look again after it.
+     */
     F.sized = (part, act, context) => {
         let id = 0;
-        context.observe(new ResizeObserver(() => { window.cancelAnimationFrame(id); id = window.requestAnimationFrame(act); })).observe(part);
+        const soon = () => { window.cancelAnimationFrame(id); id = window.requestAnimationFrame(act); };
+        context.observe(new ResizeObserver(soon)).observe(part);
+        context.on(document, 'close', soon, true);
     };
     /** To the top of the page, from far away at once. On the way only the reader can stop it: new words change the height of the page, and that must not. */
     F.top = () => {

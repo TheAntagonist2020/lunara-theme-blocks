@@ -200,7 +200,7 @@
             this.tiles = new Map();
             this.ribbon = new F.Ribbon(page, this);
             context.on(window, 'scroll', () => this.scrolled(), { passive: true });
-            F.sized(box, () => { if (this.chapters && !F.isOpen() && box.clientWidth && box.clientWidth !== this.wide) this.build(); }, context);
+            F.sized(box, () => { if (this.chapters && !F.isOpen() && box.clientWidth && box.clientWidth !== this.wide) this.turn(); }, context);
         }
 
         /** @param {Object[]} chapters Each has `films`, and it can have `name`, `score`, `size` (4 is the largest) and `ground`. */
@@ -224,6 +224,17 @@
             this.box.style.height = this.tall + 'px';
             this.ribbon.paint();
             this.draw();
+        }
+
+        /** The page has another width, as after a turn of the phone: the film in the middle of the screen stays there. */
+        turn() {
+            const { items, middle, tall, kept } = this, inside = middle > 0 && middle < tall;
+            const away = ({ film, y, h }) => film ? Math.abs(y + h / 2 - middle) - (film === kept ? 2 : 0) : Infinity; // Beside others in one row, the film of the last turn is the one.
+            this.kept = inside ? items.reduce((best, item) => away(item) < away(best) ? item : best).film : null;
+            this.later();
+            this.build();
+            const item = this.kept && this.items.find(({ film }) => film === this.kept);
+            if (item) window.scrollTo({ top: window.scrollY + this.box.getBoundingClientRect().top + item.y + (item.h - window.innerHeight) / 2, behavior: 'instant' });
         }
 
         tile(item) {
@@ -266,6 +277,7 @@
             if (!this.sheet || !this.box.offsetParent) return;
             const top = -this.box.getBoundingClientRect().top, high = window.innerHeight, from = top - high * .8, to = top + high * 1.8, rushes = performance.now() < this.rush;
             let near = null, far = Infinity;
+            if (this.box.clientWidth === this.wide) this.middle = top + high / 2;
             this.items.forEach((item, n) => {
                 let box = this.tiles.get(n);
                 if (item.y >= to || item.y + item.h <= from) {

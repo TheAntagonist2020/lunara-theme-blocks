@@ -461,6 +461,35 @@ const parts = {
         }
     },
 
+    /* The screen turns in the middle of the wall. The film there stays there, also when it covers the page at that time. */
+    async turn() {
+        const middle = page => page.evaluate(() => {
+            const away = tile => { const { top, bottom } = tile.getBoundingClientRect(); return Math.abs((top + bottom - innerHeight) / 2); };
+            return [...document.querySelectorAll('.lunara-frames-sheet:not(.is-out) .lunara-frames-tile')].sort((a, b) => away(a) - away(b))[0].getAttribute('href');
+        });
+        await each(some([[390, 844], [768, 1024], [844, 390], [1440, 900]]).flatMap(size => [[...size, ''], [...size, ', with an open film']]), async (width, height, covered) => {
+            const { page, done } = await open('/author/dana/', { width, height, calm: false }), where = `from ${width}x${height}${covered}`;
+            await go(page, await page.evaluate(() => { const { top, height } = document.querySelector('.lunara-frames-wall').getBoundingClientRect(); return top + scrollY + height * .4; }));
+            await rest(page);
+            const url = await middle(page), film = page.locator(`.lunara-frames-tile[href="${url}"]`);
+            if (covered) await film.click();
+            for (const [when, size] of [['after a turn', { width: height, height: width }], ['after the turn back', { width, height }]]) {
+                await rest(page);
+                await page.setViewportSize(size);
+                if (covered && when === 'after a turn') {
+                    await rest(page);
+                    await page.getByRole('button', { name: 'Close' }).click();
+                }
+                await until(page, () => {
+                    const right = document.querySelector('.lunara-frames-wall').getBoundingClientRect().right, paper = document.querySelector('.lunara-frames-city-paper');
+                    return !document.querySelector('.lunara-frames-view[open]') && Math.abs(paper.width / paper.clientWidth - paper.height / paper.clientHeight) < .02 && Math.abs(Math.max(...[...document.querySelectorAll('.lunara-frames-tile')].map(tile => tile.getBoundingClientRect().right)) - right) < 1;
+                });
+                yes(await film.evaluate(tile => { const { top, bottom } = tile.getBoundingClientRect(); return Math.abs((top + bottom - innerHeight) / 2) < 3; }), `The film stays in the middle ${when} ${where}`);
+            }
+            await done();
+        });
+    },
+
     /* The page of a year: its strips, the buttons, the line of all years, and what follows them: the address, the title, the wall and the doors. */
     async years() {
         const all = year => films.filter(one => one.year === year).sort((a, b) => a.o - b.o), say = n => n + (n === 1 ? ' film' : ' films');
