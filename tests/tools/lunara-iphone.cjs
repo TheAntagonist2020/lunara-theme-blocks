@@ -655,6 +655,23 @@ async function headlines(phone) {
     await phone.picture('search-again');
 }
 
+/** Two rivals: a tap on another year, or on another face, shows that race, and its two scenes stand on the screen. */
+async function rival(phone, what) {
+    const duel = `const meets = Array.from(document.querySelectorAll('[data-llv-meet]')), at = meets.findIndex(meet => !meet.hidden);
+        if (meets.length < 2) return null;
+        const { top, bottom } = meets[at].firstElementChild.getBoundingClientRect();
+        return { at, top: Math.round(top), bottom: Math.round(bottom) };`;
+    const before = await phone.run(duel);
+    if (!before) return;
+    await phone.tap('[data-ledger-duel] [aria-pressed="false"]');
+    await wait(1200);
+    const after = await phone.run(duel);
+    if (after.at === before.at) phone.fault('a tap on a rival changes nothing');
+    else phone.say(`a tap on a rival shows race ${after.at + 1}, its scenes stand at ${after.top} to ${after.bottom}`);
+    if (after.bottom < (after.bottom - after.top) / 2) phone.fault(`a tap on a rival changes two scenes above the screen: they end at ${after.bottom}`);
+    await phone.picture(what);
+}
+
 /**
  * The Oscars page of one film, person or company: it turns by itself, a finger runs along the strip and pulls the next
  * scene in, and the way back finds the same nomination.
@@ -730,17 +747,7 @@ async function nominations(phone) {
         if (waits) phone.fault(`${name}: ${waits} pictures on the screen are not there`);
         await phone.picture(`part-${part + 1}-${name}`);
     }
-    // Two rivals: a tap on another face, or on another year, shows that race.
-    const duel = 'return Array.from(document.querySelectorAll("[data-llv-meet]")).findIndex(meet => !meet.hidden)';
-    if (await phone.run('return document.querySelectorAll("[data-llv-meet]").length > 1')) {
-        const before = await phone.run(duel);
-        await phone.tap('[data-ledger-duel] [aria-pressed="false"]');
-        await wait(900);
-        const after = await phone.run(duel);
-        if (after === before) phone.fault('a tap on a rival changes nothing');
-        else phone.say(`a tap on a rival shows race ${after + 1}`);
-        await phone.picture('rival');
-    }
+    await rival(phone, 'rival');
 
     // A name opens its page, and the way back finds the same nomination.
     await phone.run('scrollTo({ top: 0, behavior: "instant" })');
@@ -906,7 +913,12 @@ async function visit(device, server, paths) {
         });
     }
     await device.order('side');
-    for (const route of paths.slice(0, 2)) await look(route, phone => phone.picture('side'));
+    for (const route of paths.slice(0, 2)) {
+        await look(route, async phone => {
+            await phone.picture('side');
+            await rival(phone, 'side-rival');
+        });
+    }
     await device.order('upright');
     return report;
 }
