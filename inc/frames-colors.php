@@ -334,3 +334,55 @@ function lunara_stills_by_color( $stills, $size = 7 ) {
 	}
 	return $order;
 }
+
+/** @return float How bright a color is for the eye, 0 to 1. */
+function lunara_oklab_shine( $color ) {
+	list( $r, $g, $b ) = array_map(
+		static function ( $v ) {
+			$v = hexdec( $v ) / 255;
+			return $v <= .04045 ? $v / 12.92 : ( ( $v + .055 ) / 1.055 ) ** 2.4;
+		},
+		str_split( lunara_oklab_hex( $color ), 2 )
+	);
+	return .2126 * $r + .7152 * $g + .0722 * $b;
+}
+
+/**
+ * The ground beside a still: its key color, made strong enough for words on it. A still without a color of its own
+ * gets the navy of the site. A yellow one keeps its light, and the words on it are dark.
+ *
+ * @param string $key Key color of the still, `rrggbb`.
+ * @return array{tone:string,soft:string,bright:int} The ground, the quieter words on it, and 1 when the words are dark.
+ */
+function lunara_still_tone( $key ) {
+	$of       = static function ( $hex ) {
+		return lunara_oklab( ...array_map( 'hexdec', str_split( $hex, 2 ) ) );
+	};
+	$contrast = static function ( $one, $two ) {
+		$shine = array( lunara_oklab_shine( $one ) + .05, lunara_oklab_shine( $two ) + .05 );
+		return max( $shine ) / min( $shine );
+	};
+	$color    = $of( $key );
+	$ink      = $of( 'f4efe3' );
+	$strength = hypot( $color[1], $color[2] );
+	$hue      = fmod( rad2deg( atan2( $color[2], $color[1] ) ) + 360, 360 );
+	$warm     = $hue > 42 && $hue < 118;
+	$bright   = $warm && $strength > .1;
+	if ( $strength < .034 ) {
+		$ground = $of( '0f1d2e' );
+	} else {
+		$deep   = max( .07, min( .17, $strength * 1.3 ) );
+		$light  = $bright ? ( $hue > 70 ? .79 : .72 ) : ( $warm ? .36 : ( $hue > 170 && $hue < 240 ? .5 : .46 ) );
+		$ground = array( $light, cos( deg2rad( $hue ) ) * $deep, sin( deg2rad( $hue ) ) * $deep );
+		while ( ! $bright && $contrast( $ground, $ink ) < 5.6 && $ground[0] > .2 ) {
+			$ground[0] -= .01;
+		}
+	}
+	$ink  = $bright ? $of( '050b12' ) : $ink;
+	$part = .66;
+	do {
+		$part += .02;
+		$soft  = array_map( static fn( $from, $to ) => $from + ( $to - $from ) * $part, $ground, $ink );
+	} while ( $part < 1 && $contrast( $soft, $ground ) < 4.55 );
+	return array( 'tone' => lunara_oklab_hex( $ground ), 'soft' => lunara_oklab_hex( $soft ), 'bright' => (int) $bright );
+}

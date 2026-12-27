@@ -461,10 +461,11 @@ function lunara_review_wall_publish( $rows, $thumbs, $folder ) {
  * @param string $folder Folder of the files.
  * @param mixed  $before The build until now.
  * @param array  $after  The new build.
+ * @param array  $keys   Which parts of a build name a file.
  */
-function lunara_review_wall_retire( $folder, $before, $after ) {
-	$names   = static function ( $state ) {
-		return is_array( $state ) ? array_values( array_intersect_key( $state, array_flip( array( 'list', 'sheet', 'fine' ) ) ) ) : array();
+function lunara_review_wall_retire( $folder, $before, $after, $keys = array( 'list', 'sheet', 'fine' ) ) {
+	$names   = static function ( $state ) use ( $keys ) {
+		return is_array( $state ) ? array_values( array_intersect_key( $state, array_flip( $keys ) ) ) : array();
 	};
 	$current = $names( $after );
 	$last    = $names( $before );

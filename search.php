@@ -377,6 +377,15 @@ if ( empty( $result_posts ) && empty( $oscar_matches ) && ! empty( $recovery_hit
         'value' => number_format_i18n( count( $recovery_hits ) ),
     );
 }
+
+// Nothing to show: the film with the nearest name, then the names of the ledger that are close.
+if ( empty( $result_groups ) && empty( $oscar_matches ) && lunara_frames_ready() ) {
+    ob_start();
+    array_map( static function ( $match ) { lunara_search_render_match_card( $match, 'lunara-search-recovery-card' ); }, $recovery_hits );
+    echo lunara_render_frames_search( $query_text, (string) ob_get_clean() ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside renderer.
+    get_footer();
+    return;
+}
 ?>
 <div id="primary" class="<?php echo esc_attr( implode( ' ', $search_page_classes ) ); ?>">
     <section class="lunara-home-section lunara-archive-hero" data-lunara-site-studio-section="search-command">

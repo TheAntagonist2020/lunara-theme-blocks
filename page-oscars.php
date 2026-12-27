@@ -516,7 +516,7 @@ $command_cards = array(
             </div>
         </section>
         <?php endif; ?>
-<?php $oscars_slot_markup['doors'] = ob_get_clean(); ob_start(); ?>
+<?php $oscars_slot_markup['doors'] = ob_get_clean() . lunara_render_oscar_fact_of_day(); ob_start(); ?>
 
         <?php if ( $show_spotlights && ! empty( $spotlights ) ) : ?>
             <section id="oscars-spotlights" class="lunara-home-section lunara-oscars-portal-spotlights lunara-oscars-portal-slot-spotlights" data-lunara-site-studio-section="spotlights">

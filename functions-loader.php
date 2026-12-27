@@ -105,6 +105,10 @@ require_once $lunara_inc . 'journal-stories.php'; // 5.14.0: the articles that f
 require_once $lunara_inc . 'journal-article.php'; // 5.14.0: the opening picture of an article, and the films and people that it names.
 require_once $lunara_inc . 'share-picture.php'; // 5.15.0: a film in place of the logo, when somebody shares a page without a picture.
 require_once $lunara_inc . 'lost-pictures.php'; // 5.16.0: a picture whose file is gone leaves the text.
+require_once $lunara_inc . 'frames-colors.php'; // The colors of a film still.
+require_once $lunara_inc . 'frames.php'; // The stills of the reviews, the Oscar facts and the Oscar films, ready for a page.
+require_once $lunara_inc . 'oscar-facts.php'; // One Oscar fact beside one large still, and one of them each day.
+require_once $lunara_inc . 'frames-pages.php'; // The byline, the years, the archives, and a search that finds nothing, as film stills.
 require_once $lunara_inc . 'home-stills-that-rhyme.php';
 require_once $lunara_inc . 'home-ledger-band.php';
 require_once $lunara_inc . 'home-panels.php'; // 3.2.136: which sections sit on the Ledger navy.
