@@ -130,7 +130,7 @@ function lunara_scenes_starts( $line, $read, &$scenes, &$now ) {
 function lunara_scenes_number( $line, $starts, $count ) {
 	$number = $count - count( $starts );
 	$first  = $starts ? $starts[0]->previousSibling : null;
-	if ( $starts && ( ! $first || ( ! $first->previousSibling && '' === trim( $first->textContent ) ) ) ) { // The first words of the line bring its scene.
+	if ( $starts && ( ! $number || ! $first || ( ! $first->previousSibling && '' === trim( $first->textContent ) ) ) ) { // The first words of the line bring its scene, and so does the first mark of the page.
 		array_shift( $starts );
 		++$number;
 	}
@@ -244,9 +244,9 @@ function lunara_render_doors( $doors, $label ) {
 
 /* ------------------------------------------------------------- The scale ---- */
 
-/** @return string The address of one score on the page: `score-4-5`. */
+/** @return string The address of one score on the page: `score-4-5`. The scale has half steps, as the Review Wall. */
 function lunara_scale_id( $score ) {
-	return 'score-' . str_replace( '.', '-', number_format( (float) $score, 1, '.', '' ) );
+	return 'score-' . str_replace( '.', '-', number_format( round( max( 0, min( 5, (float) $score ) ) * 2 ) / 2, 1, '.', '' ) );
 }
 
 /**

@@ -67,6 +67,8 @@ function render_block( $block ) {
 	return 0 === strpos( $block['blockName'], 'lunara/' ) ? '<section>' . $block['blockName'] . '</section>' : $block['innerHTML'];
 }
 
+require dirname( __DIR__ ) . '/inc/page-scenes.php';
+require dirname( __DIR__ ) . '/inc/page-scenes-films.php';
 require dirname( __DIR__ ) . '/inc/page-canvas.php';
 
 $checks = 0;
