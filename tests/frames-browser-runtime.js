@@ -49,8 +49,8 @@ function still(name, asked) {
 const paint = one => made.stills[path.basename(one.still.split('?')[0])][0].match(/\w\w/g).map(part => parseInt(part, 16));
 const hue = ([red, green, blue]) => { const high = Math.max(red, green, blue), wide = high - Math.min(red, green, blue); return wide < 20 ? -1 : 60 * (high === red ? ((green - blue) / wide + 6) % 6 : high === green ? (blue - red) / wide + 2 : (red - green) / wide + 4); };
 
-/** @param {{calm: boolean, letters: number, lost: RegExp, late: RegExp, time: number}} options Less motion, the size of the letters, what the server does not have, what is on its way for ever, and the clock of the reader. */
-async function open(address, { width = 1440, height = 900, touch = width < 900, calm = true, javaScriptEnabled = true, letters = 100, lost = /^$/, late = /^$/, time = 0 } = {}) {
+/** @param {{calm: boolean, letters: number, lost: RegExp, early: boolean, time: number}} options Less motion, the size of the letters, what the server does not have, the first moment (no script is there, and each still is a picture with nothing in it), and the clock of the reader. */
+async function open(address, { width = 1440, height = 900, touch = width < 900, calm = true, javaScriptEnabled = true, letters = 100, lost = /^$/, early = false, time = 0 } = {}) {
     const context = await browser.newContext({ viewport: { width, height }, hasTouch: touch, isMobile: touch, reducedMotion: calm ? 'reduce' : 'no-preference', javaScriptEnabled });
     const page = await context.newPage(), errors = [];
     page.setDefaultTimeout(8000);
@@ -63,9 +63,8 @@ async function open(address, { width = 1440, height = 900, touch = width < 900, 
     });
     await page.route('**/*', route => {
         const url = new URL(route.request().url()), name = path.basename(url.pathname), headers = { 'access-control-allow-origin': '*' };
-        if (late.test(url.pathname)) return null;
         if (lost.test(url.pathname)) return route.fulfill({ status: 404, headers, body: '' });
-        if (/\.jpg$/.test(name)) return route.fulfill({ contentType: 'image/svg+xml', headers, body: still(name, url.searchParams.get('w')) });
+        if (/\.jpg$/.test(name)) return route.fulfill({ contentType: 'image/svg+xml', headers, body: early ? '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="9"/>' : still(name, url.searchParams.get('w')) });
         if (/\.css$/.test(name)) return route.fulfill({ contentType: 'text/css', body: read(url.pathname.replace('/theme/', '')) });
         if (/\.(json|webp)$/.test(name)) return route.fulfill({ contentType: /json$/.test(name) ? 'application/json' : 'image/webp', headers, body: fs.readFileSync(path.join(folder, 'lunara-frames', name)) });
         const { class: kind, head, html, scripts } = made.pages[url.pathname + url.search] || { class: 'wp-singular', head: '', html: '<h1>Another page</h1>', scripts: [] }, oscars = kind.includes('lunara-oscars');
@@ -73,11 +72,11 @@ async function open(address, { width = 1440, height = 900, touch = width < 900, 
             contentType: 'text/html; charset=utf-8',
             body: `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${title(url.pathname)}</title><style>${around}${styles[oscars ? 'oscars' : 'utility']}html{font-size:${letters}%}${touch ? phone : ''}</style>${head}</head>
                 <body class="${kind} lunara-header-takeover lunara-has-granular-tokens"><header class="lunara-header"></header><div id="main-container"><main id="main" class="site-main${oscars ? ' lunara-oscars-portal' : ''}">${oscars ? '<section class="around" style="height:500px"></section>' : ''}${html}${oscars ? '<section class="around" id="after">More</section>' : ''}</main></div><footer class="lunara-site-footer around">Lunara Film</footer>
-                ${scripts.length ? ['page-lifecycle', ...scripts].map(script => `<script>${read(`assets/js/lunara-${script}.js`)}</script>`).join('') : ''}</body></html>`
+                ${scripts.length && !early ? ['page-lifecycle', ...scripts].map(script => `<script>${read(`assets/js/lunara-${script}.js`)}</script>`).join('') : ''}</body></html>`
         });
     });
-    await page.goto('https://example.test' + address, { waitUntil: late.test('.jpg') ? 'domcontentloaded' : 'load' });
-    if (javaScriptEnabled && !lost.test('.json') && !late.test('.json')) await ready(page);
+    await page.goto('https://example.test' + address);
+    if (javaScriptEnabled && !lost.test('.json')) await ready(page);
     return { page, done: async () => { same(errors, [], `${address} has no script errors`); await context.close(); } };
 }
 
@@ -1014,17 +1013,17 @@ const parts = {
             const dark = await open(address, { width, height, lost: /\.(jpg|webp)$/ });
             same(await look(dark.page), [], `${where} without its pictures`);
             await dark.done();
-            // On a slow line the first scene is there at once, out of focus.
-            const slow = await open(address, { width, height, late: /\.(jpg|webp|json)$/ }), scenes = await slow.page.locator('.lunara-frames img[style*="background"]').evaluateAll(all => all.map(image => {
+            // The first moment on a slow line: the scene is there before its picture, out of focus.
+            const first = await open(address, { width, height, early: true }), scenes = await first.page.locator('.lunara-frames img[style*="background"]').evaluateAll(all => all.map(image => {
                 const [own, cut] = [image, image.closest('.lunara-frames-cut') || image].map(part => part.getBoundingClientRect()), left = Math.max(own.left, cut.left, 0), top = Math.max(own.top, cut.top);
                 return { still: image.src, x: left, y: top, wide: Math.min(own.right, cut.right, innerWidth) - left, high: Math.min(own.bottom, cut.bottom) - top };
             }));
             for (const scene of scenes) {
-                const must = paint(scene), seen = await pixels(slow.page, (read, { x, y, wide, high }) => [.2, .5, .8].flatMap(left => [.12, .25].map(top => read(x + wide * left, y + high * top))), scene);
+                const must = paint(scene), seen = await pixels(first.page, (read, { x, y, wide, high }) => [.2, .5, .8].flatMap(left => [.12, .25].map(top => read(x + wide * left, y + high * top))), scene);
                 yes(seen.filter(color => Math.min(Math.abs(hue(color) - hue(must)), 360 - Math.abs(hue(color) - hue(must))) < 14 && Math.max(...color) > Math.max(...must) * .5).length > 2, `${where}: the first scene has the colors ${seen.join(' ')} before its picture, not ${must}`);
             }
             same(scenes.length, /oscars|31311|40003|ambr/.test(address) ? 0 : /31356/.test(address) ? 2 : 1, `${where}: the first scenes`); // A poster, a page of words alone and a page that a script fills have none.
-            await slow.done();
+            await first.done();
             if (/tag/.test(address)) return;
             const empty = await open(address, { width, height, lost: /\.json$/ }); // The script says that its data is lost. The page of the server stays.
             await empty.page.waitForTimeout(300);
