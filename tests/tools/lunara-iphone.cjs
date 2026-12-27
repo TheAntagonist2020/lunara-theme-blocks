@@ -741,6 +741,20 @@ const tours = {
         const first = await phone.run('const box = document.querySelector(".llv-chain img").getBoundingClientRect(); return { top: Math.round(box.top), bottom: Math.round(box.bottom), glass: innerHeight }');
         if (first.top < 0 || first.bottom > first.glass) phone.fault(`a tap on an example does not show its chain: the first face stands from ${first.top} to ${first.bottom}, and the glass is ${first.glass} high`);
         await phone.picture('example');
+        // The chain comes after the browser has put the page back. So the page has to find the place of the visitor by itself.
+        const last = 'const link = document.querySelector(".llv-chain li:last-child a"); return Math.round(link.getBoundingClientRect().top);';
+        const end = await phone.element('.llv-chain li:last-child a');
+        await phone.rest(end);
+        const left = await phone.run(last);
+        await phone.tap(end);
+        await phone.until('the page behind the last face of a chain', 'return document.readyState === "complete" && /^\\/oscars\\/(name|title)\\//.test(location.pathname)');
+        await phone.run('history.back()').catch(() => {});
+        await phone.until('the way back to the chain', 'return document.readyState === "complete" && location.pathname === "/oscars/connect/" && document.querySelector(".llv-chain li:last-child a")');
+        await wait(2500);
+        const again = await phone.run(last);
+        await phone.picture('back');
+        if (Math.abs(again - left) > 8) phone.fault(`the way back shows the last face of the chain at ${again}, and the visitor left it at ${left}`);
+        else phone.say(`the way back finds the chain at the same place: ${again}`);
     },
     '/oscars/play/': async phone => {
         await phone.until('the nominees', 'return document.querySelectorAll(".llv-nominee").length > 1');
