@@ -417,16 +417,46 @@ function lunara_entity_poster_img( $post_id, $size, $attrs, $slot, $widths, $fal
 function lunara_entity_still( $post_id ) {
     $still = lunara_calls_upload( get_post_meta( $post_id, 'backdrop_image', true ) );
     $still = $still ? $still : lunara_calls_art( trim( (string) get_post_meta( $post_id, 'tmdb_backdrop_url', true ) ) );
-    if ( $still || ! is_callable( array( 'AAT_Film_Stills', 'of' ) ) ) {
+    if ( $still ) {
         return $still;
     }
     $id    = strtolower( trim( (string) get_post_meta( $post_id, '_lunara_entity_id', true ) ) );
-    $found = AAT_Film_Stills::of( $id );
+    $still = lunara_film_still( $id );
+    if ( 0 === strpos( $id, 'tt' ) ) {
+        unset( $still['film'] ); // The page of a film says its title itself.
+    }
+    return $still;
+}
+
+/**
+ * 5.18.0: the wide still that the Oscars Ledger knows for an IMDb ID.
+ *
+ * @param string $id A film, or a person: then a film of theirs.
+ * @return array<string,mixed> As lunara_calls_art(), with the title of the film under `film`. Empty without a still.
+ */
+function lunara_film_still( $id ) {
+    $found = is_callable( array( 'AAT_Film_Stills', 'of' ) ) ? AAT_Film_Stills::of( $id ) : array();
     if ( ! $found ) {
         return array();
     }
     $still = $found['attachment'] ? lunara_calls_upload( $found['attachment'] ) : lunara_calls_art( $found['url'], $found['width'], $found['height'] );
-    return $still && $found['film'] !== $id ? $still + array( 'film' => (string) Academy_Awards_Table::get_instance()->lookup_title_label( $found['film'] ) ) : $still;
+    return $still ? $still + array( 'film' => (string) Academy_Awards_Table::get_instance()->lookup_title_label( $found['film'] ) ) : array();
+}
+
+/**
+ * 5.18.0: a still on a card. The words of the card stand below it, so somebody who hears the page misses nothing.
+ *
+ * @param array<string,mixed> $still As lunara_film_still(). Its film stands on the picture.
+ * @param string              $slot  Its place in lunara_image_sizes_for().
+ * @return string Empty without a still.
+ */
+function lunara_card_still( $still, $slot ) {
+    if ( ! $still ) {
+        return '';
+    }
+    return '<span class="lunara-card-still' . ( empty( $still['whole'] ) ? '' : ' is-whole' ) . '" aria-hidden="true"><img alt="" loading="lazy"'
+        . lunara_calls_image( $still, lunara_image_sizes_for( $slot ), array( 240, 360, 480, 640, 840, 1080, 1440 ) ) . '>'
+        . ( empty( $still['film'] ) ? '' : '<span>' . esc_html( $still['film'] ) . '</span>' ) . '</span>';
 }
 
 /**
@@ -456,6 +486,26 @@ function lunara_entity_person_film( $person_id ) {
     return array(
         'attachment' => (int) $media['attachment'],
         'film'       => (string) Academy_Awards_Table::get_instance()->lookup_title_label( $media['film'] ),
+    );
+}
+
+/**
+ * 5.18.0: the portrait that stands for a film without a poster: somebody nominated for it. The
+ * Oscars Ledger picks the person, and the page names them beside it.
+ *
+ * @param int $movie_id Film page.
+ * @return array{attachment:int,person:string,url:string}|array{} The portrait, the name, and the Oscars page of that person.
+ */
+function lunara_entity_film_nominee( $movie_id ) {
+    $id    = (string) get_post_meta( $movie_id, '_lunara_entity_id', true );
+    $media = is_callable( array( 'AAT_Ledger_Media', 'nominee' ) ) ? AAT_Ledger_Media::nominee( trim( $id ) ) : array();
+    if ( empty( $media['attachment'] ) ) {
+        return array();
+    }
+    return array(
+        'attachment' => (int) $media['attachment'],
+        'person'     => (string) Academy_Awards_Table::get_instance()->get_entity_display_name( 'name', $media['person'] ),
+        'url'        => home_url( '/oscars/name/' . $media['person'] . '/' ),
     );
 }
 

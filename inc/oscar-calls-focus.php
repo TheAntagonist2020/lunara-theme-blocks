@@ -58,6 +58,7 @@ return array(
 	'Ab0xvjvnZIbqKUItfX08jf1qH17'                       => array( .6, .25 ),  // Dune: Part Three.
 	'73BClq9FOcrWrutnpiqhCNEWEwJ'                       => array( .48, .32 ), // Hamnet.
 	'zpEWFNqoN8Qg1SzMMHmaGyOBTdW'                       => array( .53, .2 ),  // One Battle After Another.
+	'8FbbcmwmpGd7brfiC7f7lWFNGdi'                       => array( .62, .4 ),  // Spotlight, on a link card of /oscars/.
 	'nAxGnGHOsfzufThz20zgmRwKur3'                       => array( .5, .25 ),  // Sinners.
 	'8VyTWJrNEyV2MTWvniDVp0MpOAe'                       => array( .5, .42 ),  // Weapons.
 );
