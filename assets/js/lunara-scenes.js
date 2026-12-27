@@ -99,8 +99,9 @@
         function read() {
             if (held) return;
             const box = words.getBoundingClientRect(), frame = screen.getBoundingClientRect(), beside = frame.height > window.innerHeight * 0.6;
-            const room = window.innerHeight - top, way = box.height - room;
-            if (links && beside && way < room * 0.3) return show(scene(parts[0])); // All the addresses are on one screen, so only the mouse and the keyboard decide.
+            const room = window.innerHeight - top, way = box.height - room, page = document.documentElement.scrollHeight - window.innerHeight;
+            // All the addresses are on one screen, so only the mouse and the keyboard decide.
+            if (links && (beside ? way < room * 0.3 : page < room * 0.1)) return show(scene(parts[0]));
             const first = places[0].middle, last = places[places.length - 1].middle, gone = (beside ? top : frame.bottom) - box.top;
             const at = beside && way > room * 0.6 ? first + (last - first) * clamp((top - box.top) / way, 0, 1) : line(box);
             let k = 0;
@@ -130,7 +131,7 @@
         context.on(words, 'focusout', function () { held = false; });
         context.on(words, 'click', function (event) { if (linked(event) >= 0) show(linked(event)); });
         ['wheel', 'touchmove', 'pointerdown', 'keydown'].forEach(function (type) {
-            context.on(window, type, function (event) { if (event.key !== 'Tab' && event.key !== 'Shift') held = false; }, { passive: true });
+            context.on(window, type, function () { held = false; }, { passive: true });
         });
         context.observe(new ResizeObserver(function () { soon(measure); })).observe(words);
         context.on(window, 'resize', function () { soon(measure); });

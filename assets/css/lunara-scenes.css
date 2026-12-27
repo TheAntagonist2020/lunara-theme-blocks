@@ -79,6 +79,14 @@
 	outline-offset: 6px;
 }
 
+:is(.lunara-doors-door, .lunara-scale :is(a, button, input)) { /* What gets the focus stands free, below the header and below the still. */
+	scroll-margin: calc(var(--stage-top) + 12px) 0 12px;
+}
+
+.lunara-scenes-words a {
+	scroll-margin: calc(var(--stage-top) + var(--stage-high) + 22px) 0 40px;
+}
+
 /* ---- The still ---- */
 
 .lunara-scenes-screen {
@@ -416,15 +424,15 @@
 /* ---- The mail address ---- */
 
 .lunara-scenes.is-contact { /* On a phone the address is on the first screen. */
-	--stage-high: min(56vw, var(--free) * .3);
+	--stage-high: min(56vw, var(--free) * .28);
 }
 
 .lunara-scenes.is-contact .lunara-scenes-words {
-	padding-top: 16px;
+	padding-top: 12px;
 }
 
 .lunara-scenes.is-contact .lunara-scenes-words > * + * {
-	margin-top: 16px;
+	margin-top: 12px;
 }
 
 .lunara-scenes.is-contact .lunara-scenes-words h1:not(#lunara) {
@@ -779,7 +787,7 @@
 
 .lunara-scale.is-live {
 	--star-size: min((100vw - 2 * var(--scenes-gutter)) / 5, 11svh);
-	--screen: min(62.5vw, var(--free) * .29);
+	--screen: min(62.5vw, var(--free) * .27);
 }
 
 .is-live .lunara-scale-screen {
@@ -1104,6 +1112,10 @@
 		pointer-events: auto;
 	}
 
+	.lunara-scenes-words a {
+		scroll-margin-top: calc(var(--stage-top) + 40px);
+	}
+
 	.lunara-scenes .lunara-scenes-words > * + *,
 	.lunara-scenes .lunara-scenes-verse > .lunara-scenes-part + .lunara-scenes-part {
 		margin-top: 13svh;
@@ -1352,6 +1364,7 @@
 
 @media (min-width: 1021px) { /* From here on the header stays at the top. */
 	.lunara-scenes,
+	.lunara-doors,
 	.lunara-scale {
 		--stage-top: var(--head);
 	}

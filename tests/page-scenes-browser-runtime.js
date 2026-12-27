@@ -43,7 +43,7 @@ function picture({ searchParams: of }, white) {
     return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${Math.round(width / r)}" viewBox="0 0 ${1000 * r} 1000"><rect width="${1000 * r}" height="1000" fill="${white ? '#fff' : '#3a5a6a'}"/>${disc ? `<circle cx="${1000 * r * of.get('x')}" cy="${1000 * of.get('y')}" r="60" fill="#f0f"/>` : ''}</svg>`;
 }
 
-async function open(address, { width = 1440, height = 900, touch = width < 900, calm = false, javaScriptEnabled = true, white = false, editor = false, lost = false, looks = '', colors = null, from = browser } = {}) {
+async function open(address, { width = 1440, height = 900, touch = width < 900, calm = false, javaScriptEnabled = true, white = false, editor = false, lost = false, looks = '', at = null, colors = null, from = browser } = {}) {
     const context = await from.newContext({ viewport: { width, height }, hasTouch: touch, isMobile: touch, reducedMotion: calm ? 'reduce' : 'no-preference', javaScriptEnabled, ...(colors ? { forcedColors: colors } : {}) });
     const page = await context.newPage(), errors = [], asked = [], slow = { gate: Promise.resolve() }; // A test can hold the pictures back.
     page.setDefaultTimeout(8000);
@@ -52,6 +52,9 @@ async function open(address, { width = 1440, height = 900, touch = width < 900, 
     await page.addInitScript(() => {
         addEventListener('lunara:page:error', event => { throw event.detail.error; });
         addEventListener('lunara:page:mount', () => { window.ready = true; });
+        const own = Element.prototype.scrollIntoView;
+        window.brought = 0; // How many times a script moved the page to one of its parts.
+        Element.prototype.scrollIntoView = function (...how) { window.brought++; return own.apply(this, how); };
     });
     await page.route('**/*', route => {
         const url = new URL(route.request().url());
@@ -64,8 +67,9 @@ async function open(address, { width = 1440, height = 900, touch = width < 900, 
             return lost ? route.fulfill({ status: 404, body: 'Not here' }) : route.fulfill({ json: made.list[1] });
         }
         if (/\.woff2$/.test(url.pathname)) return route.abort(); // The fonts have a license, so the repository does not have them.
-        const html = made.pages[url.pathname] || '<div id="primary"><h1>A review</h1></div>';
-        return route.fulfill({ contentType: 'text/html; charset=utf-8', body: `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>A page</title><style>${around}${styles}${looks}</style></head><body class="wp-singular page${editor ? ' admin-bar logged-in' : ''}">${editor ? '<div id="wpadminbar"></div>' : ''}<header class="lunara-header"></header><main id="main" class="site-main">${html}</main><footer class="lunara-site-footer">Lunara Film</footer>${scripts}</body></html>` });
+        let html = made.pages[url.pathname] || '<div id="primary"><h1>A review</h1></div>';
+        if (at) html = html.replace(/--x:[\d.]+;--y:[\d.]+/g, `--x:${at[0]};--y:${at[1]}`).replace(/x=[\d.]+&y=[\d.]+/g, `x=${at[0]}&y=${at[1]}`); // Every still has its point there.
+        return route.fulfill({ contentType: 'text/html; charset=utf-8', body: `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>A page</title><style>${around}${styles}${looks}</style></head><body class="wp-singular page${editor ? ' admin-bar logged-in' : ''}">${editor ? '<div id="wpadminbar"></div>' : ''}<header class="lunara-header"></header><main id="main" class="site-main">${html}</main><footer class="lunara-site-footer"><a href="/">Lunara Film</a></footer>${scripts}</body></html>` });
     });
     await page.goto('https://example.test' + address);
     if (javaScriptEnabled) await page.waitForFunction(() => window.ready);
@@ -103,6 +107,23 @@ const turn = (page, part, k) => page.evaluate(async ([name, scene]) => {
         await new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)));
     }
 }, [part, k]);
+/** Scroll through a part of a page: the turns of its scenes, and each place where the bright words are not on the screen. */
+const follow = (page, part) => page.evaluate(async name => {
+    const stage = document.querySelector(name), stills = stage.querySelector('.lunara-scenes-screen'), parts = [...stage.querySelectorAll('.lunara-scenes-part')], say = [], turns = [];
+    const beside = innerWidth / innerHeight >= 1.1, way = document.documentElement.scrollHeight - innerHeight, step = Math.min(innerHeight / 20, way / 30); // Contact is a short page.
+    const start = scrollY + stage.getBoundingClientRect().top - innerHeight * .5, end = Math.min(way, start + innerHeight * .5 + stage.offsetHeight);
+    for (let y = Math.max(0, start); ; y = Math.min(end, y + step)) {
+        scrollTo({ top: y, behavior: 'instant' });
+        await new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)));
+        const free = beside ? innerWidth > 1020 ? 67 : 0 : Math.max(0, stills.getBoundingClientRect().bottom), on = [...new Set(parts.filter(one => one.matches('.is-on')).map(one => Number(one.dataset.scene)))];
+        const seen = [...new Set(parts.filter(one => { const { top, bottom, height } = one.getBoundingClientRect(); return Math.min(bottom, innerHeight) - Math.max(top, free) >= Math.min(height, 30) * .5; }).map(one => Number(one.dataset.scene)))];
+        if (on.length !== 1) say.push(`at ${Math.round(y)}px the words of ${on} are bright`);
+        if (seen.length && !seen.includes(on[0])) say.push(`at ${Math.round(y)}px the words of ${on} are bright, and the screen shows ${seen}`);
+        if (turns[turns.length - 1] !== on[0]) turns.push(on[0]);
+        if (y >= end) break;
+    }
+    return { say, turns, count: stills.children.length, short: way < innerHeight * .1 };
+}, part);
 /** The colors in a box of the screen, for a function that runs in the page. */
 async function pixels(page, read, ...with_) {
     const shot = (await page.screenshot({ scale: 'css' })).toString('base64');
@@ -191,9 +212,10 @@ const parts = {
     /* The point that was chosen for a still stays in view, on each shape of a screen. */
     async faces() {
         const pages = ['/about/', '/editorial-policy/', '/contact/'];
-        await each(some([[390, 664], [768, 1024], [844, 390], [1440, 900], [2560, 1080]]).flatMap(([width, height]) => pages.map(address => [width, height, address])), async (width, height, address) => {
+        const edges = some([[390, 664], [2560, 1080]]).flatMap(([width, height]) => pages.flatMap(address => [[.1, .1], [.9, .9]].map(at => [width, height, address, at]))); // Points near the edge of a still.
+        await each(some([[390, 664], [768, 1024], [844, 390], [1440, 900], [2560, 1080]]).flatMap(([width, height]) => pages.map(address => [width, height, address])).concat(edges), async (width, height, address, at) => {
             // Without the script each still can show without a scroll. And nothing lies on it here.
-            const { page, done } = await open(address, { width, height, calm: true, javaScriptEnabled: false, looks: '.lunara-scenes-picture::after,.lunara-doors-still::after{content:none!important}.lunara-scenes-words,.lunara-scenes-film,.lunara-doors-words{visibility:hidden}' });
+            const { page, done } = await open(address, { width, height, at, calm: true, javaScriptEnabled: false, looks: '.lunara-scenes-picture::after,.lunara-doors-still::after{content:none!important}.lunara-scenes-words,.lunara-scenes-film,.lunara-doors-words{visibility:hidden}' });
             const stills = page.locator('main img[style*="--x"]'), lost = [], count = await stills.count();
             for (let n = 0; n < count; n++) {
                 const at = await stills.nth(n).evaluate(async image => {
@@ -212,7 +234,7 @@ const parts = {
                 }, at);
                 if (dots < 60) lost.push([await stills.nth(n).getAttribute('style'), at.map(Math.round), dots]);
             }
-            same(lost, [], `${address} at ${width}x${height}: the point of each still is in view`);
+            same(lost, [], `${address} at ${width}x${height}${at ? `, points at ${at}` : ''}: the point of each still is in view`);
             yes(count >= { '/about/': 14, '/editorial-policy/': 4, '/contact/': 5 }[address], `${address} has its stills`, count);
             await done();
         });
@@ -221,25 +243,11 @@ const parts = {
     /* While a reader scrolls, each film has its turn, from the first to the last one, and its words are on the screen then. */
     async turns() {
         const lists = [['/about/', '.is-critic'], ['/about/', '.is-prose'], ['/about/', '.is-desk'], ['/editorial-policy/', '.is-rules'], ['/contact/', '.is-contact'], ['/about-in-blocks/', '.is-prose']];
-        await each(some([[390, 664], [768, 1024], [844, 390], [1440, 900], [2560, 1270]]).flatMap(([width, height]) => lists.map(list => [width, height, ...list])), async (width, height, address, part) => {
+        const tall = [[820, 1600, '/contact/', '.is-contact']]; // Here the whole page is on the screen, and nothing scrolls.
+        await each(some([[390, 664], [768, 1024], [844, 390], [1440, 900], [2560, 1270]]).flatMap(([width, height]) => lists.map(list => [width, height, ...list])).concat(tall), async (width, height, address, part) => {
             const { page, done } = await open(address, { width, height, calm: true });
-            const found = await page.evaluate(async name => {
-                const stage = document.querySelector(name), stills = stage.querySelector('.lunara-scenes-screen'), parts = [...stage.querySelectorAll('.lunara-scenes-part')], say = [], turns = [];
-                const beside = innerWidth / innerHeight >= 1.1, way = document.documentElement.scrollHeight - innerHeight, step = Math.min(innerHeight / 20, way / 30); // Contact is a short page.
-                const start = scrollY + stage.getBoundingClientRect().top - innerHeight * .5, end = Math.min(way, start + innerHeight * .5 + stage.offsetHeight);
-                for (let y = Math.max(0, start); ; y = Math.min(end, y + step)) {
-                    scrollTo({ top: y, behavior: 'instant' });
-                    await new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)));
-                    const free = beside ? innerWidth > 1020 ? 67 : 0 : Math.max(0, stills.getBoundingClientRect().bottom), on = [...new Set(parts.filter(one => one.matches('.is-on')).map(one => Number(one.dataset.scene)))];
-                    const seen = [...new Set(parts.filter(one => { const { top, bottom, height } = one.getBoundingClientRect(); return Math.min(bottom, innerHeight) - Math.max(top, free) >= Math.min(height, 30) * .5; }).map(one => Number(one.dataset.scene)))];
-                    if (on.length !== 1) say.push(`at ${Math.round(y)}px the words of ${on} are bright`);
-                    if (seen.length && !seen.includes(on[0])) say.push(`at ${Math.round(y)}px the words of ${on} are bright, and the screen shows ${seen}`);
-                    if (turns[turns.length - 1] !== on[0]) turns.push(on[0]);
-                    if (y >= end) break;
-                }
-                return { say, turns, count: stills.children.length };
-            }, part);
-            const quiet = part === '.is-contact' && width / height >= 1.1; // There all the addresses are on one screen, so only the mouse and the keys decide.
+            const found = await follow(page, part);
+            const quiet = part === '.is-contact' && (width / height >= 1.1 || found.short); // There all the addresses are on one screen, so only the mouse and the keys decide.
             same(quiet ? [] : found.say, [], `${address} ${part} at ${width}x${height}: the bright words are on the screen`);
             same(found.turns, quiet ? [0] : Array.from({ length: found.count }, (one, k) => k), `${address} ${part} at ${width}x${height}: each film has its turn, one after the other`);
             await done();
@@ -272,16 +280,48 @@ const parts = {
         same(await scene(page, '.is-contact'), 1, 'A page that moves under a mouse that rests changes nothing');
         await done();
 
-        for (const [width, height] of [[1440, 900], [600, 800]]) { // In a narrow window the still stands above the words.
+        for (const [width, height] of [[1440, 900], [600, 800], [440, 420]]) { // In a narrow window the still stands above the words. In a low one the browser scrolls to a link that gets the focus.
             const { page, done } = await open('/contact/', { width, height, touch: false, calm: true });
             await page.locator('.lunara-scenes-verse a').first().focus();
             for (const [key, k] of [['Tab', 2], ['Tab', 3], ['Tab', 4], ['Shift+Tab', 3], ['Shift+Tab', 2]]) {
                 await page.keyboard.press(key);
+                await rest(page);
                 same(await scene(page, '.is-contact'), k, `At ${width}px, after ${key}: the address with the focus has its film`);
                 yes(await page.evaluate(() => { const { top, bottom } = document.activeElement.getBoundingClientRect(), still = document.querySelector('.lunara-scenes-screen').getBoundingClientRect(); return top >= (innerWidth > innerHeight ? 67 : Math.max(0, still.bottom - 1)) && bottom <= innerHeight; }), `At ${width}px, after ${key}: the address is on the screen`);
             }
             await done();
         }
+
+        // The keys go back through a whole page: the header and the still lie on nothing that has the focus.
+        const focus = () => {
+            const own = document.activeElement, words = own.closest('.lunara-scenes-words'), part = own.closest('.lunara-scenes-part'), stage = own.closest('.lunara-scenes');
+            if (!own.closest('main')) return null;
+            const still = innerWidth / innerHeight < 1.1 && words && stage.querySelector('.lunara-scenes-screen'), { top, bottom, height } = own.getBoundingClientRect();
+            const free = Math.max(0, document.querySelector('.lunara-header').getBoundingClientRect().bottom, still ? still.getBoundingClientRect().bottom : 0);
+            const seen = height > innerHeight - free || top >= free - 1 && bottom <= innerHeight + 1, bright = !part || !stage.matches('.is-live') || part.matches('.is-on');
+            return { name: own.textContent.trim().slice(0, 20), above: Math.round(top - free), below: Math.round(innerHeight - bottom), good: seen && bright };
+        };
+        await each(some([[600, 800], [390, 560], [1440, 900]]).flatMap(([width, height]) => ['/about/', '/contact/', '/editorial-policy/#score-4-5'].map(address => [width, height, address])), async (width, height, address) => {
+            const { page, done } = await open(address, { width, height, touch: false, calm: true }), hidden = [];
+            if (/policy/.test(address)) await until(page, () => document.querySelector('.is-on .lunara-scale-strip'));
+            await page.locator('footer a').focus();
+            await rest(page); // Its smooth scroll takes a moment, and would go on under the next key.
+            let count = 0;
+            for (let own; count < 40; count++) {
+                await page.keyboard.press('Shift+Tab');
+                await rest(page);
+                own = await page.evaluate(focus);
+                if (own && !own.good) { // On a busy computer the smooth scroll of the browser can start later.
+                    await settled(page, look => (0, eval)(`(${look})`)().good, String(focus), { timeout: 1500 });
+                    own = await page.evaluate(focus);
+                }
+                if (!own) break;
+                if (!own.good) hidden.push(own);
+            }
+            yes(count > 3 && count < 40, `${address} at ${width}x${height}: the keys go back through the page`, count);
+            same(hidden, [], `${address} at ${width}x${height}: what has the focus stands free, with its film`);
+            await done();
+        });
 
         const pocket = await open('/contact/', { width: 390, height: 664, calm: true });
         await pocket.page.evaluate(() => document.addEventListener('click', event => event.preventDefault()));
@@ -299,6 +339,7 @@ const parts = {
         let at = await scale(page);
         same([at.score, at.says, at.films, at.front, at.name, at.still, at.top, at.hash], ['5.0', '5.0 Essential Cinema', 25, 0, 'The Long Ferry 1988', 'still-3', 67, '#scoring'], 'The scale opens at 5 stars, below the header, with the newest film in front');
         yes(at.bottom < at.high, 'The posters are on the same screen', at);
+        same(await page.locator('.lunara-scale-row:visible').count(), 1, 'One score at a time stands on the page');
         const control = await page.locator('.lunara-scale-control').boundingBox(), stars = part => [control.x + control.width * part, control.y + control.height / 2].map(Math.round);
         for (const [part, score] of [[.02, '0.5'], [.29, '1.5'], [.45, '2.5'], [.85, '4.5'], [.99, '5.0'], [.33, '2.0']]) {
             await page.mouse.move(...stars(part));
@@ -317,6 +358,13 @@ const parts = {
 
         // The row of the posters: the mouse on one, a pull, the arrows.
         await page.mouse.click(...stars(.97));
+        for (let k = 0; k < 8; k++) {
+            const was = (await scale(page)).still;
+            await page.locator('.is-on .lunara-scale-strip li').nth(k).hover();
+            await settled(page, before => !new RegExp(before + '\\b').test((document.querySelector('.lunara-scale-screen .is-on img') || {}).src), was || 'none');
+        }
+        at = await scale(page);
+        yes(at.front === 7 && at.stills > 1 && at.stills <= 5, 'Stills that a reader has passed leave the page', at);
         await page.locator('.is-on .lunara-scale-strip li').nth(4).hover();
         await settled(page, () => /still-5/.test((document.querySelector('.lunara-scale-screen .is-on img') || {}).src));
         at = await scale(page);
@@ -339,7 +387,6 @@ const parts = {
         }
         at = await scale(page);
         same([at.front, await arrows.nth(1).isDisabled(), await arrows.nth(0).isDisabled()], [24, true, false], 'The arrow goes to the end, and the last film is in front there');
-        yes(at.stills <= 5, 'Stills that a reader has passed leave the page', at.stills);
 
         // The keys: the stars are one field, and each poster is a link.
         const field = page.locator('.lunara-scale-control input');
@@ -422,7 +469,7 @@ const parts = {
         await until(page, () => window.ready && document.querySelector('.is-on .lunara-scale-strip'));
         await settled(page, top => Math.abs(scrollY - top) < 3, place);
         at = await scale(page);
-        same([at.score, at.films, Math.abs(at.y - place) < 3 || [at.y, place]], ['1.5', 2, true], 'The way back leads to the same score, at the same place');
+        same([at.score, at.films, Math.abs(at.y - place) < 3 || [at.y, place], await page.evaluate(() => window.brought)], ['1.5', 2, true, 0], 'The way back leads to the same score, at the same place, and only the browser moves the page');
         await done();
     },
 
@@ -500,7 +547,7 @@ const parts = {
         }
     },
 
-    /* The bar of WordPress, a scroll bar, and a phone that turns. */
+    /* The bar of WordPress, a scroll bar, a phone that turns, and a window that gets narrow. */
     async frame() {
         for (const [width, height, top] of [[1440, 900, 99], [820, 1180, 32], [390, 664, 0]]) {
             const { page, done } = await open('/about/', { width, height, editor: true, calm: true });
@@ -523,15 +570,14 @@ const parts = {
                 }
             } finally { await bars.close(); }
         }
-        const { page, done } = await open('/about/', { width: 390, height: 664, calm: true });
-        await turn(page, '.is-prose', 2);
-        await page.setViewportSize({ width: 844, height: 390 });
-        await page.waitForTimeout(100);
-        for (const k of [3, 4, 6]) {
-            await turn(page, '.is-prose', k);
-            same(await scene(page, '.is-prose'), k, `A phone that turns: the still ${k} has its turn again`);
+        for (const [from, to] of [[[390, 664], [844, 390]], [[1440, 900], [620, 900]]]) {
+            const { page, done } = await open('/about/', { width: from[0], height: from[1], calm: true });
+            await turn(page, '.is-prose', 2);
+            await page.setViewportSize({ width: to[0], height: to[1] });
+            await page.waitForTimeout(100);
+            same(await follow(page, '.is-prose'), { say: [], turns: [0, 1, 2, 3, 4, 5, 6], count: 7, short: false }, `From ${from.join('x')} to ${to.join('x')}: each film has its turn again`);
+            await done();
         }
-        await done();
     },
 
     /* The words stay clear on a still that is white. */
