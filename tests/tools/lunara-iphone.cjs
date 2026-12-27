@@ -376,9 +376,11 @@ async function reel(phone) {
     }
     phone.say('it plays: ' + way.join(' | '));
 
-    // A finger on the scene stops it and shows who won that night.
-    await phone.touch(seen.scene);
+    // A finger on the scene stops it and shows who won that night. A winner comes up below the finger, and the same tap must not open their page.
+    const spot = { x: 100, y: seen.scene.y };
+    await phone.touch(spot);
     const night = await rests('the winners of the night', 'now.night && now.word === "Play"');
+    if (!await phone.run('return Boolean(document.elementFromPoint(arguments[0], arguments[1]).closest("a"))', spot.x, spot.y)) phone.fault('no winner came up below the finger');
     await complete(phone, 'the winners of the night');
     await wait(600);
     await phone.picture('night');
@@ -421,13 +423,15 @@ async function reel(phone) {
     await phone.tap('[data-reel-order="color"]');
     await wait(1500);
     await phone.picture('color');
+    const button = await phone.rest(await phone.element('[data-reel-more]'));
     await phone.tap('[data-reel-all]');
-    const wall = await rests('all 98 scenes', 'now.wall');
+    await rests('all 98 scenes', 'now.wall');
     await wait(1200);
     await phone.picture('wall');
-    await phone.touch({ x: wall.scene.x + 60, y: wall.scene.y + 60 });
+    await phone.touch(button); // The scene of the wall that stands where "See who won" comes back.
     const one = await rests('one scene of the wall', '!now.wall');
     phone.say(`a tap on the wall: ${one.year} ${one.film}`);
+    if (one.night) phone.fault('the tap on the wall also reached "See who won"');
     await wait(700);
     await phone.picture('one');
 
