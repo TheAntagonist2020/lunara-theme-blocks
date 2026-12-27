@@ -756,6 +756,55 @@ return {
     fieldsThatZoom: Array.from(document.querySelectorAll('main input, main select, main textarea')).filter(field => field.checkVisibility() && field.type !== 'range' && parseFloat(getComputedStyle(field).fontSize) < 16).map(field => field.id || field.className)
 };`;
 
+/** Temporary: films of the movements. */
+const films = {
+    '/author/lunarafilm/': async phone => {
+        await phone.run('scrollTo({ top: 0, behavior: "instant" })');
+        await wait(1200);
+        await phone.film('orders', async () => { for (const order of ['year', 'color', 'director']) { await phone.tap(`.lunara-frames-ways button[value="${order}"]`); await wait(2300); } });
+        await phone.run('scrollTo({ top: 0, behavior: "instant" })');
+        await phone.film('over', async () => {
+            await phone.tap('.lunara-frames-sight');
+            await wait(2200);
+            await phone.slide({ x: 330, y: 260 }, { x: 70, y: 266 }, 0);
+            await wait(2000);
+            await phone.tap('.lunara-frames-view [aria-label="Close"]');
+            await wait(1500);
+        });
+        await phone.film('review', async () => {
+            await phone.tap('.lunara-frames-sight');
+            await wait(2000);
+            await phone.touch(await phone.rest(await phone.element('.lunara-frames-view .lunara-frames-button')));
+            await wait(4000);
+            await phone.run('history.back()').catch(() => {});
+            await wait(4000);
+        });
+    },
+    '/oscar-facts/': async phone => {
+        await phone.run('scrollTo({ top: 0, behavior: "instant" })');
+        await wait(800);
+        await phone.film('deck', async () => {
+            await phone.tap('.lunara-frames-fact-foot [rel="next"]');
+            await wait(2200);
+            await phone.slide({ x: 330, y: 220 }, { x: 70, y: 226 }, 0);
+            await wait(2000);
+            await phone.run('document.querySelector(".lunara-frames-fact-index").scrollIntoView({ block: "start", behavior: "instant" })');
+            await wait(1200);
+            const card = await phone.run('return Array.from(document.querySelectorAll(".lunara-frames-fact-card")).find(node => node.getBoundingClientRect().top > innerHeight * 0.3)');
+            await phone.touch(await phone.rest(card));
+            await wait(2500);
+        });
+    },
+    '/review-year/2025/': async phone => {
+        await phone.run('scrollTo({ top: 0, behavior: "instant" })');
+        await wait(800);
+        await phone.film('years', async () => {
+            for (const name of ['The next year', 'The year before', 'The year before']) { await phone.tap(`[aria-label="${name}"]`); await wait(2000); }
+            await wait(3000);
+        });
+    }
+};
+
 /** Goes through the pages. `device` shows a page, takes a picture, and moves the finger with `order`. */
 async function visit(device, server, paths) {
     const report = [];
@@ -766,6 +815,7 @@ async function visit(device, server, paths) {
             ...hand(server.run, device),
             id: field => field.replace(/^#llv-/, '').replace('wall-find', 'search'),
             picture: what => device.picture(`${name}-${what}`),
+            film: (what, job) => device.film(`${name}-${what}`, job),
             say: text => page.seen.push(text),
             fault: text => page.faults.push(text)
         };
@@ -797,10 +847,37 @@ async function visit(device, server, paths) {
             await phone.picture('open');
             if (!level) { await phone.level(); level = true; }
             if (tours[route]) await tours[route](phone);
+            if (films[route]) await films[route](phone).catch(error => phone.fault('film: ' + error.message));
         });
     }
     await device.order('side');
-    for (const route of paths.slice(0, 2)) await look(route, phone => phone.picture('side'));
+    for (const route of paths) await look(route, async phone => {
+        await phone.picture('side');
+        if (await phone.run('return Boolean(document.querySelector(".lunara-frames-sight"))')) {
+            await phone.touch(await phone.rest(await phone.element('.lunara-frames-sight')));
+            await overPage(phone, 'on its side, a tap on the name');
+            await phone.picture('side-film');
+        }
+        if (await phone.run('return Boolean(document.querySelector(".lunara-frames-fact-index"))')) {
+            await phone.run('document.querySelector(".lunara-frames-fact-index").scrollIntoView({ block: "start", behavior: "instant" })');
+            await wait(1500);
+            await phone.picture('side-all');
+            const card = await phone.run('return Array.from(document.querySelectorAll(".lunara-frames-fact-card")).find(node => node.getBoundingClientRect().top > innerHeight * 1.2)');
+            const was = await phone.run('return document.querySelector(".lunara-frames-fact-count").textContent');
+            await phone.touch(await phone.rest(card));
+            const from = await phone.run('return scrollY');
+            await phone.until('on its side, the fact at the top of the page', 'return scrollY < 4 && document.querySelector(".lunara-frames-fact-count").textContent !== arguments[0]', was);
+            phone.say(`on its side, a tap on a picture leads from ${Math.round(from)} to the top`);
+            await wait(1200);
+            await phone.picture('side-fact');
+        }
+        if (await phone.run('return Boolean(document.querySelector(".lunara-frames-year-line.is-slider"))')) {
+            await phone.tap('[aria-label="The next year"]');
+            await wait(2500);
+            phone.say('on its side, the next year: ' + await phone.run('return location.pathname + " " + document.querySelector(".lunara-frames-cap b").textContent'));
+            await phone.picture('side-year');
+        }
+    });
     await device.order('upright');
     return report;
 }
@@ -926,12 +1003,33 @@ async function openPhone({ plugin, out }) {
         // A program that cannot download the artifact can still read the picture in the log.
         if (process.env.LUNARA_PRINT === 'true') console.log(`::group::${what}.jpg as text\n${fs.readFileSync(file + '.jpg').toString('base64')}\n::endgroup::`);
     };
+    /** Temporary: films the screen while a job runs, and prints the film as text. */
+    const film = async (what, job) => {
+        const file = path.join(out, what);
+        const child = spawn('xcrun', ['simctl', 'io', udid, 'recordVideo', '--codec=h264', '--force', file + '.mov'], { stdio: ['ignore', 'pipe', 'pipe'] });
+        let said = '';
+        for (const stream of [child.stdout, child.stderr]) stream.on('data', data => { said += data; });
+        const over = new Promise(done => child.on('exit', done));
+        for (let turn = 0; turn < 80 && !/Recording started/.test(said); turn++) await wait(100);
+        try { return await job(); } finally {
+            child.kill('SIGINT');
+            await Promise.race([over, wait(20000)]);
+            const small = spawnSync('avconvert', ['--source', file + '.mov', '--output', file + '-small.mov', '--preset', 'Preset1920x1080', '--replace'], { encoding: 'utf8', timeout: 120000 });
+            const ready = fs.existsSync(file + '-small.mov') ? file + '-small.mov' : file + '.mov';
+            if (!fs.existsSync(ready)) console.log('no film: ' + said + small.stderr);
+            else {
+                const text = fs.readFileSync(ready).toString('base64');
+                console.log(`${what}: ${fs.statSync(file + '.mov').size} bytes, small ${fs.statSync(ready).size} ${small.status !== 0 ? small.stderr : ''}`);
+                if (text.length < 14e6) console.log(`::group::${what}.mov as text\n${text.match(/.{1,60000}/g).join('\n')}\n::endgroup::`);
+            }
+        }
+    };
     // A phone that has just started works on many other things, and Safari shows a tip the first time.
     // A busy Mac needs up to 7 minutes until it is calm. Before that a page can take longer than a minute.
     await show(server.url + '/oscars/race/?v=1');
     for (let turn = 0; turn < 42 && (turn < 3 || os.loadavg()[0] > os.cpus().length * 1.5); turn++) await wait(10000);
     console.log('The phone is ready. Load: ' + os.loadavg().map(value => value.toFixed(1)).join(', '));
-    return { name, runtime, server, device: { show, picture, order: finger.order, top: 62 }, close: async () => { await finger.stop(); server.close(); } };
+    return { name, runtime, server, device: { show, picture, film, order: finger.order, top: 62 }, close: async () => { await finger.stop(); server.close(); } };
 }
 
 async function main() {
