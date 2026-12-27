@@ -695,7 +695,7 @@ return array(
 	// True Grit (2010)
 	100033 => array(
 		array( '/a02ecZDMPMu0eGJFnA2uIbwuti0.jpg 1450 816', 'you must pay for everything in this world, one way and another, and nothing is free except the grace of God.', 'Mattie looks out of a window. The town is mirrored in the glass.' ),
-		array( '/j3HuWLTosG4cEyrNzMwOyt6Ydfk.jpg 1448 815', 'When Mattie finally stands across the creek from her father’s killer, the scene plays smaller than the grief that financed it.', 'Mattie stands in a shallow river and aims a gun at a man.' ),
+		array( '/j3HuWLTosG4cEyrNzMwOyt6Ydfk.jpg 1448 815', 'the scene plays smaller than the grief that financed it.', 'Mattie stands in a shallow river and aims a gun at a man.' ),
 		array( '/jRdtIxPp0Xs5boKrva1jFMgSvKl.jpg 1448 815', 'Time just gets away from us, she says, flat as a closing entry.', 'A woman in black stands on a hill between graves.' ),
 	),
 	// Captain America: Civil War (2016)
