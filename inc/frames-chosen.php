@@ -108,6 +108,20 @@ return array(
 		'xs7b0OWJ9EzF0pQIzK9sL9EVK4E' => array( .47, .26 ), 'yCnxB2k1dNmeQhBPZMTAq8bmsXL' => array( .51, .46 ), 'yiCfbFgAQpT0PWqdLJTggikMMOX' => array( .51, .52 ), 'yqoqnJd4hEP04Hk6Iob0bvG7jTo' => array( .39, .32 ),
 		'yssF4u9G6tOtfswgZOsqXCop9sP' => array( .60, .36 ), 'zQNo3SwAoPPlpmqWpJaG2hCiqbi' => array( .39, .26 ), 'zpkUscxB4Is9HMbrSkCoWHRIGOw' => array( .70, .32 ), 'zyHVjaLxEMv8IJ7Wq1K34nunFXH' => array( .44, .40 ),
 		'monkeybackdrop' => array( .56, .47 ), 'Toy-Story-5' => array( .56, .51 ), 'backrooms-backdrop' => array( .58, .28 ), // Own uploads.
+		// Films of the search without a review, and 2 reviews (Collateral, The Apartment).
+		'mLi9aXTBFjQoZO773BJxZth1nnw' => array( .54, .35 ), 'uXyGtN3X6gzNszsaHOPY2FAkPhZ' => array( .51, .34 ), 'jAlLbdHbQyxzHw3kblvctfIFXT5' => array( .50, .29 ), 'dFf10sj8wki84F10gkOy2BfCy9L' => array( .55, .40 ),
+		'qSSVrHkTBctzkuvECwAVlw6Hv2q' => array( .46, .42 ), 'weXCQIBHUjEpHmBFjOBpq74mz4Q' => array( .58, .42 ), 'ddeRA3TxzW7bFiBwaJIy8Guji1e' => array( .42, .66 ), 'g11nKgir3nIhlG2gIDWIvJeR4fz' => array( .61, .40 ),
+		'3K2dQjmzi4Nm1NUSKhcNjVTElHV' => array( .76, .58 ), 'xNXG5rnhf7NevzNMB2lRDQAvgXT' => array( .50, .42 ), 'gksXmzJQoUtrOR7zIHxDwQLPC4L' => array( .40, .34 ), '1RxpYRWbm2YSKGy1pVBAgehWiGZ' => array( .49, .42 ),
+		'gjv0KHV8ma1XK2KogCLohWmlG2P' => array( .78, .40 ), 'dqfwjKS5sOWzJcF7BXxS868V8EI' => array( .49, .42 ), 'mGv50B0btwT6uW4PnXjujMIoNij' => array( .47, .50 ), 'eqfjDHmCIqvo799Nr1sAgQfNG55' => array( .53, .40 ),
+		's9Go6t2JgNMAHNizq2zhm3oqSeU' => array( .45, .66 ), 'sARGXcSdC1nbjegY6aGk0eujfRP' => array( .60, .33 ), 'dJkZyYpYWo0AkLMi9SiUwIixCKd' => array( .51, .42 ), 'kweebK4uPGxduCHbKTn3YdK8uJH' => array( .53, .30 ),
+		'aSnwizTCKy9pl3PuUTQM8MeDFB4' => array( .60, .42 ), 'jeYMf59DQxn2p5blurX8NABZ0Ci' => array( .50, .38 ), 'eFTyrhoLUQinahhKu36r1HI49Xr' => array( .42, .36 ), 'qR2i3xDfIFew4qcxSCpXHmMuDgR' => array( .57, .50 ),
+		'dtguYwXTesMUImK9fwSt0SQJxl2' => array( .59, .24 ), 'j2CJOFGJJFTcUbNY2C8I26uwVyd' => array( .58, .28 ), 'r73pJKDOaCGiubkdZBnFJZUXZnn' => array( .47, .40 ), 'xqxXtIngItVaXirc5Csp9Apk6ex' => array( .51, .33 ),
+		'z7XwuSQ1sAnBcG1mjyryIwXSlL5' => array( .54, .33 ), 'h9jOgR4v7wkmHxywQbv7ldIdmew' => array( .58, .46 ), 'pmWOkoeF0tyRIxt3X5A9tYv8XgA' => array( .52, .42 ), 'iiTPN7Ru8CFC30wZqjdHuKfnr9B' => array( .63, .40 ),
+		'9wxGbzRzgMOZvGlYMBYGf6cMDUR' => array( .52, .46 ), 'bRn2ATb4gzCs5a4bLvLQhl0UUz6' => array( .49, .28 ), 'crKA6WzkjWhvGdzvonRnGr1ZFv8' => array( .45, .32 ), '7O7m1FlTYloLIsBS6AO0g5KOGco' => array( .55, .50 ),
+		'upkMxCHS22p9jKhoacaZ5J9jQcW' => array( .49, .28 ), 'hdiZrzQQP3Vln8NJSNlVBlrfK3T' => array( .70, .32 ), 'lgv7pWxPhVrapUURnnl8eXtBfLe' => array( .53, .38 ), 'bBISl1GiVdk8dWlCutICcq68Ux9' => array( .50, .42 ),
+		'mj49CIBG80FY5KS2hF16g4v7wqr' => array( .46, .48 ), 'lzB7ehFA3XQH1rD4kCE2aziAzFO' => array( .46, .55 ), 'gNjBBkoBHwvKJijC2ThACzTPzmS' => array( .46, .38 ), 'bpeBboBftGd2T1DzE3ZZLfVQjxq' => array( .49, .30 ),
+		'10Ufi8ZYNCRANDNukU0r2j2kZgR' => array( .54, .42 ), 'llSPqAVRBLn4RDLcB9cYyexbuQX' => array( .42, .36 ), 'eBqr8DdOxlgWdMlXZZg32P13Hrx' => array( .54, .38 ), 'biqGOQfNbhdrzQETveTrMTeTwoN' => array( .50, .40 ),
+		'gxNVpK5veZERXc0t8HIlHv7Iteu' => array( .42, .40 ),
 	),
 	'tours' => array(
 		'score' => array(
