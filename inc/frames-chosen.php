@@ -30,6 +30,13 @@ return array(
 		27754 => '/kFLNpc0Ua5ajE10FUDrJgpASBoQ.jpg', // Return to Silent Hill
 		30351 => '/zgIIVmUoJr5zn0oPq2DoQYnGJQG.jpg', // 28 Years Later: The Bone Temple
 		100165 => '/g0xaEzy1UZTq4YJHP5QpTW3l3Sq.jpg', // All Quiet on the Western Front (2022)
+		100144 => '/woqprFhGNCWLovKMEvwo1yLEq03.jpg', // The Holdovers
+		99921 => '/pDRtWsvGuZuhEN9kJ8CF6LNOHKP.jpg', // Batman Begins
+		100036 => '/m7wJhJ0jmmBKBg43hQVEIUXc8QH.jpg', // Being John Malkovich
+		100137 => '/2Hi0jLOzDHMek1uZH3SgsLDfjEh.jpg', // Spider-Man: No Way Home
+		100081 => '/gdUVg9jcPcgYmMCkz385wDOXXi0.jpg', // No Country for Old Men
+		30266 => '/3TR1K9eWbHa34hCqViyNm6oc7DV.jpg', // Die, My Love
+		100094 => '/lsQco8hSdbfun2ZbF2muTPcGJtw.jpg', // A Quiet Place Part II
 	),
 	'points' => array(
 		'vfxDfXlu4Oe6CuGYALtURZvBJ7c' => array( .46, .38 ), '1EU73uEg26IOHStWXal8hOevfcL' => array( .48, .40 ), '1J9pj4uMCcd2SoBJqhHYn8ESc68' => array( .51, .31 ), '1RTn8Ln7noDqB7UuNIjo5b5HCXT' => array( .68, .55 ),
@@ -42,20 +49,20 @@ return array(
 		'4XPNNt0zfZKBqxxVWaQALd57UHl' => array( .63, .34 ), '5EOCGqV2GyLJC4cDFpEA93lnKh1' => array( .28, .25 ), '5JoudcuqrJ5YosIHGRfn842YKoC' => array( .64, .44 ), '5OpwpwAtayMBOkWYr0E3NWIC42f' => array( .33, .25 ),
 		'5Pan7YhlirewiRShftgZ88T1ljs' => array( .60, .25 ), '5ZNzWllcMQw7ah0jIEkAhxHNQHl' => array( .60, .45 ), '5ZqISFDFw8YWOAVdgcvJ0SPus8P' => array( .60, .35 ), '5jMEed2B7jhEHpiRodEhDAPK04n' => array( .55, .42 ),
 		'5mk3tEIWlnEhjIAJUGsdkB97zhp' => array( .49, .35 ), '5owBW3eTuUxcOmqDDSV0lUMQd7N' => array( .45, .30 ), '5qctiaLpHmFYQ5otwg6314kwCTx' => array( .52, .40 ), '63Vs72cyzoDqH5uUCid5NyjTGcT' => array( .45, .35 ),
-		'63lXRzmFrLUjGP7LcyThifHY1dm' => array( .65, .25 ), '6NL1YrLlrlEnRRmZ43OT5YLR8zp' => array( .80, .56 ), '6VJ9Xn309Wav8jWP9SZ5O5OuzQM' => array( .76, .42 ), '6mGrtUiEUnCGJcu1WAxBiHbW9Li' => array( .74, .20 ),
-		'6vvt0ghvrrzEB8Z1BLvmHOWUdxw' => array( .39, .21 ), '6y12VQe51nAbDmu670oFnn7vAiL' => array( .50, .50 ), '6yVcgVAeir29IMpsB9aA31lUWbH' => array( .48, .40 ), '74h48KPfPXcNFwmIGkGJTeMmwHq' => array( .51, .45 ),
+		'63lXRzmFrLUjGP7LcyThifHY1dm' => array( .65, .25 ), '6NL1YrLlrlEnRRmZ43OT5YLR8zp' => array( .80, .56 ), '6VJ9Xn309Wav8jWP9SZ5O5OuzQM' => array( .76, .42 ), 'pDRtWsvGuZuhEN9kJ8CF6LNOHKP' => array( .50, .42 ),
+		'6vvt0ghvrrzEB8Z1BLvmHOWUdxw' => array( .39, .21 ), '6y12VQe51nAbDmu670oFnn7vAiL' => array( .50, .50 ), 'm7wJhJ0jmmBKBg43hQVEIUXc8QH' => array( .55, .42 ), '74h48KPfPXcNFwmIGkGJTeMmwHq' => array( .51, .45 ),
 		'7U8EvrqZDPxafnucxWAttMaFYbc' => array( .47, .55 ), '7afPprGYTKItB18o52E3crJa43I' => array( .50, .38 ), '7iE6YpOuvTUpC4mLxYzYpJExTnh' => array( .83, .52 ), '7xKplzEIBUQFcTjDj5jL74yZjrl' => array( .51, .27 ),
 		'8Vko5ERMFuK3n8fYfq4OgcMuri9' => array( .26, .36 ), '8WO0ADUIGJz4t1dxnnkRwr2uf6a' => array( .77, .30 ), 'bS4xMbASLGh8LdhtWWhHYT3SFLU' => array( .49, .68 ), '8dJ7eGGYgzRWv0AcCZYxCenhtQ3' => array( .47, .42 ),
 		'8krEeO6wxtsCWvpGqtL8xKl4r7b' => array( .58, .41 ), '8rXXbS8JfeJykGS8w1jRzYVGcLp' => array( .78, .35 ), '8rl84JlwefXGfZ7I4Xa3TUBrj6a' => array( .50, .60 ), '94StdvZvd7UMR3MqPiBzJjT5j2O' => array( .53, .28 ),
 		'9Af18iD8SBYGEm8U2pHOx8SKmZO' => array( .51, .52 ), '9AwqJ5dkYn0aLwkzOonEe2zuzye' => array( .50, .40 ), '9NNANDW2EjoQxLY0ZnN8eHTBCGZ' => array( .46, .48 ), '9qzAKt3q3dEAnmG93Bkk3Y5vPH8' => array( .33, .38 ),
 		'9t6drsYN58jO9ZSRu8Gs5f2XgzQ' => array( .62, .44 ), 'A3SFGbU7HVnqn176Fg3PDYgj9c6' => array( .42, .42 ), 'AdbS7ehQVWuEaRj1mPMkJ1Mk9gx' => array( .52, .48 ), 'AeIfUfcKOc09WnSfPS5ic7T6Pny' => array( .34, .45 ),
 		'Aq8U2klnbzw0zvD6PhbyZmd1vEF' => array( .48, .30 ), 'AspabkneKKMVi7garoT6xKi0oaD' => array( .62, .55 ), 'ElHy9zq2OubLgZRoAekUVcyCZ2' => array( .48, .30 ), 'GOwNU7Z9G3ORjNxdZnURfuIGS6' => array( .62, .75 ),
-		'KZYPIbm4MpPTpdXg73V2MJ0E1y' => array( .71, .40 ), 'NRjTMpsDwym6W7x4UCp0n5BNiV' => array( .52, .42 ), 'Z0u6taw8aT2gnBDYS6jRjSn6Nv' => array( .65, .21 ), 'a5KeW0xYrK6Vmf25fr2aI9uMVQO' => array( .54, .42 ),
+		'KZYPIbm4MpPTpdXg73V2MJ0E1y' => array( .71, .40 ), '2Hi0jLOzDHMek1uZH3SgsLDfjEh' => array( .40, .38 ), 'Z0u6taw8aT2gnBDYS6jRjSn6Nv' => array( .65, .21 ), 'a5KeW0xYrK6Vmf25fr2aI9uMVQO' => array( .54, .42 ),
 		'aJVqMxVekxrKTf5uov2HzNfLQa7' => array( .50, .38 ), 'aXu6Ue69PVwqV2iRzX0lgMrNRRJ' => array( .30, .32 ), 'al0aXl47cWkf4jnKuPiEZtjWT8j' => array( .50, .55 ), 'anZAqqI0rR8mBNk7RN53RojmkV' => array( .64, .36 ),
 		'b0A6RJi889Mh4JGcRJV6cTAoTGg' => array( .42, .38 ), 'b6JLeVKNeDEbJBaJik22yio4q8n' => array( .44, .52 ), 'blDh1uFq7gHamoQhv6M0fnr3Gut' => array( .51, .50 ), 'bp5spmuSz7lWWyWgF6aV3kTN8So' => array( .54, .39 ),
 		'bta7CLVazelzOTryZvipxU02ilV' => array( .50, .28 ), 'bzdLHpz2QaPsi3LXyB8WxDvzVjS' => array( .28, .30 ), 'c3T1Ux7eZeZ4XLJ5hq3kSM6JI99' => array( .53, .55 ), 'cEH8LafBTXejtpLtzSCklGQCzq8' => array( .25, .53 ),
 		'cMZI5VrSv4L8ioHApQLqUkNS99o' => array( .53, .22 ), 'cewy2MrgpiWuJioJCDImUkwj8mK' => array( .32, .50 ), 'ckVlt79HSfP8rKSAaJ2NRokfhlz' => array( .30, .48 ), 'clfVHVLNzs7wxocHNjSxeBZYjwh' => array( .70, .55 ),
-		'd5MRqVc6BvzKgsrhSQGgaY7gWWk' => array( .67, .35 ), 'dEkFlZzj2cb5F7SShvqkL54E4lr' => array( .48, .38 ), 'dFPkV0BpEiBf3NPWNlYZFfmIn2' => array( .50, .50 ), 'dKA2VRJFVv9BGsrRtYQnpryPKQd' => array( .45, .42 ),
+		'd5MRqVc6BvzKgsrhSQGgaY7gWWk' => array( .67, .35 ), '3TR1K9eWbHa34hCqViyNm6oc7DV' => array( .46, .32 ), 'dFPkV0BpEiBf3NPWNlYZFfmIn2' => array( .50, .50 ), 'dKA2VRJFVv9BGsrRtYQnpryPKQd' => array( .45, .42 ),
 		'dWWAWZ3cSLByRkZqp0YSgX19BLs' => array( .66, .58 ), 'diOZbaDnB2CIilwd0527AB1qMvW' => array( .50, .42 ), 'eLpQpZASivsflASdq1gvfdh8uN3' => array( .71, .40 ), 'edWQ1qghZqBJhyHX1182Eoh6ITr' => array( .44, .45 ),
 		'edkqHFSucjxSzA7nyJbGVPLLQns' => array( .50, .76 ), 'f9SoRyh5M7Scjy5LS2dG8Jc6ZK6' => array( .57, .60 ), 'fBI3coeX5Zu5BxUfgyy0qlTfQ0c' => array( .55, .62 ), 'fCuVVVoU3vU3ereCCwfvQgRGaqN' => array( .47, .38 ),
 		'fHVNhq6MNLLgfdnMMmgnfSHdfrT' => array( .60, .38 ), 'fPfDB0IHOqvmKIzFP9CA51OOS1N' => array( .51, .50 ), 'fldOfqrhMMYLUhnopTpFZkU46tW' => array( .46, .45 ), 'fuz1ISynmrfZZGNjzPN5b9w4D82' => array( .53, .45 ),
@@ -74,12 +81,12 @@ return array(
 		'likwkrUBFaCe5TXsL0kwAjnhwZv' => array( .58, .60 ), 'lxogSy4mMRbGnihsMlYmy8hudut' => array( .48, .45 ), 'lyMFxOlam1JWUDGPF7LFGsbkXao' => array( .73, .30 ), 'm70s3s1BNV5BwUizoCoZzsa2AfH' => array( .47, .32 ),
 		'mBE9GdUOjYtJYphyFbdUyvngcGh' => array( .51, .56 ), 'mDPBszi9DDyhQh5Od7kq77IP76b' => array( .49, .45 ), 'mJDCrEFKHUqoZe4xyI8CE47pw7P' => array( .50, .40 ), 'mRRFX4LHJTEEnIfYI7dMCRvAdD3' => array( .46, .57 ),
 		'mRhxzu3RUtpjxBLcoUUSzEsam2n' => array( .35, .51 ), 'mVjkQx4lUgoJYcXObFUjd3nstJp' => array( .49, .50 ), 'maggJZMvwRoxm1nwyOVB5z5kuXu' => array( .68, .50 ), 'miayZ4OPpHgPATEqnWoLAvEKmxn' => array( .49, .20 ),
-		'mjVIlewPMlmTR6PCggsasmaMcac' => array( .34, .55 ), 'moBMnKXein5JHjDR5wEwRhanZUK' => array( .53, .56 ), 'mt8ZAPiDKgONbfqlclMGtlk5Pnt' => array( .58, .35 ), 'nI0hGTD9Z0w3RsmhYvxKqkol3kj' => array( .68, .42 ),
+		'mjVIlewPMlmTR6PCggsasmaMcac' => array( .34, .55 ), 'moBMnKXein5JHjDR5wEwRhanZUK' => array( .53, .56 ), 'mt8ZAPiDKgONbfqlclMGtlk5Pnt' => array( .58, .35 ), 'gdUVg9jcPcgYmMCkz385wDOXXi0' => array( .54, .36 ),
 		'nU7902hYUFmp8lGZV21FciLCX6E' => array( .57, .40 ), 'nbtaQuK9DKNwQLQmEndjusz3cqu' => array( .49, .38 ), 'nogFh7eQFbBm0wTr9bb6YlnNoiI' => array( .23, .22 ), 'o5zvZFVlAsHjv2yXaCMc6AySP7b' => array( .67, .30 ),
 		'7AhxYx7FzvRsztIBi9S636vJcBp' => array( .51, .36 ), 'oIhozKcFVBtEeeZDpbwcxKEd06I' => array( .51, .42 ), 'oJiUsbIAK9PGHTH0mfjecYfwwYC' => array( .57, .35 ), 'oNnUDe2Qfhey4zcP4DZaROh0KXs' => array( .52, .38 ),
-		'oSaXm7IK75DAGrPqohg39azR7OO' => array( .50, .30 ), 'oZIXTk9bLk2TzuVddJzl8kKGgeJ' => array( .62, .65 ), 'onCk7CD5i0DtZvrmG67Buk2yjjl' => array( .59, .59 ), 'onNoxi7qcADqdSj1UhugKs67lZf' => array( .61, .35 ),
+		'lsQco8hSdbfun2ZbF2muTPcGJtw' => array( .50, .45 ), 'oZIXTk9bLk2TzuVddJzl8kKGgeJ' => array( .62, .65 ), 'onCk7CD5i0DtZvrmG67Buk2yjjl' => array( .59, .59 ), 'onNoxi7qcADqdSj1UhugKs67lZf' => array( .61, .35 ),
 		'opH1xkjH3I7U8UXFPKC6NYTCJXB' => array( .50, .42 ), 'p9V8ygnaFlNVnlfJh2oOvdYfTBF' => array( .50, .45 ), 'pB8JtF0uedGERBV4FcPaKU5gh8u' => array( .51, .35 ), 'pMlCbasyAqBLV18CLEkDm07VKtn' => array( .51, .35 ),
-		'pRMe2ZnH6ifrlJzity0lWyIGI3c' => array( .40, .76 ), 'pTsKxIZy2w1Tu8IGbD3u9KgVFgC' => array( .42, .30 ), 'pYgj8e2Y6RufnSyOA6OnzmxFXxZ' => array( .49, .52 ), 'pfAqGSpI8xRzaAkfc1E2E08qshN' => array( .57, .24 ),
+		'pRMe2ZnH6ifrlJzity0lWyIGI3c' => array( .40, .76 ), 'woqprFhGNCWLovKMEvwo1yLEq03' => array( .63, .42 ), 'pYgj8e2Y6RufnSyOA6OnzmxFXxZ' => array( .49, .52 ), 'pfAqGSpI8xRzaAkfc1E2E08qshN' => array( .57, .24 ),
 		'pu6twJJq87vzYvtu0OftcN0AkNU' => array( .73, .35 ), 'pwt9P8messp0b1ezCfyRPXMfTdv' => array( .55, .42 ), 'qKWDHofjMHPSEOTLaixkC9ZmjTT' => array( .50, .32 ), 'qMMFVtvV0ESEZUxHpnoZgDERAI5' => array( .57, .42 ),
 		'qVgZu5BTx6pu4owCvVOm4zjTfOi' => array( .72, .49 ), 'qXJ1y4TamhUhWYcB8enposKcjZJ' => array( .76, .40 ), 'qactALW5v4lpgxzYn2fow0aNIrX' => array( .51, .40 ), 'qmB2fZAslmmA2mMFuhkY9oKEevu' => array( .36, .55 ),
 		'qzmyCVcjbKamirdigAF0b7QtGz4' => array( .63, .36 ), 'rGMyjQm1c8M2tBnTCiAMyhezI7k' => array( .45, .60 ), 'rGPa3Xw3hLT3MF7uUAHcF6VMYqf' => array( .50, .62 ), 'rOjEhPgIe6pNYgQ12Lnwl1HXD2y' => array( .50, .45 ),
