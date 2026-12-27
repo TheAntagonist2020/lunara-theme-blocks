@@ -73,6 +73,8 @@ function lunara_ballot_path( $url ) { return basename( $url ) === $url ? '' : '/
 function lunara_calls_focus( $src, $id ) { return array( .5, .4 ); }
 function lunara_scene_address( $tt ) { return ''; }
 function lunara_scene_debrief() { return array( 'films' => array( 1, 2, 3 ) ); }
+function lunara_page_canvas_kind( $id ) { return $GLOBALS['open']['kind'] ?? ''; }
+const LUNARA_SCENES_OWN = array( 'about' => array( 'tt0000007 /opening.jpg 3840x2160 50,40 2022 The Opening' ), 'desk' => array( 'tt0000006 /desk.jpg 1920x1080 50,40 1999 The Desk' ) );
 
 function take( $file, ...$names ) {
 	$source = file_get_contents( dirname( __DIR__ ) . '/' . $file );
@@ -122,6 +124,9 @@ same( shared( array( 'id' => 20 ) ), $newest, 'So does a page without a picture'
 same( lunara_share_tags( array( 'og:title' => 'About' ) )['og:title'], 'About', 'Another page keeps its title' );
 $posts[20]->post_content = '<p><span class="lunara-scene" data-scene="debrief">Three films</span> and <span data-scene="tt0000009 /bridge.jpg 3840x2160 50,35 1957 Bridge &amp; Tunnel" class="lunara-scene">a bridge</span>.</p>';
 same( shared( array( 'id' => 20 ) ), array( 'bridge.jpg', 'resize', 'Bridge & Tunnel', false ), 'A page with film scenes shows its first still' );
+same( shared( array( 'id' => 20, 'kind' => 'about' ) ), array( 'opening.jpg', 'resize', 'The Opening', false ), 'About shows the still beside its title' );
+$posts[20]->post_content = '<!-- wp:lunara/about-hero {"title":"About","film1":"tt0000008 /chosen.jpg 3840x2160 50,40 1994 Chosen \\u0026 Kept"} /--> <!-- wp:lunara/critic-card {"film1":"tt0000005 /critic.jpg 1920x1080 50,40 1962 Critic"} /-->' . $posts[20]->post_content;
+same( shared( array( 'id' => 20, 'kind' => 'about' ) ), array( 'chosen.jpg', 'resize', 'Chosen & Kept', false ), 'And another one, when an editor chose it' );
 $posts[20]->post_content = '';
 same( shared( array( 'id' => 21 ) ), array( 'logo.png', '', '', false ), 'A page with its own picture keeps what Jetpack says' );
 same( shared( array( 'archive' => 'review' ), array( 2, 3, 4 ) ), array( 'older.jpg', 'resize', 'Title of 4', false ), 'A list of reviews has the first wide still in it' );

@@ -36,11 +36,13 @@ function lunara_share_review_still( $reviews ) {
 	return $upright;
 }
 
-/** @return array<string,mixed> The first still that an editor chose for the words of a page (lunara_scene()). */
-function lunara_share_scene( $text ) {
-	preg_match_all( '/\bdata-scene="([^"]+)"/', (string) $text, $marks );
-	foreach ( $marks[1] as $says ) {
-		$scene = lunara_scene( html_entity_decode( $says, ENT_QUOTES ) );
+/** @return array<string,mixed> The still that opens a page with film scenes: the one beside its title, else the first one in its words. */
+function lunara_share_scene( $page ) {
+	$title = preg_match( '#<!-- wp:lunara/(?:about-hero|policy-header) (\{.*?\}) /-->#', $page->post_content, $block ) ? (array) json_decode( $block[1], true ) : array();
+	preg_match_all( '/\bdata-scene="([^"]+)"/', $page->post_content, $marks );
+	$own = LUNARA_SCENES_OWN[ lunara_page_canvas_kind( $page->ID ) ][0] ?? ''; // Until an editor chooses another one.
+	foreach ( array_merge( array( $title['film1'] ?? '', $own ), array_map( 'html_entity_decode', $marks[1] ) ) as $says ) {
+		$scene = lunara_scene( $says );
 		if ( ! empty( $scene['src'] ) ) {
 			return $scene;
 		}
@@ -75,7 +77,7 @@ function lunara_share_picture() {
 	if ( $picture || $dossier || ( is_page() && has_post_thumbnail() ) ) {
 		return $picture;
 	}
-	$scene = is_page() ? lunara_share_scene( $posts[0]->post_content ) : array();
+	$scene = is_page() ? lunara_share_scene( $posts[0] ) : array();
 	if ( $scene ) {
 		return array( 'src' => lunara_image_cdn_crop_url( $scene['src'], 1200, 630 ), 'alt' => $scene['film'] );
 	}
