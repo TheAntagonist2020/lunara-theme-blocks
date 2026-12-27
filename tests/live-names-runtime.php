@@ -46,7 +46,8 @@ final class AAT_Atlas {
 	public static function data() { return $GLOBALS['town']['record']; }
 	public static function faces( $ids ) {
 		self::$asked[] = count( $ids );
-		return array_intersect_key( $GLOBALS['town']['faces'], array_flip( $ids ) );
+		$faces = array_intersect_key( $GLOBALS['town']['faces'], array_flip( $ids ) );
+		return array( 'faces' => $faces, 'sets' => array_map( static fn( $url ) => $url . ' 200w', $faces ) );
 	}
 }
 
