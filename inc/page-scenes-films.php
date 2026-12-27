@@ -15,7 +15,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * The stills of the fixed sections, until an editor chooses others: one text for lunara_scene() for each place. All were
  * chosen by eye for the words that stand beside them, and all are frames of the film itself: no poster art, no publicity
  * photo, no photo from the set. The door to the reviews, the door to the Oscars and the Debrief show a newer film as soon
- * as somebody chose a still for it too: lunara_scene_chosen().
+ * as somebody chose a still for it too: lunara_film_scene().
  */
 const LUNARA_SCENES_OWN = array(
 	'about'   => array( 'tt14208870 /i8RUxA5AxeoKmKjhk2LsEk1bzoy.jpg 3840x2160 45,38 2022 The Fabelmans' ),
@@ -99,20 +99,6 @@ function lunara_scene_section( $attrs, $section ) {
 /* ---------------------------------------------- What the site knows ---- */
 
 /**
- * The still of a film that somebody chose by eye (data/film-stills.php of the Oscars Ledger).
- *
- * A place that fills itself takes no other picture. Among those that a program found are poster art and photos from the set,
- * and nobody looks at the page on the day when such a picture comes to stand there.
- *
- * @param string $tt IMDb ID of the film, or ''.
- * @return array<string,mixed> As lunara_calls_art(). Empty when nobody chose one.
- */
-function lunara_scene_chosen( $tt ) {
-	$still = is_callable( array( 'AAT_Film_Stills', 'chosen' ) ) ? AAT_Film_Stills::chosen( $tt ) : array();
-	return $still ? lunara_calls_art( $still['url'], $still['width'], $still['height'] ) : array();
-}
-
-/**
  * The 3 films of a Debrief as one scene: of the newest review whose 3 films all have a chosen still, among the last 5.
  * Without one it is the Debrief that stands ready.
  *
@@ -123,7 +109,7 @@ function lunara_scene_debrief() {
 	foreach ( $reviews as $id ) {
 		$films = array();
 		foreach ( array_slice( lunara_debrief_stage_films( $id ), 1 ) as $film ) {
-			$still = lunara_scene_chosen( $film['tt'] );
+			$still = lunara_film_scene( $film['tt'] );
 			if ( $still ) {
 				$films[] = $still + array(
 					'film' => $film['film'],
@@ -161,7 +147,7 @@ function lunara_scene_newest_review() {
 function lunara_scene_new_review() {
 	$films = array_map( static fn( $post ) => lunara_get_review_imdb_title_id( $post->ID ), get_posts( array( 'post_type' => 'review', 'numberposts' => 24, 'has_password' => false, 'update_post_term_cache' => false ) ) );
 	foreach ( array_diff( $films, array_slice( $films, 0, 1 ) ) as $tt ) {
-		$still = lunara_scene_chosen( $tt );
+		$still = lunara_film_scene( $tt );
 		if ( $still ) {
 			return $still;
 		}
@@ -173,7 +159,7 @@ function lunara_scene_new_review() {
 function lunara_scene_best_picture() {
 	$own = LUNARA_SCENES_OWN['doors'][2];
 	$tt  = is_callable( array( 'AAT_Read_API', 'lead_film' ) ) ? (string) AAT_Read_API::lead_film( 'category', 'best-picture' ) : '';
-	$new = 0 === strpos( $own, $tt . ' ' ) ? array() : lunara_scene_chosen( $tt );
+	$new = 0 === strpos( $own, $tt . ' ' ) ? array() : lunara_film_scene( $tt );
 	return $new ? $new : lunara_scene( $own );
 }
 

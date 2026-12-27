@@ -239,6 +239,7 @@ ps_take( 'inc/setup.php', 'lunara_image_cdn_width_srcset', 'lunara_image_cdn_wid
 ps_take( 'inc/oscars-data.php', 'lunara_oscars_attachment_size' );
 ps_take( 'inc/ballot.php', 'lunara_ballot_path' );
 ps_take( 'inc/oscar-calls.php', 'lunara_calls_art', 'lunara_calls_upload', 'lunara_calls_focus', 'lunara_calls_image' );
+ps_take( 'inc/entity-surfaces.php', 'lunara_film_scene' );
 ps_take( 'inc/review-wall.php', 'lunara_review_wall_write', 'lunara_review_wall_poster' );
 ps_take( 'inc/press-profile.php', 'lunara_get_scoring_rubric' );
 ps_take( 'inc/page-blocks.php', 'lunara_section_page_title' );

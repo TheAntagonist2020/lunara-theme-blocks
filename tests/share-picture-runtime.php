@@ -77,6 +77,7 @@ function lunara_scene_address( $tt ) { return ''; }
 function lunara_scene_debrief() { return array( 'films' => array( 1, 2, 3 ) ); }
 function lunara_page_canvas_kind( $id ) { return $GLOBALS['open']['kind'] ?? ''; }
 const LUNARA_SCENES_OWN = array( 'about' => array( 'tt0000007 /opening.jpg 3840x2160 50,40 2022 The Opening' ), 'desk' => array( 'tt0000006 /desk.jpg 1920x1080 50,40 1999 The Desk' ) );
+function lunara_film_scene( $tt ) { return isset( $GLOBALS['scenes'][ $tt ] ) ? array( 'src' => $GLOBALS['scenes'][ $tt ] ) : array(); }
 
 function take( $file, ...$names ) {
 	$source = file_get_contents( dirname( __DIR__ ) . '/' . $file );
@@ -134,9 +135,9 @@ $posts[20]->post_content = '';
 same( shared( array( 'id' => 21 ) ), array( 'logo.png', '', '', false ), 'A page with its own picture keeps what Jetpack says' );
 same( shared( array( 'archive' => 'review' ), array( 2, 3, 4 ) ), array( 'older.jpg', 'resize', 'Title of 4', false ), 'A list of reviews has the first wide still in it' );
 same( shared( array( 'archive' => 'review' ), array( 2, 3 ) ), array( 'poster.jpg', 'lb', 'Title of 3', false ), 'A poster stands whole on black' );
-$tmdb = array( 'tt0000003 still' => '/scene.jpg' );
-same( shared( array( 'archive' => 'review' ), array( 2, 3, 4 ) ), array( 'scene.jpg', 'resize', 'Title of 3', false ), 'A review with an upright poster has the still of its film at TMDB' );
-$tmdb = array();
+$scenes = array( 'tt0000003' => 'https://image.tmdb.org/t/p/original/scene.jpg' );
+same( shared( array( 'archive' => 'review' ), array( 2, 3, 4 ) ), array( 'scene.jpg', 'resize', 'Title of 3', false ), 'A review with an upright poster has the frame that was chosen for its film' );
+$scenes = array();
 same( shared( array( 'archive' => 'person' ), array( 11, 12 ) ), $newest, 'A list of people without the ledger has the newest review' );
 same( shared( array( 'id' => 11 ) ), $logo, 'No other film stands for a person without a picture' );
 same( shared( array( 'id' => 30 ) ), $logo, 'Nor for an article' );

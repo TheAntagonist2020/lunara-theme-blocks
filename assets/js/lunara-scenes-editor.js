@@ -1,6 +1,6 @@
 /* global window */
 /**
- * The still of a scene in the block editor (5.20.0).
+ * The still of a scene in the block editor (5.21.0).
  *
  * 1. A small window: look for a film, choose one of its stills, and choose the point that stays in view.
  * 2. The button "Film scene" on a page. The words that an editor marks bring the still, and it stays until the next mark.

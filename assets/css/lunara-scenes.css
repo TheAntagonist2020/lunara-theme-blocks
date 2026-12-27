@@ -282,7 +282,7 @@
 	margin-top: 0;
 }
 
-.lunara-scenes .lunara-scenes-words > :is(.lunara-scenes-kicker, .lunara-about-kicker):not(#lunara) { /* The second name comes from pages that an editor saved before 5.20.0. */
+.lunara-scenes .lunara-scenes-words > :is(.lunara-scenes-kicker, .lunara-about-kicker):not(#lunara) { /* The second name comes from pages that an editor saved before 5.21.0. */
 	color: var(--scenes-gold);
 	font: 500 var(--scenes-small)/1.3 var(--scenes-ui);
 }

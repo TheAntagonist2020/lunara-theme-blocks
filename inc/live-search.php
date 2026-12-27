@@ -99,6 +99,7 @@ if ( ! function_exists( 'lunara_search_command_template_redirect' ) ) {
 
 		$template = locate_template( 'search.php' );
 		if ( $template ) {
+			$GLOBALS['template'] = $template; // As WordPress does before it loads a template. inc/css-delivery.php reads it.
 			include $template;
 			exit;
 		}
@@ -364,6 +365,7 @@ if ( ! function_exists( 'lunara_live_search_enqueue' ) ) {
 			file_exists( $path ) ? (string) filemtime( $path ) : wp_get_theme()->get( 'Version' ),
 			true
 		);
+		wp_script_add_data( $handle, 'strategy', 'defer' );
 
 		$suggestions   = array();
 		$latest_review = get_posts(

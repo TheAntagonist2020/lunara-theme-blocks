@@ -323,7 +323,7 @@ if ( have_posts() ) :
                                 echo lunara_render_trailer_module( $post_id ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
                             }
 
-                            $review_content_html = apply_filters( 'the_content', $review_raw_content );
+                            $review_content_html = lunara_place_review_scenes( apply_filters( 'the_content', $review_raw_content ), $post_id );
                             if ( function_exists( 'lunara_insert_trailer_into_content_html' ) && ! has_shortcode( $review_raw_content, 'lunara_trailer' ) ) {
                                 $review_content_html = lunara_insert_trailer_into_content_html( $review_content_html, $post_id );
                             }

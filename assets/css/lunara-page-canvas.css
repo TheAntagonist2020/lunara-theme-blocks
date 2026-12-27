@@ -168,7 +168,7 @@ body:has(> .is-root-container.lunara-site-canvas),
 	position: static;
 }
 
-/* The words that stand beside film stills on the page (5.20.0): here they have the letters of the page, and nothing moves. */
+/* The words that stand beside film stills on the page (5.21.0): here they have the letters of the page, and nothing moves. */
 .is-root-container.lunara-page-canvas :is(.lunara-about-words, .lunara-policy-prose, .is-style-lunara-scenes) {
 	max-width: none;
 	padding: 72px 4vw;

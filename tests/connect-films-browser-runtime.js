@@ -99,11 +99,11 @@ const rest = page => page.evaluate(async () => {
 const answer = async page => (await part(page, 'answer').textContent()).trim();
 const opened = page => page.evaluate(() => window.opened || '');
 const typed = (page, name) => page.inputValue(`#connect-films-${name}`);
-/** The address of the page, which follows when a choice rests. */
-const address = async page => {
-    await page.waitForTimeout(400);
-    return page.evaluate(() => { const url = new URL(location); return [url.searchParams.get('from'), url.searchParams.get('to')]; });
-};
+/** The address of the page, which follows when a choice rests. The page itself counts the time: on a busy machine a wait outside of it can end before the timer of the page. */
+const address = page => page.evaluate(() => new Promise(done => setTimeout(() => {
+    const url = new URL(location);
+    done([url.searchParams.get('from'), url.searchParams.get('to')]);
+}, 400)));
 /** The films that the words name, one after the other. */
 const words = page => page.locator('.lunara-connect-films-film span').allTextContents();
 const thread = (from, to) => [from, ...web.threads[from][to].map(step => step[1])];

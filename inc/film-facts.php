@@ -1,7 +1,7 @@
 <?php
 /**
  * What the site knows about a film today (5.12.0): where it plays in the United
- * States, and a still of it.
+ * States, and its poster.
  *
  * The Movie Database (TMDB) answers both, with the key that the Oscars plugin
  * already has. Its list of services comes from JustWatch. A scheduled event asks
@@ -132,10 +132,8 @@ function lunara_film_facts_ask_one( $tt, $id, &$services ) {
 	}
 
 	$facts = array( 'id' => $id, 'names' => lunara_film_names( $film ), 'year' => (int) substr( (string) ( $film['release_date'] ?? '' ), 0, 4 ) );
-	foreach ( array( 'still' => 'backdrop_path', 'poster' => 'poster_path' ) as $name => $field ) {
-		if ( preg_match( '#^/[\w-]+\.(?:jpg|jpeg|png|webp)$#', (string) ( $film[ $field ] ?? '' ) ) ) {
-			$facts[ $name ] = $film[ $field ];
-		}
+	if ( preg_match( '#^/[\w-]+\.(?:jpg|jpeg|png|webp)$#', (string) ( $film['poster_path'] ?? '' ) ) ) {
+		$facts['poster'] = $film['poster_path'];
 	}
 	// 2 is a limited release in theaters, 3 a wide one, and 4 the first day at home.
 	foreach ( (array) ( $film['release_dates']['results'] ?? array() ) as $country ) {
@@ -233,9 +231,9 @@ add_action( LUNARA_CONNECT_FILMS_EVENT, 'lunara_film_facts_soon', 20 );
 
 /* --------------------------------------------------------- What it says ---- */
 
-/** @return string The path of a picture at TMDB: 'still' or 'poster', '' without one. A picture does not get old. */
-function lunara_film_picture( $tt, $kind ) {
-	return (string) ( lunara_film_facts()['films'][ $tt ][ $kind ] ?? '' );
+/** @return string The path of the poster at TMDB, '' without one. A poster does not get old. */
+function lunara_film_poster( $tt ) {
+	return (string) ( lunara_film_facts()['films'][ $tt ]['poster'] ?? '' );
 }
 
 /**

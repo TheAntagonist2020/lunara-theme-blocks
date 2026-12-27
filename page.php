@@ -16,7 +16,7 @@ if ( function_exists( 'lunara_page_canvas_is_active' ) && lunara_page_canvas_is_
     return;
 }
 
-// 5.20.0: words that an editor marked with films stand beside their stills (inc/page-scenes-films.php).
+// 5.21.0: words that an editor marked with films stand beside their stills (inc/page-scenes-films.php).
 if ( lunara_scenes_are_marked( get_post_field( 'post_content', get_queried_object_id() ) ) ) {
     the_post();
     echo '<div id="primary" class="site-main lunara-scenes-page">' . lunara_render_scene_page( get_the_title(), (string) apply_filters( 'the_content', get_the_content() ) ) . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- editor content through the_content filters, and a title that is escaped.
