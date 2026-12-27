@@ -126,9 +126,11 @@ const follow = (page, part) => page.evaluate(async name => {
     }
     return { say, turns, count: stills.children.length, short: way < innerHeight * .1 };
 }, part);
-/** The colors in a box of the screen, for a function that runs in the page. */
+/** The colors in a box of the screen, for a function that runs in the page. After a jump, Chrome can show a frame that has
+ *  only a part of a still. So the picture is ready when the next one is the same. */
 async function pixels(page, read, ...with_) {
-    const shot = (await page.screenshot({ scale: 'css' })).toString('base64');
+    let shot = '';
+    for (let before = null, tries = 0; shot !== before && tries < 9; tries++) [before, shot] = [shot, (await page.screenshot({ scale: 'css' })).toString('base64')];
     return page.evaluate(async ([data, act, more]) => {
         const image = new Image(), pen = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
         image.src = 'data:image/png;base64,' + data;
