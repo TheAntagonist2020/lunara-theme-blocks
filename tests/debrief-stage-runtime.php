@@ -194,7 +194,7 @@ if ( '--fixture' === ( $argv[1] ?? '' ) ) {
 		'tt1000003' => $wide( 'bright' ) + array( 'ads' => array( 73 ) ),
 		'tt1000004' => $wide( 'first' ) + array( 'rent' => array( 10, 2, 7, 3 ) ),
 	);
-	$known = site( $films ) + array( 'oscars' => array( 'tt1000001' => array( 'noms' => 3, 'wins' => 1 ) ) );
+	$known = site( $films ) + array( 'oscars' => array( 'tt1000001' => array( 'noms' => 3, 'wins' => 1 ) ), 'points' => array( 'low-wide.jpg' => array( .16, .4 ), 'echo-wide.jpg' => array( .84, .4 ) ) );
 	$roles = ask( $known, 'lunara_debrief_method_roles' );
 	// The longest texts of the site: a title of 60 letters, a word of 21, and a note of 530.
 	$long                                                    = $known;
@@ -485,6 +485,10 @@ $poster = find( $stage, part( 'debrief-stage-picture', '[contains(@class, "is-po
 same( array( substr_count( $poster, 'original/first.jpg' ), strpos( $poster, '1920w' ) !== false, find( $stage, part( 'debrief-stage-picture', '[contains(@class, "is-soft")]' ) ) ), array( 4, true, array() ), 'A poster comes in the size that the screen needs' );
 $larger = find( $stage, part( 'debrief-stage-part', '[contains(@class, "is-own")]//img/@srcset' ) )[0];
 same( array( strpos( $larger, 'original/low-wide.jpg' ) !== false, strpos( $larger, '2560w' ) !== false ), array( true, true ), 'A large screen gets a larger copy of a still' );
+/* A phone cuts a still to its middle, and the browser test looks at what is left of it. */
+$aside = ask( $site + array( 'points' => array( 'echo-wide.jpg' => array( .84, .4 ) ) ), 'lunara_render_debrief_stage', 20 );
+$cut   = static fn( string $html ): array => array_map( static fn( string $set ): bool => str_contains( $set, 'resize=' ), find( $html, part( 'debrief-stage-part', '//source/@srcset' ) ) );
+same( array( $cut( $stage ), $cut( $aside ) ), array( array( true, true, true ), array( true, false, true ) ), 'Where the subject of a still stands at one side, a phone gets the whole still' );
 
 /* ---- The other places ---- */
 

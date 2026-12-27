@@ -153,6 +153,7 @@ function lunara_render_pair_it_with_cards( $id ) { return '<p class="lunara-card
 function lunara_method_backdrop_settings() { return array( 'fit' => 'cover' ); }
 function lunara_method_backdrop_url() { return home_url( '/desk.jpg' ); }
 function lunara_method_backdrop_style() { return ''; }
+function lunara_calls_focus( $src ) { return $GLOBALS['stage']['points'][ basename( $src ) ] ?? array( .5, .3 ); } // Where the subject of a picture stands.
 function lunara_image_upload_size( $url ) { return $GLOBALS['stage']['sizes'][ basename( $url ) ] ?? array(); }
 function lunara_imdb_title_map() { return array(); }
 function lunara_get_internal_title_reference_url() { return ''; }

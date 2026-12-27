@@ -194,7 +194,10 @@ function lunara_debrief_stage_picture( $film ) {
 			. ' alt="' . $alt . '" loading="lazy" decoding="async"></figure>';
 	}
 
-	$phone = lunara_image_cdn_crop_srcset( $still['src'], 1, 1, array( 480, 720, 960 ), 720, $still );
+	// 5.20.0: a phone cuts the sides of a still away. Where its subject stands at one side, the whole still comes, and that side stays.
+	$point = lunara_calls_focus( $still['src'] )[0];
+	$aside = abs( $point - .5 ) > .05;
+	$phone = $aside ? lunara_image_cdn_width_srcset( $still['src'], array( 960, 1280 ), 960, $still ) : lunara_image_cdn_crop_srcset( $still['src'], 1, 1, array( 480, 720, 960 ), 720, $still );
 	$large = lunara_image_cdn_width_srcset( $still['src'], array( 640, 960, 1280, 1920, 2560 ), 1280, $still );
 	if ( 0 === strpos( $still['src'], 'https://image.tmdb.org/' ) ) {
 		// TMDB has a larger copy, which only a large screen needs.
@@ -202,8 +205,8 @@ function lunara_debrief_stage_picture( $film ) {
 		$large['srcset'] = implode( ', ', array_filter( array( $large['srcset'], $more['srcset'] ) ) );
 	}
 	// A picture fills its place, so on a high place its height decides.
-	return '<figure class="lunara-debrief-stage-picture"><picture>'
-		. ( '' !== $phone['srcset'] ? '<source media="(max-width: 759px)" srcset="' . esc_attr( $phone['srcset'] ) . '" sizes="100vw">' : '' )
+	return '<figure class="lunara-debrief-stage-picture"' . ( $aside ? ' style="--at:' . round( 100 * max( 0, min( 1, ( 1.778 * $point - .5 ) / .778 ) ) ) . '%"' : '' ) . '><picture>'
+		. ( '' !== $phone['srcset'] ? '<source media="(max-width: 759px)" srcset="' . esc_attr( $phone['srcset'] ) . '" sizes="' . ( $aside ? '155vw' : '100vw' ) . '">' : '' )
 		. '<img src="' . esc_url( '' !== $large['src'] ? $large['src'] : $still['src'] ) . '"'
 		. ( '' !== $large['srcset'] ? ' srcset="' . esc_attr( $large['srcset'] ) . '" sizes="max(80vw, 145vh)"' : '' )
 		. ' alt="' . $alt . '" width="1280" height="720" loading="lazy" decoding="async"></picture></figure>';
