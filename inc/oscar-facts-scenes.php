@@ -13,7 +13,7 @@
  */
 
 return array(
-	31362 => array( 'The second comic book film', 'the second film featuring a comic book character', 'tt7286456 /xWUHCD67fcbEZw5yMrdOnRyd5WR.jpg .50 .36 2019 Joker' ),
+	31362 => array( 'The second comic book film', 'the second film featuring a comic book character', 'tt7286456 /e89BFT5P8baD1lE6RqljYCa76Ms.jpg .62 .38 2019 Joker' ),
 	31361 => array( 'The first superhero film', 'the first superhero film', 'tt1825683 /mjVIlewPMlmTR6PCggsasmaMcac.jpg .34 .50 2018 Black Panther' ),
 	31356 => array( 'Only two sequels', 'Only two sequels', 'tt0071562 /b6w7gKLQLS2zw4JK0XmKgQ4gnzr.jpg .76 .44 1974 The Godfather Part II', 'tt0167260 /g94sSFE5nchsRI4aOQiGCuanzDQ.jpg .46 .56 2003 The Lord of the Rings: The Return of the King' ),
 	31353 => array( 'One nomination, one win', 'without being nominated in any other category', 'tt0022958 /mTRmleBtvqlwMCLoRt9iwptDRRC.jpg .55 .30 1931 Grand Hotel' ),
@@ -30,11 +30,11 @@ return array(
 	31334 => array( 'The only horror film', 'the only horror film', 'tt0102926 /5XY6MsGlDVLoQqNH9AWllDRgu93.jpg .47 .42 1991 The Silence of the Lambs' ),
 	31333 => array( 'The first horror film', 'the first horror film', 'tt0070047 /rlmMty1fUAuQgJOzGTPT7Xd3T0m.jpg .55 .52 1973 The Exorcist' ),
 	31332 => array( 'The first Latina', 'the first Latina', 'tt0055614 /uNPLwaxQTsDDI5rFMpkXC7ufuuM.jpg .53 .34 1961 West Side Story' ),
-	31331 => array( 'Won in a foreign language', 'a foreign-language performance', 'tt0054749 /3TcUsPiVU0fSLX0Mk7lc3DDuzkY.jpg .72 .35 1961 Two Women' ),
-	31330 => array( 'The first deaf performer', 'the first deaf performer', 'tt0090830 /fiC5azwRjJmrwI59BlVpLqIegU1.jpg .52 .30 1986 Children of a Lesser God' ),
+	31331 => array( 'Won in a foreign language', 'a foreign-language performance', 'tt0054749 /pgTrsfVubQdEB2uadCohNLtBQtd.jpg .61 .33 1961 Two Women' ),
+	31330 => array( 'The first deaf performer', 'the first deaf performer', 'tt0090830 /iBpTjtxMb6Uc7ySy1zVfRLd2eUH.jpg .70 .52 1986 Children of a Lesser God' ),
 	31329 => array( 'The first Asian performer', 'the first Asian performer', 'tt0050933 /sb8Zal5iKyBWgUdohQYmEE4f8CA.jpg .32 .42 1957 Sayonara' ),
 	31328 => array( 'The first Black Best Actor', 'the first Black man', 'tt0057251 /5WcO3Hh2pDVz3QxKvuIB8kyMGTV.jpg .40 .40 1963 Lilies of the Field' ),
-	31327 => array( 'The first Black winner', 'the first Black person', 'tt0031381 /ft8WRF2xqEwwGWa59naDUybKTAx.jpg .78 .35 1939 Gone with the Wind' ),
+	31327 => array( 'The first Black winner', 'the first Black person', 'tt0031381 /a9RwWGtyI2JvnBr1FWtXOJpen4R.jpg .60 .45 1939 Gone with the Wind' ),
 	31326 => array( 'A family of three winners', 'the only Oscar winner whose parents', 'tt0068327 /cLyYh2jsbfsuNh178gK6yTJaq33.jpg .57 .42 1972 Cabaret', 'tt0032138 /2bfPkOnLj18NuBUmiJ6w0jfRHiz.jpg .48 .30 1939 The Wizard of Oz', 'tt0051658 /yWxlopTen0QsnEnizsFkPalRHPv.jpg .50 .30 1958 Gigi' ),
 	31325 => array( 'The only sisters', 'the only sisters', 'tt0032976 /s9srO9xGA1a9ssRLnadoq7q1KPK.jpg .56 .42 1940 Rebecca', 'tt0041452 /j02hEmJFiyQLcas7AqqYwWH0PPf.jpg .58 .36 1949 The Heiress' ),
 	31324 => array( 'Three generations', 'three generations', 'tt0040897 /6gSYFE2wp3wQjcIs3aS0caWnHGo.jpg .32 .32 1948 The Treasure of the Sierra Madre', 'tt0071562 /9UQlyZOC3vTWOmKNO9SuUN8nvp7.jpg .66 .64 1974 The Godfather Part II', 'tt0335266 /pWiMM5pyzXZP0yfngQIGaU8wVxJ.jpg .52 .36 2003 Lost in Translation' ),
@@ -48,7 +48,7 @@ return array(
 	31313 => array( 'He could not speak English', 'could not speak English', 'tt0050212 /d1oSJMMygWT1redrtBANtllwNZb.jpg .50 .36 1957 The Bridge on the River Kwai' ),
 	31312 => array( 'Two Oscars under false names', 'under pseudonyms', 'tt0046250 /6A3I9UzGQzsaMK3KMoBFk41R61v.jpg .50 .40 1953 Roman Holiday' ),
 	31311 => array( 'Two nominations, one role', 'the exact same role', 'tt0036872 /jiGn1FXSQVfN2nhix0tQtmoGWcF.jpg .20 .40 1944 Going My Way' ),
-	31310 => array( 'Same character, two Oscars', 'playing the same character', 'tt0068646 /90UI4bE5aSOWBf6Awf3pYjAxcva.jpg .33 .36 1972 The Godfather', 'tt0071562 /i7PaN2AUcGp4hvXCEqfvaCMFNSp.jpg .58 .38 1974 The Godfather Part II', 'tt0468569 /nMKdUUepR0i5zn0y1T4CsSB5chy.jpg .68 .32 2008 The Dark Knight', 'tt7286456 /vXbDNQ48a2vlGvz4M7P8FKJTMXn.jpg .55 .35 2019 Joker', 'tt0055614 /uNPLwaxQTsDDI5rFMpkXC7ufuuM.jpg .53 .34 1961 West Side Story', 'tt3581652 /qYLoVe0UKahrFdFlLQaO7Ql2Mmr.jpg .28 .42 2021 West Side Story' ),
+	31310 => array( 'Same character, two Oscars', 'playing the same character', 'tt0068646 /90UI4bE5aSOWBf6Awf3pYjAxcva.jpg .33 .36 1972 The Godfather', 'tt0071562 /i7PaN2AUcGp4hvXCEqfvaCMFNSp.jpg .58 .38 1974 The Godfather Part II', 'tt0468569 /nMKdUUepR0i5zn0y1T4CsSB5chy.jpg .68 .32 2008 The Dark Knight', 'tt7286456 /ga049znRkKxkAr6Z5r5hrSSaToN.jpg .48 .36 2019 Joker', 'tt0055614 /uNPLwaxQTsDDI5rFMpkXC7ufuuM.jpg .53 .34 1961 West Side Story', 'tt3581652 /qYLoVe0UKahrFdFlLQaO7Ql2Mmr.jpg .28 .42 2021 West Side Story' ),
 	31309 => array( 'A winner plays a winner', 'playing another Oscar winner', 'tt0338751 /xCciOvQ3YtphYRGzTyLkDFSRV49.jpg .48 .46 2004 The Aviator' ),
 	31308 => array( 'Four Best Actress Oscars', 'four Best Actress Oscars', 'tt0061735 /5dqbRTlJtBh0QKCrZHhsnnezNmM.jpg .36 .42 1967 Guess Who\'s Coming to Dinner', 'tt0063227 /ji4cuLjVhMevKO1mo6KB5sbmCVM.jpg .80 .32 1968 The Lion in Winter', 'tt0082846 /o5LNueFlv87PUbjhuva0uogzqHj.jpg .46 .34 1981 On Golden Pond' ),
 	31307 => array( '21 nominations', '21', 'tt0077416 /qlf6csGBoQSrmrmgqr5nvqQ7iGo.jpg .50 .38 1978 The Deer Hunter', 'tt0079417 /1pnEhC7IH7SaBcDZiBfkoF5yM0q.jpg .46 .36 1979 Kramer vs. Kramer', 'tt0084707 /9xFUciLJDPsIzRve1rkxvdrPiam.jpg .60 .40 1982 Sophie\'s Choice' ),
