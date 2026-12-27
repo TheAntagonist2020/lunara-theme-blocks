@@ -82,12 +82,13 @@
 
         /**
          * The line where a reader reads, two thirds down the screen. The first and the last words of a page can not come to
-         * it. There the line comes to them, during the first and the last screen of the page.
+         * it. There the line comes to them, during the first and the last screen of the page. A short page has less than a
+         * screen to scroll, and still each scene has its turn.
          */
         function line(box) {
             const page = document.documentElement.scrollHeight - window.innerHeight, start = window.innerHeight * 0.66 - box.top - window.scrollY;
             const early = Math.max(0, start - places[0].middle), late = Math.max(0, places[places.length - 1].middle - start - page);
-            const near = function (way) { return clamp(1 - way / window.innerHeight, 0, 1); };
+            const span = Math.max(1, Math.min(page, window.innerHeight)), near = function (way) { return clamp(1 - way / span, 0, 1); };
             return start + window.scrollY - early * near(window.scrollY) + late * near(page - window.scrollY);
         }
 

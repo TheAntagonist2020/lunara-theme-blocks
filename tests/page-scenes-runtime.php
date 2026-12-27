@@ -266,7 +266,7 @@ if ( ! $early ) {
 }
 if ( $early || '--fixture' === $mode ) {
 	$pages = array( '/about/' => ps_page( 1, 'page-about.php' ), '/editorial-policy/' => ps_page( 2, 'page-editorial-policy.php' ), '/contact/' => ps_page( 3, 'page.php' ), '/about-in-blocks/' => ps_page( 5, 'page-about.php' ), '/contact-in-blocks/' => ps_page( 6, 'page.php' ) );
-	echo json_encode( array( 'pages' => $pages, 'list' => $early ? null : array( parse_url( lunara_scale_url(), PHP_URL_PATH ), lunara_scale_list() ) ), JSON_UNESCAPED_SLASHES );
+	echo json_encode( array( 'pages' => $pages, 'list' => $early ? null : array( parse_url( lunara_scale_url(), PHP_URL_PATH ), json_decode( file_get_contents( lunara_scale_folder()[0] . '/' . lunara_scale_file() ), true ) ) ), JSON_UNESCAPED_SLASHES );
 	exit;
 }
 

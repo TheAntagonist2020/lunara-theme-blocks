@@ -202,10 +202,10 @@
 	padding-bottom: 2px;
 }
 
-.lunara-scenes-film a::after { /* A finger needs 44px. */
+.lunara-scenes-film a::after { /* A finger needs 44px. The still ends below the name. */
 	content: "";
 	position: absolute;
-	inset: -14px -8px;
+	inset: -21px -8px -6px;
 }
 
 .lunara-scenes-film span {
@@ -449,7 +449,17 @@
 }
 
 .lunara-scenes.is-contact .lunara-scenes-verse > .lunara-scenes-part + .lunara-scenes-part {
-	margin-top: .5em;
+	margin-top: max(.46em, 44px - 1.2em);
+}
+
+.lunara-scenes.is-contact .lunara-scenes-verse a { /* Each address has the 44px that a finger needs. */
+	position: relative;
+}
+
+.lunara-scenes.is-contact .lunara-scenes-verse a::after {
+	content: "";
+	position: absolute;
+	inset: min(0px, .55em - 22px) 0;
 }
 
 .lunara-scenes .lunara-scenes-mail:not(#lunara) {
@@ -464,7 +474,7 @@
 
 .lunara-scenes .lunara-scenes-mail:not(#lunara) a {
 	display: inline-block;
-	padding: .24em 0;
+	padding: max(.24em, 22px - .575em) 0;
 	font: 500 min((100vw - 2 * var(--scenes-gutter)) / 11.7, 3.5rem)/1.15 var(--scenes-display) !important; /* The address fits in one line. */
 	text-underline-offset: .16em !important;
 	overflow-wrap: anywhere;
@@ -1051,7 +1061,7 @@
 		position: absolute;
 		z-index: 1;
 		inset: 0;
-		background: linear-gradient(0deg, var(--scenes-ground), transparent 20%), linear-gradient(90deg, var(--scenes-ground), color-mix(in srgb, var(--scenes-ground) 93%, transparent) 12%, color-mix(in srgb, var(--scenes-ground) 74%, transparent) 25%, color-mix(in srgb, var(--scenes-ground) 40%, transparent) 38%, color-mix(in srgb, var(--scenes-ground) 12%, transparent) 51%, transparent 63%);
+		background: linear-gradient(0deg, var(--scenes-ground), transparent max(20%, 150px)), linear-gradient(90deg, var(--scenes-ground), color-mix(in srgb, var(--scenes-ground) 93%, transparent) 12%, color-mix(in srgb, var(--scenes-ground) 74%, transparent) 25%, color-mix(in srgb, var(--scenes-ground) 40%, transparent) 38%, color-mix(in srgb, var(--scenes-ground) 12%, transparent) 51%, transparent 63%);
 		pointer-events: none;
 	}
 
@@ -1183,8 +1193,8 @@
 		font-size: clamp(1.25rem, min(2.2vw, 4.4svh), 5rem) !important;
 	}
 
-	.lunara-scenes.is-contact .lunara-scenes-verse > .lunara-scenes-part + .lunara-scenes-part {
-		margin-top: .46em;
+	.lunara-scenes.is-contact .lunara-scenes-verse > .lunara-scenes-part + .lunara-scenes-part { /* The rule for all scenes stands above. */
+		margin-top: max(.46em, 44px - 1.2em);
 	}
 
 	.lunara-scenes .lunara-scenes-mail:not(#lunara) a {
@@ -1225,7 +1235,7 @@
 	}
 
 	.lunara-doors-still::after {
-		background: linear-gradient(0deg, var(--scenes-ground) 8%, color-mix(in srgb, var(--scenes-ground) 90%, transparent) 32%, color-mix(in srgb, var(--scenes-ground) 62%, transparent) 50%, transparent 76%);
+		background: linear-gradient(0deg, var(--scenes-ground) 8%, color-mix(in srgb, var(--scenes-ground) 90%, transparent) 32%, color-mix(in srgb, var(--scenes-ground) 72%, transparent) 50%, transparent 78%);
 	}
 
 	.lunara-doors-words {
@@ -1253,13 +1263,13 @@
 		height: auto;
 	}
 
-	.is-live .lunara-scale-screen::after { /* The posters stand on the ground. */
+	.is-live .lunara-scale-screen::after { /* The posters stand on the ground, and the name above them stays clear on a white still. */
 		content: "";
 		position: absolute;
 		z-index: 9999;
 		inset: auto 0 0;
-		height: 42%;
-		background: linear-gradient(0deg, var(--scenes-ground) 34%, color-mix(in srgb, var(--scenes-ground) 66%, transparent) 64%, transparent);
+		height: calc(var(--poster) * 2.1 + 13svh + 86px);
+		background: linear-gradient(0deg, var(--scenes-ground) 30%, color-mix(in srgb, var(--scenes-ground) 88%, transparent) 56%, color-mix(in srgb, var(--scenes-ground) 74%, transparent) 74%, transparent);
 	}
 
 	.is-live .lunara-scale-inner {
