@@ -63,9 +63,10 @@ function lunara_scene( $text ) {
 	) : array();
 }
 
-/** @return string The address of the review of a film, '' without one. The newest review comes first in the list. */
+/** @return string The page of this site about a film: its newest review, or else its Oscars. '' without both. */
 function lunara_scene_address( $tt ) {
-	return (string) ( array_column( array_reverse( lunara_scale_list() ), 'url', 'tt' )[ $tt ] ?? '' );
+	$review = (string) ( array_column( array_reverse( lunara_scale_list() ), 'url', 'tt' )[ $tt ] ?? '' ); // The newest one comes first in the list, so here it is the last one.
+	return '' === $review && ! empty( lunara_get_oscar_ledger_counts( $tt )['noms'] ) ? home_url( '/oscars/title/' . $tt . '/' ) : $review;
 }
 
 /**

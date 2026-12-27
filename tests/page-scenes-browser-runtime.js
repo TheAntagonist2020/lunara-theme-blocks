@@ -28,7 +28,9 @@ made.pages['/early/'] = draw('--early').pages['/editorial-policy/']; // A site t
 const styles = ['lunara-block-canvas', 'lunara-base', 'generated/style-utility', 'lunara-granular-tokens', 'lunara-shell-non-portal', 'lunara-page-canvas', 'generated/guardrails-utility', 'lunara-editorial-cinema', 'lunara-scenes'].map(name => read(`assets/css/${name}.css`)).join('\n');
 const scripts = ['lunara-page-lifecycle', 'lunara-scenes'].map(name => `<script>${read(`assets/js/${name}.js`)}</script>`).join('');
 // The header as on the live pages: on a computer it stays, on a phone it goes with the page. And the bar of WordPress for a person who is logged in.
-const around = `:root{--lf-header-height:66px}.lunara-header{position:absolute;z-index:99;inset:var(--under,0px) 0 auto;height:67px;background:#07111d}@media(min-width:1021px){.lunara-header{position:fixed}}body{margin:0}#main{margin-top:67px}.lunara-site-footer{height:300px}
+// Another font stands for the licensed ones, with the height of their letters: a headline is lower than in other fonts.
+const letters = [['Headline', 78.3, 21.7], ['Text', 105.4, 24.6]].map(([name, up, down]) => `@font-face{font-family:"Tiempos ${name} Fallback";src:local("Liberation Serif"),local("DejaVu Serif"),local("Georgia");ascent-override:${up}%;descent-override:${down}%;line-gap-override:0%}`).join('');
+const around = `${letters}:root{--lf-header-height:66px}.lunara-header{position:absolute;z-index:99;inset:var(--under,0px) 0 auto;height:67px;background:#07111d}@media(min-width:1021px){.lunara-header{position:fixed}}body{margin:0}#main{margin-top:67px}.lunara-site-footer{height:300px}
     #wpadminbar{position:absolute;z-index:999;inset:0 0 auto;height:46px;background:#222}.admin-bar{--under:46px;margin-top:46px!important}html:has(.admin-bar){--wp-admin--admin-bar--height:46px}@media(min-width:783px){#wpadminbar{position:fixed;height:32px}.admin-bar{--under:32px;margin-top:32px!important}html:has(.admin-bar){--wp-admin--admin-bar--height:32px}}`;
 
 let browser;
@@ -192,16 +194,17 @@ const parts = {
                 });
                 // A finger needs 44px. A link in the middle of a sentence can not have them.
                 for (const link of document.querySelectorAll('main :is(a, button)')) {
-                    if (!link.checkVisibility({ visibilityProperty: true }) || link.getClientRects().length > 1 || link.closest('.lunara-scale-strip') || link.parentElement.matches('p') && !link.closest('.lunara-scenes-verse, .lunara-scenes-mail, .lunara-scale-film, .lunara-scale-all')) continue;
+                    if (!link.checkVisibility({ visibilityProperty: true }) || link.closest('.lunara-scale-strip') || link.parentElement.matches('p') && !link.closest('.lunara-scenes-verse, .lunara-scenes-mail, .lunara-scale-film, .lunara-scale-all')) continue;
                     link.scrollIntoView({ block: 'center', behavior: 'instant' });
                     await new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)));
                     if (!link.checkVisibility({ visibilityProperty: true })) continue; // Here another still has its turn.
-                    const { left, right, top, bottom } = link.getClientRects()[0], finds = y => (document.elementFromPoint((left + right) / 2, y) || link.parentElement).closest('a, button') === link;
-                    const middle = (top + bottom) / 2;
-                    let from = middle, to = middle;
-                    while (finds(from - 1) && middle - from < 50) from--;
-                    while (finds(to + 1) && to - middle < 50) to++;
-                    if (to - from < 43) say.push(`${what(link)} is hard to hit: ${Math.round(to - from + 1)}px`);
+                    for (const { left, right, top, bottom } of link.getClientRects()) { // One for each line.
+                        const finds = y => (document.elementFromPoint((left + right) / 2, y) || link.parentElement).closest('a, button') === link, middle = (top + bottom) / 2;
+                        let from = middle, to = middle;
+                        while (finds(from - 1) && middle - from < 50) from--;
+                        while (finds(to + 1) && to - middle < 50) to++;
+                        if (to - from < 43) say.push(`${what(link)} is hard to hit: ${Math.round(to - from + 1)}px`);
+                    }
                 }
                 return say;
             }), [], `${address} at ${width}x${height}`);

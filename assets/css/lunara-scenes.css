@@ -457,17 +457,15 @@
 }
 
 .lunara-scenes.is-contact .lunara-scenes-verse > .lunara-scenes-part + .lunara-scenes-part {
-	margin-top: max(.46em, 44px - 1.2em);
+	margin-top: max(.46em, 45px - 1.2em);
 }
 
-.lunara-scenes.is-contact .lunara-scenes-verse a { /* Each address has the 44px that a finger needs. */
-	position: relative;
+.lunara-scenes.is-contact .lunara-scenes-verse a { /* Each line of an address has the 44px that a finger needs. */
+	padding-block: max(0px, 22.5px - .5em);
 }
 
-.lunara-scenes.is-contact .lunara-scenes-verse a::after {
-	content: "";
-	position: absolute;
-	inset: min(0px, .55em - 22px) 0;
+.lunara-scenes.is-contact .lunara-scenes-verse a:focus-visible {
+	outline-offset: 2px;
 }
 
 .lunara-scenes .lunara-scenes-mail:not(#lunara) {
@@ -1206,7 +1204,7 @@
 	}
 
 	.lunara-scenes.is-contact .lunara-scenes-verse > .lunara-scenes-part + .lunara-scenes-part { /* The rule for all scenes stands above. */
-		margin-top: max(.46em, 44px - 1.2em);
+		margin-top: max(.46em, 45px - 1.2em);
 	}
 
 	.lunara-scenes .lunara-scenes-mail:not(#lunara) a {

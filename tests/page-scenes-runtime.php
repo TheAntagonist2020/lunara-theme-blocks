@@ -202,6 +202,7 @@ function lunara_review_wall_row( $post ) {
 function lunara_review_wall_rows() { return array_map( 'lunara_review_wall_row', get_posts( array( 'post_type' => 'review', 'numberposts' => 99 ) ) ); }
 function lunara_review_wall_schedule( $delay ) { $GLOBALS['site']['planned'][] = $delay; }
 function lunara_film_facts_get( $path, $with ) { return $GLOBALS['site']['tmdb'][ $path ] ?? null; }
+function lunara_get_oscar_ledger_counts( $tt ) { return array( 'noms' => in_array( $tt, array( 'tt1000003', 'tt1000007' ), true ) ? 2 : 0, 'wins' => 0 ); }
 function lunara_get_press_profile() { return $GLOBALS['site']['critic'] ?? array( 'name' => 'Ada Coal', 'role' => 'Lead Critic', 'bio' => 'She writes at night. She sees each film two times! Does she ever stop?', 'contact_email' => 'desk@example.test', 'affiliations' => array(), 'social_links' => array( array( 'url' => 'https://social.example/ada', 'label' => 'Social' ) ) ); }
 function lunara_get_press_archive_stats() { return array( 'review_count' => 31, 'reviews_last_90' => 4, 'first_review_year' => '2024', 'journal_count' => 2, 'policy_url' => home_url( '/editorial-policy/' ), 'reviews_url' => home_url( '/reviews/' ), 'reviews_feed_url' => home_url( '/reviews/feed/' ) ); }
 /** The film of a review, and its 3 companions. The Debrief of the newest review has only 2 stills. */
@@ -325,6 +326,7 @@ ps_same( array( ps_files( ps_scenes( '<p>No film.</p>' ) ), count( ps_find( ps_s
 $film = lunara_scene( ps_film( 3, 'The Long Ferry', 1988, '70,35' ) );
 ps_same( array( $film['src'], $film['x'], $film['y'], $film['film'], $film['year'], $film['url'], $film['ratio'] ), array( 'https://image.tmdb.org/t/p/original/still-3.jpg', .7, .35, 'The Long Ferry', 1988, '/reviews/review-12/', 1.778 ), 'a mark names the still, its point of view, the film, and this site knows its review: the one that keeps the end to itself' );
 ps_same( array( lunara_scene( ps_film( 2, 'Salt Road', 1974 ) )['url'], lunara_scene( ps_film( 4, 'Glass Orchard', 2001 ) )['url'] ), array( '', '/reviews/review-13/' ), 'a film without a review leads nowhere, and one with 2 scores leads to the newest review' );
+ps_same( array( lunara_scene( ps_film( 7, 'Night Usher', 1968 ) )['url'], lunara_scene( '- /still-7.jpg 1920x1080 50,40 1968 Night Usher' )['url'] ), array( home_url( '/oscars/title/tt1000007/' ), '' ), 'a film without a review leads to its Oscars, when it has some and its number is known' );
 $own = lunara_scene( '- #70 2400x1350 20,130 -' );
 ps_same( array( basename( $own['src'] ), $own['width'], $own['y'], $own['film'] ), array( 'harbor.jpg', 2400, 1, '' ), 'an own picture of the library needs no film, and its point never leaves the picture' );
 ps_same( ps_find( ps_scenes( '<p>x</p>' ) . lunara_scenes_picture( $own, 0 ), ps_class( 'lunara-scenes-film' ) ), array(), 'and it says no name of a film' );

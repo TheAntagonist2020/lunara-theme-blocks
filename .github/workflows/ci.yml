@@ -152,7 +152,7 @@ jobs:
   # the Oscar predictions, the headlines of the Journal, the scenes of About, Contact and the scores, the Debrief
   # stage, the reviews below it, the notice about spoilers and the trailer.
   safari:
-    name: Safari tests (${{ matrix.shard }}/2)
+    name: Safari tests (${{ matrix.shard }}/3)
     needs: scope
     if: needs.scope.outputs.docs_only != 'true' && needs.scope.outputs.tested != 'true'
     runs-on: ubuntu-latest
@@ -160,7 +160,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2]
+        shard: [1, 2, 3]
     steps:
       - uses: actions/checkout@v5
 
@@ -182,7 +182,7 @@ jobs:
       - name: Browser behavior tests in the engine of Safari
         env:
           LUNARA_BROWSER_ENGINE: webkit
-          TEST_SHARD: ${{ matrix.shard }}/2
+          TEST_SHARD: ${{ matrix.shard }}/3
         run: |
           set -e
           list=$(node .github/scripts/browser-shards.cjs shard "$TEST_SHARD" \
@@ -193,7 +193,8 @@ jobs:
             tests/trailer-picture-browser-runtime.js tests/page-scenes-browser-runtime.js)
           test -n "$list"
           mapfile -t shard <<< "$list"
-          node --test "${shard[@]}"
+          # Each of these tests has 3 pages at a time. With 3 of them side by side the picture of a large page took over 8 seconds.
+          node --test --test-concurrency=2 "${shard[@]}"
 
   # Always report the existing required check. Only a successful documentation
   # classification or a verified identical-tree result permits skipped runtime
