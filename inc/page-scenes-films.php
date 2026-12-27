@@ -22,7 +22,7 @@ const LUNARA_SCENES_OWN = array(
 	'critic'  => array(
 		'tt0056663 /68NGFE8zD2gaQVH6MqJeKzojFJM.jpg 3840x2160 60,35 1962 Vivre sa vie',
 		'tt0089853 /kD7RXSydtM0HMuydoHim3LkZiwq.jpg 2560x1440 45,40 1985 The Purple Rose of Cairo',
-		'tt0109707 /sst16nELYaKk0efjORm9bM27JbM.jpg 2542x1430 28,35 1994 Ed Wood',
+		'tt0109707 /iR23pBCVQvYZnBQ3COD4CSqOY1F.jpg 3172x1784 62,35 1994 Ed Wood',
 	),
 	'doors'   => array(
 		'tt10640346 /9vWDIjkVL9Jds0tFWHoYYYja6z8.jpg 1920x1080 53,38 2022 Babylon',
@@ -45,7 +45,7 @@ const LUNARA_SCENES_OWN = array(
 /**
  * Read the text that stands for a scene.
  *
- * `tt0018578 /u90ajspDd9911ISbx74rtofQZfO.jpg 1920x1080 50,40 1927 Wings` is the number of the film at IMDb, its still at
+ * `tt0018578 /3JcIxrFXLWjAKZKu4J1Y84KlqeS.jpg 1280x720 43,32 1927 Wings` is the number of the film at IMDb, its still at
  * TMDB, the size of that still, the point that stays in view in percent, the year, and the title. A picture of the media
  * library is `#` and its number. A `-` stands for a number or a year that nobody knows. `debrief` is the 3 films of a
  * Debrief.
