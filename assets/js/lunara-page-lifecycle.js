@@ -139,6 +139,27 @@
     window.addEventListener('pagehide', function () { place = window.scrollY; });
     window.addEventListener('pageshow', again);
     window.addEventListener('pagereveal', again);
+    /*
+     * Lost pictures. When a reader leaves a page, Safari drops each picture that is still on its way. It never asks
+     * for them again, and shows its sign for a missing picture on the way back. A lost connection does the same in
+     * every browser. So the page asks again. A browser keeps a failed address until the picture has let it go.
+     */
+    function ask(img) {
+        var parts = img.parentNode.localName === 'picture' ? Array.from(img.parentNode.children) : [img];
+        var files = parts.map(function (part) {
+            return ['srcset', 'src'].map(function (name) { var file = part.getAttribute(name); part.removeAttribute(name); return file; });
+        });
+        parts.forEach(function (part, index) {
+            ['srcset', 'src'].forEach(function (name, at) { if (files[index][at] !== null) part.setAttribute(name, files[index][at]); });
+        });
+    }
+    function askForLost(dropped) {
+        // A picture that is not complete is on its way, but not after the way back.
+        document.querySelectorAll('img').forEach(function (img) { if (!img.naturalWidth && (img.complete || dropped)) ask(img); });
+    }
+    window.addEventListener('pageshow', function (event) { if (event.persisted) askForLost(true); });
+    window.addEventListener('online', function () { askForLost(false); });
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) askForLost(false); });
     function start() { app.mount(document.querySelector('#main'), { reason: 'initial', initial: true }); }
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, { once: true });
     else start();

@@ -1,4 +1,5 @@
 'use strict';
+const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { chromium } = require('playwright-core');
@@ -86,6 +87,44 @@ const executablePath = process.env.LUNARA_BROWSER_EXECUTABLE || ['C:/Program Fil
             assert(window.scrollY === 1200, 'It is there when the change between the pages starts');
             return { checks, asyncCleanup, errors };
         });
+
+        // Lost pictures: a line that brings nothing, and a reader who left while the pictures were still on their way.
+        const image = '<svg xmlns="http://www.w3.org/2000/svg" width="40" height="20"/>';
+        const markup = '<main id="main"><img src="https://pictures.test/plain.svg">'
+            + '<img sizes="100vw" srcset="https://pictures.test/wide.svg 2000w" src="https://pictures.test/small.svg">'
+            + '<picture><source media="(min-width: 1px)" srcset="https://pictures.test/phone.svg"><img src="https://pictures.test/large.svg"></picture>'
+            + '<img src="https://pictures.test/there.svg"></main>';
+        const names = ['plain.svg', 'wide.svg', 'phone.svg', 'there.svg'];
+        const lostPictures = async (line, back) => {
+            const lost = await browser.newPage();
+            let come = false;
+            const asked = [];
+            await lost.route('https://pictures.test/**', route => {
+                const name = route.request().url().split('/').pop();
+                asked.push(name);
+                if (come || name === 'there.svg') return route.fulfill({ contentType: 'image/svg+xml', body: image });
+                return line === 'fails' ? route.abort() : undefined; // An answer that never comes.
+            });
+            await lost.setContent(markup, { waitUntil: 'commit' });
+            await lost.addScriptTag({ content: source });
+            const there = () => lost.evaluate(() => Array.from(document.images, img => (img.naturalWidth ? img.currentSrc.split('/').pop() : '')));
+            await lost.waitForFunction(fails => document.images[3].naturalWidth && (!fails || Array.from(document.images).every(img => img.complete)), line === 'fails');
+            assert.deepEqual(await there(), ['', '', '', 'there.svg'], `A line that ${line}`);
+            if (line !== 'fails') await lost.evaluate(() => window.stop()); // What Safari does when the reader leaves.
+            const before = asked.length, page = await lost.innerHTML('#main');
+            await lost.evaluate(() => window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: false })));
+            assert.equal(asked.length, before, 'A page that shows for the first time asks for nothing');
+            come = true;
+            await lost.evaluate(back);
+            await lost.waitForFunction(() => Array.from(document.images).every(img => img.naturalWidth));
+            assert.deepEqual(await there(), names, `Each picture comes back in its right size: ${back}`);
+            assert.equal(await lost.innerHTML('#main'), page, 'The page is the same as before');
+            assert.equal(asked.filter(name => name === 'there.svg').length, 1, 'A picture that is there is not asked for again');
+            await lost.close();
+        };
+        await lostPictures('fails', () => window.dispatchEvent(new Event('online')));
+        await lostPictures('fails', () => document.dispatchEvent(new Event('visibilitychange')));
+        await lostPictures('is slow', () => window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true })));
         console.log(JSON.stringify({ test: 'page-lifecycle-runtime', ...result }));
     } finally { await browser.close(); }
 })().catch(error => { console.error(error); process.exitCode = 1; });
