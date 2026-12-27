@@ -126,6 +126,19 @@ function lunara_scene_debrief() {
 	return array( 'films' => array_map( static fn( $own, $role ) => lunara_scene( $own ) + array( 'role' => $role['label'] ), LUNARA_SCENES_OWN['debrief'], lunara_debrief_method_roles() ) );
 }
 
+/**
+ * The still at the top of a review, as wide as its frame is. lunara_headline_still() gives each picture of TMDB 1,280 pixels,
+ * which is enough for the Debrief. A large screen shows more of a frame that somebody chose, and the Oscars Ledger knows its size.
+ *
+ * @param array<string,mixed> $row lunara_review_wall_row().
+ * @return array<string,mixed> lunara_calls_art(). Empty without a still.
+ */
+function lunara_scene_of_review( $row ) {
+	$still = lunara_headline_still( $row['id'] );
+	$frame = $still ? lunara_film_scene( $row['key'] ) : array();
+	return $frame && $frame['src'] === $still['src'] ? $frame : $still;
+}
+
 /** @return array<string,mixed> The newest review: `title`, `url`, `poster`, and its `$film` under `film`, empty without a still. */
 function lunara_scene_newest_review() {
 	$posts = get_posts( array( 'post_type' => 'review', 'numberposts' => 1, 'has_password' => false ) );
@@ -133,7 +146,7 @@ function lunara_scene_newest_review() {
 		return array();
 	}
 	$row   = lunara_review_wall_row( $posts[0] );
-	$still = lunara_headline_still( $row['id'] );
+	$still = lunara_scene_of_review( $row );
 	$url   = (string) get_permalink( $posts[0] );
 	return array(
 		'title'  => get_the_title( $posts[0] ),

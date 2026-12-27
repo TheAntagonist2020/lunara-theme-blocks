@@ -187,7 +187,7 @@ function lunara_image_upload_size() { return array(); }
 function lunara_is_full_spoiler_review( $id ) { return ! empty( $GLOBALS['site']['posts'][ $id ]['ending'] ); }
 function lunara_headline_still( $id ) {
 	$still = $GLOBALS['site']['posts'][ $id ]['still'] ?? '';
-	return $still ? lunara_calls_art( '/' . $still, 1920, 1080 ) : array();
+	return $still ? lunara_calls_art( '/' . $still, 1280, 720 ) : array();
 }
 function lunara_review_wall_row( $post ) {
 	$review = $GLOBALS['site']['posts'][ $post->ID ];
@@ -434,7 +434,13 @@ $glass = array_values( array_filter( $list, static fn( $film ) => 'Glass Orchard
 ps_same( array_map( static fn( $film ) => array( $film['score'], $film['url'] ), $glass ), array( array( 1.5, '/reviews/review-13/' ), array( 2, '/reviews/review-14/' ) ), 'a film with 2 scores stands at both of them' );
 ps_same( array_column( $list, 'url', 'film' )['The Long Ferry'], '/reviews/review-12/', 'of 2 reviews with one score, the one that keeps the end to itself stands there' );
 ps_same( array_intersect_key( array_column( $list, null, 'film' )['Paper Tide'], array_flip( array( 'poster', 'still', 'year' ) ) ), array( 'year' => 0, 'poster' => '' ), 'a film without a poster and without a still says so' );
-ps_same( array( strpos( $list[0]['still'], 'w=1080' ) > 0, $list[0]['wide'], strpos( $list[0]['poster'], 'w342' ) > 0 ), array( true, 1920, true ), 'a still says how wide it can be, and a poster comes small' );
+ps_same( array( strpos( $list[0]['still'], 'w=1080' ) > 0, $list[0]['wide'], strpos( $list[0]['poster'], 'w342' ) > 0 ), array( true, 1280, true ), 'a still says how wide it can be, and a poster comes small' );
+$wide = static function ( $top, $chosen ) {
+	$GLOBALS['site']['posts'][10]['still'] = $top;
+	AAT_Film_Stills::$chosen               = $chosen;
+	return array( lunara_scale_film( lunara_review_wall_row( (object) array( 'ID' => 10 ) ) )['wide'], lunara_scene_newest_review()['film']['width'] );
+};
+ps_same( array( $wide( 'still-9.jpg', array( 'tt1000001' ) ), $wide( 'still-1.jpg', array( 'tt1000001' ) ), $wide( 'still-1.jpg', array() ) ), array( array( 1280, 1280 ), array( 1920, 1920 ), array( 1280, 1280 ) ), 'the frame that somebody chose for a film comes in its full size, and another picture of the review in the size that the Debrief knows' );
 list( $file, $autoload ) = $GLOBALS['site']['options'][ LUNARA_SCALE_OPTION ];
 $folder                  = lunara_scale_folder()[0];
 ps_same( array( json_decode( file_get_contents( "{$folder}/{$file}" ), true )['films'] === $list, $autoload ), array( true, false ), 'the file holds that list, and not every page of the site loads its name' );

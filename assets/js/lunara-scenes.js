@@ -165,7 +165,7 @@
 
         /** The sizes of a still that the image service can send. Its address names one of them: `?w=1080`. */
         function sizes(film) {
-            return [768, 1080, 1440, 1920, 2560].filter(function (width) { return width < film.wide; }).concat(Math.min(film.wide, 2560)).map(function (width) {
+            return [768, 1080, 1280, 1440, 1920, 2560].filter(function (width) { return width < film.wide; }).concat(Math.min(film.wide, 2560)).map(function (width) {
                 return film.still.replace(/([?&]w=)\d+/, '$1' + width) + ' ' + width + 'w';
             }).join(', ');
         }

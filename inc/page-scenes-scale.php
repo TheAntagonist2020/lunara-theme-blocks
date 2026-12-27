@@ -83,7 +83,7 @@ function lunara_scale_films() {
  * @return array<string,mixed> `still` is an address with a `w=` that the script changes, up to `wide` pixels.
  */
 function lunara_scale_film( $row ) {
-	$still = lunara_headline_still( $row['id'] );
+	$still = lunara_scene_of_review( $row );
 	$sized = $still ? html_entity_decode( lunara_image_cdn_width_url( $still['src'], min( 1080, $still['width'] ? $still['width'] : 1080 ) ), ENT_QUOTES, 'UTF-8' ) : '';
 	return array(
 		'tt'     => $row['key'],
