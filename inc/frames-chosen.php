@@ -2,7 +2,8 @@
 /**
  * What was chosen by eye for the walls of films (inc/frames.php).
  *
- * `second`: a film with two reviews has two scenes on a wall. Its older review => a still at TMDB.
+ * `second`: another still at TMDB than the one at the top of the review. A film with two reviews has two scenes on a
+ * wall, so its older review is here. And a review is here whose top is a photo from the set, not a frame of its film.
  * `points`: file name of a still => the point that has to stay in view, from the left
  * and from the top, 0 to 1. A still that is not here uses inc/oscar-calls-focus.php.
  * `tours`: the films that light up one after the other on the page of a critic, for the
@@ -16,6 +17,7 @@ return array(
 		30264 => '/kMtUDuZnHDjiXtusgoDKL581wpq.jpg', // Bugonia
 		30267 => '/8Vko5ERMFuK3n8fYfq4OgcMuri9.jpg', // Eddington
 		33121 => '/a5KeW0xYrK6Vmf25fr2aI9uMVQO.jpg', // A.I. Artificial Intelligence
+		103735 => '/7TChBpyPBXcX8hH0b9s6TFYBGhI.jpg', // Misty Green, with one review
 	),
 	'points' => array(
 		'1CIaRYKf3zg2Xyce1CSfCMg2Vfw' => array( .73, .26 ), '1EU73uEg26IOHStWXal8hOevfcL' => array( .48, .40 ), '1J9pj4uMCcd2SoBJqhHYn8ESc68' => array( .51, .31 ), '1RTn8Ln7noDqB7UuNIjo5b5HCXT' => array( .68, .55 ),
@@ -78,7 +80,7 @@ return array(
 		'uA8sljGNhlKupcx7RsneQWeluX7' => array( .49, .45 ), 'uF5ArcHJZeXTh4qqAE08iRv0r57' => array( .39, .32 ), 'uRm7YFnMrVWtJ9b17an7HYATSuU' => array( .40, .40 ), 'uctRzAU91F17MFvfpYP5PsDKxq8' => array( .51, .35 ),
 		'ufvyNcEn9JFx1k6cD6tLKJGG1PI' => array( .51, .53 ), 'uhFMK162GTKm8zpIlr6S5GY2u7o' => array( .22, .50 ), 'urSCOo8DxjOmIBJj1haYoxrAmWs' => array( .61, .40 ), 'usvFz2ustlYcVRbs2PguxlFplbu' => array( .80, .51 ),
 		'v0NEB75SZjxY8GS3ho8WeEvjIT3' => array( .49, .47 ), 'v8H2nAJnqUnmPJRrQInNYpXMzOL' => array( .84, .55 ), 'vDMZNibWPKN4IewqZX2VfzmAeXy' => array( .52, .40 ), 'vFuBIr3zHFaO3amAouIVUaRrtey' => array( .78, .42 ),
-		'vIdV3EgPeA76yon6QGLRVAGeSBh' => array( .36, .32 ), 'vW4UjPmMCUaFd6hC5ZrGb9mVS7h' => array( .48, .42 ), 'vb8ynrTs7xp7gaEIplf0zcjJZeh' => array( .40, .37 ), 'vmBSlRZYKfNdaDZ7wGkrSNbmdMI' => array( .36, .38 ),
+		'vIdV3EgPeA76yon6QGLRVAGeSBh' => array( .36, .32 ), 'vW4UjPmMCUaFd6hC5ZrGb9mVS7h' => array( .48, .42 ), '7TChBpyPBXcX8hH0b9s6TFYBGhI' => array( .50, .37 ), 'vmBSlRZYKfNdaDZ7wGkrSNbmdMI' => array( .36, .38 ),
 		'w3C75dQUuGfozmRztIRExA54Vum' => array( .50, .45 ), 'w9G2I4WywoJumLwyTFqOTg1C1Bn' => array( .50, .32 ), 'wRWFZtVMqzIt7nfsksV1DGS9ofX' => array( .55, .40 ), 'wSSx6VbTdgiH54huHdlF2JTYrJM' => array( .51, .42 ),
 		'wWjTqbbk7C28e9jWknQUrX5qiQb' => array( .35, .30 ), 'wXTaGcqX3jvdXSKCJAkl5jZyrKp' => array( .50, .32 ), 'wYmRasFPNTlr57Pyk1I0hAWdhQq' => array( .50, .48 ), 'wjyfimg1kyvpPxtHmfo723gnNdu' => array( .45, .45 ),
 		'wmyNyzLUeolbp3XAz0UD4RFS5a4' => array( .55, .50 ), 'wnvqaRxVDbjJzzJXoY9DvFT4OuB' => array( .33, .38 ), 'woYGBHERSMhIHqmkkRCbCXp81l4' => array( .46, .43 ), 'wsbXi0DTYc0rQqF8zA0x8FB06Xh' => array( .39, .40 ),

@@ -127,7 +127,7 @@ same( $shown( 120 ), 'scene.jpg', 'The scene that was chosen for a film goes bef
 $GLOBALS['site']['banners'][120] = 501;
 same( $shown( 120 ), 'still-120.jpg', 'What the review holds as an upload stays' );
 foreach ( $chosen['second'] as $id => $still ) {
-	same( array( $shown( $id ), isset( $chosen['points'][ basename( $still, '.jpg' ) ] ) ), array( basename( $still ), true ), "Review {$id} is the second one of its film, and has another scene with a main point" );
+	same( array( $shown( $id ), isset( $chosen['points'][ basename( $still, '.jpg' ) ] ) ), array( basename( $still ), true ), "Review {$id} has another scene on a wall than at its top, with a main point" );
 }
 $GLOBALS['site']['scenes']  = $fresh['scenes'];
 $GLOBALS['site']['banners'] = array();
