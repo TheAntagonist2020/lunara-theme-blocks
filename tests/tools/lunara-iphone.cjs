@@ -500,7 +500,7 @@ async function critic(phone) {
     await phone.until('the next film after a finger to the left', `const now = ${over}; return now && now.count !== arguments[0]`, film.count);
     const next = await overPage(phone, 'a finger to the left');
     await phone.picture('next-film');
-    await phone.tap('.lunara-frames-view .lunara-frames-button');
+    await phone.touch(await phone.rest(await phone.element('.lunara-frames-view .lunara-frames-button')));
     await phone.until('the review', 'return document.readyState !== "loading" && location.pathname === arguments[0]', next.url);
     await wait(1500);
     await phone.run('history.back()').catch(() => {});
