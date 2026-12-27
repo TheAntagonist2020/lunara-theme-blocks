@@ -7,6 +7,8 @@ const http = require('node:http');
 const path = require('node:path');
 
 const site = 'https://lunarafilm.com';
+// Temporary: the new pages of films and people, with their files.
+const drawn = JSON.parse(require('node:zlib').brotliDecompressSync(fs.readFileSync(path.resolve(__dirname, '../../look/pages.json.br'))));
 const types = { css: 'text/css', js: 'text/javascript', svg: 'image/svg+xml', png: 'image/png', webp: 'image/webp', woff2: 'font/woff2' };
 
 /** Runs in the page. It asks for small scripts, and sends back what they return. */
@@ -31,6 +33,7 @@ function listen() {
     // A way back can show this page again as it was. Then it is the newest one.
     addEventListener('pageshow', event => {
         if (!event.persisted) return;
+        window.lunaraKept = (window.lunaraKept || 0) + 1;
         born = performance.timeOrigin + performance.now();
         if (!busy) work();
     });
@@ -84,6 +87,29 @@ function preview(plugin, port = 8080) {
             try {
                 const url = new URL(request.url, site);
                 if (url.pathname === '/lunara-job') { await board.take(request, response, Number(url.searchParams.get('born'))); return; }
+                const themed = url.pathname.match(/\/themes\/[^/]+\/(assets\/js\/lunara-page-lifecycle\.js)$/);
+                if (themed) { line.themed = (line.themed || 0) + 1; response.writeHead(200, { 'content-type': 'text/javascript', 'cache-control': 'no-store' }); response.end(fs.readFileSync(path.resolve(__dirname, '../..', themed[1]))); return; }
+                const mine = decodeURIComponent(url.pathname).match(/\/plugins\/academy-awards-table-optimized\/assets\/(.+)$/);
+                if (mine && drawn.files[mine[1]]) { send(response, { status: 200, type: types[mine[1].split('.').pop()], body: drawn.files[mine[1]] }); return; }
+                if (url.pathname.startsWith('/late/') && drawn.pages[url.pathname.slice(5)]) {
+                    const near = `http://localhost:${port + 1}/`;
+                    const body = drawn.pages[url.pathname.slice(5)].replaceAll('https://image.tmdb.org/', near + 'image.tmdb.org/').replaceAll('https:\\/\\/image.tmdb.org\\/', near + 'image.tmdb.org/').replaceAll('https://i0.wp.com/', near + 'i0.wp.com/').replaceAll('https:\\/\\/i0.wp.com\\/', near + 'i0.wp.com/')
+                        .replaceAll(site, here).replaceAll(site.replaceAll('/', '\\/'), here.replaceAll('/', '\\/'));
+                    send(response, { status: 200, type: 'text/html; charset=UTF-8', body: body.replace(/<head[^>]*>/, tag => `${tag}<script>(${listen})()</script>`) });
+                    return;
+                }
+                if (url.pathname.startsWith('/late/')) {
+                    const near = `http://localhost:${port + 1}/`, answer = await fetch(new URL(url.pathname.slice(5), site), { headers: { accept: 'text/html', 'user-agent': 'Lunara branch preview' }, signal: AbortSignal.timeout(60000) });
+                    const body = (await answer.text()).replaceAll('https://image.tmdb.org/', near + 'image.tmdb.org/').replaceAll('https://i0.wp.com/', near + 'i0.wp.com/').replaceAll(site + '/wp-content/uploads/', near + 'lunarafilm.com/wp-content/uploads/')
+                        .replaceAll(site, here).replaceAll(site.replaceAll('/', '\\/'), here.replaceAll('/', '\\/'));
+                    send(response, { status: answer.status, type: 'text/html; charset=UTF-8', body: body.replace(/<head[^>]*>/, tag => `${tag}<script>(${listen})()</script>`) });
+                    return;
+                }
+                if (drawn.pages[url.pathname]) {
+                    const body = drawn.pages[url.pathname].replaceAll(site, here).replaceAll(site.replaceAll('/', '\\/'), here.replaceAll('/', '\\/'));
+                    send(response, { status: 200, type: 'text/html; charset=UTF-8', body: body.replace(/<head[^>]*>/, tag => `${tag}<script>(${listen})()</script>`) });
+                    return;
+                }
                 const own = assets && decodeURIComponent(url.pathname).match(/\/plugins\/academy-awards-table-optimized\/assets\/(.+)$/);
                 const file = own && path.join(assets, own[1]);
                 if (file && file.startsWith(assets + path.sep) && fs.existsSync(file)) {
@@ -106,7 +132,21 @@ function preview(plugin, port = 8080) {
                 response.end(String(error.message));
             }
         });
-        server.listen(port, () => ready({ url: here, run: board.run, close: () => { server.closeAllConnections(); server.close(); } }));
+        const line = { hold: '', pass: '', waiting: [], asked: [], go: () => { line.hold = ''; line.waiting.splice(0).forEach(go => go()); } };
+        const second = http.createServer(async (request, response) => {
+            try {
+                const real = 'https:/' + request.url;
+                line.asked.push(request.url);
+                if (line.hold && ![].concat(line.pass || []).some(one => request.url.includes(one))) {
+                    if (line.hold === 'cut') { request.socket.destroy(); return; }
+                    await new Promise(go => line.waiting.push(go));
+                }
+                const answer = await fetch(real, { signal: AbortSignal.timeout(60000) });
+                response.writeHead(answer.status, { 'content-type': answer.headers.get('content-type') || 'image/jpeg', 'cache-control': 'no-store' });
+                response.end(Buffer.from(await answer.arrayBuffer()));
+            } catch (error) { if (!response.headersSent) response.writeHead(502); response.end(); }
+        });
+        second.listen(port + 1, () => server.listen(port, () => ready({ url: here, line, run: board.run, close: () => { second.closeAllConnections(); second.close(); server.closeAllConnections(); server.close(); } })));
     });
 }
 
