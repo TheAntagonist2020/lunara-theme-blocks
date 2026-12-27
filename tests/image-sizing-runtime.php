@@ -129,6 +129,42 @@ sizing_assert( false === strpos( $plain_plate, 'class=' ) && false !== strpos( $
 $tmdb_person = lunara_oscars_winner_photo_img( 'https://image.tmdb.org/t/p/w500/abc.jpg', 'Someone', 'lunara-winner-photo lunara-winner-photo--person', array( 2, 3 ) );
 sizing_assert( false !== strpos( $tmdb_person, 'https://i0.wp.com/image.tmdb.org/t/p/original/abc.jpg?resize=192%2C288' ), 'A TMDB portrait is proxied and cropped like an upload.' );
 
+// ---- The uploaded logo in the header (5.19.0) --------------------------------------------------------------
+// The header shows a logo of 1918x576 pixels at about 134x40: a phone took 48 KB of it on each page.
+$GLOBALS['sizing_mods'] = array( 'custom_logo' => 7, 'lunara_header_logo_mode' => 'uploaded' );
+$GLOBALS['sizing_logo'] = array( 'https://i0.wp.com/lunarafilm.com/wp-content/uploads/2026/06/logo.webp?fit=1918%2C576&quality=80&ssl=1', 1918, 576 );
+function get_theme_mod( $name, $default = false ) { return $GLOBALS['sizing_mods'][ $name ] ?? $default; }
+function wp_get_attachment_image_src( $id, $size ) { return $GLOBALS['sizing_logo']; }
+function wp_get_attachment_image_url( $id, $size ) { return $GLOBALS['sizing_logo'][0]; }
+function get_bloginfo( $what ) { return 'Lunara Film'; }
+function is_front_page() { return false; }
+foreach ( array( 'lunara_granular_customizer_schema', 'lunara_granular_sanitize_setting', 'lunara_granular_has_overrides' ) as $name ) { sizing_extract( 'inc/granular-customizer.php', $name ); }
+sizing_extract( 'inc/header-command.php', 'lunara_header_brand_markup' );
+function sizing_logo() {
+	$dom = new DOMDocument();
+	$dom->loadHTML( lunara_header_brand_markup() );
+	$image = $dom->getElementsByTagName( 'img' )->item( 0 );
+	$said  = array( 'widths' => array(), 'files' => array() );
+	foreach ( array( 'src', 'sizes', 'width', 'height', 'alt' ) as $name ) { $said[ $name ] = $image->getAttribute( $name ); }
+	foreach ( array_filter( explode( ', ', $image->getAttribute( 'srcset' ) ) ) as $copy ) {
+		list( $said['files'][], $said['widths'][] ) = explode( ' ', $copy );
+	}
+	return $said;
+}
+$logo = sizing_logo();
+sizing_assert( array( '240w', '360w', '480w', '720w', '960w' ) === $logo['widths'], 'The browser can choose a small copy of the logo (got ' . implode( ' ', $logo['widths'] ) . ').' );
+sizing_assert( array() === preg_grep( '#^https://i0\.wp\.com/lunarafilm\.com/wp-content/uploads/2026/06/logo\.webp\?(?=.*\bw=\d+)(?!.*\bfit=)#', array_merge( $logo['files'], array( $logo['src'] ) ), PREG_GREP_INVERT ), 'No address asks for the full logo (got ' . $logo['src'] . ').' );
+sizing_assert( lunara_granular_has_overrides(), 'The uploaded logo always comes with the token styles, so their height and width are the right ones for sizes.' );
+sizing_assert( '134px' === $logo['sizes'], 'The logo is 40px high, so 134px wide (got ' . $logo['sizes'] . ').' );
+sizing_assert( array( '1918', '576', 'Lunara Film' ) === array( $logo['width'], $logo['height'], $logo['alt'] ), 'The logo keeps its shape and its name, so nothing moves when it arrives.' );
+foreach ( array( 24 => '134px', 72 => '240px' ) as $GLOBALS['sizing_mods']['lunara_logo_size'] => $wide ) {
+	sizing_assert( $wide === sizing_logo()['sizes'], 'The logo height of the Customizer decides the width (got ' . sizing_logo()['sizes'] . ').' );
+}
+foreach ( array( array( 'https://i0.wp.com/lunarafilm.com/wp-content/uploads/small.png', 200, 60 ), array( 'https://example.org/logo.png', 1918, 576 ), array( 'https://lunarafilm.com/wp-content/uploads/logo.svg', 1918, 576 ), array( 'https://lunarafilm.com/wp-content/uploads/logo.png', 0, 0 ) ) as $GLOBALS['sizing_logo'] ) {
+	$logo = sizing_logo();
+	sizing_assert( array() === $logo['files'] && '' === $logo['sizes'] && $GLOBALS['sizing_logo'][0] === $logo['src'], 'A logo with no smaller copy is printed as it is: ' . $GLOBALS['sizing_logo'][0] );
+}
+
 // ---- Source facts -----------------------------------------------------------------------------------------
 $oscars_data = file_get_contents( ABSPATH . 'inc/oscars-data.php' );
 $page_oscars = file_get_contents( ABSPATH . 'page-oscars.php' );

@@ -165,6 +165,8 @@ if ( ! function_exists( 'lunara_header_menu_link_attributes' ) ) {
 
 if ( ! function_exists( 'lunara_header_nav_markup' ) ) {
 	function lunara_header_nav_markup( $context ) {
+		// Written in full: the build of the page CSS reads the names from here.
+		$link_class = 'offcanvas' === $context ? 'lunara-offcanvas-link' : 'lunara-header-nav-link';
 		// 5.1.0: links set in the Site Editor answer first, in the header and the phone menu.
 		$site_editor_links = function_exists( 'lunara_site_editor_header_links' ) ? lunara_site_editor_header_links() : array();
 		if ( ! $site_editor_links && has_nav_menu( 'lunara-header' ) ) {
@@ -190,8 +192,8 @@ if ( ! function_exists( 'lunara_header_nav_markup' ) ) {
 				}
 				$url    = home_url( $path );
 				$extra .= sprintf(
-					'<a class="lunara-%s-link" href="%s"%s>%s</a>',
-					esc_attr( $context ),
+					'<a class="%s" href="%s"%s>%s</a>',
+					esc_attr( $link_class ),
 					esc_url( $url ),
 					lunara_header_link_current( $url ) ? ' aria-current="' . esc_attr( lunara_header_link_current( $url ) ) . '"' : '',
 					esc_html( $label )
@@ -207,8 +209,8 @@ if ( ! function_exists( 'lunara_header_nav_markup' ) ) {
 				continue;
 			}
 			$out .= sprintf(
-				'<a class="lunara-%s-link" href="%s"%s>%s</a>',
-				esc_attr( $context ),
+				'<a class="%s" href="%s"%s>%s</a>',
+				esc_attr( $link_class ),
 				esc_url( $link['url'] ),
 				lunara_header_link_current( $link['url'] ) ? ' aria-current="' . esc_attr( lunara_header_link_current( $link['url'] ) ) . '"' : '',
 				esc_html( $link['label'] )
@@ -282,13 +284,24 @@ if ( ! function_exists( 'lunara_header_brand_markup' ) ) {
 			// When the owner explicitly selects "Uploaded Site Identity logo", honor
 			// any shape (square icon OR wide horizontal wordmark) across every page.
 			if ( 'uploaded' === $logo_mode && '' !== $source ) {
+				// The upload can be many times wider than the bar shows it: offer smaller copies.
+				$copies = $ratio > 0 && function_exists( 'lunara_image_cdn_width_srcset' ) && ! preg_match( '/\.svg(?:$|\?)/i', $source )
+					? lunara_image_cdn_width_srcset( $source, array( 240, 360, 480, 720, 960 ), 360, array( 'width' => $src_w, 'height' => $src_h ) )
+					: array( 'src' => '', 'srcset' => '' );
+				$srcset = '';
+				if ( '' !== $copies['srcset'] ) {
+					// The height and the widest width of lunara-granular-tokens.css, which always loads with this logo.
+					$height = max( 40, (int) get_theme_mod( 'lunara_logo_size', 40 ) );
+					$srcset = sprintf( ' srcset="%s" sizes="%dpx"', esc_attr( $copies['srcset'] ), min( 260, (int) ceil( $height / $ratio ) ) );
+				}
 				return sprintf(
-					'<img class="lunara-header-logo lunara-header-logo-uploaded skip-lazy no-lazy" src="%1$s" width="%2$d" height="%3$d" alt="%4$s" loading="eager" decoding="async" fetchpriority="%5$s" data-no-lazy="1" data-skip-lazy="1">',
-					esc_url( $source ),
+					'<img class="lunara-header-logo lunara-header-logo-uploaded skip-lazy no-lazy" src="%1$s"%6$s width="%2$d" height="%3$d" alt="%4$s" loading="eager" decoding="async" fetchpriority="%5$s" data-no-lazy="1" data-skip-lazy="1">',
+					esc_url( '' !== $srcset ? $copies['src'] : $source ),
 					$src_w > 0 ? $src_w : 240,
 					$src_h > 0 ? $src_h : 64,
 					esc_attr( get_bloginfo( 'name' ) ),
-					esc_attr( $fetchpriority )
+					esc_attr( $fetchpriority ),
+					$srcset // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped above.
 				);
 			}
 
@@ -413,6 +426,7 @@ if ( ! function_exists( 'lunara_header_command_assets' ) ) {
 			file_exists( $path ) ? (string) filemtime( $path ) : wp_get_theme()->get( 'Version' ),
 			true
 		);
+		wp_script_add_data( 'lunara-header', 'strategy', 'defer' );
 	}
 	add_action( 'wp_enqueue_scripts', 'lunara_header_command_assets', 20 );
 }

@@ -34,6 +34,8 @@ function lunara_resolve_theme_asset( $relative ) {
     return array( 'uri' => $relative, 'path' => $relative );
 }
 function lunara_theme_asset_version( $path ) { return 'fixture'; }
+// inc/css-delivery.php decides whether the page has its own files (tests/page-css-runtime.php).
+function lunara_css_page_file( $part ) { global $state; return empty( $state['page_type'] ) ? '' : 'assets/css/generated/page-' . $state['page_type'] . '-' . $part . '.css'; }
 function wp_enqueue_style( $handle, $uri, $deps, $version ) {
     global $enqueued;
     $enqueued[] = compact( 'handle', 'uri', 'deps', 'version' );
@@ -49,6 +51,8 @@ $cases = $missing_detector ? array( 'unknown detector' => array() ) : array(
     'public journal' => array( 'route' => 'journal', 'slim' => true ),
     'public reviews' => array( 'route' => 'reviews', 'slim' => true ),
     'ledger' => array( 'route' => 'ledger', 'slim' => true ),
+    'page with its own files' => array( 'route' => 'journal', 'page_type' => 'journal', 'file' => 'assets/css/generated/page-journal-shell.css' ),
+    'portal with its own files' => array( 'route' => 'portal', 'page_type' => 'oscars', 'file' => 'assets/css/generated/page-oscars-shell.css' ),
     'portal slug' => array( 'route' => 'portal' ),
     'portal template on another page' => array( 'route' => 'portal-template' ),
     'WordPress preview' => array( 'preview' => true ),
@@ -70,7 +74,7 @@ foreach ( $cases as $label => $case ) {
     lunara_enqueue_shell_styles();
     $expected = array( array(
         'handle' => 'lunara-shell',
-        'uri' => ! empty( $case['slim'] ) ? 'assets/css/lunara-shell-non-portal.css' : 'assets/css/lunara-shell.css',
+        'uri' => $case['file'] ?? ( ! empty( $case['slim'] ) ? 'assets/css/lunara-shell-non-portal.css' : 'assets/css/lunara-shell.css' ),
         'deps' => array( 'lunara-style' ),
         'version' => 'fixture',
     ) );

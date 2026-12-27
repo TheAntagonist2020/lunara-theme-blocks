@@ -105,9 +105,10 @@ function lunara_css_route_bucket() {
 }
 
 /**
- * Enqueue base reset and theme stylesheet (route-sliced when available).
+ * The base reset and the theme stylesheet for a page without files of its own (inc/css-delivery.php):
+ * route-sliced when available.
  */
-function lunara_enqueue_styles() {
+function lunara_enqueue_wide_styles() {
     // Base reset (replaces Blocksy parent base styles).
     $base_css = lunara_resolve_theme_asset( 'assets/css/lunara-base.css' );
     if ( ! empty( $base_css['uri'] ) ) {
@@ -136,6 +137,20 @@ function lunara_enqueue_styles() {
         array( 'lunara-base' ),
         $style_version
     );
+}
+
+/**
+ * Enqueue base reset and theme stylesheet.
+ */
+function lunara_enqueue_styles() {
+    $page_css = lunara_resolve_theme_asset( lunara_css_page_file( 'core' ) );
+    if ( ! empty( $page_css['uri'] ) ) {
+        // The base reset is the first part of this file. Its name stays for a stylesheet that depends on it.
+        wp_register_style( 'lunara-base', false, array(), null );
+        wp_enqueue_style( 'lunara-style', $page_css['uri'], array( 'lunara-base' ), lunara_theme_asset_version( $page_css['path'] ) );
+    } else {
+        lunara_enqueue_wide_styles();
+    }
 
     if ( defined( 'STACKABLE_VERSION' ) || defined( 'STACKABLE_FILE' ) ) {
         $stackable_css = lunara_resolve_theme_asset( 'assets/css/lunara-stackable.css' );
@@ -179,9 +194,10 @@ function lunara_shell_uses_non_portal_variant() {
  * position preserves the existing cascade and lets browsers reuse the file.
  */
 function lunara_enqueue_shell_styles() {
-    $shell_css = lunara_resolve_theme_asset( 'assets/css/lunara-shell.css' );
+    $page_css  = lunara_css_page_file( 'shell' );
+    $shell_css = lunara_resolve_theme_asset( '' !== $page_css ? $page_css : 'assets/css/lunara-shell.css' );
 
-    if ( lunara_shell_uses_non_portal_variant() ) {
+    if ( '' === $page_css && lunara_shell_uses_non_portal_variant() ) {
         // Built from the canonical shell without moving any retained rules.
         $non_portal_css = lunara_resolve_theme_asset( 'assets/css/lunara-shell-non-portal.css' );
         if ( ! empty( $non_portal_css['uri'] ) ) {
@@ -227,12 +243,14 @@ function lunara_enqueue_editorial_dynamics() {
         lunara_theme_asset_version( $editorial_js['path'] ),
         true
     );
+    // It starts once, through lunara-page-lifecycle, which is a deferred script before it.
+    wp_script_add_data( 'lunara-editorial-dynamics', 'strategy', 'defer' );
 }
 add_action( 'wp_enqueue_scripts', 'lunara_enqueue_editorial_dynamics', 120 );
 
 /**
  * Print a cacheable stylesheet at the same late cascade point previously used
- * by its inline PHP emitter.
+ * by its inline PHP emitter. A very small one is printed in the page.
  *
  * @param string $handle        WordPress style handle.
  * @param string $relative_path Theme-relative asset path.
@@ -244,12 +262,19 @@ function lunara_print_cacheable_stylesheet( $handle, $relative_path ) {
         return;
     }
 
-    wp_enqueue_style(
-        $handle,
-        $asset['uri'],
-        array(),
-        lunara_theme_asset_version( $asset['path'] )
-    );
+    $text = lunara_css_very_small_text( $asset['uri'] );
+    if ( '' !== $text ) {
+        wp_register_style( $handle, false, array(), null );
+        wp_add_inline_style( $handle, $text );
+        wp_enqueue_style( $handle );
+    } else {
+        wp_enqueue_style(
+            $handle,
+            $asset['uri'],
+            array(),
+            lunara_theme_asset_version( $asset['path'] )
+        );
+    }
     wp_print_styles( $handle );
 }
 
@@ -261,9 +286,10 @@ function lunara_print_public_guardrail_styles() {
         return;
     }
 
-    $relative     = 'assets/css/lunara-public-guardrails.css';
+    $page_css     = lunara_css_page_file( 'late' );
+    $relative     = '' !== $page_css ? $page_css : 'assets/css/lunara-public-guardrails.css';
     $route_bucket = lunara_css_route_bucket();
-    if ( '' !== $route_bucket ) {
+    if ( '' === $page_css && '' !== $route_bucket ) {
         $candidate = 'assets/css/generated/guardrails-' . $route_bucket . '.css';
         $resolved  = lunara_resolve_theme_asset( $candidate );
         if ( ! empty( $resolved['uri'] ) ) {
@@ -285,7 +311,11 @@ function lunara_print_editorial_cinema_styles() {
         return;
     }
 
-    lunara_print_cacheable_stylesheet( 'lunara-editorial-cinema', 'assets/css/lunara-editorial-cinema.css' );
+    // On a page with files of its own, these rules are the end of the file above, or a file named `last`.
+    $relative = '' === lunara_css_page_type() ? 'assets/css/lunara-editorial-cinema.css' : lunara_css_page_file( 'last' );
+    if ( '' !== $relative ) {
+        lunara_print_cacheable_stylesheet( 'lunara-editorial-cinema', $relative );
+    }
 }
 add_action( 'wp_head', 'lunara_print_editorial_cinema_styles', 1010 );
 

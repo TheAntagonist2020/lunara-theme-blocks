@@ -4,12 +4,14 @@
 // Development-only: node tests/tools/build-route-css.cjs [--check]
 // Generates route-sliced copies of style.css and assets/css/lunara-public-guardrails.css
 // under assets/css/generated/. Canonical files remain the source of truth and runtime fallback.
+// build-page-css.cjs adds the smaller files of each type of page, and a small copy of each other stylesheet.
 const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
 const zlib = require('node:zlib');
 const postcss = require('postcss');
 const selectorParser = require('postcss-selector-parser');
+const { runPages } = require('./build-page-css.cjs');
 
 const root = path.resolve(__dirname, '../..');
 const outDir = path.join(root, 'assets/css/generated');
@@ -247,7 +249,8 @@ if (require.main === module) {
     }
     const checkOnly = args[0] === '--check';
     const summary = runAll(checkOnly);
-    console.log(JSON.stringify({ mode: checkOnly ? 'check' : 'build', summary }, null, 2));
+    const pages = runPages(checkOnly);
+    console.log(JSON.stringify({ mode: checkOnly ? 'check' : 'build', summary, pages }, null, 2));
 }
 
 module.exports = {
