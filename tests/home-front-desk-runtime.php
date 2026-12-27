@@ -153,7 +153,7 @@ function lunara_test_extract_setup( $name ) {
 if ( ! function_exists( 'wp_parse_url' ) ) { function wp_parse_url( $url, $component = -1 ) { return parse_url( $url, $component ); } }
 if ( ! function_exists( 'remove_query_arg' ) ) { function remove_query_arg( $keys, $url ) { $parts = parse_url( $url ); parse_str( $parts['query'] ?? '', $query ); foreach ( (array) $keys as $key ) { unset( $query[ $key ] ); } return strtok( $url, '?' ) . ( $query ? '?' . http_build_query( $query ) : '' ); } }
 if ( ! function_exists( 'add_query_arg' ) ) { function add_query_arg( $args, $value = null, $url = null ) { if ( ! is_array( $args ) ) { $args = array( $args => $value ); } else { $url = $value; } $parts = parse_url( $url ); parse_str( $parts['query'] ?? '', $query ); return strtok( $url, '?' ) . '?' . http_build_query( array_merge( $query, $args ) ); } }
-foreach ( array( 'lunara_resize_wpcom_image_url', 'lunara_image_cdn_source', 'lunara_image_cdn_crop_url', 'lunara_image_cdn_width_url', 'lunara_image_source_size_from_url', 'lunara_image_upload_size', 'lunara_image_cdn_crop_limit', 'lunara_image_cdn_crop_srcset', 'lunara_image_cdn_width_srcset', 'lunara_image_sizes_for' ) as $lunara_helper ) { lunara_test_extract_setup( $lunara_helper ); }
+foreach ( array( 'lunara_resize_wpcom_image_url', 'lunara_image_cdn_source', 'lunara_image_cdn_crop_url', 'lunara_image_cdn_width_url', 'lunara_image_source_size_from_url', 'lunara_image_upload_size', 'lunara_image_cdn_crop_limit', 'lunara_image_cdn_crop_srcset', 'lunara_image_cdn_width_srcset', 'lunara_image_sizes_for', 'lunara_first_view_picture' ) as $lunara_helper ) { lunara_test_extract_setup( $lunara_helper ); }
 
 require dirname( __DIR__ ) . '/inc/helpers.php';
 require dirname( __DIR__ ) . '/inc/pillar-desk.php';
@@ -287,5 +287,28 @@ $GLOBALS['lunara_test']['journal'] = array();
 $GLOBALS['lunara_test']['reviews'][0]['still'] = '';
 $bare = lunara_render_home_front_door();
 lunara_test_assert( false !== strpos( $bare, 'is-door-reviews has-no-image' ) && false !== strpos( $bare, 'is-door-journal has-no-image' ) && 1 === substr_count( $bare, 'lunara-home-door-frame' ) && false !== strpos( $bare, '<span class="lunara-home-door-line">Film news, trailers, and quick reactions from the desk.</span>' ) && false !== strpos( $bare, 'lunara-home-front-desk-lead has-no-image' ) && 0 === preg_match( '#<span class="lunara-home-(door|front-desk)-frame"[^>]*>\s*</span>#', $bare ), 'a door or lead without a picture is typographic, never an empty frame' );
+
+// The lead picture of a phone (5.19.3). It says how wide it must be to cover its frame, whatever its shape,
+// and an upload comes from the server of the page: i0.wp.com is a second server that a phone must connect to first.
+$uploads = array( 'portrait' => array( 1171, 1757 ), 'still' => array( 1920, 1080 ), 'square' => array( 1400, 1400 ) );
+function lunara_attachment_id_for_url( $url ) { return 'https://example.test/wp-content/uploads/' === dirname( $url ) . '/' ? 1 + array_search( basename( $url, '.jpg' ), array_keys( $GLOBALS['uploads'] ), true ) : 0; }
+function wp_get_attachment_metadata( $id ) { return array_combine( array( 'width', 'height' ), array_values( $GLOBALS['uploads'] )[ $id - 1 ] ); }
+$frames = array( array( 412, 823, 412, 309 ), array( 820, 1180, 820, 496 ), array( 1440, 900, 1094, 600 ), array( 1920, 1080, 1459, 720 ) );
+foreach ( $uploads as $name => list( $width, $height ) ) {
+	$lead = lunara_home_front_door_still( "https://i0.wp.com/example.test/wp-content/uploads/{$name}.jpg?quality=86&ssl=1", true );
+	lunara_test_assert( false === strpos( $lead, 'wp.com' ) && 1 === preg_match( '# srcset="(https://example\.test/wp-content/uploads/[^"]+)"#', $lead, $copies ), "the {$name} comes from the server of the page: {$lead}" );
+	preg_match_all( '# (\d+)w#', $copies[1], $widths );
+	lunara_test_assert( array( 640, 768, 960, 1080 ) === array_slice( array_map( 'intval', $widths[1] ), 0, 4 ) && max( $widths[1] ) <= $width, "the {$name} has copies for each phone, and none is larger than the upload: " . implode( ' ', $widths[1] ) );
+	preg_match( '# sizes="\(max-width: 820px\) ([^"]+)"#', $lead, $sizes );
+	list( $small, $large ) = preg_split( '/, (?=max\(76vw)/', $sizes[1] );
+	foreach ( $frames as list( $screen_w, $screen_h, $frame_w, $frame_h ) ) {
+		$says  = eval( 'return ' . preg_replace( array( '/(\d+)vw/', '/(\d+)vh/' ), array( '$1*' . $screen_w / 100, '$1*' . $screen_h / 100 ), $screen_w <= 820 ? $small : $large ) . ';' );
+		$needs = max( $frame_w, $frame_h * $width / $height );
+		lunara_test_assert( $says >= $needs * .99 && $says <= $needs * 1.03, sprintf( 'on a screen of %d by %d the %s must be %d wide, and it says %d', $screen_w, $screen_h, $name, $needs, $says ) );
+	}
+}
+$tmdb_lead = lunara_home_front_door_still( 'https://image.tmdb.org/t/p/original/reckoning.jpg', true );
+lunara_test_assert( false !== strpos( $tmdb_lead, 'https://i0.wp.com/image.tmdb.org/t/p/original/reckoning.jpg?' ) && false !== strpos( $tmdb_lead, ' sizes="' . lunara_image_sizes_for( 'front-desk-lead' ) . '"' ), 'a still of TMDB has no copies on the server of the page, so its address stays' );
+lunara_test_assert( false !== strpos( lunara_home_front_door_still( 'https://i0.wp.com/example.test/wp-content/uploads/still.jpg?ssl=1', false ), 'https://i0.wp.com/example.test/' ), 'only the lead is a picture of the first view' );
 
 fwrite( STDOUT, "Home front desk: the three doors contract passed.\n" );

@@ -754,6 +754,26 @@ if ( ! function_exists( 'lunara_image_cdn_source' ) ) {
     }
 }
 
+if ( ! function_exists( 'lunara_first_view_picture' ) ) {
+    /**
+     * A picture of the first view comes from the server of the page (5.19.3).
+     *
+     * Jetpack gives an upload the address of i0.wp.com. A phone must connect to
+     * that second server before it can ask for the picture, and the picture
+     * comes about half a second later on a slow line. The server of the page
+     * makes the same copies from the same `w`, `fit` and `resize`
+     * (https://wp.cloud/images-now-support-dynamic-site-accelerator-api-parameters).
+     *
+     * @param string $html Markup of a picture.
+     * @return string
+     */
+    function lunara_first_view_picture( $html ) {
+        $uploads = wp_parse_url( home_url( '/' ), PHP_URL_HOST ) . '/wp-content/uploads/';
+
+        return (string) preg_replace( '#https://i[0-3]\.wp\.com/' . preg_quote( $uploads, '#' ) . '#', 'https://' . $uploads, (string) $html );
+    }
+}
+
 if ( ! function_exists( 'lunara_image_cdn_crop_url' ) ) {
     /**
      * One CDN crop of an image to an exact frame, or '' when it cannot resize.
@@ -1061,6 +1081,10 @@ if ( ! function_exists( 'lunara_image_sizes_for' ) ) {
             'lost-way-on'          => '(max-width: 640px) 110vw, (max-width: 1440px) 36vw, 500px',
             'debrief-poster'       => '(max-width: 420px) 88px, (max-width: 640px) 104px, (max-width: 900px) 128px, 220px',
             'pair-card'            => '(max-width: 640px) 96px, 128px',
+            // The cards of the list of reviews, those of one director, and the review that leads both, measured at 30 widths. A phone shows a small poster beside the words.
+            'review-list'          => '(max-width: 820px) 104px, (max-width: 1240px) 27.5vw, 336px',
+            'review-director'      => '(max-width: 820px) 104px, (max-width: 1410px) 29vw, 411px',
+            'review-feature'       => '(max-width: 520px) 118px, (max-width: 820px) 25vw, (max-width: 1180px) 308px, (max-width: 1410px) 26vw, 368px',
             // 5.13.1: the posters below a review. They slide up to 899px, then five share the width.
             'related-grid'         => '(max-width: 460px) max(148px, 41vw), (max-width: 899px) 190px, 18vw',
             'front-desk-companion' => '(max-width: 820px) calc(100vw - 64px), (max-width: 1100px) 440px, (max-width: 1280px) 340px, 420px',

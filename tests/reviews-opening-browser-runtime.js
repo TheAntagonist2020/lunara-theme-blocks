@@ -67,6 +67,16 @@ const assert = (condition, message) => { if (!condition) throw new Error(message
                     };
                 });
                 const label = `${scenario}@${width}`;
+                // A phone took posters of up to 2,000 pixels for cards that are 104 pixels wide (5.19.3): what an image
+                // promises in `sizes` must be the width at which its poster (2:3) covers the frame.
+                const posters = scenario === 'published' ? [] : await page.evaluate(() => Promise.all([...document.querySelectorAll('.lunara-review-feature-image,.lunara-review-grid-poster')].map(async image => {
+                    await image.decode();
+                    const width = image.srcset.split(', ').find(copy => copy.startsWith(image.currentSrc + ' ')).split(' ')[1];
+                    return { image: image.className, promised: Math.round(image.naturalWidth * parseInt(width, 10) / 1500), covers: Math.round(Math.max(image.clientWidth, image.clientHeight * 2 / 3)) };
+                })));
+                assert(posters.length === ({ empty: 0, published: 0 }[scenario] ?? 2), `${label}: the lead and the card show their posters: ${JSON.stringify(posters)}`);
+                for (const poster of posters) assert(poster.promised >= poster.covers * .95 && poster.promised <= poster.covers * 1.25, `${label}: a poster promises the width that it has: ${JSON.stringify(poster)}`);
+                if (scenario === 'hero-off') assert(await page.locator('.lunara-review-feature-image').evaluate(image => getComputedStyle(image).opacity) === '1', `${label}: the poster that opens the page does not wait for the script.`);
                 assert(await page.locator('main').count() === 1 && await page.locator('main > div#primary.lra').count() === 1, `${label}: one main landmark and a neutral archive wrapper.`);
                 assert(geometry.h1s === 1 && geometry.removed === 0, `${label}: exactly one H1 and no statistics/actions.`);
                 assert(geometry.documentWidth <= width + 1, `${label}: horizontal overflow: ${JSON.stringify(geometry)}`);

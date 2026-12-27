@@ -74,7 +74,14 @@ foreach ( array( 'date_asc', 'modified_desc' ) as $sort ) {
 unset( $GLOBALS['jp_sort'] );
 $GLOBALS['jp_paged'] = true;
 jp_assert( 0 === jp_dom( jp_render() )->query( '//*[contains(@class,"is-editorial-edition") or contains(@class,"is-lead")]' )->length, 'Later pages render a uniform archive.' );
-unset( $GLOBALS['jp_paged'] );
+// The picture that opens a page of the list loads at once, and from the server of the page (5.19.3).
+$GLOBALS['jp_src'] = 'https://i0.wp.com/example.test/wp-content/uploads/harbor.jpg?w=1200';
+foreach ( array( true, false ) as $GLOBALS['jp_paged'] ) {
+    $said = array();
+    foreach ( jp_dom( jp_render() )->query( '//article[contains(@class,"lunara-journal-archive-card")]//img' ) as $picture ) { $said[] = $picture->getAttribute( 'loading' ) . ' ' . parse_url( $picture->getAttribute( 'src' ), PHP_URL_HOST ); }
+    jp_assert( array_merge( array( 'eager example.test' ), array_fill( 0, 6, 'lazy i0.wp.com' ) ) === $said, 'Only the first picture opens the page: ' . implode( ', ', $said ) );
+}
+unset( $GLOBALS['jp_paged'], $GLOBALS['jp_src'] );
 $GLOBALS['jp_config']['kicker'] = 'Dalton’s dispatches';
 $GLOBALS['jp_config']['labels']['toolbar_kicker'] = 'Recently revisited';
 $GLOBALS['jp_config']['labels']['lead_kicker'] = 'An editorial selection';

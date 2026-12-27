@@ -28,8 +28,9 @@ function absint( $value ) { return abs( (int) $value ); }
 function wp_parse_args( $args, $defaults = array() ) { return array_merge( $defaults, is_array( $args ) ? $args : array() ); }
 function wp_parse_url( $url, $component = -1 ) { return parse_url( $url, $component ); }
 function esc_url_raw( $url ) { return filter_var( (string) $url, FILTER_SANITIZE_URL ); }
-function esc_url( $url ) { return htmlspecialchars( (string) $url, ENT_QUOTES, 'UTF-8' ); }
-function esc_attr( $value ) { return htmlspecialchars( (string) $value, ENT_QUOTES, 'UTF-8' ); }
+// Like WordPress, these leave an entity that is already there.
+function esc_url( $url ) { return htmlspecialchars( (string) $url, ENT_QUOTES, 'UTF-8', false ); }
+function esc_attr( $value ) { return htmlspecialchars( (string) $value, ENT_QUOTES, 'UTF-8', false ); }
 function esc_html( $value ) { return htmlspecialchars( (string) $value, ENT_QUOTES, 'UTF-8' ); }
 function wp_kses_post( $value ) { return (string) $value; }
 function wp_strip_all_tags( $value ) { return strip_tags( (string) $value ); }
@@ -79,6 +80,24 @@ class WP_Query {
 }
 
 $wpdb = (object) array( 'posts' => 'wp_posts' );
+
+// The copies of a picture and the widths of its frame are the real ones (inc/setup.php).
+function home_url( $path = '' ) { return 'https://lunarafilm.com' . $path; }
+function remove_query_arg( $keys, $url ) {
+    $parts = explode( '?', $url );
+    parse_str( $parts[1] ?? '', $query );
+    $query = array_diff_key( $query, array_flip( $keys ) );
+    return $parts[0] . ( $query ? '?' . http_build_query( $query ) : '' );
+}
+function add_query_arg( $args, $url ) {
+    $parts = explode( '?', $url );
+    parse_str( $parts[1] ?? '', $query );
+    return $parts[0] . '?' . http_build_query( array_merge( $query, $args ) );
+}
+foreach ( array( 'lunara_image_cdn_source', 'lunara_image_cdn_width_url', 'lunara_image_source_size_from_url', 'lunara_image_upload_size', 'lunara_image_cdn_width_srcset', 'lunara_image_sizes_for' ) as $name ) {
+    preg_match( '/^ {4}function ' . $name . '\(.*?^ {4}}$/ms', file_get_contents( dirname( __DIR__ ) . '/inc/setup.php' ), $match );
+    eval( $match[0] );
+}
 
 require dirname( __DIR__ ) . '/inc/review-rendering.php';
 
@@ -155,6 +174,17 @@ $publisher_url = 'https://publisher.example/images/odyssey-master.jpg?crop=wide'
 $publisher = lunara_get_review_remote_image_markup( $publisher_url, $attrs, $profile );
 lunara_test_assert( $publisher_url === $publisher['url'], 'Unknown providers must preserve the exact stored source.' );
 lunara_test_assert( false === strpos( $publisher['html'], 'srcset=' ), 'Unknown providers must not receive guessed derivatives.' );
+
+// A phone took the whole poster, up to 2,000 pixels and 1 MB, for a card that is 104 pixels wide (5.19.3).
+$upload = lunara_get_review_remote_image_markup( 'https://i0.wp.com/lunarafilm.com/wp-content/uploads/2026/03/tt0405094-poster.jpg?fit=1200%2C1800&#038;quality=82&#038;ssl=1', $attrs, $profile );
+preg_match( '# srcset="([^"]+)"#', $upload['html'], $match );
+$copies = array_map( static function ( $copy ) { return explode( ' ', $copy ); }, explode( ', ', html_entity_decode( $match[1] ?? '' ) ) );
+lunara_test_assert( array( '240w', '360w', '500w', '780w', '1000w', '1200w' ) === array_column( $copies, 1 ), 'An uploaded poster gets small copies, and none is larger than the poster: ' . $upload['html'] );
+foreach ( $copies as list( $file, $width ) ) {
+    parse_str( (string) wp_parse_url( $file, PHP_URL_QUERY ), $asks );
+    lunara_test_assert( ! isset( $asks['fit'] ) && (int) $width === (int) $asks['w'], 'A copy is as wide as it says: ' . $file . ' ' . $width );
+}
+lunara_test_assert( 1 === preg_match( '# src="[^"]*[;&]w=500"#', $upload['html'] ), 'A browser that knows no copies gets the one of 500 pixels.' );
 
 $feature_html = lunara_render_review_feature_card(
     901,

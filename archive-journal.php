@@ -258,13 +258,16 @@ if ( ! empty( $journal_archive_posts ) ) :
 						$media_alt = get_the_title( $pid );
 					}
 				}
-				$media_attributes = lunara_journal_archive_card_image_attributes( $is_visual_lead, $media_alt, $media_slot );
+				$media_attributes = lunara_journal_archive_card_image_attributes( 1 === $journal_card_index, $media_alt, $media_slot );
 				$media_markup     = lunara_journal_archive_card_image_markup( $featured_id, $media_attributes );
 				if ( '' !== $media_markup && function_exists( 'lunara_apply_post_image_framing' ) ) {
 					$media_markup = lunara_apply_post_image_framing( $media_markup, $pid, 'card', $featured_id );
 				}
 			} else {
-				$media_markup = lunara_journal_archive_found_image_markup( $pid, lunara_journal_archive_card_image_attributes( $is_visual_lead, '', $media_slot ) );
+				$media_markup = lunara_journal_archive_found_image_markup( $pid, lunara_journal_archive_card_image_attributes( 1 === $journal_card_index, '', $media_slot ) );
+			}
+			if ( 1 === $journal_card_index ) {
+				$media_markup = lunara_first_view_picture( $media_markup ); // The first article opens each page of the list (5.19.3).
 			}
 			$has_media = '' !== trim( (string) $media_markup );
 			?>

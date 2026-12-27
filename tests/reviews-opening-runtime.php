@@ -25,6 +25,11 @@ if ( ! function_exists( 'has_excerpt' ) ) { function has_excerpt( $id ) { return
 if ( ! function_exists( 'get_post_field' ) ) { function get_post_field( $key, $id ) { return 'A close reading of the film and the details that stay with us.'; } }
 if ( ! function_exists( 'wp_get_theme' ) ) { function wp_get_theme() { return new class { public function get( $key ) { preg_match( '/^Version:\s*(.+)$/m', file_get_contents( dirname( __DIR__ ) . '/style.css' ), $match ); return trim( $match[1] ); } }; } }
 
+foreach ( array( 'lunara_image_cdn_source', 'lunara_image_cdn_width_url', 'lunara_image_source_size_from_url', 'lunara_image_upload_size', 'lunara_image_cdn_width_srcset', 'lunara_image_sizes_for' ) as $name ) {
+	preg_match( '/^ {4}function ' . $name . '\(.*?^ {4}}$/ms', file_get_contents( dirname( __DIR__ ) . '/inc/setup.php' ), $match );
+	eval( $match[0] );
+}
+
 $opening_checks = 0;
 $opening_assert = static function ( $condition, $message ) use ( &$opening_checks ) { ++$opening_checks; lunara_test_assert( $condition, $message ); };
 $assert_archive_landmark = static function ( $html, $label ) use ( $opening_assert ) {
@@ -195,7 +200,6 @@ $opening_assert( ! is_wp_error( $restored ) && $config['labels'] === $restored['
 
 // Neither post has its own photo. The Journal knows a still for the older one only.
 eval( 'function lunara_search_picture( $row ) { return "post:11" === $row ? array( "src" => "https://image.tmdb.org/t/p/original/still.jpg" ) : array(); }' );
-eval( 'function lunara_image_sizes_for( $slot ) { return $slot; }' );
 eval( 'function lunara_calls_image( $art, $sizes, $widths ) { return " src=\\"{$art["src"]}\\" sizes=\\"{$sizes}\\""; }' );
 foreach ( array( 'populated', 'empty' ) as $scenario ) {
 	$html = lunara_render_editorial_archive_shell( array(
@@ -205,7 +209,7 @@ foreach ( array( 'populated', 'empty' ) as $scenario ) {
 	) );
 	$assert_archive_landmark( $html, 'Editorial ' . $scenario );
 	if ( 'populated' === $scenario ) {
-		$opening_assert( 1 === substr_count( $html, '<img ' ) && 1 === preg_match( '#<div class="lunara-dispatch-archive-thumb-wrap"><img class="lunara-dispatch-archive-thumb" alt="" loading="lazy" src="https://image.tmdb.org/t/p/original/still.jpg" sizes="archive-card"></div>#', $html ), 'An article without its own photo shows its film still.' );
+		$opening_assert( 1 === substr_count( $html, '<img ' ) && 1 === preg_match( '#<div class="lunara-dispatch-archive-thumb-wrap"><img class="lunara-dispatch-archive-thumb" alt="" loading="lazy" src="https://image.tmdb.org/t/p/original/still.jpg" sizes="' . preg_quote( lunara_image_sizes_for( 'archive-card' ), '#' ) . '"></div>#', $html ), 'An article without its own photo shows its film still.' );
 		$opening_assert( str_contains( $html, 'lunara-dispatch-lead-copy' ) && ! str_contains( $html, 'lunara-dispatch-lead-media' ), 'An article without any picture shows its words without a box.' );
 	}
 }
