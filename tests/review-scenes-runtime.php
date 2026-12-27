@@ -58,22 +58,25 @@ $first          = $at_tmdb( $rows[0] );
 $second         = $at_tmdb( $rows[1] );
 $third          = $at_tmdb( $rows[2] );
 $written        = static function ( $line ) { return str_replace( '’', '&#8217;', esc_html( $line ) ); }; // WordPress writes some signs so.
-$text           = text_of( 8, array( 4 => $written( $rows[0][1] ) . ' ' . $long, 6 => $long . $written( $rows[1][1] ), 8 => $long . '<em>' . $written( $rows[2][1] ) . '</em>' ) );
+$text           = text_of( 9, array( 3 => $long . $written( $rows[1][1] ), 4 => $written( $rows[0][1] ) . ' ' . $long, 8 => $long . '<em>' . $written( $rows[2][1] ) . '</em>' ) );
 $html           = lunara_place_review_scenes( $text, $id );
-same( places( $html ), array( $first => 4, $second => 7, $third => 9 ), 'A line at the start of a paragraph has its scene before it, a line at the end has it after' );
+same( places( $html ), array( $second => 3, $first => 5, $third => 8 ), 'A line that opens a paragraph has its scene after it, and a line that closes one has it before: nobody reads the same words two times in a row' );
 same( preg_replace( '~<figure.*?</figure>~s', '', $html ), $text, 'The text stays as it is, to the last sign' );
 preg_match_all( '~<figcaption aria-hidden="true">(.*?)</figcaption>~', $html, $lines );
-same( $lines[1], array_map( 'esc_html', array_column( $rows, 1 ) ), 'Its line stands below each scene, and who hears the page does not hear it twice' );
+same( array( $lines[1][1], $lines[1][0], $lines[1][2] ), array_map( 'esc_html', array_column( $rows, 1 ) ), 'Its line stands below each scene, and who hears the page does not hear it twice' );
 preg_match_all( '~ alt="([^"]+)"~', $html, $alts );
-same( $alts[1], array_map( 'esc_attr', array_column( $rows, 2 ) ), 'Each picture says what it shows' );
+same( array( $alts[1][1], $alts[1][0], $alts[1][2] ), array_map( 'esc_attr', array_column( $rows, 2 ) ), 'Each picture says what it shows' );
 
-foreach ( array( 4 => 4, 8 => 5 ) as $before => $place ) { // One third and two thirds of the way through the paragraph.
-	$html = lunara_place_review_scenes( text_of( 8, array( 4 => str_repeat( 'The words go on and on. ', $before ) . $written( $rows[0][1] ) . str_repeat( ' The words go on and on.', 12 - $before ) ) ), $id );
+foreach ( array( 7 => 4, 14 => 5 ) as $before => $place ) { // One third and two thirds of the way through the paragraph.
+	$html = lunara_place_review_scenes( text_of( 8, array( 4 => str_repeat( 'The words go on and on. ', $before ) . $written( $rows[0][1] ) . str_repeat( ' The words go on and on.', 21 - $before ) ) ), $id );
 	same( places( $html )[ $first ], $place, "The scene stands at the nearer end of its paragraph ($before)" );
 }
 
 $early = text_of( 8, array( 1 => $written( $rows[0][1] ) . $long ) );
 same( places( lunara_place_review_scenes( $early, $id ) )[ $first ], 3, 'The review has just opened with a picture: the next one waits for the third paragraph' );
+
+$late = text_of( 8, array( 8 => $long . $written( $rows[0][1] ) . $long ) );
+same( places( lunara_place_review_scenes( $late, $id ) )[ $first ], 8, 'The Debrief below the text opens with a picture, too: the last paragraph stands between the two' );
 
 $html = lunara_place_review_scenes( text_of( 8 ), $id );
 same( places( $html ), array( $first => 3, $second => 5, $third => 7 ), 'Somebody wrote the text anew: the scenes keep their share of it' );
@@ -96,7 +99,7 @@ $html = lunara_place_review_scenes( text_of( 10 ), 7 );
 same( places( $html ), array( 'upload-731.jpg' => 4, 'https://image.tmdb.org/t/p/original/echo.jpg' => 9 ), 'The Context Shot stands near the first turn of the text, the Thematic Echo late in it' );
 same( array( substr_count( $html, '<figcaption' ), strpos( $html, '<figcaption>A boy &amp; his bear</figcaption>' ) !== false ), array( 1, true ), 'The caption of an editor is new, so everybody hears it' );
 $text = text_of( 10, array( 4 => $written( $rows[0][1] ) . $long, 6 => $long . $written( $rows[1][1] ) ) );
-same( places( lunara_place_review_scenes( $text, $id ) ), array( 'upload-731.jpg' => 4, $second => 7, 'https://image.tmdb.org/t/p/original/echo.jpg' => 9 ), 'The choice of an editor comes before a scene of the list' );
+same( places( lunara_place_review_scenes( $text, $id ) ), array( 'upload-731.jpg' => 4, $second => 6, 'https://image.tmdb.org/t/p/original/echo.jpg' => 9 ), 'The choice of an editor comes before a scene of the list' );
 $own += array( 'visual_evidence' => $own['thematic_echo'] );
 $own['visual_evidence']['id'] = 732;
 same( places( lunara_place_review_scenes( text_of( 4 ), 7 ) ), array( 'upload-731.jpg' => 3, 'upload-732.jpg' => 4, 'https://image.tmdb.org/t/p/original/echo.jpg' => 5 ), 'In a short text all 3 pictures of an editor have a place' );

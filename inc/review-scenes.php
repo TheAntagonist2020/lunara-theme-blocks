@@ -19,9 +19,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * The text of a review with its scenes.
  *
- * The line under a scene stands word for word in the text, and the scene goes there: before that
- * paragraph when the line is in its first half, else after it. Somebody may write the text anew. Then
- * the line is gone, and its scene keeps its share of the text and says nothing.
+ * The line under a scene stands word for word in the text, and the scene goes to the nearer end of that
+ * paragraph. A line within its first or last 120 letters has its scene at the other end, because nobody
+ * wants to read the same words two times in a row. Somebody may write the text anew. Then the line is
+ * gone, and its scene keeps its share of the text and says nothing.
  *
  * @param string $html      What the_content() makes of the text.
  * @param int    $review_id Review.
@@ -50,9 +51,10 @@ function lunara_place_review_scenes( $html, $review_id ) {
 	foreach ( $rows as $number => list( $picture, $line, $alt ) ) {
 		$spot = null;
 		foreach ( $words as $place => $text ) {
-			$start = stripos( $text, rtrim( $line, '.' ) );
-			if ( false !== $start ) {
-				$spot = $place + ( 2 * $start > strlen( $text ) ? 1 : 0 );
+			$before = stripos( $text, rtrim( $line, '.' ) );
+			if ( false !== $before ) {
+				$after = strlen( $text ) - $before - strlen( $line );
+				$spot  = $place + ( ( $before < $after ) === ( min( $before, $after ) < 120 ) ? 1 : 0 );
 				break;
 			}
 		}
@@ -60,7 +62,7 @@ function lunara_place_review_scenes( $html, $review_id ) {
 			$line = '';
 			$spot = (int) round( $many * ( $number + 1 ) / ( count( $rows ) + 1 ) );
 		}
-		$spot = max( 2, $spot ); // The review has just opened with a picture.
+		$spot = min( $many - 1, max( 2, $spot ) ); // The review opens with a picture, and the Debrief below it does, too.
 		if ( ! array_intersect( array( $spot - 1, $spot, $spot + 1 ), array_keys( $at ) ) ) { // Two scenes in a row hold up the text.
 			$at[ $spot ] = lunara_review_scene( lunara_calls_art( ...explode( ' ', $picture ) ), $alt, $line, true );
 		}
