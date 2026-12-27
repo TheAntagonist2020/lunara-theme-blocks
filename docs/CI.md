@@ -56,11 +56,7 @@ real taps and the real keyboard. It types names and takes the match, slides a
 finger along the Wall, taps Pause in The Race while new rows come into view,
 moves the slider, and answers a question of Beat the Academy. On the wall of the
 predictions (`/oscar-picks/`) it opens a call, goes from call to call with a
-finger, and takes the ways back. On the page of one race
-(`/oscars/category/directing/`) it slides the row of winners, asks for a year,
-opens a scene of the wall on the whole screen, and comes back to the same year.
-On the list of all races (`/oscars/categories/`) it slides the strips of film,
-picks a winner, and lights up the Oscars of one film. In the headlines of the Journal (`/journal/`,
+finger, and takes the ways back. In the headlines of the Journal (`/journal/`,
 and their list on `/`) it reads with a finger, opens an article, comes back to
 the same place, follows a story, and types in the search.
 
