@@ -189,6 +189,12 @@
             else { pen.fillStyle = '#' + film.k; pen.fillRect(x, y, w, h); }
         }
 
+        /** Where a window stands when it has the light: it comes forward and covers its neighbors. */
+        front(tile, up = 1) {
+            const more = 1 + up * (this.narrow ? 2.4 : 1.1), w = tile.w * more, h = tile.h * more;
+            return { x: clamp(tile.x + tile.w / 2 - w / 2, 3, this.wide - w - 3), y: clamp(tile.y + tile.h / 2 - h / 2, 3, this.high - h - 3), w, h };
+        }
+
         draw() {
             const { pen, scale, tiles, wide, high, gap } = this;
             if (!wide || !this.groups) return;
@@ -213,7 +219,7 @@
             });
             tiles.forEach((tile, n) => { // The window with light comes forward.
                 if (!tile.up || tile.w < 1) return;
-                const more = 1 + tile.up * (this.narrow ? 2.4 : 1.1), w = tile.w * more, h = tile.h * more, x = clamp(tile.x + tile.w / 2 - w / 2, 3, wide - w - 3), y = clamp(tile.y + tile.h / 2 - h / 2, 3, high - h - 3);
+                const { x, y, w, h } = this.front(tile, tile.up);
                 pen.fillStyle = '#e0c481';
                 pen.fillRect(x - 2, y - 2, w + 4, h + 4);
                 this.window(F.films[n], x, y, w, h, fine);
@@ -294,6 +300,13 @@
             return best;
         }
 
+        /** Is a finger on the window with the light? That one covers its neighbors, and a finger needs 44px. */
+        lit(x, y) {
+            if (!this.film) return false;
+            const { x: left, y: top, w, h } = this.front(this.tiles[this.film.n]);
+            return w > 1 && Math.abs(x - left - w / 2) < Math.max(22, w / 2) && Math.abs(y - top - h / 2) < Math.max(22, h / 2);
+        }
+
         listen() {
             const { paper } = this, spot = event => { const box = paper.getBoundingClientRect(); return [event.clientX - box.left, event.clientY - box.top]; };
             const hold = () => {
@@ -329,7 +342,7 @@
                 const old = grip;
                 grip = null;
                 if (!old) return;
-                const [x, y] = spot(event), film = this.find(x, y, old.mouse ? 7 : 24);
+                const [x, y] = spot(event), film = !old.mouse && this.lit(x, y) ? this.film : this.find(x, y, old.mouse ? 7 : 24);
                 if (event.type === 'pointerup' && !old.on && film && Math.abs(x - old.x) < 8 && Math.abs(y - old.y) < 8) {
                     if (old.mouse || film === this.film) this.open(film, this.rect(film)); else { hold(); this.look(film); }
                 }
@@ -354,9 +367,10 @@
             paper.addEventListener('blur', () => free(3000));
         }
 
+        /** The film opens out of its window. */
         rect(film) {
-            const tile = this.tiles[film.n], box = this.paper.getBoundingClientRect();
-            return { left: box.left + tile.x, top: box.top + tile.y, width: tile.w, height: tile.h };
+            const tile = this.tiles[film.n], { x, y, w, h } = film === this.film ? this.front(tile) : tile, box = this.paper.getBoundingClientRect();
+            return { left: box.left + x, top: box.top + y, width: w, height: h };
         }
     }
 

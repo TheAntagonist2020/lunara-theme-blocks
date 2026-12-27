@@ -164,6 +164,12 @@ const poster = async (page, name, where) => {
     yes(marks.length === 4 && marks.every(share => share > .7), `${where}: the poster is complete: ${marks}`);
     yes(await page.evaluate(part => { const node = document.querySelector(part + ' .is-whole'); return getComputedStyle(node.closest('.lunara-frames-scene')).backgroundColor === getComputedStyle(node).backgroundColor; }, name), `${where}: no line beside the poster`);
 };
+/** The place of the window with the light, from a point in it: all that is inside its line of gold. */
+const light = (page, ...at) => pixels(page, (read, x, y) => {
+    const way = (right, down) => { let n = 0; while (!read(x + right * n, y + down * n).every((part, k) => Math.abs(part - [224, 196, 129][k]) < 3)) n++; return n; };
+    const [left, right, up, down] = [way(-1, 0), way(1, 0), way(0, -1), way(0, 1)];
+    return [x - left + 1, y - up + 1, left + right - 1, up + down - 1];
+}, ...at.map(Math.round));
 /** The place of each part of a still in the page. */
 const cuts = (page, name) => page.evaluate(part => [...document.querySelectorAll(part + ' .lunara-frames-cut')].map(node => { const { x, y, width, height } = node.getBoundingClientRect(); return { x, y, width, height }; }), name);
 /** The place of the strip that is open. */
@@ -213,6 +219,10 @@ const look = page => page.evaluate(() => {
                 lines.push([node, area.left + 1, area.top + size * .28, area.right - 1, area.bottom - size * .28]);
             });
         }
+        part.querySelectorAll('*').forEach(node => { // Chrome can leave the old color of such a box on the screen.
+            const { overflowX, overflowY, transitionProperty } = getComputedStyle(node);
+            if (/auto|scroll/.test(overflowX + overflowY) && /background/.test(transitionProperty)) say.add(`${node.className} scrolls, and its ground has a transition`);
+        });
         const rule = part.appendChild(document.createElement('i'));
         rule.style.cssText = 'position:absolute;width:var(--side)';
         const side = rule.offsetWidth;
@@ -293,6 +303,14 @@ const parts = {
             director: ['Ada Coal', 'Iris Vale'].map(by => [by.split(' ')[1], mine.filter(one => one.by === by)]),
             color: []
         };
+        /** The light goes to the highest window. Its window is large and covers others, but none in the lowest row. */
+        const high = page => page.evaluate(() => {
+            const paper = document.querySelector('.lunara-frames-city-paper'), lit = () => document.querySelector('.lunara-frames-sight').getAttribute('href');
+            for (let old; old !== lit();) {
+                old = lit();
+                paper.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp', bubbles: true }));
+            }
+        });
         for (const [width, height] of some([[390, 844], [844, 390], [1440, 900], [1920, 940]])) {
             const { page, done } = await open('/author/dana/', { width, height }), touch = width < 900, paper = await box(page, '.lunara-frames-city-paper'), where = `The city at ${width}x${height}`;
             same(await page.locator('.lunara-frames-city-paper').getAttribute('aria-label'), `${mine.length} films. Move with the arrow keys, open with Enter.`, `${where} says what it is`);
@@ -308,27 +326,32 @@ const parts = {
                 // A window in the lowest row of each tower, beside the middle, and in the order of the colors some windows of that row.
                 const spots = (signs.length ? signs.map(([name, , x]) => [name, x + 5]) : [.11, .31, .52, .71, .9].map(x => ['', width * x])).map(([name, x]) => [name, x, paper.y + paper.height - (touch ? 3 : 6)]);
                 await go(page, 0);
-                const draw = () => pixels(page, (read, all) => all.map(([, x, y]) => y < innerHeight ? [0, 4, 8, 12].map(up => read(x, y - up)) : []), spots), drawn = [await draw()], before = (await lit(page))[0], found = new Set();
+                await high(page);
+                await rest(page);
+                const drawn = await pixels(page, (read, all) => all.map(([, x, y]) => y < innerHeight ? [0, 4, 8, 12].map(up => read(x, y - up)) : []), spots), found = new Set();
                 for (const [n, [name, x, y]] of spots.entries()) {
                     if (y > height) continue;
+                    if (touch) await high(page);
                     await (touch ? page.touchscreen.tap(x, y) : page.mouse.move(x, y));
                     const [now, url] = await lit(page), one = film('url', url);
-                    if (await page.locator('.lunara-frames-view[open]').count()) { await page.keyboard.press('Escape'); continue; } // The light was there already: a tap opens it.
                     found.add(now);
-                    if (drawn.length < 2) { await rest(page); drawn.push(await draw()); } // The window with the light is larger and covers its neighbors. Now it is another one.
                     if (name && x > 24 && x < width - 24) yes(towers.find(([sign]) => sign === name)[1].some(other => other.url === url), `${where}: ${now} does not belong to ${name}`);
                     const must = hue(paint(one)), near = color => Math.min(Math.abs(hue(color) - must), 360 - Math.abs(hue(color) - must)) < 14;
-                    if (now !== before && must >= 0 && one.id !== 119) yes(drawn.some(all => all[n].some(near)), `${where}, by ${kind}: the window of ${now} has the colors ${drawn.map(all => all[n].join(' '))}, not ${paint(one)}`); // Black bars belong to 119.
+                    if (must >= 0 && one.id !== 119) yes(drawn[n].some(near), `${where}, by ${kind}: the window of ${now} has the colors ${drawn[n].join(' ')}, not ${paint(one)}`); // Black bars belong to 119.
                 }
                 yes(found.size > (kind === 'director' ? 0 : 3) || height < 500, `${where}, by ${kind}: the windows are ${[...found]}`);
             }
-            if (touch) { // One tap on a window gives it the light, the next one opens its film.
-                const spot = [width * .5, Math.min(paper.y + paper.height, height) - 4], open = () => page.locator('.lunara-frames-view[open]').count();
-                await page.touchscreen.tap(...spot);
+            if (touch) { // One tap on a window gives it the light and makes it large. The next one opens its film, also at the edge of the large window.
+                const base = Math.min(paper.y + paper.height, height) - 4, open = () => page.locator('.lunara-frames-view[open]').count();
+                await high(page);
+                await page.touchscreen.tap(width * .5, base);
                 await rest(page);
-                if (!await open()) await page.touchscreen.tap(...spot);
+                const [name] = await lit(page), [x, y, wide, tall] = await light(page, width * .5, base);
+                same(await open(), 0, `${where}: the first tap opens nothing`);
+                yes(wide > 60 && tall > 32, `${where}: the window with the light is ${wide}x${tall}px`);
+                await page.touchscreen.tap(x + 6, y + 6);
                 await rest(page);
-                same([await open(), await text(page, 'view[open] h2'), await pressed(page)], [1, (await lit(page))[0], []], `${where}: a tap on the window with the light opens its film, and does nothing else`);
+                same([await open(), await open() && await text(page, 'view[open] h2'), await pressed(page)], [1, name, []], `${where}: a tap on the window with the light opens its film, and does nothing else`);
             }
             await done();
         }
@@ -446,6 +469,22 @@ const parts = {
             const line = document.querySelector('.lunara-frames-view .lunara-frames-cells'), { left, top, width } = line.getBoundingClientRect(), count = Number(line.getAttribute('aria-valuemax'));
             for (let n = 0; n < count && document.querySelector('.lunara-frames-view .lunara-frames-button').getAttribute('href') !== want; n++) ['pointerdown', 'pointerup'].forEach(type => line.dispatchEvent(new PointerEvent(type, { bubbles: true, clientX: left + width * (n + .5) / count, clientY: top + 8 })));
         }, url);
+        /** From now on, notes where the still of a view starts its movement. */
+        const starts = page => page.evaluate(() => {
+            const animate = Element.prototype.animate;
+            Element.prototype.animate = function (...how) {
+                const move = animate.apply(this, how);
+                if (this.matches('.lunara-frames-view > .lunara-frames-scene')) {
+                    move.pause();
+                    move.currentTime = 0;
+                    const { x, y, width, height } = this.getBoundingClientRect();
+                    window.start = [x, y, width, height];
+                    move.play();
+                }
+                return move;
+            };
+        });
+        const grows = async (page, place, message) => { const start = await page.evaluate(() => window.start); yes(start && start.every((part, n) => Math.abs(part - place[n]) < 2.5), `${message}: it starts at ${start && start.map(Math.round)}, not at ${place.map(Math.round)}`); };
         // The special films on every screen: a very long title, a long text, a main point at each side of the still, a still from an upload, a white one.
         await each(some(SCREENS), async (width, height) => {
             const { page, done } = await open('/author/dana/', { width, height }), where = `at ${width}x${height}`;
@@ -471,11 +510,13 @@ const parts = {
             const tile = page.locator('.lunara-frames-tile').nth(1);
             await tile.scrollIntoViewIfNeeded();
             await rest(page);
-            const from = await page.evaluate(() => scrollY), url = await tile.getAttribute('href');
+            const from = await page.evaluate(() => scrollY), url = await tile.getAttribute('href'), place = await tile.boundingBox();
+            await starts(page);
             await (phone ? tile.tap() : tile.click());
             await rest(page);
             const [name, count, link] = await shown(page);
             same([link, count, name], [url, `2 of ${mine.length}`, film('url', url).film], `A tap on a still opens its film ${where}`);
+            await grows(page, [place.x, place.y, place.width, place.height], `The film comes out of its still ${where}`);
             const steps = {
                 button: async () => page.getByRole('button', { name: 'The next film' }).click(),
                 key: async () => page.keyboard.press('ArrowRight'),
@@ -525,6 +566,17 @@ const parts = {
             await page.keyboard.press('Escape');
             await gone(page);
             same(await page.evaluate(() => document.activeElement.classList[0]), 'lunara-frames-tile', `Escape closes it, and the keys go on from its still ${where}`);
+
+            // From the city it comes out of the window with the light.
+            await go(page, 0);
+            await starts(page);
+            const paper = await box(page, '.lunara-frames-city-paper'), sign = await page.locator('.lunara-frames-sign').nth(2).boundingBox(), spot = [sign.x + sign.width / 2 + 5, Math.min(paper.y + paper.height, height) - 8];
+            await (phone ? page.touchscreen.tap(...spot) : page.mouse.move(...spot));
+            await rest(page);
+            const large = await light(page, ...spot);
+            await (phone ? page.touchscreen.tap(...spot) : page.mouse.click(...spot));
+            await rest(page);
+            await grows(page, large, `The film comes out of its window ${where}`);
             await done();
         }
     },

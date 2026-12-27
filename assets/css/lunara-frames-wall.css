@@ -564,9 +564,19 @@ html.lunara-frames-is-open {
 	overflow: hidden auto;
 	overscroll-behavior: contain;
 	padding: clamp(14px, 3.2svh, 26px) var(--side) calc(98px + env(safe-area-inset-bottom)); /* Safari has its bar there. */
-	background: var(--tone, var(--deep));
+	background: var(--view-tone);
 	color: var(--words, var(--ink));
-	transition: background-color .5s ease;
+	transition: --view-tone .5s ease;
+
+	--view-tone: var(--tone, var(--deep));
+}
+
+/* The ground goes softly from film to film as a value. With a transition of `background-color`, Chrome can leave the old
+   color on the screen, because this box scrolls. */
+@property --view-tone {
+	syntax: "<color>";
+	inherits: false;
+	initial-value: #0f1d2e;
 }
 
 .lunara-frames-view-words .lunara-frames-stars {

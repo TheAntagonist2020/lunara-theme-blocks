@@ -49,6 +49,7 @@
 
         tell(film, how) {
             const { at, list } = this.scene, now = how === 'peek', title = make('h2', film.film.length > 26 ? 'is-long' : ''), head = make('div', 'view-head'), line = make('p', 'view-line');
+            this.words.style.transition = how === 'cut' ? 'none' : ''; // The first film has its color at once.
             F.paint(this.box, film);
             F.say(title, [[film.film, true]], now);
             head.append(F.stars(film.score), title);
@@ -87,7 +88,7 @@
             if (!rect || !rect.width || F.quiet.matches) return;
             const to = this.picture.getBoundingClientRect(), grow = 'translate(' + (rect.left - to.left) + 'px,' + (rect.top - to.top) + 'px) scale(' + rect.width / to.width + ',' + rect.height / to.height + ')';
             const soft = (part, frames, ms, delay = 0) => F.glide(part, frames, ms, delay).then(() => F.release(part));
-            soft(this.picture, [{ transform: grow }, { transform: 'none' }], 460);
+            soft(this.picture, [{ transform: grow, transformOrigin: '0 0' }, { transform: 'none', transformOrigin: '0 0' }], 460); // Out of the place of the tap
             [this.words, this.line].forEach(part => soft(part, [{ opacity: .01 }, { opacity: 1 }], 380, 160));
             soft(this.box, [{ backgroundColor: 'rgba(5,11,18,0)' }, { backgroundColor: 'rgba(5,11,18,1)' }], 300);
         }
