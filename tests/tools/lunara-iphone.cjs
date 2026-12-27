@@ -656,7 +656,72 @@ async function headlines(phone) {
 }
 
 /** What a visitor does on each page. */
+/** Temporary: years without a sure frame. Their whole poster stands on the stage, on the wall and on the whole screen. */
+const onStage = `const box = node => { const { left, top, right, bottom } = node.getBoundingClientRect(); return [left, top, right, bottom].map(Math.round); }, stage = document.querySelector('.llv-stage'), year = stage.querySelector('.llv-stage__scene > .llv-year');
+    const images = Array.from(stage.querySelectorAll('img')).filter(image => { const box = image.getBoundingClientRect(); return image.checkVisibility() && image.getAttribute('src') && box.right > 0 && box.left < innerWidth && box.bottom > 0 && box.top < innerHeight; }), front = year.querySelector('.llv-year__picture');
+    return { year: year.querySelector('.llv-year__digits').innerText, name: year.querySelector('.llv-year__winner').innerText, large: year.classList.contains('is-bare'), images: images.length, empty: images.filter(image => !image.complete || !image.naturalWidth).length,
+        front: front && box(front), words: box(year.querySelector('.llv-year__words')), row: box(document.querySelector('[data-llv-reel]')), glass: innerHeight, page: Math.round(scrollY), wide: document.documentElement.scrollWidth - innerWidth };`;
+
+async function posters(phone) {
+    const years = await phone.run(`return Array.from(document.querySelectorAll('.llv-year[data-llv-year]')).filter(year => year.classList.contains('is-bare') || year.dataset.llvPoster).map(year => [Number(year.dataset.llvYear), year.classList.contains('is-bare')])`);
+    const some = list => list.length > 2 ? [list[0], list[Math.floor(list.length / 2)], list[list.length - 1]] : list;
+    phone.say(`${years.filter(year => year[1]).length} years with a large poster, ${years.filter(year => !year[1]).length} with a poster beside a face`);
+    let turn = 0;
+    const rests = async what => {
+        await wait(3600);
+        const here = await phone.run(onStage);
+        phone.say(what + ': ' + JSON.stringify(here));
+        if (here.empty) phone.fault(`${what}: ${here.empty} of ${here.images} pictures are not there`);
+        if (here.wide > 0) phone.fault(`${what}: the page is ${here.wide} too wide`);
+        if (here.words[3] > here.row[1] + 2 && here.words[1] < here.row[1]) phone.say(`${what}: a long note, the words end at ${here.words[3]} below the edge of the row at ${here.row[1]}`);
+        await phone.picture('poster-' + ++turn);
+        return here;
+    };
+    for (const [at] of [...some(years.filter(year => year[1])), ...some(years.filter(year => !year[1]))]) {
+        await phone.run('document.querySelectorAll("[data-llv-go]")[arguments[0]].click()', at);
+        await rests('year ' + at);
+    }
+    const before = await phone.run(onStage);
+    await phone.slide({ x: 90, y: 300 }, { x: 310, y: 304 }, 0);
+    const after = await rests('a finger pulls a year in');
+    if (after.year === before.year) phone.fault('a finger on the stage does not change the year');
+    // Every screen of the wall.
+    const [first, last] = await phone.run('const { top, bottom } = document.querySelector(".llv-wall-of").getBoundingClientRect(); return [top + scrollY, bottom + scrollY]');
+    for (let part = 0; part < 4; part++) {
+        await phone.run('scrollTo({ top: arguments[0], behavior: "instant" })', first - 80 + (last - first - 500) * part / 3);
+        await wait(2200);
+        const waits = await phone.run('return Array.from(document.querySelectorAll(".llv-wall-of img")).filter(image => { const box = image.getBoundingClientRect(); return image.checkVisibility() && box.width && box.bottom > 0 && box.top < innerHeight && !(image.complete && image.naturalWidth); }).length');
+        if (waits) phone.fault(`${waits} pictures of the wall are not there`);
+        await phone.picture('wall-' + (part + 1));
+    }
+    const card = await phone.run('const all = Array.from(document.querySelectorAll(".llv-decade [data-llv-scene]")), whole = all.filter(node => node.querySelector(".is-whole") || node.closest(".is-upright, .is-whole")); return whole[Math.floor(whole.length / 2)] || null');
+    if (card) {
+        await phone.tap(card);
+        await wait(3200);
+        await phone.picture('whole');
+        await phone.slide({ x: 320, y: 360 }, { x: 80, y: 364 }, 0);
+        await wait(3200);
+        await phone.picture('whole-next');
+        await phone.tap('.llv-theater__close');
+        await wait(1200);
+    } else phone.say('no whole poster on the wall');
+}
+
+/** Temporary: a poster on a phone on its side. */
+async function posterOnItsSide(phone) {
+    const years = await phone.run(`return Array.from(document.querySelectorAll('.llv-year[data-llv-year]')).filter(year => year.classList.contains('is-bare') || year.dataset.llvPoster).map(year => Number(year.dataset.llvYear))`);
+    await phone.picture('side');
+    for (const [turn, at] of [years[0], years[Math.floor(years.length / 2)]].entries()) {
+        await phone.run('document.querySelectorAll("[data-llv-go]")[arguments[0]].click()', at);
+        await wait(3600);
+        phone.say('on its side: ' + JSON.stringify(await phone.run(onStage)));
+        await phone.picture('side-poster-' + (turn + 1));
+    }
+}
+
 const tours = {
+    '/oscars/category/documentary-short-subject/': posters,
+    '/oscars/category/actress-in-a-leading-role/': posters,
     '/oscars/ceremony/98/': ceremony,
     '/journal/': headlines,
     '/': headlines,
@@ -804,7 +869,7 @@ async function visit(device, server, paths) {
         });
     }
     await device.order('side');
-    for (const route of paths.slice(0, 2)) await look(route, phone => phone.picture('side'));
+    for (const route of paths.slice(0, 2)) await look(route, posterOnItsSide);
     await device.order('upright');
     return report;
 }
