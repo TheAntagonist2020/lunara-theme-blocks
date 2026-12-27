@@ -54,6 +54,9 @@ function frames_reviews(): array {
 	$posts[109]['meta']['_lunara_score']          = '';
 	$posts[110]['meta']['_lunara_year']           = '';
 	$posts[112]['meta']['_lunara_imdb_title_id']  = $posts[111]['meta']['_lunara_imdb_title_id'];
+	foreach ( array( 121 => 'gDkePcszTeHCiYzaWdv59zkCk4H', 124 => 'tYuC9kUwqhpDQ3pv1kLMqyMF1Jw', 127 => '8j6GP3wOkUDIC7DZDsAyaDsr1el', 130 => '1CIaRYKf3zg2Xyce1CSfCMg2Vfw' ) as $id => $file ) {
+		$posts[ $id ]['still']['src'] = "https://image.tmdb.org/t/p/w1280/{$file}.jpg"; // Real stills: their main point is far to the left, to the right, up and down (inc/frames-chosen.php).
+	}
 	$posts[113]['title']                          = 'The &#8220;Long&#8221; Corridor &#038; Co &#8211; A <b>Loud</b> Line';
 	$posts[113]['text']                           = '<p>' . str_repeat( 'A first line that goes on and on. ', 9 ) . '</p>';
 	$posts[114]['author']                         = 2;

@@ -164,6 +164,12 @@ function lunara_oscar_fact_words( $fact ) {
 	return '<span>' . esc_html( substr( $fact['text'], 0, $at ) ) . '</span><em>' . esc_html( $fact['mark'] ) . '</em><span>' . esc_html( substr( $fact['text'], $at + strlen( $fact['mark'] ) ) ) . '</span>';
 }
 
+/** @return string The class that a fact with many words needs: its letters are smaller. As in assets/js/lunara-facts.js. */
+function lunara_oscar_fact_size( $fact ) {
+	$long = mb_strlen( $fact['text'] );
+	return $long > 175 ? ' is-long' : ( $long > 118 ? ' is-middle' : '' );
+}
+
 /** @return string The films of a fact, each with the way to its page in the ledger. */
 function lunara_oscar_fact_films( $fact ) {
 	$html = '';
@@ -196,7 +202,6 @@ function lunara_render_oscar_facts() {
 	$ids   = array_keys( $list );
 	$count = count( $ids );
 	$at    = array_search( $fact['id'], $ids, true );
-	$long  = mb_strlen( $fact['text'] );
 	$tag   = $single ? 'h1' : 'p';
 	$steps = array( array( 'prev', __( 'The fact before', 'lunara-film' ), 'M15 4.5 7.5 12l7.5 7.5', $at - 1 ), array( 'next', __( 'The next fact', 'lunara-film' ), 'M9 4.5 16.5 12 9 19.5', $at + 1 ) );
 
@@ -211,7 +216,7 @@ function lunara_render_oscar_facts() {
 				<?php else : ?>
 					<h1 class="lunara-frames-fact-head"><?php echo esc_html( $kind ? $kind->name : __( 'Oscar facts', 'lunara-film' ) ); ?></h1>
 				<?php endif; ?>
-				<<?php echo esc_html( $tag ); ?> class="lunara-frames-fact-text<?php echo $long > 175 ? ' is-long' : ( $long > 118 ? ' is-middle' : '' ); ?>"><?php echo lunara_oscar_fact_words( $fact ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped there. ?></<?php echo esc_html( $tag ); ?>>
+				<<?php echo esc_html( $tag ); ?> class="lunara-frames-fact-text<?php echo esc_attr( lunara_oscar_fact_size( $fact ) ); ?>"><?php echo lunara_oscar_fact_words( $fact ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped there. ?></<?php echo esc_html( $tag ); ?>>
 				<div class="lunara-frames-fact-more"<?php echo $fact['more'] ? '' : ' hidden'; ?>><p><?php echo implode( '</p><p>', array_map( 'esc_html', $fact['more'] ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- each one is escaped. ?></p></div>
 				<p class="lunara-frames-fact-links"><?php echo lunara_oscar_fact_films( $fact ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped there. ?></p>
 				<?php if ( $count > 1 ) : ?>
@@ -343,7 +348,7 @@ function lunara_render_oscar_fact_of_day() {
 	<section class="lunara-frames lunara-frames-day<?php echo $fact['bright'] ? ' is-bright' : ''; ?>" aria-labelledby="lunara-frames-day"<?php echo lunara_frames_data( 'day', array( 'facts' => lunara_frames_file( 'facts' ), 'at' => (string) $fact['id'], 'clock' => (string) get_option( 'gmt_offset' ) ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped there. ?> style="<?php echo esc_attr( lunara_frames_tone( $fact ) ); ?>">
 		<div class="lunara-frames-day-words">
 			<h2 id="lunara-frames-day"><?php esc_html_e( 'Fact of the day', 'lunara-film' ); ?></h2>
-			<p class="lunara-frames-day-text"><?php echo lunara_oscar_fact_words( $fact ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped there. ?></p>
+			<p class="lunara-frames-day-text<?php echo esc_attr( lunara_oscar_fact_size( $fact ) ); ?>"><?php echo lunara_oscar_fact_words( $fact ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped there. ?></p>
 			<p class="lunara-frames-day-foot">
 				<button type="button" hidden><?php esc_html_e( 'Another fact', 'lunara-film' ); ?></button>
 				<?php /* translators: %s: number of facts. */ ?>

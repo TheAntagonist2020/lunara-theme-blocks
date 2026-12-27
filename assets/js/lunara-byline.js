@@ -382,8 +382,8 @@
                 if (kind === 'director') city.look(F.film.get(city.tour[0]), true);
             }
             city.show(groups, kind);
-            const known = new Set(groups.flatMap(group => group.films)), others = F.colors.filter(film => !known.has(film));
-            wall.show([...(kind === 'year' ? groups.slice().reverse() : groups), ...(others.length ? [{ id: 'more', name: 'Everyone else', say: 'Everyone else', size: 2, films: others }] : [])], soft);
+            const known = new Set(groups.flatMap(group => group.films)), others = F.colors.filter(film => !known.has(film)), rest = { score: 'No score', year: 'No year' }[kind] || 'Everyone else';
+            wall.show([...(kind === 'year' ? groups.slice().reverse() : groups), ...(others.length ? [{ id: 'more', name: rest, say: rest, size: 2, films: others }] : [])], soft);
         };
         let kept = {};
         try { kept = JSON.parse(window.sessionStorage.getItem(KEEP)) || {}; } catch (error) { /* A private window can keep nothing. */ }

@@ -146,8 +146,8 @@ body:has(#primary.lunara-frames) .lunara-footer {
 	--words: var(--ground);
 }
 
-/* A link that looks like a button. */
-.lunara-frames-button {
+/* A link that looks like a button, and a button beside it. */
+.lunara-frames .lunara-frames-button {
 	display: inline-grid;
 	place-items: center;
 	min-height: 50px;
@@ -485,10 +485,19 @@ body:has(#primary.lunara-frames) .lunara-footer {
 }
 
 .lunara-frames .lunara-frames-day-text {
+	min-height: clamp(167px, 38.4vw, 188px); /* As high as the longest fact, so the button stays under the finger. */
 	margin-top: 8px;
-	font-size: clamp(24px, 6.6vw, 34px);
+	font-size: clamp(24px, 6.4vw, 34px);
 	line-height: 1.16;
 	text-wrap: pretty;
+}
+
+.lunara-frames .lunara-frames-day-text.is-middle {
+	font-size: clamp(20px, 5.5vw, 30px);
+}
+
+.lunara-frames .lunara-frames-day-text.is-long {
+	font-size: clamp(18px, 4.9vw, 27px);
 }
 
 .lunara-frames-day-foot {
@@ -621,6 +630,7 @@ body:has(#primary.lunara-frames) .lunara-footer {
 	.lunara-frames-fact-words {
 		grid-area: 1 / 1;
 		min-height: 0;
+		overflow: hidden auto;
 		padding: clamp(14px, 3svh, 56px) clamp(28px, 2.6vw, 90px) clamp(18px, 3svh, 50px) var(--side);
 	}
 
@@ -696,9 +706,18 @@ body:has(#primary.lunara-frames) .lunara-footer {
 	}
 
 	.lunara-frames .lunara-frames-day-text {
+		min-height: 0;
 		margin-block: auto;
 		font-size: clamp(26px, 2.75cqi, 76px);
 		line-height: 1.12;
+	}
+
+	.lunara-frames .lunara-frames-day-text.is-middle {
+		font-size: clamp(23px, 2.4cqi, 66px);
+	}
+
+	.lunara-frames .lunara-frames-day-text.is-long {
+		font-size: clamp(20px, 2.1cqi, 58px);
 	}
 }
 

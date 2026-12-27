@@ -17,6 +17,8 @@
         const at = fact.mark ? fact.text.indexOf(fact.mark) : -1;
         return at < 0 ? [[fact.text, true]] : [[fact.text.slice(0, at), false], [fact.mark, true], [fact.text.slice(at + fact.mark.length), false]];
     };
+    /** The class that a fact with many words needs. As lunara_oscar_fact_size(). */
+    const size = ({ text }) => text.length > 175 ? ' is-long' : text.length > 118 ? ' is-middle' : '';
     /** The films of a fact, each one time, as in lunara_oscar_fact_films(). */
     const films = fact => fact.cuts.filter((cut, k, all) => cut.film && all.findIndex(other => other.film === cut.film) === k);
     const entry = fact => ({ fact, c: fact.c.length ? fact.c : [fact.k], k: fact.k, alt: films(fact).map(cut => plain(cut.film)).join(', '), cuts: fact.cuts });
@@ -48,18 +50,28 @@
             if (scene.at !== n) scene.go(n);
         }, context);
 
+        // On a computer the words have the height of the screen. Their letters get smaller until everything fits.
+        const fit = () => {
+            text.style.fontSize = '';
+            let size = parseFloat(window.getComputedStyle(text).fontSize);
+            while (size > 20 && words.scrollHeight > words.clientHeight + 1) text.style.fontSize = (size *= .95).toFixed(2) + 'px';
+        };
+        context.observe(new ResizeObserver(fit)).observe(words);
+        if (document.fonts) document.fonts.ready.then(fit);
+
         let note = 0;
         const tell = ({ fact }, how) => {
-            const n = facts.indexOf(fact), size = fact.text.length;
+            const n = facts.indexOf(fact);
             cells.go(n, fact.hook);
             if (how === 'start') return; // The server printed it.
             F.paint(stage, fact);
-            text.className = 'lunara-frames-fact-text' + (size > 175 ? ' is-long' : size > 118 ? ' is-middle' : '');
+            text.className = 'lunara-frames-fact-text' + size(fact);
             F.say(text, split(fact));
             more.replaceChildren(...fact.more.map(part => make('p', '', part)));
             more.hidden = !fact.more.length;
             links.replaceChildren(...films(fact).filter(cut => /^tt\d+$/.test(cut.tt)).map(cut => F.link(plain(cut.film), '/oscars/title/' + cut.tt + '/')));
             links.hidden = !links.childElementCount;
+            fit();
             count.textContent = (n + 1) + ' of ' + facts.length;
             Array.from(foot.querySelectorAll('a')).forEach(link => { link.href = facts[(n + (link.rel === 'next' ? 1 : facts.length - 1)) % facts.length].url; });
             window.clearTimeout(note);
@@ -114,6 +126,7 @@
         const today = day * (count % 17 ? 17 : 13) % count;
         const scene = new F.Scene(find(band, 'scene'), n => n > 3 ? '(min-width: 1000px) 420px, 60vw' : '(min-width: 1000px) min(64vw, 860px), 100vw', ({ fact }, how) => {
             F.paint(band, fact);
+            text.className = 'lunara-frames-day-text' + size(fact);
             F.say(text, split(fact), how === 'cut');
         });
         scene.list = facts.map(entry);

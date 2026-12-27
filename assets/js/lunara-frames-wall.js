@@ -379,7 +379,7 @@
             this.here.style.height = size + 'px';
             this.here.style.transform = 'translateY(' + t * (room - size) + 'px)';
             this.box.setAttribute('aria-valuenow', Math.round(t * 100));
-            const chapter = chapters.filter(one => one.y <= top + high * .4).pop() || chapters[0];
+            const chapter = chapters.filter(one => one.y <= top + high * (.1 + .88 * t)).pop() || chapters[0]; // The one at the top of the screen at the start, and at its lower edge at the end
             if (this.chapter !== chapter) {
                 this.chapter = chapter;
                 this.name.replaceChildren(chapter.score ? F.stars(chapter.score) : chapter.name || '');
