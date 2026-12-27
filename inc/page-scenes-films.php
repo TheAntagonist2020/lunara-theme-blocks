@@ -18,7 +18,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * as somebody chose a still for it too: lunara_scene_chosen().
  */
 const LUNARA_SCENES_OWN = array(
-	'about'   => array( 'tt14208870 /uScUPEqwPqXzccoFTvMUelhDiTR.jpg 3840x2160 45,35 2022 The Fabelmans' ),
+	'about'   => array( 'tt14208870 /i8RUxA5AxeoKmKjhk2LsEk1bzoy.jpg 3840x2160 45,38 2022 The Fabelmans' ),
 	'critic'  => array(
 		'tt0056663 /68NGFE8zD2gaQVH6MqJeKzojFJM.jpg 3840x2160 60,35 1962 Vivre sa vie',
 		'tt0089853 /kD7RXSydtM0HMuydoHim3LkZiwq.jpg 2560x1440 45,40 1985 The Purple Rose of Cairo',

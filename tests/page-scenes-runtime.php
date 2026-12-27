@@ -383,7 +383,7 @@ $newest = ps_find( $about, ps_class( 'lunara-scenes-newest', 'a' ) )[0];
 $desk   = lunara_section_about_method();
 ps_same( array( $newest->getAttribute( 'href' ), ps_files( $desk )[ (int) $newest->getAttribute( 'data-scene' ) ], count( ps_files( $desk ) ) ), array( 'https://example.test/reviews/review-10/', 'still-1.jpg', 4 ), 'the page ends with the newest review, and its film stands behind it' );
 
-ps_same( ps_files( lunara_section_about_hero() ), array( 'uScUPEqwPqXzccoFTvMUelhDiTR.jpg' ), 'the opening has a still of its own' );
+ps_same( ps_files( lunara_section_about_hero() ), array( 'i8RUxA5AxeoKmKjhk2LsEk1bzoy.jpg' ), 'the opening has a still of its own' );
 $GLOBALS['site']['page']                    = 1;
 $GLOBALS['site']['posts'][1]['picture']     = 70;
 ps_same( ps_files( lunara_section_about_hero() ), array( 'harbor.jpg' ), 'the featured image of the page comes before it' );
