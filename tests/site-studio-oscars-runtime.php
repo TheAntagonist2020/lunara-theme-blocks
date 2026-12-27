@@ -26,6 +26,9 @@ function remove_query_arg( $key, $url ) {
     $parts = parse_url( $url ); $query = array(); parse_str( $parts['query'] ?? '', $query ); unset( $query[$key] );
     return ( isset( $parts['host'] ) ? ( $parts['scheme'] ?? 'https' ) . '://' . $parts['host'] : '' ) . ( $parts['path'] ?? '' ) . ( $query ? '?' . http_build_query( $query ) : '' ) . ( isset( $parts['fragment'] ) ? '#' . $parts['fragment'] : '' );
 }
+/** The stills of the cards, and what draws one (inc/oscars-portal.php, inc/entity-surfaces.php). */
+function lunara_oscars_portal_door_stills() { return array( 'ceremonies' => array( 'film' => 'Film of ceremonies' ), 'categories' => array( 'film' => 'Film of categories' ), 'ledger' => array( 'film' => 'Film of ledger' ), 'method' => array() ); }
+function lunara_card_still( $still, $slot ) { return '<span class="still">' . $slot . ': ' . $still['film'] . '</span>'; }
 /** Evaluate actual live readers and markup, with only their route data supplied by the harness. */
 function lunara_test_portal_navigation_markup( $source ) {
     $start = strpos( $source, '$oscars_studio_config     =' ); $end = strpos( $source, '$rotating_', $start );
@@ -33,7 +36,6 @@ function lunara_test_portal_navigation_markup( $source ) {
     $ceremony_url = 'https://example.test/oscars/ceremony/98/'; $ceremonies_url = 'https://example.test/oscars/ceremonies/';
     $categories_url = 'https://example.test/oscars/categories/'; $database_url = 'https://example.test/oscars/ledger/';
     $database_table_url = $database_url . '?view=table'; $ledger_url = 'https://example.test/oscars/explore/'; $about_url = 'https://example.test/about/';
-    $portal_backdrops = array( 'Ceremonies' => 'https://example.test/ceremony.jpg', 'Categories' => 'https://example.test/category.jpg', 'Ledger' => 'https://example.test/ledger.jpg', 'About' => 'https://example.test/method.jpg' );
     $start = strpos( $source, '$portal_link_defaults =' ); $end = strpos( $source, '$research_cards =', $start );
     lunara_test_assert( false !== $start && false !== $end, 'Actual Quick Start reader block must be available.' );
     eval( substr( $source, $start, $end - $start ) );
@@ -81,10 +83,10 @@ $navigation_preview = $adapter->create_preview( $navigation_draft ); $_GET['luna
 $navigation_output = lunara_test_portal_navigation_markup( $source );
 lunara_test_assert( 3 === count( $navigation_output['portal_links'] ) && false !== strpos( $navigation_output['cards_html'], 'Private title method' ) && false !== strpos( $navigation_output['cards_html'], 'First line' ) && false === strpos( $navigation_output['cards_html'], 'Private title categories' ), 'Actual Quick Start markup must use private card titles/copy and skip only the disabled card.' );
 lunara_test_assert( false !== strpos( $navigation_output['buttons_html'], 'href="https://example.test/oscars/explore/"' ), 'The Hero ledger button opens the Oscar Ledger Explorer.' );
-// 3.2.157: the shell blanks every portal card's background at every width, so a still printed inline only downloads.
-lunara_test_assert( false === strpos( $navigation_output['cards_html'], ' style=' ) && 3 === substr_count( $navigation_output['cards_html'], 'has-backdrop' ), 'A door with a backdrop keeps its class and prints no inline background.' );
+// 5.18.0: a card opens with the still of its own film, also when an earlier card is hidden. Without one it has no frame.
+preg_match_all( '~<span class="still">(.*?)</span>\s*<p class="lunara-oscars-portal-link-kicker">(.*?)</p>~', $navigation_output['cards_html'], $stills );
+lunara_test_assert( array( array( 'oscars-door: Film of ceremonies', 'oscars-door: Film of ledger' ), array( 'Private kicker ceremonies', 'Private kicker ledger' ) ) === array_slice( $stills, 1 ) && 2 === substr_count( $navigation_output['cards_html'], 'class="still"' ), 'Private card editing keeps the still of each card, and a card without one shows only its words.' );
 lunara_test_assert( array( 'https://example.test/oscars/ceremonies/', 'https://example.test/oscars/explore/', '/private/method/' ) === array_column( $navigation_output['portal_links'], 'url' ), 'Actual Quick Start reader retains dynamic empty destinations, ledger table normalization and root-relative custom links.' );
-lunara_test_assert( array( 'https://example.test/ceremony.jpg', 'https://example.test/ledger.jpg', 'https://example.test/method.jpg' ) === array_column( $navigation_output['portal_links'], 'backdrop' ), 'Private card editing preserves canonical slot artwork and fixed order.' );
 foreach ( $navigation_draft['quick_start'] as &$card ) { $card['enabled'] = false; } unset( $card );
 $empty_preview = $adapter->create_preview( $navigation_draft ); $_GET['lunara_oscars_preview'] = $empty_preview['token'];
 $empty_output = lunara_test_portal_navigation_markup( $source );
