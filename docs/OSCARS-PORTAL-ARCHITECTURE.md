@@ -53,9 +53,9 @@ it live and what depends on it*.
   that extracted or required the old files now read the new ones.
 - **The template stopped doing work it throws away.** "Reviews Inside the
   Ledger" is hidden by default, but its query ran on every request. It now
-  runs only when the section will render. The door-backdrop IMDb IDs now
-  come from `lunara_oscars_portal_door_backdrop_map()`, the same map the daily
-  visual warmer uses, instead of an inline copy that could drift from it.
+  runs only when the section will render. The films on the four link cards
+  come from `lunara_oscars_portal_door_stills()` (5.18.0: the wide stills of
+  the Oscars Ledger, so the daily warmer no longer asks for them).
 - **Tablet research layout.** Between 541 and 820px, the shared guardrail
   sized Academy containers to the viewport, and the bordered research shell
   clipped them. The portal sheet now scopes them to the shell.

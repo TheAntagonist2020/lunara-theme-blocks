@@ -19,6 +19,7 @@ while ( have_posts() ) :
     $year      = get_post_meta( $movie_id, 'release_year', true );
     $runtime   = get_post_meta( $movie_id, 'runtime', true );
     $still     = lunara_entity_still( $movie_id );
+    $nominee   = $still || has_post_thumbnail() ? array() : lunara_entity_film_nominee( $movie_id );
     $awards    = function_exists( 'lunara_entity_movie_awards' ) ? lunara_entity_movie_awards( $movie_id ) : array();
     $review_id = function_exists( 'lunara_entity_review_for_movie' ) ? lunara_entity_review_for_movie( $movie_id ) : null;
     $ledgerurl = function_exists( 'lunara_entity_ledger_url' ) ? lunara_entity_ledger_url( $movie_id ) : '';
@@ -33,8 +34,8 @@ while ( have_posts() ) :
         <header class="lunara-entity-hero">
             <?php echo lunara_entity_still_frame( $still ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
             <div class="lunara-entity-hero-inner">
-                <?php if ( has_post_thumbnail() ) : ?>
-                    <div class="lunara-entity-hero-poster"><?php echo function_exists( 'lunara_entity_poster_img' ) ? lunara_entity_poster_img( get_the_ID(), 'large', array( 'loading' => 'eager', 'fetchpriority' => $still ? 'auto' : 'high' ), $still ? 'entity-beside' : 'entity-hero', array( 160, 220, 250, 320, 440, 500 ), 250 ) : get_the_post_thumbnail( get_the_ID(), 'large', array( 'fetchpriority' => 'high' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></div>
+                <?php if ( $nominee || has_post_thumbnail() ) : ?>
+                    <div class="lunara-entity-hero-poster<?php echo $nominee ? ' is-portrait' : ''; ?>"><?php echo lunara_entity_poster_img( $movie_id, 'large', array( 'loading' => 'eager', 'fetchpriority' => $still ? 'auto' : 'high' ) + ( $nominee ? array( 'alt' => $nominee['person'] ) : array() ), $still ? 'entity-beside' : 'entity-hero', array( 160, 220, 250, 320, 440, 500 ), 250, $nominee['attachment'] ?? 0 ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></div>
                 <?php endif; ?>
                 <div class="lunara-entity-hero-copy">
                     <h1 class="lunara-entity-title"><?php the_title(); ?></h1>
@@ -44,6 +45,9 @@ while ( have_posts() ) :
                         <?php if ( $runtime ) : ?><span><?php echo esc_html( $runtime ); ?></span><?php endif; ?>
                         <?php if ( $studios && ! is_wp_error( $studios ) ) : ?><span><?php echo esc_html( implode( ' · ', wp_list_pluck( $studios, 'name' ) ) ); ?></span><?php endif; ?>
                     </p>
+                    <?php if ( $nominee ) : ?>
+                        <p class="lunara-entity-meta"><span><?php esc_html_e( 'In the picture:', 'lunara-film' ); ?> <a href="<?php echo esc_url( $nominee['url'] ); ?>"><?php echo esc_html( $nominee['person'] ); ?></a></span></p>
+                    <?php endif; ?>
                     <?php if ( ! empty( $directors ) ) : ?>
                         <p class="lunara-entity-directors">
                             <span class="lunara-entity-label"><?php echo esc_html( _n( 'Directed by', 'Directed by', count( $directors ), 'lunara-film' ) ); ?></span>
