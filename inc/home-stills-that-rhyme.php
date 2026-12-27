@@ -273,7 +273,10 @@ if ( ! function_exists( 'lunara_home_stills_that_rhyme_partner' ) ) {
 			$partner_review_id = 0;
 		}
 
-		$still = $movie_id ? trim( (string) get_post_meta( $movie_id, 'tmdb_backdrop_url', true ) ) : '';
+		$still = (string) ( lunara_film_scene( $tt )['src'] ?? '' );
+		if ( '' === $still && $movie_id ) {
+			$still = trim( (string) get_post_meta( $movie_id, 'tmdb_backdrop_url', true ) );
+		}
 		if ( '' === $still && $partner_review_id && function_exists( 'lunara_get_review_hero_image_url' ) ) {
 			$still = trim( (string) lunara_get_review_hero_image_url( $partner_review_id ) );
 		}

@@ -34,7 +34,7 @@ function lunara_debrief_stage_review( $tt, $besides ) {
 }
 
 /**
- * The still of a film: the one its review has, or the one at TMDB.
+ * The still of a film: the one its review has, the scene that was chosen for it, or the one at TMDB.
  *
  * @param string $tt        IMDb number, or '' for a film without one.
  * @param int    $review_id Its review, or 0.
@@ -42,8 +42,8 @@ function lunara_debrief_stage_review( $tt, $besides ) {
  */
 function lunara_debrief_stage_still( $tt, $review_id ) {
 	$path  = lunara_film_picture( $tt, 'still' );
-	$found = $review_id ? array( lunara_get_review_visual_slot_data( $review_id, 'hero_banner' )['url'] ?? '', get_post_meta( $review_id, '_lunara_tmdb_backdrop_url', true ) ) : array();
-	array_push( $found, '' !== $path ? 'https://image.tmdb.org/t/p/w1280' . $path : '', '' !== $tt ? lunara_home_stills_that_rhyme_ledger_backdrop( $tt ) : '' );
+	$found = $review_id ? array( lunara_get_review_visual_slot_data( $review_id, 'hero_banner' )['url'] ?? '' ) : array();
+	array_push( $found, lunara_film_scene( $tt )['src'] ?? '', $review_id ? get_post_meta( $review_id, '_lunara_tmdb_backdrop_url', true ) : '', '' !== $path ? 'https://image.tmdb.org/t/p/w1280' . $path : '', '' !== $tt ? lunara_home_stills_that_rhyme_ledger_backdrop( $tt ) : '' );
 	foreach ( $found as $url ) {
 		$url = html_entity_decode( trim( (string) $url ), ENT_QUOTES, 'UTF-8' );
 		if ( '' === $url ) {

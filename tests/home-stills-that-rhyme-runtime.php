@@ -101,6 +101,7 @@ function attachment_url_to_postid( $url ) { return 0; }
 function lunara_get_home_front_door_lead() { return array( 'kicker' => 'Lead Editorial', 'title' => 'x', 'excerpt' => '', 'url' => $GLOBALS['lunara_test']['lead_url'], 'cta' => 'Read', 'image' => '' ); }
 function lunara_get_latest_review_post() { $id = (int) $GLOBALS['lunara_test']['latest']; return $id ? get_post( $id ) : null; }
 function lunara_get_review_hero_image_url( $id ) { return (string) ( $GLOBALS['lunara_test']['stills'][ (int) $id ] ?? '' ); }
+function lunara_film_scene( $tt ) { return isset( $GLOBALS['lunara_test']['scenes'][ $tt ] ) ? array( 'src' => $GLOBALS['lunara_test']['scenes'][ $tt ] ) : array(); }
 function lunara_rightsize_backdrop_url( $url ) { return str_replace( '/original/', '/w1280/', (string) $url ); }
 function lunara_entity_review_for_movie( $movie_id ) { return $GLOBALS['lunara_test']['review_for_movie'][ (int) $movie_id ] ?? null; }
 class WP_Query { public $posts = array(); public function __construct( array $args = array() ) { $this->posts = array_map( 'intval', (array) ( $GLOBALS['lunara_test']['recent'] ?? array() ) ); } }
@@ -236,6 +237,14 @@ lunara_test_assert( false !== strpos( $html, 'is-media-posters' ) && false !== s
 $GLOBALS['lunara_test']['ledger']['tt1000009'] = array( 'poster_url' => 'https://image.tmdb.org/t/p/w500/quiet-poster.jpg', 'backdrop_url' => 'https://image.tmdb.org/t/p/original/quiet-backdrop.jpg' );
 $html = lunara_render_home_stills_that_rhyme();
 lunara_test_assert( false !== strpos( $html, 'is-media-stills' ) && false !== strpos( $html, 'src="https://image.tmdb.org/t/p/w1280/quiet-backdrop.jpg"' ) && false === strpos( $html, 'quiet-poster' ), 'in stills media the Ledger backdrop stands in by IMDb id, never the poster' );
+
+// ---- The scene that was chosen by eye for a film goes before the address of an older import ----
+lunara_test_reset();
+lunara_test_trio();
+$GLOBALS['lunara_test']['posts'][502]['meta']['tmdb_backdrop_url'] = 'https://image.tmdb.org/t/p/original/salt-backdrop.jpg';
+$GLOBALS['lunara_test']['scenes']['tt1000001']                     = 'https://image.tmdb.org/t/p/original/ferry-scene.jpg';
+$html = lunara_render_home_stills_that_rhyme();
+lunara_test_assert( false !== strpos( $html, 'src="https://image.tmdb.org/t/p/w1280/ferry-scene.jpg"' ) && false === strpos( $html, 'ferry-backdrop' ) && false !== strpos( $html, '/dry-backdrop.jpg' ), 'the chosen scene of a film takes the place of the older picture, and the other films keep theirs' );
 
 // ---- The set walks past a lead without all three (3.2.124) ----
 lunara_test_reset();

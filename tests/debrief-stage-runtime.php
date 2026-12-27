@@ -468,6 +468,9 @@ $sharp['posts'][20]['fields']['_lunara_theme_echo'] = 'Echo "One" & <script>aler
 $html                                   = ask( $sharp, 'lunara_render_debrief_stage', 20, array( 'way' => 'scroll' ) );
 same( array( find( $html, '//script' ), find( $html, '//h2' ), find( $html, part( 'debrief-stage-note' ) )[0] ), array( array(), array( 'Low "Candle" & Son 2026' ), 'A note & more.' ), 'No markup of a title or a note comes through' );
 
+/* A scene that was chosen by eye goes before the answer of TMDB, and never before the picture of a review. */
+$scenes = $site + array( 'scenes' => array_fill_keys( array( 'tt1000001', 'tt1000003', 'tt1000004' ), 'https://image.tmdb.org/t/p/original/scene.jpg' ) );
+same( files( ask( $scenes, 'lunara_render_debrief_stage', 20 ), part( 'debrief-stage-part', '//figure//img/@src' ) ), array( 'low-wide.jpg', 'echo-wide.jpg', 'scene.jpg', 'scene.jpg' ), 'A film without a review shows the chosen scene' );
 /* A tall upload is a poster, not a still. */
 $tall = $site + array( 'sizes' => array( 'echo-wide.jpg' => array( 'width' => 600, 'height' => 900 ) ) );
 same( files( ask( $tall, 'lunara_render_debrief_stage', 20 ), part( 'debrief-stage-part', '[contains(@class, "is-theme")]//figure//img/@src' ) ), array( 'echo.jpg' ), 'A tall picture is no still' );

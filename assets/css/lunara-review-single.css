@@ -2600,3 +2600,82 @@ body.single-review .lunara-pair-card-title {
             text-underline-offset: 4px;
         }
     }
+
+/* 5.20.0: a scene of the film in the text (inc/review-scenes.php), as wide as the still at the top of the
+   page, and on a phone up to both edges. One line of the review stands under it in large letters. The
+   scene comes up out of the dark while the page moves, as the wall of the predictions does. */
+body.single-review .lunara-review-scene {
+    --scene: min(var(--lunara-review-single-hero-max, 980px), 100vw - 48px, 92svh * var(--r));
+    width: var(--scene);
+    max-width: none;
+    position: relative;
+    z-index: 20; /* Over the line of the names beside the text (lunara-live-names.css). */
+    margin: clamp(40px, 5vw, 72px) 0 clamp(40px, 5vw, 72px) calc((100% - var(--scene)) / 2);
+}
+
+body.single-review .lunara-review-scene-frame {
+    overflow: clip;
+    aspect-ratio: var(--r);
+}
+
+body.single-review .lunara-review-scene-frame .lunara-review-visual-image {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+body.single-review .lunara-review-scene figcaption {
+    max-width: 760px;
+    margin: clamp(18px, 1.8vw, 26px) auto 0;
+    color: var(--lunara-reading-ink, #f4efe3);
+    font-family: var(--lunara-font-signature);
+    font-size: clamp(1.5rem, 1.1rem + 1.7vw, 2.4rem);
+    line-height: 1.16;
+    text-align: center;
+    text-wrap: balance;
+}
+
+body.single-review .lunara-review-scene figcaption::first-letter {
+    text-transform: uppercase; /* A line can start in the middle of a sentence. */
+}
+
+@media (max-width: 760px) {
+    body.single-review .lunara-review-scene {
+        --scene: min(100vw, 92svh * var(--r));
+    }
+
+    body.single-review .lunara-review-scene figcaption {
+        padding-inline: 24px;
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+        /* A frame with `overflow: hidden` is the scroll container that view() looks for. So the still at the
+           top never moved: it stood enlarged in one place. */
+        body.single-review .lunara-review-single-cinematic-hero .lunara-review-visual-frame {
+            overflow: clip !important;
+        }
+
+        body.single-review .lunara-review-scene-frame,
+        body.single-review .lunara-review-scene-frame .lunara-review-visual-image,
+        body.single-review .lunara-review-scene figcaption {
+            animation: lunara-scene-comes linear both;
+            animation-timeline: view();
+            animation-range: entry 0% cover 34%;
+        }
+
+        body.single-review .lunara-review-scene-frame .lunara-review-visual-image {
+            animation-name: lunara-review-dolly;
+            animation-range: cover 0% cover 100%;
+        }
+    }
+}
+
+@keyframes lunara-scene-comes {
+    from {
+        opacity: .12;
+        scale: .94;
+    }
+}

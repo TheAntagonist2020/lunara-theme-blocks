@@ -69,6 +69,7 @@ function lunara_stories_share_picture() { return $GLOBALS['open']['story'] ?? ar
 function lunara_get_journal_social_image_url( $id ) { return ''; }
 function lunara_get_review_seo_summary( $id ) { return 'Words of ' . $id; }
 function lunara_get_review_visual_slot_data( $id, $slot ) { return array( 'url' => get_post_meta( $id, '_lunara_review_' . $slot, true ) ); }
+function lunara_film_scene( $tt ) { return isset( $GLOBALS['scenes'][ $tt ] ) ? array( 'src' => $GLOBALS['scenes'][ $tt ] ) : array(); }
 function lunara_film_picture( $tt, $kind ) { return $GLOBALS['tmdb'][ $tt . ' ' . $kind ] ?? ''; }
 function lunara_home_stills_that_rhyme_ledger_backdrop( $tt ) { return ''; }
 
