@@ -838,6 +838,7 @@ return array(
 	'bC6fpaTIg7s2F3SU0S823zdM3P'                        => array( .47, .42 ), // Anatomy of a Fall.
 	'7QGJPZHWSGffsxfeKQ57QnkGOLE'                       => array( .65, .41 ), // Anatomy of a Murder.
 	'cHpZMNqQ8POOfZT0KEhaWN4xNhT'                       => array( .45, .43 ), // The Andromeda Strain.
+	'bnqKZvuueyLgCRDhkd4SrxxvnOH'                       => array( .73, .5 ),  // Anchors Aweigh.
 	'efQRL6oEiQOi4ocyNlJ4RuEDZNP'                       => array( .46, .4 ),  // Anna Karenina.
 	'lVkfwmjHoWMFLAnq197eq8EnEQj'                       => array( .49, .56 ), // Anne of the Thousand Days.
 	'fjI5TS0x3p8WjJLtM24X0Ad3Rmr'                       => array( .32, .45 ), // Annie Hall.
@@ -881,7 +882,7 @@ return array(
 	'k2dlZPa0YbAWUdpAkphVV73iAOL'                       => array( .4, .35 ),  // The Battle of Midway.
 	'hQ8fxexuVXWEOeYznwq8tgSdsm9'                       => array( .56, .43 ), // Beasts of the Southern Wild.
 	'si1NyKyp0EwGXZ7gf0aydlOpTsq'                       => array( .48, .25 ), // A Beautiful Day in the Neighborhood.
-	'3Pm3wFux0qdUeh3sJPG0gCSTL1u'                       => array( .4, .44 ),  // A Beautiful Mind.
+	'12YDmBPMNctrUtsk98BYaQcpMAw'                       => array( .62, .55 ), // A Beautiful Mind.
 	'wwuOOyGdeQzgmW7N2H8XIbkomd8'                       => array( .5, .5 ),   // Beauty and the Beast.
 	'1nMT26P11MZJxWYBN9yNRLukILy'                       => array( .42, .48 ), // Beetlejuice.
 	'vy71dcfFnkeYVW97UQDmndwnA8G'                       => array( .23, .37 ), // Beginners.
@@ -957,6 +958,7 @@ return array(
 	'qA94EP6M5ON1EpLrQiJEWfsQa6M'                       => array( .27, .33 ), // Carol.
 	'66pXLhm1AsEoOh9ubr2F6rpjsPE'                       => array( .58, .35 ), // Cat Ballou.
 	'7vvjgWlWdSkiaKe47RypQX8k6WC'                       => array( .4, .35 ),  // The Cat Concerto.
+	'iXqI52GcZgdxqaxnAHNmyW6oP2v'                       => array( .58, .4 ),  // A Cat in Paris.
 	'drG3HpauKYJ7f9dPzpoSn5cpLpj'                       => array( .71, .51 ), // Cat on a Hot Tin Roof.
 	'pvaCJUvunkEqC5eRcW9wVfOWMg3'                       => array( .65, .3 ),  // Changeling.
 	'f93LmRai5HYtplxWPax3LkoaM2f'                       => array( .57, .56 ), // Chaplin.
@@ -1229,7 +1231,7 @@ return array(
 	'bX1ZMiTnuygtfFLFAAzWYA2aGNm'                       => array( .6, .35 ),  // The Hustler.
 	'gAQYTAN2cT3VL5zmcMVhUKWTS3s'                       => array( .38, .41 ), // I Am a Promise: The Children of Stanton Elementary School.
 	'3HtdXWmgwACVh1AgjNYzUIOQZ2T'                       => array( .7, .5 ),   // I Saw the TV Glow.
-	'bRk1G4RJ7OqAahpozmx9LnGWOl9'                       => array( .6, .41 ),  // I Want to Live!
+	'9ZfLduxevAgBMBUU7Rbw8DbMQJ3'                       => array( .57, .5 ),  // I Want to Live!
 	'caikBGqclAYkA9NUWgZSsELgai4'                       => array( .5, .6 ),   // I Wanted Wings.
 	'biqadKPvPk3xi8ghu1l7qmnS2cI'                       => array( .52, .4 ),  // Icarus.
 	'vFXBRd7Kowla4Qd4NxeHPibIvtt'                       => array( .6, .5 ),   // Ice Age.
@@ -1702,6 +1704,7 @@ return array(
 	'59NrJM8KY9p4JiG8ZFR7x0fVRbs'                       => array( .56, .45 ), // That Thing You Do!
 	'dj5NoTNjmeGPyP8PSmvPFqMIv9n'                       => array( .64, .26 ), // Thelma & Louise.
 	'3syvlYWPraU0w0AlAleMH90nKQe'                       => array( .55, .5 ),  // There Will Be Blood.
+	'mXIysKHoD7nO2T96OF3SA3lzicA'                       => array( .48, .5 ),  // The Theory of Everything.
 	'yHbvOY0h9RLmjeRwGoeb8b4dCpY'                       => array( .5, .25 ),  // They Knew What They Wanted.
 	'487qGExDUSwNc4lqVphXRqxp8ZY'                       => array( .58, .35 ), // They Shoot Horses, Don’t They?
 	'uaLSyScH4z1OySkc3Ob2VhZWwkA'                       => array( .5, .4 ),   // Thief.
@@ -1793,7 +1796,7 @@ return array(
 	'lFmADSzdKz1WmDk8wm0hnaDmYoz'                       => array( .67, .21 ), // When We Were Kings.
 	'3yq46OSqqCqh6nP36guN1WAwwVy'                       => array( .67, .59 ), // When Worlds Collide.
 	'vhD2Ybr6U2wfCvWdfNok6j3G7bC'                       => array( .75, .42 ), // Whiplash.
-	'va2vlu2Txk0FAGvckNsdc0zfuRA'                       => array( .74, .4 ),  // Who Framed Roger Rabbit.
+	'9QyBVtJexNyqOitzZwCc6QhYgTn'                       => array( .73, .45 ), // Who Framed Roger Rabbit.
 	'ab9rvgjKNEVsngBia1B3y6qvBnw'                       => array( .66, .38 ), // Who’s Afraid of Virginia Woolf?
 	'fgjPwozE6zGTJCglGmVJoH5BqcM'                       => array( .5, .4 ),   // Why Man Creates.
 	'uDjYG4ODYetiNuRaopvLvRq0RuO'                       => array( .5, .4 ),   // Wicked.
