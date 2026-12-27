@@ -59,7 +59,11 @@ predictions (`/oscar-picks/`) it opens a call, goes from call to call with a
 finger, and takes the ways back. On the page of one film or person
 (`/oscars/title/tt0120338/`, `/oscars/name/nm0000658/`) it runs along the strip of
 nominations, pulls the next scene in, picks a rival, opens a name and comes back
-to the same nomination. In the headlines of the Journal (`/journal/`,
+to the same nomination. On the page of one race
+(`/oscars/category/directing/`) it slides the row of winners, asks for a year,
+opens a scene of the wall on the whole screen, and comes back to the same year.
+On the list of all races (`/oscars/categories/`) it slides the strips of film,
+picks a winner, and lights up the Oscars of one film. In the headlines of the Journal (`/journal/`,
 and their list on `/`) it reads with a finger, opens an article, comes back to
 the same place, follows a story, and types in the search.
 

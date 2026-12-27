@@ -330,6 +330,231 @@ async function ceremony(phone) {
 }
 
 /**
+ * The Oscars page of one race: the years play by themselves, a finger slides the row of winners and pulls the next
+ * year in, a scene of the wall takes the whole screen, and the way back finds the same year.
+ */
+async function race(phone) {
+    const now = `const root = document.querySelector('[data-ledger-race]'), scene = root.querySelector('[data-llv-scene]'), screen = root.querySelector('[data-llv-screen]'), row = root.querySelector('[data-llv-reel]'), steps = Array.from(row.querySelectorAll('[data-llv-go]'));
+        const box = node => { const { left, top, right, bottom } = node.getBoundingClientRect(); return [left, top, right, bottom].map(Math.round); };
+        const still = screen.lastElementChild, faces = Array.from(scene.querySelectorAll('.llv-year img')).filter(image => image.checkVisibility()), winner = scene.querySelector('.llv-year__winner');
+        return { at: steps.findIndex(step => step.hasAttribute('aria-current')), of: steps.length, year: scene.querySelector('.llv-year__digits').innerText, winner: winner.innerText.replace(/\\s+/g, ' ').trim(), open: Boolean(scene.querySelector('.llv-year.is-open')),
+            word: root.querySelector('[data-llv-play]').innerText.trim(), picture: Boolean(still && still.complete && still.naturalWidth), faces: faces.length, empty: faces.filter(face => !(face.complete && face.naturalWidth)).length,
+            screen: box(screen), words: box(winner), row: box(row), glass: innerHeight, page: Math.round(scrollY), whole: Boolean(document.querySelector('dialog[open]')), path: location.pathname };`;
+    const middle = box => ({ x: Math.round((box[0] + box[2]) / 2), y: Math.round((box[1] + box[3]) / 2) });
+    /** Waits until the stage rests on a year, and says what is not as it should be. Without `at` any year is right. */
+    const rests = async (what, at, page) => {
+        if (at !== undefined) await phone.until(what, `const now = (() => { ${now} })(); return now.at === arguments[0]`, at).catch(() => {});
+        await wait(2800); // The nominees stand side by side for a second, then the winner comes forward.
+        const here = await phone.run(now);
+        phone.say(`${what}: ${here.year}, ${here.winner}`);
+        if (at !== undefined && here.at !== at) phone.fault(`${what} shows ${here.at + 1} and not ${at + 1}`);
+        if (here.open) phone.fault(`after ${what} the nominees still stand side by side`);
+        if (!here.picture) phone.fault(`after ${what} the scene is not there`);
+        if (here.empty) phone.fault(`after ${what} ${here.empty} of ${here.faces} faces are not there`);
+        if (page !== undefined && Math.abs(here.page - page) > 2) phone.fault(`${what} moves the page by ${here.page - page}`);
+        return here;
+    };
+    const top = async () => { await phone.run('scrollTo({ top: 0, behavior: "instant" })'); await wait(500); return phone.run(now); };
+    const waits = 'return Array.from(document.querySelectorAll(".llv-category img")).filter(image => { const box = image.getBoundingClientRect(); return image.checkVisibility() && box.width && box.bottom > 0 && box.top < innerHeight && box.right > 0 && box.left < innerWidth && !(image.complete && image.naturalWidth); }).length';
+
+    const first = await phone.run(now);
+    phone.say('the first screen: ' + JSON.stringify(first));
+    if (first.words[3] > first.row[1] || first.row[3] > first.glass) phone.fault('the winner and the row of all winners do not fit on the first screen');
+    // It plays by itself, and a tap on the stage stops it and opens nothing.
+    for (let turn = 1; turn < 3; turn++) {
+        const at = (await phone.run(now)).at;
+        const next = await phone.until('the next year', `const now = (() => { ${now} })(); return now.at !== arguments[0] && now;`, at);
+        await wait(1200);
+        const here = await phone.run(now);
+        phone.say(`it plays: ${next.year}, ${next.winner}`);
+        if (!here.picture || here.empty) phone.fault(`${here.year} comes with ${here.empty} empty faces${here.picture ? '' : ', and without its scene'}`);
+        await phone.picture('plays-' + turn);
+    }
+    await phone.touch(middle(first.screen));
+    await phone.until('a stage that stands still', `const now = (() => { ${now} })(); return /^Play/.test(now.word) && !now.whole`);
+    let here = await rests('a tap on the stage', undefined, first.page);
+    if (here.path !== first.path) phone.fault('the tap that stops the years opens ' + here.path);
+
+    // The row: under the finger the years follow at once, and at rest the whole year stands there.
+    const line = Math.round((first.row[1] + first.row[3]) / 2), before = here.at;
+    const slide = phone.slide({ x: 340, y: line }, { x: 60, y: line + 4 }, 2.5);
+    slide.catch(() => {}); // The wait below tells of it.
+    await phone.until('another year under the finger', `const now = (() => { ${now} })(); return now.at > arguments[0]`, before);
+    await wait(1200);
+    await phone.picture('finger');
+    await slide;
+    here = await rests('a finger on the row', undefined, first.page);
+    if (here.at <= before) phone.fault(`a finger on the row goes from ${before + 1} to ${here.at + 1}`);
+    await phone.picture('slid');
+    await phone.slide({ x: 340, y: line }, { x: 60, y: line + 4 }, 0);
+    const far = await rests('a quick finger on the row', undefined, first.page);
+    if (far.at <= here.at) phone.fault(`a quick finger on the row goes from ${here.at + 1} to ${far.at + 1}`);
+    // A tap on a small picture asks for that year: first its nominees, then the winner.
+    const small = await phone.run('return Array.from(document.querySelectorAll("[data-llv-reel] [data-llv-go]")).find(node => node.getBoundingClientRect().left > innerWidth * .6)');
+    const asked = await phone.run('return Number(arguments[0].dataset.llvGo)', small);
+    await phone.touch(await phone.place(small));
+    await phone.until('the nominees side by side', `const now = (() => { ${now} })(); return now.at === arguments[0] && now.open`, asked);
+    await wait(500);
+    await phone.picture('nominees');
+    await rests('a tap on a small picture', asked, first.page);
+    await phone.picture('winner');
+    // A finger that goes sideways over the scene pulls the next year in. One that goes up moves the page only.
+    const spot = middle(first.screen);
+    await phone.slide({ x: 300, y: spot.y }, { x: 110, y: spot.y + 6 }, 0);
+    await rests('a finger to the left', asked + 1, first.page);
+    await phone.slide({ x: 110, y: spot.y }, { x: 300, y: spot.y + 6 }, 0);
+    await rests('a finger to the right', asked, first.page);
+    await phone.slide({ x: 200, y: spot.y + 160 }, { x: 204, y: spot.y - 60 }, 0);
+    await wait(1200);
+    here = await phone.run(now);
+    if (here.page < 80) phone.fault(`a finger that goes up on the stage moves the page by ${here.page} only`);
+    if (here.at !== asked) phone.fault('a finger that goes up also turns the year');
+    await phone.picture('below-the-row');
+
+    // The wall, and a scene of it on the whole screen.
+    const decade = await phone.run('const all = document.querySelectorAll(".llv-decade"); return all[Math.min(3, all.length - 1)]');
+    await phone.run('scrollTo({ top: scrollY + arguments[0].getBoundingClientRect().top - 120, behavior: "instant" })', decade);
+    await wait(1800);
+    if (await phone.run(waits)) phone.fault(`${await phone.run(waits)} pictures of the wall are not there`);
+    await phone.picture('wall');
+    const scene = await phone.run('return arguments[0].querySelectorAll("[data-llv-scene]")[4] || arguments[0].querySelector("[data-llv-scene]")', decade);
+    const place = await phone.run('return { page: Math.round(scrollY), at: Number(arguments[0].dataset.llvScene) }', scene);
+    const whole = `const now = (() => { ${now} })(); return now.whole === arguments[0]`;
+    await phone.tap(scene);
+    await phone.until('the whole screen', whole, true);
+    here = await rests('a tap on a scene of the wall', place.at);
+    if (here.screen[0] > 0 || here.words[3] > here.glass) phone.fault('the scene and its winner do not fit on the whole screen: ' + JSON.stringify(here));
+    await phone.picture('whole');
+    await phone.slide({ x: 300, y: 200 }, { x: 110, y: 206 }, 0);
+    await rests('a finger to the left on the whole screen', place.at + 1);
+    await phone.tap('.llv-theater__close');
+    await phone.until('the page again', whole, false);
+    await wait(1200);
+    here = await phone.run('return Math.round(scrollY)');
+    if (Math.abs(here - place.page) > 120) phone.fault(`after the whole screen the page stands at ${here}, not at ${place.page}`);
+    await phone.picture('wall-again');
+    await phone.tap(scene);
+    await phone.until('the whole screen', whole, true);
+    await wait(1200);
+    await phone.run('history.back()').catch(() => {});
+    await phone.until('the page again after the way back', whole, false);
+    if (await phone.run('return location.pathname') !== first.path) phone.fault('the way back from the whole screen leaves the page');
+
+    // A button lights up some winners, and a decade opens its full record.
+    if (await phone.run('return Boolean(document.querySelector("[data-llv-light]"))')) {
+        await phone.tap('[data-llv-light]');
+        await wait(2000);
+        phone.say('a light: ' + await phone.run('return document.querySelector("[data-llv-light][aria-pressed=true]").innerText.replace(/\\s+/g, " ") + ", " + document.querySelectorAll("[data-llv-lit] > *").length + " in the row"'));
+        if (await phone.run(waits)) phone.fault('pictures of the light are not there');
+        await phone.picture('light');
+        await phone.tap('[data-llv-light][aria-pressed=true]');
+    }
+    await phone.tap('.llv-decade__open');
+    await wait(1200);
+    if (!await phone.run('const button = document.querySelector(".llv-decade__open"); return button.getAttribute("aria-expanded") === "true" && !document.getElementById(button.getAttribute("aria-controls")).hidden')) phone.fault('a tap does not open the record of a decade');
+    if (await phone.run(waits)) phone.fault('pictures of the record are not there');
+    await phone.picture('record');
+    for (const [what, part] of [['reviews', '.llv-shelf'], ['doors', '.llv-onward__row']]) {
+        if (!await phone.run('const node = document.querySelector(arguments[0]); if (node) scrollTo({ top: scrollY + node.getBoundingClientRect().top - 160, behavior: "instant" }); return Boolean(node)', part)) continue;
+        await wait(1500);
+        if (await phone.run(waits)) phone.fault(`pictures of the ${what} are not there`);
+        await phone.picture(what);
+    }
+
+    // The name of the winner opens its page, and the way back shows the same year.
+    here = await top();
+    await phone.touch(await phone.rest(await phone.element('[data-llv-scene] .llv-year__winner a')));
+    await phone.until('the page of the winner', 'return document.readyState !== "loading" && location.pathname !== arguments[0]', first.path);
+    phone.say('the name opens ' + await phone.run('return location.pathname'));
+    await phone.run('history.back()').catch(() => {});
+    await phone.until('the way back', 'return document.readyState === "complete" && location.pathname === arguments[0] && Boolean(document.querySelector("[data-llv-play]"))', first.path);
+    await rests('the way back', here.at);
+    await phone.picture('back');
+}
+
+/**
+ * The list of all races: the lens goes by itself, a finger slides the strips of film, a tap picks a winner, a light
+ * goes from one Oscar of a film to the next, and the lens opens that year of the race.
+ */
+async function strips(phone) {
+    const now = `const lens = document.querySelector('[data-llv-lens]'), film = document.querySelector('[data-llv-film]'), lines = Array.from(document.querySelectorAll('.llv-line')), still = lens.querySelector('[data-llv-screen]').lastElementChild;
+        const box = node => { const { left, top, right, bottom } = node.getBoundingClientRect(); return [left, top, right, bottom].map(Math.round); }, words = part => lens.querySelector('[data-llv-' + part + ']').innerText, line = lines.findIndex(one => one.classList.contains('is-on'));
+        return { line, race: words('race'), year: words('year'), name: words('name'), link: new URL(lens.querySelector('[data-llv-go]').href).pathname + new URL(lens.querySelector('[data-llv-go]').href).hash, picture: Boolean(still && still.tagName === 'IMG' && still.complete && still.naturalWidth),
+            slid: Math.round(film.scrollLeft), lens: box(lens), on: box(lines[line]), seen: lines.filter(one => one.getBoundingClientRect().bottom <= innerHeight).length, word: lens.querySelector('.llv-lens__play').getAttribute('aria-label'),
+            lit: Boolean(document.querySelector('[data-llv-light][aria-pressed=true]')), glass: innerHeight, page: Math.round(scrollY), path: location.pathname };`;
+    const line_of = at => phone.run('const box = document.querySelectorAll(".llv-line")[arguments[0]].getBoundingClientRect(); return Math.round(box.top + box.height / 2)', at);
+    /** Waits until the lens rests, and says what is not as it should be. */
+    const rests = async what => {
+        await wait(1600);
+        const here = await phone.run(now);
+        phone.say(`${what}: ${here.year}, ${here.name}, ${here.race}`);
+        if (!here.picture) phone.fault(`after ${what} the scene is not there`);
+        return here;
+    };
+
+    const first = await phone.run(now);
+    phone.say('the first screen: ' + JSON.stringify(first));
+    if (first.seen < 4) phone.fault(`only ${first.seen} strips stand on the first screen`);
+    const next = await phone.until('another winner in the lens', `const now = (() => { ${now} })(); return now.year !== arguments[0] && now;`, first.year);
+    await rests('it goes by itself');
+    if (next.page) phone.fault('the page moves while the lens goes by itself');
+    await phone.picture('plays');
+    // A finger slides all strips, and the lens says where they are.
+    let y = await line_of(2);
+    const slide = phone.slide({ x: 350, y }, { x: 170, y: y + 4 }, 2);
+    slide.catch(() => {});
+    await phone.until('a lens that stands still', `const now = (() => { ${now} })(); return now.word === 'Play'`);
+    await wait(900);
+    await phone.picture('finger');
+    await slide;
+    const slid = await rests('a finger on the strips');
+    if (slid.slid < 60 || slid.page) phone.fault(`a finger on the strips slides them to ${slid.slid}, and the page to ${slid.page}`);
+    // A tap picks a winner of that line.
+    y = await line_of(1);
+    await phone.touch({ x: 290, y });
+    const picked = await rests('a tap on a strip');
+    if (picked.line !== 1) phone.fault(`a tap on the second strip shows strip ${picked.line + 1}`);
+    await phone.picture('picked');
+    // The lens opens that year of the race, and the way back shows the same winner.
+    await phone.touch(await phone.rest(await phone.element('[data-llv-go]')));
+    await phone.until('the page of the race', 'return document.readyState === "complete" && location.pathname + location.hash === arguments[0]', picked.link);
+    await wait(2500);
+    phone.say('the lens opens ' + await phone.run('return location.pathname + location.hash + ": " + (document.querySelector("[data-llv-scene] .llv-year__digits, h1") || document.body).innerText.slice(0, 60)'));
+    await phone.picture('race');
+    await phone.run('history.back()').catch(() => {});
+    await phone.until('the way back', 'return document.readyState === "complete" && location.pathname === arguments[0] && Boolean(document.querySelector(".llv-lens__play"))', first.path);
+    const back = await rests('the way back');
+    if (back.year !== picked.year || back.race !== picked.race) phone.fault(`the way back shows ${back.year}, ${back.race}, and the visitor left ${picked.year}, ${picked.race}`);
+    // The page moves up, the lens stays on top and shows the strip below it.
+    await phone.slide({ x: 330, y: 620 }, { x: 334, y: 320 }, 0.4);
+    const down = await rests('a finger that goes up');
+    if (down.page < 80) phone.fault(`a finger that goes up on the strips moves the page by ${down.page} only`);
+    if (down.lens[1] < 0) phone.fault('the lens leaves the screen with the page');
+    if (down.on[1] < down.lens[3] - 4 && down.lens[2] > down.on[0] + 200) phone.fault('the lens covers the strip that it shows');
+    await phone.picture('down');
+    // A light: the Oscars of one film, one after the other.
+    await phone.tap('[data-llv-light]');
+    const lit = await rests('a light');
+    if (!lit.lit) phone.fault('a tap does not light up a film');
+    if (lit.on[3] > lit.glass || lit.on[1] < 0) phone.fault('the strip in the light is not on the screen');
+    await phone.picture('light');
+    const second = await phone.until('its next Oscar', `const now = (() => { ${now} })(); return now.race + now.year !== arguments[0] && now;`, lit.race + lit.year);
+    await rests('its next Oscar');
+    phone.say(`the light goes from ${lit.race} to ${second.race}`);
+    await phone.picture('light-next');
+    await phone.tap('[data-llv-light][aria-pressed=true]');
+    if ((await phone.run(now)).lit) phone.fault('a second tap does not end the light');
+    // The races below the strips.
+    for (let part = 0; part < await phone.run('return document.querySelectorAll(".llv-onward__row").length'); part++) {
+        await phone.run('scrollTo({ top: scrollY + document.querySelectorAll(".llv-onward__row")[arguments[0]].getBoundingClientRect().top - 140, behavior: "instant" })', part);
+        await wait(1500);
+        const waits = await phone.run('return Array.from(document.querySelectorAll(".llv-onward__row img")).filter(image => { const box = image.getBoundingClientRect(); return image.checkVisibility() && box.width && box.bottom > 0 && box.top < innerHeight && box.right > 0 && box.left < innerWidth && !(image.complete && image.naturalWidth); }).length');
+        if (waits) phone.fault(`${waits} pictures of the other races are not there`);
+        await phone.picture(`others-${part + 1}`);
+    }
+}
+
+/**
  * The Journal, and its list on Home: a finger reads the headlines, opens one and comes back. On the page of
  * the Journal it also follows a story, and types in the search.
  */
@@ -575,6 +800,8 @@ const tours = {
         await phone.picture('slider');
     },
     '/oscars/wall/': phone => wall(phone, 'mer', 'Meryl Streep'),
+    '/oscars/categories/': strips,
+    '/oscars/category/directing/': race,
     '/oscars/connect/': async phone => {
         for (const [field, typed, name] of [['from', 'sidn', 'Sidney Poitier'], ['to', 'emma', 'Emma Stone']]) {
             await phone.run('document.getElementById("llv-connect-" + arguments[0]).value = ""', field);
