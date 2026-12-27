@@ -4347,27 +4347,6 @@ font-size: 1.02rem !important;
 grid-auto-columns: minmax(238px, 29%) !important;
     }
 
-    body.lunara-oscars-portal-page .lunara-oscars-portal-link-card.has-backdrop,
-    body.lunara-oscars-portal-page .lunara-oscars-research-card.has-backdrop {
-align-content: end !important;
-background-position: center !important;
-background-size: cover !important;
-display: grid !important;
-isolation: isolate !important;
-min-height: 190px !important;
-position: relative !important;
-    }
-
-    body.lunara-oscars-portal-page .lunara-oscars-portal-link-card.has-backdrop::before,
-    body.lunara-oscars-portal-page .lunara-oscars-research-card.has-backdrop::before {
-background: transparent !important;
-content: '' !important;
-inset: 0 !important;
-position: absolute !important;
-transition: background .3s ease !important;
-z-index: -1 !important;
-    }
-
     body.lunara-oscars-portal-page .lunara-oscars-portal-fact-card {
 min-height: 128px !important;
     }
@@ -4698,25 +4677,12 @@ body.lunara-oscars-portal-page .lunara-oscars-portal-hero.has-backdrop {
     background-size: 112% auto !important;
 }
 
-body.lunara-oscars-portal-page .lunara-oscars-portal-link-card.has-backdrop {
-    background-size: cover !important;
-    background-position: center 40% !important;
-    transition: background-size .8s ease, transform .4s ease, border-color .4s ease;
-}
-
-body.lunara-oscars-portal-page .lunara-oscars-portal-link-card.has-backdrop:hover {
-    background-size: 112% auto !important;
-    transform: none;
-}
-
 @media (prefers-reduced-motion: reduce) {
     body.lunara-oscars-portal-page .lunara-oscars-portal-hero.has-backdrop {
         animation: none;
         background-size: cover !important;
     }
 
-    body.lunara-oscars-portal-page .lunara-oscars-portal-link-card.has-backdrop,
-    body.lunara-oscars-portal-page .lunara-oscars-portal-link-card.has-backdrop:hover,
     body.lunara-oscars-portal-page .lunara-ceremony-winners-grid .lunara-ceremony-winner-card,
     body.lunara-oscars-portal-page .lunara-ceremony-winners-grid .lunara-ceremony-winner-poster img,
     body.lunara-oscars-portal-page .lunara-oscars-winner-carousel-card::before {

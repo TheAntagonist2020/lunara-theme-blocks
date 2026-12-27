@@ -28,6 +28,7 @@ function wp_list_pluck( $list, $field ) { return array_map( static fn( $item ) =
 function lunara_entity_render_grid( $ids, $card, $class = '' ) { return str_repeat( '<article class="fixture-entity-card">A film or a person</article>', count( $ids ) ); }
 function lunara_entity_person_film( $id ) { return array(); }
 function lunara_entity_still( $id ) { return array(); }
+function lunara_entity_film_nominee( $id ) { return array(); }
 function lunara_entity_still_frame( $still ) { return ''; }
 
 $header_source = file_get_contents( $root . '/header.php' );

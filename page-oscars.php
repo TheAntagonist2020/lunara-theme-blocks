@@ -254,51 +254,34 @@ $portal_stats = array(
     ),
 );
 
-// Backdrop images keyed by portal card to keep the top-level gateway visual.
-// One map: the daily visual warmer (inc/oscars-portal.php) warms these same films.
-$portal_backdrop_map = function_exists( 'lunara_oscars_portal_door_backdrop_map' ) ? lunara_oscars_portal_door_backdrop_map() : array();
-$portal_backdrops = array();
-
-if ( $aat && method_exists( $aat, 'get_title_visual_package' ) ) {
-    foreach ( $portal_backdrop_map as $key => $imdb_id ) {
-        $visual   = $aat->get_title_visual_package( $imdb_id, 'large' );
-        $backdrop = trim( (string) ( $visual['backdrop_url'] ?? '' ) );
-
-        $portal_backdrops[ $key ] = function_exists( 'lunara_resize_tmdb_image_url' ) ? lunara_resize_tmdb_image_url( $backdrop, 'w780' ) : $backdrop;
-    }
-}
-
 $portal_link_defaults = array(
     1 => array(
         'kicker'   => 'Ceremonies',
         'title'    => 'Ceremony Archive',
         'copy'     => '',
         'url'      => $ceremonies_url,
-        'backdrop' => $portal_backdrops['Ceremonies'] ?? '',
     ),
     2 => array(
         'kicker'   => 'Categories',
         'title'    => 'Category History',
         'copy'     => '',
         'url'      => $categories_url,
-        'backdrop' => $portal_backdrops['Categories'] ?? '',
     ),
     3 => array(
         'kicker'   => 'Ledger',
         'title'    => 'Full Ledger',
         'copy'     => '',
         'url'      => $ledger_url,
-        'backdrop' => $portal_backdrops['Ledger'] ?? '',
     ),
     4 => array(
         'kicker'   => 'About',
         'title'    => 'Ledger Method',
         'copy'     => '',
         'url'      => $about_url,
-        'backdrop' => $portal_backdrops['About'] ?? '',
     ),
 );
 $portal_links = array();
+$portal_stills = function_exists( 'lunara_oscars_portal_door_stills' ) ? lunara_oscars_portal_door_stills() : array();
 
 foreach ( $portal_link_defaults as $slot => $defaults ) {
     $card_key = array( 1 => 'ceremonies', 2 => 'categories', 3 => 'ledger', 4 => 'method' )[$slot];
@@ -328,7 +311,7 @@ foreach ( $portal_link_defaults as $slot => $defaults ) {
         'title'    => isset( $card['title'] ) ? $card['title'] : ( function_exists( 'lunara_theme_mod_text' ) ? lunara_theme_mod_text( 'lunara_oscars_portal_card_' . $slot . '_title', $defaults['title'] ) : $defaults['title'] ),
         'copy'     => isset( $card['copy'] ) ? $card['copy'] : ( function_exists( 'lunara_theme_mod_text' ) ? lunara_theme_mod_text( 'lunara_oscars_portal_card_' . $slot . '_copy', $defaults['copy'] ) : $defaults['copy'] ),
         'url'      => $card_url,
-        'backdrop' => $defaults['backdrop'],
+        'still'    => $portal_stills[ $card_key ] ?? array(),
     );
 }
 
@@ -338,28 +321,24 @@ $research_cards = array(
         'title'    => 'Open the full research table.',
         'copy'     => '',
         'url'      => $database_table_url,
-        'backdrop' => $portal_backdrops['Ledger'] ?? '',
     ),
     array(
         'kicker'   => 'Poster View',
         'title'    => 'Return to the faster poster-led front door.',
         'copy'     => '',
         'url'      => $database_landing_url,
-        'backdrop' => $portal_backdrops['About'] ?? '',
     ),
     array(
         'kicker'   => 'Latest Ceremony',
         'title'    => 'Open the newest Oscar race as a full ceremony page.',
         'copy'     => '',
         'url'      => $ceremony_url,
-        'backdrop' => $portal_backdrops['Ceremonies'] ?? '',
     ),
     array(
         'kicker'   => 'Categories',
         'title'    => 'Pivot into category history immediately.',
         'copy'     => '',
         'url'      => $categories_url,
-        'backdrop' => $portal_backdrops['Categories'] ?? '',
     ),
 );
 
@@ -524,12 +503,9 @@ $command_cards = array(
             </div>
 
             <div class="lunara-oscars-portal-link-grid">
-                <?php foreach ( $portal_links as $portal_link ) :
-                    $backdrop_url = trim( (string) ( $portal_link['backdrop'] ?? '' ) );
-                    // 3.2.157: the door keeps its backdrop class but prints no inline background (see inc/oscars-portal.php).
-                    $backdrop_cls = '' !== $backdrop_url ? ' has-backdrop' : '';
-                ?>
-                    <a class="lunara-oscars-portal-link-card<?php echo esc_attr( $backdrop_cls ); ?>" href="<?php echo esc_url( $portal_link['url'] ); ?>">
+                <?php foreach ( $portal_links as $portal_link ) : ?>
+                    <a class="lunara-oscars-portal-link-card" href="<?php echo esc_url( $portal_link['url'] ); ?>">
+                        <?php echo $portal_link['still'] ? lunara_card_still( $portal_link['still'], 'oscars-door' ) : ''; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where it is built. ?>
                         <p class="lunara-oscars-portal-link-kicker"><?php echo esc_html( $portal_link['kicker'] ); ?></p>
                         <h3><?php echo esc_html( $portal_link['title'] ); ?></h3>
                         <?php if ( '' !== trim( (string) $portal_link['copy'] ) ) : ?>
@@ -659,12 +635,8 @@ $command_cards = array(
                 </div>
 
                 <div class="lunara-oscars-research-card-grid">
-                    <?php foreach ( $research_cards as $research_card ) :
-                        // 3.2.157: the card keeps its backdrop class but prints no inline background (see inc/oscars-portal.php).
-                        $backdrop_url = trim( (string) ( $research_card['backdrop'] ?? '' ) );
-                        $backdrop_cls = '' !== $backdrop_url ? ' has-backdrop' : '';
-                    ?>
-                        <a class="lunara-oscars-research-card<?php echo esc_attr( $backdrop_cls ); ?>" href="<?php echo esc_url( $research_card['url'] ); ?>">
+                    <?php foreach ( $research_cards as $research_card ) : ?>
+                        <a class="lunara-oscars-research-card" href="<?php echo esc_url( $research_card['url'] ); ?>">
                             <p class="lunara-oscars-research-card-kicker"><?php echo esc_html( $research_card['kicker'] ); ?></p>
                             <h3><?php echo esc_html( $research_card['title'] ); ?></h3>
                             <?php if ( '' !== trim( (string) $research_card['copy'] ) ) : ?>

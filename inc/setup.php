@@ -1054,6 +1054,11 @@ if ( ! function_exists( 'lunara_image_sizes_for' ) ) {
             // 5.2.0: a rail on the live Oscars page. 96px to 600px, then 200-258px.
             'oscars-rail'          => '(max-width: 600px) 96px, 240px',
             'oscars-hero'          => '120px',
+            // 5.18.0: the stills on the 4 link cards of that page, and on the way on to Journal and Reviews at its end.
+            'oscars-door'          => '(max-width: 600px) 80vw, (max-width: 999px) 47vw, (max-width: 1500px) 23vw, 340px',
+            'oscars-way-on'        => '(max-width: 615px) 110vw, (max-width: 1500px) 56vw, 800px',
+            // The same 3 cards on the page "not found".
+            'lost-way-on'          => '(max-width: 640px) 110vw, (max-width: 1440px) 36vw, 500px',
             'debrief-poster'       => '(max-width: 420px) 88px, (max-width: 640px) 104px, (max-width: 900px) 128px, 220px',
             'pair-card'            => '(max-width: 640px) 96px, 128px',
             // 5.13.1: the posters below a review. They slide up to 899px, then five share the width.

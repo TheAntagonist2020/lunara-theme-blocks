@@ -117,7 +117,10 @@ function lunara_get_rotating_oscars_ceremony_showcase() { return array( 'ceremon
 function lunara_render_oscars_winner_media_link( $card ) { return '<a class="lunara-ceremony-winner-media" href="' . esc_url( $card['film_url'] ) . '">' . lunara_oscars_poster_sizes( $card['_visual']['poster_html'], lunara_oscars_poster_sizes_for( 'grid' ) ) . '</a>'; }
 function lunara_get_oscar_picks() { return new WP_Query( array_map( static function ( $id ) { return new WP_Post( $id ); }, range( 1, 14 ) ) ); }
 function lunara_render_ballot( $args ) { return $GLOBALS['lunara_case']['ballot'] ? '<section class="lunara-ballot"><span id="' . esc_attr( $args['anchor'] ) . '"></span><h2>Your Oscar ballot</h2></section>' : ''; }
-function lunara_render_pillar_desk( $current ) { return '<nav class="lunara-pillar-desk"><a class="lunara-pillar-desk-link" href="/journal/">Journal</a><a class="lunara-pillar-desk-link is-current" href="/oscars/">Oscars</a></nav>'; }
+function lunara_render_pillar_desk( $current, $slot = '' ) { return '<nav class="lunara-pillar-desk"><a class="lunara-pillar-desk-link" href="/journal/">' . ( '' !== $slot ? lunara_card_still( array( 'film' => 'The newest article' ), $slot ) : '' ) . 'Journal</a><a class="lunara-pillar-desk-link is-current" href="/oscars/">Oscars</a></nav>'; }
+// The stills of the ledger (Oscars Ledger 2.15.3), and what draws one (inc/entity-surfaces.php).
+function lunara_film_still( $id ) { return $GLOBALS['lunara_case']['live'] && ! $GLOBALS['lunara_case']['empty'] ? array( 'film' => 'Film ' . $id ) : array(); }
+function lunara_card_still( $still, $slot ) { return '<span class="lunara-card-still" aria-hidden="true"><img alt="" src="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22/%3E" sizes="' . esc_attr( lunara_image_sizes_for( $slot ) ) . '" width="1280" height="720"><span>' . esc_html( $still['film'] ) . '</span></span>'; }
 
 // The plugin's two live blocks (Oscars Ledger 2.12.0).
 if ( $lunara_case['live'] ) {
