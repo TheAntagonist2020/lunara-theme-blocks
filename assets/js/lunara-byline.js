@@ -115,7 +115,7 @@
         }
 
         place(how) {
-            const { wide, high, groups, kind, narrow } = this, side = narrow ? 10 : Math.max(24, wide * .02), W = wide - 2 * side, gap = this.gap = narrow ? 1 : wide > 1700 ? 2 : 1.5;
+            const { wide, high, groups, kind, narrow } = this, edge = this.edge = parseFloat(window.getComputedStyle(this.box).scrollMarginLeft) || 0, side = Math.max(narrow ? 10 : Math.max(24, wide * .02), edge), W = wide - 2 * side, gap = this.gap = narrow ? 1 : wide > 1700 ? 2 : 1.5;
             const top = high * (kind === 'color' ? narrow ? .5 : .4 : narrow ? .66 : .62), street = W * { color: 0, year: .0022, score: .014, director: .018 }[kind];
             const where = PLAN[kind === 'score' || kind === 'director' ? 'even' : 'full'](groups, W, top, gap, street), to = [];
             this.towers = groups.map((group, n) => {
@@ -149,7 +149,7 @@
 
         /** The names under the towers. */
         words() {
-            const { kind, wide, towers, narrow } = this, slot = wide / towers.length, rows = kind !== 'director' ? 1 : slot < 34 ? 3 : slot < 92 ? 2 : 1, inside = x => clamp(x, 21, wide - 21);
+            const { kind, wide, towers, narrow, edge } = this, slot = (wide - 2 * edge) / towers.length, rows = kind !== 'director' ? 1 : slot < 34 ? 3 : slot < 92 ? 2 : 1, inside = x => clamp(x, edge + 21, wide - edge - 21);
             let last = -99;
             this.signs.className = 'lunara-frames-signs is-' + kind;
             this.signs.replaceChildren(...(kind === 'color' ? [] : towers).map((tower, n) => {
@@ -165,7 +165,7 @@
                 if (kind === 'score' || (kind === 'director' && rows < 2)) button.append(make('span', '', narrow ? String(group.films.length) : F.films_say(group.films.length)));
                 button.setAttribute('aria-label', group.say + ', ' + F.films_say(group.films.length));
                 button.style.left = inside(middle) + 'px';
-                if (kind !== 'year') button.style.width = (rows > 1 ? Math.min(slot * (rows - .04), 2 * middle, 2 * (wide - middle)) : slot) + 'px'; // Never past the edge of the screen
+                if (kind !== 'year') button.style.width = (rows > 1 ? Math.min(slot * (rows - .04), 2 * (middle - edge), 2 * (wide - edge - middle)) : slot) + 'px'; // Never past the edge of the screen
                 if (rows > 1) button.style.top = n % rows * (rows > 2 ? 17 : 22) + 'px';
                 button.addEventListener('click', () => this.jump(group));
                 return button;

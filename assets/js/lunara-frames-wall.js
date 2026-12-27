@@ -289,6 +289,7 @@
                     box.style.transform = 'translate(' + item.x + 'px,' + item.y + 'px)';
                     box.style.width = item.w + 'px';
                     box.style.height = item.h + 'px';
+                    if (item.film) { box.classList.toggle('at-left', !item.x); box.classList.toggle('at-right', item.x + item.w > this.wide - 2); }
                     const after = Array.from(this.tiles.keys()).filter(k => k > n).sort((a, b) => a - b)[0]; // The keyboard goes through them in their order.
                     this.sheet.insertBefore(box, after === undefined ? null : this.tiles.get(after));
                     this.tiles.set(n, box);

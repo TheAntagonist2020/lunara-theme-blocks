@@ -196,6 +196,11 @@ const look = page => page.evaluate(() => {
             if (!seen(node) || (!open && node.closest('dialog')) || node.matches('.lunara-frames-ribbon')) return;
             const area = node.getBoundingClientRect();
             if (area.height < (wide > 999 && node.closest('.lunara-frames-year-line') ? 24 : 43.5) || area.width < 30) say.add(`${what(node)} is hard to hit: ${Math.round(area.width)}x${Math.round(area.height)}px`);
+            if (node.placeholder && !node.value) {
+                const ink = getComputedStyle(node, '::placeholder'), pen = document.createElement('canvas').getContext('2d');
+                pen.font = `${ink.fontWeight} ${ink.fontSize} ${ink.fontFamily}`;
+                if (ink.fontSize !== getComputedStyle(node).fontSize && pen.measureText(node.placeholder).width > node.clientWidth) say.add(`${what(node)} is cut`); // Safari does not tell the size of these words.
+            }
         });
     });
     lines.forEach(([node, left, top, right, bottom], n) => lines.slice(n + 1).forEach(([other, left2, top2, right2, bottom2]) => {
@@ -204,6 +209,27 @@ const look = page => page.evaluate(() => {
     return [...say];
 });
 
+/** The words that stand where a phone on its side has its camera. Only Chrome can say that a screen has one. */
+async function behind(page) {
+    const wide = 62, link = await page.context().newCDPSession(page);
+    await link.send('Emulation.setSafeAreaInsetsOverride', { insets: { left: wide, leftMax: wide, right: wide, rightMax: wide } });
+    await page.reload();
+    await ready(page);
+    return page.evaluate(edge => {
+        const say = new Set(), range = document.createRange();
+        document.querySelectorAll('.lunara-frames').forEach(part => {
+            const write = document.createTreeWalker(part, NodeFilter.SHOW_TEXT);
+            while (write.nextNode()) {
+                const words = write.currentNode, node = words.parentElement;
+                if (!words.data.trim() || node.closest('dialog, .lunara-frames-unseen')) continue;
+                range.selectNodeContents(words);
+                if ([...range.getClientRects()].some(area => area.width > 1 && (area.left < edge - 4 || area.right > innerWidth - edge + 4))) say.add(words.data.trim().slice(0, 32));
+            }
+        });
+        return [...say];
+    }, wide);
+}
+
 const parts = {
     /* Every page on every screen: complete words, targets for a finger, and the main point of each still in view. */
     async layout() {
@@ -211,14 +237,17 @@ const parts = {
         await each(some(SCREENS).flatMap(([width, height]) => pages.map(address => [width, height, address])), async (width, height, address) => {
             const { page, done } = await open(address, { width, height }), where = `${address} at ${width}x${height}`;
             same(await look(page), [], where);
+            if (address !== '/oscars/') same(await page.evaluate(() => { const { left, right } = document.querySelector('.lunara-frames').getBoundingClientRect(); return [left, right - document.documentElement.clientWidth]; }), [0, 0], `${where} goes from edge to edge`);
             const places = () => /^.(review-year|category)/.test(address) ? strip(page).then(one => [one]) : cuts(page, address === '/author/dana/' ? '.lunara-frames-sky' : '.lunara-frames-scene'), [first] = await places();
             if (/tag|40003/.test(address)) same(first, undefined, `${where} has no large still`);
             else {
+                if (height < 500 && /fact|year|category|search/.test(address)) yes(height - first.y > first.height * .5, `${where}: a phone on its side shows only ${Math.round(height - first.y)} of ${Math.round(first.height)}px of the still beside its words`);
                 await go(page, first.y - Math.max(0, (height - first.height) / 2));
                 await rest(page);
                 const seen = await discs(page, await places());
                 yes(seen.every(count => count > 25), `${where}: a main point is not in view, ${seen}`);
             }
+            if (height < 500 && engine.name() === 'chromium') same(await behind(page), [], `${where}, behind the camera`);
             await done();
         });
     },
@@ -456,7 +485,7 @@ const parts = {
             yes(await shown(page), `Enter opens a film ${where}`);
             await page.keyboard.press('Escape');
             await gone(page);
-            same(await page.evaluate(() => document.activeElement.className), 'lunara-frames-tile', `Escape closes it, and the keys go on from its still ${where}`);
+            same(await page.evaluate(() => document.activeElement.classList[0]), 'lunara-frames-tile', `Escape closes it, and the keys go on from its still ${where}`);
             await done();
         }
     },
@@ -747,7 +776,7 @@ const parts = {
                 await go(page, 300);
                 await page.locator('h2').first().evaluate(() => document.activeElement.blur());
                 await field.focus();
-                same(Math.round((await page.locator('.lunara-frames-ask').boundingBox()).y), 71, `The field comes below the header when the keys of the phone open at ${width}px`);
+                same(Math.round((await page.locator('.lunara-frames-ask').boundingBox()).y), height < 500 ? 66 : 71, `The field comes below the header when the keys of the phone open at ${width}px`);
             }
             await field.fill('ada coal');
             await until(page, () => document.querySelector('.lunara-frames-ask-name').textContent === 'Ada Coal');

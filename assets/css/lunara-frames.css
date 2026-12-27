@@ -37,6 +37,12 @@ body:has(#primary.lunara-frames) .lunara-footer {
 	margin-top: 0;
 }
 
+/* The stills go from edge to edge, also in the narrow box that the site has for its search page. */
+#main:has(> #primary.lunara-frames) {
+	max-width: none;
+	padding: 0;
+}
+
 .lunara-frames,
 .lunara-frames *,
 .lunara-frames *::before,
@@ -285,6 +291,15 @@ body:has(#primary.lunara-frames) .lunara-footer {
 	display: inline-block;
 }
 
+/* What stands at a side of the screen: a phone on its side has its camera there. */
+.lunara-frames :is(.at-left, .lunara-frames-item:nth-child(odd), .lunara-frames-year-door:first-child) {
+	--left: env(safe-area-inset-left, 0px);
+}
+
+.lunara-frames :is(.at-right, .lunara-frames-item:nth-child(even)) {
+	--right: env(safe-area-inset-right, 0px);
+}
+
 /* ---- One Oscar fact ---- */
 
 .lunara-frames-fact-stage {
@@ -323,7 +338,8 @@ body:has(#primary.lunara-frames) .lunara-footer {
 	text-underline-offset: 4px;
 }
 
-.lunara-frames .lunara-frames-fact-text {
+.lunara-frames .lunara-frames-fact-text:is(h1, p) {
+	margin-top: 8px;
 	font-size: clamp(28px, 7.9vw, 54px);
 	line-height: 1.13;
 	text-wrap: pretty;
@@ -431,7 +447,7 @@ body:has(#primary.lunara-frames) .lunara-footer {
 
 .lunara-frames-fact-hook {
 	flex: 1;
-	padding: 12px 14px 18px;
+	padding: 12px max(14px, var(--right, 0px)) 18px max(14px, var(--left, 0px));
 	color: var(--words, var(--ink));
 	font: 600 21px/1.14 var(--display);
 	text-wrap: balance;
@@ -578,7 +594,7 @@ body:has(#primary.lunara-frames) .lunara-footer {
 	:is(.is-3-big, .is-3-wide) .lunara-frames-fact-picture { flex: 1; aspect-ratio: auto; }
 	:is(.is-3-big, .is-3-wide) .lunara-frames-fact-hook { flex: none; }
 	.is-3-wide .lunara-frames-fact-hook { font-size: 24px; }
-	.is-3-big .lunara-frames-fact-hook { padding: 14px 18px 22px; font-size: 32px; }
+	.is-3-big .lunara-frames-fact-hook { padding: 14px max(18px, var(--right, 0px)) 22px max(18px, var(--left, 0px)); font-size: 32px; }
 }
 
 @media (min-width: 1100px) and (max-width: 1699px) {
@@ -595,6 +611,83 @@ body:has(#primary.lunara-frames) .lunara-footer {
 	:is(.is-6-big, .is-6-wide) .lunara-frames-fact-picture { flex: 1; aspect-ratio: auto; }
 	:is(.is-6-big, .is-6-wide) .lunara-frames-fact-hook { flex: none; }
 	.lunara-frames .is-6-big .lunara-frames-fact-hook { padding: 18px 24px 26px; font-size: clamp(32px, 3vw, 76px); }
+}
+
+@media (max-width: 999px) and (min-aspect-ratio: 1.3) { /* A phone on its side: the words beside the still, so that one screen has both */
+	.lunara-frames-fact-stage {
+		display: grid;
+		grid-template: minmax(calc(100svh - var(--head) - 18px), auto) auto / minmax(0, 46fr) minmax(0, 54fr);
+	}
+
+	.lunara-frames-fact-stage .lunara-frames-scene {
+		grid-area: 1 / 2;
+		height: auto;
+		min-height: 0;
+	}
+
+	.lunara-frames-fact-stage .lunara-frames-cells {
+		grid-area: 2 / 1 / 3 / 3;
+	}
+
+	.lunara-frames-fact-words {
+		grid-area: 1 / 1;
+		min-height: 0;
+		padding: 8px 20px 10px var(--side);
+	}
+
+	.lunara-frames-fact-foot {
+		top: 8px;
+		right: 20px;
+	}
+
+	.lunara-frames .lunara-frames-fact-text:is(h1, p),
+	.lunara-frames .lunara-frames-day-text {
+		min-height: 0;
+		margin-top: 0;
+		font-size: clamp(22px, min(3vw, 8.5svh), 30px);
+		line-height: 1.14;
+	}
+
+	.lunara-frames .lunara-frames-fact-text.is-middle,
+	.lunara-frames .lunara-frames-day-text.is-middle {
+		font-size: clamp(20px, 2.55vw, 26px);
+	}
+
+	.lunara-frames .lunara-frames-fact-text.is-long,
+	.lunara-frames .lunara-frames-day-text.is-long {
+		font-size: clamp(18px, 2.15vw, 22px);
+	}
+
+	.lunara-frames-day {
+		display: grid;
+		grid-template-columns: minmax(0, 46fr) minmax(0, 54fr);
+	}
+
+	.lunara-frames-day .lunara-frames-scene {
+		height: auto;
+		min-height: 284px;
+	}
+
+	.lunara-frames-day-words {
+		display: flex;
+		flex-direction: column;
+		padding: 16px 20px 16px var(--side);
+	}
+
+	.lunara-frames-day-foot {
+		margin-top: auto;
+		padding-top: 12px;
+	}
+}
+
+@media (max-width: 739px) and (min-aspect-ratio: 1.3) {
+	.lunara-frames-fact-count {
+		display: none;
+	}
+
+	.lunara-frames .lunara-frames-fact-head:is(h1, p) {
+		max-width: calc(100% - 110px);
+	}
 }
 
 @media (min-width: 1000px) {
@@ -639,7 +732,7 @@ body:has(#primary.lunara-frames) .lunara-footer {
 		font-size: clamp(20px, 1.6vw, 40px);
 	}
 
-	.lunara-frames .lunara-frames-fact-text {
+	.lunara-frames .lunara-frames-fact-text:is(h1, p) {
 		margin-block: auto;
 		padding-block: 12px;
 		font-size: clamp(36px, min(4.1vw, 7.6svh), 132px);

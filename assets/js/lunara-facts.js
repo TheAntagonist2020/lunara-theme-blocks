@@ -57,6 +57,11 @@
             while (size > 20 && words.scrollHeight > words.clientHeight + 1) text.style.fontSize = (size *= .95).toFixed(2) + 'px';
         };
         F.sized(words, fit, context);
+        const index = find(page, 'fact-index');
+        F.sized(index, () => { // The cards at a side of the screen, where a phone on its side has its camera
+            const wide = index.clientWidth;
+            cards.map(card => [card, card.offsetLeft, card.offsetLeft + card.offsetWidth]).forEach(([card, from, to]) => { card.classList.toggle('at-left', from < 2); card.classList.toggle('at-right', to > wide - 2); });
+        }, context);
         if (document.fonts) document.fonts.ready.then(fit);
 
         let note = 0;

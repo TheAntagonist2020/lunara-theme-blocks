@@ -53,6 +53,7 @@
 
 .lunara-frames-city {
 	position: relative;
+	scroll-margin-inline: max(env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px)); /* The script keeps the towers clear of the camera of a phone on its side. */
 }
 
 .lunara-frames-sky {
@@ -265,7 +266,7 @@
 .lunara-frames-item-words {
 	display: block;
 	flex: 1;
-	padding: 12px 14px 24px;
+	padding: 12px max(14px, var(--right, 0px)) 24px max(14px, var(--left, 0px));
 }
 
 .lunara-frames-item-words .lunara-frames-stars {
@@ -367,7 +368,7 @@
 	left: 0;
 	display: grid;
 	gap: 2px;
-	padding: clamp(6px, 3.2cqi, 12px) clamp(9px, 4.6cqi, 18px) clamp(7px, 3.8cqi, 14px);
+	padding: clamp(6px, 3.2cqi, 12px) max(var(--right, 0px), clamp(9px, 4.6cqi, 18px)) clamp(7px, 3.8cqi, 14px) max(var(--left, 0px), clamp(9px, 4.6cqi, 18px));
 	background: var(--ground);
 	transform: translateY(101%);
 	transition: transform .34s var(--soften);
@@ -405,7 +406,7 @@
 	align-items: center;
 	justify-content: space-between;
 	gap: 14px;
-	padding: 12px 44px 12px var(--side);
+	padding: 12px calc(44px + env(safe-area-inset-right, 0px)) 12px var(--side);
 	background: var(--deep);
 	color: var(--ink);
 }
@@ -435,7 +436,7 @@
 	position: fixed;
 	z-index: 5;
 	top: calc(var(--head) + 12px);
-	right: 0;
+	right: env(safe-area-inset-right, 0px);
 	width: 26px;
 	height: calc(100svh - var(--head) - 122px); /* Safari has its bar at the lower edge. */
 	opacity: 0;
@@ -801,7 +802,7 @@ html.lunara-frames-is-open {
 	position: absolute;
 	bottom: 0;
 	left: 0;
-	padding: 8px 14px 11px;
+	padding: 8px 14px 11px max(14px, var(--left, 0px));
 	background: var(--ground);
 }
 
@@ -908,7 +909,7 @@ html.lunara-frames-is-open {
 
 .lunara-frames .lunara-frames-ask input::placeholder {
 	color: var(--soft);
-	font-size: .72em;
+	font-size: min(.6em, 5.6vw);
 	opacity: .7;
 }
 
@@ -1101,6 +1102,95 @@ html.lunara-frames-is-open {
 
 	.lunara-frames .lunara-frames-view-line {
 		font-size: 18px;
+	}
+
+	.lunara-frames-year { /* The year, its buttons and the line of all years in one row */
+		display: grid;
+		grid-template-columns: auto minmax(0, 1fr);
+	}
+
+	.lunara-frames-year-head {
+		gap: 22px;
+		padding: 0 0 0 var(--side);
+	}
+
+	.lunara-frames .lunara-frames-digits {
+		margin: 9px 0 9px -.03em;
+		font-size: 64px;
+	}
+
+	.lunara-frames-digits:not(:has(span)) {
+		margin-top: calc(9px + var(--top, -.13em));
+		margin-bottom: calc(9px - var(--top, -.13em));
+	}
+
+	.lunara-frames-year-side {
+		flex-direction: row;
+		align-items: center;
+		gap: 14px;
+		min-height: 0;
+	}
+
+	.lunara-frames-year-count {
+		white-space: nowrap;
+	}
+
+	.lunara-frames-year-line {
+		height: 66px;
+		margin: 0 var(--side) 0 22px;
+	}
+
+	.lunara-frames-year .lunara-frames-strips,
+	.lunara-frames-cap-row {
+		grid-column: 1 / -1;
+		margin-top: 0;
+	}
+
+	.lunara-frames-ask {
+		margin-top: 0;
+	}
+
+	.lunara-frames .lunara-frames-ask input:not(#lunara) {
+		height: 56px;
+		font-size: 34px;
+	}
+
+	.lunara-frames .lunara-frames-ask-say {
+		min-height: 42px;
+		padding-block: 8px 10px;
+	}
+
+	.lunara-frames-ask-stage {
+		min-height: 250px;
+	}
+
+	.lunara-frames-ask-one {
+		display: grid;
+		grid-template-columns: minmax(0, 46fr) minmax(0, 54fr);
+		min-height: 250px;
+	}
+
+	.lunara-frames-ask-one .lunara-frames-scene {
+		grid-area: 1 / 2;
+		height: auto;
+	}
+
+	.lunara-frames-ask-words {
+		grid-area: 1 / 1;
+		padding: 16px 20px 20px var(--side);
+	}
+
+	.lunara-frames .lunara-frames-ask-words h2 {
+		font-size: clamp(1.8rem, 4.7vw, 2.7rem);
+	}
+
+	.lunara-frames .lunara-frames-ask-words h2.is-long {
+		font-size: clamp(1.5rem, 3.6vw, 2.1rem);
+	}
+
+	.lunara-frames .lunara-frames-ask-take {
+		margin-top: 6px;
+		font-size: 19px;
 	}
 }
 

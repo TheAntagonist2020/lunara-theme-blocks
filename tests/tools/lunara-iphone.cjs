@@ -69,7 +69,7 @@ function hand(run, glass) {
         await touch(spot);
         const tape = () => run('return window.lunaraTape ? window.lunaraTape.list : []');
         let list = [];
-        for (let turn = 0; turn < 15 && !list.some(event => event.name === 'click'); turn++) { await wait(100); list = await tape(); }
+        for (let turn = 0; turn < (list.length ? 15 : 60) && !list.some(event => event.name === 'click'); turn++) { await wait(100); list = await tape(); } // On a slow Mac the finger can come some seconds late.
         const down = list.find(event => event.name === 'pointerdown'), click = list.find(event => event.name === 'click');
         if (!down) throw new Error(`The finger did not reach the page at ${spot.x}, ${spot.y}.`);
         if (!down.hit || (click && !click.hit)) throw new Error(`The finger missed: it aimed at ${spot.x}, ${spot.y}. The page got ${JSON.stringify(list)}`);

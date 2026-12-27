@@ -443,7 +443,7 @@ if ( '--pages' === ( $argv[1] ?? '' ) && realpath( $argv[0] ) === __FILE__ ) {
 	$print( '/oscars/', 'page lunara-oscars-family lunara-oscars-portal-page', 'lunara_render_oscar_fact_of_day' );
 	foreach ( array( '' => '', 'ambr harbour' => '', 'zzxqw' => '' ) as $words => $near ) {
 		frames_visit( 'search' );
-		$print( '/search/?q=' . rawurlencode( $words ), 'search search-no-results', static fn() => lunara_render_frames_search( $words, $near ) );
+		$print( '/search/?q=' . rawurlencode( $words ), 'search search-results page-template-default page', static fn() => lunara_render_frames_search( $words, $near ) );
 	}
 	$known  = lunara_frames_known( lunara_frames_folder()[0] );
 	$stills = array();
