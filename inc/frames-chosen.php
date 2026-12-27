@@ -3,7 +3,7 @@
  * What was chosen by eye for the walls of films (inc/frames.php).
  *
  * `second`: another still at TMDB than the one at the top of the review. A film with two reviews has two scenes on a
- * wall, so its older review is here. And a review is here whose top is a photo from the set, not a frame of its film.
+ * wall, so its older review is here. And a review is here whose top is a photo or the art of the poster, not a frame.
  * `points`: file name of a still => the point that has to stay in view, from the left
  * and from the top, 0 to 1. A still that is not here uses inc/oscar-calls-focus.php.
  * `tours`: the films that light up one after the other on the page of a critic, for the
@@ -17,11 +17,12 @@ return array(
 		30264 => '/kMtUDuZnHDjiXtusgoDKL581wpq.jpg', // Bugonia
 		30267 => '/8Vko5ERMFuK3n8fYfq4OgcMuri9.jpg', // Eddington
 		33121 => '/a5KeW0xYrK6Vmf25fr2aI9uMVQO.jpg', // A.I. Artificial Intelligence
+		29429 => '/iBO0plSXxdLNsND9HSjoTIWrXXp.jpg', // The Drama, with one review
 		103735 => '/7TChBpyPBXcX8hH0b9s6TFYBGhI.jpg', // Misty Green, with one review
 	),
 	'points' => array(
 		'1CIaRYKf3zg2Xyce1CSfCMg2Vfw' => array( .73, .26 ), '1EU73uEg26IOHStWXal8hOevfcL' => array( .48, .40 ), '1J9pj4uMCcd2SoBJqhHYn8ESc68' => array( .51, .31 ), '1RTn8Ln7noDqB7UuNIjo5b5HCXT' => array( .68, .55 ),
-		'1oKLEA9JOhvaBwLpqjROisvWMy7' => array( .38, .29 ), '1pjMhcDSlWT7hYzxB38wwlp7Wc6' => array( .65, .52 ), '1qJq3rydLtzi3opdKaw64lklzO6' => array( .55, .45 ), '1uRyyFpvQmy4qp34F2krhdsiMLX' => array( .28, .35 ),
+		'iBO0plSXxdLNsND9HSjoTIWrXXp' => array( .44, .40 ), '1pjMhcDSlWT7hYzxB38wwlp7Wc6' => array( .65, .52 ), '1qJq3rydLtzi3opdKaw64lklzO6' => array( .55, .45 ), '1uRyyFpvQmy4qp34F2krhdsiMLX' => array( .28, .35 ),
 		'1wva7t27fth9LmShEGwjwxXrCDM' => array( .66, .50 ), '1x2gxlZEgC2lNcBFEM2CwCuY8UK' => array( .36, .30 ), '21yfV963Ar7aD6I0ktKBxLNtz3Q' => array( .42, .50 ), '2L8U8rUyWeFTb6n1egTNeJsEsvj' => array( .74, .36 ),
 		'2X11KuZOTENZ06Y1AZy6zhi4txL' => array( .62, .24 ), '2gZySinzbB7jiHkDfFCUCZa6rSB' => array( .76, .30 ), '2x7X6lfIlYyQQUrrGiuzpHoXoQ8' => array( .34, .30 ), '319byOAmqqGiQtTreuAw1Nterpy' => array( .46, .39 ),
 		'3EJ7lQ9VOnvFLv2KrJOtlGA3uzT' => array( .45, .60 ), '3T6xtAcb60SmyVAja6aoZAccSR6' => array( .64, .30 ), '3VAMRmDUSvDfIRpSy4SIUIG6caf' => array( .72, .50 ), '3pDfu71mrzSuFYyIfnKEjt8z4BC' => array( .58, .48 ),
