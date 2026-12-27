@@ -29,6 +29,7 @@ return array(
 		103867 => '/8nFVTRLFHuAojivUuAIGIXanASx.jpg', // Clayface
 		27754 => '/kFLNpc0Ua5ajE10FUDrJgpASBoQ.jpg', // Return to Silent Hill
 		30351 => '/zgIIVmUoJr5zn0oPq2DoQYnGJQG.jpg', // 28 Years Later: The Bone Temple
+		100165 => '/g0xaEzy1UZTq4YJHP5QpTW3l3Sq.jpg', // All Quiet on the Western Front (2022)
 	),
 	'points' => array(
 		'vfxDfXlu4Oe6CuGYALtURZvBJ7c' => array( .46, .38 ), '1EU73uEg26IOHStWXal8hOevfcL' => array( .48, .40 ), '1J9pj4uMCcd2SoBJqhHYn8ESc68' => array( .51, .31 ), '1RTn8Ln7noDqB7UuNIjo5b5HCXT' => array( .68, .55 ),
@@ -62,7 +63,7 @@ return array(
 		'gMC4KIdHsj37w3kPI7mRUJLC57Q' => array( .50, .32 ), 'gR977TmPdsyZEHrMwhOXEY1fJ9r' => array( .55, .42 ), 'gccL2a4QTFX0ILQJDtoph7dOWI2' => array( .30, .72 ), 'giX6RYJdegaCJoHJHHVb9OdBXo1' => array( .40, .38 ),
 		'gvdAhwFIojSywos0Qd6J080ogPM' => array( .50, .35 ), 'hAZHFoGGbX4Vi5mXE0Sv2lMrQLM' => array( .60, .50 ), 'hGujmqWjh6Z1L1vr72j5i76AnaF' => array( .48, .39 ), 'zgIIVmUoJr5zn0oPq2DoQYnGJQG' => array( .50, .47 ),
 		'hL8EkP3U095QLKW56iYwO3zJzMa' => array( .48, .50 ), 'hmZnqijPaaACjenDkrbWcCmcADI' => array( .51, .40 ), 'hnzJ4tNnVuEwM1EYXNzWURCfVCv' => array( .47, .30 ), 'huocnMsdnEIwCmk8UpltSvaNFpS' => array( .51, .24 ),
-		'hwSNOOACfmHQNVoTOVTY1JKt00V' => array( .57, .45 ), 'i41m2x88wpACCDh9WpsPd6tDR6B' => array( .76, .50 ), 'iF9t7ErELtCZ3VFQKSq2Drqd4DX' => array( .55, .35 ), 'iN9N6Y83frN3wb0tveCJ8r6lwzJ' => array( .57, .38 ),
+		'hwSNOOACfmHQNVoTOVTY1JKt00V' => array( .57, .45 ), 'i41m2x88wpACCDh9WpsPd6tDR6B' => array( .76, .50 ), 'g0xaEzy1UZTq4YJHP5QpTW3l3Sq' => array( .48, .60 ), 'iN9N6Y83frN3wb0tveCJ8r6lwzJ' => array( .57, .38 ),
 		'iPgaSY0fONCQu2HngdOGgxQ6DmI' => array( .32, .35 ), 'ibEJq5Vm2LFihggTuJ90orMgTJR' => array( .80, .30 ), 'ihNVSefXUdOwCXiKysidLxntQrl' => array( .50, .38 ), 'ivYiQIDtIukx69Pz4YCtPqI3oGD' => array( .54, .45 ),
 		'iw6M4mMviJjlultNRomF121ryt2' => array( .42, .45 ), 'jB5zHG1eHh0OC1S61itXNApZlLD' => array( .51, .56 ), 'jJGML1YYTMfEEfaOKSeBgPRI56H' => array( .55, .51 ), 'jNQkck0bRJrqkiwiOhxw7LNErSi' => array( .57, .35 ),
 		'jXZm8kT2mF6muGI0olciS0tJrsB' => array( .74, .55 ), 'jYHjBMO8EMFGDwjBgg3XqjIatBA' => array( .52, .50 ), 'jZgDNmChJX7hVIj0Ow9jO0YwiOw' => array( .47, .45 ), 'jar44Lxwhhqu7wNA12AEOgvKsKR' => array( .50, .28 ),
