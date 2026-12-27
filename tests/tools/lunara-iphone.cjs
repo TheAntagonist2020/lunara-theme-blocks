@@ -561,6 +561,18 @@ async function explorer(phone) {
     await phone.picture('look');
     await phone.tap('.lle-look__close');
     await phone.until('the end of the closer look', 'return !document.querySelector("dialog.lle-look").open');
+
+    // A film with one nomination. Its poster and its people do not fill the wall: a scene or other films must do it.
+    await phone.run('scrollTo({ top: 0, behavior: "instant" })');
+    await wait(600);
+    await phone.tap('[data-lle-find]');
+    await phone.until('the focus in the field again', 'return document.activeElement === document.querySelector("#lle-q")');
+    await choose(phone, '#lle-q', 'pursuit', 'The Pursuit of Happyness', '');
+    const film = await says('one film', 'now.title === "The Pursuit of Happyness"');
+    phone.say(`${film.title}: ${film.line}`);
+    await phone.picture('one-film');
+    const left = await phone.run('return Math.round(innerWidth - Math.max(...Array.from(document.querySelectorAll("[data-wall-pieces] > li"), piece => piece.getBoundingClientRect().right)))');
+    if (left > 0) phone.fault(`the wall of one film ends ${left}px before the edge of the screen`);
 }
 
 /**
