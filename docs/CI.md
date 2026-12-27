@@ -66,6 +66,10 @@ finger, and takes the ways back. In the headlines of the Journal (`/journal/`,
 and their list on `/`) it reads with a finger, opens an article, comes back to
 the same place, follows a story, and types in the search.
 
+At the end it turns the phone on its side and opens the first 2 pages of the
+run again. There the camera covers 62 pixels at the left or at the right, so
+the test looks for words behind it.
+
 Start it before a release of the Oscars Ledger, with the name of the plugin
 branch: it shows the live content with the files of that branch. Without a
 branch it shows the live site. Safari on an iPhone does things that no engine

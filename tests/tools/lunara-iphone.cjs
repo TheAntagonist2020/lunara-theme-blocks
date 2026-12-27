@@ -733,6 +733,10 @@ const tours = {
         await phone.picture('examples');
         await phone.tap(face);
         phone.say(await phone.until('the chain of an example', words, '.llv-result', 'connect.*Meryl Streep and Chadwick Boseman'));
+        await wait(1500);
+        const first = await phone.run('const box = document.querySelector(".llv-chain img").getBoundingClientRect(); return { top: Math.round(box.top), bottom: Math.round(box.bottom), glass: innerHeight }');
+        if (first.top < 0 || first.bottom > first.glass) phone.fault(`a tap on an example does not show its chain: the first face stands from ${first.top} to ${first.bottom}, and the glass is ${first.glass} high`);
+        await phone.picture('example');
     },
     '/oscars/play/': async phone => {
         await phone.until('the nominees', 'return document.querySelectorAll(".llv-nominee").length > 1');
@@ -787,14 +791,33 @@ const tours = {
     }
 };
 
+// A phone on its side keeps a part of the screen for its camera, at the left and at the right. A row that slides brings its words out from there.
 const layout = `const root = document.documentElement;
+const behindCamera = () => {
+    const probe = document.body.appendChild(document.createElement('i')), wrong = [], main = document.querySelector('main');
+    probe.style.cssText = 'position:fixed;padding:0 env(safe-area-inset-right,0px) 0 env(safe-area-inset-left,0px)';
+    const left = parseFloat(getComputedStyle(probe).paddingLeft), right = root.clientWidth - parseFloat(getComputedStyle(probe).paddingRight);
+    probe.remove();
+    if (!main || (!left && right === root.clientWidth)) return wrong;
+    const slides = node => { for (; node !== main; node = node.parentElement) if (/auto|scroll/.test(getComputedStyle(node).overflowX) && node.scrollWidth > node.clientWidth + 1) return true; return false; };
+    const walk = document.createTreeWalker(main, NodeFilter.SHOW_TEXT), range = document.createRange();
+    for (let text = walk.nextNode(); text; text = walk.nextNode()) {
+        const node = text.parentElement, style = getComputedStyle(node);
+        if (!text.data.trim() || node.closest('script, style, noscript, option') || /rect|inset/.test(style.clip + style.clipPath) || !node.checkVisibility({ visibilityProperty: true, opacityProperty: true }) || slides(node)) continue;
+        range.selectNodeContents(text);
+        const box = range.getBoundingClientRect();
+        if (box.width > 1 && (box.left < left - 6 || box.right > right + 6)) wrong.push(text.data.trim().slice(0, 40) + ' (' + Math.round(box.left) + ' to ' + Math.round(box.right) + ')');
+    }
+    return wrong.slice(0, 8);
+};
 return {
     title: document.title,
     screen: innerWidth + ' by ' + innerHeight,
     sideways: root.scrollWidth - root.clientWidth,
     height: root.scrollHeight,
     brokenPictures: Array.from(document.images).filter(image => image.complete && !image.naturalWidth && image.currentSrc).map(image => image.currentSrc.slice(0, 120)),
-    fieldsThatZoom: Array.from(document.querySelectorAll('main input, main select, main textarea')).filter(field => field.checkVisibility() && !/^(range|checkbox|radio)$/.test(field.type) && parseFloat(getComputedStyle(field).fontSize) < 16).map(field => field.id || field.className)
+    fieldsThatZoom: Array.from(document.querySelectorAll('main input, main select, main textarea')).filter(field => field.checkVisibility() && !/^(range|checkbox|radio)$/.test(field.type) && parseFloat(getComputedStyle(field).fontSize) < 16).map(field => field.id || field.className),
+    behindCamera: behindCamera()
 };`;
 
 /** Goes through the pages. `device` shows a page, takes a picture, and moves the finger with `order`. */
@@ -822,11 +845,12 @@ async function visit(device, server, paths) {
         };
         try {
             await open();
-            const { sideways, brokenPictures, fieldsThatZoom, ...rest } = await phone.run(layout);
+            const { sideways, brokenPictures, fieldsThatZoom, behindCamera, ...rest } = await phone.run(layout);
             Object.assign(page, rest);
             if (sideways) phone.fault(`the page is ${sideways} too wide`);
             for (const picture of brokenPictures) phone.fault('a broken picture: ' + picture);
             for (const field of fieldsThatZoom) phone.fault('Safari makes the page larger for this field: ' + field);
+            for (const text of behindCamera) phone.fault('these words stand behind the camera: ' + text);
             await job(phone, open);
             for (const error of await phone.run('return window.lunaraErrors || []')) phone.fault('a script error: ' + error);
         } catch (error) {
