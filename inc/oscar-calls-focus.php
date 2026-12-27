@@ -883,6 +883,7 @@ return array(
 	'xOAqBTRTfZ1gR0lWqjgv4nElN9n'                       => array( .48, .4 ),  // Big Hero 6.
 	'nOq6fOA4CuaR9oIj4VWUM9rgO4V'                       => array( .68, .47 ), // The Big House.
 	'siLkCkK8dtHUdBBpFeuvmeFC1Za'                       => array( .54, .44 ), // The Big Short.
+	'j386BonfsWqUCbVhBMcN1cz6zc0'                       => array( .76, .42 ), // The Big Sick.
 	'1lnrkpvnw6cRxJS9VyMMei9Ed6g'                       => array( .6, .4 ),   // Bird.
 	'6LOOcEf9rKVFqaXRqqs6Mgm8p3P'                       => array( .53, .42 ), // Birdman or (The Unexpected Virtue of Ignorance).
 	'qkilHuHUB6IRkgwJd9SH66TjSAc'                       => array( .42, .4 ),  // Birds Anonymous.
@@ -935,6 +936,7 @@ return array(
 	'fubgpre2DxmihYNvqQURPO8LNYK'                       => array( .52, .43 ), // The Candidate.
 	'qaDBWpp5Cg6gJS0q66cZalKCNvD'                       => array( .34, .41 ), // Captain Phillips.
 	'aGeaIhwNCoFT9LPblQUqeMXGcmB'                       => array( .53, .44 ), // The Cardinal.
+	'bqFQ0XHU3hMLVpMFkBUgPtLhj6K'                       => array( .62, .38 ), // Carmen.
 	'98Kgzv37ij0M44XTuBx4Xe7jkES'                       => array( .52, .4 ),  // CARNE y ARENA.
 	'qA94EP6M5ON1EpLrQiJEWfsQa6M'                       => array( .27, .33 ), // Carol.
 	'66pXLhm1AsEoOh9ubr2F6rpjsPE'                       => array( .58, .35 ), // Cat Ballou.
@@ -1113,6 +1115,7 @@ return array(
 	'jDePFWhpfkY4GJm41qiRffJ0NGq'                       => array( .47, .5 ),  // Girl, Interrupted.
 	'weXCQIBHUjEpHmBFjOBpq74mz4Q'                       => array( .58, .42 ), // Gladiator.
 	'xlyhzexjmtPHdCDGFgYeUeQ7IlZ'                       => array( .62, .35 ), // Glass.
+	'a9uKtmeOoYG9ggt1QXX8TiwN9Br'                       => array( .72, .47 ), // The Glass Cell.
 	'plEHHKDM017emB2dEozz8Z5Fvny'                       => array( .38, .47 ), // Glory.
 	'yTEzxGgyI7s65Zfv7x7o8Zbiojr'                       => array( .45, .45 ), // The Godfather.
 	'pxK8Tk1xO0wHKDEOHDd16ia9eeW'                       => array( .44, .27 ), // The Godfather Part II.
@@ -1161,6 +1164,7 @@ return array(
 	'b8unCoNPOFLRcaBD8fJ9BeF5Kok'                       => array( .53, .4 ),  // The Hellstrom Chronicle.
 	'hiNflmYJlG0XpyE0bGdP58xF0WW'                       => array( .4, .61 ),  // Henry V.
 	'zxttikp0SNEtF4vWsg70Vs6McFi'                       => array( .72, .35 ), // Her.
+	'hcxhtcJEP4WNdXqRxAVGuV8uKXr'                       => array( .72, .5 ),  // Hero.
 	'5nfDyZlvAyGxSJ1vA6FgLzRTYex'                       => array( .51, .59 ), // The High and the Mighty.
 	'gHKrQMmSxybL7En5N9qBjr99q8v'                       => array( .49, .14 ), // The Hindenburg.
 	'oZVGant5Kwyd3BsJO5YShBpWbQj'                       => array( .36, .4 ),  // Hit Man.
@@ -1208,6 +1212,7 @@ return array(
 	'gwDSI06DXMzSefKrtXMFabQge0K'                       => array( .56, .51 ), // The Insider.
 	'pW5UUdIWYfDWk2BAOR0fspYGb7q'                       => array( .69, .61 ), // Interiors.
 	'5oXJSUCxZC91Wjmt86RvtP8dNBa'                       => array( .72, .28 ), // Investigation of a Citizen above Suspicion.
+	'7u3HWDMOaopu40277I6YiFsNtPn'                       => array( .66, .28 ), // Invictus.
 	'4ILOMvY6O9Icc62sp2IsNbJRays'                       => array( .58, .33 ), // The Irishman.
 	'fBuiISsZN3XvnfOnXZKsysnep2X'                       => array( .48, .54 ), // Irma La Douce.
 	'xQaq1cmx2UdO3KOoZST9g8cQfHx'                       => array( .66, .34 ), // It.
@@ -1275,6 +1280,7 @@ return array(
 	'AljZbREtBpbMTVDRgTlMKpvR6Pr'                       => array( .91, .48 ), // A Little Romance.
 	'wOZnq087HitFKPjsRTprJvaOX5u'                       => array( .6, .37 ),  // Little Women.
 	'g11nKgir3nIhlG2gIDWIvJeR4fz'                       => array( .61, .4 ),  // The Lives of Others.
+	'32cUJgvHEwbSp2viNyEC1YQWwro'                       => array( .37, .25 ), // Lloyd’s of London.
 	'qGpR2M61WkoVk9weFjjq3v8iXM2'                       => array( .5, .5 ),   // Logan’s Run.
 	'gUjnDYALdRsaPa24hqW4g1eEtqs'                       => array( .4, .5 ),   // Logorama.
 	'oTd2B7GwPrTu3jj2nhcT4aH2nom'                       => array( .75, .4 ),  // The Long Goodbye.
@@ -1315,6 +1321,7 @@ return array(
 	'icdvPHjvOdjn1Ev5K2wbXkSRk7z'                       => array( .6, .45 ),  // Men in Black.
 	'tXJigpkdmeZqaNvRCcvU2T8iynk'                       => array( .48, .51 ), // Mephisto.
 	'nndeZzy5E4SDWESeZspPYVJrOSQ'                       => array( .22, .19 ), // The Merry Widow.
+	'iPoyTb3RSFZDhYxmbw76jf9HR00'                       => array( .3, .28 ),  // Michael Collins.
 	'2nZyuvLeJSoqV16Yb0tGdb1BHUD'                       => array( .51, .4 ),  // Midnight Cowboy.
 	'gfS5tL3AaWbYDRuemlN0o2Msj0e'                       => array( .54, .49 ), // Midnight Express.
 	'tumMxmsFYdtYKQN9hqKUbzA43ko'                       => array( .6, .33 ),  // A Midsummer Night’s Dream.
