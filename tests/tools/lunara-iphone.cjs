@@ -424,9 +424,111 @@ async function headlines(phone) {
     await phone.picture('search-again');
 }
 
+/**
+ * The Oscars page of one film, person or company: it turns by itself, a finger runs along the strip and pulls the next
+ * scene in, and the way back finds the same nomination.
+ */
+async function nominations(phone) {
+    const now = `const noms = Array.from(document.querySelectorAll('[data-llv-nom]')), at = noms.findIndex(nom => !nom.hidden), screen = document.querySelector('[data-llv-screen]'), reel = document.querySelector('[data-llv-reel]');
+        const box = node => { const { left, top, right, bottom } = node.getBoundingClientRect(); return [left, top, right, bottom].map(Math.round); };
+        const image = screen.lastElementChild && screen.lastElementChild.querySelector('img'), faces = Array.from(noms[at].querySelectorAll('.llv-nom__faces img'));
+        return { at, of: noms.length, open: noms.filter(nom => !nom.hidden).length, title: noms[at].querySelector('.llv-nom__title').innerText, path: location.pathname, hash: location.hash, page: Math.round(scrollY), glass: innerHeight,
+            screen: box(screen), strip: box(reel), words: box(noms[at].querySelector('.llv-nom__title')), scenes: screen.children.length, picture: Boolean(image && image.complete && image.naturalWidth), faces: faces.length, empty: faces.filter(face => !(face.complete && face.naturalWidth)).length,
+            word: document.querySelector('[data-llv-play]').getAttribute('aria-label') };`;
+    const middle = box => ({ x: Math.round((box[0] + box[2]) / 2), y: Math.round((box[1] + box[3]) / 2) });
+    /** Waits until the page rests on a nomination, and says what is not as it should be. */
+    const rests = async (what, at, page) => {
+        await phone.until(what, `const now = (() => { ${now} })(); return now.at === arguments[0]`, at).catch(() => {});
+        await wait(1600);
+        const here = await phone.run(now);
+        phone.say(`${what}: ${here.at + 1} of ${here.of}, ${here.title}`);
+        if (here.at !== at) phone.fault(`${what} shows ${here.at + 1} and not ${at + 1}`);
+        if (here.open !== 1 || here.scenes !== 1 || !here.picture) phone.fault(`after ${what}: ${here.open} nominations, ${here.scenes} scenes, ${here.picture ? 'with' : 'without'} its picture`);
+        if (here.empty) phone.fault(`after ${what}: ${here.empty} of ${here.faces} faces are not there`);
+        if (page !== undefined && Math.abs(here.page - page) > 2) phone.fault(`${what} moves the page by ${here.page - page}`);
+        return here;
+    };
+
+    const first = await phone.run(now);
+    phone.say('the first screen: ' + JSON.stringify(first));
+    if (first.words[3] > first.glass) phone.fault(`the name of the nomination ends ${first.words[3] - first.glass} below the first screen`);
+    // It turns by itself, and a finger on the strip stops it. Under the finger, the scenes follow at once.
+    const second = await phone.until('the next nomination', `const now = (() => { ${now} })(); return now.at !== arguments[0] && now;`, first.at);
+    await rests('it turns by itself', second.at);
+    await phone.picture('turned');
+    const line = Math.round((first.strip[1] + first.strip[3]) / 2), end = first.strip[2] - 6;
+    const last = Math.floor((end - first.strip[0]) / (first.strip[2] - first.strip[0]) * first.of);
+    const slide = phone.slide({ x: first.strip[0] + 30, y: line }, { x: end, y: line + 3 }, 4);
+    slide.catch(() => {}); // The wait below tells of it.
+    await phone.until('the last nomination under the finger', `const now = (() => { ${now} })(); return now.at === arguments[0] && now.word === 'Play'`, last);
+    await wait(1500);
+    await phone.picture('finger');
+    const under = await phone.run(now);
+    if (under.empty || !under.picture) phone.fault(`under a finger that rests, ${under.empty} of ${under.faces} faces are not there${under.picture ? '' : ', and no scene'}`);
+    await slide;
+    await rests('a finger that runs along the strip', last, first.page);
+    await phone.picture('last');
+
+    const start = await phone.run('return arguments[0].parentNode.children.length > 5 ? 3 : 1', await phone.element('[data-llv-reel] > li'));
+    await phone.tap(`[data-llv-go="${start}"]`);
+    let here = await rests('a tap on a slice', start, first.page);
+    if (here.hash !== await phone.run('return document.querySelector(arguments[0]).hash', `[data-llv-go="${start}"]`)) phone.fault('the address does not name the nomination: ' + here.hash);
+    // A finger that goes sideways over the scene pulls the next one in. A short pull lets it go back.
+    const spot = middle(here.screen);
+    await phone.slide({ x: 300, y: spot.y }, { x: 100, y: spot.y + 6 }, 0);
+    await rests('a pull to the left', start + 1, first.page);
+    await phone.slide({ x: 100, y: spot.y }, { x: 300, y: spot.y + 6 }, 0);
+    await rests('a pull to the right', start, first.page);
+    await phone.slide({ x: 220, y: spot.y }, { x: 170, y: spot.y + 2 }, 0.6);
+    await rests('a short pull', start, first.page);
+    // A finger that goes up moves the page, and nothing else.
+    await phone.slide({ x: spot.x, y: spot.y + 60 }, { x: spot.x + 4, y: spot.y - 140 }, 0);
+    await wait(900);
+    here = await phone.run(now);
+    if (here.page < 80) phone.fault(`a finger that goes up on the scene moves the page by ${here.page} only`);
+    if (here.at !== start) phone.fault('a finger that goes up also turns the nomination');
+    await phone.run('scrollTo({ top: 0, behavior: "instant" })');
+    await wait(400);
+
+    // Each part below, with all of its pictures.
+    const parts = await phone.run('return Array.from(document.querySelectorAll(".llv-entity .llv-nom:not([hidden]) .llv-nom__race, .llv-entity > .llv-part")).filter(node => node.checkVisibility()).length');
+    for (let part = 0; part < parts; part++) {
+        const name = await phone.run('const node = Array.from(document.querySelectorAll(".llv-entity .llv-nom:not([hidden]) .llv-nom__race, .llv-entity > .llv-part")).filter(node => node.checkVisibility())[arguments[0]]; scrollTo({ top: scrollY + node.getBoundingClientRect().top - 24, behavior: "instant" }); return node.className.split(/[ _-]+/).pop()', part);
+        await wait(1500);
+        const waits = await phone.run('return Array.from(document.querySelectorAll(".llv-entity img")).filter(image => { const box = image.getBoundingClientRect(); return getComputedStyle(image.parentNode).visibility === "visible" && box.width && box.bottom > 0 && box.top < innerHeight && box.right > 0 && box.left < innerWidth && !(image.complete && image.naturalWidth); }).length');
+        if (waits) phone.fault(`${name}: ${waits} pictures on the screen are not there`);
+        await phone.picture(`part-${part + 1}-${name}`);
+    }
+    // Two rivals: a tap on another face, or on another year, shows that race.
+    const duel = 'return Array.from(document.querySelectorAll("[data-llv-meet]")).findIndex(meet => !meet.hidden)';
+    if (await phone.run('return document.querySelectorAll("[data-llv-meet]").length > 1')) {
+        const before = await phone.run(duel);
+        await phone.tap('[data-ledger-duel] [aria-pressed="false"]');
+        await wait(900);
+        const after = await phone.run(duel);
+        if (after === before) phone.fault('a tap on a rival changes nothing');
+        else phone.say(`a tap on a rival shows race ${after + 1}`);
+        await phone.picture('rival');
+    }
+
+    // A name opens its page, and the way back finds the same nomination.
+    await phone.run('scrollTo({ top: 0, behavior: "instant" })');
+    await wait(400);
+    here = await phone.run(now);
+    await phone.touch(await phone.rest(await phone.element('.llv-nom:not([hidden]) .llv-nom__title a')));
+    await phone.until('the page behind the name', 'return document.readyState === "complete" && location.pathname !== arguments[0]', here.path);
+    phone.say('the name opens ' + await phone.run('return location.pathname'));
+    await phone.run('history.back()').catch(() => {});
+    await phone.until('the way back', 'return document.readyState === "complete" && location.pathname === arguments[0] && Boolean(document.querySelector("[data-llv-nom]"))', here.path);
+    await rests('the way back', here.at);
+    await phone.picture('back');
+}
+
 /** What a visitor does on each page. */
 const tours = {
     '/oscars/ceremony/98/': ceremony,
+    '/oscars/title/tt0120338/': nominations,
+    '/oscars/name/nm0000658/': nominations,
     '/journal/': headlines,
     '/': headlines,
     '/oscar-picks/': calls,
