@@ -1468,9 +1468,9 @@ if ( ! function_exists( 'lunara_get_review_image_profile' ) ) {
         } elseif ( false !== stripos( $class_string, 'lunara-review-visual-image' ) ) {
             $profile = array(
                 'size'   => 'lunara-hero-spotlight',
-                'width'  => 960,
-                'height' => 540,
-                'sizes'  => '(max-width: 900px) 100vw, 960px',
+                'width'  => 1180, // 5.20.0: the frame is that wide. 960 was enlarged on a computer, and looked soft.
+                'height' => 664,
+                'sizes'  => lunara_image_sizes_for( 'review-still' ),
             );
         }
 
@@ -2116,8 +2116,10 @@ if ( ! function_exists( 'lunara_get_review_visual_slot_data' ) ) {
             return array();
         }
 
-        $title = trim( wp_strip_all_tags( get_the_title( $post_id ) ) );
-        $alt   = '' !== $caption ? wp_strip_all_tags( $caption ) : trim( $title . ' ' . $config['label'] );
+        // 5.20.0: what an import brought to the top can be the art of the poster, so only the film gives it a name.
+        $film  = trim( wp_strip_all_tags( lunara_split_review_headline( get_the_title( $post_id ) )[0] ) );
+        $scene = 'hero_banner' !== $slot || 'chosen_scene' === ( $core_source['source'] ?? '' );
+        $alt   = '' !== $caption ? wp_strip_all_tags( $caption ) : ( $scene ? sprintf( /* translators: %s: film. */ __( 'A scene from %s', 'lunara-film' ), $film ) : $film );
 
         return array(
             'url'     => esc_url( $url ),
@@ -2125,6 +2127,8 @@ if ( ! function_exists( 'lunara_get_review_visual_slot_data' ) ) {
             'alt'     => $alt,
             'label'   => $config['label'],
             'slot'    => $slot,
+            'id'      => absint( $core_source['attachment_id'] ?? 0 ),
+            'size'    => array_intersect_key( $core_source, array( 'width' => 0, 'height' => 0 ) ), // Core 0.13.0 knows it for a chosen scene.
         );
     }
 }
@@ -2183,10 +2187,7 @@ if ( ! function_exists( 'lunara_render_review_visual_slot' ) ) {
             : esc_url( $data['url'] );
 
         $image_html      = '';
-        $core_source     = class_exists( 'Lunara_Review_Image_Studio' )
-            ? Lunara_Review_Image_Studio::resolve_slot( $post_id, $slot )
-            : array();
-        $attachment_id   = absint( $core_source['attachment_id'] ?? 0 );
+        $attachment_id   = $data['id'];
         $image_attributes = array(
             'class'    => 'lunara-review-visual-image',
             'alt'      => $data['alt'],
@@ -2213,6 +2214,11 @@ if ( ! function_exists( 'lunara_render_review_visual_slot' ) ) {
             $srcset = function_exists( 'lunara_tmdb_image_srcset' )
                 ? lunara_tmdb_image_srcset( html_entity_decode( (string) $src, ENT_QUOTES, 'UTF-8' ), ! $is_poster_hero )
                 : '';
+            // 5.20.0: a sharp screen took that original as its "1920w". It gets a copy as wide as it needs from the CDN.
+            if ( '' !== $srcset && ! $is_poster_hero ) {
+                $large  = lunara_image_cdn_width_srcset( $data['url'], array( 1600, 1920, 2360 ), 1920, $data['size'] )['srcset'];
+                $srcset = substr( $srcset, 0, strrpos( $srcset, ',' ) ) . ( '' !== $large ? ', ' . $large : '' );
+            }
             if ( '' !== $srcset && function_exists( 'lunara_resize_tmdb_image_url' ) ) {
                 $src = lunara_resize_tmdb_image_url( html_entity_decode( (string) $src, ENT_QUOTES, 'UTF-8' ), $is_poster_hero ? 'w780' : 'w1280' );
             }

@@ -1061,6 +1061,9 @@ if ( ! function_exists( 'lunara_image_sizes_for' ) ) {
             'lost-way-on'          => '(max-width: 640px) 110vw, (max-width: 1440px) 36vw, 500px',
             'debrief-poster'       => '(max-width: 420px) 88px, (max-width: 640px) 104px, (max-width: 900px) 128px, 220px',
             'pair-card'            => '(max-width: 640px) 96px, 128px',
+            // 5.20.0: the still at the top of a review, and a scene in its text: to the edges of a phone, else past the reading column.
+            'review-still'         => '(max-width: 1300px) 90vw, 1180px',
+            'review-scene'         => '(max-width: 760px) 100vw, (max-width: 1228px) calc(100vw - 48px), 1180px',
             // 5.13.1: the posters below a review. They slide up to 899px, then five share the width.
             'related-grid'         => '(max-width: 460px) max(148px, 41vw), (max-width: 899px) 190px, 18vw',
             'front-desk-companion' => '(max-width: 820px) calc(100vw - 64px), (max-width: 1100px) 440px, (max-width: 1280px) 340px, 420px',

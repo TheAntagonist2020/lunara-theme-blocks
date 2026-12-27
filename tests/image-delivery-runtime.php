@@ -54,7 +54,7 @@ function img_extract( $file, $name ) {
 	}
 	throw new RuntimeException( 'Missing function ' . $name );
 }
-foreach ( array( 'lunara_tmdb_image_srcset', 'lunara_image_url_width_srcset', 'lunara_resize_tmdb_image_url', 'lunara_resize_wpcom_image_url', 'lunara_image_cdn_source' ) as $name ) { img_extract( 'inc/setup.php', $name ); }
+foreach ( array( 'lunara_tmdb_image_srcset', 'lunara_image_url_width_srcset', 'lunara_resize_tmdb_image_url', 'lunara_resize_wpcom_image_url', 'lunara_image_cdn_source', 'lunara_image_cdn_width_url', 'lunara_image_cdn_width_srcset', 'lunara_image_source_size_from_url', 'lunara_image_upload_size', 'lunara_image_sizes_for' ) as $name ) { img_extract( 'inc/setup.php', $name ); }
 foreach ( array( 'lunara_get_review_image_profile', 'lunara_review_image_can_use_wpcom_resize', 'lunara_lock_review_image_url', 'lunara_replace_img_attribute', 'lunara_remove_img_attribute', 'lunara_lock_review_image_markup', 'lunara_render_review_visual_slot' ) as $name ) { img_extract( 'inc/review-rendering.php', $name ); }
 foreach ( array( 'lunara_output_home_hero_geometry_css', 'lunara_output_entity_geometry_css', 'lunara_rocket_preserve_front_door_css' ) as $name ) { img_extract( 'inc/frontend.php', $name ); }
 
@@ -88,10 +88,18 @@ $external = lunara_lock_review_image_markup( '<img src="https://example.org/post
 img_assert( false === strpos( $external, 'srcset=' ), 'Hosts that cannot resize get no invented candidates.' );
 
 // ---- External TMDB hero fallback ------------------------------------------------------------
-function lunara_get_review_visual_slot_data( $post_id, $slot ) { return array( 'url' => $GLOBALS['img_slot_url'], 'caption' => '', 'alt' => 'Black Bag Hero Banner', 'label' => 'Hero Banner', 'slot' => $slot ); }
+function lunara_get_review_visual_slot_data( $post_id, $slot ) { return array( 'url' => $GLOBALS['img_slot_url'], 'caption' => '', 'alt' => 'Black Bag', 'label' => 'Hero Banner', 'slot' => $slot, 'id' => 0, 'size' => $GLOBALS['img_slot_size'] ); }
 $GLOBALS['img_slot_url'] = 'https://image.tmdb.org/t/p/original/gxO51FVgADhYGGnnRPIlutVqb30.jpg';
-$hero = lunara_render_review_visual_slot( 7, 'hero_banner', array( 'context' => 'hero', 'loading' => 'eager' ) );
-img_assert( false !== strpos( $hero, 'src="https://image.tmdb.org/t/p/w1280/gxO51FVgADhYGGnnRPIlutVqb30.jpg"' ) && false !== strpos( $hero, ' 1280w' ) && false !== strpos( $hero, 'fetchpriority="high"' ), 'A TMDB hero starts from w1280 and offers its widths to the browser.' );
+// 5.20.0: a sharp screen gets a copy of the still that is as wide as the frame, and nobody gets the original of some megabytes.
+foreach ( array( array( array( 'width' => 3840, 'height' => 2160 ), array( 780, 1280, 1600, 1920, 2360 ) ), array( array( 'width' => 1920, 'height' => 1080 ), array( 780, 1280, 1600, 1920 ) ), array( array( 'width' => 1480, 'height' => 832 ), array( 780, 1280 ) ), array( array(), array( 780, 1280, 1600, 1920, 2360 ) ) ) as $case ) {
+	$GLOBALS['img_slot_size'] = $case[0];
+	$hero = lunara_render_review_visual_slot( 7, 'hero_banner', array( 'context' => 'hero', 'loading' => 'eager' ) );
+	img_assert( false !== strpos( $hero, 'src="https://image.tmdb.org/t/p/w1280/gxO51FVgADhYGGnnRPIlutVqb30.jpg"' ) && false !== strpos( $hero, 'fetchpriority="high"' ), 'A TMDB hero starts from w1280.' );
+	preg_match( '/ srcset="([^"]+)"/', $hero, $offers );
+	preg_match_all( '/(\S+) (\d+)w/', html_entity_decode( $offers[1] ), $offers );
+	img_assert( $case[1] === array_map( 'intval', $offers[2] ), 'The hero offers ' . implode( ', ', $case[1] ) . ' and no width that its still does not have: ' . implode( ', ', $offers[2] ) );
+	img_assert( ! preg_grep( '#^https://image\.tmdb\.org/t/p/original#', $offers[1] ), 'The original of the still stays at TMDB.' );
+}
 $GLOBALS['img_slot_url'] = 'https://example.org/still-one-sheet.jpg';
 $other = lunara_render_review_visual_slot( 7, 'hero_banner', array( 'context' => 'hero', 'loading' => 'eager' ) );
 img_assert( false === strpos( $other, 'srcset=' ) && false !== strpos( $other, 'src="https://example.org/still-one-sheet.jpg"' ), 'Non-TMDB external heroes keep their exact URL.' );
