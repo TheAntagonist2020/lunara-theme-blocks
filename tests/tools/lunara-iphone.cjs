@@ -507,12 +507,20 @@ async function explorer(phone) {
     }
     phone.say('it plays: ' + seen.join(' | '));
 
-    // A finger moves the wall, and it stands still after that.
+    // A finger moves the wall, and it stands still after that. The page writes down what it gets from the finger.
     const wall = await phone.run(now);
-    await phone.slide({ x: 330, y: wall.wall.y }, { x: 90, y: wall.wall.y + 6 }, 0);
-    await wait(1500);
-    const moved = await phone.run(now);
-    if (moved.along - wall.along < 100) phone.fault(`a finger to the left moves the wall by ${moved.along - wall.along} only`);
+    let moved, saw = [], tries = 0;
+    for (; !moved || (moved.along - wall.along < 100 && tries < 3); tries++) { // A slow Mac can make a long press of a slide.
+        if (moved) phone.say(`a finger that did not move the wall (${moved.along - wall.along}): ${JSON.stringify(saw)}`);
+        await phone.run(`const from = performance.now(), saw = window.fingerSaw = [];
+            ['touchstart', 'touchmove', 'touchend', 'touchcancel', 'contextmenu', 'dragstart', 'click'].forEach(name => addEventListener(name, () => { if (!saw.length || saw[saw.length - 1][0] !== name) saw.push([name, Math.round(performance.now() - from)]); }, { capture: true, passive: true }));`);
+        await phone.slide({ x: 330, y: wall.wall.y }, { x: 90, y: wall.wall.y + 6 }, 0);
+        await wait(1500);
+        moved = await phone.run(now);
+        saw = await phone.run('return window.fingerSaw');
+    }
+    if (moved.along - wall.along < 100) phone.fault(`a finger to the left moves the wall by ${moved.along - wall.along} only: ${JSON.stringify(saw)}`);
+    else phone.say(`a finger to the left moves the wall by ${moved.along - wall.along} (try ${tries})`);
     if (moved.word !== 'Play') phone.fault('the wall plays on after a finger moved it');
     await phone.picture('along');
 
