@@ -7,8 +7,6 @@ const http = require('node:http');
 const path = require('node:path');
 
 const site = 'https://lunarafilm.com';
-// Temporary: the new pages of films and people, with their files.
-const drawn = JSON.parse(require('node:zlib').brotliDecompressSync(fs.readFileSync(path.resolve(__dirname, '../../look/pages.json.br'))));
 const types = { css: 'text/css', js: 'text/javascript', svg: 'image/svg+xml', png: 'image/png', webp: 'image/webp', woff2: 'font/woff2' };
 
 /** Runs in the page. It asks for small scripts, and sends back what they return. */
@@ -86,13 +84,6 @@ function preview(plugin, port = 8080) {
             try {
                 const url = new URL(request.url, site);
                 if (url.pathname === '/lunara-job') { await board.take(request, response, Number(url.searchParams.get('born'))); return; }
-                const mine = decodeURIComponent(url.pathname).match(/\/plugins\/academy-awards-table-optimized\/assets\/(.+)$/);
-                if (mine && drawn.files[mine[1]]) { send(response, { status: 200, type: types[mine[1].split('.').pop()], body: drawn.files[mine[1]] }); return; }
-                if (drawn.pages[url.pathname]) {
-                    const body = drawn.pages[url.pathname].replaceAll(site, here).replaceAll(site.replaceAll('/', '\\/'), here.replaceAll('/', '\\/'));
-                    send(response, { status: 200, type: 'text/html; charset=UTF-8', body: body.replace(/<head[^>]*>/, tag => `${tag}<script>(${listen})()</script>`) });
-                    return;
-                }
                 const own = assets && decodeURIComponent(url.pathname).match(/\/plugins\/academy-awards-table-optimized\/assets\/(.+)$/);
                 const file = own && path.join(assets, own[1]);
                 if (file && file.startsWith(assets + path.sep) && fs.existsSync(file)) {
