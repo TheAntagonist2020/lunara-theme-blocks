@@ -25,6 +25,19 @@ there; `AGENTS.md` is the single canonical copy.)
 
 ---
 
+## 2026-12-26 — A real scene on 283 film pages (Oscars Ledger 2.15.4 and 2.15.5)
+
+- **Shipped:** Oscars Ledger 2.15.4 (`lunara-plugin-oscars-ledger` #91) and 2.15.5 (#92). No change of the Theme.
+  - Before: all 4,458 stills of the film pages were looked at. None is of a wrong film, but 142 were weak (a small picture on an empty white field, a drawing, a collage, an actor in blackface for The Jolson Story), and 155 repeated the art of the poster that stands beside them (The Godfather, Star Wars, Lawrence of Arabia).
+  - 2.15.4: the site asked TMDB one time for the other stills of these 297 films, by the IMDb ID (`data/picture-choices.txt`, the same route `/wp-json/lunara-ledger/v1/pictures` as for the Journal). 4,429 different stills came. No page changed.
+  - 2.15.5: `data/film-stills.php` names one still for 283 films. Each was chosen by eye in 3 rounds: small, larger, and in the frame of the page with its dark edges. The rule: the right film, then a scene with mood and strong color, and a subject that the words do not cover. `AAT_Film_Stills::of()` shows it before the still of the import and before a file of the library, so the film page, the page of a person who won for that film and a shared link show the same picture.
+  - Content: 7 film pages have a picture in their own fields, which comes first: Kramer vs. Kramer, Unforgiven, Short Cuts, Fantastic Mr. Fox, The Devil Wears Prada, The Prestige, Phantom Thread. Their field "Backdrop Image" is empty now, and the field with the address at TMDB names the chosen still. The old values are in the project files (`placeholders/work/film-page-fields-before-2026-12-26.json`).
+- **Live:** Dalton approved both releases at 22:15 UTC on a decision card ("Yes, all 297 films"). 2.15.4 (`ce239b4`, run 343243) since 22:17 UTC, 2.15.5 (`e192e25`, run 343272) since 22:43 UTC. The edge cache was purged at 22:44 UTC and again 5 minutes later. Rollback point: 2.15.3 = `761141e`.
+- **Tested:** 34 live film pages, spread over the list and with all 7 of the paragraph above, show the chosen still at the top and in the tag of a shared link. 8 live pages were drawn with their real pictures at 1440 and at 390 pixels, one of them the page of Marlon Brando with the still of The Godfather. The PHP log has no error, warning or deprecated line since 22:16 UTC. `tests/film-stills-runtime.php` checks the order and the form of each row.
+- **Holding:** Nothing asks TMDB any more. 14 films keep their still, because TMDB has nothing better: Othello (1965), Hunky and Spunky, Three Is a Family, Bear Country, The Pink Phink, Ape and Super-Ape, Birds Do It, Bees Do It, Paul Robeson: Tribute to an Artist, The Paper, Ayn Rand: A Sense of Life, Legacy, Deliver Us from Evil, God of Love, A Morning Stroll.
+- **Next:** Dalton wants galleries of film stills by color. A preview comes first, in its own thread. To change a still, change its row in `data/film-stills.php`.
+- **Found, not fixed:** 8 more film pages have a weak picture in their own fields (Catch Me If You Can, The Holdovers, Sing Sing, Sicario, Isle of Dogs, Tenet, Get Out, The Ballad of Buster Scruggs). The pairing on Home (`inc/home-stills-that-rhyme.php`) asks the fields of the film page and an older picture of the Ledger, not `AAT_Film_Stills::of()`. The route `/wp-json/lunara-ledger/v1/stills` lists the stills of the import, not the chosen ones.
+
 ## 2026-12-26 — No initials, large stills and better pictures (Oscars Ledger 2.15.2 and 2.15.3, Theme 5.17.0 and 5.17.1)
 
 - **Shipped:** Oscars Ledger 2.15.2 (`lunara-plugin-oscars-ledger` #89) and 2.15.3 (#90), Theme 5.17.0 (#424) and 5.17.1 (#425).
