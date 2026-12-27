@@ -79,7 +79,7 @@ return array(
 	32223 => array( '/hpnYP5QX6bpGLklwlHtLLB0cVGk.jpg', 2041, 1148, 'I\'m Still Here', 'other', array( .47, .5 ) ), // The Bolloré Letter Crosses Borders, and That’s When It Gets Real
 	32222 => array( '/eQfsww1brf0BQfhxegtZ8zgHrVz.jpg', 3586, 2017, 'The Brutalist', 'film', array( .45, .45 ) ), // Brady Corbet Keeps Stacking His Cast Like He’s Daring the Budget to Flinch
 	32221 => array( '/wZipVlk9DkoqvSPiFggnrhhvdQn.jpg', 3840, 2160, 'The Black Ball', 'film', array( .51, .67 ) ), // The Black Ball Hype Has a Familiar, Suspicious Shape
-	32220 => array( '/afIh0heLLZ9Yne6zaxP8haQ9CRl.jpg', 3840, 2160, 'La Gradiva', 'film', array( .37, .4 ) ), // La Gradiva Wins Critics’ Week and Exposes Cannes’ Sidebar Problem
+	32220 => array( '/kzYJiweKMuMmFXdEbUzU8noLw5Z.jpg', 1920, 1080, 'La Gradiva', 'film', array( .83, .4 ) ), // La Gradiva Wins Critics’ Week and Exposes Cannes’ Sidebar Problem
 	32219 => array( '/kGCOfQpITTI0rKzrVMRGOFteszf.jpg', 1920, 1080, 'The Odyssey', 'film', array( .25, .45 ) ), // Nolan Gets Three Hours for Homer and Nobody Should Be Surprised
 	32211 => array( '/zpaXBJAepYXWzv6PWLJ4X52dy3m.jpg', 1920, 1080, 'Earth, Wind & Fire', 'film', array( .37, .4 ) ), // Questlove’s Earth, Wind & Fire Doc Has the Obamas and HBO Behind It — But Does It Need Them?
 	32210 => array( '/5P3wQG2GqlTSOmTDdTWzEIqzJjk.jpg', 2701, 1519, 'Vox Lux', 'film', array( .51, .4 ) ), // Brady Corbet’s Next Film Is Already Building Its Cast Like a Dare
@@ -186,7 +186,7 @@ return array(
 	31792 => array( '/y1JMqbxHEa95Jg67bgm0F9A35SM.jpg', 1920, 1080, 'Butterfly Jam', 'film', array( .42, .5 ) ), // Riley Keough and Barry Keoghan Team for Kantemir Balagov’s Butterfly Jam
 	31791 => array( '/xYy4duIFluNci1fBH8mYBp5lxRG.jpg', 1320, 742, 'Fatherland', 'film', array( .44, .31 ) ), // Pawel Pawlikowski’s Fatherland Gets Six-Minute Standing Ovation at Cannes
 	31790 => array( '/q1QKOzNR6uf0euCYh42ivxXuKHr.jpg', 2240, 1260, 'Ali', 'other', array( .86, .4 ) ), // Will Smith and David Gordon Green Team for Supermax, Skipping Theaters for Streaming
-	31789 => array( '/h8abWGtBc3gU1p658ySXONar4n0.jpg', 2000, 1125, 'The Lord of the Rings: The Two Towers', 'film', array( .56, .57 ) ), // Peter Jackson Says The Hunt for Gollum Was Inspired by Joker
+	31789 => array( '/5SzONvvmpmvyQhmeHpq2zO7kVmr.jpg', 1423, 800, 'The Lord of the Rings: The Return of the King', 'film', array( .6, .4 ) ), // Peter Jackson Says The Hunt for Gollum Was Inspired by Joker
 	31781 => array( '/1LYWnmr5K3Hs3XEZ323bY0dBZsK.jpg', 2560, 1440, 'Summer of Soul', 'film', array( .4, .35 ) ), // BlackStar Film Festival Rebrands Ahead of 15th Anniversary
 	31780 => array( '/gwDSI06DXMzSefKrtXMFabQge0K.jpg', 3840, 2160, 'The Insider', 'film', array( .42, .35 ) ), // UK Film Industry Launches Independent Complaints Body
 	31779 => array( '/sGYqpLXCpqM0ryI5GX3MQVhKBiI.jpg', 1920, 1080, 'No Country for Old Men', 'other', array( .5, .45 ) ), // Residente Makes Feature Debut With Star-Packed Porto Rico

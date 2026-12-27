@@ -231,7 +231,7 @@ return array(
 	// F1 (2025)
 	30268 => array(
 		array( '/39XBt4C3kWXTrPzXzXQJaMkXmZg.jpg 2078 1169', 'What you see is what a human being sees inside a machine running at the edge of its physics:', 'The view from the seat of a race car at night.' ),
-		array( '/rFdy1oBgS2iSUzfBUYT4quAP2lr.jpg 3840 2160', 'Space compresses at two hundred miles per hour;', 'The red lights of race cars disappear in smoke at night.' ),
+		array( '/nlgP4HvNJE24DOxPu2vEy3XLDpo.jpg 2840 1598', 'Space compresses at two hundred miles per hour;', 'Two black race cars fly through a curve. Everything around them is a blur.' ),
 		array( '/oibRvsl3yyn9AolqtI9D0QbKYom.jpg 3840 2160', 'Confident, damaged, charming, very good at the thing he came back to do.', 'The eyes of Sonny Hayes behind the glass of his helmet.' ),
 	),
 	// Final Destination: Bloodlines (2025)
@@ -290,7 +290,7 @@ return array(
 	),
 	// No Other Choice (2025)
 	30280 => array(
-		array( '/qPz1lXrjKutiNPEn60oRlWlkaFG.jpg 2248 1264', 'The murder is never the horror here.', 'Man-su, in red rubber trousers, holds a green oven glove toward a man in a chair.' ),
+		array( '/s9WnknzUB39vX7fAy9hziMvKqP7.jpg 2843 1600', 'The murder is never the horror here.', 'A hand in a white glove covers the face of a man. The other hand holds a gun.' ),
 		array( '/dla07cPVV8QLvRLdcUvZXbye2A1.jpg 2843 1600', 'List the rival candidates who would beat you to it.', 'The face of Man-su in the black glass of a tablet, above his own application.' ),
 		array( '/gLT8Dn31HipZ8tplfm8oLJIp2eq.jpg 2258 1270', 'A Lady Macbeth this good deserved the screen time the corpses got.', 'Man-su and his wife stand side by side and listen to a visitor.' ),
 	),
@@ -316,7 +316,7 @@ return array(
 	30287 => array(
 		array( '/htg8R62nAwh8PEVFLGPwftH6WSS.jpg 3670 2064', 'Hope is a discipline, not a naivete.', 'A fortress of ice stands in the snow under a bright sun.' ),
 		array( '/pZPSTnc315zTtunHHjhQj3sJP7y.jpg 3566 2006', 'And the chemistry between her and Corenswet is not romantic-movie chemistry.', 'Lois and Superman sit face to face at a window at night. Colored light moves over the city behind them.' ),
-		array( '/4sAYgty8BfoCy2ge8HlLeyM0dGs.jpg 3840 2160', 'Fifteen years of genre exhaustion, and the answer was to let the guy be nice.', 'Superman flies up between tall buildings in bright light.' ),
+		array( '/pqZdgNmHg38vQhpnR8OPAhbhOb3.jpg 2377 1337', 'Fifteen years of genre exhaustion, and the answer was to let the guy be nice.', 'Krypto the dog looks at Superman in the snow.' ),
 	),
 	// The Secret Agent (2025)
 	30288 => array(
@@ -350,7 +350,7 @@ return array(
 	),
 	// Conclave (2024)
 	30336 => array(
-		array( '/pcKFLYqOlIWkO1JGJoIfLoTpW4C.jpg 3840 2160', 'the most interesting person in the room is never the one chasing the top job', 'Cardinal Lawrence looks down. He wears dark red velvet.' ),
+		array( '/9FIlMCzILJQfwA08quDmipfCdyg.jpg 1422 800', 'the most interesting person in the room is never the one chasing the top job', 'Cardinal Lawrence stands in a dark red room and listens to a woman on a chair.' ),
 		array( '/3JRFcqa6plaYr9K5Ql0afoy0rCB.jpg 2199 1237', 'so you can read the political weather off the frame before anyone says a word', 'A few cardinals sit together in a dark theater with blue-green seats.' ),
 		array( '/d47YIEUmheWIYk5U0DEqNvxQGfl.jpg 3840 2159', 'The bad coffee, the back-channel notes', 'Three cardinals smoke in front of an ochre wall.' ),
 	),
@@ -375,7 +375,7 @@ return array(
 	32391 => array(
 		array( '/bh5GLd9HMyYczze4r5XXRwC6N4c.jpg 2859 1608', 'It is a prologue looking for a plot.', 'The stars turn into long lines before the window of a spaceship.' ),
 		array( '/janJudEgjSuXkAQef3ZAN9cJDmU.jpg 2859 1608', 'White’s Hutt heir is a slab of production design where a person should be.', 'Two large Hutts sit side by side in red light.' ),
-		array( '/5a4vbuIxoxSHNixf3nbPQkUoPkp.jpg 1600 900', 'The puppet still disarms.', 'Grogu sits on a mossy hill in a green forest.' ),
+		array( '/n7okr8KfWvuOml5r5YEQxKDAo0i.jpg 2859 1608', 'The puppet still disarms.', 'Grogu and three small mechanics look out over a desert at sunset.' ),
 	),
 	// Backrooms (2026)
 	32582 => array(
@@ -462,7 +462,7 @@ return array(
 	),
 	// Warfare (2025)
 	33077 => array(
-		array( '/h8SOqIglK4tnqwP03np5zQhjJWn.jpg 1920 1080', 'The present tense is mostly waiting.', 'Two soldiers lie on a bed and look along a rifle.' ),
+		array( '/xtE7uVbkhbsskxxSvMvNRya9TDZ.jpg 1599 899', 'The present tense is mostly waiting.', 'A soldier in a helmet sits in a dark vehicle. Others sit behind him.' ),
 		array( '/oIp5ZGWXG3NoK6I0lfbjtKuTivg.jpg 1599 899', 'It arrives as assault.', 'Soldiers with rifles walk in a line through a dusty room.' ),
 		array( '/bzemxZObEkOUGTHYxjCwynzVYlg.jpg 1920 1080', 'The film will not individuate these men the way movies usually do;', 'A soldier stands at a window. Only his shape is clear.' ),
 	),
@@ -504,7 +504,7 @@ return array(
 	),
 	// The Fabelmans (2022)
 	33125 => array(
-		array( '/uScUPEqwPqXzccoFTvMUelhDiTR.jpg 3840 2160', 'The editor is the cruelest observer in any family.', 'The light of a projector falls on the face of Sammy.' ),
+		array( '/i8RUxA5AxeoKmKjhk2LsEk1bzoy.jpg 3840 2160', 'The editor is the cruelest observer in any family.', 'Sammy sits in a dark closet behind the light of a projector. One hand lies on his cheek.' ),
 		array( '/i0GOAE5z1fkhznThCsqUrYi5KQw.jpg 1920 1080', 'remembering is also directing.', 'Mitzi plays a grand piano in a dark room.' ),
 		array( '/eZUaOxufzFWhwZ0otCX8WAL9brq.jpg 3840 2160', 'He chose the lens over the ledger.', 'Sammy films a war scene with friends in the desert.' ),
 	),
@@ -532,7 +532,7 @@ return array(
 	// Together (2025)
 	33171 => array(
 		array( '/rkViaL2ZEOWhKRtnw5njyzyPook.jpg 1778 1000', 'they begin, physically, to fuse.', 'Two people lie on a dark floor and hold on to each other.' ),
-		array( '/zyUFtW1VpLYNZ8veySp5yGDlQon.jpg 1920 1080', 'And that we look at that fact, all of us, and stay anyway.', 'Two faces close together in blue-green light.' ),
+		array( '/iIjbPwmW8lYuqZKYaEfCqYXT7bN.jpg 2080 1170', 'And that we look at that fact, all of us, and stay anyway.', 'Two people sit close together in a cave below a beam of light.' ),
 	),
 	// The Fantastic Four: First Steps (2025)
 	33172 => array(
@@ -831,8 +831,8 @@ return array(
 	),
 	// Spider-Man (2002)
 	100060 => array(
-		array( '/dMlOmdBX8viNMxurIUzixUUYeGt.jpg 2782 1565', 'webs misfiring, walls climbed badly, the cafeteria tray caught in one impossible sweep.', 'Peter holds a lunch tray beside Mary Jane. Both look surprised.' ),
-		array( '/o2Rl8UbUCfhcYKIlZPOQQnaCYs.jpg 3840 2160', 'Willem Dafoe understood the assignment better than anyone in the production.', 'The Green Goblin in his metal mask, ready to attack.' ),
+		array( '/zp33lkXqcZWyr7iMxzt3lNDtcPv.jpg 1848 1040', 'webs misfiring, walls climbed badly, the cafeteria tray caught in one impossible sweep.', 'Peter climbs up a brick wall with his bare hands.' ),
+		array( '/tkzXFR4GO4wlxNLdEMux5isNoEp.jpg 1842 1036', 'Willem Dafoe understood the assignment better than anyone in the production.', 'The Green Goblin in his metal mask, ready to attack.' ),
 	),
 	// The Devil Wears Prada (2006)
 	100061 => array(
@@ -856,7 +856,7 @@ return array(
 	100064 => array(
 		array( '/8sbCa7ziMXY9YhfNZ2xvlBAjyR.jpg 2848 1602', 'Sit with what that choice is saying.', 'Baby Groot dances beside a music player. Red and gold lights burst behind him.' ),
 		array( '/5Y7cF1VfeIQwhquEgwMnNCvlv6o.jpg 3840 2160', 'The arrow rampage through the fleet is a thrill, but the funeral is the payoff:', 'Four of the Guardians look at colored lights in the sky.' ),
-		array( '/z5r5GDjq8AuP7P1id4m1RKOgdJR.jpg 3840 2160', 'The Sovereign subplot is filler with a gold paint job:', 'The high priestess of the Sovereign sits on a gold throne.' ),
+		array( '/A1qGr9HO4osbzHrgssfhtuTubq5.jpg 2848 1602', 'The Sovereign subplot is filler with a gold paint job:', 'The Guardians stand in the golden hall of the Sovereign. Gold people watch them.' ),
 	),
 	// Iron Man 3 (2013)
 	100065 => array(
@@ -909,7 +909,7 @@ return array(
 	100073 => array(
 		array( '/pIfAp8gKBE5HJoEiiXHukMhfYAw.jpg 1280 720', 'She has his number before the eggs hit the pan.', 'Two hands hold the ticket of a breakfast order. On it stands the name Alma.' ),
 		array( '/4SaibMAGSEh5R7vYeUvbGgSDdzr.jpg 1920 1080', 'A career of volcanic men closes on the quietest tyrant he ever built', 'Reynolds Woodcock looks up beside a candle.' ),
-		array( '/haMu70hm7EeZftX50iM7o7rz8Xt.jpg 1920 1080', 'the war and the tenderness are the same climate', 'Reynolds and Alma hold hands on a hill above the sea.' ),
+		array( '/qSQPg09nzMI79HinDrBX81pVL1h.jpg 1842 1036', 'the war and the tenderness are the same climate', 'Reynolds and Alma look at each other across a dinner table. A red lamp hangs above it.' ),
 	),
 	// Lost in Translation (2003)
 	100074 => array(
@@ -943,9 +943,9 @@ return array(
 	),
 	// Collateral (2004)
 	100079 => array(
-		array( '/iESpfM2UTiGT8luh5foPvGiRvCp.jpg 2550 1434', 'The night locks the two of them in one car and makes each man the other’s verdict.', 'Max drives his taxi. Vincent sits behind him.' ),
+		array( '/M1aut5ozimjKInYJ28yOlRECj3.jpg 2840 1598', 'The night locks the two of them in one car and makes each man the other’s verdict.', 'One taxi drives on a wide, empty road at night.' ),
 		array( '/ip63Kv0caxJUqe8JUPqsS9Fo7VE.jpg 2260 1272', 'efficiency with no adrenaline in it, violence done as clerical work.', 'Vincent sits in the dark car. The lights of the city are behind him.' ),
-		array( '/qTmHiWp1CV0SMmAyf2M1ipDopuB.jpg 2260 1272', 'a guy gets on the subway and dies, think anybody will notice?', 'One man stands in the open door of an empty train.' ),
+		array( '/qTmHiWp1CV0SMmAyf2M1ipDopuB.jpg 2260 1272', 'a guy gets on the subway and dies, think anybody will notice?', 'Two people stand in the open door of a train at night.' ),
 	),
 	// Spider-Man: Homecoming (2017)
 	100080 => array(
@@ -1012,7 +1012,7 @@ return array(
 	),
 	// Guardians of the Galaxy (2014)
 	100091 => array(
-		array( '/zJMEtMRlWCjPvump8TPU8II3Mxy.jpg 2560 1440', 'The Awesome Mix is the smartest structural idea in the picture, and the least cynical one.', 'Quill lets Gamora listen to his music. The sky behind them is purple.' ),
+		array( '/rK8japlEgmViIWMXhoo7Z2ZGUMy.jpg 1422 800', 'The Awesome Mix is the smartest structural idea in the picture, and the least cynical one.', 'Quill sits alone in his ship and looks at a small device in his hands.' ),
 		array( '/bL8wBfxMDzrUdw5dF6RcCGkxzZ8.jpg 3840 2160', 'The deepest work in the film comes out of a computer-generated raccoon.', 'Rocket sits at a table between Gamora and Quill.' ),
 		array( '/s1xlFtjtmNgojWUT6U3Hktv1RfX.jpg 2832 1593', 'And when the payoff comes, it is not the explosion.', 'Quill throws himself at Ronan in purple light.' ),
 	),
@@ -1043,7 +1043,7 @@ return array(
 	// A Quiet Place (2018)
 	100096 => array(
 		array( '/p8W6CwtCwDO1Rtr6a0XrgFWUtJl.jpg 1280 720', 'leaf rustle, wood creak, breath.', 'Evelyn lies in a bathtub and listens.' ),
-		array( '/cZqvEbfCCAcon2P639R93M8zi0o.jpg 2450 1379', 'The moment the whole thing stands on is not a set piece.', 'Lee and his son stand face to face in the dark.' ),
+		array( '/wpB9YQivH6VayJdQV3SVkBDSwwz.jpg 1280 720', 'Survival is still counted out in heartbeats and held breath', 'Evelyn cries without a sound in the bathtub.' ),
 	),
 	// The Life Aquatic (2004)
 	100097 => array(
@@ -1202,13 +1202,12 @@ return array(
 	// Eternals (2021)
 	100125 => array(
 		array( '/yRaeXVLLYmb2ersDDgkzvjxEmph.jpg 1424 801', 'Every few minutes, Eternals stops to watch the sun go down.', 'Two people talk above the sea at sunset.' ),
-		array( '/7tzGLvgqOW0RlwmLt9UJBuSjgZ0.jpg 3840 2160', 'conceptually enormous, visually staggering, emotionally unattended.', 'A head and a hand of stone, as large as mountains, rise out of the clouds.' ),
+		array( '/tRpknleIHsE6sfT5pUskyRpV7u1.jpg 1480 832', 'conceptually enormous, visually staggering, emotionally unattended.', 'A red giant of stone and fire with six glowing eyes, dark against the stars.' ),
 	),
 	// Men (2022)
 	100126 => array(
 		array( '/7wYSKhpSOJVzXcJ1SsHzdihPeG1.jpg 2000 1125', 'Every one of them has the same face.', 'Two eyes look through a narrow opening in a dark door.' ),
-		array( '/9WFTZ0wtBu9tRSBjusHP3fPDyQJ.jpg 3840 2160', 'A crop that comes back.', 'Harper stands under a tree at night. Red apples fall around her.' ),
-		array( '/g5Gm6mBSgAbqSEuenzxmaTelvoX.jpg 3840 2160', 'Harper has outlasted them.', 'Harper in a red dress looks back at night. Lights burn behind her.' ),
+		array( '/kYQEzN5ABntXlEiSl4U2zMLLPlX.jpg 3840 2160', 'Harper has outlasted them.', 'Harper holds a knife at arm’s length in a kitchen. The wall behind her is red.' ),
 	),
 	// The Order (2024)
 	100128 => array(
@@ -1334,7 +1333,7 @@ return array(
 	// Ant-Man and the Wasp: Quantumania (2023)
 	100157 => array(
 		array( '/v4hrTmFk5DKXsCjKY79wtY7aLR0.jpg 2283 1284', 'Scott Lang is happy when this movie starts.', 'Scott Lang in his suit laughs with a man in a shirt and tie.' ),
-		array( '/p9jmVtmm29dCHDHBFrOR6WNNaeO.jpg 3840 2160', 'The Quantum Realm hands him nothing to push against.', 'Two tiny figures float in an endless purple space.' ),
+		array( '/1DDEFrNYz6JSIyJB8voZnkHGnO5.jpg 3840 2160', 'The Quantum Realm hands him nothing to push against.', 'One tiny person walks with a light below huge dark green whirls.' ),
 		array( '/xBWpJw4If1LGkGUdtqlZWdpVc71.jpg 3840 2160', 'Then there is Jonathan Majors, who walks off with the film in his coat pocket.', 'Kang screams. Blue beams of light leave both of his hands.' ),
 	),
 	// Argylle (2024)
@@ -1410,12 +1409,12 @@ return array(
 	// Inside Out 2 (2024)
 	100178 => array(
 		array( '/lDrKLfOzfaPstvL7JfHc5dpaKgE.jpg 1902 1070', 'Anxiety runs her on forecasting.', 'Anxiety pulls the levers of the console. The other emotions look on.' ),
-		array( '/d2FdCz5Rqd9cDCfvXmoRNYsQw3t.jpg 3840 2160', 'A workplace where the worrier no longer works alone.', 'Joy throws both arms up beside Anxiety.' ),
+		array( '/3SPppxKWBOocX9riE7nmteMh1lI.jpg 1429 804', 'A workplace where the worrier no longer works alone.', 'Envy and Anxiety sit side by side at the console.' ),
 	),
 	// Guardians of the Galaxy Vol. 3 (2023)
 	100179 => array(
-		array( '/dWOEDNORCYQW279waIvs3Ke70FE.jpg 3840 2160', 'You invested. Now you pay.', 'The eyes of Rocket look out of complete darkness.' ),
-		array( '/eyWAvqn2tPtCFhWMgWU9jLwacEj.jpg 2160 1215', 'The gap is love.', 'The Guardians walk side by side. Fires burn behind them.' ),
+		array( '/1wMj4nKXjDKd8h8V4QwVmeD0RdF.jpg 3840 2160', 'You invested. Now you pay.', 'Rocket as a young raccoon looks out of the dark.' ),
+		array( '/cfeFqkQesnqUB7cxVhPnJjUt0EY.jpg 1920 1080', 'The gap is love.', 'The Guardians walk side by side. Fires burn behind them.' ),
 	),
 	// The Odyssey (2026)
 	100455 => array(
