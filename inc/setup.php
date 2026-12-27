@@ -1087,9 +1087,10 @@ if ( ! function_exists( 'lunara_image_sizes_for' ) ) {
             // 5.13.1: the posters below a review. They slide up to 899px, then five share the width.
             'related-grid'         => '(max-width: 460px) max(148px, 41vw), (max-width: 899px) 190px, 18vw',
             // 5.20.1: the cards of the list of reviews, those of one director, and the review that leads both, measured at 30 widths. A phone shows a small poster beside the words.
+            // The top poster of a phone is 118px wide. It says 114: a screen with 3 dots then takes the copy of 342 pixels, half the weight of the next one.
             'review-list'          => '(max-width: 820px) 104px, (max-width: 1240px) 27.5vw, 336px',
             'review-director'      => '(max-width: 820px) 104px, (max-width: 1410px) 29vw, 411px',
-            'review-feature'       => '(max-width: 520px) 118px, (max-width: 820px) 25vw, (max-width: 1180px) 308px, (max-width: 1410px) 26vw, 368px',
+            'review-feature'       => '(max-width: 520px) 114px, (max-width: 820px) 25vw, (max-width: 1180px) 308px, (max-width: 1410px) 26vw, 368px',
             'front-desk-companion' => '(max-width: 820px) calc(100vw - 64px), (max-width: 1100px) 440px, (max-width: 1280px) 340px, 420px',
             // 5.17.1: a 16:9 picture that covers its frame: 100vw by min(75vw, 42svh) to 820px, 76vw by two thirds of the screen above.
             'front-desk-lead'      => '(max-width: 820px) max(100vw, min(134vw, 75vh)), max(76vw, min(118vh, 100vw))',
