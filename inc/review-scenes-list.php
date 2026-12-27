@@ -159,7 +159,7 @@ return array(
 	),
 	// Oppenheimer (2023)
 	29935 => array(
-		array( '/8ohejkcQkNgkJgLn71Ws6Kd35g0.jpg 3840 2160', 'Your body flinches a full beat before your mind understands what it is looking at.', 'Oppenheimer wears dark glasses and looks through a round window into white light.' ),
+		array( '/ufo8aj4MykjciGZtxitvGOcGROC.jpg 3840 2160', 'Your body flinches a full beat before your mind understands what it is looking at.', 'Fire light burns on the dark glasses of a man at a round window.' ),
 		array( '/b4Hrl3hQHLoZUxyCS9pz7w2nmpE.jpg 1761 991', 'The stamping swells into something deafening and arrhythmic.', 'The face of Oppenheimer in front of a blurred crowd.' ),
 		array( '/cg4dcK2WO7Ap59i0PerPizEscx9.jpg 3840 2160', 'Cillian Murphy carries all of this in the eyes, and what they do is precise:', 'The face of Oppenheimer in golden light.' ),
 	),
@@ -279,7 +279,7 @@ return array(
 	// Materialists (2025)
 	30277 => array(
 		array( '/2KgDsTxXdobnZsdqbYXN2Z4ua6t.jpg 3684 2072', 'Harry is not a villain.', 'Harry sits at a wedding table in a black suit and smiles.' ),
-		array( '/6AO2A07Pkkhuek5URXU3d2wQa0R.jpg 3684 2072', 'The best thing Evans does is deny John any nobility.', 'John and Lucy sit on a park bench and talk.' ),
+		array( '/sNuDhXgsNqZMhofcBj5SaedwxnI.jpg 3684 2072', 'The best thing Evans does is deny John any nobility.', 'John looks at himself in the mirror of a small bathroom.' ),
 		array( '/wSa6BKBTUJbxKd961xVOcpK5nlO.jpg 3684 2072', 'She knows the math.', 'Lucy and a man stand face to face below long strings of lights.' ),
 	),
 	// Mission: Impossible: The Final Reckoning (2025)
@@ -890,7 +890,7 @@ return array(
 	// Parasite (2019)
 	100070 => array(
 		array( '/4kGkU6feaU8L46c7AtiCl2KIgga.jpg 1422 800', 'The Kims are gifted, funny, and genuinely fraudulent.', 'Ki-jung raises a hand and talks to her brother beside a gray wall.' ),
-		array( '/cM0pnzCF6T7u1AAEYgyCG6Sua6k.jpg 2732 1537', 'The Kim apartment gets one window at ankle height, positioned to catch a urinating drunk.', 'A face behind the low window of a basement apartment.' ),
+		array( '/xFujHpFNaB6PvLq6qwzrFRaLiL8.jpg 1920 1080', 'The Kim apartment gets one window at ankle height, positioned to catch a urinating drunk.', 'The low window of a dark basement room at night. White flakes fall on the street outside.' ),
 		array( '/x6skktR5OS99lAX4JhmjCQYq490.jpg 1920 1080', 'The parasite of the title was never one family or the other.', 'The Kims eat and drink at the large table of the rich family.' ),
 	),
 	// Darkman (1990)

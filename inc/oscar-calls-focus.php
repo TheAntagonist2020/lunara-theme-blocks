@@ -551,7 +551,6 @@ return array(
 	'mIVSxKjQn1VwmQUE3nfaXZNygK3'                       => array( .61, .37 ), // One-Eyed Jacks.
 	'3YKfcvPBWRnWSIbXW4zc6aJVZVd'                       => array( .36, .42 ), // Only When I Laugh.
 	'guIsSE8mM01LaUmEN4jNOTdpdyB'                       => array( .62, .22 ), // Onward.
-	'zpkUscxB4Is9HMbrSkCoWHRIGOw'                       => array( .66, .3 ),  // Oppenheimer.
 	'm35NWfFwiQnrCISd0keai5C7gMz'                       => array( .7, .28 ),  // Orphan.
 	'tLi69uEa6d6ugC0O8JR68NnXscg'                       => array( .62, .3 ),  // Our Uniform.
 	'4ChQhYxjwTL9oDDRUds35DXt0DF'                       => array( .62, .48 ), // The Outlaw Josey Wales.
@@ -783,7 +782,7 @@ return array(
 	'19eDUOnJMDgfTEIRe7WDjCnKBJa'                       => array( .85, .49 ), // 127 Hours.
 	'cqa3sa4c4jevgnEJwq3CMF8UfTG'                       => array( .5, .5 ),   // 1917.
 	'wUop1B76njSptV0B0s8YUFRRG5I'                       => array( .35, .35 ), // 20 Feet from Stardom.
-	'spoZUN4X1KiOc5S0plOyGAXLNtb'                       => array( .52, .44 ), // 2001: A Space Odyssey.
+	'j6TbbxhVLSdJ5kCeqqbaqIDDw53'                       => array( .5, .45 ),  // 2001: A Space Odyssey.
 	'35lt5JvaDJBWoUPaAr3KqnAuNuQ'                       => array( .68, .5 ),  // 28 Days Later.
 	'1CYIvjmkhVYJblOYPucgfF9EXQQ'                       => array( .46, .43 ), // 7 Faces of Dr. Lao.
 	'ffVwc24TPfH1cBHepU5vnzXuOjQ'                       => array( .72, .5 ),  // 8 Mile.
@@ -870,6 +869,7 @@ return array(
 	'iKKPm6CZ7FerMCCCHNbY6qcdczj'                       => array( .5, .4 ),   // Balance.
 	'lpEzfKUSL8ywXkva1VQLpmJ2ZYs'                       => array( .65, .47 ), // Ball of Fire.
 	'hp7DLCm30HxpYtC9LKHnZ52iQZm'                       => array( .5, .4 ),   // Barry Lyndon.
+	'1JTrAHnuUJfaksP5jzg3bV8Q1Hc'                       => array( .58, .38 ), // Barton Fink.
 	'qMsbXoFEzqsCZxA8i4szTPLw64d'                       => array( .36, .32 ), // Batman.
 	'9vOR6AosYwTkF1HXsSKVstV8Trk'                       => array( .5, .6 ),   // Batman Forever.
 	'k2dlZPa0YbAWUdpAkphVV73iAOL'                       => array( .4, .35 ),  // The Battle of Midway.
@@ -1243,6 +1243,7 @@ return array(
 	'zKfvmx7xd5558mt2ctUaugqHN0m'                       => array( .78, .48 ), // Ida.
 	'tfhKc6tMxBVZuiipbXWUYdXyMYj'                       => array( .5, .4 ),   // If Anything Happens I Love You.
 	'fzlzKzxLEAkWoxfmN7qC2rjgMdz'                       => array( .45, .43 ), // If Beale Street Could Talk.
+	'4cgHDGyLbJlOgHsxG2MdzAhf9qR'                       => array( .53, .5 ),  // If I Had Legs I’d Kick You.
 	'iDPSnb0vTwKiCewLazQ33IVXjNz'                       => array( .3, .28 ),  // In & Out.
 	'oFIiQET9qGGFDwtxZlI1cgM2CTt'                       => array( .47, .35 ), // In a Better World.
 	'50dwvi4hwkRPzgGNy3VWrE1ABYp'                       => array( .72, .58 ), // In Cold Blood.
@@ -1499,6 +1500,7 @@ return array(
 	'pyGQclfMN3PYyElmP7cLVDPsLhX'                       => array( .6, .29 ),  // One Way Passage.
 	'vC0VShbsrtFck9V9gVAWDxS8gxd'                       => array( .59, .23 ), // The Only Girl in the Orchestra.
 	'3zLW4lLwc7hxuumSM7mqeoCJU4V'                       => array( .3, .4 ),   // Operation Thunderbolt.
+	'q0LFZj8RdNibhCmbl8eYJvAq0la'                       => array( .58, .5 ),  // Oppenheimer.
 	'x678jF9g7mfcD1cDxIUl16aPP1q'                       => array( .76, .41 ), // Ordinary People.
 	'tlGcn3Rxo9CcDGj0scSWXU2A1M6'                       => array( .45, .3 ),  // Our Very Own.
 	'96SHD3KeyaX81xguZsTJoJbETpy'                       => array( .67, .35 ), // Out of Africa.
@@ -1532,6 +1534,7 @@ return array(
 	'sHwJa7RhGW4cf3TgZaXRVGh0cvu'                       => array( .5, .4 ),   // Planet of the Apes.
 	'5hRvPi8z7XaGQJi1OZ3QKyJiAaA'                       => array( .75, .31 ), // Platoon.
 	'9ju37PNksljWrkB6P5Pn2ZqjBo1'                       => array( .35, .5 ),  // Plymouth Adventure.
+	'zBhbjPHVMoV8NEeFdyuC35EeEhp'                       => array( .5, .35 ),  // Poor Things.
 	'1yPFTB3pktkb4TtxABYCIUvNyQC'                       => array( .5, .46 ),  // Portrait of Jennie.
 	'a2Ic6c0nSDmqKnzDHQihJhTvzFF'                       => array( .32, .45 ), // The Poseidon Adventure.
 	'A1UfpBEwqK7sYZZlVURBhf3UpfW'                       => array( .32, .58 ), // The Postman (Il Postino).
@@ -1554,6 +1557,7 @@ return array(
 	'qi7u6jDE0YvRq5AQFZtmgfWxGkr'                       => array( .63, .32 ), // Quills.
 	'gGkuHqGw1Rg0rvwgUw3A4gGezye'                       => array( .53, .44 ), // Quiz Show.
 	'qa9NXCHWZTI8yltJSyRUC5gHTnk'                       => array( .44, .44 ), // Quo Vadis.
+	'c2Djjh9e64jxLIFFykv1eDT4d4e'                       => array( .48, .4 ),  // Quo Vadis, Aida?.
 	'92EB2w8nrt70xZsXkGZC5M3v9NJ'                       => array( .63, .29 ), // Rachel, Rachel.
 	'e75x7GDeIFKdo9GVImnnYCRyCYo'                       => array( .4, .35 ),  // Raffles.
 	'kZKytC3Em4BgtPzgVXnh81Cxtbk'                       => array( .48, .4 ),  // Raging Bull.

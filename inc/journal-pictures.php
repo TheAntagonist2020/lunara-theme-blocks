@@ -42,7 +42,7 @@ return array(
 	32314 => array( '/ceRlNhwGDb15vIjRVtthbWnTy2h.jpg', 2703, 1520, 'Mother Mary', 'film', array( .57, .25 ) ), // Anne Hathaway Saying “This Is Really Bad” Is the Most Interesting Thing About Mother Mary
 	32313 => array( '/xwfRSdkDe4R1dxGFVnV5F0dco9B.jpg', 1849, 1040, 'A Different Man', 'film', array( .56, .42 ) ), // Sebastian Stan Is Having the Best Week in Cannes
 	32303 => array( '/wHbZr627WHFPMpfskRwX6NBgjxv.jpg', 2900, 1631, 'Shrek 5', 'film', array( .37, .4 ) ), // Lunara Film Journal — May 24, 2026
-	32300 => array( '/lDrlJzuLdg2bKcvek4ZpmN3Lo47.jpg', 3588, 2020, 'Dune: Part Two', 'film', array( .42, .35 ) ), // The Midnight Library Is Cannes Market Catnip, and Everyone Knows It
+	32300 => array( '/pYgj8e2Y6RufnSyOA6OnzmxFXxZ.jpg', 1706, 960, 'Midsommar', 'film', array( .5, .5 ) ), // The Midnight Library Is Cannes Market Catnip, and Everyone Knows It
 	32299 => array( '/40CATdVXthW3rHFM8JkoCz7uh88.jpg', 1564, 879, 'All of a Sudden', 'film', array( .39, .55 ) ), // Cannes Jury Ices American Films, and the Oscar Tea Leaves Get Harder to Read
 	32298 => array( '/vlbTPrt664RAIeMYtgnqCYQPfgR.jpg', 3840, 2160, 'Dream Scenario', 'film', array( .37, .4 ) ), // Nicolas Cage and the Directors Who Never Call Back
 	32293 => array( '/oZp8CLwvRXgBAYGhn8P0pKOD4Ho.jpg', 3840, 2160, 'Force Majeure', 'film', array( .55, .5 ) ), // Östlund Is Still Shooting and That Should Worry Everyone
@@ -278,7 +278,7 @@ return array(
 	29556 => array( '/ozVCpUo1e4D0HB042sWbJ0b3hnV.jpg', 2080, 1170, 'Manhattan', 'film', array( .66, .28 ) ), // Allen’s Madrid Film Goes Quiet
 	29555 => array( '/r4qvNC8l7DZdyXvvEdvDObVUhGl.jpg', 1920, 1080, 'Mad Max: Fury Road', 'film', array( .42, .45 ) ), // Theron Misreads the Room
 	29554 => array( '/1NASQR44h6Q9DIk5y6hBuWaZxrN.jpg', 3840, 2160, 'Nope', 'film', array( .44, .37 ) ), // Peele’s Stall Is Becoming the Story
-	29553 => array( '/IYUD7rAIXzBM91TT3Z5fILUS7n.jpg', 1927, 1080, 'The Batman', 'film', array( .42, .45 ) ), // Reeves Finally Lands His Dent
+	29553 => array( '/lIlYN2kwYCykgT2cbZOGlLwm64G.jpg', 2858, 1608, 'The Batman', 'film', array( .46, .4 ) ), // Reeves Finally Lands His Dent
 	29552 => array( '/of63w9sIa27mV83TfglafvAWp0W.jpg', 1920, 1080, 'The Running Man', 'film', array( .48, .28 ) ), // Powell Needs a Hit, Not a Nostalgia Play
 	29540 => array( '/mP5txCEUI50lrMPtMmb4MTPGmtl.jpg', 3200, 1800, 'Red Rocket', 'film', array( .55, .45 ) ), // Baker Finally Gets Paid
 	29539 => array( '/98Gou2hyrtbhQv6I7R6MnMxIQzH.jpg', 3840, 2160, 'The Savant', 'film', array( .52, .36 ) ), // Apple Finally Moves the Series It Didn’t Want to Explain
