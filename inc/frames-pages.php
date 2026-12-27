@@ -388,6 +388,9 @@ function lunara_render_frames_archive( $title ) {
 	$stills  = array_values( array_filter( $entries, static function ( $entry ) { return '' !== $entry['still']; } ) );
 	$strips  = count( $stills ) > 3;
 	$pages   = (int) ( $GLOBALS['wp_query']->max_num_pages ?? 1 );
+	if ( $strips ) {
+		lunara_frames_scripts( array( 'frames', 'years' ) );
+	}
 
 	ob_start();
 	?>
@@ -533,14 +536,13 @@ function lunara_frames_scripts( $names ) {
 	}
 }
 
-/** The scripts of a page. The search asks for its own ones when it prints. */
+/** The scripts of a page. A search and an archive ask for theirs when they print. */
 function lunara_frames_assets() {
 	$scripts = array(
-		'byline'  => is_paged() ? array() : array( 'frames', 'frames-wall', 'byline' ),
-		'years'   => array( 'frames', 'frames-wall', 'years' ),
-		'archive' => array( 'frames', 'years' ),
-		'facts'   => array( 'frames', 'facts' ),
-		'day'     => array( 'frames', 'facts' ),
+		'byline' => is_paged() ? array() : array( 'frames', 'frames-wall', 'byline' ),
+		'years'  => array( 'frames', 'frames-wall', 'years' ),
+		'facts'  => array( 'frames', 'facts' ),
+		'day'    => array( 'frames', 'facts' ),
 	);
 	lunara_frames_scripts( $scripts[ lunara_frames_page() ] ?? array() );
 }
