@@ -7,17 +7,6 @@ const http = require('node:http');
 const path = require('node:path');
 
 const site = 'https://lunarafilm.com';
-// Temporary: the scenes of 2 reviews in the live pages, with the files of this branch.
-const theme = path.resolve(__dirname, '../..');
-const drawn = JSON.parse(fs.readFileSync(path.join(theme, 'look/reviews.json'), 'utf8'));
-const swap = (page, { top, scenes }) => {
-    const start = page.indexOf('>', page.indexOf('id="lunara-review-text"')) + 1, end = page.indexOf('<aside class="lunara-review-single-rail', start);
-    if (start < 1 || end < 0) throw new Error('This page has another frame.');
-    const parts = page.slice(start, end).split(/(?<=<\/p>)(?!\s*<\/)/i);
-    for (const [place, html] of scenes) parts[place] = html + (parts[place] || '');
-    return (page.slice(0, start) + parts.join('') + page.slice(end)).replace(/<script type="speculationrules">[\s\S]*?<\/script>/g, '')
-        .replace(/(<div class="lunara-review-single-cinematic-hero">[\s\S]*?)<img [^>]*>/, (all, before) => before + top);
-};
 const types = { css: 'text/css', js: 'text/javascript', svg: 'image/svg+xml', png: 'image/png', webp: 'image/webp', woff2: 'font/woff2' };
 
 /** Runs in the page. It asks for small scripts, and sends back what they return. */
@@ -102,17 +91,11 @@ function preview(plugin, port = 8080) {
                     response.end(fs.readFileSync(file));
                     return;
                 }
-                const ours = decodeURIComponent(url.pathname).match(/\/themes\/[^/]+\/(assets\/.+|style\.css)$/), mine = ours && path.join(theme, ours[1]);
-                if (mine && mine.startsWith(theme + path.sep) && fs.existsSync(mine)) {
-                    send(response, { status: 200, type: types[mine.split('.').pop()] || 'application/octet-stream', body: fs.readFileSync(mine) });
-                    return;
-                }
                 if (request.method !== 'GET') { response.writeHead(405).end(); return; }
                 if (files.has(url.href)) { send(response, files.get(url.href)); return; }
                 const answer = await fetch(url, { headers: { accept: request.headers.accept || '*/*', 'user-agent': 'Lunara branch preview' }, signal: AbortSignal.timeout(60000) });
                 const type = answer.headers.get('content-type') || 'application/octet-stream';
                 let body = Buffer.from(await answer.arrayBuffer());
-                if (/html/.test(type) && drawn[url.pathname]) body = swap(body.toString('utf8'), drawn[url.pathname]);
                 if (/html|css|javascript|json/.test(type)) body = body.toString('utf8').replaceAll(site, here).replaceAll(site.replaceAll('/', '\\/'), here.replaceAll('/', '\\/'));
                 if (/html/.test(type)) body = body.replace(/<head[^>]*>/, tag => `${tag}<script>(${listen})()</script>`);
                 const page = { status: answer.status, type, body };
