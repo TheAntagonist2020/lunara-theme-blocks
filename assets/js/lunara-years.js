@@ -37,7 +37,7 @@
             Object.entries({ role: 'slider', 'aria-label': 'Films of this page', 'aria-valuemin': 1 }).forEach(([key, value]) => paper.setAttribute(key, value));
             box.append(paper);
             this.listen();
-            context.observe(new ResizeObserver(() => this.size())).observe(box);
+            F.sized(box, () => this.size(), context);
             context.observe(new IntersectionObserver(all => { const back = this.seen === false; this.seen = all[all.length - 1].isIntersecting; if (this.seen && back) this.next(1800); }, { threshold: .3 })).observe(box);
             context.cleanup(() => { this.playing = false; window.clearTimeout(this.time); });
         }
@@ -396,7 +396,7 @@
                 event.preventDefault();
                 this.go(this.at + step);
             });
-            context.observe(new ResizeObserver(() => { this.wide = 0; this.paint(); })).observe(line);
+            F.sized(line, () => { this.wide = 0; this.paint(); }, context);
         }
 
         /** Each year is a tower with the colors of its films. */

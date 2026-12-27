@@ -28,6 +28,8 @@ const styles = {
     oscars: css('generated/style-oscars', 'lunara-granular-tokens', 'lunara-shell', 'lunara-oscars-portal', 'generated/guardrails-oscars', 'lunara-editorial-cinema')
 };
 // The settings of the live site, and its header: on a computer it stays, on a phone it goes with the page.
+// A bar at the side takes no room on a phone.
+const phone = '::-webkit-scrollbar{display:none}';
 const around = ':root{--lf-header-height:66px;--lf-headline-size:50px;--lf-headline-lh:1;--lf-headline-ls:0em;--lf-body-lh:1.55;--lf-ui-size:15px}.lunara-header{position:absolute;z-index:99;inset:0 0 auto;height:67px;background:#07111d}@media(min-width:1024px){.lunara-header{position:fixed}}body{margin:0}.around{padding:40px 5vw}';
 const title = address => (/year\/(\d+)/.exec(address) ? `Films from ${RegExp.$1}` : /facts\/entry-(\d+)/.exec(address) ? facts.find(fact => fact.id === Number(RegExp.$1)).title : 'A page') + ' – Lunara Film';
 
@@ -60,7 +62,7 @@ async function open(address, { width = 1440, height = 900, touch = width < 900, 
         const { class: kind, head, html, scripts } = made.pages[url.pathname + url.search] || { class: 'wp-singular', head: '', html: '<h1>Another page</h1>', scripts: [] }, oscars = kind.includes('lunara-oscars');
         return route.fulfill({
             contentType: 'text/html; charset=utf-8',
-            body: `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${title(url.pathname)}</title><style>${around}${styles[oscars ? 'oscars' : 'utility']}html{font-size:${letters}%}</style>${head}</head>
+            body: `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${title(url.pathname)}</title><style>${around}${styles[oscars ? 'oscars' : 'utility']}html{font-size:${letters}%}${touch ? phone : ''}</style>${head}</head>
                 <body class="${kind} lunara-header-takeover lunara-has-granular-tokens"><header class="lunara-header"></header><div id="main-container"><main id="main" class="site-main${oscars ? ' lunara-oscars-portal' : ''}">${oscars ? '<section class="around" style="height:500px"></section>' : ''}${html}${oscars ? '<section class="around" id="after">More</section>' : ''}</main></div><footer class="lunara-site-footer around">Lunara Film</footer>
                 ${scripts.length ? ['page-lifecycle', ...scripts].map(script => `<script>${read(`assets/js/lunara-${script}.js`)}</script>`).join('') : ''}</body></html>`
         });
@@ -87,10 +89,32 @@ const rest = page => page.evaluate(async () => {
     }
 });
 const until = (page, test, ...with_) => page.waitForFunction(test, ...with_);
-/** Go to a place of the page, and wait until the page has drawn it. */
-const go = (page, y) => page.evaluate(top => new Promise(done => { scrollTo({ top, behavior: 'instant' }); requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(done))); }), y);
+/** Go to a place of the page, and wait until its observers know what is on the screen. The clock of the page can stand still. */
+const go = (page, y) => page.evaluate(top => new Promise(done => {
+    const watch = () => new Promise(next => { new IntersectionObserver((all, own) => { own.disconnect(); next(); }).observe(document.body); });
+    scrollTo({ top, behavior: 'instant' });
+    watch().then(watch).then(done);
+}), y);
+/** Holds the clock of the page. From then on it goes on only with `runFor`. */
+const hold = async page => page.clock.pauseAt(await page.evaluate(() => Date.now()) + 100);
+/** Runs the clock of the page until a value changes. The answer: the new value, and after how many seconds it came. */
+async function change(page, value, most = 30) {
+    const old = await value();
+    for (let tenths = 1; tenths <= most * 10; tenths++) {
+        await page.clock.runFor(100);
+        const now = await value();
+        if (!isDeepStrictEqual(now, old)) return [now, tenths / 10];
+    }
+    return [old, most];
+}
+/** A finger or the mouse on a part of the page. */
+async function press(page, part, touch) {
+    await go(page, await part.evaluate(node => node.getBoundingClientRect().top + scrollY - 120));
+    const { x, y, width } = await part.boundingBox();
+    await (touch ? page.touchscreen.tap(x + width / 2, y + 40) : page.mouse.click(x + width / 2, y + 40));
+}
 const at = page => new URL(page.url()).pathname;
-const text = (page, name) => page.locator('.lunara-frames-' + name).first().innerText();
+const text = (page, name) => page.locator('.lunara-frames-' + name).first().textContent(); // Not innerText: Safari leaves out the space at the end of a line.
 const box = (page, name) => page.locator(name).first().boundingBox();
 
 const SCREENS = [[320, 568], [390, 844], [768, 1024], [844, 390], [1024, 768], [1366, 650], [1440, 900], [1920, 940], [2560, 1270], [3840, 1990]];
@@ -99,7 +123,7 @@ const some = sizes => engine.name() === 'webkit' ? sizes.filter(([width]) => [32
 /** Do some work for each member of a list, 3 at a time. */
 async function each(list, act) {
     const left = [...list];
-    await Promise.all([1, 2, 3].map(async () => { while (left.length) { const one = left.shift(); await act(...one).catch(error => faults.push(`${one.join(' ')}: ${error.message}`)); } }));
+    await Promise.all([1, 2, 3].map(async () => { while (left.length) { const one = left.shift(); await act(...one).catch(error => faults.push(`${one.filter(part => typeof part !== 'object').join(' ')}: ${error.message.split('\n')[0]} It comes from ${(error.stack.match(/runtime\.js:\d+/g) || []).join(', ')}`)); } }));
 }
 
 /** A picture of the screen, for a function that runs in the page: `read(x, y)` is the color of a point. */
@@ -245,15 +269,14 @@ const parts = {
     /* The light goes from film to film by itself, until a reader stops it or has the mouse on the city. */
     async tour() {
         const { page, done } = await open('/author/dana/', { calm: false, time: new Date('2026-12-27T18:00:00Z') }), button = page.locator('.lunara-frames-tour'), paper = await box(page, '.lunara-frames-city-paper');
-        const [first, second, third, fourth] = [101, 102, 103, 104].map(id => film('id', id).film), now = async () => (await lit(page))[0], wait = ms => page.clock.runFor(ms);
-        same([await now(), await button.getAttribute('aria-label')], [first, 'Stop the tour'], 'The tour starts with the film of the server');
-        await wait(4000);
-        same(await now(), first, 'It stays for 5 seconds');
-        await wait(1500);
-        same(await now(), second, 'Then the next one has the light');
+        const names = [101, 102, 103, 104].map(id => film('id', id).film), now = async () => (await lit(page))[0], wait = ms => page.clock.runFor(ms);
+        await hold(page);
+        const first = await now();
+        same([names.includes(first), await button.getAttribute('aria-label')], [true, 'Stop the tour'], 'The tour starts by itself');
+        const [second] = await change(page, now), [third, time] = await change(page, now), fourth = names[(names.indexOf(third) + 1) % names.length];
+        same([second, third], [1, 2].map(step => names[(names.indexOf(first) + step) % names.length]), 'One film after the other has the light');
+        yes(time > 4 && time < 6, `Each one has it for ${time} seconds`);
         yes(await page.locator('.lunara-frames-city-hint').count(), 'A line says what the windows are');
-        await wait(4700);
-        same(await now(), third, 'And the next one');
         await button.click();
         await wait(15000);
         same([await now(), await button.getAttribute('aria-label'), await button.getAttribute('aria-pressed')], [third, 'Start the tour', 'false'], 'The button stops it');
@@ -279,7 +302,7 @@ const parts = {
 
         const calm = await open('/author/dana/', { time: new Date('2026-12-27T18:00:00Z') });
         await calm.page.clock.runFor(30000);
-        same([(await lit(calm.page))[0], await calm.page.locator('.lunara-frames-tour').getAttribute('aria-pressed')], [first, 'false'], 'With less motion nothing moves by itself');
+        same([(await lit(calm.page))[0], await calm.page.locator('.lunara-frames-tour').getAttribute('aria-pressed')], [names[0], 'false'], 'With less motion nothing moves by itself, and the film of the server has the light');
         await calm.done();
     },
 
@@ -517,9 +540,11 @@ const parts = {
         }
 
         // By itself the next strip opens, until a reader stops it.
-        const { page, done } = await open('/review-year/2025/', { calm: false, time: new Date('2026-12-27T18:00:00Z') }), now = () => page.locator('.lunara-frames-strips canvas').getAttribute('aria-valuenow').then(Number), button = page.locator('.lunara-frames-tour'), start = await now();
-        await page.clock.runFor(3200);
-        yes(await now() === start % 12 + 1, 'The next strip opens by itself');
+        const { page, done } = await open('/review-year/2025/', { calm: false, time: new Date('2026-12-27T18:00:00Z') }), now = () => page.locator('.lunara-frames-strips canvas').getAttribute('aria-valuenow').then(Number), button = page.locator('.lunara-frames-tour');
+        await hold(page);
+        const start = await now(), [second] = await change(page, now), [third, time] = await change(page, now);
+        same([second, third], [start % 12 + 1, (start + 1) % 12 + 1], 'One strip after the other opens by itself');
+        yes(time > 2 && time < 3.2, `Each one stays open for ${time} seconds`);
         await button.click();
         const stopped = await now();
         await page.clock.runFor(12000);
@@ -588,8 +613,7 @@ const parts = {
             for (const [n, fact] of facts.entries()) {
                 const card = page.locator(`[data-fact="${fact.id}"]`).last();
                 if (n % 3 || !await card.count()) continue;
-                await card.scrollIntoViewIfNeeded();
-                await card.click();
+                await press(page, card, width < 900);
                 await until(page, () => scrollY < 2);
                 await is(n, `the picture of ${fact.id}`);
             }

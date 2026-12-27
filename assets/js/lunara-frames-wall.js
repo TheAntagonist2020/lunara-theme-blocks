@@ -200,7 +200,7 @@
             this.tiles = new Map();
             this.ribbon = new F.Ribbon(page, this);
             context.on(window, 'scroll', () => this.scrolled(), { passive: true });
-            context.observe(new ResizeObserver(() => { if (this.chapters && !F.isOpen() && box.clientWidth && box.clientWidth !== this.wide) this.build(); })).observe(box);
+            F.sized(box, () => { if (this.chapters && !F.isOpen() && box.clientWidth && box.clientWidth !== this.wide) this.build(); }, context);
         }
 
         /** @param {Object[]} chapters Each has `films`, and it can have `name`, `score`, `size` (4 is the largest) and `ground`. */

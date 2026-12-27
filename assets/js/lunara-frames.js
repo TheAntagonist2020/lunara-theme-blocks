@@ -82,6 +82,11 @@
     F.glide = (part, frames, ms, delay = 0, curve = 'cubic-bezier(.22,.8,.24,1)') => part.animate(frames, { duration: quiet.matches ? 0 : ms, delay: quiet.matches ? 0 : delay, easing: curve, fill: 'both' }).finished.catch(() => {});
     F.rest = ms => new Promise(done => window.setTimeout(done, ms));
     F.release = part => part.getAnimations().forEach(move => move.cancel());
+    /** Calls `act` with the next frame after a part got its size, and after each other size. At once, that work can change a size again, and Safari warns. */
+    F.sized = (part, act, context) => {
+        let id = 0;
+        context.observe(new ResizeObserver(() => { window.cancelAnimationFrame(id); id = window.requestAnimationFrame(act); })).observe(part);
+    };
 
     /* ---- Pictures ---- */
 
@@ -359,7 +364,7 @@
                 event.stopPropagation();
                 on((Number(box.getAttribute('aria-valuenow')) - 1 + step + n) % n, true);
             });
-            context.observe(new ResizeObserver(() => { this.wide = 0; this.draw(); })).observe(box);
+            F.sized(box, () => { this.wide = 0; this.draw(); }, context);
         }
 
         set(list) {

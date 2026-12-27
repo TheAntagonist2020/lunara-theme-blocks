@@ -86,7 +86,7 @@
             this.listen();
             F.small.ready.then(() => this.touch(), () => {});
             F.onfine = () => this.touch();
-            context.observe(new ResizeObserver(() => this.size())).observe(box);
+            F.sized(box, () => this.size(), context);
             context.observe(new IntersectionObserver(all => { const back = this.seen === false; this.seen = all[all.length - 1].isIntersecting; if (this.seen && back) this.next(1200); }, { threshold: .25 })).observe(this.paper);
             context.cleanup(() => { this.playing = false; window.clearTimeout(this.time); F.onfine = null; });
         }

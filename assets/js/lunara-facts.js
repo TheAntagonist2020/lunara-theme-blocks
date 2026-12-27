@@ -56,7 +56,7 @@
             let size = parseFloat(window.getComputedStyle(text).fontSize);
             while (size > 20 && words.scrollHeight > words.clientHeight + 1) text.style.fontSize = (size *= .95).toFixed(2) + 'px';
         };
-        context.observe(new ResizeObserver(fit)).observe(words);
+        F.sized(words, fit, context);
         if (document.fonts) document.fonts.ready.then(fit);
 
         let note = 0;
