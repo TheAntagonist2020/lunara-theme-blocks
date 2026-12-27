@@ -341,17 +341,21 @@ same( array( find( $page, part( 'pages' ) . '//a' ), count( find( $page, '//p[.=
 // 10. The tiles.
 $rows = static function ( int $count ) {
 	$tiles = lunara_frames_tiles( array_fill( 0, $count, array( 'still' => '', 'k' => '000000', 'score' => 0, 'url' => '/', 'film' => 'A', 'take' => 'B' ) ) );
-	$sizes = array_map( static fn( $class ) => (int) substr( $class, -1 ), find( $tiles, '//li/@class' ) );
-	$full  = array();
-	while ( $sizes ) {
-		$full[] = $sizes[0];
-		if ( array( $sizes[0] ) !== array_values( array_unique( array_splice( $sizes, 0, $sizes[0] ) ) ) ) {
+	$names = find( $tiles, '//li/@class' );
+	$full  = 0;
+	while ( $names ) {
+		$size               = (int) preg_replace( '/^.* is-(\d).*$/', '$1', $names[0] );
+		$want               = array_fill( 0, $size, "lunara-frames-item is-{$size}" );
+		$want[0]           .= ' is-first';
+		$want[ $size - 1 ] .= ' is-last';
+		if ( array_splice( $names, 0, $size ) !== $want ) {
 			return 'a gap';
 		}
+		$full += $size;
 	}
-	return array_sum( $full );
+	return $full;
 };
-same( array_map( $rows, range( 1, 24 ) ), range( 1, 24 ), 'No row of films has a gap' );
+same( array_map( $rows, range( 1, 24 ) ), range( 1, 24 ), 'No row of films has a gap, and each one knows its first and its last film' );
 same( lunara_frames_tiles( array() ), '', 'No films, no list' );
 
 // 11. A year.

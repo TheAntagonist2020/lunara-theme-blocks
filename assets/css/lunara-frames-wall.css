@@ -233,8 +233,7 @@
 	list-style: none;
 }
 
-.lunara-frames-item:nth-child(odd):last-child,
-.lunara-frames-item:nth-child(even):last-child:nth-last-child(odd):not(:nth-child(2n)) {
+.lunara-frames-item:nth-child(odd):last-child {
 	grid-column: 1 / -1;
 }
 
@@ -270,7 +269,17 @@
 .lunara-frames-item-words {
 	display: block;
 	flex: 1;
-	padding: 12px max(14px, var(--right, 0px)) 24px max(14px, var(--left, 0px));
+	padding: 12px 14px 24px;
+}
+
+@media (max-width: 999px) { /* The words at a side of the screen keep the side space of the page. */
+	.lunara-frames-item:nth-child(odd) .lunara-frames-item-words {
+		padding-left: var(--side);
+	}
+
+	.lunara-frames-item:is(:nth-child(even), :last-child) .lunara-frames-item-words {
+		padding-right: var(--side);
+	}
 }
 
 .lunara-frames-item-words .lunara-frames-stars {
@@ -806,8 +815,12 @@ html.lunara-frames-is-open {
 	position: absolute;
 	bottom: 0;
 	left: 0;
-	padding: 8px 14px 11px max(14px, var(--left, 0px));
+	padding: 8px 14px 11px;
 	background: var(--ground);
+}
+
+.lunara-frames-year-door:first-child span {
+	padding-left: var(--side);
 }
 
 .lunara-frames .lunara-frames-year-door b {
@@ -1271,13 +1284,8 @@ html.lunara-frames-is-open {
 		grid-template-columns: repeat(6, 1fr);
 	}
 
-	.lunara-frames-tiles .lunara-frames-item,
-	.lunara-frames-tiles .lunara-frames-item:last-child {
+	.lunara-frames-tiles .lunara-frames-item {
 		grid-column: span 3;
-	}
-
-	.lunara-frames-tiles .lunara-frames-item:nth-child(odd):last-child {
-		grid-column: 1 / -1;
 	}
 
 	.lunara-frames-name {
@@ -1298,9 +1306,12 @@ html.lunara-frames-is-open {
 		padding: 16px 18px 34px;
 	}
 
-	.lunara-frames-item:first-child .lunara-frames-item-words,
-	.lunara-frames-item.is-3:nth-child(3n + 1) .lunara-frames-item-words {
+	.lunara-frames-item.is-first .lunara-frames-item-words {
 		padding-left: var(--side);
+	}
+
+	.lunara-frames-item.is-last .lunara-frames-item-words {
+		padding-right: var(--side);
 	}
 
 	.lunara-frames .lunara-frames-item-words b {
@@ -1729,6 +1740,14 @@ html.lunara-frames-is-open {
 
 	.lunara-frames-door-words {
 		padding: 18px 24px 28px;
+	}
+
+	.lunara-frames-doors:not(.is-one) .lunara-frames-door:first-child .lunara-frames-door-words {
+		padding-left: var(--side);
+	}
+
+	.lunara-frames-doors:not(.is-one) .lunara-frames-door:last-child .lunara-frames-door-words {
+		padding-right: var(--side);
 	}
 
 	.lunara-frames .lunara-frames-door-words b {

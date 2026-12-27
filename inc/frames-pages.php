@@ -149,14 +149,17 @@ function lunara_frames_rows( $count ) {
  * @return string
  */
 function lunara_frames_tiles( $entries, $first = false ) {
-	$rows = lunara_frames_rows( count( $entries ) );
-	$html = '';
+	$rows  = lunara_frames_rows( count( $entries ) );
+	$html  = '';
+	$place = 0; // In its row on a wide screen.
 	foreach ( array_values( $entries ) as $n => $entry ) {
 		$alone   = 0 === $n % 2 && count( $entries ) === $n + 1; // Below 1000 pixels 2 stand in a row, and the last one can be alone.
 		$picture = lunara_frames_image( $entry, sprintf( '(min-width: 1000px) %dvw, (min-width: 700px) %dvw, %dvw', ceil( 100 / $rows[ $n ] ), $alone ? 100 : 50, $alone ? 74 : 37 ), '', $first && $n < 2 );
 		$html   .= sprintf(
-			'<li class="lunara-frames-item is-%d" data-still="%s" data-k="%s" data-score="%s"><a href="%s">%s<span class="lunara-frames-item-words">%s<b>%s</b><i>%s</i></span></a></li>',
+			'<li class="lunara-frames-item is-%d%s%s" data-still="%s" data-k="%s" data-score="%s"><a href="%s">%s<span class="lunara-frames-item-words">%s<b>%s</b><i>%s</i></span></a></li>',
 			$rows[ $n ],
+			$place ? '' : ' is-first',
+			$place + 1 === $rows[ $n ] ? ' is-last' : '',
 			esc_attr( $entry['still'] ),
 			esc_attr( $entry['k'] ),
 			esc_attr( (string) $entry['score'] ),
@@ -166,6 +169,7 @@ function lunara_frames_tiles( $entries, $first = false ) {
 			esc_html( $entry['film'] ),
 			esc_html( $entry['take'] )
 		);
+		$place   = ( $place + 1 ) % $rows[ $n ];
 	}
 	return '' !== $html ? '<ul class="lunara-frames-tiles" role="list">' . $html . '</ul>' : '';
 }

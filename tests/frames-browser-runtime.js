@@ -191,6 +191,16 @@ const look = page => page.evaluate(() => {
                 lines.push([node, area.left + 1, area.top + size * .28, area.right - 1, area.bottom - size * .28]);
             });
         }
+        const rule = part.appendChild(document.createElement('i'));
+        rule.style.cssText = 'position:absolute;width:var(--side)';
+        const side = rule.offsetWidth;
+        rule.remove();
+        part.querySelectorAll('.lunara-frames-item-words, .lunara-frames-door-words, .lunara-frames-year-door span').forEach(words => {
+            if (!seen(words)) return;
+            const { left, right } = words.getBoundingClientRect(), { paddingLeft, paddingRight } = getComputedStyle(words);
+            if (left < 1 && Math.abs(parseFloat(paddingLeft) - side) > 1) say.add(`${what(words)} starts at ${paddingLeft}, and the headings at ${side}px`);
+            if (right > wide - 1 && parseFloat(paddingRight) < side - 1) say.add(`${what(words)} can come to ${paddingRight} from the edge of the screen`);
+        });
         part.querySelectorAll('a, button, input, [role="slider"], canvas[tabindex]').forEach(node => {
             if (!seen(node) || (!open && node.closest('dialog')) || node.matches('.lunara-frames-ribbon')) return;
             const area = node.getBoundingClientRect();
