@@ -25,6 +25,22 @@ there; `AGENTS.md` is the single canonical copy.)
 
 ---
 
+## 2026-12-27 — Pictures in the last places with only words (Oscars Ledger 2.16.0, Theme 5.18.0)
+
+- **Shipped:** Oscars Ledger 2.16.0 (`lunara-plugin-oscars-ledger` #93) and Theme 5.18.0 (#429).
+  - The front page of the Oscars had 8 boxes with only words. "Beat the Academy" stands first now, and each answer is a large portrait or poster. The race shows a face beside each name. The 4 link cards open with a film scene in strong color, and the 2 cards at the end with the picture of the newest article and of the newest review.
+  - The page "not found" opens on a still of a film about somebody who is lost. There are 7 films, and each day has another one. 3 cards with pictures lead on (`lunara_pillar_desk_picture()`). The technical words are gone. The notes of an editor in Site Studio still show.
+  - 12 films without a poster and without a still show the portrait of a nominee, a winner first, and name that person (`AAT_Ledger_Media::nominee()`). A shared link shows the same portrait. A film that nobody has a picture of keeps the logo in a shared link; until now it showed the still of the newest review.
+  - A shared link of a review shows a wide scene of the film (1200 x 630, with its size and words for a screen reader) in place of a cut poster.
+  - `/faces` also names the other widths of a picture (`sets`), so a large frame on a sharp screen loads a sharp picture.
+  - Content: 6 film pages had poster art in their own fields: Catch Me If You Can, The Holdovers, Sicario, Get Out, Isle of Dogs, Tenet. Each has a real scene now (`backdrop_image` 0, `tmdb_backdrop_url` new). The old values stand in the project files (`placeholders/work/film-pages-before-2026-12-27.json`).
+  - The site also asked TMDB one time for the stills of 970 more films (260 reviewed films and 710 Oscar films). The answers are choices for people and other sessions; no page shows them by itself. They stand in rows of 100 films (`aat_picture_choices_0` and so on), because one row would hold 5.7 MB, and the cache of the host takes no row above 1 MB.
+- **Live:** Oscars Ledger 2.16.0 since 06:12 UTC (run 343671, main e458e25), Theme 5.18.0 since 06:13 UTC (run 343672, main d0095c6), the 6 film pages since 06:14 UTC. Back: Ledger 2.15.5 = e192e25, Theme 5.17.1 = 521375b.
+- **Tested:** CI was green on both heads. After the release: the front page of the Oscars, the page "not found", 12 film pages with a face, 6 film pages with a new still and 4 shared reviews were read live and are right. 17 changed style and script files on the site are equal to the code on main. The error log of PHP shows no entry since the release.
+- **Holding:** 30 films of the ledger have no picture anywhere, so their pages show only words.
+- **Next:** Dalton said yes to scenes of the film in all 273 reviews: one at the top, and 2 or 3 in the text, each with a line of the review below it (#432, `lunara-plugin-core` #58, and a release of the Oscars Ledger). Dalton sees sheets of them first. The speed release (Oscars Ledger 2.17.0, Theme 5.19.0) goes live before it.
+- **Found, not fixed:** 2 published reviews are about the same film, A.I. Artificial Intelligence (100692 and 33121). `/oscars/` has the description "Visit the post for more." The Oscars pages of films and people name no canonical address. More pages with mostly plain text stand in the project files (`placeholders/plain-text-pages.md`), and other sessions work on them.
+
 ## 2026-12-26 — A real scene on 283 film pages (Oscars Ledger 2.15.4 and 2.15.5)
 
 - **Shipped:** Oscars Ledger 2.15.4 (`lunara-plugin-oscars-ledger` #91) and 2.15.5 (#92). No change of the Theme.

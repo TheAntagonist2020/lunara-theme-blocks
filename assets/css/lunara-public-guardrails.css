@@ -1036,6 +1036,7 @@ body.home .lunara-latest-reviews-section .lunara-review-grid {
 	font-size: clamp(1.05rem, 1.5vw, 1.25rem);
 	font-weight: 400;
 	line-height: 1.25;
+	max-width: 100%;
 	overflow-wrap: break-word;
 }
 .lunara-pillar-desk-link.is-current .lunara-pillar-desk-title {
@@ -1125,6 +1126,56 @@ body.home .lunara-latest-reviews-section .lunara-review-grid {
 	}
 }
 /* Living desk end */
+
+/* 5.18.0: a film still opens a card, in its own colors. Its film stands on the lower edge. */
+.lunara-card-still {
+	position: relative;
+	display: block;
+	align-self: stretch;
+	overflow: hidden;
+	aspect-ratio: 16 / 9;
+	background: #0a1520;
+}
+
+.lunara-card-still img {
+	display: block;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	object-position: calc(var(--x, .5) * 100%) calc(var(--y, .3) * 100%);
+}
+
+.lunara-card-still.is-whole img {
+	object-fit: contain;
+}
+
+.lunara-card-still > span {
+	position: absolute;
+	inset: auto 0 0;
+	padding: 30px 12px 8px;
+	background: linear-gradient(rgba(10, 21, 32, 0), rgba(10, 21, 32, .86));
+	color: #fafbfc;
+	font-size: .8125rem;
+	line-height: 1.3;
+	text-align: start;
+}
+
+.lunara-pillar-desk:has(.lunara-card-still) > .lunara-pillar-desk-link {
+	padding-inline: 0;
+}
+
+.lunara-pillar-desk-link:has(> .lunara-card-still) {
+	padding-block: 0 16px;
+}
+
+.lunara-pillar-desk-link > .lunara-card-still {
+	margin-bottom: 6px;
+	aspect-ratio: 3 / 2;
+}
+
+.lunara-card-still ~ .lunara-pillar-desk-title {
+	font-size: clamp(1.3rem, 2vw, 1.75rem);
+}
 
 /* The three desks share a typographic scale, keeping each route's treatment
    of the native archive controls and editorial layouts. */

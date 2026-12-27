@@ -706,10 +706,6 @@ body.lunara-oscars-portal-page .lunara-oscars-board-note {
         padding: 16px !important;
     }
 
-    body.lunara-oscars-portal-page .lunara-oscars-portal-link-card.has-backdrop {
-        min-height: 150px !important;
-    }
-
     body.lunara-oscars-portal-page .lunara-oscars-spotlight-card-copy,
 
     body.lunara-oscars-portal-page .lunara-oscars-portal-link-card h3,
@@ -843,10 +839,6 @@ body.lunara-oscars-portal-page .lunara-oscars-board-note {
         body.lunara-oscars-portal-page .lunara-oscars-portal-fact-card,
         body.lunara-oscars-portal-page .lunara-oscars-research-card {
             padding: 13px !important;
-        }
-
-        body.lunara-oscars-portal-page .lunara-oscars-portal-link-card.has-backdrop {
-            min-height: 132px !important;
         }
 
         body.lunara-oscars-portal-page .lunara-oscars-portal-spotlights,
@@ -2118,8 +2110,10 @@ body.lunara-oscars-portal-page :is(.lunara-ceremony-winner-copy, .lunara-oscars-
 }
 
 #primary#primary.lunara-oscars-portal .is-row .lunara-oscars-portal-link-card {
+    align-content: start !important;
+    gap: 6px !important;
     min-height: 0 !important;
-    padding: 16px 14px 20px !important;
+    padding: 0 0 18px !important;
     border: 0 !important;
     border-top: 2px solid #c9a961 !important;
     background: #0f1d2e !important;
@@ -2133,8 +2127,14 @@ body.lunara-oscars-portal-page :is(.lunara-ceremony-winner-copy, .lunara-oscars-
 #primary#primary.lunara-oscars-portal .is-row .lunara-oscars-portal-link-card > * {
     max-width: none !important;
     margin-inline: auto !important;
+    padding-inline: 14px !important;
     text-align: center !important;
     text-shadow: none !important;
+}
+
+#primary#primary.lunara-oscars-portal .is-row .lunara-oscars-portal-link-card > .lunara-card-still {
+    margin: 0 0 10px !important;
+    padding: 0 !important;
 }
 
 /* The long sections, closed to one line each. */
@@ -2297,14 +2297,20 @@ body.lunara-oscars-portal-page :is(.lunara-ceremony-winner-copy, .lunara-oscars-
 }
 
 /* Four doors stand in one row or in two, never as three and one. */
-@media (max-width: 700px) {
+@media (max-width: 999px) {
     #primary#primary.lunara-oscars-portal .is-row .lunara-oscars-portal-link-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
         gap: 10px !important;
+        width: auto !important;
+        max-width: none !important;
     }
 }
 
 @media (max-width: 600px) {
+    .is-row .lunara-card-still {
+        aspect-ratio: 1;
+    }
+
     .lunara-oscars-rail-nav,
     .lunara-op-board-filter .lunara-oscars-rail-nav {
         display: none;

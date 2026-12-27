@@ -55,6 +55,10 @@ lunara_test_assert( array( 'Latest Ceremony', 'Open Full Ledger', 'Browse Catego
 lunara_test_assert( 1 === count( lunara_test_find( $page, '//*[@data-ledger-wall]' ) ) && 1 === count( lunara_test_find( $page, '//*[@data-ledger-doors]' ) ), 'The Wall and the previews are there once.' );
 lunara_test_assert( array( 'Full Ceremony' ) === lunara_test_find( $page, '//details[@data-lunara-oscars-fold="winners"]//*[contains(@class,"lunara-section-link")]' ), 'A section keeps the link of its header.' );
 lunara_test_assert( 1 === preg_match( '~<nav class="lunara-pillar-desk">.*?</nav>\s*</div>\s*$~s', $page ), 'The way to Journal and Reviews closes the page.' );
+$doors = lunara_test_find( $page, '//a[contains(@class,"lunara-oscars-portal-link-card")]' );
+$scene = lunara_test_find( $page, '//a[contains(@class,"lunara-oscars-portal-link-card")]/*[1][@class="lunara-card-still"][.//img[contains(@sizes,"vw")]]' );
+lunara_test_assert( 4 === count( $doors ) && 4 === count( array_unique( $scene ) ), 'Each link card opens with a film still of its own: ' . implode( ', ', $scene ) );
+lunara_test_assert( 1 === count( lunara_test_find( $page, '//nav[@class="lunara-pillar-desk"]//*[@class="lunara-card-still"]' ) ), 'The way on has its pictures here.' );
 lunara_test_assert( 37 === count( lunara_test_find( $page, '//img[@sizes="auto, (max-width: 600px) 96px, 240px"]' ) ), 'The posters in the rows declare the width that they have there.' );
 
 // The records of the plugin take turns: 4 each day, and the first follows the last.
@@ -92,6 +96,7 @@ lunara_test_assert( array( 'Your Oscar ballot' ) === lunara_test_find( $page, '/
 // 5. Without the live views the page is what it was.
 $old = lunara_test_page( array( 'live' => false ) );
 lunara_test_assert( $old === lunara_test_page( array( 'empty' => true ) ), 'An empty ledger gets the same page as an older plugin.' );
+lunara_test_assert( 4 === count( lunara_test_find( $old, '//a[contains(@class,"lunara-oscars-portal-link-card")]' ) ) && array() === lunara_test_find( $old, '//*[@class="lunara-card-still"]' ), 'Without stills the four link cards keep their words and get no empty frame.' );
 lunara_test_assert( array() === lunara_test_find( $old, '//details' ) && 1 === count( lunara_test_find( $old, '//section[contains(@class,"lunara-oscars-portal-hero")]' ) ) && 1 === count( lunara_test_find( $old, '//nav[contains(@class,"lunara-oscars-navigator")]' ) ) && false === strpos( $old, 'is-rail' ) && false === strpos( $old, ' 240px' ), 'An older plugin keeps the old hero, the navigator, the open sections and their poster widths.' );
 
 // ---------------------------------------------------------------------------

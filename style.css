@@ -5928,38 +5928,6 @@ body.aat-shell-page article {
     text-decoration: none;
     transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease;
 }
-.lunara-oscars-portal-link-card.has-backdrop {
-    position: relative;
-    background-size: cover;
-    background-position: center 20%;
-    overflow: hidden;
-    isolation: isolate;
-    min-height: 190px;
-    padding: 24px 22px;
-}
-.lunara-oscars-portal-link-card.has-backdrop::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: 0;
-    background:
-        transparent;
-    border-radius: 0;
-}
-.lunara-oscars-portal-link-card.has-backdrop > * {
-    position: relative;
-    z-index: 1;
-}
-.lunara-oscars-portal-link-card.has-backdrop .lunara-oscars-portal-link-kicker {
-    color: var(--lunara-gold);
-    text-shadow: 0 1px 3px rgba(0,0,0,.4);
-}
-.lunara-oscars-portal-link-card.has-backdrop h3 {
-    text-shadow: 0 2px 6px rgba(0,0,0,.5);
-}
-.lunara-oscars-portal-link-card.has-backdrop p {
-    text-shadow: 0 1px 3px rgba(0,0,0,.3);
-}
 .lunara-oscars-research-card-grid {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -5974,16 +5942,6 @@ body.aat-shell-page article {
     overflow: hidden;
     color: inherit;
     text-decoration: none;
-}
-.lunara-oscars-research-card.has-backdrop {
-    background-size: cover;
-    background-position: center 20%;
-}
-.lunara-oscars-research-card.has-backdrop::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: transparent;
 }
 .lunara-oscars-research-card > * {
     position: relative;
@@ -6201,8 +6159,7 @@ body.aat-shell-page article {
    ======================================== */
 
 /* Search results and 404 pages get the same editorial shell treatment */
-body.search-results .site-main,
-body.error404 .site-main {
+body.search-results .site-main {
     max-width: var(--lunara-shell-max);
     margin: 0 auto;
     padding-left: var(--lunara-shell-pad);
@@ -13821,6 +13778,52 @@ body.home main.lunara-front-page > .lunara-home-section,
     .has-still .lunara-entity-hero-inner { align-items: flex-start; min-height: 0; padding-block: 0; }
     .has-still .lunara-entity-hero-copy { max-width: none; }
     .has-still .lunara-entity-hero-poster { margin-top: max(-32vw, -160px); }
+}
+/* 5.18.0: the page "not found" opens the same way, on a film about somebody who is lost. */
+.lunara-404-page :is(.lunara-entity-hero-inner, .lunara-editorial-archive-debrief, .lunara-404-shell) {
+    max-width: 1400px;
+    margin-inline: auto;
+    padding-inline: clamp(16px, 4vw, 48px);
+}
+.lunara-404-page .lunara-archive-hero-title {
+    margin-bottom: 14px;
+    text-wrap: balance;
+}
+.lunara-404-film {
+    margin: 18px 0 0;
+}
+.lunara-entity-meta a,
+.lunara-404-film a {
+    display: inline-block; /* 44px high for a finger, on the same line. */
+    margin-block: -14px;
+    padding-block: 14px;
+}
+.error404 .lunara-404-page .lunara-404-panel {
+    padding-inline: 0;
+}
+.lunara-404-page > .lunara-pillar-desk {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px clamp(14px, 2vw, 24px);
+    max-width: 1400px;
+    margin: clamp(20px, 3vw, 40px) auto 0;
+    padding-inline: clamp(16px, 4vw, 48px);
+}
+@media (max-width: 640px) {
+    .lunara-404-page > .lunara-pillar-desk {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+@media (min-width: 761px) {
+    .lunara-404-page .lunara-editorial-archive-debrief-list {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 28px;
+    }
+    .lunara-404-page .lunara-editorial-archive-debrief-list li {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 6px;
+        padding: 0;
+        border: 0;
+    }
 }
 
 /* ============================================================================
