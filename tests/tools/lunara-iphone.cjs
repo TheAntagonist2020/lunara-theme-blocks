@@ -926,8 +926,8 @@ async function visit(device, server, paths) {
     for (const route of paths) {
         await look(route, async (phone, open) => {
             await phone.picture('open');
-            // This tap is a use of the page, and a wall that plays by itself stops for it. So the tour gets a fresh page.
-            if (!level) { await phone.level(); level = true; await open(); }
+            // This tap is a use of the page, and a wall that plays by itself stops for it. So the tour gets a fresh page, and that page knows nothing of this one.
+            if (!level) { await phone.level(); level = true; await phone.run('sessionStorage.clear(); Storage.prototype.setItem = () => {}'); await open(); }
             if (tours[route]) await tours[route](phone);
         });
     }
