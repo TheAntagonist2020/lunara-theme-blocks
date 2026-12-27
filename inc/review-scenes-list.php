@@ -494,7 +494,7 @@ return array(
 	33123 => array(
 		array( '/pp3f9aEWjgsdP0uY2Al7yEhmRN8.jpg 1280 720', 'Then the thing rises, the heat ray sweeps, and awe becomes stampede.', 'A machine on three long legs stands over a street full of people.' ),
 		array( '/zEZkhcmn1QxOuuNIt7Yt4GQNo00.jpg 2096 1179', 'what survival actually costs, and what a person will do to keep a child breathing.', 'A child sits on a sofa in a dark cellar. Pale light falls in from outside.' ),
-		array( '/pK2vaMOqibbGtfEhAcdBb8LgVdm.jpg 1920 1080', 'keep these two kids alive, fail at it over and over, keep going anyway.', 'Ray and his daughter stand in front of their house and look at the sky.' ),
+		array( '/6awrY87cKKskh1LItf9UYJ20h21.jpg 2096 1179', 'keep these two kids alive, fail at it over and over, keep going anyway.', 'Ray stands in his yard. The camera looks at him through the hole in a broken window.' ),
 	),
 	// Ready Player One (2018)
 	33124 => array(
@@ -547,7 +547,7 @@ return array(
 	),
 	// Toy Story 5 (2026)
 	33224 => array(
-		array( '/4D1pdB27uph7J8HQzNf8QvvH9bn.jpg 3840 2160', 'It is funny and bright and carefully made.', 'The toys sit close together on a white chest of drawers.' ),
+		array( '/2sn8AT83Vt2pvpJR2MxjHrcCDH8.jpg 3672 2066', 'It is funny and bright and carefully made.', 'Jessie leans toward a green tablet with the face of a frog. Bullseye watches them.' ),
 		array( '/yT0obGZEEETHsk9s3egM3puypYw.jpg 3811 2144', 'Mostly he needs someone to remember that he used to matter.', 'An old yellow toy with a big smile leans on the floor.' ),
 		array( '/7Mve4FHiegf7niOSTnQoL9P5ARw.jpg 3840 2160', 'The toys sit nearby and watch the child they love vanish into the light.', 'Bonnie looks at a green tablet on the porch. Buzz and Woody watch from the side.' ),
 	),
@@ -825,7 +825,7 @@ return array(
 	),
 	// The Master (2012)
 	100059 => array(
-		array( '/haw9CNlQrRFlBOJdogW0LDZHWrj.jpg 1920 1080', 'Freddie Quell will drink anything that burns.', 'Freddie lies high above the deck of a warship. Sailors rest below him.' ),
+		array( '/xE7DvpyOc3DsbtxoomnJzfirbF3.jpg 2729 1535', 'Freddie Quell will drink anything that burns.', 'Freddie runs away across a dark field. Three men run after him.' ),
 		array( '/16ng1r0CMhMtwE6u6Io96iML5PW.jpg 1920 1080', 'Below decks, one lamp, informal processing.', 'Dodd and Freddie smoke at a dark table.' ),
 		array( '/oiWfU19insFrNQ2UZxB6jKSXk6H.jpg 2723 1532', 'a man on an empty beach with his arm around the sand.', 'Freddie lies beside a woman made of sand.' ),
 	),
@@ -891,7 +891,7 @@ return array(
 	100070 => array(
 		array( '/4kGkU6feaU8L46c7AtiCl2KIgga.jpg 1422 800', 'The Kims are gifted, funny, and genuinely fraudulent.', 'Ki-jung raises a hand and talks to her brother beside a gray wall.' ),
 		array( '/xFujHpFNaB6PvLq6qwzrFRaLiL8.jpg 1920 1080', 'The Kim apartment gets one window at ankle height, positioned to catch a urinating drunk.', 'The low window of a dark basement room at night. White flakes fall on the street outside.' ),
-		array( '/x6skktR5OS99lAX4JhmjCQYq490.jpg 1920 1080', 'The parasite of the title was never one family or the other.', 'The Kims eat and drink at the large table of the rich family.' ),
+		array( '/xRm1g7ZSkyGKXOxRFqSdoEODD9N.jpg 1920 1080', 'The parasite of the title was never one family or the other.', 'The Kims eat and drink at the large table of the rich family.' ),
 	),
 	// Darkman (1990)
 	100071 => array(
@@ -1001,7 +1001,7 @@ return array(
 	),
 	// Us (2019)
 	100089 => array(
-		array( '/AwBydW5LUkJH7Ig3k6VmuOd0S6H.jpg 2560 1440', 'So when the Tethered come up the stairs, calling it an invasion gets it backwards.', 'Four people in red stand hand in hand on a dark driveway.' ),
+		array( '/uOCFFGcuB7ClLksw3wadXZqW3M7.jpg 3840 2160', 'So when the Tethered come up the stairs, calling it an invasion gets it backwards.', 'Four people stand hand in hand on a dark driveway. A lamp burns behind them.' ),
 		array( '/tD8uuhQYf2oDoMHfkyrMT59sIUT.jpg 3840 2160', 'she is playing two complete human beings, and neither one is a trick.', 'Red holds her face in both hands.' ),
 		array( '/3CG9NNQyvlfspUx8XuRFtwqXcJP.jpg 1920 1080', 'a mirror held up to a country that keeps insisting the reflection is someone else', 'A long line of people stands hand in hand along a beach.' ),
 	),
@@ -1349,7 +1349,7 @@ return array(
 	// Barbie (2023)
 	100162 => array(
 		array( '/fRyYKQdsXIjw26MendWxpWmvnBs.jpg 3680 2070', 'The record scratch is the best joke in the film.', 'Barbie dances in a silver dress under the disco lights.' ),
-		array( '/mbYTRO33LJAgpCMrIn9ibiWHbMH.jpg 1920 1080', 'Barbieland is built for real', 'Barbie and Ken drive a pink car through a pink desert with painted mountains.' ),
+		array( '/thIw3rRpFi4p8UPOmmp0ZKGO7wF.jpg 1336 752', 'Barbieland is built for real', 'A pink car and a yellow van drive through a pink town. A big sign on the mountains says Barbieland.' ),
 	),
 	// Deadpool & Wolverine (2024)
 	100164 => array(

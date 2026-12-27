@@ -70,7 +70,7 @@ return array(
 	32246 => array( '/3uHHttfzm7Re2GoEFL8XGpntgxM.jpg', 1296, 730, 'Rehearsals for a Revolution', 'film', array( .74, .33 ) ), // Pegah Ahangarani’s Iran Doc Wins the L’Oeil d’Or and Earns It
 	32245 => array( '/i7ov4AlyIY0xkDEjRcZzhb2QgQS.jpg', 3840, 2160, 'The Black Ball', 'film', array( .55, .32 ) ), // La Bola Negra Gets the Full Cannes Coronation Treatment
 	32244 => array( '/v8utOWWwNrRJqhvEdvGCRoNCRoB.jpg', 1920, 1080, 'The Mandalorian and Grogu', 'film', array( .58, .36 ) ), // The Mandalorian Is Already Limping Before the Weekend Even Starts
-	32236 => array( '/xlrDbkOstG7L3UQ2FTdp5eHjpyL.jpg', 3840, 2160, 'Masters of the Universe', 'film', array( .51, .27 ) ), // Lunara Film Journal — May 22, 2026
+	32236 => array( '/nxnAFiNGgwKEqgnp8ax6hNpROZu.jpg', 2840, 1598, 'Masters of the Universe', 'film', array( .58, .3 ) ), // Lunara Film Journal — May 22, 2026
 	32233 => array( '/lmWPygcmNSrkYzvTJGIbsTk4Y4k.jpg', 1285, 723, 'Mother Mary', 'film', array( .58, .29 ) ), // Anne Hathaway Almost Walking Off Mother Mary Is the Best Press the Film Could Get
 	32232 => array( '/3Mc5kTtn4fPyjpFV1bXKqAnEqGd.jpg', 3520, 1980, 'Coward', 'film', array( .37, .4 ) ), // Lukas Dhont Gets His Cannes Coronation with Coward
 	32231 => array( '/nNp9aJONt8EmgqRZDFj7G3KHYOe.jpg', 3000, 1688, 'The Resurrection of the Christ: Part One', 'film', array( .5, .45 ) ), // Mel Gibson Delays The Resurrection of the Christ to 2028 and Recasts Jesus
@@ -264,7 +264,7 @@ return array(
 	30170 => array( '/o2wNzGCLyLyj8Q7ohihqFzoxrCd.jpg', 1824, 1026, 'City of God', 'film', array( .56, .26 ) ), // Fernando Meirelles Returns With a Ralph Fiennes Ensemble and a Netflix Film Already in the Can
 	30169 => array( '/oSrQwU3e1QtetiVX0uEmWTPqIj6.jpg', 3200, 1800, 'Do the Right Thing', 'film', array( .5, .45 ) ), // Spike Lee’s “Double Down” on Michael: A Masterclass in Creative Gymnastics
 	30159 => array( '/wC4Jz96xypyRi114Cq1fjemFUTw.jpg', 3840, 2160, 'The Odyssey', 'other', array( .61, .28 ) ), // The new trailer for Christopher Nolan’s The Odyssey will premiere Monday on The Late Show with Stephen Colbert
-	30158 => array( '/7V2kemoqqMDLpeF84jW1BWcI1pI.jpg', 3840, 2160, 'Narnia: The Magician\'s Nephew', 'film', array( .42, .5 ) ), // Greta Gerwig Picks the Lock: Is Netflix’s Wardrobe Finally Swinging Open for Theaters?
+	30158 => array( '/ioGlZohe3jmaH2TSmSWJVRjHoMT.jpg', 3724, 2093, 'Narnia: The Magician\'s Nephew', 'film', array( .56, .5 ) ), // Greta Gerwig Picks the Lock: Is Netflix’s Wardrobe Finally Swinging Open for Theaters?
 	29685 => array( '/1J9pj4uMCcd2SoBJqhHYn8ESc68.jpg', 2080, 1170, 'The Devil Wears Prada', 'film', array( .51, .31 ) ), // Streep Leveraged Prada Twice, Once in 2006, Once Last Week
 	29680 => array( '/5PPUpd6gT1z2JyPg5QL44RzXDxc.jpg', 2564, 1440, 'The Girl with the Needle', 'film', array( .67, .72 ) ), // Strong Books von Horn’s English Debut, A 1938 Adaptation Escape Picture
 	29679 => array( '/utThiPxEIswNN0QSlsP090qheqU.jpg', 1920, 1080, 'You Were Never Really Here', 'film', array( .51, .59 ) ), // Ramsay Calls It Her 2001, Phoenix Walks Into the Arctic
