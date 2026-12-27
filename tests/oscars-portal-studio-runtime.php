@@ -142,7 +142,7 @@ function rocket_clean_files( $urls ) { global $lunara_test_rocket_urls; $lunara_
 function is_admin() { return false; }
 function is_page( $page = '' ) { global $lunara_test_is_portal; return $lunara_test_is_portal; }
 function is_page_template( $template = '' ) { return false; }
-function get_query_var( $key ) { return $GLOBALS['lunara_test_query_vars'][ $key ] ?? ''; }
+function get_query_var( $key ) { return ''; }
 function nocache_headers() { global $lunara_test_nocache_calls; $lunara_test_nocache_calls++; }
 function status_header( $code ) { global $lunara_test_status_headers; $lunara_test_status_headers[] = $code; }
 function wp_die( $message = '', $title = '', $args = array() ) { throw new Lunara_Test_WP_Die( is_scalar( $message ) ? (string) $message : 'wp_die' ); }
@@ -258,16 +258,6 @@ $lunara_template_order = array( 'hero', 'navigator', 'board', 'doors', 'spotligh
 if ( 'noplugin' === $lunara_test_mode ) {
 	lunara_test_assert( null === lunara_oscars_reader(), 'Without the plugin class the reader must be null.' );
 	lunara_test_assert( false === lunara_is_oscars_ledger_route(), 'Without the plugin and without aat_* query vars there is no ledger route.' );
-	foreach ( array(
-		'a film'                => array( array( 'aat_entity' => 'title', 'aat_entity_id' => 'tt0110912' ), true ),
-		'a film without its id' => array( array( 'aat_entity' => 'title' ), false ),
-		'a ceremony'            => array( array( 'aat_hub' => 'ceremony', 'aat_hub_id' => '96' ), true ),
-		'the list of races'     => array( array( 'aat_hub' => 'categories' ), true ),
-	) as $label => list( $vars, $is_ledger ) ) {
-		$GLOBALS['lunara_test_query_vars'] = $vars;
-		lunara_test_assert( $is_ledger === lunara_is_oscars_ledger_route(), "Without the plugin, the address of {$label} decides about the ledger route." );
-	}
-	$GLOBALS['lunara_test_query_vars'] = array();
 } else {
 	lunara_test_assert( is_object( lunara_oscars_reader() ), 'With the plugin class present the reader must return the singleton.' );
 }

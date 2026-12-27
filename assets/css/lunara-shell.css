@@ -1682,22 +1682,53 @@ body.aat-shell-page .aat-container {
     overflow: hidden !important;
 }
 
-body.aat-shell-page .aat-hub-page a:not(.aat-btn-primary) {
+body.aat-shell-page .aat-hub-breadcrumbs,
+body.aat-shell-page .aat-entity-breadcrumbs {
+    display: flex !important;
+    align-items: center !important;
+    flex-wrap: wrap !important;
+    gap: 8px !important;
+    margin: 0 0 24px !important;
+    color: rgba(244, 239, 227, 0.72) !important;
+}
+
+body.aat-shell-page .aat-hub-page a:not(.aat-btn-primary),
+body.aat-shell-page .aat-entity-page a:not(.aat-btn-primary) {
     color: #e0c481 !important;
     text-decoration: none !important;
 }
 
-body.aat-shell-page .aat-hub-page a:not(.aat-btn-primary):hover {
+body.aat-shell-page .aat-hub-page a:not(.aat-btn-primary):hover,
+body.aat-shell-page .aat-entity-page a:not(.aat-btn-primary):hover {
     color: #fff2c2 !important;
 }
 
-body.aat-shell-page .aat-hub-section h2 {
+body.aat-shell-page .aat-hub-header,
+body.aat-shell-page .aat-entity-header {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    align-items: center !important;
+    gap: clamp(18px, 3vw, 36px) !important;
+    margin-bottom: clamp(28px, 4vw, 48px) !important;
+    padding-bottom: clamp(18px, 2vw, 28px) !important;
+    border-bottom: 1px solid rgba(201, 169, 97, 0.2) !important;
+    justify-items: center;
+    text-align: center;
+}
+
+body.aat-shell-page .aat-hub-title,
+body.aat-shell-page .aat-entity-title,
+body.aat-shell-page .aat-hub-section h2,
+body.aat-shell-page .aat-section-title {
     margin: 0 !important;
     color: #FAFBFC !important;
 }
 
+body.aat-shell-page .aat-hub-subtitle,
+body.aat-shell-page .aat-entity-subtitle,
 body.aat-shell-page .aat-hub-copy,
-body.aat-shell-page .aat-winner-circle-meta {
+body.aat-shell-page .aat-winner-circle-meta,
+body.aat-shell-page .aat-hub-spotlight-meta {
     color: rgba(244, 239, 227, 0.78) !important;
 }
 
@@ -1728,7 +1759,15 @@ body.aat-shell-page .aat-winner-circle-action {
     color: #e0c481 !important;
 }
 
-body.aat-shell-page .aat-winner-circle-grid {
+body.aat-shell-page .aat-hub-chip-stack {
+    display: grid !important;
+    gap: 16px !important;
+    min-width: 0 !important;
+}
+
+body.aat-shell-page .aat-hub-grid,
+body.aat-shell-page .aat-winner-circle-grid,
+body.aat-shell-page .aat-best-picture-grid {
     display: flex !important;
     grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)) !important;
     gap: clamp(16px, 2vw, 26px) !important;
@@ -1743,10 +1782,19 @@ body.aat-shell-page .aat-winner-circle-grid.is-marquee-latest {
 }
 
 body.aat-shell-page .aat-hub-card,
+body.aat-shell-page .aat-hub-spotlight-card,
 body.aat-shell-page .aat-hub-chip-rich,
 body.aat-shell-page .aat-winner-circle-card {
     min-width: 0 !important;
     overflow: hidden !important;
+}
+
+body.aat-shell-page .aat-hub-spotlight-card {
+    display: grid !important;
+    grid-template-columns: minmax(132px, 190px) minmax(0, 1fr) !important;
+    gap: 18px !important;
+    padding: 16px !important;
+    align-items: stretch !important;
 }
 
 body.aat-shell-page .aat-hub-chip-rich {
@@ -1769,6 +1817,7 @@ body.aat-shell-page .aat-winner-circle-top {
     gap: 12px !important;
 }
 
+body.aat-shell-page .aat-hub-spotlight-media,
 body.aat-shell-page .aat-winner-circle-media {
     position: relative !important;
     width: 100% !important;
@@ -1776,10 +1825,15 @@ body.aat-shell-page .aat-winner-circle-media {
     overflow: hidden !important;
 }
 
+body.aat-shell-page .aat-hub-spotlight-media {
+    aspect-ratio: 2 / 3 !important;
+}
+
 body.aat-shell-page .aat-winner-circle-media {
     aspect-ratio: 16 / 10 !important;
 }
 
+body.aat-shell-page .aat-hub-spotlight-media img,
 body.aat-shell-page .aat-winner-circle-media img,
 body.aat-shell-page .aat-winner-circle-photo {
     display: block !important;
@@ -1790,7 +1844,8 @@ body.aat-shell-page .aat-winner-circle-photo {
     opacity: 1 !important;
 }
 
-body.aat-shell-page .aat-winner-circle-grid {
+body.aat-shell-page .aat-winner-circle-grid,
+body.aat-shell-page .aat-best-picture-grid {
     grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)) !important;
     gap: 14px !important;
 }
@@ -1818,6 +1873,7 @@ body.aat-shell-page .aat-winner-circle-card.is-marquee-latest .aat-winner-circle
     width: min(100%, 168px) !important;
 }
 
+body.aat-shell-page .aat-hub-kicker,
 body.aat-shell-page .aat-hub-chip,
 body.aat-shell-page .aat-winner-circle-category {
     color: #e0c481 !important;
@@ -1839,13 +1895,25 @@ body.aat-shell-page a.aat-hub-chip {
     min-height: 44px !important;
 }
 
+body.aat-shell-page .aat-hub-spotlight-title,
 body.aat-shell-page .aat-winner-circle-title {
     margin: 0 !important;
     color: #FAFBFC !important;
     overflow-wrap: anywhere !important;
 }
 
+body.aat-shell-page .aat-hub-spotlight-body {
+    display: grid !important;
+    align-content: start !important;
+    gap: 10px !important;
+    padding: 16px !important;
+}
+
 @media (max-width: 900px) {
+    body.aat-shell-page .aat-hub-header,
+    body.aat-shell-page .aat-entity-header {
+        grid-template-columns: 1fr !important;
+    }
 
     body.aat-shell-page .aat-hub-actions {
         justify-content: center !important;
@@ -1862,8 +1930,15 @@ body.aat-shell-page .aat-winner-circle-title {
         padding: 16px !important;
     }
 
-    body.aat-shell-page .aat-winner-circle-grid {
+    body.aat-shell-page .aat-hub-grid,
+    body.aat-shell-page .aat-winner-circle-grid,
+    body.aat-shell-page .aat-best-picture-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    }
+
+    body.aat-shell-page .aat-hub-spotlight-card {
+        grid-template-columns: 110px minmax(0, 1fr) !important;
+        padding: 12px !important;
     }
 
     body.aat-shell-page .aat-winner-circle-grid,
@@ -1925,6 +2000,14 @@ body:not(.wp-admin) .lunara-review-single-title {
     text-wrap: balance !important;
 }
 
+body:not(.wp-admin) .aat-entity-title,
+body:not(.wp-admin) .aat-section-title,
+body:not(.wp-admin) .aat-category-history-title {
+    font-family: var(--lunara-font-display, Georgia, "Times New Roman", serif) !important;
+    font-weight: 700 !important;
+    text-wrap: balance !important;
+}
+
 body:not(.wp-admin) .lunara-home-masthead-logo-fallback {
     font-family: var(--lunara-font-signature, var(--lunara-font-display, Georgia, "Times New Roman", serif)) !important;
     font-weight: 500 !important;
@@ -1969,6 +2052,7 @@ body:not(.wp-admin) .lunara-archive-sort a {
 
 body:not(.wp-admin) .aat-btn,
 body:not(.wp-admin) .aat-decade-pill,
+body:not(.wp-admin) .aat-crossroad-pill,
 body:not(.wp-admin) .aat-winner-circle-action {
     font-family: var(--lunara-font-label, "Tiempos Text", "Segoe UI", Arial, sans-serif) !important;
 }
@@ -2395,18 +2479,48 @@ body.aat-shell-page .aat-container {
     max-width: min(1200px, calc(100vw - 36px)) !important;
 }
 
+body.aat-shell-page .aat-hub-header,
+body.aat-shell-page .aat-entity-header,
+body.aat-shell-page .aat-category-latest-winner {
+    padding: clamp(20px, 2.8vw, 32px) !important;
+}
+
+body.aat-shell-page .aat-category-latest-winner {
+    gap: clamp(16px, 2vw, 24px) !important;
+}
+
+body.aat-shell-page .aat-category-latest-winner .aat-hub-spotlight-card {
+    grid-template-columns: minmax(104px, 148px) minmax(0, 1fr) !important;
+    gap: 14px !important;
+    max-width: 760px !important;
+    padding: 12px !important;
+}
+
+body.aat-shell-page .aat-category-latest-winner .aat-hub-spotlight-media,
+body.aat-shell-page .aat-category-latest-winner .aat-hub-spotlight-media-link {
+    max-width: 148px !important;
+    min-height: 0 !important;
+    width: 148px !important;
+}
+
 body.aat-shell-page .aat-hub-metric-grid,
-body.aat-shell-page .aat-stats-bar {
+body.aat-shell-page .aat-stats-bar,
+body.aat-shell-page .aat-records-grid {
     gap: 10px !important;
 }
 
 body.aat-shell-page .aat-hub-metric-card,
-body.aat-shell-page .aat-stat {
+body.aat-shell-page .aat-stat,
+body.aat-shell-page .aat-category-history-winner,
+body.aat-shell-page .aat-category-ceremony-row,
+body.aat-shell-page .aat-nominee-row {
     gap: 8px !important;
     padding: 12px 14px !important;
 }
 
-body.aat-shell-page .aat-decade-nav {
+body.aat-shell-page .aat-decade-nav,
+body.aat-shell-page .aat-hub-chip-stack,
+body.aat-shell-page .aat-crossroads-list {
     gap: 8px !important;
 }
 
@@ -2539,6 +2653,28 @@ body.single-journal .lunara-review-single-content {
     body.lunara-oscars-portal-page .lunara-oscars-portal {
         width: min(100%, calc(100vw - 24px)) !important;
     }
+
+    body.aat-shell-page .aat-category-latest-winner .aat-hub-spotlight-card {
+        max-width: 100% !important;
+    }
+}
+
+@media (max-width: 560px) {
+    body.aat-shell-page .aat-category-latest-winner {
+        padding: 18px !important;
+    }
+
+    body.aat-shell-page .aat-category-latest-winner .aat-hub-spotlight-card {
+        grid-template-columns: minmax(88px, 108px) minmax(0, 1fr) !important;
+        max-width: 100% !important;
+        padding: 10px !important;
+    }
+
+    body.aat-shell-page .aat-category-latest-winner .aat-hub-spotlight-media,
+    body.aat-shell-page .aat-category-latest-winner .aat-hub-spotlight-media-link {
+        max-width: 108px !important;
+        width: 108px !important;
+    }
 }
 
 @media (max-width: 900px) {
@@ -2623,7 +2759,8 @@ body.lunara-oscars-portal-page .aat-ceremony-marquee h2 {
 
 body.lunara-oscars-portal-page .lunara-home-section-summary,
 body.lunara-oscars-portal-page .aat-hub-copy,
-body.lunara-oscars-portal-page .aat-subtitle {
+body.lunara-oscars-portal-page .aat-subtitle,
+body.lunara-oscars-portal-page .aat-database-landing-note {
     color: rgba(249, 250, 251, .91) !important;
     font-size: clamp(1.04rem, 1.18vw, 1.2rem) !important;
     font-weight: 400 !important;
@@ -2633,6 +2770,7 @@ body.lunara-oscars-portal-page .aat-subtitle {
 }
 
 body.lunara-oscars-portal-page .lunara-home-section-kicker,
+body.lunara-oscars-portal-page .aat-hub-kicker,
 body.lunara-oscars-portal-page .aat-hub-metric-label,
 body.lunara-oscars-portal-page .aat-stat-label {
     color: #f1cc6e !important;
@@ -2704,7 +2842,8 @@ body.lunara-oscars-portal-page .aat-ledger-header-actions {
     z-index: 1 !important;
 }
 
-body.lunara-oscars-portal-page .aat-ledger-header-action {
+body.lunara-oscars-portal-page .aat-ledger-header-action,
+body.lunara-oscars-portal-page .aat-database-landing-actions .aat-btn {
     display: grid !important;
     gap: 7px !important;
     min-height: 76px !important;
@@ -2718,13 +2857,15 @@ body.lunara-oscars-portal-page .aat-ledger-header-action {
     transition: background .18s ease, border-color .18s ease, transform .18s ease !important;
 }
 
-body.lunara-oscars-portal-page .aat-ledger-header-action:hover {
+body.lunara-oscars-portal-page .aat-ledger-header-action:hover,
+body.lunara-oscars-portal-page .aat-database-landing-actions .aat-btn:hover {
     background: rgba(241, 204, 110, .14) !important;
     border-color: rgba(241, 204, 110, .72) !important;
     transform: translateY(-2px) !important;
 }
 
-body.lunara-oscars-portal-page .aat-ledger-header-action strong {
+body.lunara-oscars-portal-page .aat-ledger-header-action strong,
+body.lunara-oscars-portal-page .aat-database-landing-actions .aat-btn {
     color: #ffe28b !important;
     font-size: clamp(1.04rem, 1.4vw, 1.35rem) !important;
     font-weight: 800 !important;
@@ -2871,8 +3012,11 @@ body.lunara-oscars-portal-page .aat-filmography-poster-wrap img {
     object-position: center !important;
 }
 
+body.lunara-oscars-portal-page .aat-filmography-card-content,
+body.lunara-oscars-portal-page .aat-filmography-copy,
 body.lunara-oscars-portal-page .aat-filmography-title,
-body.lunara-oscars-portal-page .aat-filmography-meta {
+body.lunara-oscars-portal-page .aat-filmography-meta,
+body.lunara-oscars-portal-page .aat-filmography-trail {
     min-width: 0 !important;
 }
 
@@ -2887,7 +3031,8 @@ body.lunara-oscars-portal-page .aat-filmography-title {
     text-wrap: balance !important;
 }
 
-body.lunara-oscars-portal-page .aat-filmography-meta {
+body.lunara-oscars-portal-page .aat-filmography-meta,
+body.lunara-oscars-portal-page .aat-filmography-trail {
     color: rgba(255, 255, 255, .82) !important;
     font-size: .94rem !important;
     font-weight: 600 !important;
@@ -4461,6 +4606,7 @@ body.lunara-oscars-portal-page .lunara-oscars-research-shell .aat-hub-metric-val
 }
 
 body.lunara-oscars-portal-page .lunara-home-section-kicker,
+body.lunara-oscars-portal-page .aat-hub-kicker,
 body.lunara-oscars-portal-page .aat-hub-metric-label,
 body.lunara-oscars-portal-page .aat-stat-label {
     font-size: clamp(0.8125rem, .3vw + 0.8125rem, 1rem) !important;

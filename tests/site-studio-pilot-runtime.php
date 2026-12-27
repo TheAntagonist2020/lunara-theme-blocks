@@ -312,7 +312,7 @@ if ( $lunara_pilot_legacy_autoload_mode ) {
 
 // Registry wiring and adapter resolution.
 $surfaces = lunara_site_studio_surfaces();
-foreach ( array( 'lunara-method', 'homepage-structure', 'reviews-archive', 'journal-archive', 'oscars-portal' ) as $stable_id ) { lunara_pilot_assert( isset( $surfaces[ $stable_id ] ), "Stable destination {$stable_id} must remain registered." ); }
+foreach ( array( 'lunara-method', 'homepage-structure', 'reviews-archive', 'journal-archive', 'oscars-portal', 'oscars-ledger' ) as $stable_id ) { lunara_pilot_assert( isset( $surfaces[ $stable_id ] ), "Stable destination {$stable_id} must remain registered." ); }
 $pilot_registry = array(
 	'global-design' => 'lunara_global_design_preview',
 	'homepage-structure' => 'lunara_homepage_preview',

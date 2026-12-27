@@ -20,6 +20,7 @@ if ( ! function_exists( 'lunara_site_studio_preview_pilots' ) ) {
 			'lunara-method' => array( 'owner' => 'theme:lunara-method', 'query' => 'lunara_method_preview', 'route' => '/', 'params' => array(), 'storage' => 'site-studio', 'markers' => array( 'pairing-desk' ) ),
 			'reviews-archive' => array( 'owner' => 'theme:reviews-archive', 'query' => 'lunara_reviews_preview', 'route' => '/reviews/', 'params' => array(), 'storage' => 'provider', 'preview_callback' => 'lunara_reviews_archive_studio_get_preview_config', 'markers' => array( 'hero', 'grid', 'pagination', 'pairing-desk' ) ),
 			'journal-archive' => array( 'owner' => 'theme:journal-archive', 'query' => 'lunara_journal_preview', 'route' => '/journal/', 'params' => array(), 'storage' => 'provider', 'preview_callback' => 'lunara_journal_archive_studio_get_preview_config', 'markers' => array( 'hero', 'deskbar', 'filters', 'toolbar', 'grid', 'retention', 'pagination' ) ),
+			'oscars-ledger' => array( 'owner' => 'theme:oscars-ledger-presentation', 'query' => 'lunara_oscars_ledger_preview', 'route' => '/oscars/category/best-picture/', 'params' => array(), 'storage' => 'site-studio', 'markers' => array( 'category', 'title', 'person' ) ),
 			'journal-single' => array( 'owner' => 'theme:journal-single', 'query' => 'lunara_journal_single_preview', 'route' => '', 'params' => array(), 'storage' => 'site-studio', 'markers' => array( 'hero', 'article', 'gallery' ) ),
 			'review-single' => array( 'owner' => 'theme:review-single', 'query' => 'lunara_review_single_preview', 'route' => '/reviews/sinners-2025/', 'params' => array(), 'storage' => 'site-studio', 'markers' => array( 'hero', 'criticism', 'debrief', 'pair-it-with' ) ),
 			'debrief-method' => array( 'owner' => 'theme:debrief-method', 'query' => 'lunara_debrief_method_preview', 'route' => '/debrief/', 'params' => array(), 'storage' => 'site-studio', 'markers' => array( 'hero', 'specimen', 'moves', 'why', 'desk', 'recent', 'next' ) ),
@@ -102,6 +103,7 @@ if ( ! function_exists( 'lunara_site_studio_preview_install_state' ) ) {
 			'home-oscar-picks' => 'lunara_site_studio_home_oscar_picks_validate',
 			'review-single' => 'lunara_site_studio_review_single_validate_state',
 			'journal-single' => 'lunara_site_studio_journal_single_validate_state',
+			'oscars-ledger' => 'lunara_site_studio_oscars_ledger_validate_state',
 			'utility-search' => 'lunara_site_studio_utility_search_validate_state',
 			'utility-404' => 'lunara_site_studio_utility_404_validate_state',
 			'debrief-method' => 'lunara_site_studio_debrief_method_validate_state',
@@ -131,6 +133,7 @@ if ( ! function_exists( 'lunara_site_studio_preview_install_state' ) ) {
 			'home-oscar-picks' => 'lunara_site_studio_home_oscar_picks_spec',
 			'review-single' => 'lunara_site_studio_review_single_spec',
 			'journal-single' => 'lunara_site_studio_journal_single_spec',
+			'oscars-ledger' => 'lunara_site_studio_oscars_ledger_spec',
 			'utility-search' => 'lunara_site_studio_utility_search_spec',
 			'utility-404' => 'lunara_site_studio_utility_404_spec',
 			'debrief-method' => 'lunara_site_studio_debrief_method_spec',
@@ -169,7 +172,7 @@ if ( ! function_exists( 'lunara_site_studio_resolve_private_preview' ) ) {
 		if ( 'utility-search' === $selected && ! array_key_exists( 'q', $values ) ) { $request_params = array(); }
 		$expected_keys = array_merge( array( $pilot['query'], $instance_arg ), array_keys( $request_params ) ); $actual_keys = array_keys( $values ); sort( $expected_keys ); sort( $actual_keys ); if ( $expected_keys !== $actual_keys ) { return false; }
 		foreach ( $request_params as $key => $expected ) { if ( ! isset( $values[ $key ] ) || ! is_string( $values[ $key ] ) || ! hash_equals( $expected, $values[ $key ] ) ) { return false; } }
-		if ( ! lunara_site_studio_preview_request_path( $pilot['route'] ) ) { return false; }
+		if ( 'oscars-ledger' === $selected ? ! lunara_site_studio_oscars_ledger_preview_request_path() : ! lunara_site_studio_preview_request_path( $pilot['route'] ) ) { return false; }
 		if ( 'utility-404' === $selected && ( ! function_exists( 'lunara_site_studio_utility_404_preview_request_valid' ) || ! lunara_site_studio_utility_404_preview_request_valid() ) ) { return false; }
 		$front_page_id = 0; if ( '/' === $pilot['route'] ) { if ( ! is_front_page() ) { return false; } $front_page_id = 'page' === get_option( 'show_on_front' ) ? absint( get_option( 'page_on_front' ) ) : 0; if ( ! $front_page_id || absint( get_queried_object_id() ) !== $front_page_id ) { return false; } }
 		if ( ! is_user_logged_in() || ! get_current_user_id() || ! current_user_can( $surface['capability'] ) ) { return false; }

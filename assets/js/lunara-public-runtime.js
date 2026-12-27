@@ -36,7 +36,9 @@
                 '.aat-entity-poster',
                 '.aat-filmography-poster',
                 '.aat-winner-circle-photo',
-                '.aat-winner-circle-media img'
+                '.aat-winner-circle-media img',
+                '.aat-hub-spotlight-media img',
+                '.aat-related-review-image'
             ].join(',');
 
             function sanitizeSrcset(srcset) {

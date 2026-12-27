@@ -55,6 +55,7 @@ function lunara_home_select_setting( $key, $default, $allowed ) {
 
 // The Home front desk (masthead) lives in inc/home-front-desk.php (3.2.119).
 
+
 /**
  * Preload the two faces every first paint waits on: the reading voice
  * (Tiempos Text regular) and the headline face (Tiempos Headline
@@ -308,6 +309,36 @@ function lunara_rocket_preserve_oscars_portal_inline_css( $exclusions ) {
 }
 add_filter( 'rocket_rucss_inline_content_exclusions', 'lunara_rocket_preserve_oscars_portal_inline_css' );
 add_filter( 'rocket_rucss_inline_atts_exclusions', 'lunara_rocket_preserve_oscars_portal_inline_css' );
+
+/**
+ * Preserve the Oscars ledger overlay stylesheet during Used CSS rebuilds.
+ * The file is route-scoped to body.aat-shell-page and cascades after the
+ * plugin's own chain; Rocket must never prune it from the ledger routes.
+ *
+ * @param array $exclusions Existing external CSS exclusions.
+ * @return array
+ */
+function lunara_rocket_preserve_oscars_ledger_css( $exclusions ) {
+    $exclusions   = is_array( $exclusions ) ? $exclusions : array();
+    $exclusions[] = 'lunara-oscars-ledger.css';
+    return array_values( array_unique( $exclusions ) );
+}
+add_filter( 'rocket_rucss_external_exclusions', 'lunara_rocket_preserve_oscars_ledger_css' );
+
+/**
+ * Preserve the synchronous Oscars ledger first-paint seed and its variables.
+ *
+ * @param array $exclusions Existing inline CSS exclusions.
+ * @return array
+ */
+function lunara_rocket_preserve_oscars_ledger_inline_css( $exclusions ) {
+    $exclusions   = is_array( $exclusions ) ? $exclusions : array();
+    $exclusions[] = 'lunara-oscars-ledger-vars';
+    $exclusions[] = 'lunara-oscars-ledger-critical-css';
+    return array_values( array_unique( $exclusions ) );
+}
+add_filter( 'rocket_rucss_inline_content_exclusions', 'lunara_rocket_preserve_oscars_ledger_inline_css' );
+add_filter( 'rocket_rucss_inline_atts_exclusions', 'lunara_rocket_preserve_oscars_ledger_inline_css' );
 
 /**
  * Keep Jetpack's extensionless CSS aggregates out of Rocket's background-CSS
@@ -652,26 +683,58 @@ function lunara_frontend_is_oscars_ledger_route() {
 }
 
 /**
- * Keep the stylesheet of the plugin's live pages (5.2.0) out of Boost's deferred aggregate.
+ * Enqueue the Oscars ledger overlay stylesheet behind the plugin's chain.
+ *
+ * Priority 112 places it after the plugin's default-priority enqueues and the
+ * theme's other route sheets; depending on aat-styles makes WordPress print
+ * it after aat-styles → aat-hub-polish. When the
+ * plugin (or an older build without the route styles) is absent the
+ * dependency falls back to the theme shell — and the route detector already
+ * returns false without the aat_* query vars, so this is belt and braces.
+ */
+function lunara_enqueue_oscars_ledger_styles() {
+    if ( is_admin() || is_feed() || ! lunara_frontend_is_oscars_ledger_route() ) {
+        return;
+    }
+
+    $asset = lunara_resolve_theme_asset( 'assets/css/lunara-oscars-ledger.css' );
+    if ( empty( $asset['uri'] ) ) {
+        return;
+    }
+
+    $dependencies = wp_style_is( 'aat-styles', 'registered' ) ? array( 'aat-styles' ) : array( 'lunara-shell' );
+
+    wp_enqueue_style(
+        'lunara-oscars-ledger',
+        $asset['uri'],
+        $dependencies,
+        lunara_theme_asset_version( $asset['path'] ),
+        'all'
+    );
+}
+add_action( 'wp_enqueue_scripts', 'lunara_enqueue_oscars_ledger_styles', 112 );
+
+/**
+ * Keep the Oscars ledger overlay and the plugin's live views (5.2.0) out of Boost's deferred aggregate.
  *
  * @param bool   $do_concat Current concatenation decision.
  * @param string $handle    WordPress stylesheet handle.
  * @return bool
  */
 function lunara_keep_oscars_ledger_css_unaggregated( $do_concat, $handle ) {
-    return 'aat-ledger-live' === (string) $handle ? false : $do_concat;
+    return in_array( (string) $handle, array( 'lunara-oscars-ledger', 'aat-ledger-live' ), true ) ? false : $do_concat;
 }
 add_filter( 'css_do_concat', 'lunara_keep_oscars_ledger_css_unaggregated', 10, 2 );
 
 /**
- * Keep the stylesheet of the live pages render-blocking.
+ * Keep the Oscars ledger overlay and the live views' stylesheet render-blocking.
  *
  * @param bool   $async  Current asynchronous-loading decision.
  * @param string $handle WordPress stylesheet handle.
  * @return bool
  */
 function lunara_keep_oscars_ledger_css_synchronous( $async, $handle ) {
-    return 'aat-ledger-live' === (string) $handle ? false : $async;
+    return in_array( (string) $handle, array( 'lunara-oscars-ledger', 'aat-ledger-live' ), true ) ? false : $async;
 }
 add_filter( 'jetpack_boost_async_style', 'lunara_keep_oscars_ledger_css_synchronous', 10, 2 );
 
@@ -800,6 +863,68 @@ function lunara_output_oscars_portal_critical_css() {
     }
 }
 add_action( 'wp_head', 'lunara_output_oscars_portal_critical_css', 7 );
+
+/**
+ * Resolve the SAVED Oscars Dossier control values for early ledger delivery.
+ *
+ * Deliberately passes an empty preview array: the wp_head 6 variables print
+ * identically for every visitor on the anonymous-cacheable ledger routes.
+ * Admin preset previews keep working through the priority-1002 emitter,
+ * whose preview-aware re-emission of the same variables cascades later.
+ * The key reads live here in inc/frontend.php by contract
+ * (tests/theme-studio-oscars-dossier-controls.ps1).
+ *
+ * @return array<string,mixed>
+ */
+function lunara_get_oscars_dossier_saved_control_values() {
+    return array(
+        'density'                   => lunara_get_oscars_dossier_studio_select_value( array(), 'lunara_oscars_dossier_density', 'balanced', array( 'balanced', 'dense', 'showcase' ) ),
+        'profile_scale'             => lunara_get_oscars_dossier_studio_select_value( array(), 'lunara_oscars_profile_scale', 'standard', array( 'standard', 'cinematic', 'compact' ) ),
+        'profile_media_treatment'   => lunara_get_oscars_dossier_studio_select_value( array(), 'lunara_oscars_profile_media_treatment', 'poster-frame', array( 'poster-frame', 'cinematic-crop', 'archival-fit' ) ),
+        'related_reviews_treatment' => lunara_get_oscars_dossier_studio_select_value( array(), 'lunara_oscars_related_reviews_treatment', 'standard-grid', array( 'standard-grid', 'compact-rail', 'feature-strip' ) ),
+        'title_image_focus'         => lunara_get_oscars_dossier_studio_select_value( array(), 'lunara_oscars_title_image_focus', 'center-center', array( 'center-center', 'center-top', 'center-bottom', 'left-center', 'right-center' ) ),
+        'section_gap'               => lunara_get_oscars_dossier_studio_number_value( array(), 'lunara_oscars_dossier_section_gap', 48, 24, 96 ),
+        'card_min'                  => lunara_get_oscars_dossier_studio_number_value( array(), 'lunara_oscars_dossier_card_min', 280, 220, 420 ),
+        'profile_media_width'       => lunara_get_oscars_dossier_studio_number_value( array(), 'lunara_oscars_profile_media_width', 340, 220, 520 ),
+        'profile_media_height'      => lunara_get_oscars_dossier_studio_number_value( array(), 'lunara_oscars_profile_media_height', 500, 320, 700 ),
+        'related_reviews_count'     => lunara_get_oscars_dossier_studio_number_value( array(), 'lunara_oscars_related_reviews_count', 6, 2, 8 ),
+    );
+}
+
+/**
+ * Stamp the Dossier custom properties at the head of the ledger cascade.
+ *
+ * The structural seed one priority later consumes these variables, so they
+ * must exist before it. The priority-1002 Dossier Studio emitter stays intact
+ * and re-emits the same variables (preview-aware) later in the head — for
+ * anonymous requests the two blocks are value-identical.
+ */
+function lunara_output_oscars_ledger_vars_css() {
+    if ( is_admin() || is_feed() || ! lunara_frontend_is_oscars_ledger_route() || ! function_exists( 'lunara_oscars_ledger_variable_css' ) ) {
+        return;
+    }
+
+    $css = lunara_oscars_ledger_variable_css( lunara_get_oscars_dossier_saved_control_values() );
+    if ( '' !== $css ) {
+        printf( '<style id="lunara-oscars-ledger-vars">%s</style>', $css ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Validated theme-owned variables only.
+    }
+}
+add_action( 'wp_head', 'lunara_output_oscars_ledger_vars_css', 6 );
+
+/**
+ * Reserve ledger route geometry before optimizer-deferred plugin CSS settles.
+ */
+function lunara_output_oscars_ledger_critical_css() {
+    if ( is_admin() || is_feed() || ! lunara_frontend_is_oscars_ledger_route() || ! function_exists( 'lunara_oscars_ledger_critical_css' ) ) {
+        return;
+    }
+
+    $css = lunara_oscars_ledger_critical_css();
+    if ( '' !== $css ) {
+        printf( '<style id="lunara-oscars-ledger-critical-css">%s</style>', $css ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Theme-owned CSS only.
+    }
+}
+add_action( 'wp_head', 'lunara_output_oscars_ledger_critical_css', 7 );
 
 /**
  * Only the known section renderers can safely omit block/global CSS.
@@ -2314,6 +2439,7 @@ if ( ! function_exists( 'lunara_search_text_match_score' ) ) {
     }
 }
 
+
 /**
  * Poster carousel controls.
  */
@@ -2554,7 +2680,7 @@ function lunara_output_image_fadein_js() {
                 }
             },1800);
         }
-        var sels='.lunara-review-grid-poster,.lunara-review-feature-image,.lunara-poster-card-image,.lunara-journal-home-card-image,.lunara-dispatch-archive-thumb,.lunara-dispatch-lead-image,.lunara-oscar-pick-card-image,.lunara-oscar-fact-card-poster-image,.lunara-home-pulse-poster';
+        var sels='.lunara-review-grid-poster,.lunara-review-feature-image,.lunara-poster-card-image,.lunara-journal-home-card-image,.lunara-dispatch-archive-thumb,.lunara-dispatch-lead-image,.lunara-oscar-pick-card-image,.lunara-oscar-fact-card-poster-image,.lunara-home-pulse-poster,.aat-filmography-poster,.aat-entity-poster';
         sanitizeDocumentSrcsets(document);
         document.querySelectorAll(sels).forEach(processImg);
         if(window.MutationObserver){
@@ -2590,6 +2716,7 @@ function lunara_output_scroll_reveal_js() {
         if(window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
         // Only run scroll reveals on the front page — skip portal, plugin, single review, and other pages
         var isFrontPage=document.body.classList.contains('home')||document.querySelector('.lunara-front-page');
+        var isPluginPage=document.querySelector('.aat-hub-page,.aat-entity-page');
         var revealSels=[];
         var staggerSels=[];
         if(isFrontPage){
@@ -2600,6 +2727,11 @@ function lunara_output_scroll_reveal_js() {
             staggerSels=[
                 '.lunara-review-grid','.lunara-review-related-grid'
             ];
+        }
+        // Entity pages get targeted reveals for stats/timeline only
+        if(isPluginPage){
+            revealSels=['.aat-entity-status-banner','.aat-stat','.aat-timeline-card'];
+            staggerSels=['.aat-stats-bar','.aat-timeline-list'];
         }
         if(!revealSels.length)return;
         revealSels.forEach(function(s){
@@ -2626,6 +2758,48 @@ function lunara_output_scroll_reveal_js() {
 // Sticky sidebar deferred to standalone theme (Tier 4).
 // Blocksy's scroll container architecture defeats both CSS sticky and JS fixed positioning.
 // The sidebar renders correctly in place; it just doesn't follow the reader yet.
+
+/**
+ * Wave 5: Oscar stats count-up animation.
+ */
+function lunara_output_stats_countup_js() {
+    if ( ! is_singular() ) {
+        return;
+    }
+    ?>
+    <script>
+    (function(){
+        var stats=document.querySelectorAll('.aat-stat-number');
+        if(!stats.length||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+        var obs=new IntersectionObserver(function(entries){
+            entries.forEach(function(entry){
+                if(!entry.isIntersecting)return;
+                obs.unobserve(entry.target);
+                var el=entry.target,text=el.textContent.trim();
+                var match=text.match(/^([\d,]+)(.*)/);
+                if(!match)return;
+                var target=parseInt(match[1].replace(/,/g,''),10);
+                var suffix=match[2];
+                if(isNaN(target)||target===0)return;
+                var duration=Math.min(1600,Math.max(600,target*8));
+                var start=performance.now();
+                function tick(now){
+                    var t=Math.min(1,(now-start)/duration);
+                    var ease=1-Math.pow(1-t,3);
+                    var current=Math.round(target*ease);
+                    el.textContent=current.toLocaleString()+suffix;
+                    if(t<1)requestAnimationFrame(tick);
+                }
+                el.textContent='0'+suffix;
+                requestAnimationFrame(tick);
+            });
+        },{threshold:0.3});
+        stats.forEach(function(el){obs.observe(el);});
+    })();
+    </script>
+    <?php
+}
+// Phase 1C: behavior moved to cacheable route assets.
 
 /**
  * Atmosphere V1 — The Cut. Poster match-cut for cross-document View
@@ -3945,6 +4119,7 @@ if ( ! function_exists( 'lunara_render_newsletter_signup' ) ) {
 
 // Review share strip script retired in 3.2.94 with the share card.
 
+
 // lunara-review-full-scroll-rhythm-css moved to assets/css/lunara-review-single.css.
 
 /**
@@ -4399,6 +4574,316 @@ function lunara_output_oscars_portal_motion_js() {
 }
 }
 add_action( 'wp_footer', 'lunara_output_oscars_portal_motion_js', 60 );
+
+/**
+ * Emit bounded Oscars Dossier Studio controls.
+ */
+function lunara_get_oscars_dossier_preview_preset_values() {
+    if ( ! current_user_can( 'edit_theme_options' ) || empty( $_GET['lunara-oscars-preset'] ) ) {
+        return array();
+    }
+
+    $preset_key = sanitize_key( wp_unslash( $_GET['lunara-oscars-preset'] ) );
+    if ( '' === $preset_key || ! function_exists( 'lunara_control_desk_oscars_dossier_preset_specs' ) ) {
+        return array();
+    }
+
+    $presets = lunara_control_desk_oscars_dossier_preset_specs();
+    if ( ! isset( $presets[ $preset_key ]['values'] ) || ! is_array( $presets[ $preset_key ]['values'] ) ) {
+        return array();
+    }
+
+    return $presets[ $preset_key ]['values'];
+}
+
+function lunara_get_oscars_dossier_studio_select_value( $preview_values, $key, $default, $allowed ) {
+    if ( isset( $preview_values[ $key ] ) ) {
+        $value = sanitize_key( (string) $preview_values[ $key ] );
+        if ( in_array( $value, $allowed, true ) ) {
+            return $value;
+        }
+    }
+
+    return lunara_home_select_setting( $key, $default, $allowed );
+}
+
+function lunara_get_oscars_dossier_studio_number_value( $preview_values, $key, $default, $min, $max ) {
+    if ( isset( $preview_values[ $key ] ) ) {
+        return max( absint( $min ), min( absint( $max ), absint( $preview_values[ $key ] ) ) );
+    }
+
+    return lunara_home_brand_number_setting( $key, $default, $min, $max );
+}
+
+function lunara_is_oscars_dossier_surface() {
+    $request_path = isset( $_SERVER['REQUEST_URI'] ) ? (string) wp_parse_url( wp_unslash( $_SERVER['REQUEST_URI'] ), PHP_URL_PATH ) : '';
+
+    if ( is_page( 'oscars' ) ) {
+        return true;
+    }
+
+    return false !== strpos( $request_path, '/oscars/' );
+}
+
+function lunara_output_oscars_dossier_studio_css() {
+    if ( is_admin() || is_feed() || ! lunara_is_oscars_dossier_surface() ) {
+        return;
+    }
+
+    $preview_values = lunara_get_oscars_dossier_preview_preset_values();
+
+    $density = lunara_get_oscars_dossier_studio_select_value(
+        $preview_values,
+        'lunara_oscars_dossier_density',
+        'balanced',
+        array( 'balanced', 'dense', 'showcase' )
+    );
+    $profile_scale = lunara_get_oscars_dossier_studio_select_value(
+        $preview_values,
+        'lunara_oscars_profile_scale',
+        'standard',
+        array( 'standard', 'cinematic', 'compact' )
+    );
+    $profile_media_treatment = lunara_get_oscars_dossier_studio_select_value(
+        $preview_values,
+        'lunara_oscars_profile_media_treatment',
+        'poster-frame',
+        array( 'poster-frame', 'cinematic-crop', 'archival-fit' )
+    );
+    $related_reviews_treatment = lunara_get_oscars_dossier_studio_select_value(
+        $preview_values,
+        'lunara_oscars_related_reviews_treatment',
+        'standard-grid',
+        array( 'standard-grid', 'compact-rail', 'feature-strip' )
+    );
+    $title_image_focus = lunara_get_oscars_dossier_studio_select_value(
+        $preview_values,
+        'lunara_oscars_title_image_focus',
+        'center-center',
+        array( 'center-center', 'center-top', 'center-bottom', 'left-center', 'right-center' )
+    );
+    $saved_preset = lunara_get_oscars_dossier_studio_select_value(
+        $preview_values,
+        'lunara_oscars_dossier_preset',
+        'historical-dossier',
+        array( 'historical-dossier', 'compact-ledger', 'profile-spotlight' )
+    );
+
+    $section_gap = lunara_get_oscars_dossier_studio_number_value( $preview_values, 'lunara_oscars_dossier_section_gap', 48, 24, 96 );
+    $card_min    = lunara_get_oscars_dossier_studio_number_value( $preview_values, 'lunara_oscars_dossier_card_min', 280, 220, 420 );
+    $profile_media_width  = lunara_get_oscars_dossier_studio_number_value( $preview_values, 'lunara_oscars_profile_media_width', 340, 220, 520 );
+    $profile_media_height = lunara_get_oscars_dossier_studio_number_value( $preview_values, 'lunara_oscars_profile_media_height', 500, 320, 700 );
+    $related_reviews_count = lunara_get_oscars_dossier_studio_number_value( $preview_values, 'lunara_oscars_related_reviews_count', 6, 2, 8 );
+
+    $density_scale_map = array(
+        'balanced' => '1',
+        'dense'    => '.88',
+        'showcase' => '1.12',
+    );
+    $hero_max_map      = array(
+        'balanced' => '1040px',
+        'dense'    => '960px',
+        'showcase' => '1180px',
+    );
+    $profile_media_map = array(
+        'standard'  => '340px',
+        'cinematic' => '430px',
+        'compact'   => '280px',
+    );
+    $profile_media_fit_map = array(
+        'poster-frame'   => 'cover',
+        'cinematic-crop' => 'cover',
+        'archival-fit'   => 'contain',
+    );
+    $profile_media_aspect_map = array(
+        'poster-frame'   => '2 / 3',
+        'cinematic-crop' => '4 / 5',
+        'archival-fit'   => '2 / 3',
+    );
+    $related_review_min_map = array(
+        'standard-grid' => '280px',
+        'compact-rail'  => '220px',
+        'feature-strip' => '300px',
+    );
+    $related_media_aspect_map = array(
+        'standard-grid' => '16 / 10',
+        'compact-rail'  => '3 / 4',
+        'feature-strip' => '16 / 9',
+    );
+    $image_focus_map = array(
+        'center-center' => 'center center',
+        'center-top'    => 'center top',
+        'center-bottom' => 'center bottom',
+        'left-center'   => 'left center',
+        'right-center'  => 'right center',
+    );
+
+    $density_scale     = isset( $density_scale_map[ $density ] ) ? $density_scale_map[ $density ] : '1';
+    $hero_max          = isset( $hero_max_map[ $density ] ) ? $hero_max_map[ $density ] : '1040px';
+    $profile_media_max = absint( $profile_media_width ) . 'px';
+    $profile_media_scale_max = isset( $profile_media_map[ $profile_scale ] ) ? $profile_media_map[ $profile_scale ] : '340px';
+    $profile_media_fit = isset( $profile_media_fit_map[ $profile_media_treatment ] ) ? $profile_media_fit_map[ $profile_media_treatment ] : 'cover';
+    $profile_media_aspect = isset( $profile_media_aspect_map[ $profile_media_treatment ] ) ? $profile_media_aspect_map[ $profile_media_treatment ] : '2 / 3';
+    $related_review_min = isset( $related_review_min_map[ $related_reviews_treatment ] ) ? $related_review_min_map[ $related_reviews_treatment ] : '280px';
+    $related_media_aspect = isset( $related_media_aspect_map[ $related_reviews_treatment ] ) ? $related_media_aspect_map[ $related_reviews_treatment ] : '16 / 10';
+    $image_focus       = isset( $image_focus_map[ $title_image_focus ] ) ? $image_focus_map[ $title_image_focus ] : 'center center';
+    ?>
+    <style id="lunara-oscars-dossier-studio-css">
+    body.aat-shell-page {
+        --lunara-oscars-dossier-section-gap: <?php echo esc_html( absint( $section_gap ) ); ?>px;
+        --lunara-oscars-dossier-card-min: <?php echo esc_html( absint( $card_min ) ); ?>px;
+        --lunara-oscars-dossier-density-scale: <?php echo esc_html( $density_scale ); ?>;
+        --lunara-oscars-dossier-hero-max: <?php echo esc_html( $hero_max ); ?>;
+        --lunara-oscars-profile-media-max: <?php echo esc_html( $profile_media_max ); ?>;
+        --lunara-oscars-profile-media-scale-max: <?php echo esc_html( $profile_media_scale_max ); ?>;
+        --lunara-oscars-profile-media-width: <?php echo esc_html( absint( $profile_media_width ) ); ?>px;
+        --lunara-oscars-profile-media-height: <?php echo esc_html( absint( $profile_media_height ) ); ?>px;
+        --lunara-oscars-profile-media-fit: <?php echo esc_html( $profile_media_fit ); ?>;
+        --lunara-oscars-profile-media-aspect: <?php echo esc_html( $profile_media_aspect ); ?>;
+        --lunara-oscars-related-review-min: <?php echo esc_html( $related_review_min ); ?>;
+        --lunara-oscars-related-review-media-aspect: <?php echo esc_html( $related_media_aspect ); ?>;
+        --lunara-oscars-related-review-count: <?php echo esc_html( absint( $related_reviews_count ) ); ?>;
+        --lunara-oscars-image-focus: <?php echo esc_html( $image_focus ); ?>;
+    }
+
+    body.aat-shell-page .aat-container,
+    body.aat-shell-page .aat-hub-page,
+    body.aat-shell-page .aat-entity-page {
+        gap: var(--lunara-oscars-dossier-section-gap) !important;
+    }
+
+    body.aat-shell-page .aat-category-dossier,
+    body.aat-shell-page .aat-profile-file {
+        margin-left: auto !important;
+        margin-right: auto !important;
+        max-width: var(--lunara-oscars-dossier-hero-max) !important;
+    }
+
+    body.aat-shell-page .aat-hub-grid,
+    body.aat-shell-page .aat-winner-circle-grid,
+    body.aat-shell-page .aat-crossroads-grid,
+    body.aat-shell-page .aat-profile-grid {
+        gap: calc(18px * var(--lunara-oscars-dossier-density-scale)) !important;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--lunara-oscars-dossier-card-min)), 1fr)) !important;
+    }
+
+    body.aat-shell-page .aat-profile-file img,
+    body.aat-shell-page .aat-profile-file .aat-profile-media,
+    body.aat-shell-page .aat-entity-poster,
+    body.aat-shell-page .aat-title-poster {
+        max-width: min(100%, var(--lunara-oscars-profile-media-max)) !important;
+    }
+
+    body.aat-shell-page .aat-container.aat-profile-file .aat-entity-hero .aat-entity-poster-wrap,
+    body.aat-shell-page .aat-container.aat-profile-file .aat-entity-hero .aat-entity-poster-wrap.is-person,
+    body.aat-shell-page .aat-container.aat-profile-file .aat-entity-hero .aat-entity-poster-wrap.is-company,
+    body.aat-shell-page .aat-profile-file .aat-entity-poster-wrap,
+    body.aat-shell-page .aat-profile-file .aat-entity-poster-wrap.is-person,
+    body.aat-shell-page .aat-profile-file .aat-entity-poster-wrap.is-company {
+        aspect-ratio: var(--lunara-oscars-profile-media-aspect) !important;
+        display: block !important;
+        flex-basis: min(100%, var(--lunara-oscars-profile-media-width)) !important;
+        max-height: var(--lunara-oscars-profile-media-height) !important;
+        max-width: min(100%, var(--lunara-oscars-profile-media-width)) !important;
+        overflow: hidden !important;
+        width: min(100%, var(--lunara-oscars-profile-media-width)) !important;
+        background: var(--aat-black, #0a1520) !important;
+    }
+
+    body.aat-shell-page .aat-container.aat-profile-file .aat-entity-hero .aat-entity-poster-wrap img,
+    body.aat-shell-page .aat-container.aat-profile-file .aat-entity-hero .aat-entity-poster,
+    body.aat-shell-page .aat-container.aat-profile-file .aat-entity-hero .aat-entity-portrait,
+    body.aat-shell-page .aat-profile-file .aat-entity-poster-wrap img,
+    body.aat-shell-page .aat-profile-file .aat-entity-poster,
+    body.aat-shell-page .aat-profile-file .aat-entity-portrait {
+        aspect-ratio: var(--lunara-oscars-profile-media-aspect) !important;
+        display: block !important;
+        height: 100% !important;
+        max-height: var(--lunara-oscars-profile-media-height) !important;
+        max-width: 100% !important;
+        object-fit: var(--lunara-oscars-profile-media-fit) !important;
+        object-position: var(--lunara-oscars-image-focus) !important;
+        width: 100% !important;
+    }
+
+    body.aat-shell-page .aat-related-reviews-grid {
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--lunara-oscars-related-review-min)), 1fr)) !important;
+    }
+
+    body.aat-shell-page .aat-related-review-media {
+        aspect-ratio: var(--lunara-oscars-related-review-media-aspect) !important;
+    }
+
+    body.aat-shell-page .aat-related-review-image,
+    body.aat-shell-page .aat-related-review-media img,
+    body.aat-shell-page .aat-filmography-poster,
+    body.aat-shell-page .aat-filmography-poster-wrap img,
+    body.aat-shell-page .aat-entity-poster-wrap img,
+    body.aat-shell-page .aat-entity-poster,
+    body.aat-shell-page .aat-entity-portrait,
+    body.aat-shell-page .aat-title-poster {
+        object-position: var(--lunara-oscars-image-focus) !important;
+    }
+
+    body.aat-shell-page .aat-related-treatment-compact-rail .aat-related-reviews-grid,
+    body.aat-shell-page .aat-related-reviews-grid.aat-related-treatment-compact-rail {
+        gap: 14px !important;
+    }
+
+    body.aat-shell-page .aat-related-treatment-compact-rail .aat-related-review-body {
+        gap: 9px !important;
+        padding: 12px 0 0 !important;
+    }
+
+    @media (min-width: 860px) {
+        body.aat-shell-page .aat-related-treatment-feature-strip .aat-related-review-card:first-child,
+        body.aat-shell-page .aat-related-reviews-grid.aat-related-treatment-feature-strip .aat-related-review-card:first-child {
+            display: grid !important;
+            grid-column: span 2;
+            flex-basis: calc(2 * var(--lunara-oscars-related-review-min) + 20px);
+            max-width: 100%;
+            grid-template-columns: minmax(240px, .95fr) minmax(0, 1fr);
+        }
+
+        body.aat-shell-page .aat-related-treatment-feature-strip .aat-related-review-card:first-child .aat-related-review-media,
+        body.aat-shell-page .aat-related-reviews-grid.aat-related-treatment-feature-strip .aat-related-review-card:first-child .aat-related-review-media {
+            aspect-ratio: auto !important;
+            min-height: 100% !important;
+        }
+    }
+
+    <?php if ( 'compact-ledger' === $saved_preset ) : ?>
+    body.aat-shell-page .aat-category-dossier {
+        gap: min(42px, var(--lunara-oscars-dossier-section-gap)) !important;
+    }
+    <?php endif; ?>
+
+    @media (max-width: 700px) {
+        body.aat-shell-page .aat-container.aat-profile-file .aat-entity-hero .aat-entity-poster-wrap,
+        body.aat-shell-page .aat-container.aat-profile-file .aat-entity-hero .aat-entity-poster-wrap.is-person,
+        body.aat-shell-page .aat-container.aat-profile-file .aat-entity-hero .aat-entity-poster-wrap.is-company,
+        body.aat-shell-page .aat-profile-file .aat-entity-poster-wrap,
+        body.aat-shell-page .aat-profile-file .aat-entity-poster-wrap.is-person,
+        body.aat-shell-page .aat-profile-file .aat-entity-poster-wrap.is-company {
+            flex-basis: min(100%, var(--lunara-oscars-profile-media-width), 260px) !important;
+            max-height: min(var(--lunara-oscars-profile-media-height), 420px) !important;
+            max-width: min(100%, var(--lunara-oscars-profile-media-width), 260px) !important;
+            width: min(100%, var(--lunara-oscars-profile-media-width), 260px) !important;
+        }
+    }
+    @media (max-width: 540px) {
+        body.aat-shell-page .aat-container.aat-profile-file .aat-entity-hero .aat-entity-poster-wrap,
+        body.aat-shell-page .aat-container.aat-profile-file .aat-entity-hero .aat-entity-poster-wrap.is-person,
+        body.aat-shell-page .aat-container.aat-profile-file .aat-entity-hero .aat-entity-poster-wrap.is-company {
+            flex-basis: auto !important;
+            max-width: min(100%, var(--lunara-oscars-profile-media-width), 45vw, 180px) !important;
+            width: min(100%, var(--lunara-oscars-profile-media-width), 45vw, 180px) !important;
+        }
+    }
+    </style>
+    <?php
+}
+add_action( 'wp_head', 'lunara_output_oscars_dossier_studio_css', 1002 );
 
 /**
  * Emit bounded Utility Search Studio controls.

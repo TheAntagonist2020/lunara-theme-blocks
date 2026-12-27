@@ -83,6 +83,7 @@ require_once $lunara_inc . 'public-geometry.php'; // Publication-wide block and 
 require_once $lunara_inc . 'review-archive-critical.php';
 require_once $lunara_inc . 'journal-archive-critical.php';
 require_once $lunara_inc . 'oscars-portal-critical.php';
+require_once $lunara_inc . 'oscars-ledger-critical.php'; // Ledger route seed + Dossier variable assembly + label-face marker.
 require_once $lunara_inc . 'frontend.php';
 require_once $lunara_inc . 'pillar-desk.php'; // Journal, Reviews, and the Oscars as one living desk.
 require_once $lunara_inc . 'home-front-desk.php'; // The Home masthead as a printed program (3.2.119).
@@ -200,6 +201,7 @@ require_once $lunara_inc . 'site-studio-footer-navigation.php';
 require_once $lunara_inc . 'site-studio-utility-recovery.php';
 require_once $lunara_inc . 'site-studio-journal-single.php';
 require_once $lunara_inc . 'site-studio-debrief-method.php'; // Debrief page words, sections and counts.
+require_once $lunara_inc . 'site-studio-oscars-ledger.php';
 require_once $lunara_inc . 'site-studio-carousels.php';
 require_once $lunara_inc . 'site-studio-home-oscars.php';
 require_once $lunara_inc . 'site-studio-rest.php';

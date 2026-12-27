@@ -422,6 +422,7 @@ function lunara_control_desk_render_homepage_studio( $context = '' ) { global $l
 function lunara_control_desk_render_reviews_archive_studio( $context = '' ) { global $lunara_test_renderer_calls; $lunara_test_renderer_calls[] = 'reviews-archive'; echo '<div data-test="reviews-archive">' . esc_html( $context ) . '</div>'; }
 function lunara_control_desk_render_journal_archive_studio( $context = '' ) { global $lunara_test_renderer_calls; $lunara_test_renderer_calls[] = 'journal-archive'; echo '<div data-test="journal-archive">' . esc_html( $context ) . '</div>'; }
 function lunara_control_desk_render_oscars_portal_studio( $context = '' ) { global $lunara_test_renderer_calls; $lunara_test_renderer_calls[] = 'oscars-portal'; echo '<div data-test="oscars-portal">' . esc_html( $context ) . '</div>'; }
+function lunara_control_desk_render_oscars_dossier_studio( $context = '' ) { global $lunara_test_renderer_calls; $lunara_test_renderer_calls[] = 'oscars-ledger'; echo '<div data-test="oscars-ledger">' . esc_html( $context ) . '</div>'; }
 
 function lunara_test_provider_get( $provider ) { global $lunara_test_provider_calls, $lunara_test_provider_state; $lunara_test_provider_calls[] = $provider . ':read'; return $lunara_test_provider_state[ $provider ]; }
 function lunara_test_provider_validate( $provider, $state ) {
@@ -716,7 +717,7 @@ function lunara_test_reentrant_adapter_factory( $surface ) {
 $lunara_test_dependency_calls = 0;
 $lunara_test_status_calls = 0;
 $surfaces = lunara_site_studio_surfaces();
-$expected_ids = array( 'lunara-method', 'homepage-structure', 'reviews-archive', 'journal-archive', 'oscars-portal', 'global-design', 'review-single', 'journal-single', 'utility-search', 'utility-404', 'site-footer', 'debrief-method' );
+$expected_ids = array( 'lunara-method', 'homepage-structure', 'reviews-archive', 'journal-archive', 'oscars-portal', 'oscars-ledger', 'global-design', 'review-single', 'journal-single', 'utility-search', 'utility-404', 'site-footer', 'debrief-method' );
 lunara_test_assert( $expected_ids === array_keys( $surfaces ), 'The stable foundation Site Studio prefix and appended editorial surfaces must retain canonical order.' );
 $required_fields = array( 'id', 'group', 'label', 'description', 'aliases', 'owner', 'kind', 'capability', 'supports_preview', 'preview_route', 'admin_url', 'dependency_callback', 'status_callback', 'danger_level', 'sections', 'classic_url', 'available', 'unavailable_reason' );
 foreach ( $surfaces as $id => $surface ) {
@@ -727,6 +728,8 @@ foreach ( $surfaces as $id => $surface ) {
 	lunara_test_assert( in_array( $surface['danger_level'], array( 'none', 'caution', 'destructive' ), true ), "{$id} must use an approved danger level." );
 }
 lunara_test_assert( 0 === $lunara_test_dependency_calls && 0 === $lunara_test_status_calls, 'Registry normalization must never execute dependency or status callbacks.' );
+lunara_test_assert( 'lunara_site_studio_oscars_ledger_dependency' === $surfaces['oscars-ledger']['dependency_callback'], 'Oscars Ledger must use its plugin availability dependency instead of appearing available unconditionally.' );
+lunara_test_assert( false === call_user_func( $surfaces['oscars-ledger']['dependency_callback'] ), 'Oscars Ledger must be unavailable when its owning plugin is absent.' );
 foreach ( $expected_ids as $id ) {
 	$url = lunara_site_studio_admin_url( $id );
 	lunara_test_assert( false !== strpos( $url, 'surface=' . rawurlencode( $id ) ), "{$id} bookmark must remain stable." );
@@ -1180,7 +1183,7 @@ function lunara_review_case_registry_hook_unwind() {
 	add_filter( 'lunara_site_studio_surfaces', 'lunara_test_poisoning_registry_filter', 10 );
 	add_filter( 'lunara_site_studio_surfaces', 'lunara_test_later_registry_filter', 30 );
 	$failed_pass = lunara_site_studio_surfaces();
-	$canonical_ids = array( 'lunara-method', 'homepage-structure', 'reviews-archive', 'journal-archive', 'oscars-portal', 'global-design', 'review-single', 'journal-single', 'utility-search', 'utility-404', 'site-footer', 'debrief-method' );
+	$canonical_ids = array( 'lunara-method', 'homepage-structure', 'reviews-archive', 'journal-archive', 'oscars-portal', 'oscars-ledger', 'global-design', 'review-single', 'journal-single', 'utility-search', 'utility-404', 'site-footer', 'debrief-method' );
 	if ( $canonical_ids !== array_keys( $failed_pass ) ) { $failures[] = 'A throwing registry pass must discard all contributions and return canonical defaults.'; }
 	if ( array( 'throwing' ) !== array_column( $lunara_test_registry_hook_events, 'callback' ) ) { $failures[] = 'Later and dynamically added callbacks must be skipped after a registry pass fails.'; }
 	if ( false !== current_filter() || doing_filter( 'lunara_site_studio_surfaces' ) || false !== current_priority() ) { $failures[] = 'A throwing registry callback must leave official current-filter and priority state clean.'; }
@@ -1205,7 +1208,7 @@ function lunara_review_case_registry_all_hook_unwind() {
 	add_filter( 'all', 'lunara_test_all_registers_late_target', PHP_INT_MAX );
 	add_filter( 'lunara_site_studio_surfaces', 'lunara_test_all_later_target', 30 );
 	$failed_pass = lunara_site_studio_surfaces();
-	$canonical_ids = array( 'lunara-method', 'homepage-structure', 'reviews-archive', 'journal-archive', 'oscars-portal', 'global-design', 'review-single', 'journal-single', 'utility-search', 'utility-404', 'site-footer', 'debrief-method' );
+	$canonical_ids = array( 'lunara-method', 'homepage-structure', 'reviews-archive', 'journal-archive', 'oscars-portal', 'oscars-ledger', 'global-design', 'review-single', 'journal-single', 'utility-search', 'utility-404', 'site-footer', 'debrief-method' );
 	if ( $canonical_ids !== array_keys( $failed_pass ) ) { $failures[] = 'A late all-hook target failure must return only canonical defaults.'; }
 	if ( array( 'all', 'late-throwing' ) !== array_column( $lunara_test_all_hook_events, 'callback' ) ) { $failures[] = 'A late all-hook failure must skip later and dynamically added target callbacks.'; }
 	if ( 'lunara_site_studio_surfaces' !== $lunara_test_all_hook_events[0]['filter'] || true !== $lunara_test_all_hook_events[0]['doing'] || false !== $lunara_test_all_hook_events[0]['priority'] ) { $failures[] = 'The all hook must run in the official target-filter context before target priority begins.'; }

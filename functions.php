@@ -10336,6 +10336,51 @@ add_action( 'wp_footer', 'lunara_output_sidebar_scroll_follow_js', 101 );
 // The sidebar renders correctly in place; it just doesn't follow the reader yet.
 
 /**
+ * Wave 5: Oscar stats count-up animation.
+ */
+if ( ! function_exists( 'lunara_output_stats_countup_js' ) ) {
+function lunara_output_stats_countup_js() {
+    if ( ! is_singular() ) {
+        return;
+    }
+    ?>
+    <script>
+    (function(){
+        var stats=document.querySelectorAll('.aat-stat-number');
+        if(!stats.length||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+        var obs=new IntersectionObserver(function(entries){
+            entries.forEach(function(entry){
+                if(!entry.isIntersecting)return;
+                obs.unobserve(entry.target);
+                var el=entry.target,text=el.textContent.trim();
+                var match=text.match(/^([\d,]+)(.*)/);
+                if(!match)return;
+                var target=parseInt(match[1].replace(/,/g,''),10);
+                var suffix=match[2];
+                if(isNaN(target)||target===0)return;
+                var duration=Math.min(1600,Math.max(600,target*8));
+                var start=performance.now();
+                function tick(now){
+                    var t=Math.min(1,(now-start)/duration);
+                    var ease=1-Math.pow(1-t,3);
+                    var current=Math.round(target*ease);
+                    el.textContent=current.toLocaleString()+suffix;
+                    if(t<1)requestAnimationFrame(tick);
+                }
+                el.textContent='0'+suffix;
+                requestAnimationFrame(tick);
+            });
+        },{threshold:0.3});
+        stats.forEach(function(el){obs.observe(el);});
+    })();
+    </script>
+    <?php
+}
+}
+// Phase 1C: behavior moved to cacheable route assets.
+
+
+/**
  * Oscar Lore — inline expansion interaction.
  *
  * Clicking a lore card on the homepage opens an expanded detail panel

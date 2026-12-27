@@ -25,6 +25,7 @@ function lunara_site_studio_page_groups() {
 		) ),
 		'oscars' => array( 'label' => __( 'Oscars', 'lunara-film' ), 'surface' => 'oscars-portal', 'editors' => array(
 			'oscars-portal' => __( 'Oscars page', 'lunara-film' ),
+			'oscars-ledger' => __( 'Ledger layouts', 'lunara-film' ),
 		) ),
 	);
 }

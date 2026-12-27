@@ -4,7 +4,7 @@ Theme URI: https://lunarafilm.com
 Author: Lunara Film
 Author URI: https://lunarafilm.com
 Description: Standalone Lunara Film Living Pulse theme — zero parent-theme dependency, live Customizer, Tiempos & Inter editorial system.
-Version: 5.19.0
+Version: 5.19.1
 Requires at least: 6.2
 Tested up to: 6.4
 Requires PHP: 7.4
@@ -8251,10 +8251,44 @@ div[class*="likes-widget"],
     box-shadow: none;
 }
 
-/* The pages of a ceremony and of a race: a picture shows at once */
+/* Exempt plugin entity/hub pages from image fade/shimmer too */
+.aat-entity-page .aat-entity-poster,
 .aat-hub-page .aat-entity-poster,
+.aat-entity-page img,
 .aat-hub-page img {
     opacity: 1 !important;
+}
+
+.aat-entity-page .aat-entity-poster-wrap,
+.aat-entity-page .aat-filmography-poster-wrap,
+.aat-hub-page .aat-hub-spotlight-media {
+    animation: none !important;
+}
+
+/* ─── Wave 5: Oscars winner glow ─── */
+@keyframes aatWinnerPulse {
+    0%, 100% { opacity: .3; }
+    50% { opacity: .6; }
+}
+
+.aat-entity-status-banner.is-winner {
+    position: relative;
+    overflow: hidden;
+}
+
+.aat-entity-status-banner.is-winner > * {
+    position: relative;
+    z-index: 1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .aat-entity-status-banner.is-winner::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        animation: aatWinnerPulse 4s ease-in-out infinite;
+        pointer-events: none;
+    }
 }
 
 /* ─── Oscar Lore carousel ─── */
