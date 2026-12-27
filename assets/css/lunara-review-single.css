@@ -2623,6 +2623,7 @@ body.single-review .lunara-review-scene-frame .lunara-review-visual-image {
     width: 100%;
     height: 100%;
     object-fit: cover;
+    transform: scale(1.03); /* Some stills carry a thin dark line at their edge. */
 }
 
 body.single-review .lunara-review-scene figcaption {

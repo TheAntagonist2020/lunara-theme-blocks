@@ -70,7 +70,8 @@ async function sizes() {
         yes(tall.frame.height <= at.high * .92 + 1 && near(tall.frame.left + tall.frame.right, at.wide, 2), `${where}: an upright picture is lower than the screen`, [tall.frame, at.high]);
         for (const { frame, image, line, cut, letters, large, rings } of at.scenes) {
             same(large, 'uppercase', `${where}: a line from the middle of a sentence starts with a large letter`);
-            yes(near(frame.width, image.width) && near(frame.height, image.height), `${where}: the picture fills its frame`, [frame, image]);
+            const out = [frame.left - image.left, image.right - frame.right, (image.height - frame.height) / 2]; // A dark line at the edge of a still is up to 1.5 percent of it.
+            yes(out.every(part => part >= Math.min(frame.width, frame.height) * .01) && image.width <= frame.width * 1.04, `${where}: the picture covers its frame, and only its very edge lies outside`, [frame, image]);
             same(rings, ['0px', 'none', '0px'], `${where}: the picture has no line, no shadow and no round corners`);
             yes(!cut && letters >= 24 && line.left >= 0 && line.right <= at.wide + .5, `${where}: the line below it is large and complete`, [line, letters]);
         }
