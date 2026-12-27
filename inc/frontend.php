@@ -3112,7 +3112,6 @@ if ( ! function_exists( 'lunara_filter_review_jetpack_open_graph_tags' ) ) {
         $post_id     = get_queried_object_id();
         $title       = trim( wp_strip_all_tags( get_the_title( $post_id ) ) );
         $description = lunara_get_review_seo_summary( $post_id );
-        $image_url   = lunara_get_review_social_image_url( $post_id );
 
         if ( '' !== $title ) {
             $tags['og:title'] = $title;
@@ -3120,12 +3119,6 @@ if ( ! function_exists( 'lunara_filter_review_jetpack_open_graph_tags' ) ) {
 
         if ( '' !== $description ) {
             $tags['og:description'] = $description;
-        }
-
-        if ( '' !== $image_url ) {
-            $tags['og:image']     = $image_url;
-            $tags['og:image:alt'] = '' !== $title ? sprintf( __( '%s artwork', 'lunara-film' ), $title ) : __( 'Review artwork', 'lunara-film' );
-            unset( $tags['og:image:width'], $tags['og:image:height'] );
         }
 
         return $tags;
@@ -5630,7 +5623,9 @@ if ( ! function_exists( 'lunara_separate_review_from_editorial_archives' ) ) {
         }
 
         if ( $query->is_home() || $query->is_author() || $query->is_date() ) {
-            $query->set( 'post_type', 'post' );
+            // A byline or a date gathers whatever was published there. All of it is a Review or a
+            // Journal entry, so Posts alone gave an empty page and an empty feed.
+            $query->set( 'post_type', $query->is_home() ? 'post' : array( 'journal', 'review', 'post' ) );
 
             if ( function_exists( 'lunara_apply_editorial_archive_sort_args' ) ) {
                 $query_vars = array(

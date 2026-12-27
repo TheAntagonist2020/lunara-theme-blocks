@@ -60,6 +60,9 @@ function lunara_share_picture() {
 	if ( is_404() || lunara_calls_share_picture() || lunara_stories_share_picture() ) {
 		return array();
 	}
+	if ( is_singular( 'review' ) ) { // The scene from the top of its page. A message cuts a strip out of an upright poster.
+		return lunara_share_review_still( array( get_queried_object() ) );
+	}
 	$dossier = is_singular( array( 'movie', 'person' ) );
 	if ( is_singular() && ! is_page() && ! $dossier ) {
 		return array();
@@ -74,7 +77,7 @@ function lunara_share_picture() {
 			}
 		}
 	}
-	if ( $picture || $dossier || ( is_page() && has_post_thumbnail() ) ) {
+	if ( $picture || $dossier || '' !== (string) get_query_var( 'aat_entity_id' ) || ( is_page() && has_post_thumbnail() ) ) {
 		return $picture;
 	}
 	$scene = is_page() ? lunara_share_scene( $posts[0] ) : array();

@@ -155,11 +155,18 @@ if ( $no_reader ) {
 // ===========================================================================
 
 class Lunara_Test_Warm_Reader extends Lunara_Test_Ledger_Reader {
-	public $packages = 0;
+	public $packages = array();
 	public function get_title_visual_package( $tt, $size = 'large', $allow_remote = false ) {
-		$this->packages++;
+		$this->packages[ $tt ] = $allow_remote;
 		return array();
 	}
+}
+/** One pick on the board, so the warmer has a film to ask for. */
+function lunara_get_oscar_picks() {
+	return array( 5 );
+}
+function get_post_meta( $post_id, $key ) {
+	return '_lunara_pick_imdb_id' === $key ? 'tt0111161' : '';
 }
 
 $reader        = lunara_test_use_reader( new Lunara_Test_Warm_Reader() );
@@ -234,7 +241,7 @@ foreach ( $expect as $site => $plain_keys ) {
 		lunara_test_assert( in_array( $plain . '__abc123def456', $sites[ $site ], true ), $site . ' must also delete the stamped key ' . $plain . '__abc123def456' );
 	}
 }
-lunara_test_assert( $reader->packages > 0, 'The warmer ran through to its package fetches.' );
+lunara_test_assert( array( 'tt0111161' => true ) === $reader->packages, 'The warmer asks for the film of the pick, and for no film of a link card (those have a still of the ledger).' );
 lunara_test_assert( in_array( 'lunara_home_oscars_snapshot_v7', $sites['inc/oscars-data.php lunara_flush_oscars_home_transients'], true ), 'The 15-minute snapshot key is still deleted as before.' );
 lunara_test_assert( ! in_array( 'lunara_home_oscars_snapshot_v7__abc123def456', array_merge( ...array_values( $sites ) ), true ), 'The 15-minute keys are not stamped.' );
 
@@ -301,7 +308,7 @@ $fire = lunara_test_fire_swap( 'abc123def456', true, 'forward' );
 lunara_test_assert( 1 === $fire['invalidate'], 'A swap calls lunara_invalidate_oscars_data_caches() once.' );
 lunara_test_assert( 1 === $fire['flush'], 'A swap calls lunara_flush_oscars_home_transients() once.' );
 lunara_test_assert( 1 === $fire['board_art'], 'A swap calls lunara_oscars_board_art_invalidate() once.' );
-lunara_test_assert( 0 === $fire['sets'] && 0 === $reader->packages, 'The listener does no heavy work itself: it builds nothing and fetches nothing.' );
+lunara_test_assert( 0 === $fire['sets'] && array() === $reader->packages, 'The listener does no heavy work itself: it builds nothing and fetches nothing.' );
 lunara_test_assert( 1 === count( $GLOBALS['lunara_test_cron'] ), 'A swap schedules exactly one event.' );
 $event = $GLOBALS['lunara_test_cron'][0];
 lunara_test_assert( 'lunara_oscars_portal_warm_visuals_now' === $event['hook'] && false === $event['recurrence'], 'The event is the single portal warm.' );

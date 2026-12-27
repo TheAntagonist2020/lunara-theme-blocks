@@ -2425,13 +2425,13 @@ function lunara_customize_register( $wp_customize ) {
     $four_oh_four_controls = array(
         array( 'setting' => 'lunara_404_kicker',       'default' => 'Lost Signal',                           'label' => __( 'Kicker', 'lunara-film' ) ),
         array( 'setting' => 'lunara_404_title',        'default' => 'This page is not on the record.',       'label' => __( 'Title', 'lunara-film' ) ),
-        array( 'setting' => 'lunara_404_reset_label',  'default' => 'Best Reset',                            'label' => __( 'Reset Label', 'lunara-film' ) ),
-        array( 'setting' => 'lunara_404_reset_desc',   'default' => 'Return to the homepage and start fresh.', 'label' => __( 'Reset Description', 'lunara-film' ) ),
-        array( 'setting' => 'lunara_404_fastest_label','default' => 'Fastest Route',                        'label' => __( 'Fastest Route Label', 'lunara-film' ) ),
-        array( 'setting' => 'lunara_404_fastest_desc', 'default' => 'Search a title, name, or keyword.',     'label' => __( 'Fastest Route Description', 'lunara-film' ) ),
-        array( 'setting' => 'lunara_404_hubs_label',   'default' => 'Stable Hubs',                          'label' => __( 'Hubs Label', 'lunara-film' ) ),
-        array( 'setting' => 'lunara_404_hubs_desc',    'default' => 'Reviews / Journal / Oscar Ledger',      'label' => __( 'Hubs Description', 'lunara-film' ) ),
-        array( 'setting' => 'lunara_404_reentry_title','default' => 'Choose the cleanest way back in.',     'label' => __( 'Re-entry Title', 'lunara-film' ) ),
+        array( 'setting' => 'lunara_404_reset_label',  'default' => '',                                      'label' => __( 'Reset Label', 'lunara-film' ) ),
+        array( 'setting' => 'lunara_404_reset_desc',   'default' => '',                                      'label' => __( 'Reset Description', 'lunara-film' ) ),
+        array( 'setting' => 'lunara_404_fastest_label','default' => '',                                      'label' => __( 'Fastest Route Label', 'lunara-film' ) ),
+        array( 'setting' => 'lunara_404_fastest_desc', 'default' => '',                                      'label' => __( 'Fastest Route Description', 'lunara-film' ) ),
+        array( 'setting' => 'lunara_404_hubs_label',   'default' => '',                                      'label' => __( 'Hubs Label', 'lunara-film' ) ),
+        array( 'setting' => 'lunara_404_hubs_desc',    'default' => '',                                      'label' => __( 'Hubs Description', 'lunara-film' ) ),
+        array( 'setting' => 'lunara_404_reentry_title','default' => 'Where to next?',                        'label' => __( 'Re-entry Title', 'lunara-film' ) ),
     );
 
     foreach ( $four_oh_four_controls as $foc ) {
@@ -2448,7 +2448,7 @@ function lunara_customize_register( $wp_customize ) {
     }
 
     $wp_customize->add_setting( 'lunara_404_explanation', array(
-        'default'           => 'The route you followed does not match any published page, review, or ledger entry. It may have been moved, renamed, or removed from the record.',
+        'default'           => 'Wrong turn. It happens in the best films.',
         'sanitize_callback' => 'sanitize_textarea_field',
         'transport'         => 'refresh',
     ) );
