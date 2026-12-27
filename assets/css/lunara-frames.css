@@ -292,11 +292,11 @@ body:has(#primary.lunara-frames) .lunara-footer {
 }
 
 /* What stands at a side of the screen: a phone on its side has its camera there. */
-.lunara-frames :is(.at-left, .lunara-frames-item:nth-child(odd), .lunara-frames-year-door:first-child) {
+.lunara-frames :is(.at-left, .lunara-frames-item:nth-child(odd), .lunara-frames-name:nth-child(odd), .lunara-frames-year-door:first-child) {
 	--left: env(safe-area-inset-left, 0px);
 }
 
-.lunara-frames :is(.at-right, .lunara-frames-item:nth-child(even)) {
+.lunara-frames :is(.at-right, .lunara-frames-item:nth-child(even), .lunara-frames-name:nth-child(even)) {
 	--right: env(safe-area-inset-right, 0px);
 }
 

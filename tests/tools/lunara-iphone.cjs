@@ -44,12 +44,16 @@ function hand(run, glass) {
         return place(node);
     };
     const touch = spot => glass.order(`tap ${spot.x} ${spot.y + glass.top}`);
-    /** Finds the place of the page on the glass: a tap on the title, or on a picture, says where it came down. */
+    /** Finds the place of the page on the glass: a pane over the page takes one tap, and says where it came down. No link gets it. */
     const level = async () => {
-        const spot = await rest(await until('a place without a link', 'return Array.from(document.querySelectorAll("h1, main figure")).find(node => node.checkVisibility() && node.offsetWidth > 40 && !node.closest("a"))'));
-        await run('window.lunaraLevel = null; addEventListener("pointerdown", event => { window.lunaraLevel = { y: Math.round(event.clientY - visualViewport.offsetTop) }; }, { capture: true, once: true })');
-        await touch(spot);
-        glass.top += spot.y - (await until('the finger on the page', 'return window.lunaraLevel')).y;
+        await run(`const pane = window.lunaraPane = document.documentElement.appendChild(document.createElement('div'));
+            pane.style.cssText = 'position:fixed;inset:0;z-index:2147483647';
+            pane.addEventListener('pointerdown', event => { pane.dataset.y = Math.round(event.clientY - visualViewport.offsetTop); });`);
+        const spot = await run('return { x: Math.round(innerWidth / 2), y: Math.round(visualViewport.height / 2) }');
+        const down = async () => { await touch(spot); return until('the finger on the page', 'return window.lunaraPane.dataset.y'); };
+        glass.top += spot.y - Number(await down().catch(down));
+        await wait(600); // The pane takes its click too.
+        await run('window.lunaraPane.remove()');
     };
     /**
      * Taps an element, and keeps a tape of what the page got: Safari can take the finger and give no click.
@@ -644,11 +648,41 @@ async function nearest(phone) {
     await phone.picture('keyboard');
 }
 
+/** A search with results: a finger opens another strip and then its page, and other words bring their film in the place of the answer. */
+async function answer(phone) {
+    const now = `const at = name => document.querySelector('.lunara-frames-' + name), cap = at('ask-found .lunara-frames-cap'); return { say: at('ask-say').textContent, strip: at('ask-found canvas').getAttribute('aria-valuenow'), film: cap.querySelector('b').textContent, to: cap.pathname };`;
+    await phone.until('the strips', 'return document.querySelector(".lunara-frames-ask-found .lunara-frames-strips.is-ready canvas")');
+    await wait(1500);
+    const best = await phone.run(now), strips = await phone.run(area, '.lunara-frames-ask-found canvas'), y = Math.round(strips.top + strips.height / 2);
+    phone.say(JSON.stringify(best));
+    if (best.strip !== '1') phone.fault(`the page starts with result ${best.strip}`);
+    await phone.touch({ x: Math.round(strips.left + strips.width - 5), y });
+    const other = await phone.until('the last strip', `const now = (() => { ${now} })(); return now.strip !== '1' && now`);
+    await wait(1500);
+    phone.say(`a tap on the last strip opens ${other.film}`);
+    await phone.picture('strip');
+    await phone.touch({ x: Math.round(strips.left + strips.width / 2), y });
+    await phone.until('the page of the open strip', 'return location.pathname === arguments[0] && document.readyState === "complete"', other.to);
+    await phone.run('history.back()').catch(() => {});
+    await phone.until('the way back', 'const canvas = document.querySelector(".lunara-frames-ask-found canvas"); return canvas && canvas.checkVisibility()');
+    await phone.run('document.querySelector(".lunara-frames-names").scrollIntoView({ block: "center", behavior: "instant" })');
+    await wait(1500);
+    const late = await phone.run(waits);
+    if (late) phone.fault(`${late} pictures of the names are not there`);
+    await phone.picture('names');
+    await phone.tap('.lunara-frames-ask-clear');
+    await write(phone, '#lunara-frames-field', 'fargo');
+    await phone.until('the film for "fargo"', 'return document.querySelector(".lunara-frames-ask-say").textContent.includes("fargo") && document.querySelector(".lunara-frames-ask-stage").checkVisibility() && !document.querySelector(".lunara-frames-ask-found").checkVisibility()');
+    await wait(1800);
+    await phone.picture('other-words');
+}
+
 const tours = {
     '/author/lunarafilm/': critic,
     '/review-year/2025/': years,
     '/oscar-facts/': facts,
     '/search/?q=opennheimer': nearest,
+    '/search/?q=spielberg': answer,
     '/oscars/ceremony/98/': ceremony,
     '/journal/': headlines,
     '/': headlines,

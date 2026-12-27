@@ -253,7 +253,7 @@
 	background: var(--deep);
 }
 
-.lunara-frames :is(.lunara-frames-item-picture, .lunara-frames-door-picture, .lunara-frames-year-door) > img {
+.lunara-frames :is(.lunara-frames-item-picture, .lunara-frames-name-picture, .lunara-frames-door-picture, .lunara-frames-year-door) > img {
 	position: absolute;
 	inset: 0;
 	width: 100%;
@@ -261,6 +261,10 @@
 	object-fit: cover;
 	object-position: calc(var(--x) * 100%) calc(var(--y) * 100%);
 	transition: transform .5s var(--soften);
+}
+
+.lunara-frames-item:last-child .lunara-frames-item-picture { /* It can be alone in its row. */
+	max-height: max(28.125vw, 60svh);
 }
 
 .lunara-frames-item-words {
@@ -841,6 +845,73 @@ html.lunara-frames-is-open {
 	font-size: 20px;
 }
 
+/* ---- Films and people by their names: a poster or a face, and beside it the ways to their pages ---- */
+
+.lunara-frames-names {
+	--picture: 116px;
+	display: flex;
+	flex-wrap: wrap;
+	list-style: none;
+}
+
+.lunara-frames-name {
+	position: relative;
+	display: flex;
+	flex: 1 1 100%;
+	flex-wrap: wrap;
+	align-content: center;
+	column-gap: 20px;
+	min-height: calc(var(--picture) * 1.5 + 2px);
+	padding: 12px max(16px, var(--right, 0px)) 12px calc(var(--left, 0px) + var(--picture) + 18px);
+	border-bottom: 2px solid var(--ground);
+	background: var(--deep);
+}
+
+.lunara-frames-name.is-plain {
+	min-height: 0;
+	padding-left: var(--side);
+}
+
+.lunara-frames-name > a:first-child {
+	flex: 1 1 100%;
+	min-height: 44px;
+}
+
+.lunara-frames-name > a:first-child::after { /* The whole field is the way to the first page. */
+	content: "";
+	position: absolute;
+	inset: 0;
+}
+
+.lunara-frames-name-picture {
+	position: absolute;
+	inset: 0 auto 0 var(--left, 0px);
+	width: var(--picture);
+	overflow: hidden;
+}
+
+.lunara-frames .lunara-frames-name b {
+	display: block;
+	font: 600 27px/1.1 var(--display);
+	text-wrap: balance;
+}
+
+.lunara-frames .lunara-frames-name i {
+	display: block;
+	margin-top: 4px;
+	color: var(--soft);
+	font-size: 16px;
+	line-height: 1.35;
+}
+
+.lunara-frames .lunara-frames-name .lunara-frames-name-way {
+	--link: var(--gold);
+	position: relative;
+	z-index: 1;
+	font-size: 17px;
+	line-height: 44px;
+}
+
 /* ---- The ways to the large parts of the site ---- */
 
 .lunara-frames-doors {
@@ -848,7 +919,8 @@ html.lunara-frames-is-open {
 	margin-top: 34px;
 }
 
-.lunara-frames-doors.is-one {
+.lunara-frames-doors.is-one,
+.lunara-frames-ask-found:not([hidden]) ~ .lunara-frames-doors {
 	margin-top: 0;
 }
 
@@ -874,7 +946,7 @@ html.lunara-frames-is-open {
 	line-height: 1.35;
 }
 
-/* ---- A search that finds nothing ---- */
+/* ---- The search ---- */
 
 .lunara-frames-ask {
 	position: relative;
@@ -1034,7 +1106,7 @@ html.lunara-frames-is-open {
 		transform: translateY(-26px);
 	}
 
-	.lunara-frames :is(.lunara-frames-item a, .lunara-frames-door, .lunara-frames-year-door):hover img {
+	.lunara-frames :is(.lunara-frames-item a, .lunara-frames-name, .lunara-frames-door, .lunara-frames-year-door):hover img {
 		transform: scale(1.045);
 	}
 }
@@ -1156,7 +1228,7 @@ html.lunara-frames-is-open {
 	}
 
 	.lunara-frames .lunara-frames-ask-say {
-		min-height: 42px;
+		min-height: 44px;
 		padding-block: 8px 10px;
 	}
 
@@ -1204,15 +1276,23 @@ html.lunara-frames-is-open {
 		grid-column: span 3;
 	}
 
+	.lunara-frames-tiles .lunara-frames-item:nth-child(odd):last-child {
+		grid-column: 1 / -1;
+	}
+
+	.lunara-frames-name {
+		flex-basis: 50%;
+	}
+
 	.lunara-frames-doors:not(.is-one) {
 		grid-template-columns: repeat(3, 1fr);
 	}
 }
 
 @media (min-width: 1000px) {
-	.lunara-frames-tiles .lunara-frames-item.is-1 { grid-column: span 6; }
-	.lunara-frames-tiles .lunara-frames-item.is-2 { grid-column: span 3; }
-	.lunara-frames-tiles .lunara-frames-item.is-3 { grid-column: span 2; }
+	.lunara-frames-tiles.lunara-frames-tiles .lunara-frames-item.is-1 { grid-column: span 6; }
+	.lunara-frames-tiles.lunara-frames-tiles .lunara-frames-item.is-2 { grid-column: span 3; }
+	.lunara-frames-tiles.lunara-frames-tiles .lunara-frames-item.is-3 { grid-column: span 2; }
 
 	.lunara-frames-item-words {
 		padding: 16px 18px 34px;
@@ -1229,6 +1309,29 @@ html.lunara-frames-is-open {
 
 	.lunara-frames .lunara-frames-item-words i {
 		font-size: clamp(16px, 1.15vw, 26px);
+	}
+
+	.lunara-frames-names {
+		--picture: clamp(150px, 12vw, 340px);
+	}
+
+	.lunara-frames-name {
+		padding-left: calc(var(--picture) + 1.7vw);
+	}
+
+	.lunara-frames-name.is-1 { flex-basis: 100%; }
+	.lunara-frames-name.is-3 { flex-basis: 33.3%; }
+
+	.lunara-frames .lunara-frames-name b {
+		font-size: clamp(28px, 2.3vw, 64px);
+	}
+
+	.lunara-frames .lunara-frames-name i {
+		font-size: clamp(16px, 1.15vw, 26px);
+	}
+
+	.lunara-frames .lunara-frames-name .lunara-frames-name-way {
+		font-size: clamp(17px, 1.25vw, 30px);
 	}
 
 	.lunara-frames-opening {

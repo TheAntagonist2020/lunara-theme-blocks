@@ -378,11 +378,12 @@ if ( empty( $result_posts ) && empty( $oscar_matches ) && ! empty( $recovery_hit
     );
 }
 
-// Nothing to show: the film with the nearest name, then the names of the ledger that are close.
-if ( empty( $result_groups ) && empty( $oscar_matches ) && lunara_frames_ready() ) {
+// The stills of what the site found. Without a result: the film with the nearest name, then the names of the ledger that are close.
+if ( lunara_frames_ready() ) {
+    $found = lunara_frames_results( $result_groups, $oscar_matches, $result_count, $custom_query ? 0 : ( max( 1, (int) get_query_var( 'paged' ) ) - 1 ) * (int) get_query_var( 'posts_per_page' ) );
     ob_start();
-    array_map( static function ( $match ) { lunara_search_render_match_card( $match, 'lunara-search-recovery-card' ); }, $recovery_hits );
-    echo lunara_render_frames_search( $query_text, (string) ob_get_clean() ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside renderer.
+    array_map( static function ( $match ) { lunara_search_render_match_card( $match, 'lunara-search-recovery-card' ); }, $found ? array() : $recovery_hits );
+    echo lunara_render_frames_search( $query_text, (string) ob_get_clean(), $found ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside renderer.
     get_footer();
     return;
 }

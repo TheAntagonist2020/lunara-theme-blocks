@@ -191,7 +191,7 @@
             const hold = () => { this.held = true; window.clearTimeout(this.time); }, free = ms => { this.held = false; this.next(ms); };
             let grip = null;
             paper.addEventListener('pointermove', event => {
-                if (event.pointerType === 'mouse') { hold(); this.focus(place(event)); return; }
+                if (event.pointerType === 'mouse') { hold(); this.focus(this.under(event)); return; } // The open one stays while the mouse is on it.
                 if (!grip || (!grip.on && Math.abs(event.clientX - grip.x) < 6)) return;
                 grip.on = true;
                 hold();
@@ -450,10 +450,10 @@
             const { still, k, score } = item.dataset, spot = item.querySelector('img').style;
             return { still, k, score: Number(score), url: item.querySelector('a').href, film: item.querySelector('b').textContent, take: item.querySelector('i').textContent, x: Number(spot.getPropertyValue('--x')), y: Number(spot.getPropertyValue('--y')), cell: -1 };
         });
-        const cap = F.find(page, 'cap-box'), strips = new F.Strips(F.find(page, 'strips'), film => F.caption(cap, film), film => { window.location.href = film.url; }, context);
-        F.pattern = page.dataset.pattern;
-        cap.after(tour(strips));
-        strips.show(films, 0, Math.floor(films.length / 2));
+        const cap = F.find(page, 'cap-box'), strips = new F.Strips(F.find(page, 'strips'), film => F.caption(cap, film), film => { window.location.href = film.url; }, context), { pattern, at } = page.dataset;
+        F.pattern = pattern;
+        if (!at) cap.after(tour(strips)); // The first result of a search stays open.
+        strips.show(films, 0, at ? Number(at) : Math.floor(films.length / 2));
         strips.unfold();
     });
 })();

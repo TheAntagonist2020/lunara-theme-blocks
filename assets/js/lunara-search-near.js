@@ -1,6 +1,6 @@
 /*
- * A search that finds nothing: the film, the director or the year with the nearest name comes on one large still,
- * or as strips where there are more films. Each letter in the field looks again. Enter asks the site.
+ * The search. Where the site finds nothing, the film, the director or the year with the nearest name comes on one
+ * large still, or as strips where there are more films. Each letter in the field looks again. Enter asks the site.
  */
 (function () {
     'use strict';
@@ -53,7 +53,11 @@
     };
 
     class Search {
-        constructor(page, others, context) {
+        /**
+         * @param {Object[]} others Films without a review that had an Oscar nomination.
+         * @param {string}   own    The words that the site has answered on this page.
+         */
+        constructor(page, others, own, context) {
             const people = new Map(), last = by => by.split(' and ').map(name => plain(name).split(' ').pop());
             F.films.forEach(film => { if (film.by) people.set(film.by, [...(people.get(film.by) || []), film]); });
             this.titles = [...F.films, ...others].map(film => { const name = plain(film.film); return { plain: name, joined: name.replace(/ /g, ''), more: film.by ? last(film.by) : [], film }; });
@@ -63,7 +67,11 @@
             });
             this.best = F.films.filter(film => film.score === 5).sort(() => Math.random() - .5);
             this.turn = 0;
-            const view = new F.View(page, context), open = (film, from, list) => view.open(film, from, list || this.strips.films), stage = F.find(page, 'ask-stage');
+            const view = new F.View(page, context), open = (film, from, list) => view.open(film, from, list || this.strips.films), stage = this.stage = F.find(page, 'ask-stage');
+            this.own = own;
+            this.list = F.find(page, 'ask-found');
+            this.say = F.find(page, 'ask-say');
+            this.first = this.say.textContent;
             this.one = stage.appendChild(make('div', 'ask-one'));
             const picture = this.one.appendChild(make('div', 'scene'));
             this.words = this.one.appendChild(make('div', 'ask-words'));
@@ -77,28 +85,6 @@
             const wall = make('div', 'wall');
             stage.after(this.also, wall);
             this.wall = new F.Wall(page, wall, (film, from, list) => view.open(film, from, list), context);
-            this.field(page, context);
-        }
-
-        field(page, context) {
-            const form = F.find(page, 'ask'), field = form.querySelector('input'), clear = F.button('close', 'Empty the field', 'ask-clear');
-            this.say = F.find(page, 'ask-say');
-            let wait = 0;
-            const look = () => {
-                field.defaultValue = field.value; // The way back of an iPhone keeps only this one.
-                clear.hidden = !field.value;
-                window.clearTimeout(wait);
-                wait = window.setTimeout(() => this.ask(field.value), 260);
-            };
-            clear.hidden = !field.value;
-            clear.addEventListener('click', () => { field.value = ''; look(); field.focus(); });
-            field.after(clear);
-            field.addEventListener('input', look);
-            field.addEventListener('focus', () => { // An iPhone would move the field behind the header.
-                if (F.touch.matches) window.scrollTo({ top: window.scrollY + form.getBoundingClientRect().top - parseFloat(window.getComputedStyle(form).scrollMarginTop), behavior: 'instant' });
-            });
-            context.cleanup(() => window.clearTimeout(wait));
-            this.ask(field.value);
         }
 
         /** What the words find among the films. */
@@ -125,9 +111,14 @@
         }
 
         ask(text) {
-            if (this.asked === plain(text)) return;
-            this.asked = plain(text);
-            this.show(this.find(text.trim()));
+            const asked = plain(text), answer = Boolean(this.list) && asked === this.own;
+            if (this.asked === asked) return;
+            this.asked = asked;
+            this.stage.hidden = answer;
+            if (this.list) this.list.hidden = !answer;
+            if (!answer) { this.show(this.find(text.trim())); return; }
+            this.say.textContent = this.first;
+            this.more(null);
         }
 
         luck() { return this.best[this.turn++ % this.best.length]; }
@@ -136,7 +127,7 @@
             const { kind, text, name, year } = found, reviews = n => F.count(n, 'review', 'reviews');
             this.found = found;
             if (found.films && found.films.length === 1) { [found.film] = found.films; found.films = null; }
-            this.say.textContent = kind === 'none' ? reviews(F.films.length) : kind === 'found' ? reviews(found.films ? found.films.length : 1) + ' for “' + text + '”' : 'Nothing for “' + text + '”.';
+            this.say.textContent = kind === 'none' ? reviews(F.films.length) : kind === 'found' ? reviews(found.films ? found.films.length : 1) + ' for “' + text + '”' : (this.asked === this.own ? 'Nothing' : 'No review') + ' for “' + text + '”.';
             if (kind === 'lost' || kind === 'none') found.film = this.luck();
             this.one.hidden = Boolean(found.films);
             this.many.hidden = !found.films;
@@ -191,13 +182,48 @@
         }
     }
 
-    window.LunaraApp.register('frames-search', async (root, context) => {
+    /** The field, and the button that empties it. `act` gets the words some time after each letter. */
+    const listen = (page, act, context) => {
+        const form = F.find(page, 'ask'), field = form.querySelector('input'), clear = F.button('close', 'Empty the field', 'ask-clear');
+        let wait = 0;
+        const look = () => {
+            field.defaultValue = field.value; // The way back of an iPhone keeps only this one.
+            clear.hidden = !field.value;
+            window.clearTimeout(wait);
+            wait = window.setTimeout(() => act(field.value), 260);
+        };
+        clear.hidden = !field.value;
+        clear.addEventListener('click', () => { field.value = ''; look(); field.focus(); });
+        field.after(clear);
+        field.addEventListener('input', look);
+        field.addEventListener('focus', () => { // An iPhone would move the field behind the header.
+            if (F.touch.matches) window.scrollTo({ top: window.scrollY + form.getBoundingClientRect().top - parseFloat(window.getComputedStyle(form).scrollMarginTop), behavior: 'instant' });
+        });
+        context.cleanup(() => window.clearTimeout(wait));
+        return field;
+    };
+
+    window.LunaraApp.register('frames-search', (root, context) => {
         const page = root.querySelector('[data-lunara-frames="search"]');
-        if (!page) return;
-        const [others] = await Promise.all([page.dataset.others ? F.list(page.dataset.others).catch(() => []) : [], F.load(page)]);
-        if (context.signal.aborted || !F.films.length) return;
-        F.onfine = null;
-        new Search(page, others, context);
+        if (!page) return null;
+        const own = plain(page.dataset.words || '');
+        let search = null, starts = false;
+        const start = async () => {
+            if (starts) return;
+            starts = true;
+            const [others] = await Promise.all([page.dataset.others ? F.list(page.dataset.others).catch(() => []) : [], F.load(page)]);
+            if (context.signal.aborted || !F.films.length) return;
+            F.onfine = null;
+            search = new Search(page, others, own, context);
+            search.ask(field.value);
+            page.classList.add('is-ready');
+        };
+        const later = () => start().catch(() => { starts = false; }), act = text => { if (search) search.ask(text); else if (plain(text) !== own) later(); }, field = listen(page, act, context);
+        if (!F.find(page, 'ask-found')) return start();
+        // The page has its answer already, so the list of all films waits for the reader. The way back can bring other words into the field.
         page.classList.add('is-ready');
+        field.addEventListener('focus', later);
+        context.on(window, 'pageshow', () => act(field.value));
+        return null;
     });
 })();

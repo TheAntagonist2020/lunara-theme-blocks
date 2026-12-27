@@ -68,8 +68,9 @@ It also uses the walls of stills. On the page of a critic
 review, comes back, and slides along the colors of the wall. In the films of a
 year (`/review-year/2025/`) it opens the strips and goes to other years. In the
 Oscar facts (`/oscar-facts/`) it takes the next fact and a picture further
-down. After a search without a result (`/search/?q=opennheimer`) it types
-another word.
+down. In a search with results (`/search/?q=spielberg`) it opens a strip and
+the page of that film, comes back, and types another word. After a search
+without a result (`/search/?q=opennheimer`) it types another word too.
 
 Start it before a release of the Oscars Ledger, with the name of the plugin
 branch: it shows the live content with the files of that branch. Without a

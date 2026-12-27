@@ -1,9 +1,8 @@
 'use strict';
 /* The pages that show films as stills, in a real browser: the city and the wall of a critic, the large view of a film,
- * the years, a category, the deck of the Oscar facts, the fact of the day, and a search without a result. The pages and
- * their data files come from the real code in a made-up site (tests/frames-fixture.php); the styles and the scripts are
- * the shipped files, in the order of the live pages. Each still has one color, and a magenta disc at the point that has
- * to stay in view. */
+ * the years, a category, the deck of the Oscar facts, the fact of the day, and the search. The pages and their data files
+ * come from the real code in a made-up site (tests/frames-fixture.php); the styles and the scripts are the shipped files,
+ * in the order of the live pages. Each still has one color, and a magenta disc at the point that has to stay in view. */
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
@@ -233,12 +232,12 @@ async function behind(page) {
 const parts = {
     /* Every page on every screen: complete words, targets for a finger, and the main point of each still in view. */
     async layout() {
-        const pages = ['/author/dana/', '/review-year/2025/', '/review-year/2004/', '/review-year/2021/', '/category/reviews/', '/tag/two/', '/oscar-facts/', '/oscar-facts/entry-31310/', '/oscar-facts/entry-31338/', '/oscar-facts/entry-31356/', '/oscar-facts/entry-40003/', '/oscars/', '/search/?q=', '/search/?q=ambr%20harbour', '/search/?q=zzxqw'];
+        const pages = ['/author/dana/', '/review-year/2025/', '/review-year/2004/', '/review-year/2021/', '/category/reviews/', '/tag/two/', '/oscar-facts/', '/oscar-facts/entry-31310/', '/oscar-facts/entry-31338/', '/oscar-facts/entry-31356/', '/oscar-facts/entry-40003/', '/oscars/', '/search/?q=', '/search/?q=ambr%20harbour', '/search/?q=zzxqw', '/search/?q=coal', '/search/?q=violet'];
         await each(some(SCREENS).flatMap(([width, height]) => pages.map(address => [width, height, address])), async (width, height, address) => {
             const { page, done } = await open(address, { width, height }), where = `${address} at ${width}x${height}`;
             same(await look(page), [], where);
             if (address !== '/oscars/') same(await page.evaluate(() => { const { left, right } = document.querySelector('.lunara-frames').getBoundingClientRect(); return [left, right - document.documentElement.clientWidth]; }), [0, 0], `${where} goes from edge to edge`);
-            const places = () => /^.(review-year|category)/.test(address) ? strip(page).then(one => [one]) : cuts(page, address === '/author/dana/' ? '.lunara-frames-sky' : '.lunara-frames-scene'), [first] = await places();
+            const places = () => /^.(review-year|category|search.*coal)/.test(address) ? strip(page).then(one => [one]) : cuts(page, address === '/author/dana/' ? '.lunara-frames-sky' : '.lunara-frames-scene'), [first] = await places();
             if (/tag|40003/.test(address)) same(first, undefined, `${where} has no large still`);
             else {
                 if (height < 500 && /fact|year|category|search/.test(address)) yes(height - first.y > first.height * .5, `${where}: a phone on its side shows only ${Math.round(height - first.y)} of ${Math.round(first.height)}px of the still beside its words`);
@@ -740,19 +739,19 @@ const parts = {
         const none = { mean: '', film: '', note: '', to: '', name: '', strips: 0, also: '' };
         const CASES = {
             'ambr harbour': { say: 'Nothing for “ambr harbour”.', mean: 'Did you mean', film: 'The Amber Harbor', to: '/reviews/entry-101/', also: 'More by Ada Coal' },
-            'visitor at non': { say: 'Nothing for “visitor at non”.', mean: 'Did you mean', film: 'The Visitor at Noon', to: '/reviews/entry-134/', also: 'In the same colors' },
-            adda: { say: 'Nothing for “adda”.' },
-            'adda coral': { say: 'Nothing for “adda coral”.', name: 'Did you mean Ada Coal?', strips: 6 },
+            'visitor at non': { say: 'No review for “visitor at non”.', mean: 'Did you mean', film: 'The Visitor at Noon', to: '/reviews/entry-134/', also: 'In the same colors' },
+            adda: { say: 'No review for “adda”.' },
+            'adda coral': { say: 'No review for “adda coral”.', name: 'Did you mean Ada Coal?', strips: 6 },
             'ada coal': { say: '6 reviews for “ada coal”', name: 'Ada Coal', strips: 6 },
             holm: { say: '2 reviews for “holm”', name: 'Ben and Cora Holm', strips: 2 },
             marigold: { say: '2 reviews for “marigold”', strips: 2 },
             sonny: { say: '1 review for “sonny”', film: 'Sonny', to: '/reviews/entry-103/', also: 'More by Ada Coal' },
-            'harbor of kings': { say: 'Nothing for “harbor of kings”.', film: 'Harbor of Kings', note: 'No review yet. 11 Oscar nominations, 7 wins.', to: '/oscars/title/tt9900001/', also: 'In the same colors' },
-            rosa: { say: 'Nothing for “rosa”.', film: 'A Bell for "Rosa"', note: 'No review yet. 5 Oscar nominations.', to: '/oscars/title/tt9900002/', also: 'In the same colors' },
+            'harbor of kings': { say: 'No review for “harbor of kings”.', film: 'Harbor of Kings', note: 'No review yet. 11 Oscar nominations, 7 wins.', to: '/oscars/title/tt9900001/', also: 'In the same colors' },
+            rosa: { say: 'No review for “rosa”.', film: 'A Bell for "Rosa"', note: 'No review yet. 5 Oscar nominations.', to: '/oscars/title/tt9900002/', also: 'In the same colors' },
             2025: { say: '12 reviews for “2025”', name: '2025', strips: 12 },
-            2023: { say: 'Nothing for “2023”.', name: 'The nearest year is 2024', strips: films.filter(one => one.year === 2024).length },
-            '<b id="x">zz</b>': { say: 'Nothing for “<b id="x">zz</b>”.' },
-            zzxqw: { say: 'Nothing for “zzxqw”.' },
+            2023: { say: 'No review for “2023”.', name: 'The nearest year is 2024', strips: films.filter(one => one.year === 2024).length },
+            '<b id="x">zz</b>': { say: 'No review for “<b id="x">zz</b>”.' },
+            zzxqw: { say: 'No review for “zzxqw”.' },
             '': { say: all }
         };
         await each(some([[320, 568], [390, 844], [844, 390], [1366, 650], [1440, 900], [2560, 1270]]), async (width, height) => {
@@ -803,16 +802,65 @@ const parts = {
         }
     },
 
+    /* A search with results: its stills as strips, or one large still. The page keeps its answer until the reader writes other words. */
+    async found() {
+        await each(some([[390, 844], [844, 390], [1440, 900]]), async (width, height) => {
+            const { page, done } = await open('/search/?q=coal', { width, height, calm: false }), where = `A search with results at ${width}x${height}`, field = page.locator('#lunara-frames-field'), paper = page.locator('.lunara-frames-ask-found canvas');
+            const lists = () => page.evaluate(() => performance.getEntriesByType('resource').filter(one => /\.json$/.test(one.name)).length);
+            const state = () => page.evaluate(() => {
+                const seen = [...document.querySelectorAll('.lunara-frames-search :is(h2, .lunara-frames-ask-say)')].filter(node => node.checkVisibility() && !node.closest('.lunara-frames-wall'));
+                return { say: seen[0].textContent, heads: seen.slice(1).map(node => node.textContent.trim()), doors: document.querySelector('.lunara-frames-doors').checkVisibility() };
+            });
+            const write = async (words, say) => { await field.fill(words); await until(page, must => document.querySelector('.lunara-frames-ask-say').textContent === must, say); await rest(page); };
+            const answer = { say: 'The first 12 of 140 results for “coal”.', heads: ['Reviews', 'Journal', 'Films and people', 'Site Pages', 'Elsewhere on Lunara Film'], doors: true };
+            same([await state(), await lists()], [answer, 0], `${where} is complete without the list of all films`);
+            const items = await page.locator('.lunara-frames-item').evaluateAll(all => all.filter(item => item.dataset.still).map(item => [item.querySelector('a').pathname, item.querySelector('b').textContent]));
+            same([await paper.getAttribute('aria-valuemax'), await paper.getAttribute('aria-valuenow'), await page.locator('.lunara-frames-cap').evaluate(cap => [cap.pathname, cap.querySelector('b').textContent])], [String(items.length), '1', items[0]], `${where} has one strip for each still, and the best result is open`);
+            await page.waitForTimeout(1500);
+            same([await paper.getAttribute('aria-valuenow'), await page.locator('.lunara-frames-tour').count()], ['1', 0], `${where}: no strip opens by itself`);
+            same(await page.locator('.lunara-frames-name').evaluateAll(all => all.filter(name => { const area = name.getBoundingClientRect(), hit = document.elementFromPoint(area.right - 8, area.top + 8); return area.top < innerHeight && area.bottom > 0 && hit && !name.contains(hit); }).length), 0, `${where}: the whole field of a name leads to its page`);
+            await field.focus();
+            await until(page, () => performance.getEntriesByType('resource').filter(one => /\.json$/.test(one.name)).length === 2);
+            await page.waitForTimeout(200);
+            same(await state(), answer, `${where} stays when a reader goes into the field`);
+            await write('sonny', '1 review for “sonny”');
+            same(await state(), { say: '1 review for “sonny”', heads: ['Sonny', 'More by Ada Coal'], doors: true }, `${where}: other words bring their film in its place`);
+            same(await look(page), [], `${where}, with other words`);
+            await write('emma', 'No review for “emma”.'); // The site has not answered these words yet.
+            await write(' Coal', answer.say);
+            same(await state(), answer, `${where} comes back with its own words`);
+            same(await look(page), [], `${where}, with its own words again`);
+            await page.locator('.lunara-frames-ask-clear').click();
+            await until(page, must => document.querySelector('.lunara-frames-ask-say').textContent === must, `${films.length} reviews`);
+            await write('coal', answer.say);
+            await go(page, 0);
+            await rest(page);
+            const wide = await strip(page);
+            await page[width < 900 ? 'touchscreen' : 'mouse'][width < 900 ? 'tap' : 'click'](wide.x + wide.width / 2, wide.y + Math.min(wide.height, height - wide.y) / 2);
+            await page.waitForURL('**' + items[0][0]);
+            checks++;
+            await done();
+        });
+        const { page, done } = await open('/search/?q=violet', { calm: false }), large = page.locator('.lunara-frames-ask-one h2:visible');
+        same([await large.textContent(), await page.locator('.lunara-frames-strips:visible').count(), await page.locator('.lunara-frames-ask-one a:visible').evaluate(link => link.pathname)], ['Violet Hour', 0, '/reviews/entry-116/'], 'One result is one large still');
+        await page.locator('#lunara-frames-field').evaluate(field => { field.value = 'marigold'; dispatchEvent(new PageTransitionEvent('pageshow')); });
+        await until(page, () => document.querySelector('.lunara-frames-ask-say').textContent === '2 reviews for “marigold”');
+        await page.locator('#lunara-frames-field').fill('violet');
+        await until(page, () => document.querySelector('.lunara-frames-ask-say').textContent === '3 results for “violet”.');
+        same(await large.allTextContents(), ['Violet Hour'], 'Words that the browser put into the field bring their films, and the words of the page bring its answer');
+        await done();
+    },
+
     /* Without the scripts, with letters 2 times as large, and when the pictures or the data do not come: the words and the links stay. */
     async plain() {
-        const pages = ['/author/dana/', '/review-year/2025/', '/category/reviews/', '/tag/two/', '/oscar-facts/', '/oscar-facts/entry-31356/', '/oscar-facts/entry-40003/', '/oscars/', '/search/?q=ambr%20harbour'];
+        const pages = ['/author/dana/', '/review-year/2025/', '/category/reviews/', '/tag/two/', '/oscar-facts/', '/oscar-facts/entry-31356/', '/oscar-facts/entry-40003/', '/oscars/', '/search/?q=ambr%20harbour', '/search/?q=coal'];
         const buttons = page => page.evaluate(() => [...document.querySelectorAll('.lunara-frames button')].filter(button => button.checkVisibility({ visibilityProperty: true, checkVisibilityCSS: true })).map(button => button.textContent.trim() || button.getAttribute('aria-label')));
         await each(some([[320, 568], [390, 844], [844, 390], [1366, 650], [1440, 900], [2560, 1270]]).flatMap(([width, height]) => pages.map(address => [width, height, address])), async (width, height, address) => {
             const where = `${address} at ${width}x${height}`, bare = await open(address, { width, height, javaScriptEnabled: false }), { page } = bare;
             same(await look(page), [], `${where} without the scripts`);
             same(await buttons(page), /search/.test(address) ? ['Search'] : [], `${where} has no button that needs a script`);
             const links = await page.locator('.lunara-frames a').evaluateAll(all => new Set(all.filter(link => link.checkVisibility()).map(link => link.pathname)).size);
-            yes(links >= { '/author/dana/': 19, '/review-year/2025/': 21, '/category/reviews/': 11, '/tag/two/': 2, '/oscars/': 1, '/search/?q=ambr%20harbour': 2 }[address] || (/facts/.test(address) && links > 8), `${where} has ${links} links without the scripts`);
+            yes(links >= { '/author/dana/': 19, '/review-year/2025/': 21, '/category/reviews/': 11, '/tag/two/': 2, '/oscars/': 1, '/search/?q=ambr%20harbour': 2, '/search/?q=coal': 17 }[address] || (/facts/.test(address) && links > 8), `${where} has ${links} links without the scripts`);
             await bare.done();
             if (![390, 1440].includes(width)) return;
             const large = await open(address, { width, height, letters: 200 });
@@ -824,8 +872,10 @@ const parts = {
             if (/tag/.test(address)) return;
             const empty = await open(address, { width, height, lost: /\.json$/ }); // The script says that its data is lost. The page of the server stays.
             await empty.page.waitForTimeout(300);
+            if (/coal/.test(address)) await empty.page.locator('#lunara-frames-field').fill('sonny');
             same(await look(empty.page), [], `${where} without its data`);
-            same((await buttons(empty.page)).filter(button => !/Search|the movement/.test(button)), [], `${where} without its data has no button that does nothing`);
+            if (/coal/.test(address)) same([await empty.page.locator('.lunara-frames-ask-found').isVisible(), await empty.page.locator('.lunara-frames-ask-stage').isVisible()], [true, false], `${where} without its data keeps its answer`);
+            same((await buttons(empty.page)).filter(button => !/Search|Empty|the movement/.test(button)), [], `${where} without its data has no button that does nothing`);
             yes(await empty.page.locator('.lunara-frames a:visible').count() > 0, `${where} without its data has its links`);
             await empty.page.context().close();
         });

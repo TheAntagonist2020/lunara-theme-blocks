@@ -95,6 +95,15 @@ $GLOBALS['site'] = array(
 	'posts'    => frames_reviews() + frames_facts() + array(
 		301 => array( 'type' => 'journal', 'title' => 'A Boat for "Sonny"', 'text' => '', 'art' => 'https://image.tmdb.org/t/p/w1280/boat.jpg' ),
 		302 => array( 'type' => 'journal', 'title' => 'Nobody Came', 'text' => '', 'art' => '' ),
+		401 => array( 'type' => 'person', 'title' => 'Ada Coal', 'text' => '', 'meta' => array( '_lunara_entity_id' => 'NM9900401' ) ),
+		402 => array( 'type' => 'movie', 'title' => 'Harbor of Kings', 'text' => '', 'meta' => array( '_lunara_entity_id' => 'tt9900001' ) ),
+		403 => array( 'type' => 'person', 'title' => 'Coal "Dust" Miller', 'text' => '' ),
+		404 => array( 'type' => 'page', 'title' => 'About the Coal House', 'text' => '' ),
+	),
+	'faces'    => array( // The picture of a name, and the film on the poster that stands for somebody.
+		'post:401'       => array( 'https://image.tmdb.org/t/p/w780/face-401.jpg', '' ),
+		'post:402'       => array( 'https://image.tmdb.org/t/p/w780/poster-402.jpg', '' ),
+		'name:nm9900405' => array( 'https://image.tmdb.org/t/p/w780/poster-405.jpg', 'The <i>Only</i> Film' ),
 	),
 	'uploads'  => array( 501 => array( 'own-fact.jpg', 1800, 1000 ), 502 => array( 'own-tall.jpg', 800, 1200 ) ),
 	'scenes'   => array(), // Number => the still that somebody chose for the film.
@@ -226,7 +235,7 @@ function get_post_field( $field, $id ) { return get_post( $id )->$field; }
 function get_post_meta( $id, $key, $single = false ) { return $GLOBALS['site']['posts'][ $id ]['meta'][ $key ] ?? ''; }
 function get_the_title( $post ) { return get_post( $post )->post_title; }
 function get_the_date( $format, $post ) { return gmdate( 'F j, Y', strtotime( get_post( $post )->post_date ) ); }
-function get_permalink( $post ) { return home_url( array( 'review' => '/reviews/', 'journal' => '/journal/', 'oscar_fact' => '/oscar-facts/' )[ get_post( $post )->post_type ] . 'entry-' . get_post( $post )->ID . '/' ); }
+function get_permalink( $post ) { return home_url( array( 'review' => '/reviews/', 'journal' => '/journal/', 'oscar_fact' => '/oscar-facts/', 'movie' => '/film/', 'person' => '/talent/', 'page' => '/' )[ get_post( $post )->post_type ] . 'entry-' . get_post( $post )->ID . '/' ); }
 function get_post_type_archive_link( $type ) { return home_url( array( 'review' => '/reviews/', 'journal' => '/journal/', 'oscar_fact' => '/oscar-facts/' )[ $type ] ); }
 function get_term_by( $field, $slug, $taxonomy ) { return in_array( (int) $slug, $GLOBALS['site']['years'], true ) ? new WP_Term( $taxonomy, (string) $slug ) : false; }
 function get_term_link( $term ) { return home_url( 'lunara_review_year' === $term->taxonomy ? "/review-year/{$term->slug}/" : "/oscar-facts/category/{$term->slug}/" ); }
@@ -292,6 +301,7 @@ function lunara_get_review_imdb_title_id( $id ) { return get_post_meta( $id, '_l
 function lunara_debrief_stage_still( $tt, $id ) { return $GLOBALS['site']['posts'][ $id ]['still'] ?? array(); }
 function lunara_headline_art( $id ) { return lunara_calls_art( $GLOBALS['site']['posts'][ $id ]['art'] ?? '', 1920, 1080 ); }
 function lunara_home_running_order_poster_url( $id ) { return ''; }
+function lunara_search_picture( $key ) { return isset( $GLOBALS['site']['faces'][ $key ] ) ? lunara_calls_art( $GLOBALS['site']['faces'][ $key ][0], 780, 1170 ) + array( 'shape' => 'poster', 'film' => $GLOBALS['site']['faces'][ $key ][1] ) : array(); }
 function lunara_get_post_image_framing() { return array(); }
 function lunara_get_loop_posts() { return array_map( 'get_post', $GLOBALS['site']['page']['loop'] ); }
 function lunara_get_editorial_archive_sort() { return $GLOBALS['site']['page']['sort']; }
@@ -321,10 +331,10 @@ function frames_borrow( string $file, string ...$names ): void {
 		eval( str_replace( '__DIR__', var_export( dirname( __DIR__ ) . '/' . dirname( $file ), true ), $code ) ); // phpcs:ignore Squiz.PHP.Eval.Discouraged -- single functions of large files.
 	}
 }
-frames_borrow( 'inc/setup.php', 'lunara_image_cdn_source', 'lunara_image_cdn_width_url', 'lunara_image_cdn_crop_url', 'lunara_resize_wpcom_image_url' );
+frames_borrow( 'inc/setup.php', 'lunara_image_cdn_source', 'lunara_image_cdn_width_url', 'lunara_image_cdn_width_srcset', 'lunara_image_cdn_crop_url', 'lunara_resize_wpcom_image_url' );
 frames_borrow( 'inc/oscars-data.php', 'lunara_oscars_attachment_size' );
 frames_borrow( 'inc/ballot.php', 'lunara_ballot_path' );
-frames_borrow( 'inc/oscar-calls.php', 'lunara_calls_art', 'lunara_calls_upload', 'lunara_calls_focus', 'lunara_calls_rows' );
+frames_borrow( 'inc/oscar-calls.php', 'lunara_calls_art', 'lunara_calls_upload', 'lunara_calls_focus', 'lunara_calls_image', 'lunara_calls_rows' );
 frames_borrow( 'inc/connect-films.php', 'lunara_connect_films_paragraphs', 'lunara_connect_films_plain' );
 frames_borrow( 'inc/journal-headlines.php', 'lunara_headline_words', 'lunara_headline_still' );
 frames_borrow( 'inc/live-search.php', 'lunara_search_command_url' );
@@ -401,6 +411,25 @@ function frames_visit( string $kind, $id = 0, array $more = array() ): void {
 	$GLOBALS['wp_query']->max_num_pages = $GLOBALS['site']['page']['pages'];
 }
 
+/**
+ * What a search found, as search.php gives it: posts in their groups, and names of the Oscars Ledger.
+ *
+ * @param array<string,int[]> $posts   Type => numbers.
+ * @param array<string,string> $matches Key => title.
+ * @param int                  $total   How many posts the site found, 0 for the ones here.
+ */
+function frames_found( array $posts, array $matches = array(), int $total = 0, int $before = 0 ): array {
+	$groups = array();
+	foreach ( $posts as $type => $ids ) {
+		$groups[ $type ] = array( 'label' => array( 'review' => 'Reviews', 'journal' => 'Journal', 'movie' => 'Film Dossiers', 'person' => 'Talent', 'page' => 'Site Pages' )[ $type ], 'posts' => array_map( 'get_post', $ids ) );
+	}
+	$names = array();
+	foreach ( $matches as $key => $title ) {
+		$names[] = array( 'title' => $title, 'key' => $key, 'url' => home_url( '/oscars/' . strtr( $key, ':', '/' ) . '/' ) );
+	}
+	return lunara_frames_results( $groups, $names, $total ? $total : array_sum( array_map( 'count', $posts ) ), $before );
+}
+
 /** @return string What a function or a template prints. */
 function frames_print( callable $print ): string {
 	ob_start();
@@ -444,6 +473,14 @@ if ( '--pages' === ( $argv[1] ?? '' ) && realpath( $argv[0] ) === __FILE__ ) {
 	foreach ( array( '' => '', 'ambr harbour' => '', 'zzxqw' => '' ) as $words => $near ) {
 		frames_visit( 'search' );
 		$print( '/search/?q=' . rawurlencode( $words ), 'search search-results page-template-default page', static fn() => lunara_render_frames_search( $words, $near ) );
+	}
+	$found = array(
+		'coal'   => frames_found( array( 'review' => array( 105, 101, 102, 103, 104, 106 ), 'journal' => array( 301, 302 ), 'person' => array( 401, 403 ), 'movie' => array( 402 ), 'page' => array( 404 ) ), array( 'name:nm9900401' => 'Ada Coal', 'name:nm9900405' => 'Coalman Brothers and the Company of the Long Name' ), 140 ),
+		'violet' => frames_found( array( 'review' => array( 116 ), 'journal' => array( 302 ), 'person' => array( 401 ) ) ),
+	);
+	foreach ( $found as $words => $results ) {
+		frames_visit( 'search' );
+		$print( "/search/?q={$words}", 'search search-results page-template-default page', static fn() => lunara_render_frames_search( $words, '', $results ) );
 	}
 	$known  = lunara_frames_known( lunara_frames_folder()[0] );
 	$stills = array();

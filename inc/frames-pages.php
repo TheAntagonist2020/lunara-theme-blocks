@@ -136,6 +136,11 @@ function lunara_frames_entry( $post ) {
 	) + lunara_frames_still( lunara_headline_art( $post->ID ) ) + array( 'still' => '', 'x' => .5, 'y' => .3 );
 }
 
+/** @return int[] For each entry of a list, how many stand in its row on a wide screen. No row has a gap. */
+function lunara_frames_rows( $count ) {
+	return array_merge( array(), ...array_map( static function ( $row ) { return array_fill( 0, $row, $row ); }, $count ? lunara_calls_rows( $count, 3 ) : array() ) );
+}
+
 /**
  * Entries as tiles: the still, and the words on a solid ground below it. No row has a gap.
  *
@@ -144,16 +149,14 @@ function lunara_frames_entry( $post ) {
  * @return string
  */
 function lunara_frames_tiles( $entries, $first = false ) {
-	$rows = lunara_calls_rows( count( $entries ), 3 );
+	$rows = lunara_frames_rows( count( $entries ) );
 	$html = '';
 	foreach ( array_values( $entries ) as $n => $entry ) {
-		$rows[0] = $rows[0] ?? 1;
-		$row     = $rows[0];
-		$left    = $left ?? $row;
-		$picture = lunara_frames_image( $entry, sprintf( '(min-width: 1000px) %dvw, (min-width: 700px) 50vw, 37vw', ceil( 100 / $row ) ), '', $first && $n < 2 );
+		$alone   = 0 === $n % 2 && count( $entries ) === $n + 1; // Below 1000 pixels 2 stand in a row, and the last one can be alone.
+		$picture = lunara_frames_image( $entry, sprintf( '(min-width: 1000px) %dvw, (min-width: 700px) %dvw, %dvw', ceil( 100 / $rows[ $n ] ), $alone ? 100 : 50, $alone ? 74 : 37 ), '', $first && $n < 2 );
 		$html   .= sprintf(
 			'<li class="lunara-frames-item is-%d" data-still="%s" data-k="%s" data-score="%s"><a href="%s">%s<span class="lunara-frames-item-words">%s<b>%s</b><i>%s</i></span></a></li>',
-			$row,
+			$rows[ $n ],
 			esc_attr( $entry['still'] ),
 			esc_attr( $entry['k'] ),
 			esc_attr( (string) $entry['score'] ),
@@ -163,17 +166,24 @@ function lunara_frames_tiles( $entries, $first = false ) {
 			esc_html( $entry['film'] ),
 			esc_html( $entry['take'] )
 		);
-		if ( 0 === --$left ) {
-			array_shift( $rows );
-			$left = null;
-		}
 	}
 	return '' !== $html ? '<ul class="lunara-frames-tiles" role="list">' . $html . '</ul>' : '';
 }
 
-/** @return string The way to the other pages of a list. */
-function lunara_frames_pages() {
-	$links = paginate_links( array( 'mid_size' => 1, 'prev_text' => __( 'Newer', 'lunara-film' ), 'next_text' => __( 'Older', 'lunara-film' ) ) );
+/**
+ * The way to the other pages of a list.
+ *
+ * @param bool $dated False for a list that is not in the order of time.
+ * @return string
+ */
+function lunara_frames_pages( $dated = true ) {
+	$links = paginate_links(
+		array(
+			'mid_size'  => 1,
+			'prev_text' => $dated ? __( 'Newer', 'lunara-film' ) : __( 'Previous', 'lunara-film' ),
+			'next_text' => $dated ? __( 'Older', 'lunara-film' ) : __( 'Next', 'lunara-film' ),
+		)
+	);
 	return $links ? '<nav class="lunara-frames-pages" aria-label="' . esc_attr__( 'Pages of this list', 'lunara-film' ) . '">' . wp_kses_post( $links ) . '</nav>' : '';
 }
 
@@ -414,30 +424,139 @@ function lunara_render_frames_archive( $title ) {
 	return (string) ob_get_clean();
 }
 
-/* ------------------------------------------------------------- A search that finds nothing ---- */
+/* ------------------------------------------------------------- The search ---- */
+
+/** @return string One large still, and beside it the words of its review or article. The script makes the same markup for the nearest film. */
+function lunara_frames_ask_one( $entry ) {
+	return sprintf(
+		'<div class="lunara-frames-ask-one%s" style="%s"><div class="lunara-frames-scene">%s</div><div class="lunara-frames-ask-words"><h2%s>%s</h2><p class="lunara-frames-ask-take">%s</p>%s<p class="lunara-frames-ask-foot"><a class="lunara-frames-button" href="%s">%s</a></p></div></div>',
+		empty( $entry['bright'] ) ? '' : ' is-bright',
+		esc_attr( lunara_frames_tone( $entry + lunara_frames_look() ) ),
+		lunara_frames_face( array( $entry ), '(min-width: 1000px) 66vw, 100vw', $entry['film'] ),
+		mb_strlen( $entry['film'] ) > 24 ? ' class="is-long"' : '',
+		esc_html( $entry['film'] ),
+		esc_html( $entry['take'] ),
+		lunara_frames_stars( $entry['score'] ),
+		esc_url( $entry['url'] ),
+		'review' === get_post_type( $entry['id'] ) ? esc_html__( 'Read the review', 'lunara-film' ) : esc_html__( 'Read the article', 'lunara-film' )
+	);
+}
 
 /**
- * The field, the film with the nearest name, and the ways on. The script finds the film.
+ * Films and people by their names: a poster or a face, and the ways to their pages.
  *
- * @param string $words What the reader looked for, '' for a search that has not started.
- * @param string $near  Cards of entries with a similar name, as search.php prints them.
+ * @param array<int,array{title:string,key:string,ways:array<string,string>}> $names The key is for lunara_search_picture(), and `ways` are addresses by their name.
  * @return string
  */
-function lunara_render_frames_search( $words, $near = '' ) {
+function lunara_frames_names( $names ) {
+	$rows = lunara_frames_rows( count( $names ) );
+	$html = '';
+	foreach ( array_values( $names ) as $n => $name ) {
+		$art  = lunara_search_picture( $name['key'] );
+		$many = count( $name['ways'] ) > 1;
+		/* translators: %s: film title. */
+		$lines = array_filter( array( empty( $art['film'] ) ? '' : sprintf( __( 'On the poster: %s', 'lunara-film' ), $art['film'] ), $many ? '' : (string) key( $name['ways'] ) ), 'strlen' );
+		$html .= '<li class="lunara-frames-name is-' . $rows[ $n ] . ( $art ? '' : ' is-plain' ) . '"><a href="' . esc_url( (string) reset( $name['ways'] ) ) . '">'
+			. ( $art ? '<span class="lunara-frames-name-picture"><img alt="" loading="lazy"' . lunara_calls_image( $art, '(min-width: 1000px) 170px, 120px', array( 120, 170, 240, 340, 510 ) ) . '></span>' : '' )
+			. '<b>' . esc_html( $name['title'] ) . '</b>' . ( $lines ? '<i>' . implode( '</i><i>', array_map( 'esc_html', $lines ) ) . '</i>' : '' ) . '</a>';
+		foreach ( $many ? $name['ways'] : array() as $label => $url ) {
+			$html .= sprintf( '<a class="lunara-frames-name-way" href="%s" aria-label="%s">%s</a>', esc_url( $url ), esc_attr( $name['title'] . ', ' . $label ), esc_html( $label ) );
+		}
+		$html .= '</li>';
+	}
+	return '' !== $html ? '<ul class="lunara-frames-names" role="list">' . $html . '</ul>' : '';
+}
+
+/**
+ * What a search found, for its page.
+ *
+ * @param array<string,array{label:string,posts:WP_Post[]}> $groups  lunara_search_group_posts().
+ * @param array<int,array<string,mixed>>                    $matches lunara_get_oscars_search_matches().
+ * @param int                                               $total   How many posts the site found. The page can hold fewer.
+ * @param int                                               $before  How many of them are on the pages before this one.
+ * @return array<string,mixed> `groups` of reviews and articles, `names` for lunara_frames_names() by their heading, `shown`, `total` and `before`. Empty without a result.
+ */
+function lunara_frames_results( $groups, $matches, $total, $before = 0 ) {
+	if ( ! $groups && ! $matches ) {
+		return array();
+	}
+	$names = array(); // One entry for each film, person and company, with the ways to all of its pages.
+	foreach ( $matches as $match ) {
+		$names[ (string) strrchr( $match['key'], ':' ) ] = array( 'title' => $match['title'], 'key' => $match['key'], 'ways' => array( __( 'Oscars', 'lunara-film' ) => $match['url'] ) );
+	}
+	foreach ( array( 'movie' => __( 'Film page', 'lunara-film' ), 'person' => __( 'Talent page', 'lunara-film' ) ) as $type => $label ) {
+		foreach ( $groups[ $type ]['posts'] ?? array() as $post ) {
+			$id           = strtolower( trim( (string) get_post_meta( $post->ID, '_lunara_entity_id', true ) ) );
+			$id           = '' !== $id ? ':' . $id : $post->ID;
+			$names[ $id ] = array( 'title' => get_the_title( $post ), 'key' => 'post:' . $post->ID, 'ways' => array( $label => (string) get_permalink( $post ) ) + ( $names[ $id ]['ways'] ?? array() ) );
+		}
+	}
+	$pages = array_map( static function ( $post ) { return array( 'title' => get_the_title( $post ), 'key' => 'post:' . $post->ID, 'ways' => array( '' => (string) get_permalink( $post ) ) ); }, $groups['page']['posts'] ?? array() );
+	return array(
+		'groups' => array_values( array_diff_key( $groups, array( 'movie' => 1, 'person' => 1, 'page' => 1 ) ) ),
+		'names'  => array_filter( array( __( 'Films and people', 'lunara-film' ) => array_values( $names ), $groups['page']['label'] ?? '' => $pages ) ),
+		'shown'  => count( array_merge( array(), ...array_column( $groups, 'posts' ) ) ),
+		'total'  => $total,
+		'before' => $before,
+	);
+}
+
+/** @return string How many results the site found. */
+function lunara_frames_results_say( $words, $results ) {
+	if ( $results['before'] ) {
+		/* translators: 1: place of the first result on the page, 2: place of the last one, 3: number of all results, 4: the words of the reader. */
+		return sprintf( __( 'Results %1$s to %2$s of %3$s for “%4$s”.', 'lunara-film' ), number_format_i18n( $results['before'] + 1 ), number_format_i18n( $results['before'] + $results['shown'] ), number_format_i18n( $results['total'] ), $words );
+	}
+	if ( $results['total'] > $results['shown'] ) {
+		/* translators: 1: number of results on the page, 2: number of all results, 3: the words of the reader. */
+		return sprintf( __( 'The first %1$s of %2$s results for “%3$s”.', 'lunara-film' ), number_format_i18n( $results['shown'] ), number_format_i18n( $results['total'] ), $words );
+	}
+	$count = array_sum( array_map( 'count', array_merge( array_column( $results['groups'], 'posts' ), array_values( $results['names'] ) ) ) );
+	/* translators: 1: number of results, 2: the words of the reader. */
+	return sprintf( _n( '%1$s result for “%2$s”.', '%1$s results for “%2$s”.', $count, 'lunara-film' ), number_format_i18n( $count ), $words );
+}
+
+/** @return string The stills of all reviews and articles as strips, or one large still. Then each result with its words. */
+function lunara_frames_results_list( $results ) {
+	$groups = array_map( static function ( $group ) { return array( $group['label'], array_map( 'lunara_frames_entry', $group['posts'] ) ); }, $results['groups'] );
+	$stills = array_values( array_filter( array_merge( array(), ...array_column( $groups, 1 ) ), static function ( $entry ) { return '' !== $entry['still']; } ) );
+	$strips = count( $stills ) > 3;
+	$html   = $strips ? '<div class="lunara-frames-ask-many">' . lunara_frames_strips( $stills[0] ) . '</div>' : ( $stills ? lunara_frames_ask_one( $stills[0] ) : '' );
+	foreach ( $groups as list( $label, $entries ) ) {
+		$entries = array_filter( $entries, static function ( $entry ) use ( $strips, $stills ) { return $strips || ! $stills || $entry['id'] !== $stills[0]['id']; } );
+		$html   .= $entries ? '<h2 class="lunara-frames-ask-also">' . esc_html( $label ) . '</h2>' . lunara_frames_tiles( $entries ) : '';
+	}
+	foreach ( $results['names'] as $label => $names ) {
+		$html .= '<section data-lunara-site-studio-section="direct-matches"><h2 class="lunara-frames-ask-also">' . esc_html( $label ) . '</h2>' . lunara_frames_names( $names ) . '</section>';
+	}
+	return '<div class="lunara-frames-ask-found" data-lunara-site-studio-section="result-run"' . ( $strips ? lunara_frames_data( 'archive', array( 'pattern' => lunara_frames_pattern(), 'at' => '0' ) ) : '' ) . '>' . $html . lunara_frames_pages( false )
+		. '<h2 class="lunara-frames-ask-also">' . esc_html__( 'Elsewhere on Lunara Film', 'lunara-film' ) . '</h2></div>'; // The doors follow.
+}
+
+/**
+ * The field, and what the site found. Without a result, the script finds the film with the nearest name.
+ *
+ * @param string              $words   What the reader looked for, '' for a search that has not started.
+ * @param string              $near    Cards of entries with a similar name, as search.php prints them.
+ * @param array<string,mixed> $results lunara_frames_results().
+ * @return string
+ */
+function lunara_render_frames_search( $words, $near = '', $results = array() ) {
 	$own = function_exists( 'lunara_search_command_url' );
+	$say = $results ? lunara_frames_results_say( $words, $results ) : ( '' !== $words ? sprintf( /* translators: %s: the words of the reader. */ __( 'Nothing for “%s”.', 'lunara-film' ), $words ) : '' );
 	ob_start();
 	lunara_frames_print_styles();
 	?>
-	<div id="primary" class="lunara-frames lunara-frames-search"<?php echo lunara_frames_data( 'search', lunara_frames_films_data() + array( 'others' => lunara_frames_file( 'others' ) ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped there. ?>>
-		<h1 class="lunara-frames-unseen"><?php esc_html_e( 'Search Lunara Film', 'lunara-film' ); ?></h1>
-		<form role="search" method="get" class="lunara-frames-ask" action="<?php echo esc_url( $own ? lunara_search_command_url() : home_url( '/' ) ); ?>">
+	<div id="primary" class="lunara-frames lunara-frames-search"<?php echo lunara_frames_data( 'search', lunara_frames_films_data() + array( 'others' => lunara_frames_file( 'others' ), 'words' => $words ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped there. ?>>
+		<h1 class="lunara-frames-unseen"><?php $results ? esc_html_e( 'Search Results', 'lunara-film' ) : esc_html_e( 'Search Lunara Film', 'lunara-film' ); ?></h1>
+		<form role="search" method="get" class="lunara-frames-ask" data-lunara-site-studio-section="search-command" action="<?php echo esc_url( $own ? lunara_search_command_url() : home_url( '/' ) ); ?>">
 			<label class="lunara-frames-unseen" for="lunara-frames-field"><?php esc_html_e( 'Search Lunara Film', 'lunara-film' ); ?></label>
 			<input id="lunara-frames-field" type="search" name="<?php echo $own ? 'q' : 's'; ?>" value="<?php echo esc_attr( $words ); ?>" placeholder="<?php esc_attr_e( 'A film, a director, a year', 'lunara-film' ); ?>" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">
 			<button type="submit" class="lunara-frames-ask-go"><?php esc_html_e( 'Search', 'lunara-film' ); ?></button>
 		</form>
-		<?php /* translators: %s: the words of the reader. */ ?>
-		<p class="lunara-frames-ask-say" role="status"><?php echo '' !== $words ? esc_html( sprintf( __( 'Nothing for “%s”.', 'lunara-film' ), $words ) ) : ''; ?></p>
-		<div class="lunara-frames-ask-stage"></div>
+		<p class="lunara-frames-ask-say" role="status"><?php echo esc_html( $say ); ?></p>
+		<?php echo $results ? lunara_frames_results_list( $results ) : ''; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped there. ?>
+		<div class="lunara-frames-ask-stage" data-lunara-site-studio-section="recovery"<?php echo $results ? ' hidden' : ''; ?>></div>
 		<?php if ( '' !== $near ) : ?>
 			<section class="lunara-frames-ask-near">
 				<h2><?php esc_html_e( 'Close names on the site', 'lunara-film' ); ?></h2>

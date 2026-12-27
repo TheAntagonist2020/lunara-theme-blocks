@@ -414,8 +414,39 @@ same( array( find( $page, '//input/@value' ), find( $page, '//input/@name' ), fi
 same( array( find( $page, '//article' ), find( $page, part( 'door' ) . '//b' ), $data( $page, 'lunara-frames' ), $data( $page, 'others' ) ), array( array( 'Close' ), array( 'Journal', 'Reviews', 'Oscars' ), 'search', lunara_frames_file( 'others' ) ), 'Below it are close names and the ways on, and the script knows the films of the ledger' );
 same( array_column( $GLOBALS['site']['scripts'], 1, 0 ), array( 'frames' => 'lunara-page-lifecycle', 'frames-wall' => 'lunara-frames', 'years' => 'lunara-frames-wall', 'search-near' => 'lunara-years' ), 'Its scripts come one after the other' );
 same( array( find( lunara_render_frames_search( '' ), part( 'ask-say' ) ), find( lunara_render_frames_search( '' ), part( 'ask-near' ) ) ), array( array( '' ), array() ), 'Before a search it says nothing' );
+same( array( $data( $page, 'words' ), find( $page, part( 'ask-found' ) ), find( $page, part( 'ask-stage' ) . '/@hidden' ) ), array( 'A "b" <i>', array(), array() ), 'The script knows the words that the site has answered' );
 
-// 15. What the browser, a search engine and a shared link get.
+// 15. A search with results: the stills as strips, then each result, and one entry for each film and person.
+$found = frames_found( array( 'review' => array( 105, 101, 107, 103, 104 ), 'journal' => array( 301, 302 ), 'person' => array( 401, 403 ), 'movie' => array( 402 ), 'page' => array( 404 ) ), array( 'name:nm9900401' => 'Ada Coal', 'name:nm9900405' => 'Coalman' ), 140 );
+$page  = lunara_render_frames_search( 'c<o>al', '', $found );
+same( array( find( $page, '//h1' ), find( $page, part( 'ask-say' ) ), find( $page, part( 'ask-also' ) ) ), array( array( 'Search Results' ), array( 'The first 11 of 140 results for “c<o>al”.' ), array( 'Reviews', 'Journal', 'Films and people', 'Site Pages', 'Elsewhere on Lunara Film' ) ), 'The page says how many results it has, and of which kinds' );
+same( array( find( $page, part( 'ask-found' ) . '[@data-lunara-frames="archive"]/@data-at' ), count( find( $page, part( 'strips' ) ) ), count( find( $page, part( 'ask-one' ) ) ), find( $page, part( 'cap' ) . '//b' ) ), array( array( '0' ), 1, 0, array( 'A Field in Winter' ) ), 'The strips start with the best result' );
+same( find( $page, part( 'item' ) . '//a/@href' ), array_map( static fn( $id ) => wp_make_link_relative( get_permalink( $id ) ), array( 105, 101, 107, 103, 104, 301, 302 ) ), 'Each review and each article is on the page, also without a still' );
+same( array( find( $page, part( 'name' ) . '//b' ), find( $page, part( 'name' ) . '/a[1]/@href' ) ), array( array( 'Ada Coal', 'Coalman', 'Harbor of Kings', 'Coal "Dust" Miller', 'About the Coal House' ), array( 'https://example.test/talent/entry-401/', 'https://example.test/oscars/name/nm9900405/', 'https://example.test/film/entry-402/', 'https://example.test/talent/entry-403/', 'https://example.test/entry-404/' ) ), 'A person with 2 pages is there one time, and the page of the site comes first' );
+same( array( find( $page, part( 'name-way' ) ), find( $page, part( 'name-way' ) . '/@href' ), find( $page, part( 'name-way' ) . '/@aria-label' ) ), array( array( 'Talent page', 'Oscars' ), array( 'https://example.test/talent/entry-401/', 'https://example.test/oscars/name/nm9900401/' ), array( 'Ada Coal, Talent page', 'Ada Coal, Oscars' ) ), 'Only somebody with 2 pages has 2 ways' );
+same( find( $page, part( 'name' ) . '//i' ), array( 'On the poster: The <i>Only</i> Film', 'Oscars', 'Film page', 'Talent page' ), 'The others say where the way goes, and which film is on a poster that stands for somebody' );
+same( array( count( find( $page, part( 'name-picture' ) . '/img' ) ), count( find( $page, part( 'name' ) . '[contains(@class, "is-plain")]' ) ), array_unique( find( $page, part( 'name-picture' ) . '/img/@alt' ) ) ), array( 3, 2, array( '' ) ), 'A name without a picture has no empty box' );
+same( array( find( $page, part( 'ask-stage' ) . '/@hidden' ), find( $page, part( 'door' ) . '//b' ), find( $page, part( 'ask-near' ) ) ), array( array( '' ), array( 'Journal', 'Reviews', 'Oscars' ), array() ), 'The nearest film stays away until the reader writes other words' );
+same( array_filter( array( 'search-command', 'result-run', 'direct-matches', 'recovery' ), static fn( $name ) => ! find( $page, "//*[@data-lunara-site-studio-section='{$name}']" ) ), array(), 'The page studio finds its 4 parts' );
+
+$page = lunara_render_frames_search( 'violet', '', frames_found( array( 'review' => array( 116, 107 ), 'journal' => array( 301 ) ) ) );
+same( array( find( $page, part( 'ask-say' ) ), find( $page, part( 'ask-one' ) . '//h2' ), find( $page, part( 'ask-one' ) . '//a' ), find( $page, part( 'ask-found' ) . '/@data-at' ) ), array( array( '3 results for “violet”.' ), array( 'Violet Hour' ), array( 'Read the review' ), array() ), 'With 3 stills or fewer, the first one is large' );
+same( find( $page, part( 'item' ) . '//a/@href' ), array( '/reviews/entry-107/', '/journal/entry-301/' ), 'It does not come again below' );
+$page = lunara_render_frames_search( 'boat', '', frames_found( array( 'journal' => array( 302, 301 ) ) ) );
+same( array( find( $page, part( 'ask-one' ) . '//h2' ), find( $page, part( 'ask-one' ) . '//a' ), find( $page, part( 'ask-one' ) . part( 'stars' ) ), find( $page, part( 'item' ) . '//b' ) ), array( array( 'A Boat for “Sonny”' ), array( 'Read the article' ), array(), array( 'Nobody Came' ) ), 'An article can stand there too' );
+$page = lunara_render_frames_search( 'nobody', '', frames_found( array( 'journal' => array( 302 ) ) ) );
+same( array( find( $page, part( 'ask-say' ) ), count( find( $page, part( 'ask-one' ) ) ), find( $page, part( 'item' ) . '//b' ) ), array( array( '1 result for “nobody”.' ), 0, array( 'Nobody Came' ) ), 'Without any still, the words stand alone' );
+$page = lunara_render_frames_search( 'coalman', '', frames_found( array(), array( 'name:nm9900405' => 'Coalman' ) ) );
+same( array( find( $page, part( 'ask-say' ) ), find( $page, part( 'ask-also' ) ) ), array( array( '1 result for “coalman”.' ), array( 'Films and people', 'Elsewhere on Lunara Film' ) ), 'A name of the ledger alone is a result' );
+same( lunara_frames_results( array(), array(), 0 ), array(), 'Nothing found is no result' );
+$ways = part( 'pages' ) . '/a[contains(@class, "next")]';
+frames_visit( 'search', '', array( 'pages' => 12, 'paged' => 3 ) );
+$page = lunara_render_frames_search( 'coal', '', frames_found( array( 'review' => array( 105, 101 ) ), array(), 140, 24 ) );
+same( array( find( $page, part( 'ask-say' ) ), find( $page, $ways ) ), array( array( 'Results 25 to 26 of 140 for “coal”.' ), array( 'Next' ) ), 'A later page says which results it has, and a search is not in the order of time' );
+frames_visit( 'author', 1, array( 'pages' => 12, 'paged' => 3 ) );
+same( find( frames_page(), $ways ), array( 'Older' ), 'A byline is' );
+
+// 16. What the browser, a search engine and a shared link get.
 $head = static function ( ...$page ) {
 	frames_visit( ...$page );
 	do_action( 'wp_enqueue_scripts' );
