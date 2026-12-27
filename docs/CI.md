@@ -30,12 +30,13 @@ workflows.
 The `safari` job runs the live Oscars front page, the Review Wall, Connect two
 films, Live names, Draw your line, Name the film, the ballot, the Oscar
 predictions, the headlines of the Journal, the Debrief stage and the walls of
-films (`inc/frames.php`: the page of a critic, a year, the Oscar facts and a
+stills (`inc/frames.php`: the page of a critic, a year, the Oscar facts and a
 search without a result) in the engine of Safari (WebKit), which every browser
-on an iPhone uses. A new page that a finger
-drives gets its test in the list of that job. WebKit needs about 2 to 3 times
-the time of Chrome, so these tests have machines of their own: inside `checks`
-they took 7 of its 10 minutes, and a slow machine went over the limit.
+on an iPhone uses. A new page that a finger drives gets its test in the list of that
+job. WebKit needs about 2 to 3 times the time of Chrome, so these tests have machines
+of their own: inside `checks` they took 7 of its 10 minutes, and a slow machine went
+over the limit. Each machine runs 2 of them at a time. With 3, a screenshot of a large
+page took more than its 8 seconds.
 Adding documentation to a code change does not reduce its checks.
 
 Missing/invalid event data, unknown events, a new branch without a previous
