@@ -142,9 +142,9 @@ function lunara_resolve_theme_asset( $file ) { return array( 'path' => $file, 'u
 function lunara_theme_asset_version( $path ) { return '1'; }
 function lunara_print_cacheable_stylesheet( $name ) { $GLOBALS['stage']['assets'][] = "{$name} in the head"; }
 function lunara_get_oscars_plugin() { return null !== $GLOBALS['stage']['key'] ? new Stage_Oscars() : null; }
+function lunara_film_scene( $tt ) { return isset( $GLOBALS['stage']['scenes'][ $tt ] ) ? array( 'src' => $GLOBALS['stage']['scenes'][ $tt ] ) : array(); }
 function lunara_get_oscar_ledger_counts( $tt ) { return $GLOBALS['stage']['oscars'][ $tt ] ?? array( 'noms' => 0, 'wins' => 0 ); }
 function lunara_get_review_visual_slot_data( $id, $slot ) { return array_filter( array( 'url' => get_post_meta( $id, '_lunara_review_hero_banner' ) ) ); }
-function lunara_home_stills_that_rhyme_ledger_backdrop( $tt ) { return ''; }
 function lunara_get_title_poster_url_from_site( $tt ) { return $GLOBALS['stage']['posters'][ $tt ] ?? ''; }
 function lunara_get_title_poster_html( $tt ) { return ''; }
 function lunara_archive_canvas_post( $type ) { return get_post( $GLOBALS['stage']['canvas'] ?? 0 ); }
@@ -152,6 +152,7 @@ function lunara_render_pair_it_with_cards( $id ) { return '<p class="lunara-card
 function lunara_method_backdrop_settings() { return array( 'fit' => 'cover' ); }
 function lunara_method_backdrop_url() { return home_url( '/desk.jpg' ); }
 function lunara_method_backdrop_style() { return ''; }
+function lunara_calls_focus( $src ) { return $GLOBALS['stage']['points'][ basename( $src ) ] ?? array( .5, .3 ); } // Where the subject of a picture stands.
 function lunara_image_upload_size( $url ) { return $GLOBALS['stage']['sizes'][ basename( $url ) ] ?? array(); }
 function lunara_imdb_title_map() { return array(); }
 function lunara_get_internal_title_reference_url() { return ''; }

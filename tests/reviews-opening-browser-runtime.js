@@ -67,7 +67,7 @@ const assert = (condition, message) => { if (!condition) throw new Error(message
                     };
                 });
                 const label = `${scenario}@${width}`;
-                // A phone took posters of up to 2,000 pixels for cards that are 104 pixels wide (5.19.3): what an image
+                // A phone took posters of up to 2,000 pixels for cards that are 104 pixels wide (5.20.1): what an image
                 // promises in `sizes` must be the width at which its poster (2:3) covers the frame.
                 const posters = scenario === 'published' ? [] : await page.evaluate(() => Promise.all([...document.querySelectorAll('.lunara-review-feature-image,.lunara-review-grid-poster')].map(async image => {
                     await image.decode();

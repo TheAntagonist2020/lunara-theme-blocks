@@ -34,16 +34,17 @@ function lunara_debrief_stage_review( $tt, $besides ) {
 }
 
 /**
- * The still of a film: the one its review has, or the one at TMDB.
+ * The still of a film: the one its review has, or the frame of the film that was chosen by eye.
+ *
+ * 5.20.0: never a picture that only a program brought. It can be the art of the poster, or a photo that
+ * somebody took on the set. Without a frame the stage shows the whole poster, and says that it is one.
  *
  * @param string $tt        IMDb number, or '' for a film without one.
  * @param int    $review_id Its review, or 0.
  * @return array{src:string,width?:int,height?:int}|array{}
  */
 function lunara_debrief_stage_still( $tt, $review_id ) {
-	$path  = lunara_film_picture( $tt, 'still' );
-	$found = $review_id ? array( lunara_get_review_visual_slot_data( $review_id, 'hero_banner' )['url'] ?? '', get_post_meta( $review_id, '_lunara_tmdb_backdrop_url', true ) ) : array();
-	array_push( $found, '' !== $path ? 'https://image.tmdb.org/t/p/w1280' . $path : '', '' !== $tt ? lunara_home_stills_that_rhyme_ledger_backdrop( $tt ) : '' );
+	$found = array( $review_id ? lunara_get_review_visual_slot_data( $review_id, 'hero_banner' )['url'] ?? '' : '', lunara_film_scene( $tt )['src'] ?? '' );
 	foreach ( $found as $url ) {
 		$url = html_entity_decode( trim( (string) $url ), ENT_QUOTES, 'UTF-8' );
 		if ( '' === $url ) {
@@ -71,8 +72,8 @@ function lunara_debrief_stage_still( $tt, $review_id ) {
 function lunara_debrief_stage_poster( $film, $review_id ) {
 	$url = $review_id ? lunara_home_running_order_poster_url( $review_id ) : '';
 	$url = '' === $url && '' !== $film['tt'] ? lunara_get_title_poster_url_from_site( $film['tt'] ) : $url;
-	if ( '' === $url && '' !== lunara_film_picture( $film['tt'], 'poster' ) ) {
-		$url = 'https://image.tmdb.org/t/p/w500' . lunara_film_picture( $film['tt'], 'poster' );
+	if ( '' === $url && '' !== lunara_film_poster( $film['tt'] ) ) {
+		$url = 'https://image.tmdb.org/t/p/w500' . lunara_film_poster( $film['tt'] );
 	}
 	if ( '' === $url && '' !== $film['tt'] && preg_match( '/\ssrc="([^"]+)"/', lunara_get_title_poster_html( $film['tt'], 'medium', 'lunara-pair-preview-thumb', $film['title'], 'lazy', '', (string) $film['year'] ), $found ) ) {
 		$url = $found[1];
@@ -194,7 +195,10 @@ function lunara_debrief_stage_picture( $film ) {
 			. ' alt="' . $alt . '" loading="lazy" decoding="async"></figure>';
 	}
 
-	$phone = lunara_image_cdn_crop_srcset( $still['src'], 1, 1, array( 480, 720, 960 ), 720, $still );
+	// 5.20.0: a phone cuts the sides of a still away. Where its subject stands at one side, the whole still comes, and that side stays.
+	$point = lunara_calls_focus( $still['src'] )[0];
+	$aside = abs( $point - .5 ) > .05;
+	$phone = $aside ? lunara_image_cdn_width_srcset( $still['src'], array( 960, 1280 ), 960, $still ) : lunara_image_cdn_crop_srcset( $still['src'], 1, 1, array( 480, 720, 960 ), 720, $still );
 	$large = lunara_image_cdn_width_srcset( $still['src'], array( 640, 960, 1280, 1920, 2560 ), 1280, $still );
 	if ( 0 === strpos( $still['src'], 'https://image.tmdb.org/' ) ) {
 		// TMDB has a larger copy, which only a large screen needs.
@@ -202,8 +206,8 @@ function lunara_debrief_stage_picture( $film ) {
 		$large['srcset'] = implode( ', ', array_filter( array( $large['srcset'], $more['srcset'] ) ) );
 	}
 	// A picture fills its place, so on a high place its height decides.
-	return '<figure class="lunara-debrief-stage-picture"><picture>'
-		. ( '' !== $phone['srcset'] ? '<source media="(max-width: 759px)" srcset="' . esc_attr( $phone['srcset'] ) . '" sizes="100vw">' : '' )
+	return '<figure class="lunara-debrief-stage-picture"' . ( $aside ? ' style="--at:' . round( 100 * max( 0, min( 1, ( 1.778 * $point - .5 ) / .778 ) ) ) . '%"' : '' ) . '><picture>'
+		. ( '' !== $phone['srcset'] ? '<source media="(max-width: 759px)" srcset="' . esc_attr( $phone['srcset'] ) . '" sizes="' . ( $aside ? '155vw' : '100vw' ) . '">' : '' )
 		. '<img src="' . esc_url( '' !== $large['src'] ? $large['src'] : $still['src'] ) . '"'
 		. ( '' !== $large['srcset'] ? ' srcset="' . esc_attr( $large['srcset'] ) . '" sizes="max(80vw, 145vh)"' : '' )
 		. ' alt="' . $alt . '" width="1280" height="720" loading="lazy" decoding="async"></picture></figure>';

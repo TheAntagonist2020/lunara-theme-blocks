@@ -114,6 +114,16 @@ and links to the owning Review editor. This does not alter pairing content.
   own colors, square on a phone and 16:9 on a wide screen, with the title of the
   film on its lower edge. The two cards at the end of that page open with the
   picture of the newest article and of the newest review (5.18.0).
+- A review shows its film (5.20.0; Dalton, 2026-12-26: "I don't like boring text
+  no one wants to look at"). It opens on a scene of the film and not on the art
+  of the poster: the upload of an editor, else the scene that was chosen by eye
+  for the film (the Oscars Ledger keeps that list), else what an import brought.
+  Two or three more scenes stand in the text, each beside the words that speak
+  of it: as wide as the still at the top, on a phone up to both edges, never
+  cut, and never higher than the screen. One line of the review stands below
+  each scene in the signature face. The slots Context Shot, Visual Evidence and
+  Thematic Echo of the Image Studio go before that list. The column of the text
+  keeps its 760px.
 - The Journal archive, the Reviews archive, and the Oscars portal each carry
   the same three-pillar desk under the masthead: Journal, Reviews, Oscars.
   The pillar the visitor is reading is the lead: display type at headline

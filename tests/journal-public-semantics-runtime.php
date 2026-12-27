@@ -74,7 +74,7 @@ foreach ( array( 'date_asc', 'modified_desc' ) as $sort ) {
 unset( $GLOBALS['jp_sort'] );
 $GLOBALS['jp_paged'] = true;
 jp_assert( 0 === jp_dom( jp_render() )->query( '//*[contains(@class,"is-editorial-edition") or contains(@class,"is-lead")]' )->length, 'Later pages render a uniform archive.' );
-// The picture that opens a page of the list loads at once, and from the server of the page (5.19.3).
+// The picture that opens a page of the list loads at once, and from the server of the page (5.20.1).
 $GLOBALS['jp_src'] = 'https://i0.wp.com/example.test/wp-content/uploads/harbor.jpg?w=1200';
 foreach ( array( true, false ) as $GLOBALS['jp_paged'] ) {
     $said = array();

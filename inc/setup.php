@@ -756,7 +756,7 @@ if ( ! function_exists( 'lunara_image_cdn_source' ) ) {
 
 if ( ! function_exists( 'lunara_first_view_picture' ) ) {
     /**
-     * A picture of the first view comes from the server of the page (5.19.3).
+     * A picture of the first view comes from the server of the page (5.20.1).
      *
      * Jetpack gives an upload the address of i0.wp.com. A phone must connect to
      * that second server before it can ask for the picture, and the picture
@@ -1081,9 +1081,12 @@ if ( ! function_exists( 'lunara_image_sizes_for' ) ) {
             'lost-way-on'          => '(max-width: 640px) 110vw, (max-width: 1440px) 36vw, 500px',
             'debrief-poster'       => '(max-width: 420px) 88px, (max-width: 640px) 104px, (max-width: 900px) 128px, 220px',
             'pair-card'            => '(max-width: 640px) 96px, 128px',
+            // 5.20.0: the still at the top of a review, and a scene in its text: to the edges of a phone, else past the reading column.
+            'review-still'         => '(max-width: 1300px) 90vw, 1180px',
+            'review-scene'         => '(max-width: 760px) 100vw, (max-width: 1228px) calc(100vw - 48px), 1180px',
             // 5.13.1: the posters below a review. They slide up to 899px, then five share the width.
             'related-grid'         => '(max-width: 460px) max(148px, 41vw), (max-width: 899px) 190px, 18vw',
-            // 5.19.3: the cards of the list of reviews, those of one director, and the review that leads both, measured at 30 widths. A phone shows a small poster beside the words.
+            // 5.20.1: the cards of the list of reviews, those of one director, and the review that leads both, measured at 30 widths. A phone shows a small poster beside the words.
             'review-list'          => '(max-width: 820px) 104px, (max-width: 1240px) 27.5vw, 336px',
             'review-director'      => '(max-width: 820px) 104px, (max-width: 1410px) 29vw, 411px',
             'review-feature'       => '(max-width: 520px) 118px, (max-width: 820px) 25vw, (max-width: 1180px) 308px, (max-width: 1410px) 26vw, 368px',

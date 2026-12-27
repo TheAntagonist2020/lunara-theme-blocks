@@ -175,7 +175,7 @@ $publisher = lunara_get_review_remote_image_markup( $publisher_url, $attrs, $pro
 lunara_test_assert( $publisher_url === $publisher['url'], 'Unknown providers must preserve the exact stored source.' );
 lunara_test_assert( false === strpos( $publisher['html'], 'srcset=' ), 'Unknown providers must not receive guessed derivatives.' );
 
-// A phone took the whole poster, up to 2,000 pixels and 1 MB, for a card that is 104 pixels wide (5.19.3).
+// A phone took the whole poster, up to 2,000 pixels and 1 MB, for a card that is 104 pixels wide (5.20.1).
 $upload = lunara_get_review_remote_image_markup( 'https://i0.wp.com/lunarafilm.com/wp-content/uploads/2026/03/tt0405094-poster.jpg?fit=1200%2C1800&#038;quality=82&#038;ssl=1', $attrs, $profile );
 preg_match( '# srcset="([^"]+)"#', $upload['html'], $match );
 $copies = array_map( static function ( $copy ) { return explode( ' ', $copy ); }, explode( ', ', html_entity_decode( $match[1] ?? '' ) ) );

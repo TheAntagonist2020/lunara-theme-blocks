@@ -267,7 +267,7 @@ if ( ! empty( $journal_archive_posts ) ) :
 				$media_markup = lunara_journal_archive_found_image_markup( $pid, lunara_journal_archive_card_image_attributes( 1 === $journal_card_index, '', $media_slot ) );
 			}
 			if ( 1 === $journal_card_index ) {
-				$media_markup = lunara_first_view_picture( $media_markup ); // The first article opens each page of the list (5.19.3).
+				$media_markup = lunara_first_view_picture( $media_markup ); // The first article opens each page of the list (5.20.1).
 			}
 			$has_media = '' !== trim( (string) $media_markup );
 			?>

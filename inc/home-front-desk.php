@@ -92,7 +92,7 @@ function lunara_home_front_door_review_still_url( $review_id ) {
 }
 
 /**
- * The width of the picture that covers the lead frame, as `sizes` (5.19.3).
+ * The width of the picture that covers the lead frame, as `sizes` (5.20.1).
  *
  * The frame is 100vw by min(75vw, 42svh) to 820px, and 76vw by two thirds of
  * the screen above. It cuts the sides of a wide still, so the still is wider

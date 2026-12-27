@@ -95,7 +95,14 @@
 	border-radius: 0;
 	box-shadow: none;
 	object-fit: cover;
-	object-position: 50% 30%;
+	object-position: var(--at, 50%) 30%; /* --at: the side where its subject stands. */
+}
+
+/* On a wide screen the words of a companion lie on the left side of its picture, so only the right side can stay. */
+@media (min-width: 760px) {
+	:where(.lunara-debrief-stage-part:not(.is-own)) .lunara-debrief-stage-picture img {
+		object-position: max(50%, var(--at, 50%)) 30%;
+	}
 }
 
 /* A poster has its faces above, and its title below. */

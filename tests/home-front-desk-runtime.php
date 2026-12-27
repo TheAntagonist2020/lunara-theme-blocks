@@ -288,7 +288,7 @@ $GLOBALS['lunara_test']['reviews'][0]['still'] = '';
 $bare = lunara_render_home_front_door();
 lunara_test_assert( false !== strpos( $bare, 'is-door-reviews has-no-image' ) && false !== strpos( $bare, 'is-door-journal has-no-image' ) && 1 === substr_count( $bare, 'lunara-home-door-frame' ) && false !== strpos( $bare, '<span class="lunara-home-door-line">Film news, trailers, and quick reactions from the desk.</span>' ) && false !== strpos( $bare, 'lunara-home-front-desk-lead has-no-image' ) && 0 === preg_match( '#<span class="lunara-home-(door|front-desk)-frame"[^>]*>\s*</span>#', $bare ), 'a door or lead without a picture is typographic, never an empty frame' );
 
-// The lead picture of a phone (5.19.3). It says how wide it must be to cover its frame, whatever its shape,
+// The lead picture of a phone (5.20.1). It says how wide it must be to cover its frame, whatever its shape,
 // and an upload comes from the server of the page: i0.wp.com is a second server that a phone must connect to first.
 $uploads = array( 'portrait' => array( 1171, 1757 ), 'still' => array( 1920, 1080 ), 'square' => array( 1400, 1400 ) );
 function lunara_attachment_id_for_url( $url ) { return 'https://example.test/wp-content/uploads/' === dirname( $url ) . '/' ? 1 + array_search( basename( $url, '.jpg' ), array_keys( $GLOBALS['uploads'] ), true ) : 0; }

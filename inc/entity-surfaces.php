@@ -409,24 +409,38 @@ function lunara_entity_poster_img( $post_id, $size, $attrs, $slot, $widths, $fal
 
 /**
  * 5.17.1: the wide picture at the top of a film page or a talent page. The Backdrop Image that an
- * editor chose comes first, then the address that an older import left, then the still that the
- * Oscars Ledger knows. A person stands beside a film that won for them, and the page names it.
+ * editor uploaded comes first, then the scene that was chosen by eye for the film, then what an older
+ * import left, then the still that the Oscars Ledger knows. An import leaves the author of its
+ * uploads empty. A person stands beside a film that won for them, and the page names it.
  *
  * @param int $post_id Film or talent page.
  * @return array<string,mixed> As lunara_calls_art(), for a person with the title of the film under `film`. Empty without a still.
  */
 function lunara_entity_still( $post_id ) {
-    $still = lunara_calls_upload( get_post_meta( $post_id, 'backdrop_image', true ) );
-    $still = $still ? $still : lunara_calls_art( trim( (string) get_post_meta( $post_id, 'tmdb_backdrop_url', true ) ) );
+    $id     = strtolower( trim( (string) get_post_meta( $post_id, '_lunara_entity_id', true ) ) );
+    $upload = absint( get_post_meta( $post_id, 'backdrop_image', true ) );
+    $still  = $upload && get_post_field( 'post_author', $upload ) ? lunara_calls_upload( $upload ) : lunara_film_scene( $id );
+    $still  = $still ? $still : lunara_calls_upload( $upload );
+    $still  = $still ? $still : lunara_calls_art( trim( (string) get_post_meta( $post_id, 'tmdb_backdrop_url', true ) ) );
     if ( $still ) {
         return $still;
     }
-    $id    = strtolower( trim( (string) get_post_meta( $post_id, '_lunara_entity_id', true ) ) );
     $still = lunara_film_still( $id );
     if ( 0 === strpos( $id, 'tt' ) ) {
         unset( $still['film'] ); // The page of a film says its title itself.
     }
     return $still;
+}
+
+/**
+ * 5.20.0: the scene that somebody chose by eye for a film (data/film-stills.php of the Oscars Ledger 2.21.0).
+ *
+ * @param string $id IMDb ID of a film.
+ * @return array<string,mixed> As lunara_calls_art(). Empty when nobody chose one.
+ */
+function lunara_film_scene( $id ) {
+    $scene = is_callable( array( 'AAT_Film_Stills', 'chosen' ) ) ? AAT_Film_Stills::chosen( $id ) : array();
+    return $scene ? lunara_calls_art( $scene['url'], $scene['width'], $scene['height'] ) : array();
 }
 
 /**
@@ -564,7 +578,7 @@ function lunara_entity_render_person_card( $person_id, $first = false ) {
 /**
  * A grid of films or people. One without any picture stands below the grid as a plain name,
  * because an empty frame looks like a picture that did not load. The grid of an archive opens the
- * page, so its first 4 pictures, 2 rows of a phone, do not wait until the browser knows their place (5.19.3).
+ * page, so its first 4 pictures, 2 rows of a phone, do not wait until the browser knows their place (5.20.1).
  *
  * @param int[]    $ids   Film or talent pages.
  * @param callable $card  What draws one of them. It gets the page, and whether the card is in the first view.
