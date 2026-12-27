@@ -145,7 +145,6 @@ function lunara_get_oscars_plugin() { return null !== $GLOBALS['stage']['key'] ?
 function lunara_film_scene( $tt ) { return isset( $GLOBALS['stage']['scenes'][ $tt ] ) ? array( 'src' => $GLOBALS['stage']['scenes'][ $tt ] ) : array(); }
 function lunara_get_oscar_ledger_counts( $tt ) { return $GLOBALS['stage']['oscars'][ $tt ] ?? array( 'noms' => 0, 'wins' => 0 ); }
 function lunara_get_review_visual_slot_data( $id, $slot ) { return array_filter( array( 'url' => get_post_meta( $id, '_lunara_review_hero_banner' ) ) ); }
-function lunara_home_stills_that_rhyme_ledger_backdrop( $tt ) { return ''; }
 function lunara_get_title_poster_url_from_site( $tt ) { return $GLOBALS['stage']['posters'][ $tt ] ?? ''; }
 function lunara_get_title_poster_html( $tt ) { return ''; }
 function lunara_archive_canvas_post( $type ) { return get_post( $GLOBALS['stage']['canvas'] ?? 0 ); }

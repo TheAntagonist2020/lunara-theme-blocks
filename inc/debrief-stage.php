@@ -34,16 +34,17 @@ function lunara_debrief_stage_review( $tt, $besides ) {
 }
 
 /**
- * The still of a film: the one its review has, the scene that was chosen for it, or the one at TMDB.
+ * The still of a film: the one its review has, or the frame of the film that was chosen by eye.
+ *
+ * 5.20.0: never a picture that only a program brought. It can be the art of the poster, or a photo that
+ * somebody took on the set. Without a frame the stage shows the whole poster, and says that it is one.
  *
  * @param string $tt        IMDb number, or '' for a film without one.
  * @param int    $review_id Its review, or 0.
  * @return array{src:string,width?:int,height?:int}|array{}
  */
 function lunara_debrief_stage_still( $tt, $review_id ) {
-	$path  = lunara_film_picture( $tt, 'still' );
-	$found = $review_id ? array( lunara_get_review_visual_slot_data( $review_id, 'hero_banner' )['url'] ?? '' ) : array();
-	array_push( $found, lunara_film_scene( $tt )['src'] ?? '', $review_id ? get_post_meta( $review_id, '_lunara_tmdb_backdrop_url', true ) : '', '' !== $path ? 'https://image.tmdb.org/t/p/w1280' . $path : '', '' !== $tt ? lunara_home_stills_that_rhyme_ledger_backdrop( $tt ) : '' );
+	$found = array( $review_id ? lunara_get_review_visual_slot_data( $review_id, 'hero_banner' )['url'] ?? '' : '', lunara_film_scene( $tt )['src'] ?? '' );
 	foreach ( $found as $url ) {
 		$url = html_entity_decode( trim( (string) $url ), ENT_QUOTES, 'UTF-8' );
 		if ( '' === $url ) {
@@ -71,8 +72,8 @@ function lunara_debrief_stage_still( $tt, $review_id ) {
 function lunara_debrief_stage_poster( $film, $review_id ) {
 	$url = $review_id ? lunara_home_running_order_poster_url( $review_id ) : '';
 	$url = '' === $url && '' !== $film['tt'] ? lunara_get_title_poster_url_from_site( $film['tt'] ) : $url;
-	if ( '' === $url && '' !== lunara_film_picture( $film['tt'], 'poster' ) ) {
-		$url = 'https://image.tmdb.org/t/p/w500' . lunara_film_picture( $film['tt'], 'poster' );
+	if ( '' === $url && '' !== lunara_film_poster( $film['tt'] ) ) {
+		$url = 'https://image.tmdb.org/t/p/w500' . lunara_film_poster( $film['tt'] );
 	}
 	if ( '' === $url && '' !== $film['tt'] && preg_match( '/\ssrc="([^"]+)"/', lunara_get_title_poster_html( $film['tt'], 'medium', 'lunara-pair-preview-thumb', $film['title'], 'lazy', '', (string) $film['year'] ), $found ) ) {
 		$url = $found[1];

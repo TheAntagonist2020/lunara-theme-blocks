@@ -255,13 +255,13 @@ same( array( $first['asked'][0][1]['external_source'], $first['asked'][1][1]['ap
 $film = $first['facts']['films']['tt1000001'];
 same( time() - $film['at'] < 60, true, 'An answer keeps its time' );
 unset( $film['at'] );
-same( $film, array( 'id' => 'movie/101', 'names' => array( 'low candle', 'lagt ljus', 'the house and the candle' ), 'year' => 2026, 'still' => '/film-1-wide.jpg', 'poster' => '/film-1.jpg', 'theaters' => array( '2026-12-04' => 2, '2026-12-18' => 3 ), 'home' => array( '2027-02-02' ), 'rent' => array( 10, 2 ), 'buy' => array( 10 ) ), 'It keeps the pictures, the U.S. days and the U.S. services, in the order of TMDB' );
+same( $film, array( 'id' => 'movie/101', 'names' => array( 'low candle', 'lagt ljus', 'the house and the candle' ), 'year' => 2026, 'poster' => '/film-1.jpg', 'theaters' => array( '2026-12-04' => 2, '2026-12-18' => 3 ), 'home' => array( '2027-02-02' ), 'rent' => array( 10, 2 ), 'buy' => array( 10 ) ), 'It keeps the pictures, the U.S. days and the U.S. services, in the order of TMDB' );
 same( $first['facts']['services'], array( 10 => SERVICES[10], 2 => SERVICES[2], 8 => SERVICES[8] ), 'It keeps the name and the logo of a service once' );
 same( array( $first['facts']['films']['tt1000004']['id'], $first['facts']['films']['tt1000004']['flatrate'], isset( $first['facts']['films']['tt1000004']['poster'] ) ), array( 'tv/204', array( 8 ), false ), 'A series has its services too' );
 same( array_diff_key( $first['facts']['films']['tt1000005'], array( 'at' => 0 ) ), array( 'id' => '', 'names' => array() ), 'It remembers that TMDB does not know a film' );
-$episode = array( 'find/tt1000005' => array( 'movie_results' => array(), 'tv_results' => array(), 'tv_episode_results' => array( array( 'id' => 9, 'show_id' => 204, 'still_path' => '/small.jpg' ) ) ) );
+$episode = array( 'find/tt1000005' => array( 'movie_results' => array(), 'tv_results' => array(), 'tv_episode_results' => array( array( 'id' => 9, 'show_id' => 204, 'still_path' => '/small.jpg' ) ) ), 'tv/204' => array( 'poster_path' => '/film-4.jpg' ) );
 $episode = ask( array( 'answers' => $episode + $answers ) + $new, 'rounds' )['facts']['films']['tt1000005'];
-same( array( $episode['id'], $episode['still'] ?? '', $episode['flatrate'] ?? array() ), array( 'tv/204', '/film-4-wide.jpg', array( 8 ) ), 'One episode has the still and the services of its series' );
+same( array( $episode['id'], $episode['poster'] ?? '', $episode['flatrate'] ?? array() ), array( 'tv/204', '/film-4.jpg', array( 8 ) ), 'One episode has the poster and the services of its series' );
 same( array( count( $first['facts']['films'] ), $first['planned'], $first['autoload'] ), array( 8, 3600, false ), 'After all films it waits for an hour, and the answers do not load with each page' );
 same( strpos( json_encode( $first['facts'] ), 'a key' ), false, 'The key is not in the answers' );
 
@@ -287,7 +287,7 @@ same( ask( array( 'answers' => $other ) + $new, 'rounds' )['facts']['films']['tt
 $silent               = $answers;
 $silent['movie/102'] = null;
 $broken               = ask( array( 'answers' => $silent, 'facts' => $aged ) + $new, 'rounds' );
-same( array( $broken['facts']['films']['tt1000002']['at'] === $aged['films']['tt1000002']['at'], $broken['facts']['films']['tt1000002']['still'], $broken['planned'] ), array( true, '/film-2-wide.jpg', 3600 ), 'When TMDB does not answer, the last answers stay and get older, and it waits for an hour' );
+same( array( $broken['facts']['films']['tt1000002']['at'] === $aged['films']['tt1000002']['at'], $broken['facts']['films']['tt1000002']['poster'], $broken['planned'] ), array( true, '/film-2.jpg', 3600 ), 'When TMDB does not answer, the last answers stay and get older, and it waits for an hour' );
 $stuck                    = $answers;
 $stuck['find/tt1000001'] = null;
 $held                     = ask( array( 'answers' => $stuck ) + $new, 'rounds' );
@@ -405,11 +405,11 @@ same( array( find( $html, '//a/@aria-label' ), find( $html, '//img/@src' ), find
 /* ---- The stage ---- */
 
 $films = array(
-	'tt1000001' => array( 'still' => '/other.jpg', 'poster' => '/other-poster.jpg', 'flatrate' => array( 8 ) ),
-	'tt1000003' => array( 'still' => '/bright-wide.jpg', 'poster' => '/bright.jpg', 'rent' => array( 10 ) ),
+	'tt1000001' => array( 'poster' => '/other-poster.jpg', 'flatrate' => array( 8 ) ),
+	'tt1000003' => array( 'poster' => '/bright.jpg', 'rent' => array( 10 ) ),
 	'tt1000004' => array( 'poster' => '/first.jpg' ),
 );
-$site  = site( $films ) + array( 'oscars' => array( 'tt1000002' => array( 'noms' => 1, 'wins' => 0 ), 'tt1000003' => array( 'noms' => 5, 'wins' => 2 ), 'tt1000001' => array( 'noms' => 4, 'wins' => 1 ) ) );
+$site  = site( $films ) + array( 'scenes' => array( 'tt1000001' => TMDB . 'original/other.jpg', 'tt1000003' => TMDB . 'original/bright-wide.jpg' ), 'oscars' => array( 'tt1000002' => array( 'noms' => 1, 'wins' => 0 ), 'tt1000003' => array( 'noms' => 5, 'wins' => 2 ), 'tt1000001' => array( 'noms' => 4, 'wins' => 1 ) ) );
 $stage = ask( $site, 'lunara_render_debrief_stage', 20, array( 'way' => 'scroll' ) );
 same( find( $stage, '//@data-lunara-debrief-stage' ), array( 'scroll' ), 'Under a review the page itself turns the films' );
 same( roles( $stage ), array( 'own', 'theme', 'counter', 'career' ), 'Four films: the reviewed one and its three companions' );
@@ -417,7 +417,7 @@ same( find( $stage, part( 'debrief-stage-film' ) ), array( 'Low Candle 2026', 'T
 same( array( count( find( $stage, '//h2' ) ), count( find( $stage, '//h3' ) ), count( find( $stage, '//h4' ) ) ), array( 1, 3, 0 ), 'The companions stand one level under the reviewed film' );
 same( find( $stage, part( 'debrief-stage-role' ) ), array( 'Theme Echo', 'Counter Program', 'Career Context' ), 'Each companion has its part' );
 same( find( $stage, part( 'debrief-stage-note' ) ), array( 'Two sisters hear the same house, and “only one” answers.', 'The same night with every lamp on.', 'The short film where the director learned to wait.' ), 'A note does not say the film, the year and the number again' );
-same( files( $stage, part( 'debrief-stage-part', '//figure//img/@src' ) ), array( 'low-wide.jpg', 'echo-wide.jpg', 'bright-wide.jpg', 'first.jpg' ), 'The still of a review comes first, then the one of TMDB, then a poster' );
+same( files( $stage, part( 'debrief-stage-part', '//figure//img/@src' ) ), array( 'low-wide.jpg', 'echo-wide.jpg', 'bright-wide.jpg', 'first.jpg' ), 'The still of a review comes first, then the frame that was chosen for the film, then a poster' );
 same( find( $stage, part( 'debrief-stage-part', '//figure//img/@alt' ) ), array( 'Still from Low Candle', 'Still from The Long Echo', 'Still from Bright Room', 'Poster of First Match' ), 'Each picture has words for a reader who does not see it' );
 same( find( $stage, part( 'debrief-stage-strip', '//img/@src' ) ), array( TMDB . 'w154/low.jpg', TMDB . 'w154/echo.jpg', TMDB . 'w154/bright.jpg', TMDB . 'w154/first.jpg' ), 'The strip has the four posters, in a small size' );
 same( find( $stage, part( 'debrief-stage-strip', '//button' ) ), array( 'The verdictLow Candle', 'Theme EchoThe Long Echo', 'Counter ProgramBright Room', 'Career ContextFirst Match' ), 'And their names' );
@@ -446,7 +446,7 @@ same( array( find( $rewritten, $third . '//p[contains(@class, "stage-note")]' ),
 
 /* The number of Bright Room is the one of another film: nothing of that film comes to the stage. */
 $wrong = $site;
-$wrong['facts']['films']['tt1000003'] = array( 'names' => array( 'dark hall' ), 'year' => 2015, 'at' => time(), 'id' => 'movie/3', 'still' => '/dark-hall-wide.jpg', 'poster' => '/dark-hall.jpg', 'flatrate' => array( 8 ) );
+$wrong['facts']['films']['tt1000003'] = array( 'names' => array( 'dark hall' ), 'year' => 2015, 'at' => time(), 'id' => 'movie/3', 'poster' => '/dark-hall.jpg', 'flatrate' => array( 8 ) );
 $wrong  = ask( $wrong, 'lunara_render_debrief_stage', 20, array( 'way' => 'scroll' ) );
 $bright = part( 'debrief-stage-part', '[contains(@class, "is-counter")]' );
 same( array( find( $wrong, $bright . '//h3' ), find( $wrong, $bright . '//a' ), find( $wrong, $bright . '//img' ), count( find( $wrong, $bright . '//p[contains(@class, "stage-note")]' ) ) ), array( array( 'Bright Room 2015' ), array(), array(), 1 ), 'A number that leads to another film brings no picture, no place and no link' );
@@ -468,9 +468,6 @@ $sharp['posts'][20]['fields']['_lunara_theme_echo'] = 'Echo "One" & <script>aler
 $html                                   = ask( $sharp, 'lunara_render_debrief_stage', 20, array( 'way' => 'scroll' ) );
 same( array( find( $html, '//script' ), find( $html, '//h2' ), find( $html, part( 'debrief-stage-note' ) )[0] ), array( array(), array( 'Low "Candle" & Son 2026' ), 'A note & more.' ), 'No markup of a title or a note comes through' );
 
-/* A scene that was chosen by eye goes before the answer of TMDB, and never before the picture of a review. */
-$scenes = $site + array( 'scenes' => array_fill_keys( array( 'tt1000001', 'tt1000003', 'tt1000004' ), 'https://image.tmdb.org/t/p/original/scene.jpg' ) );
-same( files( ask( $scenes, 'lunara_render_debrief_stage', 20 ), part( 'debrief-stage-part', '//figure//img/@src' ) ), array( 'low-wide.jpg', 'echo-wide.jpg', 'scene.jpg', 'scene.jpg' ), 'A film without a review shows the chosen scene' );
 /* A tall upload is a poster, not a still. */
 $tall = $site + array( 'sizes' => array( 'echo-wide.jpg' => array( 'width' => 600, 'height' => 900 ) ) );
 same( files( ask( $tall, 'lunara_render_debrief_stage', 20 ), part( 'debrief-stage-part', '[contains(@class, "is-theme")]//figure//img/@src' ) ), array( 'echo.jpg' ), 'A tall picture is no still' );
@@ -508,7 +505,7 @@ same( ask( $site, 'lunara_debrief_stage_choices' ), array( '' => 'Your newest re
 
 /* The Debrief page explains its three moves with a real Debrief that has four stills. */
 $stills                                 = $site;
-$stills['facts']['films']['tt1000004'] += array( 'still' => '/first-wide.jpg' );
+$stills['scenes']['tt1000004']           = TMDB . 'original/first-wide.jpg';
 $method                                 = ask( $stills, 'lunara_section_debrief_moves' );
 same( array( find( $method, '//section/@class' )[0], find( $method, '//h2' ), find( $method, '//h3' ), find( $method, '//@data-lunara-debrief-stage' ) ), array( 'lunara-debrief-moves has-stage', array( 'Every pairing answers a different question.' ), array( 'Theme Echo', 'Counter Program', 'Career Context' ), array( 'scroll' ) ), 'The Debrief page: its heading and its three moves' );
 $words = find( $method, part( 'debrief-stage-words' ) );

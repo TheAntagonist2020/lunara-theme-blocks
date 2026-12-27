@@ -70,8 +70,6 @@ function lunara_get_journal_social_image_url( $id ) { return ''; }
 function lunara_get_review_seo_summary( $id ) { return 'Words of ' . $id; }
 function lunara_get_review_visual_slot_data( $id, $slot ) { return array( 'url' => get_post_meta( $id, '_lunara_review_' . $slot, true ) ); }
 function lunara_film_scene( $tt ) { return isset( $GLOBALS['scenes'][ $tt ] ) ? array( 'src' => $GLOBALS['scenes'][ $tt ] ) : array(); }
-function lunara_film_picture( $tt, $kind ) { return $GLOBALS['tmdb'][ $tt . ' ' . $kind ] ?? ''; }
-function lunara_home_stills_that_rhyme_ledger_backdrop( $tt ) { return ''; }
 
 function take( $file, ...$names ) {
 	$source = file_get_contents( dirname( __DIR__ ) . '/' . $file );
@@ -121,9 +119,9 @@ same( lunara_share_tags( array( 'og:title' => 'About' ) )['og:title'], 'About', 
 same( shared( array( 'id' => 21 ) ), array( 'logo.png', '', '', false ), 'A page with its own picture keeps what Jetpack says' );
 same( shared( array( 'archive' => 'review' ), array( 2, 3, 4 ) ), array( 'older.jpg', 'resize', 'Title of 4', false ), 'A list of reviews has the first wide still in it' );
 same( shared( array( 'archive' => 'review' ), array( 2, 3 ) ), array( 'poster.jpg', 'lb', 'Title of 3', false ), 'A poster stands whole on black' );
-$tmdb = array( 'tt0000003 still' => '/scene.jpg' );
-same( shared( array( 'archive' => 'review' ), array( 2, 3, 4 ) ), array( 'scene.jpg', 'resize', 'Title of 3', false ), 'A review with an upright poster has the still of its film at TMDB' );
-$tmdb = array();
+$scenes = array( 'tt0000003' => 'https://image.tmdb.org/t/p/original/scene.jpg' );
+same( shared( array( 'archive' => 'review' ), array( 2, 3, 4 ) ), array( 'scene.jpg', 'resize', 'Title of 3', false ), 'A review with an upright poster has the frame that was chosen for its film' );
+$scenes = array();
 same( shared( array( 'archive' => 'person' ), array( 11, 12 ) ), $newest, 'A list of people without the ledger has the newest review' );
 same( shared( array( 'id' => 11 ) ), $logo, 'No other film stands for a person without a picture' );
 same( shared( array( 'id' => 30 ) ), $logo, 'Nor for an article' );

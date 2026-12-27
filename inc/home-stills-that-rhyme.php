@@ -15,10 +15,10 @@
  * same precedence: the Relational Trinity movie entity on the review
  * (`theme_echo_movie`, `counter_program_movie`, `career_context_movie`),
  * then the legacy text field (`_lunara_theme_echo`, …) through the shared
- * parser, via lunara_debrief_method_read_pairing(). A pairing's still comes
- * from the linked movie's `tmdb_backdrop_url` (the Film Dossier hero), else
- * the hero still of a published Lunara review of that film, else the Oscars
- * Ledger's TMDB backdrop for its IMDb id. Stills pass through
+ * parser, via lunara_debrief_method_read_pairing(). A pairing's still is the
+ * frame that was chosen by eye for the film (lunara_film_scene()), else the
+ * hero still of a published Lunara review of it. When one of the films has
+ * neither, all four show their posters. Stills pass through
  * lunara_rightsize_backdrop_url(), the masthead's 16:9 crop. A film
  * without a picture is never dropped: its words stand alone, without a frame.
  *
@@ -217,28 +217,6 @@ if ( ! function_exists( 'lunara_home_stills_that_rhyme_linked_movie_id' ) ) {
 	}
 }
 
-if ( ! function_exists( 'lunara_home_stills_that_rhyme_ledger_backdrop' ) ) {
-	/**
-	 * The Oscars Ledger's TMDB backdrop for an IMDb title id, or ''.
-	 *
-	 * @param string $tt IMDb title id.
-	 * @return string
-	 */
-	function lunara_home_stills_that_rhyme_ledger_backdrop( $tt ) {
-		$tt = strtolower( trim( (string) $tt ) );
-		if ( ! preg_match( '/^tt\d{7,8}$/', $tt ) || ! class_exists( 'Academy_Awards_Table' ) ) {
-			return '';
-		}
-		$aat = Academy_Awards_Table::get_instance();
-		if ( ! $aat || ! method_exists( $aat, 'get_title_visual_package' ) ) {
-			return '';
-		}
-		$visual = $aat->get_title_visual_package( $tt, 'medium' );
-
-		return is_array( $visual ) ? trim( (string) ( $visual['backdrop_url'] ?? '' ) ) : '';
-	}
-}
-
 if ( ! function_exists( 'lunara_home_stills_that_rhyme_partner' ) ) {
 	/**
 	 * The paired film in one role: identity from the Debrief resolver, then
@@ -273,15 +251,10 @@ if ( ! function_exists( 'lunara_home_stills_that_rhyme_partner' ) ) {
 			$partner_review_id = 0;
 		}
 
+		// 5.20.0: a frame of the film, or none. What a program brought from TMDB can be the art of the poster.
 		$still = (string) ( lunara_film_scene( $tt )['src'] ?? '' );
-		if ( '' === $still && $movie_id ) {
-			$still = trim( (string) get_post_meta( $movie_id, 'tmdb_backdrop_url', true ) );
-		}
 		if ( '' === $still && $partner_review_id && function_exists( 'lunara_get_review_hero_image_url' ) ) {
 			$still = trim( (string) lunara_get_review_hero_image_url( $partner_review_id ) );
-		}
-		if ( '' === $still && '' !== $tt ) {
-			$still = lunara_home_stills_that_rhyme_ledger_backdrop( $tt );
 		}
 
 		// Destination: the internal page the resolver named (Film Dossier,
