@@ -101,7 +101,7 @@ return array(
 	32179 => array( '/nAUpDd7iGfESDomaeAWKeNABw4I.jpg', 2432, 1368, 'Everything Everywhere All at Once', 'other', array( .55, .45 ) ), // The Daniels Want $150 Million and Matt Damon to Do Whatever This Is
 	32178 => array( '/aUlGcPzDdtXYf6f1Ulmq8tbkK3G.jpg', 1846, 1038, 'The Worst Person in the World', 'film', array( .5, .4 ) ), // Renate Reinsve and Mia Hansen-Løve Is the Pairing Nobody Called but Everybody Should Want
 	32177 => array( '/aRO4TuqF8dkRCb5tPlsSlpJbmQD.jpg', 3840, 2160, 'The Further Mis-Adventures of Cliff Booth', 'film', array( .42, .4 ) ), // Fincher Gets the Thanksgiving Slot Because Netflix Finally Learned the Room
-	32169 => array( '/bdQYTtlKHevVRQMCjtI38p1mIto.jpg', 3840, 2160, 'Propeller One-Way Night Coach', 'film', array( .6, .45 ) ), // John Travolta Directing Himself at 72 Is Either a Victory Lap or a Vanity Reel
+	32169 => array( '/zyZIrwq8X5NvSA0fI2pqvBmtZoS.jpg', 3840, 2160, 'Propeller One-Way Night Coach', 'film', array( .47, .4 ) ), // John Travolta Directing Himself at 72 Is Either a Victory Lap or a Vanity Reel
 	32168 => array( '/woYGBHERSMhIHqmkkRCbCXp81l4.jpg', 1846, 1038, 'The Worst Person in the World', 'film', array( .5, .5 ) ), // Renate Reinsve as Mary Wollstonecraft Feels Like Mia Hansen-Løve’s Sharpest Instinct Yet
 	32167 => array( '/9HInonNO0agzykrck37hqFRqNz0.jpg', 1280, 720, 'Annette', 'other', array( .57, .33 ) ), // Leos Carax and Jenna Ortega Is the Strangest Pairing of the Year and I’m Completely In
 	32166 => array( '/eBJVLGlkKQYlEElWfZtLxoeG0ap.jpg', 3051, 1716, 'Digger', 'film', array( .42, .45 ) ), // Sandra Hüller Calling Digger the Best Thing She’s Ever Seen Is Either a Tell or a Trap

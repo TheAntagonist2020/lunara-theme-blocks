@@ -312,10 +312,6 @@ return array(
 		array( '/wzMaIvsLkj4HvBDU2ks5qmvHXrI.jpg 1920 1080', 'The tenderness is not a bit he does;', 'Dawn holds Mark in her arms in a locker room.' ),
 		array( '/gt1elcfBSYQek5RPBHbZhKakqK8.jpg 2556 1437', 'The doc has the one thing no scripted picture can buy:', 'Dawn looks through a small camera.' ),
 	),
-	// Song Sung Blue (2025)
-	30286 => array(
-		array( '/7GLejwD9Y60R0MzHp7pbQfHkz7G.jpg 1849 1040', 'She is nobody’s muse here.', 'Claire stands on the lawn in front of the house, seen through a window.' ),
-	),
 	// Superman (2025)
 	30287 => array(
 		array( '/htg8R62nAwh8PEVFLGPwftH6WSS.jpg 3670 2064', 'Hope is a discipline, not a naivete.', 'A fortress of ice stands in the snow under a bright sun.' ),
@@ -600,7 +596,7 @@ return array(
 	99924 => array(
 		array( '/9vXCbwKnvnfarmm10OqlvC3SIoA.jpg 2844 1600', 'a point man, a chemist, a forger, an architecture student who builds the mazes.', 'Ariadne and Cobb walk down a street in Paris.' ),
 		array( '/5uVQ9ERsssMfoqG0q5L2NtzWBl3.jpg 1422 800', 'The point man runs logistics.', 'Arthur and Ariadne stand on a staircase that ends in the air.' ),
-		array( '/2HmLvOvu1rhfxK50WfJ4jFKy9zQ.jpg 3840 2160', 'The top goes up on the table.', 'A small spinning top on a table.' ),
+		array( '/c2G8CLSH2XRhuuXnnUMssvhCB62.jpg 1422 800', 'The top goes up on the table.', 'A small spinning top on a table.' ),
 	),
 	// The Dark Knight Rises (2012)
 	99925 => array(
@@ -1099,7 +1095,6 @@ return array(
 	),
 	// Belfast (2021)
 	100105 => array(
-		array( '/hJ9da0EbOQdcYJfsa7rnlwoz9mE.jpg 3840 2160', 'Kids everywhere, neighbors calling across doorsteps, everybody knowing everybody’s name.', 'Children play on a barricade in the middle of a street.' ),
 		array( '/jZUE40mbdOWxaynVwfAj8rHGaVO.jpg 1280 720', 'She is arguing for a home that is no longer safe', 'Pa stands in a small yard. An older man waits behind him, and a woman looks out of a window.' ),
 		array( '/tyNLkYZNiSGxjU6biOLnOhZiuhs.jpg 1871 1053', 'More than once the warmth tips over into sentiment a colder editor would have cut.', 'Pa stands in front of a line of policemen with helmets.' ),
 	),
@@ -1111,7 +1106,7 @@ return array(
 	),
 	// Drag Me to Hell (2009)
 	100107 => array(
-		array( '/nTRVMNxlz4xNE9XnpmVphU40dJd.jpg 1920 1080', 'The parking-garage brawl that ignites the curse tells you the register straight off.', 'The old woman stares out of the dark and shows her teeth.' ),
+		array( '/7xNW3YSnaZSaIg0enqd6EiHHBUM.jpg 1395 784', 'You like her when an embalmed corpse pours out of an open grave onto her in the rain.', 'An open grave between old stone crosses at night, seen from above. Two hands hold a shovel out of the hole.' ),
 		array( '/cbVA2e6ciuFE7jMs6ZEn0tCX1D4.jpg 1920 1080', 'The seance, the sacrifice, the offering, the gift:', 'A woman stands in heavy rain at night, covered with mud.' ),
 	),
 	// Ant-Man and the Wasp (2018)
@@ -1196,7 +1191,7 @@ return array(
 	100123 => array(
 		array( '/ndvBWbUTbqixXNncSqGkEPUDZg0.jpg 1785 1005', 'A person, built in front of you, while the movie keeps a straight face.', 'Bella stands on the edge of a roof, high over a gray city.' ),
 		array( '/yZlxnEukybWX6dVPihMbC0sMW8z.jpg 1920 1080', 'The production design hands each city its own palette and its own verbs:', 'An orange castle stands in the sea below a burning sky.' ),
-		array( '/zCrUFSJKYLtQDpaAIdbNQ50FUpZ.jpg 3840 2160', 'And then Paris, and the brothel, which is where this story was always headed.', 'Bella wears a large yellow collar and looks up.' ),
+		array( '/55a49ncnwmoUShqRLQcnytBRgth.jpg 1920 1080', 'And then Paris, and the brothel, which is where this story was always headed.', 'Women in long robes sit and stand around a fireplace. The floor below them is made of lit glass.' ),
 	),
 	// Nickel Boys (2024)
 	100124 => array(
@@ -1296,7 +1291,7 @@ return array(
 	// The Marvels (2023)
 	100147 => array(
 		array( '/zINHLGXOonFPkxdD1C47EVNH2MU.jpg 2859 1608', 'A punch thrown in a New Jersey bedroom lands on a Kree warship.', 'Captain Marvel stands on a broken table in the living room of a family.' ),
-		array( '/zNrSobfieLsnbybnl2TOCkq0Ksw.jpg 3840 2160', 'Iman Vellani is the best case the entire enterprise has.', 'Kamala stands in a dark green room in her blue and red costume.' ),
+		array( '/jm185ApHGWl8tUQU5VkuKwnDIyf.jpg 2859 1608', 'Iman Vellani is the best case the entire enterprise has.', 'Kamala stands in her costume in the living room and beams. Her family stands around her, and a man sits in chains in an armchair.' ),
 	),
 	// Triangle of Sadness (2022)
 	100148 => array(
