@@ -135,7 +135,7 @@ return array(
 	32089 => array( '/k0IlEEJ8lF3SfVmD2VzY1pqJF1p.jpg', 3840, 2160, 'Son of Saul', 'film', array( .37, .4 ) ), // Lunara Film Journal — May 18, 2026
 	32084 => array( '/99W1PoOluc0Si7Vkhu5KpO1G94I.jpg', 1280, 720, 'Black Swan', 'film', array( .6, .57 ) ), // Lunara Film Journal — May 18, 2026
 	32080 => array( '/2RxFCDsy6dumZxRrsd2966HKXst.jpg', 3840, 2160, 'Hope', 'film', array( .37, .4 ) ), // Lunara Film Journal — May 18, 2026
-	32076 => array( '/sZlYk0OhRAc6rAOA75XzVJQH0Ts.jpg', 1500, 843, 'Mobile Suit Gundam Hathaway: The Sorcery of Nymph Circe', 'film', array( .42, .41 ) ), // Gundam Doesn’t Need Your Permission
+	32076 => array( '/sEuG29UN64q1X8srWK5WS6MpRM4.jpg', 1280, 720, 'Mobile Suit Gundam Hathaway: The Sorcery of Nymph Circe', 'film', array( .48, .42 ) ), // Gundam Doesn’t Need Your Permission
 	32075 => array( '/sRxRQaXCmG3nU8dWd3Qjn1BbQhD.jpg', 2732, 1535, 'France', 'film', array( .82, .17 ) ), // Canal+ Declares War on Its Own Industry
 	32074 => array( '/bcoNyrCrVKN5oGftvyPQ6NzvqeY.jpg', 3840, 2160, 'Hope', 'film', array( .57, .38 ) ), // Na Hong-jin Returns to Cannes, and That’s the Whole Story
 	32070 => array( '/inZGMS7lpouwhJEcqtbnXV0hdfD.jpg', 3840, 2160, 'The Brutalist', 'film', array( .59, .34 ) ), // Lunara Film Journal — May 17, 2026
@@ -212,7 +212,7 @@ return array(
 	31674 => array( '/k13wFPDXTbl66DlcfEFHEEoasro.jpg', 2360, 1328, 'Teenage Sex and Death at Camp Miasma', 'film', array( .45, .4 ) ), // Jane Schoenbrun’s Cannes Entry Is About Not Being Able to Come
 	31673 => array( '/dLHAfnUMaNOfdqHVyxmwfP8hno.jpg', 2119, 1192, 'Heart of the Beast', 'film', array( .56, .28 ) ), // David Ayer’s Brad Pitt Vehicle Gets September Slot After Heavy Testing
 	31666 => array( '/1dvwjXGXCKcC84B5Tgc2wIWU3at.jpg', 3840, 2160, 'The Crow', 'film', array( .43, .46 ) ), // Alex Proyas Is Making a Bahrain Leader Biopic, Which Tells You Everything About Where His Career Is Now
-	31664 => array( '/hpXBJxLD2SEf8l2CspmSeiHrBKX.jpg', 3840, 2160, 'Frankenstein', 'film', array( .42, .4 ) ), // Del Toro Says Netflix Embraces Theatrical, Which Is Convenient Now That It Does
+	31664 => array( '/cm2nKDRVcm0K51PTfTTlK7qAIz9.jpg', 1920, 1080, 'Frankenstein', 'film', array( .55, .42 ) ), // Del Toro Says Netflix Embraces Theatrical, Which Is Convenient Now That It Does
 	31663 => array( '/5ebRNjx8NBrEjxPZoc0BT7yB6xU.jpg', 1920, 1080, 'Pan\'s Labyrinth', 'film', array( .6, .55 ) ), // Cannes Loads Up on Filmmakers Hollywood Won’t Properly Fund
 	31662 => array( '/4oYaZcYovt34sd60X2IL0ayg2js.jpg', 3840, 2160, 'Moana 2', 'other', array( .47, .33 ) ), // Josh D’Amaro Says He’s a Risk-Taker While Inheriting the Safest Studio in Hollywood
 	31661 => array( '/hMPiomqJRLhX9FNkkqQNYffbWM0.jpg', 1844, 1037, 'The Sixth Sense', 'film', array( .55, .45 ) ), // Shyamalan Claims Remain Tests Higher Than The Sixth Sense

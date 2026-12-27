@@ -1008,7 +1008,6 @@ return array(
 	// The Ladykillers (2004)
 	100090 => array(
 		array( '/u39VJc6UGm6IFgTK8ksdQALw4eL.jpg 1280 720', 'His actual business is downstairs:', 'A man in a pink shirt holds up a stick in a dark cellar.' ),
-		array( '/wT44OUwOkUe66b07H6KjK748pG9.jpg 1611 906', 'It is a decision nobody made.', 'An orange cat sits in a garden and looks down.' ),
 	),
 	// Guardians of the Galaxy (2014)
 	100091 => array(
