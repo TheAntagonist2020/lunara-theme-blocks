@@ -36,6 +36,18 @@ function lunara_share_review_still( $reviews ) {
 	return $upright;
 }
 
+/** @return array<string,mixed> The first still that an editor chose for the words of a page (lunara_scene()). */
+function lunara_share_scene( $text ) {
+	preg_match_all( '/\bdata-scene="([^"]+)"/', (string) $text, $marks );
+	foreach ( $marks[1] as $says ) {
+		$scene = lunara_scene( html_entity_decode( $says, ENT_QUOTES ) );
+		if ( ! empty( $scene['src'] ) ) {
+			return $scene;
+		}
+	}
+	return array();
+}
+
 /**
  * The picture for the open page.
  *
@@ -62,6 +74,10 @@ function lunara_share_picture() {
 	}
 	if ( $picture || $dossier || ( is_page() && has_post_thumbnail() ) ) {
 		return $picture;
+	}
+	$scene = is_page() ? lunara_share_scene( $posts[0]->post_content ) : array();
+	if ( $scene ) {
+		return array( 'src' => lunara_image_cdn_crop_url( $scene['src'], 1200, 630 ), 'alt' => $scene['film'] );
 	}
 	$listed = array_filter( (array) $posts, static fn( $post ) => 'review' === $post->post_type );
 	return lunara_share_review_still( $listed ? $listed : get_posts( array( 'post_type' => 'review', 'numberposts' => 5 ) ) );
