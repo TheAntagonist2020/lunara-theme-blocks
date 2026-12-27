@@ -811,7 +811,7 @@ async function visit(device, server, paths) {
             fault: text => page.faults.push(text)
         };
         report.push(page);
-        try {
+        const open = async () => {
             const visitor = String(Date.now());
             await device.show(`${server.url}${route}?v=${visitor}`);
             let ready = false;
@@ -819,12 +819,15 @@ async function visit(device, server, paths) {
             if (!ready) throw new Error('The page did not load in one minute.');
             await phone.run('window.lunaraErrors = []; addEventListener("error", event => window.lunaraErrors.push(event.message))');
             await wait(3000);
+        };
+        try {
+            await open();
             const { sideways, brokenPictures, fieldsThatZoom, ...rest } = await phone.run(layout);
             Object.assign(page, rest);
             if (sideways) phone.fault(`the page is ${sideways} too wide`);
             for (const picture of brokenPictures) phone.fault('a broken picture: ' + picture);
             for (const field of fieldsThatZoom) phone.fault('Safari makes the page larger for this field: ' + field);
-            await job(phone);
+            await job(phone, open);
             for (const error of await phone.run('return window.lunaraErrors || []')) phone.fault('a script error: ' + error);
         } catch (error) {
             phone.fault(error.message);
@@ -834,9 +837,10 @@ async function visit(device, server, paths) {
     };
     let level = false;
     for (const route of paths) {
-        await look(route, async phone => {
+        await look(route, async (phone, open) => {
             await phone.picture('open');
-            if (!level) { await phone.level(); level = true; }
+            // This tap is a use of the page, and a wall that plays by itself stops for it. So the tour gets a fresh page.
+            if (!level) { await phone.level(); level = true; await open(); }
             if (tours[route]) await tours[route](phone);
         });
     }
