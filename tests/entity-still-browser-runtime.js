@@ -70,8 +70,12 @@ const contrast = async (page, reader) => {
             assert(d.scroll <= width, `${label}: no document overflow`, d);
             assert(Math.abs((d.poster || { left: d.wordsLeft }).left - d.section.left) <= 1.5, `${label}: the top starts where the sections below start`, d);
             assert(d.box === '0px none rgba(0, 0, 0, 0)', `${label}: no box stands around the top`, d.box);
-            if (['bare', 'poster'].includes(name)) {
-                assert(!d.still, `${label}: no still, no frame`, d);
+            if (['bare', 'poster', 'short', 'words'].includes(name)) {
+                assert(!d.still && !!d.poster === (name !== 'words'), `${label}: no still, no frame`, d);
+                if (name === 'short') {
+                    const link = await page.evaluate(() => document.querySelector('.lunara-entity-meta a').getBoundingClientRect().height);
+                    assert(link >= 43.9, `${label}: the link to the person of the portrait is tall enough for a finger`, link);
+                }
             } else {
                 assert(Math.abs(d.still.right - width) <= 1 && d.still.top <= 1, `${label}: the still reaches the right edge and the top`, d.still);
                 assert(d.asked >= d.needs * .99 && d.asked <= d.needs * 1.36, `${label}: "sizes" names the width that the still needs`, d);

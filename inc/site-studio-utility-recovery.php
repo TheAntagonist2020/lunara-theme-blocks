@@ -42,18 +42,18 @@ function lunara_site_studio_utility_404_spec() {
 		'hero' => array(
 			'kicker' => $text( 'lunara_404_kicker', 'Lost Signal', 120, 'Kicker' ),
 			'title' => $text( 'lunara_404_title', 'This page is not on the record.', 220, 'Heading' ),
-			'explanation' => $text( 'lunara_404_explanation', 'The route you followed does not currently resolve inside Lunara Film. The publication shell is still intact, and the quickest way back is through the front door, the reviews, or the Oscars ledger.', 1000, 'Explanation', 'textarea' ),
+			'explanation' => $text( 'lunara_404_explanation', 'Wrong turn. It happens in the best films.', 1000, 'Explanation', 'textarea' ),
 		),
 		'guidance' => array(
-			'reset_label' => $text( 'lunara_404_reset_label', 'Best Reset', 120, 'Reset label' ),
-			'reset_desc' => $text( 'lunara_404_reset_desc', 'Return to the homepage and start fresh.', 360, 'Reset description' ),
-			'fastest_label' => $text( 'lunara_404_fastest_label', 'Fastest Route', 120, 'Fastest route label' ),
-			'fastest_desc' => $text( 'lunara_404_fastest_desc', 'Search a title, name, or keyword.', 360, 'Fastest route description' ),
-			'hubs_label' => $text( 'lunara_404_hubs_label', 'Stable Hubs', 120, 'Hubs label' ),
-			'hubs_desc' => $text( 'lunara_404_hubs_desc', 'Reviews / Journal / Oscar Ledger', 360, 'Hubs description' ),
+			'reset_label' => $text( 'lunara_404_reset_label', '', 120, 'Reset label' ),
+			'reset_desc' => $text( 'lunara_404_reset_desc', '', 360, 'Reset description' ),
+			'fastest_label' => $text( 'lunara_404_fastest_label', '', 120, 'Fastest route label' ),
+			'fastest_desc' => $text( 'lunara_404_fastest_desc', '', 360, 'Fastest route description' ),
+			'hubs_label' => $text( 'lunara_404_hubs_label', '', 120, 'Hubs label' ),
+			'hubs_desc' => $text( 'lunara_404_hubs_desc', '', 360, 'Hubs description' ),
 		),
 		'recovery' => array(
-			'title' => $text( 'lunara_404_reentry_title', 'Choose the cleanest way back in.', 220, 'Recovery heading' ),
+			'title' => $text( 'lunara_404_reentry_title', 'Where to next?', 220, 'Recovery heading' ),
 			'primary' => array( 'mod' => 'lunara_utility_reentry_primary', 'type' => 'select', 'default' => 'home', 'allowed' => array( 'home', 'reviews', 'journal', 'oscars', 'search' ), 'label' => __( 'Primary destination', 'lunara-film' ), 'help' => __( 'Put this destination first. All five recovery links remain available.', 'lunara-film' ) ),
 		),
 	);

@@ -72,6 +72,9 @@ function check(condition, message, evidence) { checks++; if (!condition) failure
                             return {action:node.getAttribute('action'),method:node.method,input:node.querySelector('input')?.name,nativeSize:node.querySelector('input')?.size,box,
                                 outside:[...node.querySelectorAll('input:not([type=hidden]),button')].filter(visible).map(child=>({selector:label(child),...rect(child)})).filter(child=>child.left<left-1||child.right>right+1)};
                         }),
+                        still:[...document.querySelectorAll('.lunara-404-page .lunara-entity-still')].map(node=>({frame:rect(node),image:rect(node.querySelector('img')),title:rect(document.querySelector('h1')),name:document.querySelector('.lunara-404-film a')?.textContent,link:document.querySelector('.lunara-404-film a')?.getAttribute('href'),source:node.querySelector('img').getAttribute('src')})),
+                        notes:document.querySelectorAll('.lunara-404-page .lunara-editorial-archive-debrief-list li').length,
+                        cards:[...document.querySelectorAll('.lunara-404-page .lunara-pillar-desk-link')].map(card=>{const frame=card.querySelector('.lunara-card-still');return {card:rect(card),frame:frame&&rect(frame),image:frame&&rect(frame.querySelector('img')),words:rect(card.querySelector('.lunara-pillar-desk-kicker'))};}),
                         footerBox:rect(document.querySelector('.lunara-site-footer')),
                         footerGeometry:{
                             frame:rect(document.querySelector('.lunara-footer-inner')),
@@ -118,6 +121,18 @@ function check(condition, message, evidence) { checks++; if (!condition) failure
                     check(framed.every(({frame,words,poster})=>words.left>=frame.right-1||(!poster&&width>700&&words.top>=frame.bottom-1)), `${tag}: the title stands beside a poster, and beside or below a still`, framed);
                     check(framed.every(({words})=>words.width>=130), `${tag}: the title keeps room beside a picture`, framed);
                     check(width<=700||beside.every(({card,frame})=>card.bottom-frame.bottom<=1.5), `${tag}: a picture beside the title is as high as its card`, beside);
+                }
+                if (name.startsWith('404')) {
+                    check(data.still.length===(name==='404-still'?1:0), `${tag}: a page without a still has no empty frame`, data.still);
+                    check(data.notes===(name.startsWith('404-long')?2:0), `${tag}: the page lists the notes of the editor, and no list without them`, data.notes);
+                    check(data.cards.length===3&&data.cards.filter(one=>one.frame).length===(name==='404-still'?2:0)&&data.cards.every((one,k)=>width>640?one.card.top===data.cards[0].card.top:!k||one.card.top>=data.cards[k-1].card.bottom), `${tag}: the way to the newest article, the newest review and the Oscars, 3 in a row or one below the other`, data.cards);
+                }
+                if (name==='404-still') {
+                    const {frame,image,title,name:film,link,source}=data.still[0];
+                    check(frame.top<=1&&frame.width>=width*.6&&frame.right>=width-1&&frame.height>=150&&Math.abs(image.width-frame.width)<1&&Math.abs(image.height-frame.height)<1, `${tag}: the still is large and opens the page`, data.still);
+                    check(width>768?title.right<=frame.right&&title.top<frame.bottom:title.bottom>frame.bottom-frame.height*.4, `${tag}: the words stand on the dark side of the still, or at its lower edge on a phone`, data.still);
+                    check(data.cards.filter(one=>one.frame).every(({card,frame,image,words})=>Math.abs(frame.width-card.width)<1&&Math.abs(image.height-frame.height)<1&&Math.abs(frame.width/frame.height-1.5)<.02&&words.top>=frame.bottom), `${tag}: each card opens with a picture over its whole width, and the words stand below it`, data.cards);
+                    check(film==='The still: A Film With a Rather Long English Title'&&source.includes(link.match(/\/oscars\/title\/(tt\d+)\/$/)[1]), `${tag}: the page names the film of its still and leads to it`, data.still);
                 }
                 // Native tab navigation remains available even with scripts disabled.
                 await page.keyboard.press('Tab');
