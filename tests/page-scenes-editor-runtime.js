@@ -132,7 +132,7 @@ const written = []; // Each text that the window made. The PHP side has to read 
     app.press('Film scene');
     await app.rest();
     assert.deepEqual(app.asked, ['/lunara/v1/scene-films?search=salt'], 'The marked words are the first search.');
-    app.press('The 3 films of the newest Debrief');
+    app.press('The 3 films of a Debrief');
     assert.equal(text.marked('debrief'), '----salt-----', 'The mark stands on these words only.');
 
     // The still of a mark: it shows beside its words, another one takes its place, and it goes.

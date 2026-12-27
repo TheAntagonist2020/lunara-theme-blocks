@@ -64,8 +64,6 @@ $GLOBALS['site'] = array(
 		14 => array( 'type' => 'review', 'title' => 'Glass Orchard', 'film' => 'Glass Orchard', 'year' => 2001, 'tt' => 'tt1000004', 'score' => 2, 'still' => 'still-4.jpg' ),
 		15 => array( 'type' => 'review', 'title' => 'A Film Without a Score', 'film' => 'No Number', 'year' => 1931, 'tt' => 'tt1000009', 'score' => 0 ),
 		16 => array( 'type' => 'review', 'title' => 'Paper Tide', 'film' => 'Paper Tide', 'year' => 0, 'tt' => '', 'score' => 1.5 ),
-		60 => array( 'type' => 'journal', 'title' => 'An upright picture', 'art' => array( 'https://image.tmdb.org/t/p/original/tall.jpg', 1000, 1500 ) ),
-		61 => array( 'type' => 'journal', 'title' => 'A wide picture', 'art' => array( 'https://image.tmdb.org/t/p/original/still-5.jpg', 1920, 1080 ) ),
 	),
 );
 // The same pages, after an editor saved them as blocks.
@@ -187,9 +185,6 @@ function lunara_print_cacheable_stylesheet( $name ) { $GLOBALS['site']['asked'][
 function lunara_get_post_image_framing() { return array(); }
 function lunara_image_upload_size() { return array(); }
 function lunara_is_full_spoiler_review( $id ) { return ! empty( $GLOBALS['site']['posts'][ $id ]['ending'] ); }
-function lunara_headlines_newest( $count ) { return get_posts( array( 'post_type' => 'journal', 'numberposts' => $count ) ); }
-function lunara_headline_art( $id ) { return lunara_calls_art( ...$GLOBALS['site']['posts'][ $id ]['art'] ); }
-function lunara_headline_shape( $art ) { return $art['ratio'] > 1.2 ? 'wide' : 'tall'; }
 function lunara_headline_still( $id ) {
 	$still = $GLOBALS['site']['posts'][ $id ]['still'] ?? '';
 	return $still ? lunara_calls_art( '/' . $still, 1920, 1080 ) : array();
@@ -205,13 +200,22 @@ function lunara_film_facts_get( $path, $with ) { return $GLOBALS['site']['tmdb']
 function lunara_get_oscar_ledger_counts( $tt ) { return array( 'noms' => in_array( $tt, array( 'tt1000003', 'tt1000007' ), true ) ? 2 : 0, 'wins' => 0 ); }
 function lunara_get_press_profile() { return $GLOBALS['site']['critic'] ?? array( 'name' => 'Ada Coal', 'role' => 'Lead Critic', 'bio' => 'She writes at night. She sees each film two times! Does she ever stop?', 'contact_email' => 'desk@example.test', 'affiliations' => array(), 'social_links' => array( array( 'url' => 'https://social.example/ada', 'label' => 'Social' ) ) ); }
 function lunara_get_press_archive_stats() { return array( 'review_count' => 31, 'reviews_last_90' => 4, 'first_review_year' => '2024', 'journal_count' => 2, 'policy_url' => home_url( '/editorial-policy/' ), 'reviews_url' => home_url( '/reviews/' ), 'reviews_feed_url' => home_url( '/reviews/feed/' ) ); }
-/** The film of a review, and its 3 companions. The Debrief of the newest review has only 2 stills. */
+function lunara_get_review_imdb_title_id( $id ) { return $GLOBALS['site']['posts'][ $id ]['tt']; }
+function lunara_debrief_method_roles() { return array( 'theme' => array( 'label' => 'Theme Echo' ), 'counter' => array( 'label' => 'Counter Program' ), 'career' => array( 'label' => 'Career Context' ) ); }
+/** The film of a review, and its 3 companions. A program found a still for each one. The newest review has another third film than the others. */
 function lunara_debrief_stage_films( $id ) {
-	$films = array( 'own' => array( 'film' => 'The film itself' ) );
-	foreach ( array( 5 => array( 'Seven Bells & One', 1999, 'Theme Echo' ), 6 => array( 'The Stone Clerk', 1956, 'Counter Program' ), 7 => array( 'Night Usher', 1968, 'Career Context' ) ) as $number => list( $film, $year, $role ) ) {
-		$films[ $role ] = array( 'film' => $film, 'year' => $year, 'role' => $role, 'still' => 10 === $id && 7 === $number ? array() : array( 'src' => "/still-{$number}.jpg", 'width' => 1920, 'height' => 1080 ), 'href' => 5 === $number ? array( '', home_url( '/film/seven-bells/' ), false ) : array( 'IMDb', 'https://www.imdb.com/title/tt100000' . $number . '/', true ) );
+	$films = array( 'own' => array( 'tt' => 'tt1000001', 'film' => 'The film itself' ) );
+	foreach ( array( 5 => array( 'Seven Bells & One', 1999, 'Theme Echo' ), 6 => array( 'The Stone Clerk', 1956, 'Counter Program' ), ( 10 === $id ? 8 : 7 ) => array( 10 === $id ? 'Counting House' : 'Night Usher', 1968, 'Career Context' ) ) as $number => list( $film, $year, $role ) ) {
+		$films[ $role ] = array( 'tt' => "tt100000{$number}", 'film' => $film, 'year' => $year, 'role' => $role, 'still' => array( 'src' => "/poster-art-{$number}.jpg", 'width' => 1920, 'height' => 1080 ), 'href' => 5 === $number ? array( '', home_url( '/film/seven-bells/' ), false ) : array( 'IMDb', 'https://www.imdb.com/title/tt100000' . $number . '/', true ) );
 	}
 	return $films;
+}
+/** The Oscars Ledger: the film that won Best Picture last, and the stills of films. of() also gives what a program found; chosen() only what somebody chose. */
+class AAT_Read_API { public static $film = ''; public static function lead_film( $kind, $slug ) { return 'category best-picture' === "{$kind} {$slug}" ? self::$film : 'tt0000000'; } }
+class AAT_Film_Stills {
+	public static $chosen = array();
+	public static function of( $tt ) { return array( 'attachment' => 0, 'url' => '/poster-art.jpg', 'width' => 1920, 'height' => 1080 ); }
+	public static function chosen( $tt ) { return in_array( $tt, self::$chosen, true ) ? array( 'attachment' => 0, 'url' => '/still-' . substr( $tt, -1 ) . '.jpg', 'width' => 1920, 'height' => 1080 ) : array(); }
 }
 
 /** Take functions out of a theme file. */
@@ -333,8 +337,11 @@ ps_same( ps_find( ps_scenes( '<p>x</p>' ) . lunara_scenes_picture( $own, 0 ), ps
 foreach ( array( '', 'tt1000001', '- #99 100x100 50,50 -', 'tt1000001 https://bad.example/x.jpg 1920x1080 50,40 2025 X', 'tt1000001 /still-1.jpg 1920x1080 50 2025 X' ) as $text ) {
 	ps_same( lunara_scene( $text ), array(), "'{$text}' is no scene" );
 }
-ps_same( array_map( static fn( $film ) => array( $film['role'], $film['film'], $film['url'] ), lunara_scene( 'debrief' )['films'] ), array( array( 'Theme Echo', 'Seven Bells & One', 'https://example.test/film/seven-bells/' ), array( 'Counter Program', 'The Stone Clerk', '' ), array( 'Career Context', 'Night Usher', '' ) ), 'the Debrief brings its 3 films, from the newest review that has a still for each of them. None leads away from this site' );
-ps_same( ps_files( $about . '', 'is-row' ), array( 'still-5.jpg', 'still-6.jpg', 'still-7.jpg' ), 'they stand side by side on the page' );
+ps_same( array_column( lunara_scene( 'debrief' )['films'], 'role', 'film' ), array( 'Lawrence of Arabia' => 'Theme Echo', 'Star Wars' => 'Counter Program', 'Sicario' => 'Career Context' ), 'a Debrief stands ready while nobody chose a still for the films of a new one' );
+ps_same( ps_files( $about, 'is-row' ), ps_files( lunara_scenes_picture( lunara_scene( 'debrief' ), 0 ) ), 'its 3 films stand side by side on the page' );
+AAT_Film_Stills::$chosen = array( 'tt1000005', 'tt1000006', 'tt1000007' );
+ps_same( array_map( static fn( $film ) => array( $film['role'], $film['film'], $film['url'], basename( $film['src'] ) ), lunara_scene( 'debrief' )['films'] ), array( array( 'Theme Echo', 'Seven Bells & One', 'https://example.test/film/seven-bells/', 'still-5.jpg' ), array( 'Counter Program', 'The Stone Clerk', '', 'still-6.jpg' ), array( 'Career Context', 'Night Usher', '', 'still-7.jpg' ) ), 'then it is the newest review with a chosen still for all 3 films, and not a newer one with 2 of them. None leads away from this site' );
+AAT_Film_Stills::$chosen = array();
 
 // The pictures.
 $images = ps_find( $about, ps_class( 'lunara-scenes-picture' ) . '//img' );
@@ -357,14 +364,18 @@ ps_same( ps_parts( lunara_section_critic_card() ), array( '0 One.', '1 Two.', '2
 $GLOBALS['site']['critic'] = null;
 $GLOBALS['site']['mods']   = array();
 
-ps_same( array_slice( ps_files( $about, 'lunara-doors-door' ), 0, 2 ), array( 'still-3.jpg', 'still-5.jpg' ), 'the doors show the review before the newest one, and the newest article with a wide picture' );
-$oscar = ps_files( $about, 'lunara-doors-door' )[2];
-class AAT_Read_API { public static $film = ''; public static function lead_film( $kind, $slug ) { return 'category best-picture' === "{$kind} {$slug}" ? self::$film : 'tt0000000'; } }
-class AAT_Film_Stills { public static function of( $tt ) { return 'tt1000006' === $tt ? array( 'attachment' => 0, 'url' => '/still-6.jpg', 'width' => 1920, 'height' => 1080 ) : array(); } }
-foreach ( array( '' => $oscar, 'tt1000006' => 'still-6.jpg', 'tt1000008' => $oscar ) as $winner => $file ) {
+$ready = ps_files( $about, 'lunara-doors-door' );
+ps_same( array( count( $ready ), preg_grep( '/^(?:poster-art|still-)/', $ready ) ), array( 3, array() ), 'each door has a picture that stands ready, and none that a program found' );
+AAT_Film_Stills::$chosen = array( 'tt1000001', 'tt1000004', 'tt1000006' );
+ps_same( ps_files( lunara_section_about_pillars(), 'lunara-doors-door' ), array( 'still-4.jpg', $ready[1], $ready[2] ), 'the first door shows the newest review with a chosen still, but not the newest one of all: that one stands at the end of the page' );
+AAT_Film_Stills::$chosen = array( 'tt1000001', 'tt1000006' );
+foreach ( array( '' => $ready[2], 'tt1000006' => 'still-6.jpg', 'tt1000008' => $ready[2] ) as $winner => $file ) {
 	AAT_Read_API::$film = (string) $winner;
-	ps_same( ps_files( lunara_section_about_pillars(), 'lunara-doors-door' )[2], $file, "the last door shows the film that won Best Picture last ('{$winner}'), and one with a still in any case" );
+	ps_same( ps_files( lunara_section_about_pillars(), 'lunara-doors-door' ), array( $ready[0], $ready[1], $file ), "the last door shows the film that won Best Picture last, when it has a chosen still ('{$winner}')" );
 }
+AAT_Film_Stills::$chosen = array( 'tt1000004' );
+ps_same( array_slice( ps_files( lunara_section_about_pillars( array( 'film1' => ps_film( 5, 'Seven Bells & One', 1999 ), 'film2' => ps_film( 2, 'Salt Road', 1974 ) ) ), 'lunara-doors-door' ), 0, 2 ), array( 'still-5.jpg', 'still-2.jpg' ), 'and what an editor chose for a door comes before all of them' );
+AAT_Film_Stills::$chosen = array();
 ps_same( ps_files( lunara_section_about_pillars( array( 'film3' => ps_film( 7, 'Night Usher', 1968 ) ) ), 'lunara-doors-door' )[2], 'still-7.jpg', 'an editor chooses another film for a door' );
 ps_same( array_map( static fn( $door ) => $door->getAttribute( 'href' ), ps_find( $about, ps_class( 'lunara-doors-door', 'a' ) ) ), array( 'https://example.test/reviews/', 'https://example.test/journal/', 'https://example.test/oscars/' ), 'each door leads to its part of the site' );
 

@@ -65,7 +65,7 @@
     function Still( props ) {
         var scene = read( props.value );
         var picture = usePicture( scene );
-        if ( props.value === DEBRIEF ) { return el( 'p', { className: 'lunara-film-now' }, __( 'The 3 films of the newest Debrief', 'lunara-film' ) ); }
+        if ( props.value === DEBRIEF ) { return el( 'p', { className: 'lunara-film-now' }, __( 'The 3 films of a Debrief', 'lunara-film' ) ); }
         return scene ? el( 'figure', { className: 'lunara-film-now' },
             picture ? el( 'img', { src: picture, alt: '' } ) : null,
             scene.film ? el( 'figcaption', null, filmName( scene ) ) : null
@@ -160,7 +160,7 @@
      * @param {Object}   props
      * @param {string}   props.value    What stands there now.
      * @param {string}   props.words    Words to look for: those that the editor marked.
-     * @param {boolean}  props.debrief  Whether the 3 films of the newest Debrief are a choice.
+     * @param {boolean}  props.debrief  Whether the 3 films of a Debrief are a choice.
      * @param {Function} props.onChoose Gets the new text.
      * @param {Function} props.onRemove Takes the picture away. Without it there is nothing to take away.
      * @param {Function} props.onClose  Closes the window.
@@ -190,7 +190,7 @@
                     onSelect: function ( media ) { scene[ 1 ]( { tt: '-', still: '#' + media.id, url: media.url, width: media.width || 0, height: media.height || 0, x: 0.5, y: 0.4, year: '-', film: '' } ); },
                     render: function ( upload ) { return el( components.Button, { variant: 'secondary', onClick: upload.open }, __( 'A picture from the media library', 'lunara-film' ) ); }
                 } ) ),
-                ! back && props.debrief ? el( components.Button, { key: 'debrief', variant: 'secondary', onClick: function () { choose( DEBRIEF ); } }, __( 'The 3 films of the newest Debrief', 'lunara-film' ) ) : null,
+                ! back && props.debrief ? el( components.Button, { key: 'debrief', variant: 'secondary', onClick: function () { choose( DEBRIEF ); } }, __( 'The 3 films of a Debrief', 'lunara-film' ) ) : null,
                 props.onRemove ? el( components.Button, { key: 'remove', variant: 'tertiary', isDestructive: true, onClick: function () { props.onRemove(); props.onClose(); } }, __( 'Take the picture away', 'lunara-film' ) ) : null
             )
         );

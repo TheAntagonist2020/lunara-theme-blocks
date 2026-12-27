@@ -14,22 +14,32 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * The stills of the fixed sections, until an editor chooses others: one text for lunara_scene() for each place. All were
  * chosen by eye for the words that stand beside them, and all are frames of the film itself: no poster art, no publicity
- * photo, no photo from the set. An empty place has a film that the site knows by itself.
+ * photo, no photo from the set. The door to the reviews, the door to the Oscars and the Debrief show a newer film as soon
+ * as somebody chose a still for it too: lunara_scene_chosen().
  */
 const LUNARA_SCENES_OWN = array(
-	'about'  => array( 'tt14208870 /uScUPEqwPqXzccoFTvMUelhDiTR.jpg 3840x2160 45,35 2022 The Fabelmans' ),
-	'critic' => array(
+	'about'   => array( 'tt14208870 /uScUPEqwPqXzccoFTvMUelhDiTR.jpg 3840x2160 45,35 2022 The Fabelmans' ),
+	'critic'  => array(
 		'tt0056663 /68NGFE8zD2gaQVH6MqJeKzojFJM.jpg 3840x2160 60,35 1962 Vivre sa vie',
 		'tt0089853 /kD7RXSydtM0HMuydoHim3LkZiwq.jpg 2560x1440 45,40 1985 The Purple Rose of Cairo',
 		'tt0109707 /sst16nELYaKk0efjORm9bM27JbM.jpg 2542x1430 28,35 1994 Ed Wood',
 	),
-	'doors'  => array( '', '', 'tt30144839 /hwSNOOACfmHQNVoTOVTY1JKt00V.jpg 3840x2160 56,40 2025 One Battle After Another' ),
-	'desk'   => array(
+	'doors'   => array(
+		'tt10640346 /9vWDIjkVL9Jds0tFWHoYYYja6z8.jpg 1920x1080 53,38 2022 Babylon',
+		'tt0140352 /3FCJR18HhrjBaK6PhHuOJ8QHlhz.jpg 1988x1118 65,45 1999 The Insider',
+		'tt30144839 /hwSNOOACfmHQNVoTOVTY1JKt00V.jpg 3840x2160 56,40 2025 One Battle After Another',
+	),
+	'debrief' => array( // Of the review of Dune: Theme Echo, Counter Program, Career Context.
+		'tt0056172 /dvpI6tpJXvYuLyWIzjHZYUU3co2.jpg 3840x2160 27,80 1962 Lawrence of Arabia',
+		'tt0076759 /4qCqAdHcNKeAHcK8tJ8wNJZa9cx.jpg 2048x1152 72,45 1977 Star Wars',
+		'tt3397884 /urSCOo8DxjOmIBJj1haYoxrAmWs.jpg 2844x1600 60,48 2015 Sicario',
+	),
+	'desk'    => array(
 		'tt7131622 /p9V8ygnaFlNVnlfJh2oOvdYfTBF.jpg 3840x2160 50,45 2019 Once Upon a Time... in Hollywood',
 		'tt1285016 /m3dn1R0feE2ISIRnVUdCQSK3en3.jpg 1420x799 52,35 2010 The Social Network',
 		'tt0133093 /8K9qHeM6G6QjQN0C5XKFGvK5lzM.jpg 1920x1080 50,40 1999 The Matrix',
 	),
-	'policy' => array( 'tt0382932 /OViX90CVJ0XKDQuQFq4wbAxP8t.jpg 1780x1000 47,45 2007 Ratatouille' ),
+	'policy'  => array( 'tt0382932 /OViX90CVJ0XKDQuQFq4wbAxP8t.jpg 1780x1000 47,45 2007 Ratatouille' ),
 );
 
 /**
@@ -37,8 +47,8 @@ const LUNARA_SCENES_OWN = array(
  *
  * `tt0018578 /u90ajspDd9911ISbx74rtofQZfO.jpg 1920x1080 50,40 1927 Wings` is the number of the film at IMDb, its still at
  * TMDB, the size of that still, the point that stays in view in percent, the year, and the title. A picture of the media
- * library is `#` and its number. A `-` stands for a number or a year that nobody knows. `debrief` is the 3 films of the
- * newest Debrief.
+ * library is `#` and its number. A `-` stands for a number or a year that nobody knows. `debrief` is the 3 films of a
+ * Debrief.
  *
  * @param string $text What the editor saved.
  * @return array<string,mixed> A `$film` for lunara_scenes_picture(), or an empty array without a picture.
@@ -75,7 +85,7 @@ function lunara_scene_address( $tt ) {
  *
  * @param array  $attrs   Block attributes: `film1`, `film2` and so on are what the editor chose.
  * @param string $section A key of LUNARA_SCENES_OWN.
- * @return array<int,array<string,mixed>> One `$film` for each place, empty where the site has to find one.
+ * @return array<int,array<string,mixed>> One `$film` for each place.
  */
 function lunara_scene_section( $attrs, $section ) {
 	$films = array();
@@ -88,34 +98,51 @@ function lunara_scene_section( $attrs, $section ) {
 
 /* ---------------------------------------------- What the site knows ---- */
 
-/** @return array<string,mixed> The 3 films of the newest Debrief as one scene. Empty when none of the last 5 has a still for all of them. */
+/**
+ * The still of a film that somebody chose by eye (data/film-stills.php of the Oscars Ledger).
+ *
+ * A place that fills itself takes no other picture. Among those that a program found are poster art and photos from the set,
+ * and nobody looks at the page on the day when such a picture comes to stand there.
+ *
+ * @param string $tt IMDb ID of the film, or ''.
+ * @return array<string,mixed> As lunara_calls_art(). Empty when nobody chose one.
+ */
+function lunara_scene_chosen( $tt ) {
+	$still = is_callable( array( 'AAT_Film_Stills', 'chosen' ) ) ? AAT_Film_Stills::chosen( $tt ) : array();
+	return $still ? lunara_calls_art( $still['url'], $still['width'], $still['height'] ) : array();
+}
+
+/**
+ * The 3 films of a Debrief as one scene: of the newest review whose 3 films all have a chosen still, among the last 5.
+ * Without one it is the Debrief that stands ready.
+ *
+ * @return array<string,mixed>
+ */
 function lunara_scene_debrief() {
 	$reviews = get_posts( array( 'post_type' => 'review', 'numberposts' => 5, 'has_password' => false, 'fields' => 'ids' ) );
 	foreach ( $reviews as $id ) {
 		$films = array();
-		foreach ( array_filter( array_slice( lunara_debrief_stage_films( $id ), 1 ), static fn( $film ) => ! empty( $film['still'] ) ) as $film ) {
-			$films[] = lunara_calls_art( $film['still']['src'], $film['still']['width'] ?? 0, $film['still']['height'] ?? 0 ) + array(
-				'film' => $film['film'],
-				'year' => $film['year'],
-				'role' => $film['role'],
-				'url'  => empty( $film['href'][2] ) ? (string) ( $film['href'][1] ?? '' ) : '', // Its review or its page here, not IMDb.
-			);
+		foreach ( array_slice( lunara_debrief_stage_films( $id ), 1 ) as $film ) {
+			$still = lunara_scene_chosen( $film['tt'] );
+			if ( $still ) {
+				$films[] = $still + array(
+					'film' => $film['film'],
+					'year' => $film['year'],
+					'role' => $film['role'],
+					'url'  => empty( $film['href'][2] ) ? (string) ( $film['href'][1] ?? '' ) : '', // Its review or its page here, not IMDb.
+				);
+			}
 		}
 		if ( 3 === count( $films ) ) {
 			return array( 'films' => $films );
 		}
 	}
-	return array();
+	return array( 'films' => array_map( static fn( $own, $role ) => lunara_scene( $own ) + array( 'role' => $role['label'] ), LUNARA_SCENES_OWN['debrief'], lunara_debrief_method_roles() ) );
 }
 
-/**
- * One of the newest reviews.
- *
- * @param int $place 0 is the newest one, and 1 is the one before it.
- * @return array<string,mixed> `title`, `url`, `poster`, and its `$film` under `film`, empty without a still.
- */
-function lunara_scene_newest_review( $place = 0 ) {
-	$posts = get_posts( array( 'post_type' => 'review', 'numberposts' => 1, 'offset' => $place, 'has_password' => false ) );
+/** @return array<string,mixed> The newest review: `title`, `url`, `poster`, and its `$film` under `film`, empty without a still. */
+function lunara_scene_newest_review() {
+	$posts = get_posts( array( 'post_type' => 'review', 'numberposts' => 1, 'has_password' => false ) );
 	if ( ! $posts ) {
 		return array();
 	}
@@ -130,26 +157,24 @@ function lunara_scene_newest_review( $place = 0 ) {
 	);
 }
 
-/** @return array<string,mixed> The picture of the newest article that has a large one. */
-function lunara_scene_newest_article() {
-	foreach ( lunara_headlines_newest( 6 ) as $post ) {
-		$art = lunara_headline_art( $post->ID );
-		if ( $art && 'wide' === lunara_headline_shape( $art ) ) {
-			return $art;
+/** @return array<string,mixed> The still of a film with a new review, or the one that stands ready. Not of the newest review: its film stands at the end of About. */
+function lunara_scene_new_review() {
+	$films = array_map( static fn( $post ) => lunara_get_review_imdb_title_id( $post->ID ), get_posts( array( 'post_type' => 'review', 'numberposts' => 24, 'has_password' => false, 'update_post_term_cache' => false ) ) );
+	foreach ( array_diff( $films, array_slice( $films, 0, 1 ) ) as $tt ) {
+		$still = lunara_scene_chosen( $tt );
+		if ( $still ) {
+			return $still;
 		}
 	}
-	return array();
+	return lunara_scene( LUNARA_SCENES_OWN['doors'][0] );
 }
 
 /** @return array<string,mixed> The film that won Best Picture last. Its own still stands ready; after the next ceremony the Oscars Ledger brings the new one. */
 function lunara_scene_best_picture() {
 	$own = LUNARA_SCENES_OWN['doors'][2];
 	$tt  = is_callable( array( 'AAT_Read_API', 'lead_film' ) ) ? (string) AAT_Read_API::lead_film( 'category', 'best-picture' ) : '';
-	if ( '' !== $tt && 0 !== strpos( $own, $tt . ' ' ) && is_callable( array( 'AAT_Film_Stills', 'of' ) ) ) {
-		$still = AAT_Film_Stills::of( $tt );
-		$art   = $still ? ( $still['attachment'] ? lunara_calls_upload( $still['attachment'] ) : lunara_calls_art( $still['url'], $still['width'], $still['height'] ) ) : array();
-	}
-	return ! empty( $art ) ? $art : lunara_scene( $own );
+	$new = 0 === strpos( $own, $tt . ' ' ) ? array() : lunara_scene_chosen( $tt );
+	return $new ? $new : lunara_scene( $own );
 }
 
 /* ----------------------------------------------------- Words of a page ---- */

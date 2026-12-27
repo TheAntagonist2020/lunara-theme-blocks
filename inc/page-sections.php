@@ -122,9 +122,9 @@ function lunara_section_critic_card( $attrs = array() ) {
 }
 
 /**
- * About: the three doors to Criticism, the Journal and the Oscar Ledger. Each has a picture of what is behind it now: a new
- * review, the newest article, and the film that won Best Picture last. The newest review itself stands at the end of the
- * page, so its film is not here too.
+ * About: the three doors to Criticism, the Journal and the Oscar Ledger. The first one shows the film of a new review, and
+ * the last one the film that won Best Picture last, when each has a still that somebody chose. The pictures of the articles
+ * are often posters and photos of people, so the Journal has a scene in a news room.
  *
  * @param array $attrs Block attributes.
  * @return string
@@ -142,7 +142,7 @@ function lunara_section_about_pillars( $attrs = array() ) {
 				/* translators: %d: published review count */
 				'heading' => sprintf( _n( '%d review on file', '%d reviews on file', $reviews, 'lunara-film' ), $reviews ),
 				'copy'    => lunara_section_text( $attrs, 'copy1', __( 'Every review ends with three more films — Theme Echo, Counter Program, and Career Context.', 'lunara-film' ) ),
-				'film'    => $films[0] ? $films[0] : ( lunara_scene_newest_review( 1 )['film'] ?? array() ),
+				'film'    => '' !== lunara_section_text( $attrs, 'film1' ) ? $films[0] : lunara_scene_new_review(),
 			),
 			array(
 				'url'     => home_url( '/journal/' ),
@@ -150,7 +150,7 @@ function lunara_section_about_pillars( $attrs = array() ) {
 				/* translators: %d: published journal count */
 				'heading' => sprintf( _n( '%d file from the desk', '%d files from the desk', $journal, 'lunara-film' ), $journal ),
 				'copy'    => lunara_section_text( $attrs, 'copy2', __( 'News, trailers, and industry movement — opinion arrives fast, sources stay named.', 'lunara-film' ) ),
-				'film'    => $films[1] ? $films[1] : lunara_scene_newest_article(),
+				'film'    => $films[1],
 			),
 			array(
 				'url'     => home_url( '/oscars/' ),

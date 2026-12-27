@@ -191,7 +191,7 @@ function lunara_page_block_specs() {
 			'group'       => 'about',
 			'fields'      => $doors( array( __( 'Criticism', 'lunara-film' ), __( 'Journal', 'lunara-film' ), __( 'Oscars', 'lunara-film' ) ) )
 				+ array( 'heading3' => array( __( 'Oscars: heading', 'lunara-film' ), 'text' ) )
-				+ $films( array( __( 'Criticism', 'lunara-film' ), __( 'Journal', 'lunara-film' ), __( 'Oscars', 'lunara-film' ) ), array( __( 'The film of the review before the newest one', 'lunara-film' ), __( 'The picture of the newest article', 'lunara-film' ), __( 'The film that won Best Picture last', 'lunara-film' ) ) ),
+				+ $films( array( __( 'Criticism', 'lunara-film' ), __( 'Journal', 'lunara-film' ), __( 'Oscars', 'lunara-film' ) ), array( __( 'The film of a new review', 'lunara-film' ), '', __( 'The film that won Best Picture last', 'lunara-film' ) ) ),
 		),
 		'lunara/about-method'           => array(
 			'title'       => __( 'About: How the Desk Works', 'lunara-film' ),
