@@ -25,6 +25,17 @@ there; `AGENTS.md` is the single canonical copy.)
 
 ---
 
+## 2026-12-27 — The byline page shows its reviews again (Theme 5.18.1)
+
+- **Shipped:** Theme 5.18.1 (#430).
+  - Every review links to the page of its critic (`/author/lunarafilm/`), and that page said that no entry exists. WordPress asks for posts there, and the site has no posts: its texts are reviews and Journal articles. The page and its feed ask for all three now. The archives of a day, a month and a year use the same line, so an old post can also show there.
+  - `tests/archive-discovery-runtime.php` checks the question for a byline, a date and a category.
+- **Live:** Dalton approved it at 06:51 UTC on a decision card. Live since 06:53 UTC (run 343696, main b161268). The edge cache was purged at 06:54 UTC. Back: Theme 5.18.0 = d0095c6.
+- **Tested:** CI was green on the head of #430. After the release: the page, its second page of 37, its feed and the archive of December 2026 were read live and list reviews and articles. The error log of PHP shows no entry since the release.
+- **Holding:** The page has the old layout with much text.
+- **Next:** A new design for the byline, the Oscar facts, the years, the categories and a search that finds nothing: film stills in place of lists. Dalton has the preview since 01:06 UTC. The code comes as a draft, and its release needs a yes of its own.
+- **Found, not fixed:** The title of the Oscar fact 31311 has a typo ("ACtor"), and the titles of the first Oscar facts are cut with "…". The fact about Parasite names 2020, but the film is from 2019.
+
 ## 2026-12-27 — Pictures in the last places with only words (Oscars Ledger 2.16.0, Theme 5.18.0)
 
 - **Shipped:** Oscars Ledger 2.16.0 (`lunara-plugin-oscars-ledger` #93) and Theme 5.18.0 (#429).
