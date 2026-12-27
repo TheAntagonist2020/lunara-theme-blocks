@@ -27,7 +27,7 @@ const LUNARA_STORIES_BUILT  = 'lunara_journal_stories_built'; // Small, because 
 const LUNARA_STORIES_EVENT  = 'lunara_journal_stories_build';
 
 /** Raise this when the stored stories, or the way to find them, change: they are then found again. */
-const LUNARA_STORIES_FORMAT = 5;
+const LUNARA_STORIES_FORMAT = 6;
 
 /** The most parts of one story on a page. */
 const LUNARA_STORIES_MOST = 8;
