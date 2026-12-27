@@ -8251,44 +8251,10 @@ div[class*="likes-widget"],
     box-shadow: none;
 }
 
-/* Exempt plugin entity/hub pages from image fade/shimmer too */
-.aat-entity-page .aat-entity-poster,
+/* The pages of a ceremony and of a race: a picture shows at once */
 .aat-hub-page .aat-entity-poster,
-.aat-entity-page img,
 .aat-hub-page img {
     opacity: 1 !important;
-}
-
-.aat-entity-page .aat-entity-poster-wrap,
-.aat-entity-page .aat-filmography-poster-wrap,
-.aat-hub-page .aat-hub-spotlight-media {
-    animation: none !important;
-}
-
-/* ─── Wave 5: Oscars winner glow ─── */
-@keyframes aatWinnerPulse {
-    0%, 100% { opacity: .3; }
-    50% { opacity: .6; }
-}
-
-.aat-entity-status-banner.is-winner {
-    position: relative;
-    overflow: hidden;
-}
-
-.aat-entity-status-banner.is-winner > * {
-    position: relative;
-    z-index: 1;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-    .aat-entity-status-banner.is-winner::after {
-        content: "";
-        position: absolute;
-        inset: 0;
-        animation: aatWinnerPulse 4s ease-in-out infinite;
-        pointer-events: none;
-    }
 }
 
 /* ─── Oscar Lore carousel ─── */

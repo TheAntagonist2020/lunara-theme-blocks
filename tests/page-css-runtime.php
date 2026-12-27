@@ -144,7 +144,7 @@ foreach ( array(
 	'the search'                     => array( 'pages', array( 'template' => 'search.php' ) ),
 	'a film'                         => array( 'films', array( 'template' => 'single-movie.php', 'kind' => 'movie', 'text' => $plain ) ),
 	'the portal'                     => array( 'oscars', array( 'template' => 'page-oscars.php', 'bucket' => 'portal', 'text' => 'Words [academy_awards] <!-- wp:academy-awards/hub {"a":1} /-->' ) ),
-	'an index of the Ledger'         => array( 'ledger', array( 'template' => $plugin . 'hub-page.php', 'query' => array( 'aat_hub' => 'ceremonies' ), 'hub' => $plain . '<!-- wp:aat/ceremonies {"columns":3} /-->' ) ),
+	'an index of the Ledger'         => array( 'ledger', array( 'template' => $plugin . 'ceremonies-page.php', 'query' => array( 'aat_hub' => 'ceremonies' ), 'hub' => $plain . '<!-- wp:aat/ceremonies {"columns":3} /-->' ) ),
 ) as $label => list( $type, $case ) ) {
 	$files = page_css_files( $case );
 	page_css_assert( $own( $type ) === $files, "{$label} loads the files of its type, each one time (got " . implode( ' ', $files ) . ').' );
@@ -170,7 +170,7 @@ foreach ( array(
 	'a page with a block of the Ledger'        => array( 'utility', array( 'text' => '<!-- wp:academy-awards/hub /-->' ) ),
 	'an essay row with a class of the site'    => array( 'reviews', array( 'essay' => array( array( 'text' => '<b class="lunara-x">A</b>' ) ) ) + $review ),
 	'a layout around the Reviews'              => array( 'reviews', array( 'template' => 'archive-review.php', 'archive' => 'review', 'layout' => '<!-- wp:lunara/film-card /--><!-- wp:lunara/reviews-archive /-->' ) ),
-	'words above an index of the Ledger'       => array( 'oscars', array( 'template' => $plugin . 'hub-page.php', 'query' => array( 'aat_hub' => 'ceremonies' ), 'hub' => '<p class="lunara-note">A</p>' ) ),
+	'words above an index of the Ledger'       => array( 'oscars', array( 'template' => $plugin . 'ceremonies-page.php', 'query' => array( 'aat_hub' => 'ceremonies' ), 'hub' => '<p class="lunara-note">A</p>' ) ),
 	'a header from the Site Editor'            => array( 'reviews', array( 'parts' => array( 'header' => '<header></header>' ) ) + $review ),
 	'a layout from the Site Editor'            => array( 'utility', array( 'site_editor_layout' => true ) + $page ),
 	'Home made in the editor'                  => array( 'home', array( 'home_canvas' => true ) + $home ),

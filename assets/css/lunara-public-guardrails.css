@@ -129,15 +129,10 @@ body.home main.lunara-front-page > .lunara-home-section,
         min-width: 0 !important;
     }
 
-    .aat-entity-page,
-.aat-hub-page,
-.aat-hub-section,
-.aat-entity-hero,
-.aat-entity-main,
-.aat-filmography-grid,
-.aat-timeline,
-.aat-records-grid,
-.aat-table-wrapper {
+    .aat-hub-page,
+    .aat-hub-section,
+    .aat-filmography-grid,
+    .aat-table-wrapper {
         max-width: 100%;
         min-width: 0 !important;
     }
@@ -236,18 +231,16 @@ body.home main.lunara-front-page > .lunara-home-section,
             width: 100% !important;
         }
 
-        .aat-entity-page,
-.aat-hub-page,
-.aat-hub-section,
-.aat-card,
-.aat-table-wrapper {
+        .aat-hub-page,
+        .aat-hub-section,
+        .aat-card,
+        .aat-table-wrapper {
             max-width: 100%;
             min-width: 0 !important;
             width: 100% !important;
         }
 
         .aat-container,
-        .aat-entity-page,
         .aat-hub-page {
             margin-left: auto;
             margin-right: auto;
@@ -276,18 +269,6 @@ body.home .lunara-journal-home-grid,
             grid-auto-columns: minmax(0, 1fr) !important;
         }
 
-        .aat-entity-hero,
-.aat-entity-main,
-.aat-hub-hero,
-.aat-records-grid,
-.aat-timeline,
-.aat-metrics-grid,
-.aat-highlight-grid {
-            display: grid !important;
-            grid-template-columns: minmax(0, 1fr) !important;
-            grid-auto-columns: minmax(0, 1fr) !important;
-        }
-
         .lunara-home-section-head,
 .lunara-review-grid-link,
 .lunara-review-grid-copy,
@@ -298,8 +279,7 @@ body.home .lunara-journal-home-grid,
             overflow-wrap: anywhere !important;
         }
 
-        .aat-entity-copy,
-.aat-hub-copy {
+        .aat-hub-copy {
             max-width: 100%;
             min-width: 0 !important;
             overflow-wrap: anywhere !important;
@@ -319,10 +299,8 @@ body.home .lunara-journal-home-grid,
         }
 
         .aat-container h1,
-.aat-container h2,
-.aat-container h3,
-.aat-entity-title,
-.aat-hub-title {
+        .aat-container h2,
+        .aat-container h3 {
             max-width: 100%;
             min-width: 0 !important;
             overflow-wrap: anywhere !important;
@@ -348,18 +326,6 @@ body.home .lunara-journal-home-grid,
             white-space: normal !important;
         }
 
-        .aat-button,
-.aat-ledger-pill,
-.aat-entity-actions,
-.aat-entity-chips,
-.aat-ledger-actions,
-.aat-category-chips {
-            max-width: 100%;
-            min-width: 0 !important;
-            overflow-wrap: anywhere !important;
-            white-space: normal !important;
-        }
-
         .lunara-section-link {
             max-width: 100%;
             min-width: 0 !important;
@@ -372,14 +338,6 @@ body.home .lunara-journal-home-grid,
             flex-wrap: wrap !important;
         }
 
-        .aat-entity-actions,
-.aat-entity-chips,
-.aat-ledger-actions,
-.aat-category-chips {
-            display: flex !important;
-            flex-wrap: wrap !important;
-        }
-
         .lunara-review-grid-poster-wrap,
 .lunara-oscars-portal-feature-poster,
 .lunara-oscars-portal-title-media {
@@ -387,8 +345,7 @@ body.home .lunara-journal-home-grid,
             min-width: 0 !important;
         }
 
-        .aat-entity-poster-wrap,
-.aat-filmography-poster {
+        .aat-filmography-poster {
             max-width: 100%;
             min-width: 0 !important;
         }
@@ -407,11 +364,7 @@ body.home .lunara-journal-home-grid,
         }
 
         .aat-decade-nav,
-        .aat-hub-chips,
-        .aat-winner-circle-actions,
-        .aat-category-history-actions,
-        .aat-nominee-trail-actions,
-        .aat-entity-status-tags {
+        .aat-winner-circle-actions {
             align-items: stretch;
             display: flex !important;
             flex-wrap: wrap !important;
@@ -424,9 +377,7 @@ body.home .lunara-journal-home-grid,
         .aat-decade-pill,
         .aat-hub-chip,
         .aat-hub-card-action,
-        .aat-winner-circle-action,
-        .aat-entity-status-tag,
-        .aat-nominee-trail-summary {
+        .aat-winner-circle-action {
             align-items: center;
             display: inline-flex !important;
             justify-content: center;
@@ -440,8 +391,7 @@ body.home .lunara-journal-home-grid,
         .aat-decade-pill,
         .aat-hub-chip,
         .aat-hub-card-action,
-        .aat-winner-circle-action,
-        .aat-entity-status-tag {
+        .aat-winner-circle-action {
             flex: 0 1 auto !important;
             max-width: 100%;
         }
@@ -469,36 +419,21 @@ body.home .lunara-journal-home-grid,
         }
 
         .aat-hub-metric-card,
-        .aat-category-latest-winner,
         .aat-ceremony-marquee,
         .aat-ceremony-marquee-copy,
-        .aat-ceremony-marquee-stack,
-        .aat-hub-spotlight-card,
-        .aat-hub-spotlight-body,
-        .aat-category-ceremony-row,
-        .aat-category-history-winner,
-        .aat-nominee-trail-item,
-        .aat-history-item,
-        .aat-entity-status-banner,
-        .aat-crossroads-card,
-        .aat-crossroads-list {
+        .aat-ceremony-marquee-stack {
             min-width: 0 !important;
             overflow-wrap: anywhere !important;
         }
 
-        .aat-category-latest-winner,
         .aat-ceremony-marquee {
             padding-left: clamp(18px, 6vw, 28px) !important;
             padding-right: clamp(18px, 6vw, 28px) !important;
         }
 
-        .aat-category-latest-winner h2,
         .aat-ceremony-marquee h2,
         .aat-winner-circle-title,
-        .aat-hub-spotlight-title,
-        .aat-hub-metric-value,
-        .aat-hub-card-title,
-        .aat-entity-status-title {
+        .aat-hub-metric-value {
             max-width: 100%;
             min-width: 0 !important;
             overflow-wrap: anywhere !important;
@@ -508,9 +443,7 @@ body.home .lunara-journal-home-grid,
 
         .aat-hub-inline-link,
         .aat-hub-inline-link-title,
-        .aat-entity-link,
         .aat-winner-circle-title a,
-        .aat-hub-spotlight-title a,
         .aat-hub-metric-value a {
             max-width: 100%;
             overflow-wrap: anywhere !important;
@@ -518,113 +451,18 @@ body.home .lunara-journal-home-grid,
             word-break: normal !important;
         }
 
-        .aat-hub-spotlight-card {
-            align-items: center;
-            gap: 14px;
-            grid-template-columns: minmax(82px, 112px) minmax(0, 1fr) !important;
-        }
-
-        .aat-hub-spotlight-media,
-        .aat-hub-spotlight-media-link {
-            max-width: 38vw;
-            min-width: 0 !important;
-        }
-
-        .aat-crossroads-grid,
-        .aat-crossroads-list {
-            display: grid !important;
-            grid-template-columns: minmax(0, 1fr) !important;
-        }
-
-        .aat-crossroads-grid {
-            gap: 14px;
-        }
-
-        .aat-crossroads-list {
-            gap: 8px;
-        }
-
-        .aat-crossroad-pill {
-            align-items: start;
-            display: grid !important;
-            gap: 3px;
-            grid-template-columns: minmax(0, 1fr) !important;
-            min-height: 44px;
-            min-width: 0 !important;
-            padding: 10px 12px;
-            text-decoration: none;
-            white-space: normal !important;
-        }
-
-        .aat-crossroad-pill-title,
-        .aat-crossroad-pill-meta {
-            display: block !important;
-            max-width: 100%;
-            min-width: 0 !important;
-            overflow-wrap: anywhere !important;
-        }
-
-        .aat-crossroad-pill-meta {
-            opacity: .82 !important;
-        }
-
-        .aat-hub-metric-card.aat-card-has-backdrop {
-            background-position: center !important;
-            min-height: 0;
-        }
-
-        .aat-hub-metric-card.aat-card-has-backdrop::before {
-            opacity: .32 !important;
-        }
-
         .aat-hub-metric-label,
         .aat-hub-metric-value,
-        .aat-hub-metric-copy,
-        .aat-category-history-title,
-        .aat-category-history-meta,
-        .aat-category-history-detail,
-        .aat-nominee-primary,
-        .aat-nominee-secondary,
-        .aat-nominee-detail,
-        .aat-history-line,
-        .aat-section-description {
+        .aat-hub-metric-copy {
             max-width: 100%;
             min-width: 0 !important;
             overflow-wrap: anywhere !important;
             word-break: normal !important;
         }
 
-        .aat-history-line .aat-entity-link,
-        .aat-category-history-meta .aat-hub-inline-link,
-        .aat-nominee-primary a,
         .aat-hub-inline-link-title {
             text-decoration-thickness: 1px !important;
             text-underline-offset: 3px !important;
-        }
-
-        .aat-nominee-trail {
-            margin-top: 16px;
-        }
-
-        .aat-nominee-trail-summary {
-            padding: 8px 12px;
-            width: fit-content !important;
-        }
-    }
-
-    @media (max-width: 520px) {
-        .aat-hub-spotlight-card {
-            grid-template-columns: minmax(0, 1fr) !important;
-        }
-
-        .aat-hub-spotlight-media,
-        .aat-hub-spotlight-media-link {
-            max-width: 148px;
-            width: 100% !important;
-        }
-
-        .aat-hub-spotlight-body {
-            width: 100% !important;
         }
     }
 

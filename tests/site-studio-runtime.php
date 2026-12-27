@@ -59,7 +59,7 @@ function get_post_thumbnail_id( $id ) { return 44; }
 function get_the_title( $post ) { return is_object( $post ) ? $post->post_title : ''; } function get_the_date( $format, $post ) { return 'August 15, 2026'; }
 function wp_get_attachment_image_url( $id, $size = 'thumbnail' ) { return 44 === absint( $id ) ? 'https://example.test/uploads/backdrop-44.jpg' : false; }
 function lunara_control_desk_render_pairing_desk_form() {} function lunara_control_desk_render_homepage_studio() {} function lunara_control_desk_render_reviews_archive_studio() {}
-function lunara_control_desk_render_oscars_portal_studio() {} function lunara_control_desk_render_journal_archive_studio() {}  function lunara_control_desk_render_oscars_dossier_studio() {}
+function lunara_control_desk_render_oscars_portal_studio() {} function lunara_control_desk_render_journal_archive_studio() {}
 function lunara_design_tokens_render_panel() {}
 function lunara_design_token_color_specs() { return array_fill_keys( array( 'gold', 'gold_light', 'bg_primary', 'bg_secondary', 'text', 'text_muted' ), array() ); }
 function lunara_design_token_font_role_specs() { return array_fill_keys( array( 'body', 'display', 'signature', 'glamour', 'label' ), array() ); }

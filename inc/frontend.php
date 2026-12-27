@@ -652,26 +652,26 @@ function lunara_frontend_is_oscars_ledger_route() {
 }
 
 /**
- * Keep the Oscars ledger overlay and the plugin's live views (5.2.0) out of Boost's deferred aggregate.
+ * Keep the stylesheet of the plugin's live pages (5.2.0) out of Boost's deferred aggregate.
  *
  * @param bool   $do_concat Current concatenation decision.
  * @param string $handle    WordPress stylesheet handle.
  * @return bool
  */
 function lunara_keep_oscars_ledger_css_unaggregated( $do_concat, $handle ) {
-    return in_array( (string) $handle, array( 'lunara-oscars-ledger', 'aat-ledger-live' ), true ) ? false : $do_concat;
+    return 'aat-ledger-live' === (string) $handle ? false : $do_concat;
 }
 add_filter( 'css_do_concat', 'lunara_keep_oscars_ledger_css_unaggregated', 10, 2 );
 
 /**
- * Keep the Oscars ledger overlay and the live views' stylesheet render-blocking.
+ * Keep the stylesheet of the live pages render-blocking.
  *
  * @param bool   $async  Current asynchronous-loading decision.
  * @param string $handle WordPress stylesheet handle.
  * @return bool
  */
 function lunara_keep_oscars_ledger_css_synchronous( $async, $handle ) {
-    return in_array( (string) $handle, array( 'lunara-oscars-ledger', 'aat-ledger-live' ), true ) ? false : $async;
+    return 'aat-ledger-live' === (string) $handle ? false : $async;
 }
 add_filter( 'jetpack_boost_async_style', 'lunara_keep_oscars_ledger_css_synchronous', 10, 2 );
 
@@ -2554,7 +2554,7 @@ function lunara_output_image_fadein_js() {
                 }
             },1800);
         }
-        var sels='.lunara-review-grid-poster,.lunara-review-feature-image,.lunara-poster-card-image,.lunara-journal-home-card-image,.lunara-dispatch-archive-thumb,.lunara-dispatch-lead-image,.lunara-oscar-pick-card-image,.lunara-oscar-fact-card-poster-image,.lunara-home-pulse-poster,.aat-filmography-poster,.aat-entity-poster';
+        var sels='.lunara-review-grid-poster,.lunara-review-feature-image,.lunara-poster-card-image,.lunara-journal-home-card-image,.lunara-dispatch-archive-thumb,.lunara-dispatch-lead-image,.lunara-oscar-pick-card-image,.lunara-oscar-fact-card-poster-image,.lunara-home-pulse-poster';
         sanitizeDocumentSrcsets(document);
         document.querySelectorAll(sels).forEach(processImg);
         if(window.MutationObserver){
@@ -2590,7 +2590,6 @@ function lunara_output_scroll_reveal_js() {
         if(window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
         // Only run scroll reveals on the front page — skip portal, plugin, single review, and other pages
         var isFrontPage=document.body.classList.contains('home')||document.querySelector('.lunara-front-page');
-        var isPluginPage=document.querySelector('.aat-hub-page,.aat-entity-page');
         var revealSels=[];
         var staggerSels=[];
         if(isFrontPage){
@@ -2601,11 +2600,6 @@ function lunara_output_scroll_reveal_js() {
             staggerSels=[
                 '.lunara-review-grid','.lunara-review-related-grid'
             ];
-        }
-        // Entity pages get targeted reveals for stats/timeline only
-        if(isPluginPage){
-            revealSels=['.aat-entity-status-banner','.aat-stat','.aat-timeline-card'];
-            staggerSels=['.aat-stats-bar','.aat-timeline-list'];
         }
         if(!revealSels.length)return;
         revealSels.forEach(function(s){
@@ -2632,48 +2626,6 @@ function lunara_output_scroll_reveal_js() {
 // Sticky sidebar deferred to standalone theme (Tier 4).
 // Blocksy's scroll container architecture defeats both CSS sticky and JS fixed positioning.
 // The sidebar renders correctly in place; it just doesn't follow the reader yet.
-
-/**
- * Wave 5: Oscar stats count-up animation.
- */
-function lunara_output_stats_countup_js() {
-    if ( ! is_singular() ) {
-        return;
-    }
-    ?>
-    <script>
-    (function(){
-        var stats=document.querySelectorAll('.aat-stat-number');
-        if(!stats.length||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
-        var obs=new IntersectionObserver(function(entries){
-            entries.forEach(function(entry){
-                if(!entry.isIntersecting)return;
-                obs.unobserve(entry.target);
-                var el=entry.target,text=el.textContent.trim();
-                var match=text.match(/^([\d,]+)(.*)/);
-                if(!match)return;
-                var target=parseInt(match[1].replace(/,/g,''),10);
-                var suffix=match[2];
-                if(isNaN(target)||target===0)return;
-                var duration=Math.min(1600,Math.max(600,target*8));
-                var start=performance.now();
-                function tick(now){
-                    var t=Math.min(1,(now-start)/duration);
-                    var ease=1-Math.pow(1-t,3);
-                    var current=Math.round(target*ease);
-                    el.textContent=current.toLocaleString()+suffix;
-                    if(t<1)requestAnimationFrame(tick);
-                }
-                el.textContent='0'+suffix;
-                requestAnimationFrame(tick);
-            });
-        },{threshold:0.3});
-        stats.forEach(function(el){obs.observe(el);});
-    })();
-    </script>
-    <?php
-}
-// Phase 1C: behavior moved to cacheable route assets.
 
 /**
  * Atmosphere V1 — The Cut. Poster match-cut for cross-document View

@@ -15,7 +15,6 @@ const check = (value, message) => { checks++; if (!value) throw new Error(messag
 function fixture() {
     const items = '<div style="min-width:200px;height:60px">One</div><div style="min-width:200px;height:60px">Two</div><div style="min-width:200px;height:60px">Three</div>';
     return `<!doctype html><html><head><style>*{box-sizing:border-box}body{margin:0}#main{max-width:700px}.track{display:flex;width:210px;overflow:auto;scroll-behavior:auto}.lunara-carousel-slide{height:40px}.lunara-carousel-slide:not(.active){display:none}</style><link rel="stylesheet" href="/assets/vendor/splide/splide-core.min.css"><script src="/assets/js/lunara-page-lifecycle.js"></script><script defer src="/assets/vendor/splide/splide.min.js"></script>${scripts.map(name => `<script defer src="/assets/js/${name}.js"></script>`).join('')}</head><body><main id="main">
-    <div class="aat-stat-number">1,234 nominations</div>
     <section id="scroll" data-lunara-carousel data-lunara-carousel-autoplay="0"><button data-lunara-carousel-next>Next</button><div class="track" data-lunara-carousel-track>${items}</div></section>
     <section id="dynamic" data-lunara-dynamic-rail data-lunara-dynamic-rail-autoplay="0"><button data-lunara-dynamic-rail-next>Next</button><div class="track" data-lunara-dynamic-rail-track>${items.replaceAll('<div ', '<div data-lunara-dynamic-rail-item ')}</div></section>
     <section id="generic" class="lunara-carousel" data-autoplay="0"><div class="lunara-carousel-slide active">First</div><div class="lunara-carousel-slide">Second</div><div class="lunara-carousel-slide">Third</div></section>
@@ -37,7 +36,6 @@ function fixture() {
         });
         await page.goto('https://components.test/');
         await page.evaluate(() => window.LunaraApp.mount(document.querySelector('#main')));
-        check(await page.locator('.aat-stat-number').textContent() === '1,234 nominations', 'Public figures render their real values immediately.');
         for (let visit = 0; visit < 2; visit++) {
             for (const name of ['scroll', 'dynamic', 'media']) {
                 await page.evaluate(id => {
