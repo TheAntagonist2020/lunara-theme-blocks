@@ -214,7 +214,7 @@ function update_option( $key, $value, $autoload = null ) {
 	++$GLOBALS['site']['stored'];
 }
 function get_transient( $key ) { return $GLOBALS['site']['busy'][ $key ] ?? false; }
-function set_transient( $key, $value, $seconds ) { $GLOBALS['site']['busy'][ $key ] = $value; }
+function set_transient( $key, $value, $seconds = 0 ) { $GLOBALS['site']['busy'][ $key ] = $value; }
 function delete_transient( $key ) { unset( $GLOBALS['site']['busy'][ $key ] ); }
 function wp_next_scheduled( $event ) { return $GLOBALS['site']['planned'][ $event ] ?? false; }
 function wp_schedule_single_event( $time, $event ) { $GLOBALS['site']['planned'][ $event ] = $time; }

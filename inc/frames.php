@@ -212,7 +212,7 @@ add_action( 'deleted_post_meta', 'lunara_frames_on_meta', 10, 3 );
 /** The first build, one after each release, and one each day, because the still of a film can also change without its review. */
 function lunara_frames_ensure() {
 	$state = lunara_frames_state();
-	if ( ( $state['time'] ?? 0 ) < time() - DAY_IN_SECONDS || ( $state['versions'] ?? '' ) !== lunara_frames_versions() ) {
+	if ( (int) get_transient( 'lunara_frames_built' ) < time() - DAY_IN_SECONDS || ( $state['versions'] ?? '' ) !== lunara_frames_versions() ) {
 		lunara_frames_schedule( 0 );
 	}
 }
@@ -320,7 +320,7 @@ function lunara_frames_build() {
 	list( $folder ) = lunara_frames_folder();
 	$missing        = 0;
 	$late           = false;
-	$files          = array( 'time' => time(), 'versions' => lunara_frames_versions() );
+	$files          = array( 'versions' => lunara_frames_versions() );
 	if ( '' !== $folder && wp_mkdir_p( $folder . '/thumbs' ) ) {
 		$known = lunara_frames_known( $folder );
 		$used  = array();
@@ -350,6 +350,7 @@ function lunara_frames_build() {
 		lunara_frames_known( $folder, $late ? $known : array_intersect_key( $known, array_flip( $used ) ) );
 	}
 	lunara_frames_publish( $files, $folder );
+	set_transient( 'lunara_frames_built', time() ); // Not in the option: a changed option makes every page that the Oscars Ledger keeps an old one.
 	if ( $late || $missing ) {
 		lunara_frames_schedule( $late ? MINUTE_IN_SECONDS : DAY_IN_SECONDS );
 	}

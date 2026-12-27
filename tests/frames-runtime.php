@@ -175,8 +175,9 @@ same( array_map( static fn( $film ) => $film['whole'] ?? 0, $others ), array( 0,
 
 // 3. Another build, and what it does again.
 $before = $GLOBALS['site']['stored'];
-same( array_diff_key( frames_build(), array( 'time' => 0 ) ), array_diff_key( $state, array( 'time' => 0 ) ), 'Without a change the files stay' );
+same( frames_build(), $state, 'Without a change the files stay' );
 same( $GLOBALS['site']['fetched'], array(), 'And no still is fetched again' );
+same( $GLOBALS['site']['stored'], $before, 'Nothing is written, so no page that the Oscars Ledger keeps gets old' );
 $old = glob( $fresh['folder'] . '/lunara-frames/thumbs/' . md5( '/still-120.jpg' ) );
 $GLOBALS['site']['posts'][120]['still']['src'] = 'https://image.tmdb.org/t/p/w1280/new-120.jpg';
 $new = frames_build();
@@ -206,10 +207,10 @@ $again = static function ( array $changes ) use ( $fresh ): array {
 	$GLOBALS['site']            = array_merge( $GLOBALS['site'], $changes );
 	return frames_build();
 };
-same( array_keys( $again( array( 'seconds' => 0 ) ) ), array( 'format', 'time', 'versions' ), 'When the time is over, a page keeps what it had' );
+same( array_keys( $again( array( 'seconds' => 0 ) ) ), array( 'format', 'versions' ), 'When the time is over, a page keeps what it had' );
 yes( planned() > 0 && planned() <= 60, 'And the build goes on a minute later' );
 $GLOBALS['site']['seconds'] = 60;
-same( array_diff_key( frames_build(), array( 'time' => 0 ) ), array_diff_key( $state, array( 'time' => 0 ) ), 'It ends with the same files' );
+same( frames_build(), $state, 'It ends with the same files' );
 $lost = $again( array( 'refuse' => 3 ) );
 yes( isset( $lost['films'], $lost['facts'] ) && planned() > DAY_IN_SECONDS - 60, 'Stills that did not come do not stop the others, and are asked for again a day later' );
 $again( array( 'refuse' => 1000 ) );
@@ -238,7 +239,7 @@ same( $plans( 'lunara_frames_ensure' ), false, 'A build of today is enough' );
 $GLOBALS['site']['version'] = '5.21.0';
 same( $plans( 'lunara_frames_ensure' ), 0, 'A new version can bring other stills' );
 $GLOBALS['site']['version'] = '5.20.0';
-$GLOBALS['site']['options'][ LUNARA_FRAMES_OPTION ]['time'] = time() - DAY_IN_SECONDS - 5;
+set_transient( 'lunara_frames_built', time() - DAY_IN_SECONDS - 5 );
 same( $plans( 'lunara_frames_ensure' ), 0, 'A day later there is another one' );
 $GLOBALS['site']['options'][ LUNARA_FRAMES_OPTION ] = array( 'format' => 0 ) + $state;
 same( array( lunara_frames_state(), $plans( 'lunara_frames_ensure' ) ), array( array(), 0 ), 'Files of an older form do not count' );
