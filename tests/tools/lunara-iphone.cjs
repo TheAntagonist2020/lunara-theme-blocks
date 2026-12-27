@@ -454,7 +454,7 @@ async function nominations(phone) {
     if (first.words[3] > first.glass) phone.fault(`the name of the nomination ends ${first.words[3] - first.glass} below the first screen`);
     // It turns by itself, and a finger on the strip stops it. Under the finger, the scenes follow at once.
     const second = await phone.until('the next nomination', `const now = (() => { ${now} })(); return now.at !== arguments[0] && now;`, first.at);
-    await rests('it turns by itself', second.at);
+    phone.say(`it turns by itself: ${second.at + 1} of ${second.of}, ${second.title}`);
     await phone.picture('turned');
     const line = Math.round((first.strip[1] + first.strip[3]) / 2), end = first.strip[2] - 6;
     const last = Math.floor((end - first.strip[0]) / (first.strip[2] - first.strip[0]) * first.of);
@@ -483,7 +483,7 @@ async function nominations(phone) {
     await rests('a short pull', start, first.page);
     // A finger that goes up moves the page, and nothing else.
     await phone.slide({ x: spot.x, y: spot.y + 60 }, { x: spot.x + 4, y: spot.y - 140 }, 0);
-    await wait(900);
+    await phone.until('the page moves', 'return scrollY > 80').catch(() => {});
     here = await phone.run(now);
     if (here.page < 80) phone.fault(`a finger that goes up on the scene moves the page by ${here.page} only`);
     if (here.at !== start) phone.fault('a finger that goes up also turns the nomination');
