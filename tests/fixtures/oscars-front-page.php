@@ -121,6 +121,7 @@ function lunara_render_pillar_desk( $current, $slot = '' ) { return '<nav class=
 // The stills of the ledger (Oscars Ledger 2.15.3), and what draws one (inc/entity-surfaces.php).
 function lunara_film_still( $id ) { return $GLOBALS['lunara_case']['live'] && ! $GLOBALS['lunara_case']['empty'] ? array( 'film' => 'Film ' . $id ) : array(); }
 function lunara_card_still( $still, $slot ) { return '<span class="lunara-card-still" aria-hidden="true"><img alt="" src="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22/%3E" sizes="' . esc_attr( lunara_image_sizes_for( $slot ) ) . '" width="1280" height="720"><span>' . esc_html( $still['film'] ) . '</span></span>'; }
+function lunara_render_oscar_fact_of_day() { return '<section class="lunara-frames lunara-frames-day"><h2>Fact of the day</h2></section>'; }
 
 // The plugin's two live blocks (Oscars Ledger 2.12.0).
 if ( $lunara_case['live'] ) {

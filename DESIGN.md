@@ -255,7 +255,7 @@ and links to the owning Review editor. This does not alter pairing content.
   open. The line of all years is a slider, and each year is also a link.
   An Oscar fact stands beside one large scene, or beside one cut of a scene for
   each film that it names. All other facts follow as pictures. The Oscars page
-  shows one fact each day.
+  shows one fact each day, below its link cards; Site Studio hides both together.
   A search that finds nothing shows the film with the nearest name, also when the
   reader wrote it wrong: with its review, else with its Oscar numbers. Without a
   near name it shows a film with 5 stars.

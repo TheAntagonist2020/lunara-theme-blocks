@@ -515,8 +515,9 @@ $command_cards = array(
                 <?php endforeach; ?>
             </div>
         </section>
+        <?php echo lunara_render_oscar_fact_of_day(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside renderer. ?>
         <?php endif; ?>
-<?php $oscars_slot_markup['doors'] = ob_get_clean() . lunara_render_oscar_fact_of_day(); ob_start(); ?>
+<?php $oscars_slot_markup['doors'] = ob_get_clean(); ob_start(); ?>
 
         <?php if ( $show_spotlights && ! empty( $spotlights ) ) : ?>
             <section id="oscars-spotlights" class="lunara-home-section lunara-oscars-portal-spotlights lunara-oscars-portal-slot-spotlights" data-lunara-site-studio-section="spotlights">
