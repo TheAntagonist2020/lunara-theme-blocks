@@ -520,14 +520,17 @@ function lunara_frames_results_say( $words, $results ) {
 	return sprintf( _n( '%1$s result for “%2$s”.', '%1$s results for “%2$s”.', $count, 'lunara-film' ), number_format_i18n( $count ), $words );
 }
 
-/** @return string The stills of all reviews and articles as strips, or one large still. Then each result with its words. */
+/** @return string The stills of all reviews and articles as strips, or one large still. Then each other result with its words. */
 function lunara_frames_results_list( $results ) {
 	$groups = array_map( static function ( $group ) { return array( $group['label'], array_map( 'lunara_frames_entry', $group['posts'] ) ); }, $results['groups'] );
 	$stills = array_values( array_filter( array_merge( array(), ...array_column( $groups, 1 ) ), static function ( $entry ) { return '' !== $entry['still']; } ) );
 	$strips = count( $stills ) > 3;
-	$html   = $strips ? '<div class="lunara-frames-ask-many">' . lunara_frames_strips( $stills[0] ) . '</div>' : ( $stills ? lunara_frames_ask_one( $stills[0] ) : '' );
+	$html   = $stills ? lunara_frames_ask_one( $stills[0] ) : '';
+	if ( $strips ) { // The script takes the strips from the tiles. So the first one is a tile too, but nobody sees it.
+		$html = '<div class="lunara-frames-ask-many">' . lunara_frames_strips( $stills[0] ) . '</div><div hidden>' . lunara_frames_tiles( array( $stills[0] ) ) . '</div>';
+	}
 	foreach ( $groups as list( $label, $entries ) ) {
-		$entries = array_filter( $entries, static function ( $entry ) use ( $strips, $stills ) { return $strips || ! $stills || $entry['id'] !== $stills[0]['id']; } );
+		$entries = array_filter( $entries, static function ( $entry ) use ( $stills ) { return ! $stills || $entry['id'] !== $stills[0]['id']; } ); // It stands large above them.
 		$html   .= $entries ? '<h2 class="lunara-frames-ask-also">' . esc_html( $label ) . '</h2>' . lunara_frames_tiles( $entries ) : '';
 	}
 	foreach ( $results['names'] as $label => $names ) {

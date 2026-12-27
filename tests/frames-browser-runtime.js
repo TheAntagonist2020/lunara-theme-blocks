@@ -826,6 +826,7 @@ const parts = {
             same([await state(), await lists()], [answer, 0], `${where} is complete without the list of all films`);
             const items = await page.locator('.lunara-frames-item').evaluateAll(all => all.filter(item => item.dataset.still).map(item => [item.querySelector('a').pathname, item.querySelector('b').textContent]));
             same([await paper.getAttribute('aria-valuemax'), await paper.getAttribute('aria-valuenow'), await page.locator('.lunara-frames-cap').evaluate(cap => [cap.pathname, cap.querySelector('b').textContent])], [String(items.length), '1', items[0]], `${where} has one strip for each still, and the best result is open`);
+            yes(!(await page.locator('.lunara-frames-item:visible b').allTextContents()).includes(items[0][1]), `${where}: the open film does not come again as the first tile`);
             await page.waitForTimeout(1500);
             same([await paper.getAttribute('aria-valuenow'), await page.locator('.lunara-frames-tour').count()], ['1', 0], `${where}: no strip opens by itself`);
             same(await page.locator('.lunara-frames-name').evaluateAll(all => all.filter(name => { const area = name.getBoundingClientRect(), hit = document.elementFromPoint(area.right - 8, area.top + 8); return area.top < innerHeight && area.bottom > 0 && hit && !name.contains(hit); }).length), 0, `${where}: the whole field of a name leads to its page`);
