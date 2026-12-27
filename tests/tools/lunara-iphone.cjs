@@ -140,6 +140,47 @@ async function choose(phone, field, typed, name) {
     if (taken !== name) phone.fault(`a tap on "${name}" leaves "${taken}" in the field`);
 }
 
+/** Temporary: where the scenes of a review are, and how much of them a reader sees. */
+const scenesNow = `return { page: Math.round(scrollY), glass: [innerWidth, innerHeight], sideways: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    scenes: Array.from(document.querySelectorAll('.lunara-review-scene')).map(node => {
+        const frame = node.firstElementChild, image = frame.querySelector('img'), line = node.querySelector('figcaption'), box = frame.getBoundingClientRect(), style = getComputedStyle(frame);
+        return { box: [box.left, box.top, box.right, box.bottom].map(Math.round), light: +(+style.opacity).toFixed(2), scale: style.scale, line: line && +(+getComputedStyle(line).opacity).toFixed(2), ends: Math.round((line || frame).getBoundingClientRect().bottom),
+            got: image.complete ? image.naturalWidth : 0, moves: +new DOMMatrix(getComputedStyle(image).transform).m42.toFixed(1), letters: line && getComputedStyle(line).fontFamily.slice(0, 40) + ' ' + getComputedStyle(line).fontSize };
+    }) }`;
+
+/** Temporary: a review with scenes of its film. A finger scrolls through the text, and each scene says where it is. */
+async function review(phone) {
+    phone.say(await phone.run("return navigator.userAgent + ' | view(): ' + CSS.supports('animation-timeline: view()') + ' | ' + [...document.fonts].filter(font => font.status === 'loaded').map(font => font.family + ' ' + font.weight + ' ' + font.style).join(', ')"));
+    phone.say('the top: ' + JSON.stringify(await phone.run("const box = document.querySelector('.lunara-review-single-cinematic-hero .lunara-review-visual-frame').getBoundingClientRect(), image = document.querySelector('.lunara-review-single-cinematic-hero img'); return [box.left, box.top, box.right, box.bottom, image.naturalWidth].map(Math.round)")));
+    const way = [], late = [];
+    let shown = 0;
+    const all = await phone.run("return document.querySelectorAll('.lunara-review-scene').length");
+    phone.say(`${all} scenes`);
+    for (let turn = 0; turn < 60 && shown < all; turn++) {
+        await phone.slide({ x: 200, y: 600 }, { x: 203, y: 350 }, 0.1);
+        await wait(500);
+        const now = await phone.run(scenesNow), at = now.scenes[shown];
+        for (const { box, light, line, moves, got } of now.scenes) if (box[3] > 0 && box[1] < now.glass[1]) { way.push([box[1], light, line, moves]); if (!got) late.push(box[1]); }
+        if (now.sideways) phone.fault(`the page is ${now.sideways} too wide`);
+        if (!at || at.box[1] > now.glass[1] * 0.45) continue;
+        await wait(700);
+        phone.say(`scene ${++shown}: ${JSON.stringify((await phone.run(scenesNow)).scenes[shown - 1])}`);
+        await phone.picture('scene-' + shown);
+        if (at.box[0] !== 0 || at.box[2] !== now.glass[0]) phone.fault(`scene ${shown} does not go to both edges`);
+        if (at.box[1] > 0 && at.box[3] < now.glass[1] * 0.7 && at.light < 1) phone.fault(`scene ${shown} is dark in the middle of the screen: ${at.light}`);
+    }
+    if (shown < all) phone.fault(`only ${shown} of ${all} scenes came`);
+    if (late.length) phone.say('a picture was not there yet when its frame stood at ' + late.join(', '));
+    phone.say('the top of a frame, its light, the light of its line, and how far its picture moved: ' + JSON.stringify(way));
+    await phone.run('const at = document.querySelector(".lunara-review-scene").getBoundingClientRect().top + scrollY; scrollTo({ top: at - innerHeight * 1.2, behavior: "instant" })');
+    await wait(1500);
+    await phone.film('film', async () => {
+        await wait(300);
+        for (let turn = 0; turn < 5; turn++) { await phone.slide({ x: 200, y: 620 }, { x: 204, y: 420 }, 0); await wait(900); }
+        for (let turn = 0; turn < 3; turn++) { await phone.slide({ x: 200, y: 400 }, { x: 204, y: 640 }, 0); await wait(900); }
+    });
+}
+
 async function wall(phone, typed, name) {
     await phone.until('the Wall', 'const canvas = document.querySelector(".llv-wall__canvas"); return canvas && canvas.clientHeight > 100');
     await choose(phone, '#llv-wall-find', typed, name);
@@ -426,6 +467,10 @@ async function headlines(phone) {
 
 /** What a visitor does on each page. */
 const tours = {
+    '/reviews/mystic-river-half-a-name-in-the-cement/': review,
+    '/reviews/a-i-artificial-intelligence/': review,
+    '/reviews/teenage-sex-and-death-at-camp-miasma-the-head-loses/': review,
+
     '/oscars/ceremony/98/': ceremony,
     '/journal/': headlines,
     '/': headlines,
@@ -536,7 +581,8 @@ async function visit(device, server, paths) {
         const phone = {
             ...hand(server.run, device),
             id: field => field.replace(/^#llv-/, '').replace('wall-find', 'search'),
-            picture: what => device.picture(`${name}-${what}`),
+            picture: what => device.picture(`${name.slice(8, 22)}-${what}`),
+            film: (what, job) => device.film(`${name.slice(8, 22)}-${what}`, job),
             say: text => page.seen.push(text),
             fault: text => page.faults.push(text)
         };
@@ -571,7 +617,12 @@ async function visit(device, server, paths) {
         });
     }
     await device.order('side');
-    for (const route of paths.slice(0, 2)) await look(route, phone => phone.picture('side'));
+    for (const route of paths.slice(0, 2)) await look(route, async phone => {
+        await phone.run('document.querySelector(".lunara-review-scene").scrollIntoView({ block: "center", behavior: "instant" })');
+        await wait(2500);
+        phone.say('on its side: ' + JSON.stringify(await phone.run(scenesNow)));
+        await phone.picture('side');
+    });
     await device.order('upright');
     return report;
 }
@@ -697,12 +748,33 @@ async function openPhone({ plugin, out }) {
         // A program that cannot download the artifact can still read the picture in the log.
         if (process.env.LUNARA_PRINT === 'true') console.log(`::group::${what}.jpg as text\n${fs.readFileSync(file + '.jpg').toString('base64')}\n::endgroup::`);
     };
+    /** Temporary: films the screen while a job runs, and prints the film as text. */
+    const film = async (what, job) => {
+        const file = path.join(out, what);
+        const child = spawn('xcrun', ['simctl', 'io', udid, 'recordVideo', '--codec=h264', '--force', file + '.mov'], { stdio: ['ignore', 'pipe', 'pipe'] });
+        let said = '';
+        for (const stream of [child.stdout, child.stderr]) stream.on('data', data => { said += data; });
+        const over = new Promise(done => child.on('exit', done));
+        for (let turn = 0; turn < 80 && !/Recording started/.test(said); turn++) await wait(100);
+        try { return await job(); } finally {
+            child.kill('SIGINT');
+            await Promise.race([over, wait(20000)]);
+            const small = spawnSync('avconvert', ['--source', file + '.mov', '--output', file + '-small.mov', '--preset', 'Preset1920x1080', '--replace'], { encoding: 'utf8', timeout: 120000 });
+            const ready = fs.existsSync(file + '-small.mov') ? file + '-small.mov' : file + '.mov';
+            if (!fs.existsSync(ready)) console.log('no film: ' + said + small.stderr);
+            else {
+                const text = fs.readFileSync(ready).toString('base64');
+                console.log(`${what}: ${fs.statSync(file + '.mov').size} bytes, small ${fs.statSync(ready).size} ${small.status !== 0 ? small.stderr : ''}`);
+                if (text.length < 14e6) console.log(`::group::${what}.mov as text\n${text.match(/.{1,60000}/g).join('\n')}\n::endgroup::`);
+            }
+        }
+    };
     // A phone that has just started works on many other things, and Safari shows a tip the first time.
     // A busy Mac needs up to 7 minutes until it is calm. Before that a page can take longer than a minute.
     await show(server.url + '/oscars/race/?v=1');
     for (let turn = 0; turn < 42 && (turn < 3 || os.loadavg()[0] > os.cpus().length * 1.5); turn++) await wait(10000);
     console.log('The phone is ready. Load: ' + os.loadavg().map(value => value.toFixed(1)).join(', '));
-    return { name, runtime, server, device: { show, picture, order: finger.order, top: 62 }, close: async () => { await finger.stop(); server.close(); } };
+    return { name, runtime, server, device: { show, picture, film, order: finger.order, top: 62 }, close: async () => { await finger.stop(); server.close(); } };
 }
 
 async function main() {
