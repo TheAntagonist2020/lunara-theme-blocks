@@ -550,6 +550,21 @@ async function explorer(phone) {
     phone.say(`${streep.title}: ${streep.line}`);
     await phone.picture('name');
 
+    // The scene of her film with the most Oscars hangs beside her. Only its start is on the screen, but the main thing in it is there, and the picture goes along with a finger.
+    const scene = () => phone.run('const scene = document.querySelector("[data-wall-pieces] > li.is-scene"), image = scene && scene.querySelector("img"); if (!scene) return null; const frame = scene.getBoundingClientRect(), box = image.getBoundingClientRect(); return { name: image.alt, from: Math.round(frame.left), to: Math.round(frame.right), picture: Math.round(box.left), main: Math.round(box.left + box.width * parseFloat(getComputedStyle(image).objectPosition) / 100), glass: innerWidth }');
+    const start = await scene();
+    phone.say('the scene beside her: ' + JSON.stringify(start));
+    if (!start || start.from > start.glass - 80) phone.fault('no scene stands beside the portrait');
+    else if (start.main < start.from || start.main > start.glass) phone.fault(`the main thing of the scene stands at ${start.main}, and the screen shows ${start.from} to ${start.glass}`);
+    for (let turn = 0; turn < 2; turn++) {
+        await phone.slide({ x: 350, y: streep.wall.y }, { x: 60, y: streep.wall.y + 6 }, 0);
+        await wait(1500);
+    }
+    const end = await scene();
+    phone.say('after 2 movements of the finger: ' + JSON.stringify(end));
+    if (end && end.to < end.glass && Math.abs(end.picture - end.from) > 1) phone.fault('the end of the scene is on the screen, and its picture does not stand still');
+    await phone.picture('scene');
+
     // The list below, and a closer look.
     await phone.run('document.querySelector("[data-lle-region=results]").scrollIntoView({ block: "start", behavior: "instant" })');
     await complete(phone, 'the list');

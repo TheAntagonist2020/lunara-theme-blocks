@@ -60,7 +60,8 @@ years, and draws the chain of 2 faces in Connect. In the list of ceremonies
 and opens a night. On the page about the ledger (`/oscars/about-this-database-page/`)
 it waits for the 4 numbers and touches a piece of the wall. In the Explorer
 (`/oscars/explore/`) it opens a picture, goes to people, a decade, a year and a
-name, and opens a closer look. Then it opens a film that has no scene, and its
+name. Beside that person hangs a wide scene, and the first view must show the
+main thing in it. Then it opens a closer look, and a film that has no scene: its
 wall must still fill the screen. On the wall of the
 predictions (`/oscar-picks/`) it opens a call, goes from call to call with a
 finger, and takes the ways back. In the headlines of the Journal (`/journal/`,
