@@ -67,11 +67,19 @@ $tag = new WP_Query( array( 'is_tag' => true ) );
 lunara_separate_review_from_editorial_archives( $tag );
 discovery_assert( array( 'journal', 'review', 'post' ) === $tag->get( 'post_type' ), 'A tag archive gathers Journal entries, Reviews and Posts.' );
 discovery_assert( 'date' === $tag->get( 'orderby' ) && 'DESC' === $tag->get( 'order' ), 'Tag archives keep the editorial sort.' );
-foreach ( array( 'is_author', 'is_date', 'is_home' ) as $flag ) {
-	$query = new WP_Query( array( $flag => true ) );
+foreach ( array( 'is_author', 'is_date' ) as $flag ) {
+	$query = new WP_Query( array( $flag => true ), array( 'author' => 7, 'paged' => 3 ) );
 	lunara_separate_review_from_editorial_archives( $query );
-	discovery_assert( 'post' === $query->get( 'post_type' ), 'Editorial archives other than tags keep the Posts lane: ' . $flag );
+	discovery_assert( array( 'journal', 'review', 'post' ) === $query->get( 'post_type' ), 'A byline or a date must gather its Reviews and Journal entries instead of an empty Posts-only page: ' . $flag );
+	discovery_assert( 7 === $query->get( 'author' ) && 3 === $query->get( 'paged' ), 'The byline and its page number stay as requested: ' . $flag );
+	discovery_assert( 'date' === $query->get( 'orderby' ) && 'DESC' === $query->get( 'order' ), 'Such an archive keeps the chosen editorial sort: ' . $flag );
 }
+$home = new WP_Query( array( 'is_home' => true ) );
+lunara_separate_review_from_editorial_archives( $home );
+discovery_assert( 'post' === $home->get( 'post_type' ), 'The posts page keeps the Posts lane.' );
+$asked = new WP_Query( array( 'is_date' => true ), array( 'post_type' => 'review' ) );
+lunara_separate_review_from_editorial_archives( $asked );
+discovery_assert( 'review' === $asked->get( 'post_type' ), 'A date archive that asks for Reviews alone keeps its request.' );
 $category = new WP_Query( array( 'is_category' => true ), array( 'cat' => 1960, 'paged' => 2, 'tax_query' => array( 'taxonomy' => 'category', 'terms' => array( 1960 ) ) ) );
 lunara_separate_review_from_editorial_archives( $category );
 discovery_assert( array( 'journal', 'review', 'post' ) === $category->get( 'post_type' ), 'A category must include its assigned Review instead of silently returning an empty Posts-only archive.' );

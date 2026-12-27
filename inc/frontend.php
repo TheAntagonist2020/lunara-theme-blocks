@@ -5630,7 +5630,9 @@ if ( ! function_exists( 'lunara_separate_review_from_editorial_archives' ) ) {
         }
 
         if ( $query->is_home() || $query->is_author() || $query->is_date() ) {
-            $query->set( 'post_type', 'post' );
+            // A byline or a date gathers whatever was published there. All of it is a Review or a
+            // Journal entry, so Posts alone gave an empty page and an empty feed.
+            $query->set( 'post_type', $query->is_home() ? 'post' : array( 'journal', 'review', 'post' ) );
 
             if ( function_exists( 'lunara_apply_editorial_archive_sort_args' ) ) {
                 $query_vars = array(
