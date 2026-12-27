@@ -944,7 +944,8 @@ function writeProject(work) {
 
 /** Builds the finger and starts it. `order` gives it one gesture and waits until the gesture is made. */
 async function startFinger(udid, work) {
-    const xcode = (action, ...extra) => [action, '-project', path.join(work, 'Finger.xcodeproj'), '-scheme', 'Finger', '-destination', `platform=iOS Simulator,id=${udid}`, '-derivedDataPath', path.join(work, 'built'), ...extra];
+    // The phone starts at the same time, and a busy Mac can need more than the usual 30 seconds until Xcode finds it.
+    const xcode = (action, ...extra) => [action, '-project', path.join(work, 'Finger.xcodeproj'), '-scheme', 'Finger', '-destination', `platform=iOS Simulator,id=${udid}`, '-destination-timeout', '240', '-derivedDataPath', path.join(work, 'built'), ...extra];
     writeProject(work);
     const built = spawnSync('xcodebuild', xcode('build-for-testing'), { encoding: 'utf8', maxBuffer: 1 << 28, timeout: 600000 });
     if (built.status !== 0) throw new Error('Xcode did not build the finger.\n' + `${built.stdout}\n${built.stderr}`.split('\n').filter(line => /error|failed/i.test(line)).slice(0, 30).join('\n'));
