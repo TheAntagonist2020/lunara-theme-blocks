@@ -211,6 +211,7 @@
         }
 
         build(soft) {
+            this.box.classList.add('is-built'); // At first, because it makes the room for the line at the side.
             this.wide = this.box.clientWidth;
             Object.assign(this, plan(this.chapters, this.wide));
             this.list = this.items.filter(item => item.film).map(item => item.film);
@@ -221,21 +222,25 @@
                 this.box.append(now, old);
                 window.setTimeout(() => old.remove(), 340);
             } else this.box.replaceChildren(now);
-            this.box.classList.add('is-built');
             this.box.style.height = this.tall + 'px';
             this.ribbon.paint();
             this.draw();
         }
 
-        /** The page has another width, as after a turn of the phone: the film in the middle of the screen stays there. */
+        /** The page has another width, as after a turn of the phone: the film in the middle of the screen stays there, and the still with the focus keeps it. */
         turn() {
             const { items, middle, tall, kept } = this, inside = middle > 0 && middle < tall;
+            const held = Array.from(this.tiles.keys()).find(n => this.tiles.get(n) === document.activeElement); // The order of the stills is the same at each width.
             const away = ({ film, y, h }) => film ? Math.abs(y + h / 2 - middle) - (film === kept ? 2 : 0) : Infinity; // Beside others in one row, the film of the last turn is the one.
             this.kept = inside ? items.reduce((best, item) => away(item) < away(best) ? item : best).film : null;
             this.later();
             this.build();
             const item = this.kept && this.items.find(({ film }) => film === this.kept);
             if (item) window.scrollTo({ top: window.scrollY + this.box.getBoundingClientRect().top + item.y + (item.h - window.innerHeight) / 2, behavior: 'instant' });
+            if (held === undefined) return;
+            this.draw();
+            const still = this.tiles.get(held);
+            if (still) still.focus({ preventScroll: true });
         }
 
         tile(item) {
@@ -276,13 +281,14 @@
 
         draw() {
             if (!this.sheet || !this.box.offsetParent) return;
+            const turns = this.box.clientWidth !== this.wide; // The wall is built again in a moment. Until then the browser can be at another place, so no still leaves.
             const top = -this.box.getBoundingClientRect().top, high = window.innerHeight, from = top - high * .8, to = top + high * 1.8, rushes = performance.now() < this.rush;
             let near = null, far = Infinity;
-            if (this.box.clientWidth === this.wide) this.middle = top + high / 2;
+            if (!turns) this.middle = top + high / 2;
             this.items.forEach((item, n) => {
                 let box = this.tiles.get(n);
                 if (item.y >= to || item.y + item.h <= from) {
-                    if (box) { box.remove(); this.tiles.delete(n); }
+                    if (box && !turns) { box.remove(); this.tiles.delete(n); }
                     return;
                 }
                 if (!box) {

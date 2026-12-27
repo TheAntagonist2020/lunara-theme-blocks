@@ -578,10 +578,13 @@ const parts = {
             await stands(page);
             const complete = await street(page);
             yes(complete > .4 && windows > complete - .1, `The city stands there at once after the way back ${where}: ${windows}, then ${complete}`);
+            const sheet = await page.locator('.lunara-frames-sheet').elementHandle();
             await page.goBack();
             await gone(page);
             same(at(page), '/author/dana/', `The next way back closes it ${where}`);
             yes(Math.abs(await page.evaluate(() => scrollY) - from) < 3, `The page is where the reader left it ${where}: ${await page.evaluate(() => scrollY)}, not ${from}`);
+            await rest(page);
+            yes(await sheet.evaluate(node => node.isConnected), `The wall below the film is the same one after it closes ${where}`);
             const again = page.locator('.lunara-frames-tile').nth(1);
             await again.focus();
             await page.keyboard.press('Enter');
@@ -607,7 +610,7 @@ const parts = {
         }
     },
 
-    /* The screen turns in the middle of the wall. The film there stays there, also when it covers the page at that time. */
+    /* The screen turns in the middle of the wall. The film there stays there, also when it covers the page at that time, and its still keeps the focus. */
     async turn() {
         const middle = page => page.evaluate(() => {
             const away = tile => { const { top, bottom } = tile.getBoundingClientRect(); return Math.abs((top + bottom - innerHeight) / 2); };
@@ -618,6 +621,7 @@ const parts = {
             await go(page, await page.evaluate(() => { const { top, height } = document.querySelector('.lunara-frames-wall').getBoundingClientRect(); return top + scrollY + height * .4; }));
             await rest(page);
             const url = await middle(page), film = page.locator(`.lunara-frames-tile[href="${url}"]`);
+            await film.evaluate(tile => tile.focus({ preventScroll: true }));
             if (covered) await film.click();
             for (const [when, size] of [['after a turn', { width: height, height: width }], ['after the turn back', { width, height }]]) {
                 await rest(page);
@@ -631,6 +635,7 @@ const parts = {
                     return !document.querySelector('.lunara-frames-view[open]') && Math.abs(paper.width / paper.clientWidth - paper.height / paper.clientHeight) < .02 && Math.abs(Math.max(...[...document.querySelectorAll('.lunara-frames-tile')].map(tile => tile.getBoundingClientRect().right)) - right) < 1;
                 });
                 yes(await film.evaluate(tile => { const { top, bottom } = tile.getBoundingClientRect(); return Math.abs((top + bottom - innerHeight) / 2) < 3; }), `The film stays in the middle ${when} ${where}`);
+                same(await page.evaluate(() => document.activeElement.getAttribute('href')), url, `The keys go on from the same still ${when} ${where}`);
             }
             await done();
         });
