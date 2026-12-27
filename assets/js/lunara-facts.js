@@ -101,7 +101,7 @@
             if (n < 0 || !plainTap(event)) return;
             event.preventDefault();
             scene.go(n);
-            window.scrollTo({ top: 0, behavior: F.quiet.matches ? 'instant' : 'smooth' });
+            F.top();
             const next = foot.querySelector('[rel=next]');
             if (event.detail === 0 && next) next.focus({ preventScroll: true }); // From the keyboard
         }));

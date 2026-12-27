@@ -87,6 +87,14 @@
         let id = 0;
         context.observe(new ResizeObserver(() => { window.cancelAnimationFrame(id); id = window.requestAnimationFrame(act); })).observe(part);
     };
+    /** To the top of the page, from far away at once. On the way only the reader can stop it: new words change the height of the page, and that must not. */
+    F.top = () => {
+        const soft = !quiet.matches && window.scrollY < window.innerHeight * 4;
+        window.scrollTo({ top: 0, behavior: soft ? 'smooth' : 'instant' });
+        if (!soft) return;
+        const own = new AbortController(), late = window.setTimeout(() => { own.abort(); window.scrollTo({ top: 0, behavior: 'instant' }); }, 1200);
+        ['touchstart', 'wheel', 'keydown'].forEach(kind => window.addEventListener(kind, () => { own.abort(); window.clearTimeout(late); }, { passive: true, signal: own.signal }));
+    };
 
     /* ---- Pictures ---- */
 

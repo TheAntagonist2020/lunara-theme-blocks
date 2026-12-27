@@ -614,8 +614,8 @@ const parts = {
                 const card = page.locator(`[data-fact="${fact.id}"]`).last();
                 if (n % 3 || !await card.count()) continue;
                 await press(page, card, width < 900);
-                await until(page, () => scrollY < 2);
                 await is(n, `the picture of ${fact.id}`);
+                await until(page, () => scrollY < 2).catch(async () => faults.push(`${where}: after a tap on the picture of ${fact.id} the page stands at ${await page.evaluate(() => `${scrollY} of ${document.documentElement.scrollHeight}`)}`));
             }
             await page.reload();
             await ready(page);
