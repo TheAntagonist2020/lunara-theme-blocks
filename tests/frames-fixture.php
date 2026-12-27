@@ -32,8 +32,10 @@ const FRAMES_DIRECTORS = array( 'Ada Coal' => 6, 'Ben Holm, Cora Holm' => 3, 'Ir
 
 /** @return array<int,array<string,mixed>> The reviews, by number. */
 function frames_reviews(): array {
-	$tour = ( require dirname( __DIR__ ) . '/inc/frames-chosen.php' )['tours']['score'];
-	$by   = array();
+	$chosen = require dirname( __DIR__ ) . '/inc/frames-chosen.php';
+	$tour   = $chosen['tours']['score'];
+	$points = $chosen['points'];
+	$by     = array();
 	foreach ( FRAMES_DIRECTORS as $name => $films ) {
 		array_push( $by, ...array_fill( 0, $films, $name ) );
 	}
@@ -54,8 +56,10 @@ function frames_reviews(): array {
 	$posts[109]['meta']['_lunara_score']          = '';
 	$posts[110]['meta']['_lunara_year']           = '';
 	$posts[112]['meta']['_lunara_imdb_title_id']  = $posts[111]['meta']['_lunara_imdb_title_id'];
-	foreach ( array( 121 => 'gDkePcszTeHCiYzaWdv59zkCk4H', 124 => 'tYuC9kUwqhpDQ3pv1kLMqyMF1Jw', 127 => '8j6GP3wOkUDIC7DZDsAyaDsr1el', 130 => '1CIaRYKf3zg2Xyce1CSfCMg2Vfw' ) as $id => $file ) {
-		$posts[ $id ]['still']['src'] = "https://image.tmdb.org/t/p/w1280/{$file}.jpg"; // Real stills: their main point is far to the left, to the right, up and down (inc/frames-chosen.php).
+	foreach ( array( 121 => array( 0, 1 ), 124 => array( 0, -1 ), 127 => array( 1, 1 ), 130 => array( 1, -1 ) ) as $id => list( $axis, $way ) ) { // Real stills: the one with its main point farthest to the left, to the right, up and down.
+		uasort( $points, static fn( $one, $two ) => $way * ( $one[ $axis ] <=> $two[ $axis ] ) );
+		$posts[ $id ]['still']['src'] = 'https://image.tmdb.org/t/p/w1280/' . array_key_first( $points ) . '.jpg';
+		array_shift( $points );
 	}
 	$posts[113]['title']                          = 'The &#8220;Long&#8221; Corridor &#038; Co &#8211; A <b>Loud</b> Line';
 	$posts[113]['text']                           = '<p>' . str_repeat( 'A first line that goes on and on. ', 9 ) . '</p>';
@@ -93,6 +97,8 @@ $GLOBALS['site'] = array(
 		302 => array( 'type' => 'journal', 'title' => 'Nobody Came', 'text' => '', 'art' => '' ),
 	),
 	'uploads'  => array( 501 => array( 'own-fact.jpg', 1800, 1000 ), 502 => array( 'own-tall.jpg', 800, 1200 ) ),
+	'scenes'   => array(), // Number => the still that somebody chose for the film.
+	'banners'  => array(), // Review => the upload at its top.
 	'ledger'   => array( // Number, film, nominations, wins, first ceremony, its still.
 		array( 'tt9900001', 'Harbor of Kings', 11, 7, 32, 'https://image.tmdb.org/t/p/w1280/kings.jpg' ),
 		array( 'tt9900002', 'A Bell for &quot;Rosa&quot;', 5, 0, 60, 'https://image.tmdb.org/t/p/w1280/rosa.jpg' ),
@@ -101,6 +107,7 @@ $GLOBALS['site'] = array(
 	),
 	'years'    => array_unique( FRAMES_YEARS ),
 	'options'  => array( 'gmt_offset' => '-6' ),
+	'version'  => '5.20.0',
 	'stored'   => 0,
 	'busy'     => array(),
 	'planned'  => array(),
@@ -156,6 +163,10 @@ final class AAT_Film_Stills {
 		}
 		return array();
 	}
+	public static function chosen( $id ) { return isset( $GLOBALS['site']['scenes'][ $id ] ) ? array( 'url' => 'https://image.tmdb.org/t/p/original' . $GLOBALS['site']['scenes'][ $id ], 'width' => 3840, 'height' => 2160 ) : array(); }
+}
+final class Lunara_Review_Image_Studio {
+	public static function resolve_slot( $id, $slot ) { return array( 'attachment_id' => $GLOBALS['site']['banners'][ $id ] ?? 0 ); }
 }
 $GLOBALS['wpdb'] = new class() {
 	public $prefix = 'wp_';
@@ -191,6 +202,7 @@ function wp_next_scheduled( $event ) { return $GLOBALS['site']['planned'][ $even
 function wp_schedule_single_event( $time, $event ) { $GLOBALS['site']['planned'][ $event ] = $time; }
 function wp_clear_scheduled_hook( $event ) { unset( $GLOBALS['site']['planned'][ $event ] ); }
 function wp_get_upload_dir() { return array( 'basedir' => $GLOBALS['site']['folder'], 'baseurl' => 'https://example.test/wp-content/uploads', 'error' => false ); }
+function wp_get_theme() { return new class() { public function get( $what ) { return $GLOBALS['site']['version']; } }; }
 function wp_mkdir_p( $folder ) { return is_dir( $folder ) || mkdir( $folder, 0777, true ); }
 function wp_delete_file( $file ) { unlink( $file ); }
 function wp_get_attachment_url( $id ) { return isset( $GLOBALS['site']['uploads'][ $id ] ) ? home_url( '/wp-content/uploads/' . $GLOBALS['site']['uploads'][ $id ][0] ) : false; }

@@ -116,11 +116,20 @@ same( array_intersect_key( $row, array_flip( array( 'id', 'who', 'film', 'take',
 same( array( $list[107]['by'], $list[109]['score'], $list[110]['year'], $list[113]['film'], $list[113]['take'], $list[113]['line'], $list[114]['who'] ), array( 'Ben Holm and Cora Holm', 0, 0, 'The “Long” Corridor & Co', 'A Loud Line', '', 2 ), 'Two directors have an "and" between them, what a review does not say is empty, signs of HTML are words, and a long first paragraph stays in the review' );
 $chosen = lunara_frames_chosen();
 $first  = $chosen['tours']['score'][0];
-$real   = array_values( array_filter( range( 101, 106 ), static fn( $id ) => isset( $chosen['stills'][ $list[ $id ]['tt'] ] ) ) );
-yes( $real && $chosen['stills'][ $list[ $real[0] ]['tt'] ] === $list[ $real[0] ]['still'], 'A still that somebody chose for the wall goes before the one of the review' );
-$point = $chosen['points'][ pathinfo( $list[ $real[0] ]['still'], PATHINFO_FILENAME ) ] ?? array( .5, .3 );
-same( array( $list[ $real[0] ]['x'], $list[ $real[0] ]['y'] ), array_map( static fn( $part ) => round( $part, 2 ), $point ), 'With the point that has to stay in view' );
-same( array( $list[120]['still'], $list[120]['x'], $list[120]['y'] ), array( '/still-120.jpg', .5, .3 ), 'Another one is the still of the review, seen a little above its middle' );
+foreach ( array( 121, 124, 127, 130 ) as $id ) {
+	$point = $chosen['points'][ pathinfo( $list[ $id ]['still'], PATHINFO_FILENAME ) ];
+	same( array( $list[ $id ]['x'], $list[ $id ]['y'] ), array_map( static fn( $part ) => round( $part, 2 ), $point ), "The point of still {$id} that has to stay in view" );
+}
+same( array( $list[120]['still'], $list[120]['x'], $list[120]['y'] ), array( '/still-120.jpg', .5, .3 ), 'Another one is seen a little above its middle' );
+$shown = static fn( $id ) => basename( lunara_frames_scene( $id, $list[120]['tt'] )['src'] );
+$GLOBALS['site']['scenes'][ $list[120]['tt'] ] = '/scene.jpg';
+same( $shown( 120 ), 'scene.jpg', 'The scene that was chosen for a film goes before an address in its review' );
+$GLOBALS['site']['banners'][120] = 501;
+same( $shown( 120 ), 'still-120.jpg', 'What the review holds as an upload stays' );
+foreach ( $chosen['second'] as $id => $still ) {
+	same( array( $shown( $id ), isset( $chosen['points'][ basename( $still, '.jpg' ) ] ) ), array( basename( $still ), true ), "Review {$id} is the second one of its film, and has another scene with a main point" );
+}
+$GLOBALS['site']['scenes'] = $GLOBALS['site']['banners'] = array();
 yes( false !== strpos( $list[108]['still'], 'example.test/wp-content/uploads/wide-108.jpg' ) && false !== strpos( $list[108]['still'], '{width}' ), 'An upload has its address, open for any width' );
 same( array( $list[107]['still'], $list[107]['cell'], $list[107]['k'] ), array( '', -1, '0f1d2e' ), 'A review without a still has no window, and the navy of the site' );
 
@@ -179,7 +188,7 @@ $again = static function ( array $changes ) use ( $fresh ): array {
 	$GLOBALS['site']            = array_merge( $GLOBALS['site'], $changes );
 	return frames_build();
 };
-same( array_keys( $again( array( 'seconds' => 0 ) ) ), array( 'format', 'time' ), 'When the time is over, a page keeps what it had' );
+same( array_keys( $again( array( 'seconds' => 0 ) ) ), array( 'format', 'time', 'versions' ), 'When the time is over, a page keeps what it had' );
 yes( planned() > 0 && planned() <= 60, 'And the build goes on a minute later' );
 $GLOBALS['site']['seconds'] = 60;
 same( array_diff_key( frames_build(), array( 'time' => 0 ) ), array_diff_key( $state, array( 'time' => 0 ) ), 'It ends with the same files' );
@@ -208,6 +217,9 @@ $meta = static fn( $key, $id = 101 ) => $plans( static fn() => lunara_frames_on_
 same( array_map( $meta, array( '_lunara_score', '_lunara_tmdb_backdrop_url', '_thumbnail_id', '_lunara_fact_image_id', '_edit_lock', '_lunara_word_count' ) ), array( 60, 60, 60, 60, false, false ), 'So does a field that the files hold' );
 same( $meta( '_lunara_score', 301 ), false, 'Of a review or a fact only' );
 same( $plans( 'lunara_frames_ensure' ), false, 'A build of today is enough' );
+$GLOBALS['site']['version'] = '5.21.0';
+same( $plans( 'lunara_frames_ensure' ), 0, 'A new version can bring other stills' );
+$GLOBALS['site']['version'] = '5.20.0';
 $GLOBALS['site']['options'][ LUNARA_FRAMES_OPTION ]['time'] = time() - DAY_IN_SECONDS - 5;
 same( $plans( 'lunara_frames_ensure' ), 0, 'A day later there is another one' );
 $GLOBALS['site']['options'][ LUNARA_FRAMES_OPTION ] = array( 'format' => 0 ) + $state;

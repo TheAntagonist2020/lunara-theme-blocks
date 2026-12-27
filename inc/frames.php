@@ -128,11 +128,30 @@ function lunara_frames_still( $art ) {
 	return '' !== $still ? array( 'still' => $still, 'x' => round( $point[0], 2 ), 'y' => round( $point[1], 2 ) ) : array();
 }
 
-/** @return array{stills:array<string,string>,points:array<string,float[]>,tours:array<string,string[]>} inc/frames-chosen.php */
+/** @return array{second:array<int,string>,points:array<string,float[]>,tours:array<string,string[]>} inc/frames-chosen.php */
 function lunara_frames_chosen() {
 	static $chosen = null;
 	$chosen = $chosen ?? require __DIR__ . '/frames-chosen.php';
 	return $chosen;
+}
+
+/**
+ * The still of a review: what the review shows at its top. An address that somebody typed there years ago is
+ * often the art of the poster, so the scene that was chosen by eye for the film (data/film-stills.php of the
+ * Oscars Ledger) goes before it.
+ *
+ * @param int    $post_id Review.
+ * @param string $film    IMDb number.
+ * @return array<string,mixed> lunara_calls_art(), or empty.
+ */
+function lunara_frames_scene( $post_id, $film ) {
+	$second = lunara_frames_chosen()['second'][ $post_id ] ?? '';
+	if ( '' !== $second ) {
+		return lunara_calls_art( $second );
+	}
+	$own   = is_callable( array( 'Lunara_Review_Image_Studio', 'resolve_slot' ) ) ? Lunara_Review_Image_Studio::resolve_slot( $post_id, 'hero_banner' ) : array();
+	$scene = empty( $own['attachment_id'] ) && is_callable( array( 'AAT_Film_Stills', 'chosen' ) ) ? AAT_Film_Stills::chosen( $film ) : array();
+	return $scene ? lunara_calls_art( $scene['url'], $scene['width'], $scene['height'] ) : lunara_headline_still( $post_id );
 }
 
 /**
@@ -190,13 +209,19 @@ add_action( 'added_post_meta', 'lunara_frames_on_meta', 10, 3 );
 add_action( 'updated_post_meta', 'lunara_frames_on_meta', 10, 3 );
 add_action( 'deleted_post_meta', 'lunara_frames_on_meta', 10, 3 );
 
-/** The first build, and one each day, because the still of a film can also change without its review. */
+/** The first build, one after each release, and one each day, because the still of a film can also change without its review. */
 function lunara_frames_ensure() {
-	if ( ( lunara_frames_state()['time'] ?? 0 ) < time() - DAY_IN_SECONDS ) {
+	$state = lunara_frames_state();
+	if ( ( $state['time'] ?? 0 ) < time() - DAY_IN_SECONDS || ( $state['versions'] ?? '' ) !== lunara_frames_versions() ) {
 		lunara_frames_schedule( 0 );
 	}
 }
 add_action( 'init', 'lunara_frames_ensure', 110 );
+
+/** @return string The versions of everything that chooses a still, a point or a color. */
+function lunara_frames_versions() {
+	return implode( ' ', array( wp_get_theme()->get( 'Version' ), defined( 'AAT_VERSION' ) ? AAT_VERSION : '', defined( 'LUNARA_CORE_VERSION' ) ? LUNARA_CORE_VERSION : '' ) );
+}
 
 /* ------------------------------------------------------------- What goes into the files ---- */
 
@@ -212,8 +237,7 @@ function lunara_frames_films() {
  * @return array<string,mixed>
  */
 function lunara_frames_film_row( $row ) {
-	$chosen = lunara_frames_chosen()['stills'][ $row['key'] ] ?? '';
-	$first  = lunara_connect_films_paragraphs( get_post( $row['id'] ) )[0] ?? '';
+	$first = lunara_connect_films_paragraphs( get_post( $row['id'] ) )[0] ?? '';
 	return array(
 		'id'    => $row['id'],
 		'tt'    => $row['key'],
@@ -225,7 +249,7 @@ function lunara_frames_film_row( $row ) {
 		'score' => $row['score'],
 		'url'   => $row['url'],
 		'line'  => mb_strlen( $first ) < 260 ? $first : '', // The first paragraph where it is one or two sentences.
-	) + lunara_frames_still( '' !== $chosen ? lunara_calls_art( $chosen ) : lunara_headline_still( $row['id'] ) ) + array( 'still' => '', 'x' => .5, 'y' => .3 );
+	) + lunara_frames_still( lunara_frames_scene( $row['id'], $row['key'] ) ) + array( 'still' => '', 'x' => .5, 'y' => .3 );
 }
 
 /** @return array<string,array<string,mixed>> The films of the ledger with an Oscar, or with 4 nominations or more, that have a still and no review. */
@@ -279,7 +303,7 @@ function lunara_frames_build() {
 	list( $folder ) = lunara_frames_folder();
 	$missing        = 0;
 	$late           = false;
-	$files          = array( 'time' => time() );
+	$files          = array( 'time' => time(), 'versions' => lunara_frames_versions() );
 	if ( '' !== $folder && wp_mkdir_p( $folder . '/thumbs' ) ) {
 		$known = lunara_frames_known( $folder );
 		$used  = array();
