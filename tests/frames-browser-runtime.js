@@ -224,16 +224,17 @@ const parts = {
                 // A window in the lowest row of each tower, beside the middle, and in the order of the colors some windows of that row.
                 const spots = (signs.length ? signs.map(([name, , x]) => [name, x + 5]) : [.11, .31, .52, .71, .9].map(x => ['', width * x])).map(([name, x]) => [name, x, paper.y + paper.height - (touch ? 3 : 6)]);
                 await go(page, 0);
-                const drawn = await pixels(page, (read, all) => all.map(([, x, y]) => y < innerHeight ? [0, 4, 8, 12].map(up => read(x, y - up)) : null), spots), before = (await lit(page))[0], found = new Set();
+                const draw = () => pixels(page, (read, all) => all.map(([, x, y]) => y < innerHeight ? [0, 4, 8, 12].map(up => read(x, y - up)) : []), spots), drawn = [await draw()], before = (await lit(page))[0], found = new Set();
                 for (const [n, [name, x, y]] of spots.entries()) {
                     if (y > height) continue;
                     await (touch ? page.touchscreen.tap(x, y) : page.mouse.move(x, y));
                     const [now, url] = await lit(page), one = film('url', url);
                     if (await page.locator('.lunara-frames-view[open]').count()) { await page.keyboard.press('Escape'); continue; } // The light was there already: a tap opens it.
                     found.add(now);
+                    if (drawn.length < 2) { await rest(page); drawn.push(await draw()); } // The window with the light is larger and covers its neighbors. Now it is another one.
                     if (name && x > 24 && x < width - 24) yes(towers.find(([sign]) => sign === name)[1].some(other => other.url === url), `${where}: ${now} does not belong to ${name}`);
                     const must = hue(paint(one)), near = color => Math.min(Math.abs(hue(color) - must), 360 - Math.abs(hue(color) - must)) < 14;
-                    if (now !== before && must >= 0 && one.id !== 119) yes(drawn[n].some(near), `${where}, by ${kind}: the window of ${now} has the colors ${drawn[n].join(' ')}, not ${paint(one)}`); // Black bars belong to 119.
+                    if (now !== before && must >= 0 && one.id !== 119) yes(drawn.some(all => all[n].some(near)), `${where}, by ${kind}: the window of ${now} has the colors ${drawn.map(all => all[n].join(' '))}, not ${paint(one)}`); // Black bars belong to 119.
                 }
                 yes(found.size > (kind === 'director' ? 0 : 3) || height < 500, `${where}, by ${kind}: the windows are ${[...found]}`);
             }

@@ -197,10 +197,11 @@
             pen.clearRect(0, 0, wide, high);
             pen.imageSmoothingQuality = 'high';
             let moves = false;
+            const step = F.quiet.matches ? 1 : .14;
             tiles.forEach((tile, n) => {
                 const on = this.film && this.film.n === n ? 1 : 0;
                 if (tile.up !== on) {
-                    tile.up += clamp(on - tile.up, -.14, .14);
+                    tile.up += clamp(on - tile.up, -step, step);
                     if (Math.abs(tile.up - on) < .01) tile.up = on; else moves = true;
                 }
                 if (tile.w < 1 || tile.y > high || tile.up) return;
