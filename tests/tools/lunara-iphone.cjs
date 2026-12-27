@@ -596,27 +596,6 @@ async function explorer(phone) {
     await phone.picture('one-film');
     const left = await phone.run('return Math.round(innerWidth - Math.max(...Array.from(document.querySelectorAll("[data-wall-pieces] > li"), piece => piece.getBoundingClientRect().right)))');
     if (left > 0) phone.fault(`the wall of one film ends ${left}px before the edge of the screen`);
-
-    // Temporary: a finger slides on 8 walls that have just come, with a photo before every second one.
-    await phone.run('setTimeout(() => { location.href = "/oscars/explore/"; }, 50)');
-    await wait(1500);
-    await phone.until('a new Explorer', 'const play = document.querySelector("[data-wall-play]"); return document.readyState === "complete" && !location.search.includes("entity") && play && play.innerText.trim() === "Pause"');
-    const lab = [];
-    for (let n = 0; n < 8; n++) {
-        const { title, word } = await phone.run(now);
-        if (word !== 'Pause') await phone.tap('[data-wall-play]');
-        const found = await says('another wall', 'now.word === "Pause" && now.title !== arguments[0]', title);
-        if (n % 2) await phone.picture('lab-' + n);
-        await phone.run(`const from = performance.now(), saw = window.fingerSaw = []; let last = from;
-            ['touchstart', 'touchmove', 'touchend', 'touchcancel', 'pointercancel', 'contextmenu', 'dragstart', 'click', 'scroll'].forEach(name => addEventListener(name, () => { if (!saw.length || saw[saw.length - 1][0] !== name) saw.push([name, Math.round(performance.now() - from)]); }, { capture: true, passive: true }));
-            requestAnimationFrame(function tick(time) { if (time - last > 120) saw.push(['no frame for ' + Math.round(time - last), Math.round(time - from)]); last = time; if (time - from < 4000) requestAnimationFrame(tick); });`);
-        const before = await phone.run(now);
-        await phone.slide({ x: 330, y: before.wall.y }, { x: 90, y: before.wall.y + 6 }, 0);
-        await wait(1300);
-        const after = await phone.run(now);
-        lab.push(`${found.title}: ${after.along - before.along} ${JSON.stringify(await phone.run('return window.fingerSaw'))}`);
-    }
-    phone.say('8 walls: ' + lab.join(' | '));
 }
 
 /**
