@@ -288,6 +288,14 @@ $asks = static function ( ...$page ) {
 };
 same( array( $asks( 'year', 2025 ), $asks( 'facts' ), $asks( 'kind', 'Firsts' ) ), array_fill( 0, 3, array( 'nopaging' => true ) ), 'All films of a year and all facts stand on one page' );
 same( array( $asks( 'author', 1 ), $asks( 'category', 'A' ), $asks( 'year', 2025, array( 'admin' => true ) ), $asks( 'year', 2025, array( 'query' => array( 'feed' => true ) ) ), $asks( 'year', 2025, array( 'query' => array( 'main' => false ) ) ) ), array_fill( 0, 5, array() ), 'Other lists keep their pages' );
+$order = static function ( $by, ...$page ) {
+	frames_visit( ...$page );
+	$query      = new WP_Query();
+	$query->set = array( 'orderby' => $by, 'order' => 'DESC' );
+	do_action( 'pre_get_posts', $query );
+	return $query->set['orderby'];
+};
+same( array( $order( 'date', 'author', 1 ), $order( 'modified', 'category', 'A' ), $order( 'date', 'tag', 'A' ), $order( 'title', 'date', 'May' ), $order( 'date', 'home' ) ), array( array( 'date' => 'DESC', 'ID' => 'DESC' ), array( 'modified' => 'DESC', 'ID' => 'DESC' ), array( 'date' => 'DESC', 'ID' => 'DESC' ), 'title', 'date' ), 'Reviews with the same second in their date have one order, so that none stands on 2 pages of a list' );
 $sent = static function ( ...$page ) {
 	frames_visit( ...$page );
 	lunara_frames_one_page();

@@ -481,10 +481,19 @@ function lunara_frames_template( $template ) {
 }
 add_filter( 'template_include', 'lunara_frames_template', 20 );
 
-/** All films of a year, and all facts, stand on one page. */
+/**
+ * All films of a year, and all facts, stand on one page. In the longer lists many reviews have the same second in
+ * their date, and only their ID gives them an order that stays from page to page.
+ *
+ * @param WP_Query $query Query of the page.
+ */
 function lunara_frames_query( $query ) {
 	if ( is_admin() || ! $query->is_main_query() || $query->is_feed() ) {
 		return;
+	}
+	$by = $query->get( 'orderby' );
+	if ( in_array( $by, array( 'date', 'modified' ), true ) && ( $query->is_author() || $query->is_category() || $query->is_tag() || $query->is_date() ) ) {
+		$query->set( 'orderby', array_fill_keys( array( $by, 'ID' ), $query->get( 'order' ) ) );
 	}
 	if ( $query->is_tax( LUNARA_FRAMES_YEAR ) ? lunara_frames_ready() : ( ( $query->is_post_type_archive( LUNARA_FACTS_TYPE ) || $query->is_tax( LUNARA_FACTS_KIND ) ) && '' !== lunara_frames_file( 'facts' ) ) ) {
 		$query->set( 'nopaging', true );

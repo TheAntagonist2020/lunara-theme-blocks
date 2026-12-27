@@ -151,6 +151,11 @@ class WP_Query {
 	public function is_feed() { return $GLOBALS['site']['page']['query']['feed'] ?? false; }
 	public function is_tax( $taxonomy ) { return is_tax( $taxonomy ); }
 	public function is_post_type_archive( $type ) { return is_post_type_archive( $type ); }
+	public function is_author() { return is_author(); }
+	public function is_category() { return is_category(); }
+	public function is_tag() { return is_tag(); }
+	public function is_date() { return is_date(); }
+	public function get( $key ) { return $this->set[ $key ] ?? ''; }
 	public function set( $key, $value ) { $this->set[ $key ] = $value; }
 }
 /** The Oscars plugin knows a large still for some films. */
