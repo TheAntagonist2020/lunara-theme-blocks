@@ -150,6 +150,14 @@ const look = () => {
         const image = picture.querySelector('img'), at = box(picture);
         if (image && !image.naturalWidth) found.push('its picture did not come');
         if (live && getComputedStyle(picture).visibility !== 'visible') found.push('its picture is hidden');
+        // The subject of 2 stills stands near one side. A narrow place cuts the sides of a still away, and the subject must stay.
+        const subject = image && { low: .16, echo: .84 }[(image.currentSrc.match(/(\w+)-wide/) || [])[1]];
+        if (subject) {
+            const shown = box(image), all = image.naturalWidth * Math.max(shown.width / image.naturalWidth, shown.height / image.naturalHeight);
+            const from = Math.max(...getComputedStyle(image).objectPosition.match(/[\d.]+(?=%)/g).slice(0, -1).map(Number)) / 100;
+            const place = (shown.left + (shown.width - all) * from + subject * all - at.left) / at.width;
+            if (place < .1 || place > .92) found.push(`the subject of its picture stands at ${Math.round(place * 100)}% of its place`);
+        }
         // On a phone the picture stands above the words. On a wide screen the words lie on its left side, or stand beside it.
         const free = wide < 760 ? box(words).top - at.top : live ? wide - Math.max(...texts.flatMap(node => lines(node).map(one => one.right))) : box(words).left - at.left;
         if (free < (wide < 760 ? 110 : wide * .42)) found.push(`only ${Math.round(free)}px of its picture is free`);

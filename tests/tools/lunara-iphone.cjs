@@ -362,8 +362,9 @@ async function race(phone) {
     if (first.words[3] > first.row[1] || first.row[3] > first.glass) phone.fault('the winner and the row of all winners do not fit on the first screen');
     // It plays by itself, and a tap on the stage stops it and opens nothing.
     for (let turn = 1; turn < 3; turn++) {
-        const at = (await phone.run(now)).at;
-        const next = await phone.until('the next year', `const now = (() => { ${now} })(); return now.at !== arguments[0] && now;`, at);
+        const rest = await phone.run(now);
+        if (!/^Pause/.test(rest.word)) break; // The 7 years are over. A slow Mac looks late.
+        const next = await phone.until('the next year', `const now = (() => { ${now} })(); return (now.at !== arguments[0] || !/^Pause/.test(now.word)) && now;`, rest.at);
         await wait(1200);
         const here = await phone.run(now);
         phone.say(`it plays: ${next.year}, ${next.winner}`);

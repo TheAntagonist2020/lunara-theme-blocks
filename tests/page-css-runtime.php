@@ -145,10 +145,6 @@ foreach ( array(
 	'a film'                         => array( 'films', array( 'template' => 'single-movie.php', 'kind' => 'movie', 'text' => $plain ) ),
 	'the portal'                     => array( 'oscars', array( 'template' => 'page-oscars.php', 'bucket' => 'portal', 'text' => 'Words [academy_awards] <!-- wp:academy-awards/hub {"a":1} /-->' ) ),
 	'an index of the Ledger'         => array( 'ledger', array( 'template' => $plugin . 'hub-page.php', 'query' => array( 'aat_hub' => 'ceremonies' ), 'hub' => $plain . '<!-- wp:aat/ceremonies {"columns":3} /-->' ) ),
-	'the list of ceremonies'         => array( 'ledger', array( 'template' => $plugin . 'ceremonies-page.php', 'query' => array( 'aat_hub' => 'ceremonies' ) ) ),
-	'the about page of the Ledger'   => array( 'ledger', array( 'template' => $plugin . 'about-page.php', 'query' => array( 'aat_hub' => 'about' ) ) ),
-	'one race of the Ledger'         => array( 'ledger', array( 'template' => $plugin . 'category-page.php', 'query' => array( 'aat_hub' => 'category' ) ) ),
-	'all races of the Ledger'        => array( 'ledger', array( 'template' => $plugin . 'races-page.php', 'query' => array( 'aat_hub' => 'categories' ) ) ),
 ) as $label => list( $type, $case ) ) {
 	$files = page_css_files( $case );
 	page_css_assert( $own( $type ) === $files, "{$label} loads the files of its type, each one time (got " . implode( ' ', $files ) . ').' );

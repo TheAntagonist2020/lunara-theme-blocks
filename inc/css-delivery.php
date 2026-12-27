@@ -32,11 +32,7 @@ function lunara_css_page_types() {
 		'oscars'  => array( 'page-oscars.php' ),
 		'films'   => array( 'single-movie.php', 'archive-movie.php', 'single-person.php', 'archive-person.php', 'single-lunara_oscar_pick.php', 'archive-lunara_oscar_pick.php', 'taxonomy-oscar_pick_category.php' ),
 		'pages'   => array( 'page.php', 'page-about.php', 'page-editorial-policy.php', 'search.php', '404.php', 'taxonomy-lunara_director.php' ),
-		'ledger'  => array(
-			'templates/entity-page.php', 'templates/hub-page.php', 'templates/ceremony-page.php', 'templates/live-page.php', 'templates/explorer-page.php',
-			// From Oscars Ledger 2.18.0 (the list of ceremonies, the about page) and 2.19.0 (one race, all races).
-			'templates/ceremonies-page.php', 'templates/about-page.php', 'templates/category-page.php', 'templates/races-page.php',
-		),
+		'ledger'  => array( 'templates/entity-page.php', 'templates/hub-page.php', 'templates/ceremony-page.php', 'templates/live-page.php', 'templates/explorer-page.php' ),
 	);
 }
 
