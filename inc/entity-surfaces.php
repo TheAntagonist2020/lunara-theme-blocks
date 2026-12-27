@@ -432,7 +432,7 @@ function lunara_entity_still( $post_id ) {
 }
 
 /**
- * 5.20.0: the scene that somebody chose by eye for a film (data/film-stills.php of the Oscars Ledger 2.18.0).
+ * 5.20.0: the scene that somebody chose by eye for a film (data/film-stills.php of the Oscars Ledger 2.21.0).
  *
  * @param string $id IMDb ID of a film.
  * @return array<string,mixed> As lunara_calls_art(). Empty when nobody chose one.
