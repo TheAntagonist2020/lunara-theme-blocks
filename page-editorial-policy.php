@@ -19,7 +19,7 @@ get_header();
 the_post();
 
 if ( lunara_page_canvas_is_active( get_the_ID() ) ) {
-	echo lunara_render_page_canvas( get_the_ID(), 'lunara-policy-page' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- rendered blocks.
+	echo lunara_render_page_canvas( get_the_ID(), 'lunara-policy-page lunara-scenes-page' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- rendered blocks.
 	get_footer();
 	return;
 }
@@ -29,16 +29,18 @@ $policy_content = trim( (string) apply_filters( 'the_content', get_the_content()
 // phpcs:disable WordPress.Security.EscapeOutput.OutputNotEscaped -- the sections escape every value (inc/page-sections.php).
 ?>
 
-<div class="lunara-policy-page">
-	<?php echo lunara_section_policy_header(); ?>
-
-	<?php if ( '' !== $policy_content ) : ?>
-		<section class="lunara-policy-section lunara-policy-prose" aria-label="<?php esc_attr_e( 'Editorial statement', 'lunara-film' ); ?>">
-			<?php echo $policy_content; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- editor content through the_content filters. ?>
-		</section>
-	<?php endif; ?>
-
+<div class="lunara-policy-page lunara-scenes-page">
 	<?php
+	echo lunara_section_policy_header();
+	if ( '' !== $policy_content ) {
+		echo lunara_render_scene_words(
+			$policy_content,
+			array(
+				'class' => 'is-prose is-rules',
+				'label' => __( 'Editorial statement', 'lunara-film' ),
+			)
+		);
+	}
 	echo lunara_section_policy_scoring();
 	echo lunara_section_policy_standards();
 	?>

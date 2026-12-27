@@ -2,14 +2,15 @@
 /**
  * Scenes: the words of a page beside one large film still, and the still changes with the words.
  *
- * About, Contact and the scoring policy are written like this. Nobody has to place a picture: a film title in italics
- * brings its own scene, and so do words that an editor marked with a film. The words stay as they were written. A
- * paragraph that names 3 films only gets 3 lines, one for each scene.
+ * About, the editorial policy and Contact are written like this. An editor marks the first words that a film belongs to
+ * (the button "Film scene", inc/page-scenes-editor.php), and its still stays until the next mark. The words stay as they
+ * were written. Only a paragraph that names 3 films has 3 lines, one for each scene.
  *
  * Everything is in the page: the words, the links and the stills. The script (assets/js/lunara-scenes.js) only says which
  * words the reader looks at. Without it the first still stays, and all words are bright.
  *
- * A picture is a `$film`: lunara_calls_art(), and `film` (its title), `year`, and `url` when this site has a page about it.
+ * This file only draws. inc/page-scenes-films.php knows the films. A `$film` is lunara_calls_art(), and `film`
+ * (its title), `year`, and `url` when this site has a page about it.
  *
  * @package Lunara_Film
  */
@@ -18,7 +19,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-/** The class of the words that an editor marked. `data-scene` says which film. */
+/** The class of the words that an editor marked. Their `data-scene` is a text for lunara_scene(). */
 const LUNARA_SCENES_MARK = 'lunara-scene';
 
 /* ------------------------------------------------------------- The words ---- */
@@ -26,60 +27,55 @@ const LUNARA_SCENES_MARK = 'lunara-scene';
 /**
  * Split the words of a page where a new scene starts.
  *
- * Words that somebody marked start their scene exactly there. A film title in italics starts it with its part of the
- * sentence ("Tim Burton's Planet of the Apes"), and the first title of a paragraph with the paragraph. All that has no
- * film of its own stays with the scene before it.
- *
- * @param string                 $html   The words, as the page prints them.
- * @param array<string,string[]> $titles Film titles in small letters => the scenes they bring, one key each.
- * @param string                 $first  The scene of the first words, when they have none.
- * @return array{html:string,scenes:string[]} The same words, each part with the number of its scene, and the scenes in their order.
+ * @param string   $html The words, as the page prints them.
+ * @param callable $read A `data-scene` => its scene, or an empty array when it has no picture. Then no scene starts there.
+ * @return array{html:string,scenes:array<int,array<string,mixed>>} The same words, each part with the number of its scene. Words before the first mark have the first scene.
  */
-function lunara_scenes_split( $html, $titles, $first = '' ) {
+function lunara_scenes_split( $html, $read ) {
 	$page   = new DOMDocument();
 	$before = libxml_use_internal_errors( true );
 	$page->loadHTML( '<?xml encoding="UTF-8"><body>' . $html . '</body>', LIBXML_NOERROR | LIBXML_NOWARNING );
 	libxml_clear_errors();
 	libxml_use_internal_errors( $before );
 
-	$body   = $page->getElementsByTagName( 'body' )->item( 0 );
-	$scenes = '' !== $first ? array( $first ) : array();
+	$scenes = array();
+	$now    = '';
 	$out    = '';
-	foreach ( $body ? iterator_to_array( $body->childNodes ) : array() as $block ) {
-		if ( ! $block instanceof DOMElement ) {
-			continue;
-		}
-		$starts = lunara_scenes_starts( $block, $titles, $scenes ? end( $scenes ) : '' );
-		if ( isset( $starts[0] ) && null === $starts[0]['node']->previousSibling ) { // The first words of the block bring its scene.
-			$scenes[] = $starts[0]['scene'];
-			array_shift( $starts );
-		}
-		lunara_scenes_class( $block, 'lunara-scenes-part' );
-		if ( ! $starts ) {
-			$block->setAttribute( 'data-scene', (string) max( 0, count( $scenes ) - 1 ) );
-			lunara_scenes_statement( $block );
-			$out .= $page->saveHTML( $block );
-			continue;
-		}
-		// Several scenes: each one gets a line of its own.
-		$block->setAttribute( 'class', trim( str_replace( 'lunara-scenes-part', 'lunara-scenes-verse', $block->getAttribute( 'class' ) ) ) );
-		$part = null;
-		foreach ( iterator_to_array( $block->childNodes ) as $node ) {
-			$start = array_values( array_filter( $starts, static fn( $one ) => $one['node'] === $node ) )[0]['scene'] ?? '';
-			if ( null === $part || '' !== $start ) {
-				if ( '' !== $start ) {
-					$scenes[] = $start;
-				}
-				$part = $page->createElement( 'span' );
-				$part->setAttribute( 'class', 'lunara-scenes-part' );
-				$part->setAttribute( 'data-scene', (string) max( 0, count( $scenes ) - 1 ) );
-				$block->insertBefore( $part, $node );
+	foreach ( lunara_scenes_blocks( $page->getElementsByTagName( 'body' )->item( 0 ) ) as $block ) {
+		$lines = in_array( $block->nodeName, array( 'ul', 'ol' ), true ) ? iterator_to_array( $block->childNodes ) : array( $block );
+		foreach ( $lines as $line ) {
+			if ( $line instanceof DOMElement ) {
+				lunara_scenes_number( $line, lunara_scenes_starts( $line, $read, $scenes, $now ), count( $scenes ) );
 			}
-			$part->appendChild( $node );
 		}
 		$out .= $page->saveHTML( $block );
 	}
 	return array( 'html' => $out, 'scenes' => $scenes );
+}
+
+/**
+ * The paragraphs, headings and lists of a text. The groups around them only held them together.
+ *
+ * @param DOMNode|null $parent The text.
+ * @return DOMElement[]
+ */
+function lunara_scenes_blocks( $parent ) {
+	$blocks = array();
+	foreach ( $parent ? iterator_to_array( $parent->childNodes ) : array() as $node ) {
+		if ( $node instanceof DOMText && '' !== trim( $node->data ) ) { // Words without a paragraph.
+			$node = $parent->insertBefore( $node->ownerDocument->createElement( 'p' ), $node );
+			$node->appendChild( $node->nextSibling );
+		}
+		if ( $node instanceof DOMElement ) {
+			$blocks = array_merge( $blocks, lunara_scenes_has( $node, 'wp-block-group' ) ? lunara_scenes_blocks( $node ) : array( $node ) );
+		}
+	}
+	return $blocks;
+}
+
+/** @return bool Whether an element has a class. */
+function lunara_scenes_has( $node, $name ) {
+	return in_array( $name, explode( ' ', $node->getAttribute( 'class' ) ), true );
 }
 
 /** Add a class to an element. */
@@ -87,70 +83,89 @@ function lunara_scenes_class( $node, $name ) {
 	$node->setAttribute( 'class', trim( $node->getAttribute( 'class' ) . ' ' . $name ) );
 }
 
-/** A paragraph that is one line in italics says what the page is. It stands in large letters. */
-function lunara_scenes_statement( $block ) {
-	$inner = array_values( array_filter( iterator_to_array( $block->childNodes ), static fn( $node ) => '' !== trim( $node->textContent ) ) );
-	if ( 'p' === $block->nodeName && 1 === count( $inner ) && in_array( $inner[0]->nodeName, array( 'em', 'i' ), true ) ) {
-		lunara_scenes_class( $block, 'is-statement' );
-	}
-}
-
 /**
- * Where new scenes start inside one paragraph or heading.
+ * Where new scenes start in one line of the text. The marks leave the page here: a reader does not need them.
  *
- * @param DOMElement             $block  The paragraph. A text that a scene starts in is cut in 2 there.
- * @param array<string,string[]> $titles As lunara_scenes_split().
- * @param string                 $now    The scene before this paragraph.
- * @return array<int,array{node:DOMNode,scene:string}> Children of the block, in their order.
+ * @param DOMElement                     $line   Paragraph, heading or item of a list.
+ * @param callable                       $read   As lunara_scenes_split().
+ * @param array<int,array<string,mixed>> $scenes All scenes until now. New ones join.
+ * @param string                         $now    What the last mark said.
+ * @return DOMNode[] Children of the line, in their order. One for each new scene.
  */
-function lunara_scenes_starts( $block, $titles, $now ) {
+function lunara_scenes_starts( $line, $read, &$scenes, &$now ) {
 	$starts = array();
-	$last   = $now;
-	$opens  = true; // No film stands in the paragraph until now.
-	foreach ( iterator_to_array( $block->getElementsByTagName( '*' ) ) as $node ) {
-		$marked = in_array( LUNARA_SCENES_MARK, explode( ' ', $node->getAttribute( 'class' ) ), true ) ? $node->getAttribute( 'data-scene' ) : '';
-		$scene  = $marked;
-		if ( '' === $scene && in_array( $node->nodeName, array( 'em', 'i' ), true ) ) {
-			$scene = $titles[ lunara_scenes_key( $node->textContent ) ] ?? '';
-		}
-		if ( '' === $scene ) {
+	foreach ( iterator_to_array( $line->getElementsByTagName( 'span' ) ) as $mark ) {
+		if ( ! lunara_scenes_has( $mark, LUNARA_SCENES_MARK ) ) {
 			continue;
 		}
-		$first = $opens;
-		$opens = false;
-		if ( $scene === $last ) { // The film that stands there already stays.
-			continue;
+		$says  = trim( $mark->getAttribute( 'data-scene' ) );
+		$child = $mark->firstChild;
+		while ( $mark->firstChild ) {
+			$mark->parentNode->insertBefore( $mark->firstChild, $mark );
 		}
-		$last  = $scene;
-		$child = $node;
-		while ( $child->parentNode !== $block ) {
+		$mark->parentNode->removeChild( $mark );
+		while ( $child && $child->parentNode !== $line ) {
 			$child = $child->parentNode;
 		}
-		if ( '' === $marked ) {
-			$child = $first ? $block->firstChild : lunara_scenes_clause( $child ); // The first film of a paragraph also has the words before it.
+		if ( ! $child || $says === $now || in_array( $child, $starts, true ) ) { // The film that stands there already stays.
+			continue;
 		}
-		$starts[] = array( 'node' => $child, 'scene' => $scene );
+		$scene = $read( $says );
+		if ( $scene ) {
+			$scenes[] = $scene;
+			$starts[] = $child;
+			$now      = $says;
+		}
 	}
 	return $starts;
 }
 
 /**
- * The start of the part of the sentence that a film title stands in.
+ * Give a line the number of its scene. When scenes start inside it, each one has a line of its own.
  *
- * @param DOMNode $title The title, or what is around it.
- * @return DOMNode The text from there on, or the title when nothing stands before it.
+ * @param DOMElement $line   Paragraph, heading or item of a list.
+ * @param DOMNode[]  $starts lunara_scenes_starts().
+ * @param int        $count  How many scenes the page has until here.
  */
-function lunara_scenes_clause( $title ) {
-	$text = $title->previousSibling;
-	if ( ! $text instanceof DOMText || ! preg_match( '/^(.*(?:[.!?;:,]["”’)]*|—)\s+)(\S.*)$/su', $text->data, $cut ) ) {
-		return $title;
+function lunara_scenes_number( $line, $starts, $count ) {
+	$number = $count - count( $starts );
+	$first  = $starts ? $starts[0]->previousSibling : null;
+	if ( $starts && ( ! $first || ( ! $first->previousSibling && '' === trim( $first->textContent ) ) ) ) { // The first words of the line bring its scene.
+		array_shift( $starts );
+		++$number;
 	}
-	return $text->splitText( mb_strlen( $cut[1], 'UTF-8' ) );
+	if ( ! $starts ) {
+		lunara_scenes_class( $line, trim( 'lunara-scenes-part ' . lunara_scenes_kind( $line ) ) );
+		$line->setAttribute( 'data-scene', (string) max( 0, $number - 1 ) );
+		return;
+	}
+	lunara_scenes_class( $line, 'lunara-scenes-verse' );
+	$part = null;
+	foreach ( iterator_to_array( $line->childNodes ) as $node ) {
+		$is_start = in_array( $node, $starts, true );
+		if ( ! $part || $is_start ) {
+			$number += (int) $is_start;
+			$part    = $line->ownerDocument->createElement( 'span' );
+			$part->setAttribute( 'class', 'lunara-scenes-part' );
+			$part->setAttribute( 'data-scene', (string) max( 0, $number - 1 ) );
+			$line->insertBefore( $part, $node );
+		}
+		$part->appendChild( $node );
+	}
 }
 
-/** @return string A film title without its letters' case, quotes and dots, to find it in the list. */
-function lunara_scenes_key( $title ) {
-	return trim( preg_replace( '/[^\p{L}\p{N}]+/u', ' ', mb_strtolower( (string) $title, 'UTF-8' ) ) );
+/** @return string A paragraph that is one line in italics says what the page is, and one that is a mail address is there to be used. Both stand in large letters. */
+function lunara_scenes_kind( $line ) {
+	$inner = array_values( array_filter( iterator_to_array( $line->childNodes ), static fn( $node ) => '' !== trim( $node->textContent ) ) );
+	if ( 'p' !== $line->nodeName || ! $inner ) {
+		return '';
+	}
+	if ( 1 === count( $inner ) && in_array( $inner[0]->nodeName, array( 'em', 'i' ), true ) ) {
+		return 'is-statement';
+	}
+	$links = $line->getElementsByTagName( 'a' );
+	$mail  = 1 === $links->length && 0 === strpos( $links->item( 0 )->getAttribute( 'href' ), 'mailto:' ) ? $links->item( 0 )->textContent : '';
+	return strpos( $mail, '@' ) && str_word_count( str_replace( $mail, '', $line->textContent ) ) < 3 ? 'lunara-scenes-mail' : '';
 }
 
 /* ---------------------------------------------------------- The pictures ---- */
@@ -175,8 +190,11 @@ function lunara_scenes_picture( $scene, $place, $first = false ) {
 	return '<div class="lunara-scenes-picture' . ( $some ? ' is-row' : '' ) . ( $place ? '' : ' is-on is-near' ) . '">' . $html . '</div>';
 }
 
-/** @return string The name of the film, with the way to its review or to its page. A role of the Debrief stands before it. */
+/** @return string The name of the film, with the way to its review. A role of the Debrief stands before it. '' for a picture that is no film. */
 function lunara_scenes_caption( $film ) {
+	if ( empty( $film['film'] ) ) {
+		return '';
+	}
 	$name = esc_html( $film['film'] ) . ( ! empty( $film['year'] ) ? ' <span>' . (int) $film['year'] . '</span>' : '' );
 	return '<figcaption class="lunara-scenes-film">' . ( ! empty( $film['role'] ) ? '<small>' . esc_html( $film['role'] ) . '</small> ' : '' )
 		. ( ! empty( $film['url'] ) ? '<a href="' . esc_url( $film['url'] ) . '">' . $name . '</a>' : '<b>' . $name . '</b>' ) . '</figcaption>';
@@ -191,6 +209,7 @@ function lunara_scenes_caption( $film ) {
  * @return string
  */
 function lunara_render_scenes( $words, $films, $args = array() ) {
+	lunara_scenes_assets();
 	$name = ! empty( $args['label'] ) ? ' aria-label="' . esc_attr( $args['label'] ) . '"' : ( ! empty( $args['labelledby'] ) ? ' aria-labelledby="' . esc_attr( $args['labelledby'] ) . '"' : '' );
 	$html = '<section class="lunara-scenes' . ( ! empty( $args['class'] ) ? ' ' . esc_attr( $args['class'] ) : '' ) . ( $films ? '' : ' is-words' ) . '"' . ( ! empty( $args['id'] ) ? ' id="' . esc_attr( $args['id'] ) . '"' : '' ) . $name . ' data-lunara-scenes>';
 	if ( $films ) {
@@ -213,6 +232,7 @@ function lunara_render_scenes( $words, $films, $args = array() ) {
  * @return string
  */
 function lunara_render_doors( $doors, $label ) {
+	lunara_scenes_assets();
 	$html = '<section class="lunara-doors" aria-label="' . esc_attr( $label ) . '">';
 	foreach ( $doors as $door ) {
 		$picture = $door['film'] ? '<span class="lunara-doors-still"><img alt=""' . lunara_calls_image( $door['film'], '(min-aspect-ratio: 11/10) 62vw, 100vw', array( 480, 768, 1080, 1440, 1920 ) ) . ' loading="lazy"></span>' : '';
@@ -234,11 +254,12 @@ function lunara_scale_id( $score ) {
  * that got it. Without the script it is the list of all scores, one under the other.
  *
  * @param array<int,array<string,string>> $rubric lunara_get_scoring_rubric().
- * @param array<string,array<int,array<string,mixed>>> $films Score => its films, newest first: `film`, `year`, `url`, `poster`, `still`.
+ * @param array<string,array<int,array<string,mixed>>> $films Score => its films, newest first: `film` and `url`. Empty while the list of the films is not written: then no score says how many it has.
  * @param array<string,string>            $args   `title`, `copy`, `kicker`, `list` (address of all films), `all` and `all_label`.
  * @return string
  */
 function lunara_render_scale( $rubric, $films, $args ) {
+	lunara_scenes_assets();
 	ob_start();
 	?>
 	<section class="lunara-scale" id="scoring" aria-labelledby="lunara-scale-title" data-lunara-scale="<?php echo esc_url( $args['list'] ); ?>" data-back="<?php esc_attr_e( 'Films before', 'lunara-film' ); ?>" data-on="<?php esc_attr_e( 'More films', 'lunara-film' ); ?>">
@@ -263,6 +284,7 @@ function lunara_render_scale( $rubric, $films, $args ) {
 							<h3><span class="lunara-scale-number"><?php echo esc_html( $score ); ?></span> <?php echo esc_html( $row['label'] ); ?></h3>
 							<p><?php echo esc_html( $row['summary'] ); ?></p>
 						</div>
+						<?php if ( $films ) : ?>
 						<div class="lunara-scale-films">
 							<p class="lunara-scale-count"><?php echo esc_html( $own ? sprintf( /* translators: %s: number of films. */ _n( '%s film', '%s films', count( $own ), 'lunara-film' ), number_format_i18n( count( $own ) ) ) : __( 'No film yet', 'lunara-film' ) ); ?></p>
 							<ul class="lunara-scale-names" role="list">
@@ -271,6 +293,7 @@ function lunara_render_scale( $rubric, $films, $args ) {
 								<?php endforeach; ?>
 							</ul>
 						</div>
+						<?php endif; ?>
 					</li>
 				<?php endforeach; ?>
 			</ol>

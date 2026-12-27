@@ -20,9 +20,11 @@ if ( ! defined( 'ABSPATH' ) ) {
  * The page blocks.
  *
  * `fields` lists the sidebar controls: key => array( label, type ), with type
- * text, textarea, toggle or select. An empty text field prints the section's own
+ * text, textarea, toggle, select or film. An empty text field prints the section's own
  * words, unless a third entry says what an empty one means. The third entry of a
- * select is the function that returns its choices, which only the editor calls.
+ * select is the function that returns its choices, which only the editor calls. A
+ * film is a still that the editor chooses (inc/page-scenes-editor.php), and its
+ * third entry says which one stands there without a choice.
  * `group` is the page a section belongs to; `any` is for every page but Home,
  * whose sections have their own blocks. `home` offers such a block there too.
  *
@@ -39,6 +41,15 @@ function lunara_page_block_specs() {
 			$fields[ 'label' . $number ] = array( sprintf( __( '%s: label', 'lunara-film' ), $name ), 'text' );
 			/* translators: %s: the name of a card on the page. */
 			$fields[ 'copy' . $number ] = array( sprintf( __( '%s: text', 'lunara-film' ), $name ), 'textarea' );
+		}
+		return $fields;
+	};
+	$films   = static function ( $names, $empty = '' ) {
+		$fields = array();
+		foreach ( array_values( $names ) as $index => $name ) {
+			$empty_one = is_array( $empty ) ? $empty[ $index ] : $empty;
+			/* translators: %s: a part of the page. */
+			$fields[ 'film' . ( $index + 1 ) ] = array( sprintf( __( '%s: picture', 'lunara-film' ), $name ), 'film', '' !== $empty_one ? $empty_one : __( 'The still that Lunara Film chose', 'lunara-film' ) );
 		}
 		return $fields;
 	};
@@ -155,22 +166,22 @@ function lunara_page_block_specs() {
 		),
 		'lunara/about-hero'             => array(
 			'title'       => __( 'About: Opening', 'lunara-film' ),
-			'description' => __( 'The title and thesis, over the featured image of the page.', 'lunara-film' ),
+			'description' => __( 'The title and thesis beside a large film still.', 'lunara-film' ),
 			'icon'        => 'cover-image',
 			'render'      => 'lunara_section_about_hero',
 			'group'       => 'about',
 			'fields'      => array(
 				'title'  => $title,
 				'thesis' => array( __( 'Thesis', 'lunara-film' ), 'textarea' ),
-			),
+			) + $films( array( __( 'Opening', 'lunara-film' ) ), __( 'The featured image of the page, or the still that Lunara Film chose', 'lunara-film' ) ),
 		),
 		'lunara/critic-card'            => array(
 			'title'       => __( 'About: Critic Card', 'lunara-film' ),
-			'description' => __( 'The press dossier of the page author: portrait, role, biography and totals.', 'lunara-film' ),
+			'description' => __( 'The page author: name, role, totals, and the biography with a film for each sentence.', 'lunara-film' ),
 			'icon'        => 'id',
 			'render'      => 'lunara_section_critic_card',
 			'group'       => 'about',
-			'fields'      => array(),
+			'fields'      => $films( array( __( 'Sentence 1', 'lunara-film' ), __( 'Sentence 2', 'lunara-film' ), __( 'Sentence 3', 'lunara-film' ) ) ),
 		),
 		'lunara/about-pillars'          => array(
 			'title'       => __( 'About: Three Doors', 'lunara-film' ),
@@ -179,7 +190,8 @@ function lunara_page_block_specs() {
 			'render'      => 'lunara_section_about_pillars',
 			'group'       => 'about',
 			'fields'      => $doors( array( __( 'Criticism', 'lunara-film' ), __( 'Journal', 'lunara-film' ), __( 'Oscars', 'lunara-film' ) ) )
-				+ array( 'heading3' => array( __( 'Oscars: heading', 'lunara-film' ), 'text' ) ),
+				+ array( 'heading3' => array( __( 'Oscars: heading', 'lunara-film' ), 'text' ) )
+				+ $films( array( __( 'Criticism', 'lunara-film' ), __( 'Journal', 'lunara-film' ), __( 'Oscars', 'lunara-film' ) ), array( __( 'The film of the review before the newest one', 'lunara-film' ), __( 'The picture of the newest article', 'lunara-film' ), __( 'The film that won Best Picture last', 'lunara-film' ) ) ),
 		),
 		'lunara/about-method'           => array(
 			'title'       => __( 'About: How the Desk Works', 'lunara-film' ),
@@ -188,7 +200,8 @@ function lunara_page_block_specs() {
 			'render'      => 'lunara_section_about_method',
 			'group'       => 'about',
 			'fields'      => array( 'kicker' => $title )
-				+ $doors( array( __( 'Step 1', 'lunara-film' ), __( 'Step 2', 'lunara-film' ), __( 'Step 3', 'lunara-film' ) ) ),
+				+ $doors( array( __( 'Step 1', 'lunara-film' ), __( 'Step 2', 'lunara-film' ), __( 'Step 3', 'lunara-film' ) ) )
+				+ $films( array( __( 'Step 1', 'lunara-film' ), __( 'Step 2', 'lunara-film' ), __( 'Step 3', 'lunara-film' ) ) ),
 		),
 		'lunara/debrief-hero'           => array(
 			'title'       => __( 'Debrief: Opening', 'lunara-film' ),
@@ -257,7 +270,7 @@ function lunara_page_block_specs() {
 		),
 		'lunara/policy-header'          => array(
 			'title'       => __( 'Policy: Opening', 'lunara-film' ),
-			'description' => __( 'The title and the promise of the Editorial Policy.', 'lunara-film' ),
+			'description' => __( 'The title and the promise of the Editorial Policy, beside a large film still.', 'lunara-film' ),
 			'icon'        => 'heading',
 			'render'      => 'lunara_section_policy_header',
 			'group'       => 'policy',
@@ -265,11 +278,11 @@ function lunara_page_block_specs() {
 				'title'  => $title,
 				'kicker' => $kicker,
 				'lead'   => array( __( 'Introduction', 'lunara-film' ), 'textarea' ),
-			),
+			) + $films( array( __( 'Opening', 'lunara-film' ) ) ),
 		),
 		'lunara/policy-scoring'         => array(
 			'title'       => __( 'Policy: Scoring Scale', 'lunara-film' ),
-			'description' => __( 'The 0–5 half-star table.', 'lunara-film' ),
+			'description' => __( 'The 0–5 half-star scale. A reader slides over the stars and sees the films of each score.', 'lunara-film' ),
 			'icon'        => 'star-half',
 			'render'      => 'lunara_section_policy_scoring',
 			'group'       => 'policy',
@@ -281,7 +294,7 @@ function lunara_page_block_specs() {
 		),
 		'lunara/policy-standards'       => array(
 			'title'       => __( 'Policy: Standards', 'lunara-film' ),
-			'description' => __( 'Three cards on authorship, embargoes, spoilers and corrections.', 'lunara-film' ),
+			'description' => __( 'Three notes on authorship, embargoes, spoilers and corrections.', 'lunara-film' ),
 			'icon'        => 'shield',
 			'render'      => 'lunara_section_policy_standards',
 			'group'       => 'policy',
@@ -344,7 +357,7 @@ function lunara_register_page_blocks() {
 		wp_register_script(
 			'lunara-page-blocks',
 			$asset['uri'],
-			array( 'lunara-blocks', 'wp-api-fetch', 'wp-blocks', 'wp-block-editor', 'wp-components', 'wp-data', 'wp-dom-ready', 'wp-editor', 'wp-element', 'wp-hooks', 'wp-i18n', 'wp-notices', 'wp-plugins', 'wp-server-side-render' ),
+			array( 'lunara-blocks', 'lunara-scenes-editor', 'wp-api-fetch', 'wp-blocks', 'wp-block-editor', 'wp-components', 'wp-data', 'wp-dom-ready', 'wp-editor', 'wp-element', 'wp-hooks', 'wp-i18n', 'wp-notices', 'wp-plugins', 'wp-server-side-render' ),
 			lunara_theme_asset_version( $asset['path'] ),
 			true
 		);

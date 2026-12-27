@@ -35,76 +35,133 @@ function lunara_section_text( $attrs, $key, $default = '' ) {
 /* ---- About ---- */
 
 /**
- * About: the title and thesis over the page's featured image.
+ * About: the title and thesis beside a film still. The still that the editor chose comes first, then the featured image.
  *
  * @param array $attrs Block attributes.
  * @return string
  */
 function lunara_section_about_hero( $attrs = array() ) {
-	$about_id   = get_the_ID();
-	$about_hero = has_post_thumbnail( $about_id ) ? (string) get_the_post_thumbnail_url( $about_id, 'full' ) : '';
+	$about_id = get_the_ID();
+	$own      = '' === lunara_section_text( $attrs, 'film1' ) ? lunara_calls_upload( get_post_thumbnail_id( $about_id ) ) : array();
+	$thesis   = lunara_section_text( $attrs, 'thesis', apply_filters( 'lunara_about_thesis', __( 'Film criticism and the living record of the Oscars — one publication, argued by a critic, never served by an algorithm.', 'lunara-film' ) ) );
 
-	ob_start();
-	?>
-	<section class="lunara-about-hero<?php echo '' !== $about_hero ? ' has-backdrop' : ''; ?>">
-		<?php if ( '' !== $about_hero ) : ?>
-			<img class="lunara-about-hero-backdrop" src="<?php echo esc_url( $about_hero ); ?>" alt="" aria-hidden="true" loading="eager" decoding="async">
-		<?php endif; ?>
-		<div class="lunara-about-hero-overlay" aria-hidden="true"></div>
-		<div class="lunara-about-hero-inner">
-			<h1 class="lunara-about-title"><?php echo esc_html( lunara_section_text( $attrs, 'title', get_the_title( $about_id ) ) ); ?></h1>
-			<p class="lunara-about-thesis"><?php echo esc_html( lunara_section_text( $attrs, 'thesis', apply_filters( 'lunara_about_thesis', __( 'Film criticism and the living record of the Oscars — one publication, argued by a critic, never served by an algorithm.', 'lunara-film' ) ) ) ); ?></p>
-		</div>
-	</section>
-	<?php
-	return (string) ob_get_clean();
+	return lunara_render_scenes(
+		'<h1>' . esc_html( lunara_section_text( $attrs, 'title', get_the_title( $about_id ) ) ) . '</h1><p class="lunara-scenes-large">' . esc_html( $thesis ) . '</p>',
+		$own ? array( $own ) : lunara_scene_section( $attrs, 'about' ),
+		array( 'class' => 'is-opening', 'first' => true )
+	);
 }
 
 /**
- * About: the critic's press card, for the page's author.
+ * About: the critic, for the page's author. Each sentence of the biography has a film of its own.
+ *
+ * The photo is the one of the Customizer (Press & Accreditation). The avatar of the account is not asked: an account
+ * without a photo has a robot there.
  *
  * @param array $attrs Block attributes.
  * @return string
  */
 function lunara_section_critic_card( $attrs = array() ) {
-	return function_exists( 'lunara_render_press_critic_card' )
-		? (string) lunara_render_press_critic_card( (int) get_post_field( 'post_author', get_the_ID() ) )
-		: '';
+	$author  = (int) get_post_field( 'post_author', get_the_ID() );
+	$profile = lunara_get_press_profile( $author );
+	$stats   = lunara_get_press_archive_stats( $author );
+	$films   = lunara_scene_section( $attrs, 'critic' );
+	$photo   = esc_url( trim( (string) get_theme_mod( 'lunara_press_critic_headshot', '' ) ) );
+	$bio     = preg_split( '/(?<=[.!?…])\s+/u', $profile['bio'], count( $films ), PREG_SPLIT_NO_EMPTY );
+	$numbers = array(
+		__( 'Reviews Published', 'lunara-film' ) => number_format_i18n( $stats['review_count'] ),
+		__( 'Last 90 Days', 'lunara-film' )      => number_format_i18n( $stats['reviews_last_90'] ),
+		__( 'Archive Since', 'lunara-film' )     => $stats['first_review_year'],
+		__( 'Journal Reports', 'lunara-film' )   => number_format_i18n( $stats['journal_count'] ),
+	);
+	$links   = array(
+		array( $stats['policy_url'], __( 'Editorial Policy & 0–5 Scoring Scale', 'lunara-film' ) ),
+		array( $stats['reviews_feed_url'], __( 'Reviews RSS Feed', 'lunara-film' ) ),
+	);
+	if ( '' !== $profile['contact_email'] ) {
+		$links[] = array( 'mailto:' . $profile['contact_email'], __( 'Press & Screening Inquiries', 'lunara-film' ) );
+	}
+
+	ob_start();
+	?>
+	<?php if ( '' !== $photo ) : ?>
+		<img class="lunara-scenes-face" src="<?php echo $photo; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- esc_url() above. ?>" alt="<?php echo esc_attr( $profile['name'] ); ?>" width="180" height="180" loading="lazy" decoding="async">
+	<?php endif; ?>
+	<p class="lunara-scenes-kicker"><?php esc_html_e( 'Critic & Masthead', 'lunara-film' ); ?></p>
+	<h2 id="lunara-critic"><?php echo esc_html( $profile['name'] ); ?></h2>
+	<p class="lunara-scenes-role"><?php echo esc_html( $profile['role'] ); ?> &middot; <?php esc_html_e( 'Lunara Film', 'lunara-film' ); ?></p>
+	<?php if ( $profile['affiliations'] ) : ?>
+		<ul class="lunara-scenes-members" aria-label="<?php esc_attr_e( 'Critics associations', 'lunara-film' ); ?>">
+			<?php foreach ( $profile['affiliations'] as $name ) : ?>
+				<li><?php echo esc_html( $name ); ?></li>
+			<?php endforeach; ?>
+		</ul>
+	<?php endif; ?>
+	<?php if ( $bio ) : ?>
+		<p class="lunara-scenes-large lunara-scenes-verse">
+			<?php foreach ( $bio as $place => $sentence ) : ?>
+				<span class="lunara-scenes-part" data-scene="<?php echo (int) $place; ?>"><?php echo esc_html( $sentence ); ?> </span>
+			<?php endforeach; ?>
+		</p>
+	<?php endif; ?>
+	<dl class="lunara-scenes-numbers" aria-label="<?php esc_attr_e( 'Archive record', 'lunara-film' ); ?>">
+		<?php foreach ( array_filter( $numbers, 'strlen' ) as $name => $number ) : ?>
+			<div><dt><?php echo esc_html( $name ); ?></dt> <dd><?php echo esc_html( $number ); ?></dd></div>
+		<?php endforeach; ?>
+	</dl>
+	<div class="lunara-scenes-links">
+		<?php foreach ( $links as $link ) : ?>
+			<a href="<?php echo esc_url( $link[0] ); ?>"><?php echo esc_html( $link[1] ); ?></a>
+		<?php endforeach; ?>
+		<?php foreach ( $profile['social_links'] as $social ) : ?>
+			<a href="<?php echo esc_url( $social['url'] ); ?>" rel="me noopener noreferrer" target="_blank"><?php echo esc_html( $social['label'] ); ?></a>
+		<?php endforeach; ?>
+	</div>
+	<?php
+	return lunara_render_scenes( (string) ob_get_clean(), array_slice( $films, 0, max( 1, count( $bio ) ) ), array( 'class' => 'is-critic', 'labelledby' => 'lunara-critic' ) );
 }
 
 /**
- * About: the three doors to Criticism, the Journal and the Oscar Ledger.
+ * About: the three doors to Criticism, the Journal and the Oscar Ledger. Each has a picture of what is behind it now: a new
+ * review, the newest article, and the film that won Best Picture last. The newest review itself stands at the end of the
+ * page, so its film is not here too.
  *
  * @param array $attrs Block attributes.
  * @return string
  */
 function lunara_section_about_pillars( $attrs = array() ) {
-	$review_total  = wp_count_posts( 'review' );
-	$review_total  = isset( $review_total->publish ) ? (int) $review_total->publish : 0;
-	$journal_total = wp_count_posts( 'journal' );
-	$journal_total = isset( $journal_total->publish ) ? (int) $journal_total->publish : 0;
+	$films   = lunara_scene_section( $attrs, 'doors' );
+	$reviews = (int) ( wp_count_posts( 'review' )->publish ?? 0 );
+	$journal = (int) ( wp_count_posts( 'journal' )->publish ?? 0 );
 
-	ob_start();
-	?>
-	<section class="lunara-about-pillars" aria-label="<?php esc_attr_e( 'What the desk publishes', 'lunara-film' ); ?>">
-		<a class="lunara-about-pillar" href="<?php echo esc_url( home_url( '/reviews/' ) ); ?>">
-			<span class="lunara-about-pillar-label"><?php echo esc_html( lunara_section_text( $attrs, 'label1', __( 'Criticism', 'lunara-film' ) ) ); ?></span>
-			<strong><?php echo esc_html( sprintf( /* translators: %d: published review count */ _n( '%d review on file', '%d reviews on file', $review_total, 'lunara-film' ), $review_total ) ); ?></strong>
-			<span class="lunara-about-pillar-copy"><?php echo esc_html( lunara_section_text( $attrs, 'copy1', __( 'Every review ends with three more films — Theme Echo, Counter Program, and Career Context.', 'lunara-film' ) ) ); ?></span>
-		</a>
-		<a class="lunara-about-pillar" href="<?php echo esc_url( home_url( '/journal/' ) ); ?>">
-			<span class="lunara-about-pillar-label"><?php echo esc_html( lunara_section_text( $attrs, 'label2', __( 'The Journal', 'lunara-film' ) ) ); ?></span>
-			<strong><?php echo esc_html( sprintf( /* translators: %d: published journal count */ _n( '%d file from the desk', '%d files from the desk', $journal_total, 'lunara-film' ), $journal_total ) ); ?></strong>
-			<span class="lunara-about-pillar-copy"><?php echo esc_html( lunara_section_text( $attrs, 'copy2', __( 'News, trailers, and industry movement — opinion arrives fast, sources stay named.', 'lunara-film' ) ) ); ?></span>
-		</a>
-		<a class="lunara-about-pillar" href="<?php echo esc_url( home_url( '/oscars/' ) ); ?>">
-			<span class="lunara-about-pillar-label"><?php echo esc_html( lunara_section_text( $attrs, 'label3', __( 'The Oscar Ledger', 'lunara-film' ) ) ); ?></span>
-			<strong><?php echo esc_html( lunara_section_text( $attrs, 'heading3', __( 'Academy Awards history, complete', 'lunara-film' ) ) ); ?></strong>
-			<span class="lunara-about-pillar-copy"><?php echo esc_html( lunara_section_text( $attrs, 'copy3', __( 'Every ceremony, category, film, and name — treated like a living editorial system.', 'lunara-film' ) ) ); ?></span>
-		</a>
-	</section>
-	<?php
-	return (string) ob_get_clean();
+	return lunara_render_doors(
+		array(
+			array(
+				'url'     => home_url( '/reviews/' ),
+				'label'   => lunara_section_text( $attrs, 'label1', __( 'Criticism', 'lunara-film' ) ),
+				/* translators: %d: published review count */
+				'heading' => sprintf( _n( '%d review on file', '%d reviews on file', $reviews, 'lunara-film' ), $reviews ),
+				'copy'    => lunara_section_text( $attrs, 'copy1', __( 'Every review ends with three more films — Theme Echo, Counter Program, and Career Context.', 'lunara-film' ) ),
+				'film'    => $films[0] ? $films[0] : ( lunara_scene_newest_review( 1 )['film'] ?? array() ),
+			),
+			array(
+				'url'     => home_url( '/journal/' ),
+				'label'   => lunara_section_text( $attrs, 'label2', __( 'The Journal', 'lunara-film' ) ),
+				/* translators: %d: published journal count */
+				'heading' => sprintf( _n( '%d file from the desk', '%d files from the desk', $journal, 'lunara-film' ), $journal ),
+				'copy'    => lunara_section_text( $attrs, 'copy2', __( 'News, trailers, and industry movement — opinion arrives fast, sources stay named.', 'lunara-film' ) ),
+				'film'    => $films[1] ? $films[1] : lunara_scene_newest_article(),
+			),
+			array(
+				'url'     => home_url( '/oscars/' ),
+				'label'   => lunara_section_text( $attrs, 'label3', __( 'The Oscar Ledger', 'lunara-film' ) ),
+				'heading' => lunara_section_text( $attrs, 'heading3', __( 'Academy Awards history, complete', 'lunara-film' ) ),
+				'copy'    => lunara_section_text( $attrs, 'copy3', __( 'Every ceremony, category, film, and name — treated like a living editorial system.', 'lunara-film' ) ),
+				'film'    => '' !== lunara_section_text( $attrs, 'film3' ) ? $films[2] : lunara_scene_best_picture(),
+			),
+		),
+		__( 'What the desk publishes', 'lunara-film' )
+	);
 }
 
 /**
@@ -114,38 +171,35 @@ function lunara_section_about_pillars( $attrs = array() ) {
  * @return string
  */
 function lunara_section_about_method( $attrs = array() ) {
-	$latest_review_id  = 0;
-	$latest_review_ids = get_posts(
-		array(
-			'post_type'      => 'review',
-			'post_status'    => 'publish',
-			'posts_per_page' => 1,
-			'fields'         => 'ids',
-			'no_found_rows'  => true,
-		)
-	);
-	if ( $latest_review_ids ) {
-		$latest_review_id = (int) $latest_review_ids[0];
+	$films  = lunara_scene_section( $attrs, 'desk' );
+	$newest = lunara_scene_newest_review();
+	if ( ! empty( $newest['film'] ) ) {
+		$films[] = $newest['film'];
 	}
+	$steps = array(
+		array( __( 'Watch', 'lunara-film' ), __( 'Every film gets the encounter — the room, the screen, the honest limit.', 'lunara-film' ) ),
+		array( __( 'Argue', 'lunara-film' ), __( 'The review owes the reader a verdict, a reason, and the next three moves.', 'lunara-film' ) ),
+		array( __( 'Record', 'lunara-film' ), __( 'Everything joins the graph — films, talent, and the ledger, cross-linked for keeps.', 'lunara-film' ) ),
+	);
 
 	ob_start();
 	?>
-	<section class="lunara-about-method" aria-label="<?php esc_attr_e( 'How the desk works', 'lunara-film' ); ?>">
-		<p class="lunara-about-kicker"><?php echo esc_html( lunara_section_text( $attrs, 'kicker', __( 'How the Desk Works', 'lunara-film' ) ) ); ?></p>
-		<ol class="lunara-about-method-list">
-			<li><strong><?php echo esc_html( lunara_section_text( $attrs, 'label1', __( 'Watch', 'lunara-film' ) ) ); ?></strong><span><?php echo esc_html( lunara_section_text( $attrs, 'copy1', __( 'Every film gets the encounter — the room, the screen, the honest limit.', 'lunara-film' ) ) ); ?></span></li>
-			<li><strong><?php echo esc_html( lunara_section_text( $attrs, 'label2', __( 'Argue', 'lunara-film' ) ) ); ?></strong><span><?php echo esc_html( lunara_section_text( $attrs, 'copy2', __( 'The review owes the reader a verdict, a reason, and the next three moves.', 'lunara-film' ) ) ); ?></span></li>
-			<li><strong><?php echo esc_html( lunara_section_text( $attrs, 'label3', __( 'Record', 'lunara-film' ) ) ); ?></strong><span><?php echo esc_html( lunara_section_text( $attrs, 'copy3', __( 'Everything joins the graph — films, talent, and the ledger, cross-linked for keeps.', 'lunara-film' ) ) ); ?></span></li>
-		</ol>
-		<?php if ( $latest_review_id ) : ?>
-			<a class="lunara-about-latest" href="<?php echo esc_url( (string) get_permalink( $latest_review_id ) ); ?>">
-				<em><?php esc_html_e( 'Freshest from the desk', 'lunara-film' ); ?></em>
-				<span><?php echo esc_html( get_the_title( $latest_review_id ) ); ?> &rarr;</span>
-			</a>
-		<?php endif; ?>
-	</section>
+	<h2><?php echo esc_html( lunara_section_text( $attrs, 'kicker', __( 'How the Desk Works', 'lunara-film' ) ) ); ?></h2>
+	<ol class="lunara-scenes-steps" role="list">
+		<?php foreach ( $steps as $place => $step ) : ?>
+			<li class="lunara-scenes-part" data-scene="<?php echo (int) $place; ?>"><strong><?php echo esc_html( lunara_section_text( $attrs, 'label' . ( $place + 1 ), $step[0] ) ); ?></strong> <span><?php echo esc_html( lunara_section_text( $attrs, 'copy' . ( $place + 1 ), $step[1] ) ); ?></span></li>
+		<?php endforeach; ?>
+	</ol>
+	<?php if ( $newest ) : ?>
+		<a class="lunara-scenes-newest lunara-scenes-part" data-scene="<?php echo count( $films ) - 1; ?>" href="<?php echo esc_url( $newest['url'] ); ?>">
+			<?php if ( '' !== $newest['poster'] ) : ?>
+				<img src="<?php echo esc_url( lunara_review_wall_poster( $newest['poster'], 342, 'w342' ) ); ?>" alt="" width="220" height="330" loading="lazy" decoding="async">
+			<?php endif; ?>
+			<span><em><?php esc_html_e( 'Freshest from the desk', 'lunara-film' ); ?></em> <span><?php echo esc_html( $newest['title'] ); ?> &rarr;</span></span>
+		</a>
+	<?php endif; ?>
 	<?php
-	return (string) ob_get_clean();
+	return lunara_render_scenes( (string) ob_get_clean(), $films, array( 'class' => 'is-desk' ) );
 }
 
 /**
@@ -164,14 +218,17 @@ function lunara_section_about_credits() {
 		return '<a href="' . esc_url( $url ) . '" target="_blank" rel="noopener noreferrer">' . esc_html( $name ) . '</a>';
 	};
 
-	return '<section class="lunara-about-credits" aria-label="' . esc_attr__( 'Data credits', 'lunara-film' ) . '">'
-		. '<p class="lunara-about-kicker">' . esc_html__( 'Data Credits', 'lunara-film' ) . '</p>'
-		. '<p class="lunara-about-credits-copy">' . sprintf(
+	return lunara_render_scenes(
+		'<p class="lunara-scenes-kicker">' . esc_html__( 'Data Credits', 'lunara-film' ) . '</p>'
+		. '<p class="lunara-scenes-credits">' . sprintf(
 			/* translators: 1: JustWatch, with a link. 2: TMDB, with a link. */
 			esc_html__( 'Streaming, rental and purchase listings on this site come from %1$s, through %2$s. This product uses the TMDB API but is not endorsed or certified by TMDB.', 'lunara-film' ),
 			$link( 'https://www.justwatch.com/us', 'JustWatch' ),
 			$link( 'https://www.themoviedb.org/', 'TMDB' )
-		) . '</p></section>';
+		) . '</p>',
+		array(),
+		array( 'class' => 'is-credits', 'label' => __( 'Data credits', 'lunara-film' ) )
+	);
 }
 
 /* ---- Debrief ---- */
@@ -517,7 +574,7 @@ function lunara_section_debrief_next( $attrs = array() ) {
 /* ---- Editorial Policy ---- */
 
 /**
- * Editorial Policy: the title and the promise.
+ * Editorial Policy: the title and the promise, beside a film still.
  *
  * @param array $attrs Block attributes.
  * @return string
@@ -525,60 +582,34 @@ function lunara_section_debrief_next( $attrs = array() ) {
 function lunara_section_policy_header( $attrs = array() ) {
 	$policy_title = trim( (string) get_the_title() );
 
-	ob_start();
-	?>
-	<header class="lunara-policy-header">
-		<p class="lunara-about-kicker"><?php echo esc_html( lunara_section_text( $attrs, 'kicker', __( 'Standards & Ethics', 'lunara-film' ) ) ); ?></p>
-		<h1 class="lunara-policy-title"><?php echo esc_html( lunara_section_text( $attrs, 'title', '' !== $policy_title ? $policy_title : __( 'Editorial Policy & Scoring Scale', 'lunara-film' ) ) ); ?></h1>
-		<p class="lunara-policy-lead"><?php echo esc_html( lunara_section_text( $attrs, 'lead', __( 'How Lunara Film watches films, writes criticism, handles press embargoes, separates news reporting from reviews, and assigns every rating on our 0–5 half-star scale.', 'lunara-film' ) ) ); ?></p>
-	</header>
-	<?php
-	return (string) ob_get_clean();
+	return lunara_render_scenes(
+		'<p class="lunara-scenes-kicker">' . esc_html( lunara_section_text( $attrs, 'kicker', __( 'Standards & Ethics', 'lunara-film' ) ) ) . '</p>'
+		. '<h1>' . esc_html( lunara_section_text( $attrs, 'title', '' !== $policy_title ? $policy_title : __( 'Editorial Policy & Scoring Scale', 'lunara-film' ) ) ) . '</h1>'
+		. '<p class="lunara-scenes-large">' . esc_html( lunara_section_text( $attrs, 'lead', __( 'How Lunara Film watches films, writes criticism, handles press embargoes, separates news reporting from reviews, and assigns every rating on our 0–5 half-star scale.', 'lunara-film' ) ) ) . '</p>',
+		lunara_scene_section( $attrs, 'policy' ),
+		array( 'class' => 'is-opening is-long', 'first' => true )
+	);
 }
 
 /**
- * Editorial Policy: the 0-5 half-star scale.
+ * Editorial Policy: the 0-5 half-star scale, with the films of each score.
  *
  * @param array $attrs Block attributes.
  * @return string
  */
 function lunara_section_policy_scoring( $attrs = array() ) {
-	$rubric = function_exists( 'lunara_get_scoring_rubric' ) ? lunara_get_scoring_rubric() : array();
-
-	ob_start();
-	?>
-	<section id="scoring" class="lunara-policy-section lunara-policy-scoring" aria-labelledby="lunara-scoring-heading">
-		<p class="lunara-about-kicker"><?php echo esc_html( lunara_section_text( $attrs, 'kicker', __( 'Rating System', 'lunara-film' ) ) ); ?></p>
-		<h2 id="lunara-scoring-heading" class="lunara-policy-heading"><?php echo esc_html( lunara_section_text( $attrs, 'heading', __( 'The 0–5 Half-Star Scoring Scale', 'lunara-film' ) ) ); ?></h2>
-		<p class="lunara-policy-copy"><?php echo esc_html( lunara_section_text( $attrs, 'copy', __( 'Every Lunara Film review is rated on a consistent 0 to 5 star scale in half-star increments. Scores of 3.0 stars and above represent a positive recommendation; 2.5 stars and below indicate a mixed or negative verdict.', 'lunara-film' ) ) ); ?></p>
-
-		<?php if ( ! empty( $rubric ) ) : ?>
-			<div class="lunara-rubric-table-wrap">
-				<table class="lunara-rubric-table">
-					<thead>
-						<tr>
-							<th scope="col"><?php esc_html_e( 'Rating', 'lunara-film' ); ?></th>
-							<th scope="col"><?php esc_html_e( 'Stars', 'lunara-film' ); ?></th>
-							<th scope="col"><?php esc_html_e( 'Verdict', 'lunara-film' ); ?></th>
-							<th scope="col"><?php esc_html_e( 'Meaning', 'lunara-film' ); ?></th>
-						</tr>
-					</thead>
-					<tbody>
-						<?php foreach ( $rubric as $row ) : ?>
-							<tr>
-								<th scope="row"><?php echo esc_html( $row['score'] ); ?></th>
-								<td class="lunara-rubric-stars"><?php echo esc_html( $row['stars'] ); ?></td>
-								<td class="lunara-rubric-label"><?php echo esc_html( $row['label'] ); ?></td>
-								<td><?php echo esc_html( $row['summary'] ); ?></td>
-							</tr>
-						<?php endforeach; ?>
-					</tbody>
-				</table>
-			</div>
-		<?php endif; ?>
-	</section>
-	<?php
-	return (string) ob_get_clean();
+	return lunara_render_scale(
+		lunara_get_scoring_rubric(),
+		lunara_scale_by_score(),
+		array(
+			'kicker'    => lunara_section_text( $attrs, 'kicker', __( 'Rating System', 'lunara-film' ) ),
+			'title'     => lunara_section_text( $attrs, 'heading', __( 'The 0–5 Half-Star Scoring Scale', 'lunara-film' ) ),
+			'copy'      => lunara_section_text( $attrs, 'copy', __( 'Every Lunara Film review is rated on a consistent 0 to 5 star scale in half-star increments. Scores of 3.0 stars and above represent a positive recommendation; 2.5 stars and below indicate a mixed or negative verdict.', 'lunara-film' ) ),
+			'list'      => lunara_scale_url(),
+			'all'       => home_url( '/reviews/' ),
+			'all_label' => __( 'Browse All Reviews', 'lunara-film' ),
+		)
+	);
 }
 
 /**
@@ -588,36 +619,30 @@ function lunara_section_policy_scoring( $attrs = array() ) {
  * @return string
  */
 function lunara_section_policy_standards( $attrs = array() ) {
-	$stats = function_exists( 'lunara_get_press_archive_stats' ) ? lunara_get_press_archive_stats() : array();
+	$stats = lunara_get_press_archive_stats();
+	$notes = array(
+		array( __( '100% Human Criticism', 'lunara-film' ), __( 'Every Lunara Film review and every three-film Lunara Film Debrief pairing (Theme Echo, Counter Program, Career Context) is watched, argued, and written solely by a named critic after seeing the complete film.', 'lunara-film' ) ),
+		array( __( 'Embargoes & Independence', 'lunara-film' ), __( 'Lunara Film strictly honors studio and festival review embargoes, discloses press screenings when applicable, accepts no payment for coverage or scores, and keeps news dispatches strictly separated from criticism.', 'lunara-film' ) ),
+		array( __( 'Spoilers & Corrections', 'lunara-film' ), __( 'Standard reviews avoid major plot spoilers; full-spoiler discussions carry a prominent warning above the text. Factual errors in reporting or Academy Awards records are corrected promptly and transparently.', 'lunara-film' ) ),
+	);
 
 	ob_start();
 	?>
-	<section class="lunara-policy-section lunara-policy-standards" aria-labelledby="lunara-standards-heading">
-		<p class="lunara-about-kicker"><?php echo esc_html( lunara_section_text( $attrs, 'kicker', __( 'Journalistic Standards', 'lunara-film' ) ) ); ?></p>
-		<h2 id="lunara-standards-heading" class="lunara-policy-heading"><?php echo esc_html( lunara_section_text( $attrs, 'heading', __( 'Authorship, Embargoes, Spoilers & Corrections', 'lunara-film' ) ) ); ?></h2>
-		<div class="lunara-policy-pillars">
-			<article class="lunara-policy-card">
-				<h3><?php echo esc_html( lunara_section_text( $attrs, 'label1', __( '100% Human Criticism', 'lunara-film' ) ) ); ?></h3>
-				<p><?php echo esc_html( lunara_section_text( $attrs, 'copy1', __( 'Every Lunara Film review and every three-film Lunara Film Debrief pairing (Theme Echo, Counter Program, Career Context) is watched, argued, and written solely by a named critic after seeing the complete film.', 'lunara-film' ) ) ); ?></p>
-			</article>
-			<article class="lunara-policy-card">
-				<h3><?php echo esc_html( lunara_section_text( $attrs, 'label2', __( 'Embargoes & Independence', 'lunara-film' ) ) ); ?></h3>
-				<p><?php echo esc_html( lunara_section_text( $attrs, 'copy2', __( 'Lunara Film strictly honors studio and festival review embargoes, discloses press screenings when applicable, accepts no payment for coverage or scores, and keeps news dispatches strictly separated from criticism.', 'lunara-film' ) ) ); ?></p>
-			</article>
-			<article class="lunara-policy-card">
-				<h3><?php echo esc_html( lunara_section_text( $attrs, 'label3', __( 'Spoilers & Corrections', 'lunara-film' ) ) ); ?></h3>
-				<p><?php echo esc_html( lunara_section_text( $attrs, 'copy3', __( 'Standard reviews avoid major plot spoilers; full-spoiler discussions carry a prominent warning above the text. Factual errors in reporting or Academy Awards records are corrected promptly and transparently.', 'lunara-film' ) ) ); ?></p>
-			</article>
-		</div>
-
-		<?php if ( ! empty( $stats['reviews_feed_url'] ) ) : ?>
-			<div class="lunara-press-links">
-				<a class="lunara-press-link" href="<?php echo esc_url( $stats['reviews_url'] ); ?>"><?php esc_html_e( 'Browse All Reviews', 'lunara-film' ); ?></a>
-				<a class="lunara-press-link" href="<?php echo esc_url( $stats['reviews_feed_url'] ); ?>"><?php esc_html_e( 'Reviews RSS Feed', 'lunara-film' ); ?></a>
-				<a class="lunara-press-link" href="<?php echo esc_url( home_url( '/about/' ) ); ?>"><?php esc_html_e( 'About & Masthead', 'lunara-film' ); ?></a>
+	<p class="lunara-scenes-kicker"><?php echo esc_html( lunara_section_text( $attrs, 'kicker', __( 'Journalistic Standards', 'lunara-film' ) ) ); ?></p>
+	<h2 id="lunara-standards-heading"><?php echo esc_html( lunara_section_text( $attrs, 'heading', __( 'Authorship, Embargoes, Spoilers & Corrections', 'lunara-film' ) ) ); ?></h2>
+	<div class="lunara-scenes-notes">
+		<?php foreach ( $notes as $place => $note ) : ?>
+			<div>
+				<h3><?php echo esc_html( lunara_section_text( $attrs, 'label' . ( $place + 1 ), $note[0] ) ); ?></h3>
+				<p><?php echo esc_html( lunara_section_text( $attrs, 'copy' . ( $place + 1 ), $note[1] ) ); ?></p>
 			</div>
-		<?php endif; ?>
-	</section>
+		<?php endforeach; ?>
+	</div>
+	<div class="lunara-scenes-links">
+		<a href="<?php echo esc_url( $stats['reviews_url'] ); ?>"><?php esc_html_e( 'Browse All Reviews', 'lunara-film' ); ?></a>
+		<a href="<?php echo esc_url( $stats['reviews_feed_url'] ); ?>"><?php esc_html_e( 'Reviews RSS Feed', 'lunara-film' ); ?></a>
+		<a href="<?php echo esc_url( home_url( '/about/' ) ); ?>"><?php esc_html_e( 'About & Masthead', 'lunara-film' ); ?></a>
+	</div>
 	<?php
-	return (string) ob_get_clean();
+	return lunara_render_scenes( (string) ob_get_clean(), array(), array( 'class' => 'is-notes', 'labelledby' => 'lunara-standards-heading' ) );
 }

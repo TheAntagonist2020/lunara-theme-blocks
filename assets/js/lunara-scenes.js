@@ -161,18 +161,25 @@
 
         /* The films */
 
+        /** The sizes of a still that the image service can send. Its address names one of them: `?w=1080`. */
+        function sizes(film) {
+            return [768, 1080, 1440, 1920, 2560].filter(function (width) { return width < film.wide; }).concat(Math.min(film.wide, 2560)).map(function (width) {
+                return film.still.replace(/([?&]w=)\d+/, '$1' + width) + ' ' + width + 'w';
+            }).join(', ');
+        }
+
         /** The still of the film in front. Those before it leave the page, or a long look through a score fills the memory. */
         function light(film) {
-            const key = film ? film.still : '';
+            const key = film && film.still || '';
             let picture = pictures.get(key);
             if (!picture) {
                 picture = make('div', 'lunara-scenes-picture');
-                if (film) {
+                if (key) {
                     const frame = make('figure', 'lunara-scenes-frame'), still = make('span', 'lunara-scenes-still'), image = make('img');
                     image.alt = '';
-                    image.style.cssText = '--r:' + (film.r || 1.7778) + ';--x:' + (film.x || 0.5) + ';--y:' + (film.y || 0.36);
+                    image.style.cssText = '--r:' + film.r + ';--x:' + film.x + ';--y:' + film.y;
                     image.sizes = '(min-aspect-ratio: 11/10) 76vw, 100vw';
-                    if (film.sizes) image.srcset = film.sizes;
+                    if (film.wide) image.srcset = sizes(film);
                     image.src = film.still;
                     still.append(image);
                     frame.append(still);
@@ -227,8 +234,8 @@
                 poster.loading = 'lazy';
                 poster.width = 2;
                 poster.height = 3;
-                poster.src = film.poster;
-                link.append(poster);
+                if (film.poster) poster.src = film.poster;
+                link.append(film.poster ? poster : film.film);
                 item.append(link);
                 row.strip.append(item);
             });
@@ -358,6 +365,7 @@
         context.on(wide, 'change', function () { if (on.strip) turn(on); });
 
         // The films come when the reader comes near.
+        if (!root.dataset.lunaraScale) return;
         const seen = context.observe(new IntersectionObserver(function (entries) {
             if (!entries.some(function (entry) { return entry.isIntersecting; })) return;
             seen.disconnect();

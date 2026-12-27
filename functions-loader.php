@@ -103,6 +103,10 @@ require_once $lunara_inc . 'oscar-calls.php'; // 5.13.0: every Oscar prediction 
 require_once $lunara_inc . 'journal-headlines.php'; // 5.14.0: the Journal as large headlines, with one picture that follows the reader.
 require_once $lunara_inc . 'journal-stories.php'; // 5.14.0: the articles that follow one person or one film, and the page of such a story.
 require_once $lunara_inc . 'journal-article.php'; // 5.14.0: the opening picture of an article, and the films and people that it names.
+require_once $lunara_inc . 'page-scenes.php'; // 5.20.0: the words of a page beside a film still that changes with them.
+require_once $lunara_inc . 'page-scenes-films.php'; // 5.20.0: the films of those scenes.
+require_once $lunara_inc . 'page-scenes-scale.php'; // 5.20.0: the films of each score, for the scale.
+require_once $lunara_inc . 'page-scenes-editor.php'; // 5.20.0: where an editor chooses those films and their stills.
 require_once $lunara_inc . 'share-picture.php'; // 5.15.0: a film in place of the logo, when somebody shares a page without a picture.
 require_once $lunara_inc . 'lost-pictures.php'; // 5.16.0: a picture whose file is gone leaves the text.
 require_once $lunara_inc . 'home-stills-that-rhyme.php';
