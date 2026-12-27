@@ -59,7 +59,7 @@ return array(
 	27748 => array(
 		array( '/l8YKB6Z03PiWmSNtNB7VK5WA7Yi.jpg 3840 2160', 'he has taught you the house.', 'Ben sits at the edge of the pool at night.' ),
 		array( '/2HJDzXgZhZQdO7ayujmP8UzCiZM.jpg 1998 1124', 'the movie never explains him.', 'Ben shows his teeth in the dark. A young woman sits behind him.' ),
-		array( '/fvYXg3XOT2AqhRNkR8HU1fyhogM.jpg 1480 833', 'You learn the sisters not through backstory but through where they stand:', 'Four young people stand close together beside the pool. Ben walks past them.' ),
+		array( '/dHSC3EacWNPWz6oGeMBSL5oo2HQ.jpg 1920 1080', 'who moves toward the chimp and who hangs back', 'Ben, in a red shirt, reaches for a hand that somebody holds out to him.' ),
 	),
 	// Project Hail Mary (2026)
 	27750 => array(
@@ -268,7 +268,7 @@ return array(
 	30275 => array(
 		array( '/qbbZvxC8OYT4eCYOtvXbgYog0Gw.jpg 1920 1080', 'The internet is dying in waves.', 'A glowing blue picture of Chuck fills a window at night. A woman sits in the dark below it.' ),
 		array( '/tS5jMdRLagGFipvN1YGjngst7eD.jpg 2056 1157', 'Hiddleston is not doing movie-star dancing, loose and charmed and forgiven in the edit.', 'A man in a suit walks over a sunny square. A drum set stands at the right.' ),
-		array( '/4tRJfwelggGsSooxuhQLIXGt5xP.jpg 1430 804', 'He has learned what Albie learned.', 'Albie sits at a large desk in the light of one lamp.' ),
+		array( '/tSppbJ0i9hC4kvbypurWB8oePId.jpg 3200 1800', 'Act One reaches back to where the steps came from.', 'A boy in a tailcoat and a girl in a pink dress dance at a school ball. Blue lights shine behind them.' ),
 	),
 	// Marty Supreme (2025)
 	30276 => array(
@@ -455,9 +455,8 @@ return array(
 	),
 	// In the Lost Lands (2025)
 	33046 => array(
-		array( '/6aMwAAw42szeNqUyUUf1Qkwss4M.jpg 3840 2160', 'It moves like pulp, talks like pulp, ends like pulp.', 'Boyce aims his revolver in green fog.' ),
-		array( '/waXqZ6ssR6zryO0FtkxnGJXpcPj.jpg 3840 2160', 'patiently, reverently, trusting her face to carry scenes the dialogue only sketches.', 'Gray Alys looks straight at the camera.' ),
-		array( '/xJzlBv52li9iROOrmie2FOkSLYO.jpg 3840 2160', 'All it asks is that you see the frame as a canvas.', 'Boyce and Gray Alys sit at a table in a dark tavern full of warm light.' ),
+		array( '/1ksV1zkqS2eGxMkKmZ36PMFKEkq.jpg 1280 720', 'patiently, reverently, trusting her face to carry scenes the dialogue only sketches.', 'A blue eye fills the picture. A woman with long hair stands in its pupil.' ),
+		array( '/78XmERzRzmdmEsOnzf7okzuF66b.jpg 1280 720', 'All it asks is that you see the frame as a canvas.', 'A half moon behind clouds, seen through a dark round opening with points of light.' ),
 	),
 	// The Woman in the Yard (2025)
 	33047 => array(
@@ -493,7 +492,7 @@ return array(
 	33122 => array(
 		array( '/h79Zfx8xN2cCRUV6SFZMwqCYX5l.jpg 1389 782', 'The gesture screens arrived.', 'Anderton stands in front of a large curved glass screen. A man watches him from the side.' ),
 		array( '/7DwuXh7wgDGggIOisjtn4JlLlTt.jpg 2177 1224', 'Is the future a recording or a forecast?', 'Hands in dark gloves hold a polished wooden ball. A name is cut into it.' ),
-		array( '/cG1byBTRnAo1OcKxfoIzFhJZNwt.jpg 2139 1203', 'Its heart belongs to her.', 'Agatha closes her eyes and leans on Anderton. One hand lies on his chest.' ),
+		array( '/sG9xLT9B3P8Ee6bzhddkqH9Rb58.jpg 2205 1240', 'Its heart belongs to her.', 'The three precogs float in their pool, seen from above.' ),
 	),
 	// War of the Worlds (2005)
 	33123 => array(
@@ -548,7 +547,7 @@ return array(
 	// The Long Walk (2025)
 	33173 => array(
 		array( '/wFImPiSmMTAIVCyaCnsjFaYwU3p.jpg 1920 1080', 'Watch them invent a relationship in real time:', 'Boys walk side by side at night with their arms around each other, seen from behind.' ),
-		array( '/rMjSSvCVyHVKaG1rOmOOIXlCp0z.jpg 3000 1688', 'The same gray miles.', 'Boys walk on a road before sunrise. Army cars drive beside them.' ),
+		array( '/qLwVqrhwe014DGMd9oAWVbswqq8.jpg 1920 1080', 'The same gray miles.', 'Boys walk side by side in blue fog. Army cars drive behind them.' ),
 	),
 	// Toy Story 5 (2026)
 	33224 => array(
@@ -576,7 +575,7 @@ return array(
 	),
 	// Insomnia (2002)
 	99920 => array(
-		array( '/meoPwEbg3GMSCJ7aM8GanP4bzN5.jpg 1800 1013', 'Then a stakeout goes wrong in the fog.', 'Dormer stands in blue fog with a gun in his hands.' ),
+		array( '/tSUzRJtXFk1BVyToQ16d5DT3Lly.jpg 1422 800', 'Then a stakeout goes wrong in the fog.', 'A young police officer stands in the blue fog.' ),
 		array( '/fZsJK6VE9N9eRZ6UHANLH8zavJn.jpg 1920 1080', 'Dormer’s tragedy is that exhaustion has stripped him of the ability to feel the difference.', 'Dormer lies awake on his bed and holds up a hand against the light.' ),
 	),
 	// Batman Begins (2005)
@@ -611,8 +610,8 @@ return array(
 	),
 	// Interstellar (2014)
 	99926 => array(
-		array( '/b08gByARHhXbHnVV4iUXCrFfp8p.jpg 1440 810', 'Matthew McConaughey plays the whole collapse in one unbroken close-up.', 'Cooper sits in front of a screen and cries.' ),
-		array( '/mPqKyZY6YnHJVXZJ0eo7VtTPWBG.jpg 1920 1080', 'And Gargantua:', 'The black hole Gargantua with its ring of light.' ),
+		array( '/mPqKyZY6YnHJVXZJ0eo7VtTPWBG.jpg 1920 1080', 'Nolan got there with a black hole imagined so rigorously the physicists published papers about it', 'The black hole Gargantua with its ring of light.' ),
+		array( '/vXMNOMkRhqrtsSZY6nCGCMkRslM.jpg 1280 720', 'Hans Zimmer was handed a single page about a father, no genre attached, before he wrote a note', 'Cooper drives his truck and fights his tears.' ),
 		array( '/ebEHbfUSiYR0OjT78vLARFuqFlp.jpg 2196 1235', 'This generation’s 2001 chose to love people.', 'Two fingers hold a wristwatch, close.' ),
 	),
 	// Dunkirk (2017)
@@ -949,7 +948,7 @@ return array(
 	// Collateral (2004)
 	100079 => array(
 		array( '/iESpfM2UTiGT8luh5foPvGiRvCp.jpg 2550 1434', 'The night locks the two of them in one car and makes each man the other’s verdict.', 'Max drives his taxi. Vincent sits behind him.' ),
-		array( '/k5VIFeDjruZYSDlIvLuvJo74pqN.jpg 1920 1080', 'efficiency with no adrenaline in it, violence done as clerical work.', 'Vincent aims a gun in the blue light of a club.' ),
+		array( '/ip63Kv0caxJUqe8JUPqsS9Fo7VE.jpg 2260 1272', 'efficiency with no adrenaline in it, violence done as clerical work.', 'Vincent sits in the dark car. The lights of the city are behind him.' ),
 		array( '/qTmHiWp1CV0SMmAyf2M1ipDopuB.jpg 2260 1272', 'a guy gets on the subway and dies, think anybody will notice?', 'One man stands in the open door of an empty train.' ),
 	),
 	// Spider-Man: Homecoming (2017)
@@ -1001,7 +1000,7 @@ return array(
 	// Army of Darkness (1992)
 	100088 => array(
 		array( '/u8BowdWYq2pJAgLXzeTdCm2jnbq.jpg 3840 2160', 'He calls the locals primitives.', 'Ash lifts a gun with his dirty hand. A crowd of villagers looks at him.' ),
-		array( '/jSB87nHeRjCdMxdzbBtFrpvvY3g.jpg 1920 1080', 'Now it works by multiplication.', 'A skeleton plays a flute of bone in blue light. A second skeleton stands behind it.' ),
+		array( '/aWR0B3tXYOvJRG6e5A31jXWSLk2.jpg 3840 2160', 'Now it works by multiplication.', 'Skeletons in armor stand in a graveyard at night.' ),
 		array( '/1Iei8qcGwCrI8sgSIifS7KcSkPn.jpg 3840 2160', 'Hail to the king, sure.', 'Ash stands on a counter in the store and lifts his gun.' ),
 	),
 	// Us (2019)
@@ -1443,7 +1442,7 @@ return array(
 	),
 	// Teenage Sex and Death at Camp Miasma (2026)
 	102627 => array(
-		array( '/ckzFq680gsZ9V2hmtC2tFs5cZAr.jpg 3840 2160', 'Meta-slasher, movie about movies, quotation marks around every kill.', 'Two women sit in a cinema. The light of the projector shines behind them.' ),
+		array( '/4UsIttyw3vNC5NfVJ0UyDkNU01U.jpg 1920 1080', 'Meta-slasher, movie about movies, quotation marks around every kill.', 'Two people stand in the dark in front of a screen. A huge blue eye fills it.' ),
 		array( '/8I1HB7zyGJ4FB6Q2jkbrJExF5EI.jpg 3840 2160', 'it works as a slasher.', 'A figure in white with a square frame for a head holds a spear at night.' ),
 	),
 	// Tony (2026)
@@ -1499,10 +1498,6 @@ return array(
 	103731 => array(
 		array( '/eK5zdbUlMNNswUlegkazcO8PAAZ.jpg 2906 1635', 'a dutiful, respectable, and ultimately dry docudrama about institutional cowardice.', 'A conference room behind glass, with 5 people around a white table.' ),
 		array( '/wHJkY5VaQhqZLqA8QJmBVD3SlLP.jpg 3271 1840', 'Then there is the spectacle of Jeremy Strong stepping into the sandals of Mark Zuckerberg.', 'Zuckerberg in profile at a hearing. His face is large on the screen behind him.' ),
-	),
-	// Misty Green (2026)
-	103735 => array(
-		array( '/7TChBpyPBXcX8hH0b9s6TFYBGhI.jpg 2245 1261', 'Eleazar is a revelation.', 'Misty in a white shirt and dark sunglasses, in hard sunlight.' ),
 	),
 	// Clayface (2026)
 	103867 => array(
