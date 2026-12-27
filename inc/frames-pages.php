@@ -150,7 +150,7 @@ function lunara_frames_tiles( $entries, $first = false ) {
 		$rows[0] = $rows[0] ?? 1;
 		$row     = $rows[0] ?? 1;
 		$left    = $left ?? $row;
-		$picture = lunara_frames_image( $entry, sprintf( '(min-width: 1000px) %dvw, (min-width: 640px) 50vw, 100vw', ceil( 100 / $row ) ), '', $first && $n < 2 );
+		$picture = lunara_frames_image( $entry, sprintf( '(min-width: 1000px) %dvw, (min-width: 700px) 50vw, 37vw', ceil( 100 / $row ) ), '', $first && $n < 2 );
 		$html   .= sprintf(
 			'<li class="lunara-frames-item is-%d" data-still="%s" data-k="%s" data-score="%s"><a href="%s">%s<span class="lunara-frames-item-words">%s<b>%s</b><i>%s</i></span></a></li>',
 			$row,
@@ -191,7 +191,7 @@ function lunara_frames_doors( $keys ) {
 			$html .= sprintf(
 				'<a class="lunara-frames-door" href="%s">%s<span class="lunara-frames-door-words"><b>%s</b><span>%s</span></span></a>',
 				esc_url( $item['url'] ),
-				$still ? '<span class="lunara-frames-door-picture">' . lunara_frames_image( $still, count( $keys ) > 1 ? '(min-width: 700px) 34vw, 100vw' : '(min-width: 1000px) 62vw, 100vw' ) . '</span>' : '',
+				$still ? '<span class="lunara-frames-door-picture">' . lunara_frames_image( $still, count( $keys ) > 1 ? '(min-width: 700px) 34vw, 59vw' : '(min-width: 1000px) 62vw, 59vw' ) . '</span>' : '',
 				esc_html( $item['label'] ),
 				esc_html( lunara_headline_words( $item['title'] ) )
 			);
@@ -253,7 +253,7 @@ function lunara_render_frames_byline( $author_id ) {
 			</div>
 			<?php if ( $city ) : ?>
 				<div class="lunara-frames-city">
-					<div class="lunara-frames-sky"><?php echo lunara_frames_face( array( $first ), '(max-width: 700px) 180vw, 116vw', $first['film'] . ', ' . $first['year'] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped there. ?></div>
+					<div class="lunara-frames-sky"><?php echo lunara_frames_face( array( $first ), '(max-width: 700px) 120vw, 116vw', $first['film'] . ', ' . $first['year'] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped there. ?></div>
 					<div class="lunara-frames-signs"></div>
 					<?php echo lunara_frames_sight( $first, 'sight' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped there. ?>
 				</div>
@@ -333,7 +333,7 @@ function lunara_render_frames_year( $term ) {
 		</div>
 		<nav class="lunara-frames-year-doors" aria-label="<?php esc_attr_e( 'Other years', 'lunara-film' ); ?>">
 			<?php foreach ( array_filter( $doors ) as $year => $film ) : ?>
-				<a class="lunara-frames-year-door" href="<?php echo esc_url( $years[ $year ] ); ?>"><?php echo lunara_frames_image( $film, '(min-width: 700px) 50vw, 100vw' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped there. ?><span><b><?php echo esc_html( (string) $year ); ?></b></span></a>
+				<a class="lunara-frames-year-door" href="<?php echo esc_url( $years[ $year ] ); ?>"><?php echo lunara_frames_image( $film, '50vw' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped there. ?><span><b><?php echo esc_html( (string) $year ); ?></b></span></a>
 			<?php endforeach; ?>
 		</nav>
 	</div>
@@ -553,8 +553,7 @@ function lunara_frames_title() {
 		/* translators: %s: year. */
 		return sprintf( __( 'Reviews of films from %s', 'lunara-film' ), single_term_title( '', false ) );
 	}
-	$fact = 'facts' === $page && is_singular() ? lunara_frames_list( 'facts' )[ get_queried_object_id() ] : array();
-	return $fact && '…' === mb_substr( lunara_oscar_fact_plain_title( get_queried_object() ), -1 ) ? $fact['text'] : ''; // The titles of the first facts were cut.
+	return 'facts' === $page && is_singular() ? lunara_frames_list( 'facts' )[ get_queried_object_id() ]['title'] : '';
 }
 
 function lunara_frames_document_title( $parts ) {

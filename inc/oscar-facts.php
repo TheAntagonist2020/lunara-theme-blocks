@@ -40,8 +40,9 @@ function lunara_oscar_facts_rows() {
  * One fact.
  *
  * @param WP_Post $post Fact.
- * @return array{id:int,url:string,text:string,more:string[],mark:string,hook:string,cuts:array<int,array<string,mixed>>}
- *         `text` in large letters, `mark` the words of it that shine, `hook` its short name on the wall of all facts.
+ * @return array{id:int,url:string,title:string,text:string,more:string[],mark:string,hook:string,cuts:array<int,array<string,mixed>>}
+ *         `title` for the tab, `text` in large letters, `mark` the words of it that shine, `hook` its short name on the
+ *         wall of all facts.
  */
 function lunara_oscar_fact_row( $post ) {
 	$scenes = lunara_oscar_fact_scenes( $post );
@@ -52,15 +53,17 @@ function lunara_oscar_fact_row( $post ) {
 		$text  = $parts[0];
 		$more  = array_merge( array_slice( $parts, 1 ), $more );
 	}
-	$text = '' !== $text ? $text : lunara_oscar_fact_plain_title( $post );
+	$title = lunara_oscar_fact_plain_title( $post );
+	$text  = '' !== $text ? $text : $title;
 	return array(
-		'id'   => $post->ID,
-		'url'  => wp_make_link_relative( get_permalink( $post ) ),
-		'text' => $text,
-		'more' => $more,
-		'mark' => '' !== $scenes['mark'] && false !== strpos( $text, $scenes['mark'] ) ? $scenes['mark'] : '',
-		'hook' => '' !== $scenes['hook'] ? $scenes['hook'] : wp_trim_words( lunara_oscar_fact_plain_title( $post ), 8, '…' ),
-		'cuts' => $scenes['cuts'],
+		'id'    => $post->ID,
+		'url'   => wp_make_link_relative( get_permalink( $post ) ),
+		'title' => '…' === mb_substr( $title, -1 ) ? $text : $title, // The titles of the first facts were cut.
+		'text'  => $text,
+		'more'  => $more,
+		'mark'  => '' !== $scenes['mark'] && false !== strpos( $text, $scenes['mark'] ) ? $scenes['mark'] : '',
+		'hook'  => '' !== $scenes['hook'] ? $scenes['hook'] : wp_trim_words( $title, 8, '…' ),
+		'cuts'  => $scenes['cuts'],
 	);
 }
 
@@ -201,7 +204,7 @@ function lunara_render_oscar_facts() {
 	?>
 	<div id="primary" class="lunara-frames lunara-frames-facts"<?php echo lunara_frames_data( 'facts', array( 'facts' => lunara_frames_file( 'facts' ), 'at' => (string) $fact['id'] ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped there. ?>>
 		<section class="lunara-frames-fact-stage<?php echo $fact['bright'] ? ' is-bright' : ''; ?>" style="<?php echo esc_attr( lunara_frames_tone( $fact ) ); ?>">
-			<div class="lunara-frames-scene"><?php echo lunara_frames_face( $fact['cuts'], '(min-width: 1000px) max(62vw, 150vh), max(100vw, 85vh)', lunara_oscar_fact_alt( $fact ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped there. ?></div>
+			<div class="lunara-frames-scene"><?php echo lunara_frames_face( $fact['cuts'], count( $fact['cuts'] ) > 3 ? '(min-width: 1000px) 75vh, 60vw' : '(min-width: 1000px) max(62vw, 150vh), 100vw', lunara_oscar_fact_alt( $fact ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped there. ?></div>
 			<div class="lunara-frames-fact-words">
 				<?php if ( $single ) : ?>
 					<p class="lunara-frames-fact-head"><a href="<?php echo esc_url( $home ); ?>"><?php esc_html_e( 'Oscar facts', 'lunara-film' ); ?></a></p>
@@ -247,16 +250,19 @@ function lunara_oscar_facts_cards( $facts ) {
 	$html = '';
 	foreach ( array_values( $facts ) as $n => $fact ) {
 		$class = $fact['bright'] ? ' is-bright' : '';
+		$wide  = array();
 		foreach ( $sizes as $columns => $kinds ) {
-			$class .= '' !== $kinds[ $n ] ? ' is-' . $columns . '-' . $kinds[ $n ] : '';
+			$class           .= '' !== $kinds[ $n ] ? ' is-' . $columns . '-' . $kinds[ $n ] : '';
+			$wide[ $columns ] = (int) ceil( 100 / $columns * ( 'big' === $kinds[ $n ] ? 2.3 : ( 'wide' === $kinds[ $n ] ? 2 : 1 ) ) ); // The picture of a big card is higher than 16:9.
 		}
-		$html .= sprintf(
+		$wide[2] = '' !== $sizes[2][ $n ] ? 59 : 37; // A phone has 3 points for each one of these, and 2 are enough for a card.
+		$html   .= sprintf(
 			'<a class="lunara-frames-fact-card%s" href="%s" data-fact="%d" style="%s"><span class="lunara-frames-fact-picture">%s</span><span class="lunara-frames-fact-hook">%s</span></a>',
 			esc_attr( $class ),
 			esc_url( $fact['url'] ),
 			$fact['id'],
 			esc_attr( lunara_frames_tone( $fact ) ),
-			$fact['cuts'] ? lunara_frames_face( $fact['cuts'], '(min-width: 1700px) 34vw, (min-width: 700px) 50vw, 100vw', '', false ) : '',
+			$fact['cuts'] ? lunara_frames_face( $fact['cuts'], vsprintf( '(min-width: 1700px) %4$dvw, (min-width: 1100px) %3$dvw, (min-width: 700px) %2$dvw, %1$dvw', $wide ), '', false ) : '',
 			esc_html( $fact['hook'] )
 		);
 	}
@@ -344,7 +350,7 @@ function lunara_render_oscar_fact_of_day() {
 				<a href="<?php echo esc_url( (string) get_post_type_archive_link( LUNARA_FACTS_TYPE ) ); ?>"><?php echo esc_html( sprintf( __( 'All %s facts', 'lunara-film' ), number_format_i18n( count( lunara_frames_list( 'facts' ) ) ) ) ); ?></a>
 			</p>
 		</div>
-		<div class="lunara-frames-scene"><?php echo lunara_frames_face( $fact['cuts'], '(min-width: 1000px) 64vw, 110vw', lunara_oscar_fact_alt( $fact ), false ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped there. ?></div>
+		<div class="lunara-frames-scene"><?php echo lunara_frames_face( $fact['cuts'], count( $fact['cuts'] ) > 3 ? '(min-width: 1000px) 500px, 60vw' : '(min-width: 1000px) min(64vw, 1040px), 100vw', lunara_oscar_fact_alt( $fact ), false ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped there. ?></div>
 	</section>
 	<?php
 	return (string) ob_get_clean();

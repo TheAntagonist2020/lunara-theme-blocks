@@ -20,7 +20,7 @@
     /** The films of a fact, each one time, as in lunara_oscar_fact_films(). */
     const films = fact => fact.cuts.filter((cut, k, all) => cut.film && all.findIndex(other => other.film === cut.film) === k);
     const entry = fact => ({ fact, c: fact.c.length ? fact.c : [fact.k], k: fact.k, alt: films(fact).map(cut => plain(cut.film)).join(', '), cuts: fact.cuts });
-    const sizes = n => n > 3 ? '(min-width: 1000px) 75vh, 90vw' : '(min-width: 1000px) max(62vw, 150vh), 110vw';
+    const sizes = n => n > 3 ? '(min-width: 1000px) 75vh, 60vw' : '(min-width: 1000px) max(62vw, 150vh), 100vw'; // As in inc/oscar-facts.php
     const ready = (facts, from) => [1, 2].forEach(step => { // The next two come at once.
         const next = facts[(from + step) % facts.length];
         next.cuts.forEach(cut => { F.picture(cut.still, sizes(next.cuts.length)).catch(() => {}); });
@@ -35,7 +35,8 @@
         const known = new Map((await F.list(page.dataset.facts)).map(fact => [fact.id, fact]));
         const facts = ids.map(id => known.get(id)).filter(Boolean);
         const words = find(stage, 'fact-words'), text = find(stage, 'fact-text'), more = find(stage, 'fact-more'), links = find(stage, 'fact-links');
-        const foot = find(stage, 'fact-foot'), count = find(stage, 'fact-count'), title = document.title;
+        const foot = find(stage, 'fact-foot'), count = find(stage, 'fact-count');
+        const [site] = document.title.match(/ [^\w\s] [^–|]+$/) || ['']; // The name of the site at the end of the title
         const start = facts.findIndex(fact => fact.id === Number(page.dataset.at));
         if (start < 0) return;
         text.setAttribute('aria-live', 'polite');
@@ -64,7 +65,7 @@
             window.clearTimeout(note);
             note = window.setTimeout(() => { // The address and the title follow when the reader rests on a fact.
                 window.history.replaceState(window.history.state, '', fact.url);
-                document.title = fact.hook + ' | ' + title.split(' | ').pop();
+                document.title = fact.title + site;
             }, 900);
             ready(facts, n);
         };
@@ -111,7 +112,7 @@
         if (!count) return;
         const day = Math.floor((Date.now() / 36e5 + Number(band.dataset.clock)) / 24);
         const today = day * (count % 17 ? 17 : 13) % count;
-        const scene = new F.Scene(find(band, 'scene'), n => n > 3 ? '(min-width: 1000px) 32vw, 90vw' : '(min-width: 1000px) 64vw, 110vw', ({ fact }, how) => {
+        const scene = new F.Scene(find(band, 'scene'), n => n > 3 ? '(min-width: 1000px) 500px, 60vw' : '(min-width: 1000px) min(64vw, 1040px), 100vw', ({ fact }, how) => {
             F.paint(band, fact);
             F.say(text, split(fact), how === 'cut');
         });

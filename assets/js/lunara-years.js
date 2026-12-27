@@ -38,7 +38,7 @@
             box.append(paper);
             this.listen();
             context.observe(new ResizeObserver(() => this.size())).observe(box);
-            context.observe(new IntersectionObserver(all => { this.seen = all[all.length - 1].isIntersecting; if (this.seen) this.next(1800); }, { threshold: .3 })).observe(box);
+            context.observe(new IntersectionObserver(all => { const back = this.seen === false; this.seen = all[all.length - 1].isIntersecting; if (this.seen && back) this.next(1800); }, { threshold: .3 })).observe(box);
             context.cleanup(() => { this.playing = false; window.clearTimeout(this.time); });
         }
 
@@ -70,15 +70,17 @@
             this.paper.setAttribute('aria-valuemax', films.length);
             this.goal = -1;
             this.focus(at >= 0 ? at : films.indexOf(middle(films)), true);
-            const turn = this.turn = (this.turn || 0) + 1, order = films.map((film, n) => n).sort((a, b) => Math.abs(a - this.goal) - Math.abs(b - this.goal));
-            window.clearTimeout(this.loading);
-            this.loading = window.setTimeout(async () => { // The nearest ones first
-                for (let k = 0; k < order.length && this.turn === turn; k += 6) await Promise.all(order.slice(k, k + 6).map(n => this.load(films[n])));
-            }, this.quick ? 140 : 0);
+        }
+
+        /** The pictures of the strips, the nearest ones first. A strip as thin as a line takes its colors from the one picture of all stills. */
+        async bring() {
+            const { films, goal } = this, turn = this.turn = (this.turn || 0) + 1, far = this.widths()[1] < 12 ? 4 : films.length;
+            const order = films.map((film, n) => n).filter(n => Math.abs(n - goal) <= far).sort((a, b) => Math.abs(a - goal) - Math.abs(b - goal));
+            for (let k = 0; k < order.length && this.turn === turn; k += 6) await Promise.all(order.slice(k, k + 6).map(n => this.load(films[n])));
         }
 
         load(film) {
-            film.loads = film.loads || F.picture(film.still, 768).then(image => { film.picture = image; this.touch(); }, () => { film.loads = null; });
+            film.loads = film.loads || F.picture(film.still, 480).then(image => { film.picture = image; this.touch(); }, () => { film.loads = null; });
             return film.loads;
         }
 
@@ -93,10 +95,10 @@
             this.tell(film);
             this.fresh = 0;
             window.clearTimeout(this.wait);
-            this.wait = window.setTimeout(() => { // It rests: the fine picture.
-                if (film.fine) return;
-                F.picture(film.still, Math.round(this.widths()[0]) + 'px').then(image => { film.fine = image; this.fresh = 0; this.touch(); }, () => {});
-            }, 260);
+            this.wait = window.setTimeout(() => { // It rests: the fine picture, and those beside it.
+                this.bring();
+                if (!film.fine) F.picture(film.still, F.enough(Math.max(this.box.clientWidth * .7, this.box.clientHeight * 16 / 9))).then(image => { film.fine = image; this.fresh = 0; this.touch(); }, () => {});
+            }, jump && !this.quick ? 0 : 180);
             this.touch();
         }
 
@@ -356,7 +358,7 @@
             this.doors.replaceChildren(...[this.at - 1, this.at + 1].filter(n => this.years[n]).map(n => {
                 const film = middle(this.sets[n]), door = F.link('', F.years[this.years[n]], 'year-door'), words = make('span');
                 F.crumb(door, film);
-                F.picture(film.still, '(min-width: 700px) 50vw, 100vw').then(image => {
+                F.picture(film.still, '50vw').then(image => {
                     image.style.setProperty('--x', film.x);
                     image.style.setProperty('--y', film.y);
                     door.prepend(image);
@@ -427,7 +429,7 @@
     window.LunaraApp.register('frames-years', async (root, context) => {
         const page = root.querySelector('[data-lunara-frames="years"]');
         if (!page || !F.View) return;
-        await F.load(page);
+        await F.load(page, true);
         if (context.signal.aborted) return;
         const start = Number(page.dataset.year), years = new Years(page, context), at = years.years.indexOf(start);
         if (at < 0) return;

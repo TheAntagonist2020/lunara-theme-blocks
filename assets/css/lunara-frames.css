@@ -16,13 +16,20 @@
 	--display: var(--lunara-font-display, Georgia, serif);
 	--ui: var(--lunara-font-ui, "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif);
 	--side: max(20px, env(safe-area-inset-left), env(safe-area-inset-right));
-	--head: calc(var(--lf-header-height, 66px) + 1px + var(--wp-admin--admin-bar--height, 0px)); /* The header of the site with its line. Its height is a setting. */
+	--head: calc(var(--lf-header-height, 68px) + 1px + var(--wp-admin--admin-bar--height, 0px)); /* The header of the site with its line. Its height is a setting. */
 	--soften: cubic-bezier(.2, .7, .2, 1);
 	position: relative;
+	display: flow-root;
 	overflow-x: clip;
 	background: var(--ground);
 	color: var(--ink);
 	font: 400 17px/1.5 var(--ui);
+}
+
+@media (min-width: 1024px) {
+	.lunara-frames {
+		--head: calc(var(--lf-header-height, 88px) + 1px + var(--wp-admin--admin-bar--height, 0px));
+	}
 }
 
 /* The dark ground goes on to the footer. */
@@ -42,29 +49,26 @@ body:has(#primary.lunara-frames) .lunara-footer {
 	display: none !important;
 }
 
-.lunara-frames :is(h1, h2, p, ul, li, b, i, em, button) {
+:where(.lunara-frames) :is(h1, h2, p, ul, li, a, b, i, em, span, button, input) {
 	margin: 0;
 	padding: 0;
 	color: inherit;
-	font-family: inherit;
-	letter-spacing: 0;
+	font: inherit;
 	text-transform: none;
 }
 
-.lunara-frames :is(h1, h2, .lunara-frames-fact-text, .lunara-frames-day-text) {
+:where(.lunara-frames) :is(h1, h2, .lunara-frames-fact-text, .lunara-frames-day-text) {
 	font-family: var(--display);
-	font-weight: 500;
-	letter-spacing: -.014em;
+	font-weight: 600;
 	text-wrap: balance;
 }
 
-.lunara-frames :is(i, em) {
-	font-style: normal;
+.lunara-frames :is(button, input):not(#lunara) { /* The theme gives every field and button the font of the texts. */
+	font-family: var(--ui) !important;
 }
 
 .lunara-frames a:not(#lunara) { /* The theme gives every link the gold. Here it has the color of its words. */
 	color: var(--link, inherit) !important;
-	font-family: inherit;
 	text-decoration: none;
 	-webkit-tap-highlight-color: transparent;
 }
@@ -75,7 +79,6 @@ body:has(#primary.lunara-frames) .lunara-footer {
 	border-radius: 0;
 	background: none;
 	box-shadow: none;
-	font-size: inherit;
 	cursor: pointer;
 	-webkit-tap-highlight-color: transparent;
 }
@@ -305,11 +308,10 @@ body:has(#primary.lunara-frames) .lunara-footer {
 	color: var(--words, var(--ink));
 }
 
-.lunara-frames .lunara-frames-fact-head {
+.lunara-frames .lunara-frames-fact-head:is(h1, p) {
 	width: fit-content;
 	max-width: calc(100% - 180px);
-	font: 500 19px/1.2 var(--display);
-	letter-spacing: 0;
+	font: 600 19px/1.2 var(--display);
 	padding-block: 11px;
 }
 
@@ -353,7 +355,7 @@ body:has(#primary.lunara-frames) .lunara-footer {
 	display: flex;
 	flex-wrap: wrap;
 	column-gap: 18px;
-	margin-top: 8px !important;
+	margin-top: 8px;
 	font-size: 16px;
 }
 
@@ -431,8 +433,7 @@ body:has(#primary.lunara-frames) .lunara-footer {
 	flex: 1;
 	padding: 12px 14px 18px;
 	color: var(--words, var(--ink));
-	font: 500 21px/1.14 var(--display);
-	letter-spacing: -.01em;
+	font: 600 21px/1.14 var(--display);
 	text-wrap: balance;
 }
 
@@ -462,11 +463,8 @@ body:has(#primary.lunara-frames) .lunara-footer {
 /* ---- The fact of the day ---- */
 
 .lunara-frames-day {
-	left: 50%;
 	display: flex;
 	flex-direction: column-reverse;
-	width: 100vw;
-	margin-left: -50vw;
 	background: var(--tone);
 	transition: background-color .6s ease;
 	touch-action: pan-y;
@@ -481,17 +479,15 @@ body:has(#primary.lunara-frames) .lunara-footer {
 	color: var(--words, var(--ink));
 }
 
-.lunara-frames .lunara-frames-day-words h2 {
-	font-size: 19px;
-	line-height: 1.2;
-	letter-spacing: 0;
+.lunara-frames .lunara-frames-day-words h2:not(#lunara) { /* The Oscars page has a size for every heading. */
+	font-size: 19px !important;
+	line-height: 1.2 !important;
 }
 
 .lunara-frames .lunara-frames-day-text {
 	margin-top: 8px;
 	font-size: clamp(24px, 6.6vw, 34px);
 	line-height: 1.16;
-	letter-spacing: -.012em;
 	text-wrap: pretty;
 }
 
@@ -499,7 +495,7 @@ body:has(#primary.lunara-frames) .lunara-footer {
 	display: flex;
 	align-items: center;
 	gap: 22px;
-	margin-top: 18px !important;
+	margin-top: 18px;
 }
 
 .lunara-frames .lunara-frames-day-foot button {
@@ -513,6 +509,14 @@ body:has(#primary.lunara-frames) .lunara-footer {
 	padding-block: 12px;
 	text-decoration: underline 1px;
 	text-underline-offset: 4px;
+}
+
+@media (max-width: 781px) { /* The Oscars page has a narrow edge up to here. The picture fills the screen. */
+	.lunara-frames-day {
+		left: 50%;
+		width: 100vw;
+		margin-left: -50vw;
+	}
 }
 
 /* ---- Wider screens ---- */
@@ -612,7 +616,7 @@ body:has(#primary.lunara-frames) .lunara-footer {
 		padding: clamp(14px, 3svh, 56px) clamp(28px, 2.6vw, 90px) clamp(18px, 3svh, 50px) var(--side);
 	}
 
-	.lunara-frames .lunara-frames-fact-head {
+	.lunara-frames .lunara-frames-fact-head:is(h1, p) {
 		max-width: none;
 		font-size: clamp(20px, 1.6vw, 40px);
 	}
@@ -640,7 +644,7 @@ body:has(#primary.lunara-frames) .lunara-footer {
 	}
 
 	.lunara-frames-fact-links {
-		margin: 0 0 12px !important;
+		margin: 0 0 12px;
 		font-size: clamp(16px, 1.15vw, 27px);
 	}
 
@@ -665,26 +669,27 @@ body:has(#primary.lunara-frames) .lunara-footer {
 
 	.lunara-frames-day {
 		display: grid;
-		grid-template-columns: 38vw minmax(0, 1fr);
+		grid-template-columns: 38% minmax(0, 1fr);
+		container-type: inline-size; /* The column of the Oscars page does not grow with a large screen. */
 	}
 
 	.lunara-frames-day .lunara-frames-scene {
-		height: clamp(380px, 31vw, 900px);
+		height: max(380px, 34cqi);
 	}
 
 	.lunara-frames-day-words {
 		display: flex;
 		flex-direction: column;
-		padding: 28px clamp(28px, 2.6vw, 90px) 28px var(--side);
+		padding: 28px clamp(28px, 2.8cqi, 90px);
 	}
 
-	.lunara-frames .lunara-frames-day-words h2 {
-		font-size: clamp(20px, 1.6vw, 40px);
+	.lunara-frames .lunara-frames-day-words h2:not(#lunara) {
+		font-size: clamp(20px, 1.75cqi, 40px) !important;
 	}
 
 	.lunara-frames .lunara-frames-day-text {
 		margin-block: auto;
-		font-size: clamp(26px, 2.5vw, 76px);
+		font-size: clamp(26px, 2.75cqi, 76px);
 		line-height: 1.12;
 	}
 }
@@ -708,15 +713,6 @@ body:has(#primary.lunara-frames) .lunara-footer {
 		min-height: 88px;
 		padding: 0 40px !important;
 		font-size: 28px;
-	}
-
-	.lunara-frames .lunara-frames-day-foot button {
-		min-height: 80px;
-		padding: 0 36px;
-	}
-
-	.lunara-frames .lunara-frames-day-foot {
-		font-size: 27px;
 	}
 }
 

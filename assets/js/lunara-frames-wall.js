@@ -30,7 +30,7 @@
             });
             this.count = make('span', 'view-count');
             bar.insertBefore(this.count, steps[2]);
-            this.scene = new F.Scene(this.picture, () => '(min-width: 1000px) max(63vw, 160vh), 110vw', (entry, how) => this.tell(entry.film, how));
+            this.scene = new F.Scene(this.picture, () => '(min-width: 1000px) max(63vw, 160vh), 100vw', (entry, how) => this.tell(entry.film, how));
             this.scene.follow(box);
             this.cells = new F.Cells(this.line, 'Move through the films', (n, rests) => this.scene.go(n, rests ? 'cut' : 'peek'), context);
             box.addEventListener('cancel', event => { event.preventDefault(); this.close(); });

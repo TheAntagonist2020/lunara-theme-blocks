@@ -67,7 +67,7 @@
             this.one = stage.appendChild(make('div', 'ask-one'));
             const picture = this.one.appendChild(make('div', 'scene'));
             this.words = this.one.appendChild(make('div', 'ask-words'));
-            this.scene = new F.Scene(picture, () => '(min-width: 1000px) 66vw, 110vw', entry => this.tell(entry.film));
+            this.scene = new F.Scene(picture, () => '(min-width: 1000px) 66vw, 100vw', entry => this.tell(entry.film));
             this.many = stage.appendChild(make('div', 'ask-many'));
             this.name = this.many.appendChild(make('h2', 'ask-name'));
             const strips = this.many.appendChild(make('div', 'strips is-ready')), cap = this.many.appendChild(make('div', 'cap-box'));

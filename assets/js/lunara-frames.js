@@ -100,6 +100,8 @@
         }
         return image.decode().then(() => image);
     };
+    /** The width to ask for, when a canvas draws the still as wide as this. (The size of an image with `srcset` is not its size in pixels.) */
+    F.enough = wide => WIDTHS.find(width => width >= wide * Math.min(1.8, window.devicePixelRatio || 1)) || WIDTHS.at(-1);
     /** Puts an image over what its place shows now. */
     F.lay = (place, image) => {
         place.append(image);
@@ -126,8 +128,11 @@
     };
 
     const read = address => window.fetch(address).then(answer => { if (!answer.ok) throw new Error(address); return answer.json(); });
-    /** The films of the page: `F.films` in the order of their scores, and `F.colors` in the order of their colors. */
-    F.load = async page => {
+    /**
+     * The films of the page: `F.films` in the order of their scores, and `F.colors` in the order of their colors.
+     * A phone takes the larger picture of all stills only when the page has to have it (`always`).
+     */
+    F.load = async (page, always = false) => {
         const { films, sheet: small, fine, who } = page.dataset;
         F.small = sheet(small);
         const data = await read(films);
@@ -139,6 +144,7 @@
         F.films.forEach((film, n) => { film.n = n; });
         F.film = new Map(F.films.map(film => [film.id, film]));
         F.colors = F.films.slice().sort((a, b) => a.o - b.o);
+        if (!(always || window.innerWidth > 900) || (navigator.connection || {}).saveData) return;
         F.small.ready.catch(() => {}).then(() => { F.fine = sheet(fine); if (F.onfine) F.fine.ready.then(F.onfine, () => {}); });
     };
     F.list = address => read(address).then(data => { F.pattern = data.pattern; return data.list; });
@@ -350,7 +356,7 @@
         }
 
         set(list) {
-            this.list = list.map(entry => F.vivid(entry));
+            this.list = list.map(entry => F.vivid(entry, 1.08, .42)); // A black and white film is silver here.
             this.box.setAttribute('aria-valuemax', list.length);
             this.wide = 0;
         }
