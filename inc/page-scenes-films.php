@@ -13,10 +13,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 /**
  * The stills of the fixed sections, until an editor chooses others: one text for lunara_scene() for each place. All were
- * chosen by eye for the words that stand beside them. An empty place has a film that the site knows by itself.
+ * chosen by eye for the words that stand beside them, and all are frames of the film itself: no poster art, no publicity
+ * photo, no photo from the set. An empty place has a film that the site knows by itself.
  */
 const LUNARA_SCENES_OWN = array(
-	'about'  => array( 'tt14208870 /xQyGkQ8ICa4lgifGr3oZjkm3AJ2.jpg 3840x2160 50,40 2022 The Fabelmans' ),
+	'about'  => array( 'tt14208870 /uScUPEqwPqXzccoFTvMUelhDiTR.jpg 3840x2160 45,35 2022 The Fabelmans' ),
 	'critic' => array(
 		'tt0056663 /68NGFE8zD2gaQVH6MqJeKzojFJM.jpg 3840x2160 60,35 1962 Vivre sa vie',
 		'tt0089853 /kD7RXSydtM0HMuydoHim3LkZiwq.jpg 2560x1440 45,40 1985 The Purple Rose of Cairo',
@@ -24,11 +25,11 @@ const LUNARA_SCENES_OWN = array(
 	),
 	'doors'  => array( '', '', 'tt30144839 /hwSNOOACfmHQNVoTOVTY1JKt00V.jpg 3840x2160 56,40 2025 One Battle After Another' ),
 	'desk'   => array(
-		'tt0075314 /9uddYYTNcLWpzUkl5iw1RUYhLhY.jpg 3840x2160 52,40 1976 Taxi Driver',
-		'tt1285016 /vbpD32PkAVXFnl5GiNlT0gvi4gX.jpg 1920x1080 42,45 2010 The Social Network',
+		'tt7131622 /p9V8ygnaFlNVnlfJh2oOvdYfTBF.jpg 3840x2160 50,45 2019 Once Upon a Time... in Hollywood',
+		'tt1285016 /m3dn1R0feE2ISIRnVUdCQSK3en3.jpg 1420x799 52,35 2010 The Social Network',
 		'tt0133093 /8K9qHeM6G6QjQN0C5XKFGvK5lzM.jpg 1920x1080 50,40 1999 The Matrix',
 	),
-	'policy' => array( 'tt0049833 /3e3dVaVrla2GH6CWKbNRjTvk3s8.jpg 3840x2160 50,35 1956 The Ten Commandments' ),
+	'policy' => array( 'tt0382932 /OViX90CVJ0XKDQuQFq4wbAxP8t.jpg 1780x1000 47,45 2007 Ratatouille' ),
 );
 
 /**
