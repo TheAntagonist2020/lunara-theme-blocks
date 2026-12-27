@@ -687,6 +687,7 @@ variables, Customizer output and first-paint styles can win over a static file.
 |---|---|
 | Ground, shared typography, legacy public primitives | `style.css`, `inc/customizer.php`, `inc/design-tokens.php` |
 | Public shell | `assets/css/lunara-shell.css`; generate the non-portal asset with `node tests/tools/build-shell-css.cjs` |
+| CSS that a visitor's page loads: the small files of each type of page, and small copies of the other stylesheets | `inc/css-delivery.php`; generate `assets/css/generated/` with `node tests/tools/build-route-css.cjs` after a change in a stylesheet, a template, `inc/` or a page script. Edit the sources, never a generated file |
 | Adopted Home carousel presentation | `inc/home-carousels.php`, `assets/css/lunara-home-carousels.css` |
 | Home Method/forecast and legacy sections | Live renderers in `functions.php`, `assets/css/lunara-home-modules.css`, `inc/debrief.php` |
 | Shared film arguments and review components | `inc/debrief.php`, `assets/css/lunara-review-components.css` |

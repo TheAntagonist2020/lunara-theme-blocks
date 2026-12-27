@@ -233,6 +233,10 @@ if ( ! function_exists( 'lunara_enqueue_block_canvas_styles' ) ) {
 		if ( ! function_exists( 'lunara_resolve_theme_asset' ) ) {
 			return;
 		}
+		// A page with files of its own (inc/css-delivery.php) has these rules in them when it can hold such a block.
+		if ( function_exists( 'lunara_css_page_type' ) && '' !== lunara_css_page_type() ) {
+			return;
+		}
 		$style = lunara_resolve_theme_asset( 'assets/css/lunara-block-canvas.css' );
 		if ( ! empty( $style['path'] ) && ! empty( $style['uri'] ) ) {
 			wp_enqueue_style(
