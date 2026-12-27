@@ -158,7 +158,12 @@ const corners = async (page, name) => {
     }), name);
     return (await discs(page, places)).map((count, n) => Math.min(1, Math.round(count / Math.max(1, (places[n].width / 2 - 1) ** 2) * 10) / 10));
 };
-const COMPLETE = marks => marks.length === 4 && marks.every(share => share > .7);
+/** A poster is complete, and the place behind it has its color. */
+const poster = async (page, name, where) => {
+    const marks = await corners(page, name);
+    yes(marks.length === 4 && marks.every(share => share > .7), `${where}: the poster is complete: ${marks}`);
+    yes(await page.evaluate(part => { const node = document.querySelector(part + ' .is-whole'); return getComputedStyle(node.closest('.lunara-frames-scene')).backgroundColor === getComputedStyle(node).backgroundColor; }, name), `${where}: no line beside the poster`);
+};
 /** The place of each part of a still in the page. */
 const cuts = (page, name) => page.evaluate(part => [...document.querySelectorAll(part + ' .lunara-frames-cut')].map(node => { const { x, y, width, height } = node.getBoundingClientRect(); return { x, y, width, height }; }), name);
 /** The place of the strip that is open. */
@@ -675,7 +680,7 @@ const parts = {
             const at = name => document.querySelector('.lunara-frames-fact-' + name), say = node => node.textContent.replace(/\s+/g, ' ').trim();
             return { text: say(at('text')), mark: say(at('text').querySelector('em') || at('text')), more: at('more').hidden ? [] : [...at('more').children].map(say), count: say(at('count')), before: at('foot').querySelector('[rel="prev"]').getAttribute('href'), next: at('foot').querySelector('[rel="next"]').getAttribute('href'), cuts: document.querySelectorAll('.lunara-frames-fact-stage .lunara-frames-cut').length };
         });
-        const whole = fact => fact.cuts.some(cut => cut.whole), poster = async (page, where) => { const marks = await corners(page, '.lunara-frames-fact-stage'); yes(COMPLETE(marks), `${where}: the poster is complete: ${marks}`); };
+        const whole = fact => fact.cuts.some(cut => cut.whole);
         yes(facts.filter(whole).length === 1, 'One of the facts shows a poster');
         const must = n => { const fact = facts[(n + count) % count]; return { text: fact.text, mark: fact.mark || fact.text, more: fact.more, count: `${(n + count) % count + 1} of ${count}`, before: facts[(n - 1 + count) % count].url, next: facts[(n + 1) % count].url, cuts: fact.cuts.length }; };
         await each(some([[390, 844], [844, 390], [1440, 900]]), async (width, height) => {
@@ -685,7 +690,7 @@ const parts = {
                 await rest(page);
                 same(await state(page), must(n), `${where}, ${how}`);
                 same(await look(page), [], `${where}, ${how}`);
-                if (whole(facts[(n + count) % count])) await poster(page, `${where}, ${how}`);
+                if (whole(facts[(n + count) % count])) await poster(page, '.lunara-frames-fact-stage', `${where}, ${how}`);
             };
             const url = facts.findIndex(fact => fact.url === new URL(page.url()).pathname), start = Number((await text(page, 'fact-count')).split(' ')[0]) - 1;
             same(url, -1, `${where} start at the address of the list`);
@@ -725,7 +730,7 @@ const parts = {
             for (let n = 0; n < count; n++) {
                 await page.locator('.lunara-frames-fact-foot [rel="next"]').click();
                 await rest(page);
-                if (await page.locator('.lunara-frames-fact-stage .is-whole').count()) await poster(page, `The poster of a fact at ${width}x${height}`);
+                if (await page.locator('.lunara-frames-fact-stage .is-whole').count()) await poster(page, '.lunara-frames-fact-stage', `The poster of a fact at ${width}x${height}`);
                 places.add(await page.evaluate(() => { const words = document.querySelector('.lunara-frames-fact-words'); return `${Math.round(document.querySelector('.lunara-frames-fact-foot').getBoundingClientRect().top)}px, ${Math.max(0, words.scrollHeight - words.clientHeight - 1)}px too long`; }));
             }
             yes(places.size === 1 && / 0px/.test([...places][0]), `The links of the facts stay in their place at ${width}x${height}: ${[...places]}`);
@@ -736,13 +741,13 @@ const parts = {
         await side.locator('.lunara-frames-fact-more').evaluate(node => { node.hidden = false; node.innerHTML = `<p>${'Many words. '.repeat(90)}</p>`; });
         await rest(side);
         yes(await side.locator('.lunara-frames-fact-stage').evaluate(node => node.offsetHeight > innerHeight + 100), 'Many words make the stage high');
-        await poster(side, 'A poster beside many words');
+        await poster(side, '.lunara-frames-fact-stage', 'A poster beside many words');
         await end();
         // Every fact has a page of its own, and a link that opens in a new window stays a link.
         await each(facts.map((fact, n) => [fact, n]), async (fact, n) => {
             const { page, done } = await open(fact.url, { width: 390, height: 844 });
             same(await state(page), must(n), `The page of fact ${fact.id}`);
-            if (whole(fact)) await poster(page, `The page of fact ${fact.id}`);
+            if (whole(fact)) await poster(page, '.lunara-frames-fact-stage', `The page of fact ${fact.id}`);
             const links = await page.locator('.lunara-frames-fact-links a').evaluateAll(all => all.map(link => link.pathname));
             same(links, [...new Set(fact.cuts.filter(cut => cut.film && /^tt\d+$/.test(cut.tt)).map(cut => `/oscars/title/${cut.tt}/`))], `The films of fact ${fact.id}`);
             await page.locator('.lunara-frames-fact-foot [rel="next"]').evaluate(link => { link.addEventListener('click', event => { window.held = event.defaultPrevented; event.preventDefault(); }); link.parentElement.addEventListener('click', event => { window.kept = !event.defaultPrevented; }, true); link.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, ctrlKey: true })); });
@@ -771,8 +776,7 @@ const parts = {
                 same(await look(page), [], `${where}: ${order.at(-1).slice(0, 40)}`);
                 if (await page.locator('.lunara-frames-day .is-whole').count()) {
                     await go(page, (await page.locator('.lunara-frames-day .is-whole').evaluate(node => node.getBoundingClientRect().top + scrollY)) - 80);
-                    const marks = await corners(page, '.lunara-frames-day');
-                    yes(COMPLETE(marks), `${where}: the poster is complete: ${marks}`);
+                    await poster(page, '.lunara-frames-day', where);
                 }
             }
             same(places.size, 1, `${where}: the button stays under the finger, and the page below it does not move`);
@@ -822,8 +826,8 @@ const parts = {
                 if (!is.strips) yes((await discs(page, await cuts(page, '.lunara-frames-ask-one'))).every(count => count > 25) || (await box(page, '.lunara-frames-ask-one .lunara-frames-scene')).y + 60 > height, `${where}: the main point is in view`);
                 if (await page.locator('.lunara-frames-ask-one .is-whole').isVisible()) {
                     await go(page, (await page.locator('.lunara-frames-ask-one .is-whole').evaluate(node => node.getBoundingClientRect().top + scrollY)) - 80);
-                    const marks = await corners(page, '.lunara-frames-ask-one');
-                    yes(must.film === 'A Film Without a Scene' && COMPLETE(marks), `${where}: the poster is complete: ${marks}`);
+                    yes(must.film === 'A Film Without a Scene', `${where}: a film without a scene`);
+                    await poster(page, '.lunara-frames-ask-one', where);
                     await go(page, 0);
                 }
             }

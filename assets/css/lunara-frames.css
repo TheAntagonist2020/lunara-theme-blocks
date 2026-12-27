@@ -253,8 +253,10 @@ body:has(#primary.lunara-frames) .lunara-footer {
 	-webkit-user-drag: none;
 }
 
-/* The poster of a film without a real scene. Nothing of it is cut off, and it stands on its own color. */
-.lunara-frames-cut.is-whole {
+/* The poster of a film without a real scene. Nothing of it is cut off, and it stands on its own color. The place behind it
+   has that color too: a line of the dark ground would come up where the edge falls between 2 pixels. */
+.lunara-frames-cut.is-whole,
+.lunara-frames-scene:has(.is-whole) {
 	background: var(--tone);
 }
 
