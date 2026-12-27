@@ -791,15 +791,24 @@ const tours = {
         // The years below the game are a wall of scenes. A row slides under the finger, and a tap on a scene opens its year.
         const row = `const row = document.querySelectorAll('.llv-years__row')[3], box = row.getBoundingClientRect(), cell = row.children[0].getBoundingClientRect();
             return { along: Math.round(row.scrollLeft), page: Math.round(scrollY), y: Math.round(box.top + box.height / 2), from: Math.round(cell.left - box.left + row.scrollLeft) };`;
-        // A finger goes down to them. Each row comes from the side, and it must stand at its place when it was 130px on the screen.
+        // A finger goes down to them. The scenes glide inside their places: no place is ever empty, and a scene rests when its row was 130px on the screen.
         for (let turn = 0; turn < 9 && !await phone.run('return document.querySelectorAll(".llv-years__row")[4].getBoundingClientRect().bottom < innerHeight - 140'); turn++) {
             await phone.slide({ x: 200, y: 600 }, { x: 204, y: 260 }, 0);
             await wait(900);
         }
         await wait(900);
-        const rows = await phone.run('return Array.from(document.querySelectorAll(".llv-years__row"), row => { const box = row.getBoundingClientRect(); return { low: Math.round(innerHeight - box.bottom), top: Math.round(box.top), from: Math.round(row.children[0].getBoundingClientRect().left - box.left + row.scrollLeft) }; }).filter(row => row.top < innerHeight && row.low < innerHeight)');
+        const rows = await phone.run(`return Array.from(document.querySelectorAll('.llv-years__row'), row => {
+            const box = row.getBoundingClientRect(), one = { low: Math.round(innerHeight - box.bottom), top: Math.round(box.top), larger: 0, empty: -99 };
+            row.querySelectorAll('.llv-years__item').forEach(item => {
+                const place = item.getBoundingClientRect(), scene = item.querySelector('img').getBoundingClientRect();
+                one.larger = Math.max(one.larger, Math.round(scene.width - place.width));
+                one.empty = Math.max(one.empty, ...[scene.left - place.left, place.right - scene.right, scene.top - place.top, place.bottom - scene.bottom].map(Math.round));
+            });
+            return one;
+        }).filter(row => row.top < innerHeight && row.low < innerHeight)`);
         phone.say('the rows of the years after a finger: ' + JSON.stringify(rows));
-        rows.filter(one => one.low > 130 && one.from).forEach(one => phone.fault(`a row of the years stands ${one.from} beside its place after a finger moved the page`));
+        rows.filter(one => one.empty > 0).forEach(one => phone.fault(`a scene of the years leaves ${one.empty} of its place empty`));
+        rows.filter(one => one.low > 130 && one.larger).forEach(one => phone.fault(`a scene of the years is ${one.larger} larger than its place after a finger moved the page`));
         await phone.picture('years-come');
         await phone.rest(await phone.element('.llv-years__row:nth-child(4) a'));
         await complete(phone, 'the wall of the years');
