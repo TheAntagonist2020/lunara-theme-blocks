@@ -398,7 +398,7 @@ return array(
 	// Unforgiven (1992)
 	32748 => array(
 		array( '/oa1QzEZ7CphzLbTguaJrgTsAlqF.jpg 2222 1250', 'broke and desperate to provide for his motherless children', 'William Munny stands before a rider. His two children look out of the door.' ),
-		array( '/5SrmQ9df8LklEm46pWNQWdtFAYY.jpg 3840 2160', 'how hard it makes you feel the weight of a single death', 'A man stands at a grave under a tree at sunset.' ),
+		array( '/sxRl4NOt9rTXEpvz47nv0hWjzUX.jpg 2222 1250', 'how hard it makes you feel the weight of a single death', 'Munny and the Kid wait behind pale rocks with a rifle. Ned sits behind them and stares.' ),
 		array( '/4hCOD24p1wm40uVk9qT4Gvn1AwI.jpg 3840 2160', 'he keeps only the thing he spent his life selling and now wants to renounce', 'Munny aims a pistol in a saloon. A sign on the wall forbids guns.' ),
 	),
 	// Bugonia (2025)
@@ -1403,7 +1403,7 @@ return array(
 	100177 => array(
 		array( '/xc2O1CeZyGzrUYAS97ujSCRTP3x.jpg 2130 1198', 'He watches her for hours, and you realize that is attention.', 'A man stands on a roof at night. An orange window grid in front of him is out of focus.' ),
 		array( '/emHsOVUm1XsT4tDD2V0qGkYOI0i.jpg 2137 1202', 'a confession of ruin was the only love language a man like him possessed', 'Hae-jun and Seo-rae walk down the steps of a temple garden below one umbrella.' ),
-		array( '/naJGUVlXMr5JzADLqel1WL7iqmV.jpg 2560 1438', 'Then the beach, and every debt is settled.', 'A dark figure in front of a green sea.' ),
+		array( '/3bledIR5SRyXrLunEK8sg6ZH5eA.jpg 1428 801', 'Then the beach, and every debt is settled.', 'The sun sinks into a rough blue sea under an orange sky.' ),
 	),
 	// Inside Out 2 (2024)
 	100178 => array(

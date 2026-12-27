@@ -119,7 +119,7 @@ return array(
 	32138 => array( '/t9yfP7VniTsHZH6ww7aAWPmznS9.jpg', 1920, 1080, 'A Single Man', 'film', array( .57, .23 ) ), // Julianne Moore in a Tom Ford Film Means Exactly What You Think It Means
 	32137 => array( '/zOU9FbeyMxaT6Aj2sNZMffXLOcW.jpg', 1920, 1080, 'The Getaway', 'other', array( .87, .35 ) ), // Netflix Wants to Remake The Getaway, and Philip Barantini Is an Odd Fit
 	32136 => array( '/dWzTM9VGD9a4nBbyMY8EyKKyJEc.jpg', 3840, 2160, 'Minotaur', 'film', array( .37, .4 ) ), // Zvyagintsev Returns, and the Temperature Is Exactly Where You’d Expect
-	32135 => array( '/naJGUVlXMr5JzADLqel1WL7iqmV.jpg', 2560, 1438, 'Decision to Leave', 'film', array( .37, .5 ) ), // Park Chan-wook’s Western Just Became the Most Interesting Thing Warner Bros. Has Done in Years
+	32135 => array( '/sI77IAasLwohY78SoR2AI56Ci4o.jpg', 1424, 799, 'Decision to Leave', 'film', array( .55, .52 ) ), // Park Chan-wook’s Western Just Became the Most Interesting Thing Warner Bros. Has Done in Years
 	32120 => array( '/z7ptJiE8FKnKWaqWqvQRAz3fpu3.jpg', 3840, 2160, 'Conan the Barbarian', 'film', array( .37, .4 ) ), // Lunara Film Journal — May 19, 2026
 	32116 => array( '/rD4Pas0y2ZC3mguJMCRChlNaVBq.jpg', 1920, 1080, 'The Mandalorian and Grogu', 'film', array( .54, .26 ) ), // When the Stunt Is the Story, the Movie Has Already Lost
 	32115 => array( '/y3sU5eti9O5M2TbGl2yh95FcDHj.jpg', 1429, 804, 'The Mandalorian and Grogu', 'film', array( .55, .45 ) ), // Disney’s Mandalorian Problem Is Showing
