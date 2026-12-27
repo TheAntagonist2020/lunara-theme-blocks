@@ -44,12 +44,16 @@ function hand(run, glass) {
         return place(node);
     };
     const touch = spot => glass.order(`tap ${spot.x} ${spot.y + glass.top}`);
-    /** Finds the place of the page on the glass: a tap on the title, or on a picture, says where it came down. */
+    /** Finds the place of the page on the glass: a pane over the page takes one tap, and says where it came down. No link gets it. */
     const level = async () => {
-        const spot = await rest(await until('a place without a link', 'return Array.from(document.querySelectorAll("h1, main figure")).find(node => node.checkVisibility() && node.offsetWidth > 40 && !node.closest("a"))'));
-        await run('window.lunaraLevel = null; addEventListener("pointerdown", event => { window.lunaraLevel = { y: Math.round(event.clientY - visualViewport.offsetTop) }; }, { capture: true, once: true })');
-        await touch(spot);
-        glass.top += spot.y - (await until('the finger on the page', 'return window.lunaraLevel')).y;
+        await run(`const pane = window.lunaraPane = document.documentElement.appendChild(document.createElement('div'));
+            pane.style.cssText = 'position:fixed;inset:0;z-index:2147483647';
+            pane.addEventListener('pointerdown', event => { pane.dataset.y = Math.round(event.clientY - visualViewport.offsetTop); });`);
+        const spot = await run('return { x: Math.round(innerWidth / 2), y: Math.round(visualViewport.height / 2) }');
+        const down = async () => { await touch(spot); return until('the finger on the page', 'return window.lunaraPane.dataset.y'); };
+        glass.top += spot.y - Number(await down().catch(down));
+        await wait(600); // The pane takes its click too.
+        await run('window.lunaraPane.remove()');
     };
     /**
      * Taps an element, and keeps a tape of what the page got: Safari can take the finger and give no click.
