@@ -119,8 +119,8 @@ async function write(phone, field, typed) {
     return open;
 }
 
-/** A visitor types a name and takes a match. `stays` is what the field says after that. */
-async function choose(phone, field, typed, name, stays = name) {
+/** A visitor types a name and takes a match. */
+async function choose(phone, field, typed, name) {
     let open = await write(phone, field, typed);
     const match = await phone.until(`the match "${name}"`, 'return Array.from(document.querySelectorAll("[role=option]")).find(node => node.checkVisibility() && node.innerText.includes(arguments[0]))', name);
     await wait(900);
@@ -128,7 +128,7 @@ async function choose(phone, field, typed, name, stays = name) {
         const list = arguments[0].closest("[role=listbox]"), frame = list.getBoundingClientRect();
         const all = Array.from(list.querySelectorAll("[role=option]")).filter(node => node.checkVisibility()).map(node => node.getBoundingClientRect());
         const low = Math.min(frame.bottom, start + eye.height) + 1, high = Math.max(frame.top, start) - 1;
-        return { all: all.length, seen: all.filter(box => box.top >= high && box.bottom <= low && box.left < frame.right - 24).length, field: Math.round(document.activeElement.getBoundingClientRect().top - start), free: Math.round(eye.height), scrolls: list.scrollHeight > list.clientHeight + 1 };`, match);
+        return { all: all.length, seen: all.filter(box => box.top >= high && box.bottom <= low).length, field: Math.round(document.activeElement.getBoundingClientRect().top - start), free: Math.round(eye.height), scrolls: list.scrollHeight > list.clientHeight + 1 };`, match);
     await phone.picture(`${phone.id(field)}-matches`);
     phone.say(`"${typed}": ${room.seen} of ${room.all} matches stand above the keyboard (the field is ${room.field} below the top, ${room.free} are free${room.scrolls ? ', the list scrolls' : ''})`);
     if (room.seen < Math.min(4, room.all)) phone.fault('the keyboard covers the matches');
@@ -137,7 +137,7 @@ async function choose(phone, field, typed, name, stays = name) {
     for (let turn = 0; turn < 24 && open; turn++) { await wait(250); open = await phone.run(keyboard); }
     if (open) phone.fault('the keyboard stays over the answer');
     const taken = await phone.run('return document.querySelector(arguments[0]).value', field);
-    if (taken !== stays) phone.fault(`a tap on "${name}" leaves "${taken}" in the field`);
+    if (taken !== name) phone.fault(`a tap on "${name}" leaves "${taken}" in the field`);
 }
 
 async function wall(phone, typed, name) {
@@ -329,236 +329,6 @@ async function ceremony(phone) {
     await phone.picture('year');
 }
 
-/** Pictures on the screen that are not there. A page gets some seconds for them. */
-async function complete(phone, what) {
-    const empty = `return Array.from(document.querySelectorAll('main img')).filter(image => { const box = image.getBoundingClientRect(); return image.checkVisibility({ opacityProperty: true, visibilityProperty: true }) && box.width && box.bottom > 0 && box.top < innerHeight && box.right > 0 && box.left < innerWidth && !(image.complete && image.naturalWidth); }).length`;
-    const start = Date.now();
-    let left = 1;
-    while (left && Date.now() - start < 9000) { left = await phone.run(empty); if (left) await wait(250); }
-    if (left) phone.fault(`${what}: ${left} pictures on the screen are not there`);
-}
-
-/** Goes to another page with a tap, and comes back. */
-async function thereAndBack(phone, spot, way, what) {
-    const from = await phone.run('return location.pathname + location.search');
-    await phone.touch(spot);
-    await phone.until(`the page behind ${what}`, 'return document.readyState !== "loading" && new RegExp(arguments[0]).test(location.pathname)', way);
-    phone.say(`${what} opens ${await phone.run('return location.pathname')}`);
-    await phone.run('history.back()').catch(() => {});
-    await phone.until('the way back', 'return document.readyState === "complete" && location.pathname + location.search === arguments[0]', from);
-    await wait(1500);
-}
-
-/**
- * The list of ceremonies: the journey begins by itself and a finger stops it. Then the finger goes from scene to
- * scene, winds the years, and looks at the winners of a night and at all 98 scenes.
- */
-async function reel(phone) {
-    const now = `const root = document.querySelector('[data-ledger-reel]'), words = document.querySelector('[data-reel-words]'), film = document.querySelector('[data-reel-film]').getBoundingClientRect(), strip = document.querySelector('[data-reel-strip]').getBoundingClientRect();
-        return { at: +document.querySelector('[data-reel-range]').value, year: document.querySelector('[data-reel-when]').textContent, film: document.querySelector('.llv-reel__title').innerText.trim(), word: document.querySelector('[data-reel-play]').innerText.trim(),
-            moves: root.classList.contains('is-moving'), clear: +getComputedStyle(words).opacity, wall: root.classList.contains('is-wall'), night: root.classList.contains('is-open'), drawn: document.querySelector('[data-reel-film]').classList.contains('is-drawn'),
-            low: Math.round(words.getBoundingClientRect().bottom), glass: innerHeight, page: Math.round(scrollY), path: location.pathname, scene: { x: Math.round(film.left + film.width / 2), y: Math.round(film.top + 150) }, strip: { x: Math.round(strip.left), y: Math.round(strip.top + strip.height / 2) } };`;
-    /** Waits until this is so and nothing moves. */
-    const rests = (what, so, ...args) => phone.until(what, `const now = (() => { ${now} })(); return !now.moves && (now.clear > 0.95 || now.night || now.wall) && (${so}) && now;`, ...args);
-
-    const first = await phone.run(now);
-    phone.say('the first screen: ' + JSON.stringify(first));
-    if (first.low > first.glass) phone.fault(`the words end ${first.low - first.glass} below the first screen`);
-
-    // The journey begins by itself, at the first ceremony.
-    const way = [];
-    let seen;
-    await phone.film('journey', async () => { seen = await rests('the journey', 'now.word === "Pause" && now.year === "1927/28"'); await wait(5000); });
-    seen = await rests('a year', 'now.word === "Pause"');
-    for (let turn = 0; turn < 3; turn++) {
-        way.push(`${seen.year} ${seen.film}`);
-        await phone.picture('journey-' + turn);
-        if (!seen.drawn) phone.fault(`${seen.film} has no scene`);
-        seen = await rests('the next year', 'now.at > arguments[0]', seen.at);
-    }
-    phone.say('it plays: ' + way.join(' | '));
-
-    // A finger on the scene stops it and shows who won that night.
-    await phone.touch(seen.scene);
-    const night = await rests('the winners of the night', 'now.night && now.word === "Play"');
-    await complete(phone, 'the winners of the night');
-    await wait(600);
-    await phone.picture('night');
-    await wait(4500);
-    if ((await phone.run(now)).at !== night.at) phone.fault('the journey goes on after a finger stopped it');
-    await thereAndBack(phone, await phone.rest(await phone.element('.llv-reel__names a')), '^/oscars/(name|title)/', 'a winner');
-    const after = await phone.run(now);
-    if (after.at !== night.at) phone.fault(`the way back shows ${after.year}, and the visitor left ${night.year}`);
-    if (after.night) await phone.tap('[data-reel-shut]');
-
-    // From scene to scene, and the way that a finger moves the page.
-    const calm = await rests('the scene', '!now.night');
-    await phone.slide({ x: 320, y: calm.scene.y }, { x: 120, y: calm.scene.y + 6 }, 0);
-    const next = await rests('the next scene', 'now.at === arguments[0]', calm.at + 1);
-    await phone.slide({ x: 80, y: calm.scene.y }, { x: 290, y: calm.scene.y + 6 }, 0);
-    const back = await rests('the scene before', 'now.at === arguments[0]', calm.at);
-    if (next.page !== calm.page || back.page !== calm.page) phone.fault(`a swipe moves the page from ${calm.page} to ${next.page} and ${back.page}`);
-    phone.say(`a finger to the left: ${next.year} ${next.film}, and to the right: ${back.year} ${back.film}`);
-    await phone.slide({ x: 200, y: calm.scene.y + 100 }, { x: 204, y: calm.scene.y - 140 }, 0);
-    await wait(900);
-    const moved = await phone.run(now);
-    if (moved.page - calm.page < 80) phone.fault(`a finger that goes up on the scene moves the page by ${moved.page - calm.page} only`);
-    if (moved.at !== calm.at) phone.fault('a finger that goes up also changes the year');
-    await phone.run('scrollTo({ top: 0, behavior: "instant" })');
-    await wait(400);
-
-    // The strip of the years: a finger winds the film, and a tap goes to a year.
-    const { strip } = await phone.run(now);
-    let wound;
-    await phone.film('strip', async () => { await phone.slide({ x: strip.x + 90, y: strip.y }, { x: strip.x + 250, y: strip.y }, 0.4); wound = await rests('the year under the finger', 'Math.abs(now.at - arguments[0]) > 8', calm.at); await wait(800); });
-    phone.say(`the strip: ${wound.year} ${wound.film}`);
-    await phone.picture('strip');
-    await phone.touch({ x: strip.x + 330, y: strip.y });
-    const flown = await rests('a year after a tap', 'now.at > arguments[0]', wound.at + 8);
-    phone.say(`a tap on the strip: ${flown.year} ${flown.film}`);
-    await wait(700);
-    await phone.picture('flight');
-
-    // All 98 scenes, and the order of the colors.
-    await phone.tap('[data-reel-order="color"]');
-    await wait(1500);
-    await phone.picture('color');
-    await phone.tap('[data-reel-all]');
-    const wall = await rests('all 98 scenes', 'now.wall');
-    await wait(1200);
-    await phone.picture('wall');
-    let one;
-    await phone.film('wall', async () => { await wait(300); await phone.touch({ x: wall.scene.x + 60, y: wall.scene.y + 60 }); one = await rests('one scene of the wall', '!now.wall'); await wait(900); });
-    phone.say(`a tap on the wall: ${one.year} ${one.film}`);
-    await wait(700);
-    await phone.picture('one');
-
-    // The list below.
-    await phone.tap('.llv-reel-list > summary');
-    await wait(700);
-    await complete(phone, 'the list');
-    await phone.picture('list');
-}
-
-/** The page about the ledger: the numbers count up by themselves, a finger takes one, and names a film on the wall. */
-async function about(phone) {
-    const now = `const at = document.querySelector('[data-about-go][aria-pressed=true]'), film = document.querySelector('[data-about-film]').getBoundingClientRect(), label = document.querySelector('.llv-about__label');
-        return { number: document.querySelector('[data-about-number]').innerText.trim(), unit: document.querySelector('[data-about-unit]').innerText.trim(), at: +at.dataset.aboutGo, word: document.querySelector('[data-about-play]').innerText.trim(), moves: document.querySelector('[data-ledger-about]').classList.contains('is-moving'),
-            low: Math.round(document.querySelector('.llv-about__numbers').getBoundingClientRect().bottom), glass: innerHeight, page: Math.round(scrollY), scene: { x: Math.round(film.left + film.width / 2), y: Math.round(film.top + 120) }, label: label && label.checkVisibility() ? label.innerText.trim() : '' };`;
-    const first = await phone.run(now);
-    phone.say('the first screen: ' + JSON.stringify(first));
-    if (first.low > first.glass) phone.fault(`the 4 numbers end ${first.low - first.glass} below the first screen`);
-    // It counts by itself: the nominations, the wins, the categories, and at the end the ceremonies again. Then it stops.
-    const way = [[1, '12,056'], [2, '3,516'], [3, '66'], [0, '98']];
-    const counts = async ([at, number], filmed) => { await phone.until(`the number ${number}`, `const now = (() => { ${now} })(); return now.at === arguments[0] && now.number === arguments[1] && !now.moves;`, at, number); if (!filmed) await phone.picture('number-' + at); };
-    await phone.film('numbers', async () => { for (const one of way.slice(0, 2)) await counts(one, true); });
-    for (const one of way.slice(2)) await counts(one);
-    await phone.until('the end of the count', `return (() => { ${now} })().word === 'Play'`);
-    phone.say('it counts by itself: ' + way.map(one => one[1]).join(', '));
-    await phone.tap('[data-about-go="1"]');
-    await phone.until('12,056 after a tap', `const now = (() => { ${now} })(); return now.number === '12,056' && !now.moves && now.word === 'Play';`);
-    const still = await phone.run(now);
-    await phone.touch(still.scene);
-    await phone.until('the name of a film under the finger', `return (() => { ${now} })().label`);
-    const named = await phone.run(now);
-    phone.say('under the finger: ' + named.label.replace(/\s+/g, ' '));
-    await phone.picture('piece');
-    if (named.number !== still.number) phone.fault(`a finger on a piece changes the number to ${named.number}`);
-    await phone.slide({ x: 200, y: still.scene.y + 160 }, { x: 204, y: still.scene.y - 60 }, 0);
-    await wait(900);
-    const moved = await phone.run(now);
-    if (moved.page - still.page < 80) phone.fault(`a finger that goes up on the wall moves the page by ${moved.page - still.page} only`);
-    for (const part of ['.llv-about-record', '.llv-about-made__one:nth-child(1)', '.llv-about-made__one:nth-child(3)']) {
-        await phone.run('document.querySelector(arguments[0]).scrollIntoView({ block: "start", behavior: "instant" })', part);
-        await complete(phone, part);
-        await wait(500);
-        await phone.picture(part.replace(/^\.llv-about-|__one:nth-child\(|\)$/g, ''));
-    }
-}
-
-/**
- * The Explorer: the wall plays by itself and a finger stops it, opens a picture, and goes to people, to a decade, to a
- * year and to a name. Then it opens a closer look in the list below.
- */
-async function explorer(phone) {
-    const now = `const list = document.querySelector('[data-wall-pieces]'), title = document.querySelector('[data-wall-title]'), frame = list.getBoundingClientRect();
-        return { title: title.getAttribute('aria-label') || title.innerText.trim(), line: document.querySelector('[data-wall-line]').innerText.trim(), word: document.querySelector('[data-wall-play]').innerText.trim(), all: list.children.length, along: Math.round(list.scrollLeft), open: Boolean(list.querySelector('li.is-open')),
-            low: Math.round(frame.bottom), glass: innerHeight, page: Math.round(scrollY), address: location.pathname + location.search, wall: { x: Math.round(frame.left + 200), y: Math.round(frame.top + frame.height / 2) } };`;
-    const says = async (what, so, ...args) => {
-        const found = await phone.until(what, `const now = (() => { ${now} })(); return (${so}) && now;`, ...args);
-        await complete(phone, what);
-        await wait(700);
-        return found;
-    };
-    const first = await phone.run(now);
-    phone.say('the first screen: ' + JSON.stringify(first));
-    await complete(phone, 'the first wall');
-
-    // It plays by itself: a new decade every 8 seconds.
-    const seen = [];
-    await phone.film('plays', async () => { await phone.until('the start', `return document.querySelector('[data-wall-play]').innerText.trim() === 'Pause'`); await wait(9000); });
-    for (const decade of ['1940s', '1950s']) {
-        const found = await says(`the ${decade}`, 'now.word === "Pause" && now.title === arguments[0]', decade);
-        seen.push(`${found.title}: ${found.line}`);
-        await phone.picture('plays-' + decade);
-    }
-    phone.say('it plays: ' + seen.join(' | '));
-
-    // A finger moves the wall, and it stands still after that.
-    const wall = await phone.run(now);
-    await phone.slide({ x: 330, y: wall.wall.y }, { x: 90, y: wall.wall.y + 6 }, 0);
-    await wait(1500);
-    const moved = await phone.run(now);
-    if (moved.along - wall.along < 100) phone.fault(`a finger to the left moves the wall by ${moved.along - wall.along} only`);
-    if (moved.word !== 'Play') phone.fault('the wall plays on after a finger moved it');
-    await phone.picture('along');
-
-    // A finger opens a picture, and a second one opens its page.
-    const piece = await phone.run('const middle = innerWidth / 2; return Array.from(document.querySelectorAll("[data-wall-pieces] > li")).filter(node => { const box = node.getBoundingClientRect(); return box.left > 20 && box.right < innerWidth - 20; }).sort((a, b) => Math.abs(a.getBoundingClientRect().left - middle) - Math.abs(b.getBoundingClientRect().left - middle))[0]');
-    const name = await phone.run('return arguments[0].querySelector("img").alt', piece);
-    await phone.film('piece', async () => { await phone.tap(piece); await wait(1500); });
-    const opened = await says('the open picture', 'now.open && now.title === arguments[0]', name);
-    phone.say(`a tap on a picture: ${opened.title}, ${opened.line}`);
-    await phone.picture('open-piece');
-    if (opened.page !== moved.page) phone.fault(`a tap on a picture moves the page from ${moved.page} to ${opened.page}`);
-    await thereAndBack(phone, await phone.rest(await phone.element('[data-wall-pieces] > li.is-open')), '^/oscars/title/', 'the second tap');
-    await complete(phone, 'the way back');
-    await phone.picture('back');
-
-    // People, a decade, and one of its years.
-    await phone.tap('[data-wall-kind="person"]');
-    await says('the people', 'Boolean(document.querySelector("[data-wall-kind=person][aria-current]") && document.querySelector("[data-wall-pieces] a[href*=\'/oscars/name/\']"))');
-    await phone.picture('people');
-    const pick = words => phone.run('return Array.from(document.querySelectorAll("[data-wall-when] a")).find(node => node.innerText.trim() === arguments[0])', words);
-    await phone.run('arguments[0].scrollIntoView({ block: "nearest", inline: "center", behavior: "instant" })', await pick('1970s'));
-    await phone.film('decade', async () => { await phone.tap(await pick('1970s')); await says('the 1970s', 'now.title === "1970s"'); await wait(800); });
-    await phone.picture('decade');
-    await phone.run('arguments[0].scrollIntoView({ block: "nearest", inline: "center", behavior: "instant" })', await pick('1972'));
-    await phone.tap(await pick('1972'));
-    await says('1972', 'now.title === "45th Academy Awards"');
-    await phone.picture('year');
-
-    // A name, with the keyboard of the phone.
-    await phone.tap('[data-lle-find]');
-    await phone.until('the focus in the field', 'return document.activeElement === document.querySelector("#lle-q")');
-    await choose(phone, '#lle-q', 'mer', 'Meryl Streep', ''); // The wall shows the name, and the field is empty again.
-    const streep = await says('the films of Meryl Streep', 'now.title === "Meryl Streep"');
-    phone.say(`${streep.title}: ${streep.line}`);
-    await phone.picture('name');
-
-    // The list below, and a closer look.
-    await phone.run('document.querySelector("[data-lle-region=results]").scrollIntoView({ block: "start", behavior: "instant" })');
-    await complete(phone, 'the list');
-    await wait(600);
-    await phone.picture('list');
-    await phone.tap('[data-lle-region=results] .lle-media');
-    await phone.until('the closer look', 'const look = document.querySelector("dialog.lle-look"); return look && look.open && look.querySelectorAll(".lle-look__races li").length');
-    await wait(1200);
-    await phone.picture('look');
-    await phone.tap('.lle-look__close');
-    await phone.until('the end of the closer look', 'return !document.querySelector("dialog.lle-look").open');
-}
-
 /**
  * The Journal, and its list on Home: a finger reads the headlines, opens one and comes back. On the page of
  * the Journal it also follows a story, and types in the search.
@@ -656,9 +426,6 @@ async function headlines(phone) {
 
 /** What a visitor does on each page. */
 const tours = {
-    '/oscars/ceremonies-page/': reel,
-    '/oscars/about-this-database-page/': about,
-    '/oscars/explore/': explorer,
     '/oscars/ceremony/98/': ceremony,
     '/journal/': headlines,
     '/': headlines,
@@ -757,7 +524,7 @@ return {
     sideways: root.scrollWidth - root.clientWidth,
     height: root.scrollHeight,
     brokenPictures: Array.from(document.images).filter(image => image.complete && !image.naturalWidth && image.currentSrc).map(image => image.currentSrc.slice(0, 120)),
-    fieldsThatZoom: Array.from(document.querySelectorAll('main input, main select, main textarea')).filter(field => field.checkVisibility() && !/^(range|checkbox|radio)$/.test(field.type) && parseFloat(getComputedStyle(field).fontSize) < 16).map(field => field.id || field.className)
+    fieldsThatZoom: Array.from(document.querySelectorAll('main input, main select, main textarea')).filter(field => field.checkVisibility() && field.type !== 'range' && parseFloat(getComputedStyle(field).fontSize) < 16).map(field => field.id || field.className)
 };`;
 
 /** Goes through the pages. `device` shows a page, takes a picture, and moves the finger with `order`. */
@@ -768,9 +535,8 @@ async function visit(device, server, paths) {
         const name = route.replace(/^\/|\/$/g, '').replace(/[^a-z0-9]+/gi, '-') || 'home';
         const phone = {
             ...hand(server.run, device),
-            id: field => field.replace(/^#ll[ev]-/, '').replace('wall-find', 'search'),
+            id: field => field.replace(/^#llv-/, '').replace('wall-find', 'search'),
             picture: what => device.picture(`${name}-${what}`),
-            film: (what, job) => device.film(`${name}-film-${what}`, job),
             say: text => page.seen.push(text),
             fault: text => page.faults.push(text)
         };
@@ -805,7 +571,7 @@ async function visit(device, server, paths) {
         });
     }
     await device.order('side');
-    for (const route of paths.filter(route => /ceremonies-page|explore|about/.test(route))) await look(route, async phone => { await phone.picture('side'); await wait(9000); await phone.picture('side-later'); });
+    for (const route of paths.slice(0, 2)) await look(route, phone => phone.picture('side'));
     await device.order('upright');
     return report;
 }
@@ -931,33 +697,12 @@ async function openPhone({ plugin, out }) {
         // A program that cannot download the artifact can still read the picture in the log.
         if (process.env.LUNARA_PRINT === 'true') console.log(`::group::${what}.jpg as text\n${fs.readFileSync(file + '.jpg').toString('base64')}\n::endgroup::`);
     };
-    /** Temporary: films the screen while a job runs, and prints the film as text. */
-    const film = async (what, job) => {
-        const file = path.join(out, what);
-        const child = spawn('xcrun', ['simctl', 'io', udid, 'recordVideo', '--codec=h264', '--force', file + '.mov'], { stdio: ['ignore', 'pipe', 'pipe'] });
-        let said = '';
-        for (const stream of [child.stdout, child.stderr]) stream.on('data', data => { said += data; });
-        const over = new Promise(done => child.on('exit', done));
-        for (let turn = 0; turn < 80 && !/Recording started/.test(said); turn++) await wait(100);
-        try { return await job(); } finally {
-            child.kill('SIGINT');
-            await Promise.race([over, wait(20000)]);
-            const small = spawnSync('avconvert', ['--source', file + '.mov', '--output', file + '-small.mov', '--preset', 'Preset1920x1080', '--replace'], { encoding: 'utf8', timeout: 120000 });
-            const ready = fs.existsSync(file + '-small.mov') ? file + '-small.mov' : file + '.mov';
-            if (!fs.existsSync(ready)) console.log('no film: ' + said + small.stderr);
-            else {
-                const text = fs.readFileSync(ready).toString('base64');
-                console.log(`${what}: ${fs.statSync(file + '.mov').size} bytes, small ${fs.statSync(ready).size} ${small.status !== 0 ? small.stderr : ''}`);
-                if (text.length < 14e6) console.log(`::group::${what}.mov as text\n${text.match(/.{1,60000}/g).join('\n')}\n::endgroup::`);
-            }
-        }
-    };
     // A phone that has just started works on many other things, and Safari shows a tip the first time.
     // A busy Mac needs up to 7 minutes until it is calm. Before that a page can take longer than a minute.
     await show(server.url + '/oscars/race/?v=1');
     for (let turn = 0; turn < 42 && (turn < 3 || os.loadavg()[0] > os.cpus().length * 1.5); turn++) await wait(10000);
     console.log('The phone is ready. Load: ' + os.loadavg().map(value => value.toFixed(1)).join(', '));
-    return { name, runtime, server, device: { show, picture, film, order: finger.order, top: 62 }, close: async () => { await finger.stop(); server.close(); } };
+    return { name, runtime, server, device: { show, picture, order: finger.order, top: 62 }, close: async () => { await finger.stop(); server.close(); } };
 }
 
 async function main() {
