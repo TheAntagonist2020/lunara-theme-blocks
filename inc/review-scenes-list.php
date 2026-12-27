@@ -619,7 +619,7 @@ return array(
 	),
 	// The Dark Knight Rises (2012)
 	99925 => array(
-		array( '/ebm0ibYldsLZKBg1a5BLcdlVnq3.jpg 1920 1080', 'Bane is doctrine and order, a man who wants everything, on schedule.', 'Bane stands on wide steps and holds up a photo. Armed men stand behind him.' ),
+		array( '/d354XqicJ7vi48YnPDr1vRk5uhZ.jpg 1920 1080', 'Bane is doctrine and order, a man who wants everything, on schedule.', 'Bane looks up into the snow at night. A black mask covers his mouth.' ),
 		array( '/9PAIdzMDE7B9lcUr9eOqXzSHBrV.jpg 3840 2160', 'The pit carries the whole notion on its back.', 'A man climbs the stone wall of a deep pit toward the light.' ),
 		array( '/aywtVQ9V3Rf3IbKMP0TUoGRiqS4.jpg 1920 1080', 'It arrived upright.', 'Batman stands in the middle of a street fight in the snow.' ),
 	),
@@ -696,8 +696,8 @@ return array(
 	),
 	// Black Panther (2018)
 	100031 => array(
-		array( '/dIsQKJvx7ry1Ta8YT6wPaU1qceX.jpg 2048 1152', 'the stillness of power so secure it never has to perform itself', 'T’Challa on the throne of Wakanda.' ),
-		array( '/mjVIlewPMlmTR6PCggsasmaMcac.jpg 3840 2160', 'The dramatic peak is not a battle.', 'The ancestral plane: a tree under a purple night sky.' ),
+		array( '/dIsQKJvx7ry1Ta8YT6wPaU1qceX.jpg 2048 1152', 'He built a superhero lead almost entirely out of listening.', 'T’Challa sits on the throne of Wakanda.' ),
+		array( '/sIwFcU1pql5a3LdZGxsRKi9JfTL.jpg 3700 2079', 'his rage is legitimate, his diagnosis is correct, and his cure is monstrous', 'T’Challa and Killmonger fight in shallow water. Warriors in red armor watch.' ),
 		array( '/bLwHWV09XY1NyyI4aIWwuXa1Mr4.jpg 2400 1350', 'They were about Wakanda existing at all', 'T’Challa between Nakia and Okoye, in front of their ship.' ),
 	),
 	// Children of Men (2006)
@@ -829,7 +829,7 @@ return array(
 	100056 => array(
 		array( '/r5JVQBakLoAbFYPSpbFogwTz1kx.jpg 1600 900', 'He digs the hole anyway.', 'A white car stands in a large plowed field in violet light.' ),
 		array( '/27kuN2x1ZhA3Y2K6GV3yMXvzHdR.jpg 1920 1080', 'People die here the way amateurs would actually make them die:', 'A man lies back in his chair behind a desk. Green neon shines in the window.' ),
-		array( '/v65Mn2reEdPg7c4Zdf8I3fKzxFC.jpg 2933 1650', 'Daylight comes through the bullet holes in little slanted beams.', 'Beams of light come through holes in a dark wall.' ),
+		array( '/1Duj07S5PPbOWBqso4hyb9zKvko.jpg 1920 1080', 'a wide-eyed grit that never tips into either victim or femme fatale', 'Abby looks up in cold blue light.' ),
 	),
 	// Doctor Sleep (2019)
 	100057 => array(
@@ -1551,7 +1551,7 @@ return array(
 	),
 	// The Bridges of Madison County (1995)
 	104236 => array(
-		array( '/FeOKMn4zkehK3arqo4X7viGoqT.jpg 1920 1080', 'the stranger who drifts into town, belongs to nobody, and leaves.', 'Robert takes a photograph of Francesca in front of a covered bridge.' ),
+		array( '/4TnGcUsyd6ixuLWHaaEG5BGkAIp.jpg 3840 2160', 'the stranger who drifts into town, belongs to nobody, and leaves.', 'Robert holds his camera. Francesca smiles, with blue flowers in her hand. A covered bridge stands behind them.' ),
 		array( '/40oM1HpoNHcJKCKjpuokneF3ejP.jpg 3840 2160', 'She carries those four days for the rest of her life.', 'Francesca walks onto a covered bridge in a white dress.' ),
 		array( '/4xoQmWLQrwQ820HoFbanc5z8o1l.jpg 1920 1080', 'Robert has already stood in the street in the rain', 'Robert stands in the rain. His wet hair lies on his forehead.' ),
 	),
@@ -1582,7 +1582,7 @@ return array(
 	// Million Dollar Baby (2004)
 	104266 => array(
 		array( '/h561WNidrKro8yVDbuMhp48bczw.jpg 1920 1080', 'protect yourself at all times.', 'Frankie holds the face of Maggie between his hands in the corner of the ring.' ),
-		array( '/5go3KeFlABoUUPbpwejG4PRfjBt.jpg 1920 1080', 'It is also one of the darkest-looking Best Pictures ever lit.', 'Two dark figures shake hands in the gym, below a punching bag.' ),
+		array( '/jruBJZOJCQAWWhJ20UbxPUpbXXT.jpg 1920 1080', 'people step out of the dark to speak and step back into it when they are done', 'Maggie lifts her gloves in the corner of the ring. Frankie and Scrap stand outside the ropes. The gym behind them is dark.' ),
 		array( '/mqthjNTF0AYf2cMVX6nwVPqL8Ce.jpg 2191 1232', 'The film that takes over is a room.', 'Frankie sits in a waiting room with a book, beside Scrap.' ),
 	),
 	// Letters from Iwo Jima (2006)
