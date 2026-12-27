@@ -361,8 +361,8 @@ if ( '--fixture' === ( $argv[1] ?? '' ) ) {
 	foreach ( array( 'Editing', 'Casting', 'Costume Design', 'Original Score', 'Cinematography', 'Makeup and Hairstyling' ) as $n => $race ) {
 		$GLOBALS['site']['posts'][ 60 + $n ] = call( 'Best ' . $race, $n % 2 ? 'Glass Orchard' : 'Amber Harbor', $n % 3 ? 'Bernadette Longfellow-Achterberg' : 'Eva Lund', 'contender', array( 'picture' => array( 508, 503, 509 )[ $n % 3 ] ) );
 	}
-	// 2 pictures whose point is near an edge. The words of a call cover the lower half of its picture, so a subject that stands there is not for this wall.
-	$known = array_filter( require dirname( __DIR__ ) . '/inc/oscar-calls-focus.php', static fn( $at ) => $at[1] <= .5 );
+	// 2 pictures whose point is near an edge. The words of a call cover the lower part of its picture, so a subject that stands there is not for this wall.
+	$known = array_filter( require dirname( __DIR__ ) . '/inc/oscar-calls-focus.php', static fn( $at ) => $at[1] <= .35 );
 	uasort( $known, static fn( $a, $b ) => $a[0] <=> $b[0] );
 	$GLOBALS['site']['uploads'] += array( 508 => array( array_key_first( $known ) . '.jpg', 2400, 1350 ), 509 => array( array_key_last( $known ) . '.jpg', 2000, 1333 ) );
 	echo json_encode( array( 'pages' => ask( 'pages' ), 'uploads' => array_values( $GLOBALS['site']['uploads'] ), 'points' => ask( 'points' ) ) );
