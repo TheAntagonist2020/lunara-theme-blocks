@@ -11,6 +11,21 @@ directly from each repo's `git log`, not reconstructed from memory.
 
 ---
 
+## 2026-12-26 — Theme 5.19.0: a page loads only its own CSS, and a small logo
+
+A WordPress.com speed report of the Oscars ceremonies page on a phone named four faults of the theme: rules that the page never uses, 13 stylesheets that hold the first paint, stylesheets full of comments and spaces, and a logo of 1918 pixels that a phone shows 233 pixels wide. Every page had them.
+
+**The CSS of a page.** Each type of page (Home, a review, the lists of reviews, the Journal, the Oscars portal, the Ledger, films and people, all other pages) has small files of its own in `assets/css/generated/`. `node tests/tools/build-route-css.cjs` makes them from the same sources. The build reads the templates, `inc/` and the page scripts, and takes a rule out only when the code of that page cannot print a name in its selector. The other rules keep their order. `inc/css-delivery.php` chooses the files. A preview, the Customizer, a layout from the Site Editor, and a text with a block, a shortcode or a class of the site keep the wide files as before.
+
+**Fewer and smaller files.** Every other public stylesheet goes out as a copy without comments and spaces, also the `oscars.css` that the Ledger loads. A stylesheet of up to 6 KB stands in the page itself. That includes the file that GutenKit sends to every page.
+
+**The logo and three scripts.** The uploaded logo is offered at 240, 360, 480, 720 and 960 pixels, so a phone takes 4 to 8 KB in place of 49 KB. The scripts of the header, the search and the motion no longer hold the page (`defer`).
+
+- CSS before and after, gzip: the ceremonies page 14 files and 97 KB, now 7 and 35 KB; a review 12 and 101 KB, now 7 and 42 KB; a Journal article 12 and 84 KB, now 7 and 30 KB; Home 19 and 123 KB, now 10 and 62 KB; a film page 8 and 70 KB, now 2 and 13 KB. The page itself grows by 1 to 4 KB. Almost half of the CSS that is left on the ceremonies page belongs to the Ledger.
+- The look is the same. 46 saved live pages ran with the old and the new CSS in one browser at 390 pixels, and 31 of them also at 820, 1440 and 2560, each with the menu, the search, hover, focus, a scrolled page, and the names sheet where a page has one: the same rules apply in the same order, and each box has the same place and the same computed style.
+- Tests: `tests/page-css.test.cjs` (the files fit the sources, which rule goes, which names a page can print) and `tests/page-css-runtime.php` (which page gets which files, and each case that keeps the wide ones); new cases in `tests/image-sizing-runtime.php` and `tests/shell-css-variant-runtime.php`.
+- After a change in a stylesheet, a template, `inc/` or a page script, run the build. CI compares the files with their sources.
+
 ## 2026-11-21 — Theme 3.2.163: the pillar desk leads
 
 Dalton, on the live desk: it looks plain, and he wants it more dynamic. The logo and the colors stay.
