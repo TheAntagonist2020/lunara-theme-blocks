@@ -791,6 +791,16 @@ const tours = {
         // The years below the game are a wall of scenes. A row slides under the finger, and a tap on a scene opens its year.
         const row = `const row = document.querySelectorAll('.llv-years__row')[3], box = row.getBoundingClientRect(), cell = row.children[0].getBoundingClientRect();
             return { along: Math.round(row.scrollLeft), page: Math.round(scrollY), y: Math.round(box.top + box.height / 2), from: Math.round(cell.left - box.left + row.scrollLeft) };`;
+        // A finger goes down to them. Each row comes from the side, and it must stand at its place when it was 130px on the screen.
+        for (let turn = 0; turn < 9 && !await phone.run('return document.querySelectorAll(".llv-years__row")[4].getBoundingClientRect().bottom < innerHeight - 140'); turn++) {
+            await phone.slide({ x: 200, y: 600 }, { x: 204, y: 260 }, 0);
+            await wait(900);
+        }
+        await wait(900);
+        const rows = await phone.run('return Array.from(document.querySelectorAll(".llv-years__row"), row => { const box = row.getBoundingClientRect(); return { low: Math.round(innerHeight - box.bottom), top: Math.round(box.top), from: Math.round(row.children[0].getBoundingClientRect().left - box.left + row.scrollLeft) }; }).filter(row => row.top < innerHeight && row.low < innerHeight)');
+        phone.say('the rows of the years after a finger: ' + JSON.stringify(rows));
+        rows.filter(one => one.low > 130 && one.from).forEach(one => phone.fault(`a row of the years stands ${one.from} beside its place after a finger moved the page`));
+        await phone.picture('years-come');
         await phone.rest(await phone.element('.llv-years__row:nth-child(4) a'));
         await complete(phone, 'the wall of the years');
         await phone.picture('years');

@@ -54,8 +54,8 @@ remains documentation-only.
 iPhone on a Mac of GitHub and uses the Oscars pages in its real Safari, with
 real taps and the real keyboard. It types names and takes the match, slides a
 finger along the Wall, taps Pause in The Race while new rows come into view,
-moves the slider, answers a question of Beat the Academy, slides a row of its
-years, and draws the chain of 2 faces in Connect. In the list of ceremonies
+moves the slider, answers a question of Beat the Academy, goes down to its years
+with a finger, slides a row of them, and draws the chain of 2 faces in Connect. In the list of ceremonies
 (`/oscars/ceremonies-page/`) it stops the journey, winds the strip of the years,
 and opens a night. On the page about the ledger (`/oscars/about-this-database-page/`)
 it waits for the 4 numbers and touches a piece of the wall. In the Explorer
