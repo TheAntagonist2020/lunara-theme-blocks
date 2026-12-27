@@ -45,7 +45,7 @@
   "tests/page-canvas-editor-runtime.js": 0.1,
   "tests/page-components-lifecycle-runtime.js": 1,
   "tests/page-lifecycle-runtime.js": 0.6,
-  "tests/page-scenes-browser-runtime.js": 62,
+  "tests/page-scenes-browser-runtime.js": 95,
   "tests/page-scenes-editor-runtime.js": 0.3,
   "tests/pairing-editor-browser-runtime.js": 2.9,
   "tests/portal-composition-browser.js": 1.1,
