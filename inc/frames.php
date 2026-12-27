@@ -64,8 +64,8 @@ function lunara_frames_file( $what ) {
 /**
  * What one of the lists holds.
  *
- * @param string $what `films` or `facts`.
- * @return array<int,array<string,mixed>> Post ID => what the list says about it, in the order of the list.
+ * @param string $what `films`, `facts` or `soft`.
+ * @return array<int|string,mixed> Post ID => what the list says about it, in the order of the list. For `soft`: still => lunara_frames_soft_copy().
  */
 function lunara_frames_list( $what ) {
 	static $kept = array();
@@ -76,7 +76,7 @@ function lunara_frames_list( $what ) {
 	if ( ! isset( $kept[ $name ] ) ) {
 		$file          = lunara_frames_folder()[0] . '/' . $name;
 		$list          = is_file( $file ) ? json_decode( (string) file_get_contents( $file ), true ) : array(); // phpcs:ignore WordPress.WP.AlternativeFunctions -- a file of the uploads folder.
-		$kept[ $name ] = array_column( $list['list'] ?? array(), null, 'id' );
+		$kept[ $name ] = isset( $list['list'] ) ? array_column( $list['list'], null, 'id' ) : (array) $list;
 	}
 	return $kept[ $name ];
 }
@@ -324,6 +324,7 @@ function lunara_frames_build() {
 	if ( '' !== $folder && wp_mkdir_p( $folder . '/thumbs' ) ) {
 		$known = lunara_frames_known( $folder );
 		$used  = array();
+		$soft  = array();
 		foreach ( array(
 			'facts'  => 'lunara_oscar_facts_rows',
 			'films'  => 'lunara_frames_films',
@@ -333,13 +334,18 @@ function lunara_frames_build() {
 			$stills = 'facts' === $what ? array_merge( array(), ...array_column( $rows, 'cuts' ) ) : $rows;
 			$stills = array_values( array_unique( array_filter( array_column( $stills, 'still' ) ) ) );
 			$used   = array_merge( $used, $stills );
-			$lost   = lunara_frames_read( $stills, $folder, $known, $until, 'films' === $what );
+			$lost   = lunara_frames_read( $stills, $folder, $known, $until, $what );
 			if ( $lost < 0 ) {
 				$late = true; // Visitors keep what they have until every still of this list is here.
 				break;
 			}
 			$missing += $lost;
 			$files    = array_merge( $files, lunara_frames_write( $what, $rows, $folder, $known ) );
+			$soft    += 'others' === $what ? array() : array_filter( array_map( static function ( $still ) { return $still['soft'] ?? ''; }, array_intersect_key( $known, array_flip( $stills ) ) ) );
+		}
+		if ( ! $late && $soft ) {
+			ksort( $soft ); // The same stills give the same file.
+			$files['soft'] = lunara_review_wall_write( $folder, 'soft', 'json', (string) wp_json_encode( $soft, JSON_UNESCAPED_SLASHES ) );
 		}
 		lunara_frames_known( $folder, $late ? $known : array_intersect_key( $known, array_flip( $used ) ) );
 	}
@@ -356,7 +362,7 @@ add_action( LUNARA_FRAMES_EVENT, 'lunara_frames_build' );
  *
  * @param string     $folder Folder of the files.
  * @param array|null $known  The new list, to keep it.
- * @return array<string,array<string,mixed>> Still => lunara_still_colors().
+ * @return array<string,array<string,mixed>> Still => lunara_still_colors(), and `soft`, lunara_frames_soft_copy().
  */
 function lunara_frames_known( $folder, $known = null ) {
 	$file = $folder . '/colors.json';
@@ -380,15 +386,17 @@ function lunara_frames_known( $folder, $known = null ) {
  * @param string                            $folder Folder of the files.
  * @param array<string,array<string,mixed>> $known  lunara_frames_known(). The new ones are added.
  * @param int                               $until  When this run has to end.
- * @param bool                              $keep   Whether the small copies stay, for the sheets.
+ * @param string                            $what   `facts`, `films` or `others`. The small copies of the films stay, for the sheets.
  * @return int How many could not be read, or -1 when the time ended before the last one.
  */
-function lunara_frames_read( $stills, $folder, &$known, $until, $keep ) {
+function lunara_frames_read( $stills, $folder, &$known, $until, $what ) {
+	$keep    = 'films' === $what;
+	$need    = 'others' === $what ? 'key' : 'soft'; // A page starts with a still of a review or of a fact.
 	$missing = 0;
 	$refused = 0;
 	foreach ( $stills as $still ) {
 		$copy = lunara_frames_copy( $still, $folder );
-		if ( isset( $known[ $still ] ) && ( ! $keep || is_file( $copy ) ) ) {
+		if ( isset( $known[ $still ][ $need ] ) && ( ! $keep || is_file( $copy ) ) ) {
 			continue;
 		}
 		if ( time() >= $until ) {
@@ -403,7 +411,7 @@ function lunara_frames_read( $stills, $folder, &$known, $until, $keep ) {
 			continue;
 		}
 		$refused         = 0;
-		$known[ $still ] = $known[ $still ] ?? lunara_still_colors( $image );
+		$known[ $still ] = ( $known[ $still ] ?? lunara_still_colors( $image ) ) + ( 'soft' === $need ? array( 'soft' => lunara_frames_soft_copy( $image ) ) : array() );
 		if ( ! $keep ) {
 			wp_delete_file( $copy );
 		}
@@ -424,6 +432,42 @@ function lunara_frames_copy( $still, $folder ) {
 function lunara_frames_open( $file ) {
 	$image = function_exists( 'imagecreatefromstring' ) && is_file( $file ) ? @imagecreatefromstring( (string) file_get_contents( $file ) ) : false; // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged, WordPress.WP.AlternativeFunctions -- a file that PHP can not read is a still without colors.
 	return $image ? $image : null;
+}
+
+/**
+ * A picture as the content of a file.
+ *
+ * @param GdImage $image   Picture.
+ * @param int     $quality For WebP. A JPEG gets a little more.
+ * @return array{0:string,1:string} The content, and `webp` or `jpeg`.
+ */
+function lunara_frames_encode( $image, $quality ) {
+	$webp = function_exists( 'imagewebp' ) && ( imagetypes() & IMG_WEBP );
+	ob_start();
+	if ( $webp ) {
+		imagewebp( $image, null, $quality );
+	} else {
+		imageinterlace( $image, true );
+		imagejpeg( $image, null, $quality + 10 );
+	}
+	return array( (string) ob_get_clean(), $webp ? 'webp' : 'jpeg' );
+}
+
+/**
+ * A still as a picture of 48 pixels, for the page itself. So the first scene has its colors before its own picture is here.
+ *
+ * @param GdImage $image Small copy of the still.
+ * @return string An address that holds the picture.
+ */
+function lunara_frames_soft_copy( $image ) {
+	$soft = imagecreatetruecolor( 48, max( 1, (int) round( 48 * imagesy( $image ) / imagesx( $image ) ) ) );
+	imagecopyresampled( $soft, $image, 0, 0, 0, 0, 48, imagesy( $soft ), imagesx( $image ), imagesy( $image ) );
+	if ( function_exists( 'imagefilter' ) ) { // Out of focus. Sharp, its pixels show when it is large.
+		imagefilter( $soft, IMG_FILTER_GAUSSIAN_BLUR );
+		imagefilter( $soft, IMG_FILTER_GAUSSIAN_BLUR );
+	}
+	list( $content, $kind ) = lunara_frames_encode( $soft, 50 );
+	return 'data:image/' . $kind . ';base64,' . base64_encode( $content ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_encode -- a picture inside the page.
 }
 
 /**
@@ -536,16 +580,9 @@ function lunara_frames_sheets( &$rows, $folder ) {
 	$small = imagecreatetruecolor( $width * $columns, $height * $lines );
 	imagecopyresampled( $small, $large, 0, 0, 0, 0, $width * $columns, $height * $lines, 2 * $width * $columns, 2 * $height * $lines );
 
-	$webp  = function_exists( 'imagewebp' ) && ( imagetypes() & IMG_WEBP );
-	$write = static function ( $name, $sheet, $quality ) use ( $webp, $folder ) {
-		ob_start();
-		if ( $webp ) {
-			imagewebp( $sheet, null, $quality );
-		} else {
-			imageinterlace( $sheet, true );
-			imagejpeg( $sheet, null, $quality + 10 );
-		}
-		return lunara_review_wall_write( $folder, $name, $webp ? 'webp' : 'jpg', (string) ob_get_clean() );
+	$write = static function ( $name, $sheet, $quality ) use ( $folder ) {
+		list( $content, $kind ) = lunara_frames_encode( $sheet, $quality );
+		return lunara_review_wall_write( $folder, $name, 'jpeg' === $kind ? 'jpg' : $kind, $content );
 	};
 	return array( 'sheet' => $write( 'stills', $small, 66 ), 'fine' => $write( 'stills-large', $large, 60 ), 'rows' => $lines );
 }
@@ -563,6 +600,6 @@ function lunara_frames_publish( $files, $folder ) {
 		update_option( LUNARA_FRAMES_OPTION, $after, true );
 	}
 	if ( '' !== $folder ) {
-		lunara_review_wall_retire( $folder, $before, $after, array( 'films', 'sheet', 'fine', 'facts', 'others' ) );
+		lunara_review_wall_retire( $folder, $before, $after, array( 'films', 'sheet', 'fine', 'facts', 'others', 'soft' ) );
 	}
 }

@@ -32,7 +32,8 @@ function lunara_frames_ready() {
 /* ------------------------------------------------------------- The parts ---- */
 
 /**
- * An image that fills its place around the point that has to stay in view.
+ * An image that fills its place around the point that has to stay in view. On the first screen it has a very small
+ * picture of itself behind it, so the place is never dark.
  *
  * @param array<string,mixed> $still `still`, `x` and `y`.
  * @param string              $sizes How wide the picture is on the page.
@@ -44,9 +45,10 @@ function lunara_frames_image( $still, $sizes, $alt = '', $first = false ) {
 	if ( '' === (string) ( $still['still'] ?? '' ) ) {
 		return '';
 	}
-	$set = array_map( static function ( $width ) use ( $still ) { return esc_url( lunara_frames_address( $still['still'], $width ) ) . ' ' . $width . 'w'; }, LUNARA_FRAMES_WIDTHS );
+	$soft = $first && empty( $still['whole'] ) ? lunara_frames_list( 'soft' )[ $still['still'] ] ?? '' : '';
+	$set  = array_map( static function ( $width ) use ( $still ) { return esc_url( lunara_frames_address( $still['still'], $width ) ) . ' ' . $width . 'w'; }, LUNARA_FRAMES_WIDTHS );
 	return sprintf(
-		'<img src="%s" srcset="%s" sizes="%s" alt="%s" width="%d" height="900" style="--x:%s;--y:%s" %s decoding="async">',
+		'<img src="%s" srcset="%s" sizes="%s" alt="%s" width="%d" height="900" style="--x:%s;--y:%s%s" %s decoding="async">',
 		esc_url( lunara_frames_address( $still['still'], 768 ) ),
 		esc_attr( implode( ', ', $set ) ),
 		esc_attr( empty( $still['whole'] ) ? $sizes : preg_replace_callback( '/\d+(?=v[wh])/', static function ( $wide ) { return (string) ceil( $wide[0] * .45 ); }, $sizes ) ), // A poster in the place of a still.
@@ -54,6 +56,7 @@ function lunara_frames_image( $still, $sizes, $alt = '', $first = false ) {
 		empty( $still['whole'] ) ? 1600 : 600,
 		(float) $still['x'],
 		(float) $still['y'],
+		'' === $soft ? '' : ';background:url(' . esc_attr( $soft ) . ') center/cover',
 		$first ? 'fetchpriority="high"' : 'loading="lazy"'
 	);
 }

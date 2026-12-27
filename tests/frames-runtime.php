@@ -106,7 +106,7 @@ $state = frames_build();
 $films = listed( 'films' );
 $list  = array_column( $films['list'], null, 'id' );
 same( array( $state['format'], $state['count'], $state['told'], $state['rows'] ), array( LUNARA_FRAMES_FORMAT, 44, 9, 3 ), 'It counts the films, the facts and the rows of the sheet' );
-same( files(), array_map( static fn( $what ) => $state[ $what ], array( 'facts', 'films', 'others', 'sheet', 'fine' ) ), 'Its files are the ones that it names' );
+same( files(), array_map( static fn( $what ) => $state[ $what ], array( 'facts', 'films', 'others', 'soft', 'sheet', 'fine' ) ), 'Its files are the ones that it names' );
 same( planned(), false, 'Everything is there, so no other build is planned' );
 same( array( count( $GLOBALS['site']['fetched'] ), array_unique( $GLOBALS['site']['fetched'] ) ), array( count( lunara_frames_known( $fresh['folder'] . '/lunara-frames' ) ), $GLOBALS['site']['fetched'] ), 'Each still was fetched one time' );
 yes( ! preg_grep( '#^https://(?:image\.tmdb\.org/t/p/w300/|i0\.wp\.com/example\.test/.*w=300|example\.test/wp-content/uploads/.*w=300)#', $GLOBALS['site']['fetched'], PREG_GREP_INVERT ), 'As a small copy' );
@@ -158,6 +158,17 @@ foreach ( array( 'sheet' => 1, 'fine' => 2 ) as $what => $size ) {
 		yes( max( abs( ( $middle >> 16 & 255 ) - $is[0] ), abs( ( $middle >> 8 & 255 ) - $is[1] ), abs( ( $middle & 255 ) - $is[2] ) ) < 34, "{$what}: the window of film {$id} shows its still" );
 	}
 }
+$soft = lunara_frames_list( 'soft' );
+$need = array_unique( array_filter( array_merge( array_column( $films['list'], 'still' ), array_column( array_merge( ...array_column( listed( 'facts' )['list'], 'cuts' ) ), 'still' ) ) ) );
+same( array( array_diff( $need, array_keys( $soft ) ), array_diff( array_keys( $soft ), $need ) ), array( array(), array() ), 'Each still of a film and of a fact also is there as a very small picture, for the page itself' );
+yes( max( array_map( 'strlen', $soft ) ) < 1000, 'It adds less than 1 KB to a page' );
+foreach ( array( 103, 120, 144 ) as $id ) {
+	$tiny   = imagecreatefromstring( base64_decode( explode( ',', $soft[ $list[ $id ]['still'] ] )[1] ) );
+	$middle = imagecolorat( $tiny, 24, 8 );
+	$is     = frames_color( basename( $list[ $id ]['still'] ) );
+	same( array( imagesx( $tiny ), imagesy( $tiny ) ), array( 48, 27 ), "The very small picture of film {$id} has the shape of its still" );
+	yes( max( abs( ( $middle >> 16 & 255 ) - $is[0] ), abs( ( $middle >> 8 & 255 ) - $is[1] ), abs( ( $middle & 255 ) - $is[2] ) ) < 34, "And its color, film {$id}" );
+}
 $others = listed( 'others' )['list'];
 same( array_map( static fn( $film ) => array( $film['tt'], $film['film'], $film['year'], $film['noms'], $film['wins'], $film['still'] ), $others ), array( array( 'tt9900001', 'Harbor of Kings', 1959, 11, 7, '/kings.jpg' ), array( 'tt9900002', 'A Bell for "Rosa"', 1987, 5, 0, '/rosa.jpg' ), array( 'tt9900003', 'A Film Without a Scene', 1932, 4, 2, '/tt9900003-poster.jpg' ) ), 'A film of the ledger is there when it has a scene or a poster, and no review' );
 same( array_map( static fn( $film ) => $film['whole'] ?? 0, $others ), array( 0, 0, 1 ), 'A poster stands whole. The picture that nobody chose is not there: it can be a photo from the set' );
@@ -179,6 +190,11 @@ frames_build();
 yes( ! in_array( $state['films'], files(), true ), 'After a week it goes' );
 $GLOBALS['site']['posts'] = $fresh['posts'];
 $state                    = frames_build();
+$known                    = lunara_frames_known( $fresh['folder'] . '/lunara-frames' );
+unset( $known['/still-120.jpg']['soft'] );
+lunara_frames_known( $fresh['folder'] . '/lunara-frames', $known );
+$state = frames_build();
+same( array( isset( lunara_frames_list( 'soft' )['/still-120.jpg'] ), $GLOBALS['site']['fetched'] ), array( true, array() ), 'A still whose very small picture is lost gets it again, from its small copy' );
 
 // 4. A build that can not come to its end.
 $again = static function ( array $changes ) use ( $fresh ): array {
@@ -319,6 +335,8 @@ same( array_map( static fn( $part ) => explode( ' ', trim( $part ) )[1], explode
 yes( ! preg_grep( '#^https://i0\.wp\.com/image\.tmdb\.org/t/p/original/a\.jpg\?w=\d+&#', array_map( 'trim', explode( ', ', find( $image, '//img/@srcset' )[0] ) ), PREG_GREP_INVERT ), 'Each one from the image server' );
 same( find( lunara_frames_image( array( 'still' => '/a.jpg', 'x' => 0, 'y' => 0 ), '50vw', '', true ), '//img/@fetchpriority' ), array( 'high' ), 'The first one of a page comes first' );
 same( lunara_frames_image( array( 'still' => '' ), '50vw' ), '', 'Without a still there is no image' );
+$behind = static fn( $still, $first ) => false !== strpos( lunara_frames_image( $still + array( 'x' => .5, 'y' => .5 ), '50vw', '', $first ), 'data:image' );
+same( array( $behind( array( 'still' => '/still-103.jpg' ), true ), $behind( array( 'still' => '/still-103.jpg' ), false ), $behind( array( 'still' => '/still-103.jpg', 'whole' => 1 ), true ), $behind( array( 'still' => '/a.jpg' ), true ) ), array( true, false, false, false ), 'A still on the first screen has its very small picture behind it. One below it, a poster, and a still without such a picture have none' );
 same( array( find( lunara_frames_stars( 4.5 ), '//span/@aria-label' ), count( find( lunara_frames_stars( 4.5 ), '//svg' ) ), count( find( lunara_frames_stars( 4.5 ), "//path[@style]" ) ), lunara_frames_stars( 0 ) ), array( array( '4.5 of 5 stars' ), 5, 1, '' ), 'A score has 5 stars, half ones too' );
 
 // 9. The byline.
@@ -331,6 +349,7 @@ $tours = json_decode( $data( $page, 'tours' ), true );
 same( array_map( static fn( $id ) => $list[ $id ]['tt'], $tours['score'] ), array_slice( $chosen['tours']['score'], 0, 6 ), 'The tour goes to the films that somebody chose, in that order' );
 yes( $tours['director'] && ! array_diff( $tours['director'], array_keys( $list ) ), 'Another order has films too' );
 same( array( find( $page, part( 'sky' ) . '//img/@alt' ), find( $page, part( 'sky' ) . '//img/@fetchpriority' ), find( $page, part( 'sight' ) . '//b' ), find( $page, part( 'sight' ) . '/@href' ) ), array( array( 'The Amber Harbor, 2026' ), array( 'high' ), array( 'The Amber Harbor' ), array( '/reviews/entry-101/' ) ), 'The first film of the tour stands in the sky, with its name and a link to its review' );
+same( array_map( static fn( $style ) => false !== strpos( $style, 'background:url(' . $soft[ $list[101]['still'] ] . ') center/cover' ), preg_grep( '/data:image/', find( $page, '//img/@style' ) ) ), array( true ), 'The first scene has its colors behind it, until its own picture is here' );
 same( array( find( $page, part( 'ways' ) . '/button' ), find( $page, part( 'ways' ) . '/button/@aria-pressed' ) ), array( array( 'Score', 'Year', 'Director', 'Color' ), array( 'true', 'false', 'false', 'false' ) ), 'The films can stand in 4 orders' );
 same( find( $page, part( 'item' ) . '//b' ), array_map( static fn( $post ) => $list[ $post->ID ]['film'], lunara_get_loop_posts() ), 'Below it is each review, also without JavaScript' );
 same( count( find( $page, part( 'item' ) . '//img' ) ), 41, 'With its still, where it has one' );

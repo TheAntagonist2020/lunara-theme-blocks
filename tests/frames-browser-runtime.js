@@ -45,8 +45,12 @@ function still(name, asked) {
     return `<svg xmlns="http://www.w3.org/2000/svg" width="${wide}" height="${Math.round(wide * height / width)}" viewBox="0 0 ${width} ${height}"><rect width="${width}" height="${height}" fill="${color}"/><circle cx="${x * width}" cy="${y * height}" r="${height * .05}" fill="#f0f"/></svg>`;
 }
 
-/** @param {{calm: boolean, letters: number, lost: RegExp, time: number}} options Less motion, the size of the letters, what the server does not have, and the clock of the reader. */
-async function open(address, { width = 1440, height = 900, touch = width < 900, calm = true, javaScriptEnabled = true, letters = 100, lost = /^$/, time = 0 } = {}) {
+/** The color of a still, and the hue of a color: 0 to 360, or -1 for a gray. */
+const paint = one => made.stills[path.basename(one.still.split('?')[0])][0].match(/\w\w/g).map(part => parseInt(part, 16));
+const hue = ([red, green, blue]) => { const high = Math.max(red, green, blue), wide = high - Math.min(red, green, blue); return wide < 20 ? -1 : 60 * (high === red ? ((green - blue) / wide + 6) % 6 : high === green ? (blue - red) / wide + 2 : (red - green) / wide + 4); };
+
+/** @param {{calm: boolean, letters: number, lost: RegExp, late: RegExp, time: number}} options Less motion, the size of the letters, what the server does not have, what is on its way for ever, and the clock of the reader. */
+async function open(address, { width = 1440, height = 900, touch = width < 900, calm = true, javaScriptEnabled = true, letters = 100, lost = /^$/, late = /^$/, time = 0 } = {}) {
     const context = await browser.newContext({ viewport: { width, height }, hasTouch: touch, isMobile: touch, reducedMotion: calm ? 'reduce' : 'no-preference', javaScriptEnabled });
     const page = await context.newPage(), errors = [];
     page.setDefaultTimeout(8000);
@@ -59,6 +63,7 @@ async function open(address, { width = 1440, height = 900, touch = width < 900, 
     });
     await page.route('**/*', route => {
         const url = new URL(route.request().url()), name = path.basename(url.pathname), headers = { 'access-control-allow-origin': '*' };
+        if (late.test(url.pathname)) return null;
         if (lost.test(url.pathname)) return route.fulfill({ status: 404, headers, body: '' });
         if (/\.jpg$/.test(name)) return route.fulfill({ contentType: 'image/svg+xml', headers, body: still(name, url.searchParams.get('w')) });
         if (/\.css$/.test(name)) return route.fulfill({ contentType: 'text/css', body: read(url.pathname.replace('/theme/', '')) });
@@ -71,8 +76,8 @@ async function open(address, { width = 1440, height = 900, touch = width < 900, 
                 ${scripts.length ? ['page-lifecycle', ...scripts].map(script => `<script>${read(`assets/js/lunara-${script}.js`)}</script>`).join('') : ''}</body></html>`
         });
     });
-    await page.goto('https://example.test' + address);
-    if (javaScriptEnabled && !lost.test('.json')) await ready(page);
+    await page.goto('https://example.test' + address, { waitUntil: late.test('.jpg') ? 'domcontentloaded' : 'load' });
+    if (javaScriptEnabled && !lost.test('.json') && !late.test('.json')) await ready(page);
     return { page, done: async () => { same(errors, [], `${address} has no script errors`); await context.close(); } };
 }
 
@@ -181,6 +186,30 @@ const strip = page => page.evaluate(() => {
 
 /** The film that the city shows: its name and its address. */
 const lit = page => page.evaluate(() => { const sight = document.querySelector('.lunara-frames-sight'); return [sight.querySelector('b').textContent, sight.getAttribute('href')]; });
+
+/** The light goes to the highest window, and stays there. Its window is large and covers others, but none in the lowest row. */
+const high = page => page.evaluate(() => {
+    const paper = document.querySelector('.lunara-frames-city-paper'), film = () => document.querySelector('.lunara-frames-sight').getAttribute('href');
+    for (let old; old !== film();) {
+        old = film();
+        paper.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp', bubbles: true }));
+    }
+});
+/** Wait until nothing moves in the city: 3 frames later it is the same picture. */
+const stands = page => page.evaluate(async () => {
+    const paper = document.querySelector('.lunara-frames-city-paper');
+    for (let old = '', now = paper.toDataURL(); old !== now; now = paper.toDataURL()) {
+        old = now;
+        for (let frames = 0; frames < 3; frames++) await new Promise(requestAnimationFrame);
+    }
+});
+/** How much of the lowest row of the city has windows. */
+const street = page => page.evaluate(() => {
+    const paper = document.querySelector('.lunara-frames-city-paper'), { data, width } = paper.getContext('2d').getImageData(0, paper.height - Math.round(12 * paper.height / paper.clientHeight), paper.width, 1);
+    let count = 0;
+    for (let n = 3; n < data.length; n += 4) if (data[n]) count++;
+    return count / width;
+});
 
 /** What clicks reached in the view of a film since the last question. The tap that opens the view must not press a part of it. */
 const pressed = page => page.evaluate(() => window.pressed.splice(0));
@@ -295,22 +324,12 @@ const parts = {
 
     /* The city: each window is a film, in 4 orders. What a mouse, a finger and the keys find there, and the light that goes on by itself. */
     async city() {
-        const hue = ([red, green, blue]) => { const high = Math.max(red, green, blue), wide = high - Math.min(red, green, blue); return wide < 20 ? -1 : 60 * (high === red ? ((green - blue) / wide + 6) % 6 : high === green ? (blue - red) / wide + 2 : (red - green) / wide + 4); };
-        const paint = one => made.stills[path.basename(one.still.split('?')[0])][0].match(/\w\w/g).map(part => parseInt(part, 16));
         const TOWERS = { // The name of each tower, and its films.
             score: [['5★', 5], ['4½★', 4.5], ['4★', 4], ['3½★', 3.5], ['3★', 3], ['2½★', 2.5], ['2★', 2], ['1★', 1]].map(([name, score]) => [name, mine.filter(one => one.score === score)]),
             year: [1958, 1984, 1997, 2004, 2016, 2021, 2024, 2025, 2026].map(year => [String(year), mine.filter(one => one.year === year)]),
             director: ['Ada Coal', 'Iris Vale'].map(by => [by.split(' ')[1], mine.filter(one => one.by === by)]),
             color: []
         };
-        /** The light goes to the highest window. Its window is large and covers others, but none in the lowest row. */
-        const high = page => page.evaluate(() => {
-            const paper = document.querySelector('.lunara-frames-city-paper'), lit = () => document.querySelector('.lunara-frames-sight').getAttribute('href');
-            for (let old; old !== lit();) {
-                old = lit();
-                paper.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp', bubbles: true }));
-            }
-        });
         for (const [width, height] of some([[390, 844], [844, 390], [1440, 900], [1920, 940]])) {
             const { page, done } = await open('/author/dana/', { width, height }), touch = width < 900, paper = await box(page, '.lunara-frames-city-paper'), where = `The city at ${width}x${height}`;
             same(await page.locator('.lunara-frames-city-paper').getAttribute('aria-label'), `${mine.length} films. Move with the arrow keys, open with Enter.`, `${where} says what it is`);
@@ -552,8 +571,14 @@ const parts = {
             await page.locator('.lunara-frames-view .lunara-frames-button').click();
             await page.waitForURL('**' + last[2]);
             await page.goBack();
+            await page.waitForSelector('.lunara-frames-view[open]');
+            await page.evaluate(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done))));
+            const windows = await street(page);
             await ready(page);
             same((await shown(page) || [])[0], last[0], `The way back from the review ends at the film ${where}`);
+            await stands(page);
+            const complete = await street(page);
+            yes(complete > .4 && windows > complete - .1, `The city stands there at once after the way back ${where}: ${windows}, then ${complete}`);
             await page.goBack();
             await gone(page);
             same(at(page), '/author/dana/', `The next way back closes it ${where}`);
@@ -569,10 +594,12 @@ const parts = {
 
             // From the city it comes out of the window with the light.
             await go(page, 0);
+            await high(page);
+            await stands(page);
             await starts(page);
             const paper = await box(page, '.lunara-frames-city-paper'), sign = await page.locator('.lunara-frames-sign').nth(2).boundingBox(), spot = [sign.x + sign.width / 2 + 5, Math.min(paper.y + paper.height, height) - 8];
             await (phone ? page.touchscreen.tap(...spot) : page.mouse.move(...spot));
-            await rest(page);
+            await stands(page);
             const large = await light(page, ...spot);
             await (phone ? page.touchscreen.tap(...spot) : page.mouse.click(...spot));
             await rest(page);
@@ -987,6 +1014,17 @@ const parts = {
             const dark = await open(address, { width, height, lost: /\.(jpg|webp)$/ });
             same(await look(dark.page), [], `${where} without its pictures`);
             await dark.done();
+            // On a slow line the first scene is there at once, out of focus.
+            const slow = await open(address, { width, height, late: /\.(jpg|webp|json)$/ }), scenes = await slow.page.locator('.lunara-frames img[style*="background"]').evaluateAll(all => all.map(image => {
+                const [own, cut] = [image, image.closest('.lunara-frames-cut') || image].map(part => part.getBoundingClientRect()), left = Math.max(own.left, cut.left, 0), top = Math.max(own.top, cut.top);
+                return { still: image.src, x: left, y: top, wide: Math.min(own.right, cut.right, innerWidth) - left, high: Math.min(own.bottom, cut.bottom) - top };
+            }));
+            for (const scene of scenes) {
+                const must = paint(scene), seen = await pixels(slow.page, (read, { x, y, wide, high }) => [.2, .5, .8].flatMap(left => [.12, .25].map(top => read(x + wide * left, y + high * top))), scene);
+                yes(seen.filter(color => Math.min(Math.abs(hue(color) - hue(must)), 360 - Math.abs(hue(color) - hue(must))) < 14 && Math.max(...color) > Math.max(...must) * .5).length > 2, `${where}: the first scene has the colors ${seen.join(' ')} before its picture, not ${must}`);
+            }
+            same(scenes.length, /oscars|31311|40003|ambr/.test(address) ? 0 : /31356/.test(address) ? 2 : 1, `${where}: the first scenes`); // A poster, a page of words alone and a page that a script fills have none.
+            await slow.done();
             if (/tag/.test(address)) return;
             const empty = await open(address, { width, height, lost: /\.json$/ }); // The script says that its data is lost. The page of the server stays.
             await empty.page.waitForTimeout(300);

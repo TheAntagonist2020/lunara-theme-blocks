@@ -61,10 +61,12 @@
         /**
          * @param {Element} box Place, with the film that the server chose.
          * @param {function(Object, Object)} open Gets the film of a tap, and where it is.
+         * @param {boolean} back Whether the reader comes back to the page. Then the city stands there at once.
          */
-        constructor(box, open, context) {
+        constructor(box, open, context, back) {
             this.box = box;
             this.open = open;
+            this.enter = back ? 'cut' : 'rise';
             this.sky = F.find(box, 'sky');
             this.signs = F.find(box, 'signs');
             this.sight = F.find(box, 'sight');
@@ -95,7 +97,7 @@
 
         size() {
             const wide = Math.round(this.box.clientWidth), high = Math.round(this.sky.getBoundingClientRect().height);
-            if (!wide || (wide === this.wide && high === this.high) || F.isOpen()) return;
+            if (!wide || (wide === this.wide && high === this.high) || (this.wide && F.isOpen())) return;
             const first = !this.wide;
             this.wide = wide;
             this.high = high;
@@ -103,7 +105,7 @@
             this.paper.width = Math.round(wide * scale);
             this.paper.height = Math.round(high * scale);
             this.paper.style.height = high + 'px';
-            if (this.groups) this.place(first ? 'rise' : 'cut');
+            if (this.groups) this.place(first ? this.enter : 'cut');
         }
 
         /** Other towers: the windows fly to their new place. */
@@ -111,7 +113,7 @@
             const first = !this.groups;
             this.groups = groups;
             this.kind = kind;
-            if (this.wide) this.place(first ? 'rise' : 'fly');
+            if (this.wide) this.place(first ? this.enter : 'fly');
         }
 
         place(how) {
@@ -384,7 +386,10 @@
         const tours = JSON.parse(page.dataset.tours), ways = F.find(page, 'ways'), box = F.find(page, 'wall'), pages = F.find(page, 'pages');
         await F.load(page);
         if (context.signal.aborted) return;
-        const view = new F.View(page, context), city = new City(F.find(page, 'city'), (film, from) => view.open(film, from, wall.list), context);
+        let kept = {};
+        try { kept = JSON.parse(window.sessionStorage.getItem(KEEP)) || {}; } catch (error) { /* A private window can keep nothing. */ }
+        const entry = window.performance.getEntriesByType('navigation')[0], back = Boolean(entry) && entry.type !== 'navigate' && kept.at === window.location.pathname;
+        const view = new F.View(page, context), city = new City(F.find(page, 'city'), (film, from) => view.open(film, from, wall.list), context, back);
         const wall = new F.Wall(page, box, (film, from, list) => view.open(film, from, list), context);
         let order = '';
         city.jump = group => { const chapter = wall.chapters.find(one => one.id === group.id); if (chapter) wall.to(chapter); };
@@ -401,9 +406,6 @@
             const known = new Set(groups.flatMap(group => group.films)), others = F.colors.filter(film => !known.has(film)), rest = { score: 'No score', year: 'No year' }[kind] || 'Everyone else';
             wall.show([...(kind === 'year' ? groups.slice().reverse() : groups), ...(others.length ? [{ id: 'more', name: rest, say: rest, size: 2, films: others }] : [])], soft);
         };
-        let kept = {};
-        try { kept = JSON.parse(window.sessionStorage.getItem(KEEP)) || {}; } catch (error) { /* A private window can keep nothing. */ }
-        const entry = window.performance.getEntriesByType('navigation')[0], back = entry && entry.type !== 'navigate' && kept.at === window.location.pathname;
         if (pages) pages.hidden = true;
         choose(back && GROUPS[kept.order] ? kept.order : 'score', false);
         city.start(tours.score);
