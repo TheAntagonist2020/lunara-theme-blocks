@@ -428,6 +428,7 @@ yes( preg_match( '#^https://i0\.wp\.com/image\.tmdb\.org/t/p/original/[\w-]+\.jp
 list( $title, $tags ) = $tells( 'fact', 31311 );
 same( array( $title, $tags['og:title'], $tags['og:image:alt'] ), array( $fact[31311]['text'], $fact[31311]['text'], 'Going My Way' ), 'A fact has its whole words' );
 same( array( $tells( 'author', 1 )[1]['og:image:alt'], $tells( 'author', 1 )[0] ), array( 'The Amber Harbor', 'As before' ), 'A byline shows the first film of its tour' );
+yes( in_array( $tells( 'author', 2 )[1]['og:image:alt'], array( $list[114]['film'], $list[115]['film'] ), true ), 'And another critic shows a film of their own' );
 same( $tells( 'category', 'A', array( 'loop' => array( 140 ) ) )[1]['og:image:alt'], $list[140]['film'], 'A category shows one of its films' );
 same( array( $tells( 'fact', 40003 )[1]['og:image'], $tells( 'page', 'oscars' )[1]['og:image'], $tells( 'home' )[1]['og:image'] ), array_fill( 0, 3, 'logo.png' ), 'Without a still, and on other pages, the picture of the site stays' );
 

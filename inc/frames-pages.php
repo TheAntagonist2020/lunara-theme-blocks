@@ -148,7 +148,7 @@ function lunara_frames_tiles( $entries, $first = false ) {
 	$html = '';
 	foreach ( array_values( $entries ) as $n => $entry ) {
 		$rows[0] = $rows[0] ?? 1;
-		$row     = $rows[0] ?? 1;
+		$row     = $rows[0];
 		$left    = $left ?? $row;
 		$picture = lunara_frames_image( $entry, sprintf( '(min-width: 1000px) %dvw, (min-width: 700px) 50vw, 37vw', ceil( 100 / $row ) ), '', $first && $n < 2 );
 		$html   .= sprintf(
@@ -206,13 +206,18 @@ function lunara_frames_sight( $film, $class ) {
 		'<a class="lunara-frames-%s" href="%s"><i class="lunara-frames-sight-bar"></i>%s<span class="lunara-frames-sight-words"><b>%s</b><span class="lunara-frames-sight-take">%s</span></span></a>',
 		esc_attr( $class ),
 		esc_url( $film['url'] ),
-		'' !== lunara_frames_stars( $film['score'] ) ? lunara_frames_stars( $film['score'] ) : '',
+		lunara_frames_stars( $film['score'] ),
 		esc_html( $film['film'] ),
 		esc_html( $film['take'] )
 	);
 }
 
 /* ------------------------------------------------------------- The byline ---- */
+
+/** @return array<int,array<string,mixed>> The reviews of an author that have a still, in the order of the list. */
+function lunara_frames_films_by( $author_id ) {
+	return array_filter( lunara_frames_list( 'films' ), static function ( $film ) use ( $author_id ) { return $author_id === $film['who'] && '' !== $film['still']; } );
+}
 
 /**
  * The page of an author: the name, the city of all their reviews, and the wall of the stills.
@@ -222,7 +227,7 @@ function lunara_frames_sight( $film, $class ) {
  */
 function lunara_render_frames_byline( $author_id ) {
 	$profile = lunara_get_press_profile( $author_id );
-	$films   = array_filter( lunara_frames_list( 'films' ), static function ( $film ) use ( $author_id ) { return $author_id === $film['who'] && '' !== $film['still']; } );
+	$films   = lunara_frames_films_by( $author_id );
 	$city    = ! is_paged() && count( $films ) > 11 && 'date_desc' === lunara_get_editorial_archive_sort();
 	$tours   = $city ? lunara_frames_tours( $films ) : array();
 	$first   = $city ? $films[ $tours['score'][0] ] : array();
@@ -572,8 +577,8 @@ function lunara_frames_share_still() {
 		return $fact && $fact['cuts'] ? $fact['cuts'][0] + array( 'alt' => $fact['cuts'][0]['film'] ) : array();
 	}
 	if ( 'byline' === $page ) {
-		$films = lunara_frames_list( 'films' );
-		$film  = $films[ lunara_frames_tours( $films )['score'][0] ] ?? array();
+		$films = lunara_frames_films_by( (int) get_queried_object_id() );
+		$film  = $films ? $films[ lunara_frames_tours( $films )['score'][0] ] : array();
 	} else {
 		$film = in_array( $page, array( 'years', 'archive' ), true ) ? lunara_frames_middle( array_map( 'lunara_frames_entry', lunara_get_loop_posts() ) ) : array();
 	}
