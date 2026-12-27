@@ -101,17 +101,21 @@ $GLOBALS['site'] = array(
 		404 => array( 'type' => 'page', 'title' => 'About the Coal House', 'text' => '' ),
 	),
 	'faces'    => array( // The picture of a name, and the film on the poster that stands for somebody.
-		'post:401'       => array( 'https://image.tmdb.org/t/p/w780/face-401.jpg', '' ),
-		'post:402'       => array( 'https://image.tmdb.org/t/p/w780/poster-402.jpg', '' ),
-		'name:nm9900405' => array( 'https://image.tmdb.org/t/p/w780/poster-405.jpg', 'The <i>Only</i> Film' ),
+		'post:401'        => array( 'https://image.tmdb.org/t/p/w780/face-401.jpg', '' ),
+		'post:402'        => array( 'https://image.tmdb.org/t/p/w780/poster-402.jpg', '' ),
+		'name:nm9900405'  => array( 'https://image.tmdb.org/t/p/w780/poster-405.jpg', 'The <i>Only</i> Film' ),
+		'title:tt9900001' => array( 'https://example.test/wp-content/uploads/tt9900001-poster.jpg', '' ),
+		'title:tt9900003' => array( 'https://image.tmdb.org/t/p/w780/tt9900003-poster.jpg', '' ),
+		'title:tt0036872' => array( 'https://example.test/wp-content/uploads/tt0036872-poster.jpg', '' ), // Of the fact 31311.
 	),
 	'uploads'  => array( 501 => array( 'own-fact.jpg', 1800, 1000 ), 502 => array( 'own-tall.jpg', 800, 1200 ) ),
-	'scenes'   => array(), // Number => the still that somebody chose for the film.
+	'scenes'   => array( 'tt9900001' => '/kings.jpg', 'tt9900002' => '/rosa.jpg' ), // Number => the still that somebody chose for the film.
 	'banners'  => array(), // Review => the upload at its top.
 	'ledger'   => array( // Number, film, nominations, wins, first ceremony, its still.
 		array( 'tt9900001', 'Harbor of Kings', 11, 7, 32, 'https://image.tmdb.org/t/p/w1280/kings.jpg' ),
 		array( 'tt9900002', 'A Bell for &quot;Rosa&quot;', 5, 0, 60, 'https://image.tmdb.org/t/p/w1280/rosa.jpg' ),
-		array( 'tt9900003', 'A Film Without a Still', 4, 2, 5, '' ),
+		array( 'tt9900003', 'A Film Without a Scene', 4, 2, 5, 'https://image.tmdb.org/t/p/w1280/photo.jpg' ), // Its picture is a photo from the set.
+		array( 'tt9900004', 'A Film Without a Picture', 4, 1, 6, '' ),
 		array( 'tt9000120', 'Silver Tongue', 6, 1, 96, 'https://image.tmdb.org/t/p/w1280/silver.jpg' ),
 	),
 	'years'    => array_unique( FRAMES_YEARS ),

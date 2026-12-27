@@ -129,7 +129,8 @@ same( $shown( 120 ), 'still-120.jpg', 'What the review holds as an upload stays'
 foreach ( $chosen['second'] as $id => $still ) {
 	same( array( $shown( $id ), isset( $chosen['points'][ basename( $still, '.jpg' ) ] ) ), array( basename( $still ), true ), "Review {$id} is the second one of its film, and has another scene with a main point" );
 }
-$GLOBALS['site']['scenes'] = $GLOBALS['site']['banners'] = array();
+$GLOBALS['site']['scenes']  = $fresh['scenes'];
+$GLOBALS['site']['banners'] = array();
 yes( false !== strpos( $list[108]['still'], 'example.test/wp-content/uploads/wide-108.jpg' ) && false !== strpos( $list[108]['still'], '{width}' ), 'An upload has its address, open for any width' );
 same( array( $list[107]['still'], $list[107]['cell'], $list[107]['k'] ), array( '', -1, '0f1d2e' ), 'A review without a still has no window, and the navy of the site' );
 
@@ -158,7 +159,8 @@ foreach ( array( 'sheet' => 1, 'fine' => 2 ) as $what => $size ) {
 	}
 }
 $others = listed( 'others' )['list'];
-same( array_map( static fn( $film ) => array( $film['tt'], $film['film'], $film['year'], $film['noms'], $film['wins'], $film['still'] ), $others ), array( array( 'tt9900001', 'Harbor of Kings', 1959, 11, 7, '/kings.jpg' ), array( 'tt9900002', 'A Bell for "Rosa"', 1987, 5, 0, '/rosa.jpg' ) ), 'A film of the ledger is there when it has a still and no review' );
+same( array_map( static fn( $film ) => array( $film['tt'], $film['film'], $film['year'], $film['noms'], $film['wins'], $film['still'] ), $others ), array( array( 'tt9900001', 'Harbor of Kings', 1959, 11, 7, '/kings.jpg' ), array( 'tt9900002', 'A Bell for "Rosa"', 1987, 5, 0, '/rosa.jpg' ), array( 'tt9900003', 'A Film Without a Scene', 1932, 4, 2, '/tt9900003-poster.jpg' ) ), 'A film of the ledger is there when it has a scene or a poster, and no review' );
+same( array_map( static fn( $film ) => $film['whole'] ?? 0, $others ), array( 0, 0, 1 ), 'A poster stands whole. The picture that nobody chose is not there: it can be a photo from the set' );
 
 // 3. Another build, and what it does again.
 $before = $GLOBALS['site']['stored'];
@@ -195,7 +197,7 @@ same( array_diff_key( frames_build(), array( 'time' => 0 ) ), array_diff_key( $s
 $lost = $again( array( 'refuse' => 3 ) );
 yes( isset( $lost['films'], $lost['facts'] ) && planned() > DAY_IN_SECONDS - 60, 'Stills that did not come do not stop the others, and are asked for again a day later' );
 $again( array( 'refuse' => 1000 ) );
-same( count( $GLOBALS['site']['fetched'] ), 5 + 5 + 2, 'A server that says no 5 times in a row is left in peace: for the facts, for the films, and for the 2 of the ledger' );
+same( count( $GLOBALS['site']['fetched'] ), 5 + 5 + 3, 'A server that says no 5 times in a row is left in peace: for the facts, for the films, and for the 3 of the ledger' );
 same( array_unique( array_column( listed( 'films' )['list'], 'cell' ) ), array( -1 ), 'Then the films have no windows' );
 $GLOBALS['site']['refuse'] = 0;
 set_transient( 'lunara_frames_busy', 1, 300 );
@@ -239,9 +241,16 @@ same( array( $fact[31311]['title'], $fact[31340]['title'] ), array( $fact[31311]
 same( array( $fact[31356]['text'], count( $fact[31356]['more'] ), $fact[31340]['more'] ), array( 'Only two sequels have won Best Picture so far, and both of them belong to a series of three films that came out within a few years of each other.', 1, array( 'The film is Network.' ) ), 'A long fact shows its first sentence in large letters, and the others below it' );
 same( array( count( $fact[40001]['cuts'] ), $fact[40001]['cuts'][0]['x'], $fact[40001]['cuts'][0]['y'], $fact[40001]['cuts'][0]['film'] ), array( 1, .2, .6, '' ), 'A new fact shows the picture that an editor gave it' );
 yes( false !== strpos( $fact[40001]['cuts'][0]['still'], 'own-fact.jpg' ), 'From the library' );
+same( array( count( $fact[31311]['cuts'] ), $fact[31311]['cuts'][0]['whole'], $fact[31311]['cuts'][0]['film'], $fact[31311]['cuts'][0]['year'], basename( strtok( $fact[31311]['cuts'][0]['still'], '?' ) ) ), array( 1, 1, 'Going My Way', 1944, 'tt0036872-poster.jpg' ), 'A film without a real scene shows its poster in a fact, and the poster stands whole' );
 same( array( $fact[40002]['cuts'][0]['still'], $fact[40002]['cuts'][0]['film'], $fact[40002]['cuts'][0]['year'], $fact[40002]['cuts'][0]['tt'] ), array( '/kings.jpg', 'Harbor of Kings', 1959, 'tt9900001' ), 'Or a still of the film that it is about' );
 $GLOBALS['site']['posts'][40001]['own']['image_id'] = 502;
 same( lunara_oscar_fact_row( get_post( 40001 ) )['cuts'], array(), 'An upright picture is not a scene' );
+$GLOBALS['site']['posts'][40002]['ledger'] = 'https://example.test/oscars/title/tt9900003/';
+$poster = lunara_oscar_fact_row( get_post( 40002 ) )['cuts'];
+same( array( $poster[0]['still'], $poster[0]['whole'], $poster[0]['film'], $poster[0]['tt'] ), array( '/tt9900003-poster.jpg', 1, 'A Film Without a Scene', 'tt9900003' ), 'A new fact about a film without a scene shows the poster of the film' );
+$GLOBALS['site']['faces'] = array();
+same( array( lunara_oscar_fact_row( get_post( 40002 ) )['cuts'], lunara_oscar_fact_row( get_post( 31311 ) )['cuts'] ), array( array(), array() ), 'Without a poster in the library the words stand alone' );
+$GLOBALS['site']['faces'] = $fresh['faces'];
 $GLOBALS['site']['posts'] = $fresh['posts'];
 same( array( $fact[40003]['cuts'], $fact[40003]['hook'], $fact[40003]['k'] ), array( array(), 'Without any picture, and with a title that…', '0f1d2e' ), 'Without both, the words stand alone' );
 $days = array();
@@ -471,6 +480,7 @@ same( array( $title, $tags['og:title'], $tags['og:image:alt'], $tags['og:image:w
 yes( preg_match( '#^https://i0\.wp\.com/image\.tmdb\.org/t/p/original/[\w-]+\.jpg\?resize=1200%2C630#', $tags['og:image'] ), 'In the shape of such a link' );
 list( $title, $tags ) = $tells( 'fact', 31311 );
 same( array( $title, $tags['og:title'], $tags['og:image:alt'] ), array( $fact[31311]['text'], $fact[31311]['text'], 'Going My Way' ), 'A fact has its whole words' );
+yes( preg_match( '#/uploads/tt0036872-poster\.jpg\?lb=1200%2C630#', $tags['og:image'] ) && $tags['og:image'] === $tags['twitter:image'], 'And its poster stands whole in a shared link' );
 same( array( $tells( 'author', 1 )[1]['og:image:alt'], $tells( 'author', 1 )[0] ), array( 'The Amber Harbor', 'As before' ), 'A byline shows the first film of its tour' );
 yes( in_array( $tells( 'author', 2 )[1]['og:image:alt'], array( $list[114]['film'], $list[115]['film'] ), true ), 'And another critic shows a film of their own' );
 same( $tells( 'category', 'A', array( 'loop' => array( 140 ) ) )[1]['og:image:alt'], $list[140]['film'], 'A category shows one of its films' );

@@ -25,7 +25,7 @@
     const sizes = n => n > 3 ? '(min-width: 1000px) 75vh, 60vw' : '(min-width: 1000px) max(62vw, 150vh), 100vw'; // As in inc/oscar-facts.php
     const ready = (facts, from) => [1, 2].forEach(step => { // The next two come at once.
         const next = facts[(from + step) % facts.length];
-        next.cuts.forEach(cut => { F.picture(cut.still, sizes(next.cuts.length)).catch(() => {}); });
+        next.cuts.forEach(cut => { F.picture(cut.still, F.wide(cut, sizes(next.cuts.length))).catch(() => {}); });
     });
 
     window.LunaraApp.register('frames-facts', async (root, context) => {

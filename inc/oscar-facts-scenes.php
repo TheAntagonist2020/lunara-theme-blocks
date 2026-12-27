@@ -6,6 +6,8 @@
  * that shine, and 1 to 6 stills at TMDB. A still is the film (IMDb), the path, the
  * point that has to stay in view (from the left and from the top, 0 to 1), the year
  * and the name of the film. 6 stills stand in pairs: the first above the second.
+ * `poster` in place of a path is the whole poster of the film: TMDB has photos of
+ * these films, but no frame.
  *
  * A fact that is not here shows its own picture, or a still of its film.
  *
@@ -16,7 +18,7 @@ return array(
 	31362 => array( 'The second comic book film', 'the second film featuring a comic book character', 'tt7286456 /e89BFT5P8baD1lE6RqljYCa76Ms.jpg .62 .38 2019 Joker' ),
 	31361 => array( 'The first superhero film', 'the first superhero film', 'tt1825683 /mjVIlewPMlmTR6PCggsasmaMcac.jpg .34 .50 2018 Black Panther' ),
 	31356 => array( 'Only two sequels', 'Only two sequels', 'tt0071562 /b6w7gKLQLS2zw4JK0XmKgQ4gnzr.jpg .76 .44 1974 The Godfather Part II', 'tt0167260 /g94sSFE5nchsRI4aOQiGCuanzDQ.jpg .46 .56 2003 The Lord of the Rings: The Return of the King' ),
-	31353 => array( 'One nomination, one win', 'without being nominated in any other category', 'tt0022958 /mTRmleBtvqlwMCLoRt9iwptDRRC.jpg .55 .30 1931 Grand Hotel' ),
+	31353 => array( 'One nomination, one win', 'without being nominated in any other category', 'tt0022958 poster .50 .50 1931 Grand Hotel' ),
 	31352 => array( 'The only silent film until 2011', 'the only silent film', 'tt0018578 /u90ajspDd9911ISbx74rtofQZfO.jpg .42 .40 1927 Wings', 'tt1655442 /4a3GQp7pPmnih1yG5mW422AfK66.jpg .36 .40 2011 The Artist' ),
 	31346 => array( 'Exactly the same number of votes', 'exactly the same number of votes', 'tt0062994 /zJeDVlpMvoe7rl5Z7Xrq7NIL8DT.jpg .52 .36 1968 Funny Girl', 'tt0063227 /6qOwPdMcn8xGX54amEakv1aTLWI.jpg .58 .38 1968 The Lion in Winter' ),
 	31345 => array( 'Only 15 minutes', 'only 15 minutes', 'tt0018455 /pKGFgAHVb5Ixhjhyh41YCZmQUlf.jpg .74 .40 1927 Sunrise' ),
@@ -42,12 +44,12 @@ return array(
 	31322 => array( 'The first color film', 'the first color film', 'tt0031381 /vOBLGJK3r4qxw9ntEDW5HaeGgQ.jpg .60 .45 1939 Gone with the Wind' ),
 	31320 => array( 'Not in English', 'the first non-English language film', 'tt6751668 /qcVKFJsRccdWSIWc42tWBjob7z5.jpg .64 .42 2019 Parasite' ),
 	31319 => array( 'The only X-rated film', 'the only X-rated film', 'tt0064665 /2nZyuvLeJSoqV16Yb0tGdb1BHUD.jpg .51 .32 1969 Midnight Cowboy' ),
-	31316 => array( 'The first to refuse an Oscar', 'the first person to refuse an Oscar', 'tt0026529 /a9KoSHzoT8PLWYoFDBgjDdp1Z78.jpg .50 .35 1935 The Informer' ),
+	31316 => array( 'The first to refuse an Oscar', 'the first person to refuse an Oscar', 'tt0026529 poster .50 .50 1935 The Informer' ),
 	31315 => array( 'The first female producer', 'the first female producer', 'tt0070735 /9Ks2LZiwdbCD6kDFHUVuJuSnYvI.jpg .47 .38 1973 The Sting' ),
 	31314 => array( 'The first woman', 'the first woman', 'tt0887912 /vfAc9pwHhAeyxq60oqSGuMSSxX8.jpg .50 .40 2009 The Hurt Locker' ),
 	31313 => array( 'He could not speak English', 'could not speak English', 'tt0050212 /d1oSJMMygWT1redrtBANtllwNZb.jpg .50 .36 1957 The Bridge on the River Kwai' ),
 	31312 => array( 'Two Oscars under false names', 'under pseudonyms', 'tt0046250 /6A3I9UzGQzsaMK3KMoBFk41R61v.jpg .50 .40 1953 Roman Holiday' ),
-	31311 => array( 'Two nominations, one role', 'the exact same role', 'tt0036872 /jiGn1FXSQVfN2nhix0tQtmoGWcF.jpg .20 .40 1944 Going My Way' ),
+	31311 => array( 'Two nominations, one role', 'the exact same role', 'tt0036872 poster .50 .50 1944 Going My Way' ),
 	31310 => array( 'Same character, two Oscars', 'playing the same character', 'tt0068646 /90UI4bE5aSOWBf6Awf3pYjAxcva.jpg .33 .36 1972 The Godfather', 'tt0071562 /i7PaN2AUcGp4hvXCEqfvaCMFNSp.jpg .58 .38 1974 The Godfather Part II', 'tt0468569 /bv7MEWSHf3catpeKOSWmCYjNe8l.jpg .46 .34 2008 The Dark Knight', 'tt7286456 /ga049znRkKxkAr6Z5r5hrSSaToN.jpg .48 .36 2019 Joker', 'tt0055614 /uNPLwaxQTsDDI5rFMpkXC7ufuuM.jpg .53 .34 1961 West Side Story', 'tt3581652 /qYLoVe0UKahrFdFlLQaO7Ql2Mmr.jpg .28 .42 2021 West Side Story' ),
 	31309 => array( 'A winner plays a winner', 'playing another Oscar winner', 'tt0338751 /xCciOvQ3YtphYRGzTyLkDFSRV49.jpg .48 .46 2004 The Aviator' ),
 	31308 => array( 'Four Best Actress Oscars', 'four Best Actress Oscars', 'tt0061735 /5dqbRTlJtBh0QKCrZHhsnnezNmM.jpg .36 .42 1967 Guess Who\'s Coming to Dinner', 'tt0063227 /ji4cuLjVhMevKO1mo6KB5sbmCVM.jpg .80 .32 1968 The Lion in Winter', 'tt0082846 /o5LNueFlv87PUbjhuva0uogzqHj.jpg .46 .34 1981 On Golden Pond' ),

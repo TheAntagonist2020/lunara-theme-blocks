@@ -46,11 +46,12 @@ function lunara_frames_image( $still, $sizes, $alt = '', $first = false ) {
 	}
 	$set = array_map( static function ( $width ) use ( $still ) { return esc_url( lunara_frames_address( $still['still'], $width ) ) . ' ' . $width . 'w'; }, LUNARA_FRAMES_WIDTHS );
 	return sprintf(
-		'<img src="%s" srcset="%s" sizes="%s" alt="%s" width="1600" height="900" style="--x:%s;--y:%s" %s decoding="async">',
+		'<img src="%s" srcset="%s" sizes="%s" alt="%s" width="%d" height="900" style="--x:%s;--y:%s" %s decoding="async">',
 		esc_url( lunara_frames_address( $still['still'], 768 ) ),
 		esc_attr( implode( ', ', $set ) ),
-		esc_attr( $sizes ),
+		esc_attr( empty( $still['whole'] ) ? $sizes : preg_replace_callback( '/\d+(?=v[wh])/', static function ( $wide ) { return (string) ceil( $wide[0] * .45 ); }, $sizes ) ), // A poster in the place of a still.
 		esc_attr( $alt ),
+		empty( $still['whole'] ) ? 1600 : 600,
 		(float) $still['x'],
 		(float) $still['y'],
 		$first ? 'fetchpriority="high"' : 'loading="lazy"'
@@ -69,7 +70,7 @@ function lunara_frames_image( $still, $sizes, $alt = '', $first = false ) {
 function lunara_frames_face( $cuts, $sizes, $alt, $first = true ) {
 	$html = '';
 	foreach ( array_values( $cuts ) as $n => $cut ) {
-		$html .= sprintf( '<div class="lunara-frames-cut"><div class="lunara-frames-cam" style="--x:%s;--y:%s">%s</div></div>', (float) $cut['x'], (float) $cut['y'], lunara_frames_image( $cut, $sizes, $n ? '' : $alt, $first ) );
+		$html .= sprintf( '<div class="lunara-frames-cut%s"><div class="lunara-frames-cam" style="--x:%s;--y:%s">%s</div></div>', empty( $cut['whole'] ) ? '' : ' is-whole', (float) $cut['x'], (float) $cut['y'], lunara_frames_image( $cut, $sizes, $n ? '' : $alt, $first ) );
 	}
 	return '<div class="lunara-frames-face" data-parts="' . count( $cuts ) . '">' . $html . '</div>';
 }
@@ -728,7 +729,12 @@ function lunara_frames_share_still() {
  */
 function lunara_frames_share_tags( $tags ) {
 	$still   = is_array( $tags ) && 'day' !== lunara_frames_page() ? lunara_frames_share_still() : array();
-	$address = $still ? lunara_image_cdn_crop_url( '/' === $still['still'][0] ? 'https://image.tmdb.org/t/p/original' . $still['still'] : lunara_frames_address( $still['still'], 1600 ), 1200, 630 ) : '';
+	$address = $still ? ( '/' === $still['still'][0] ? 'https://image.tmdb.org/t/p/original' . $still['still'] : lunara_frames_address( $still['still'], 1600 ) ) : '';
+	if ( ! empty( $still['whole'] ) ) { // A poster stands whole on black.
+		$address = esc_url( add_query_arg( array( 'lb' => '1200,630', 'quality' => '86', 'ssl' => '1' ), lunara_image_cdn_source( $address ) ) );
+	} elseif ( $still ) {
+		$address = lunara_image_cdn_crop_url( $address, 1200, 630 );
+	}
 	if ( '' !== $address ) {
 		$tags['og:image']          = html_entity_decode( $address, ENT_QUOTES, 'UTF-8' );
 		$tags['og:image:width']    = 1200;

@@ -123,6 +123,8 @@
         }
         return image.decode().then(() => image);
     };
+    /** `sizes` of one part of a scene. A poster stands whole in the place of a still, so it is not half as wide. As in lunara_frames_image(). */
+    F.wide = (cut, sizes) => cut.whole ? sizes.replace(/\d+(?=v[wh])/g, wide => Math.ceil(wide * .45)) : sizes;
     /** The width to ask for, when a canvas draws the still as wide as this. (The size of an image with `srcset` is not its size in pixels.) */
     F.enough = wide => WIDTHS.find(width => width >= wide * Math.min(1.8, window.devicePixelRatio || 1)) || WIDTHS.at(-1);
     /** Puts an image over what its place shows now. */
@@ -257,12 +259,13 @@
             const face = make('div', 'face');
             face.dataset.parts = entry.cuts.length;
             face.ready = Promise.all(entry.cuts.map(async (cut, n) => {
-                const cam = face.appendChild(make('div', 'cut')).appendChild(make('div', 'cam')), alt = n ? '' : entry.alt;
+                const cam = face.appendChild(make('div', 'cut' + (cut.whole ? ' is-whole' : ''))).appendChild(make('div', 'cam')), alt = n ? '' : entry.alt;
                 cam.style.setProperty('--x', cut.x);
                 cam.style.setProperty('--y', cut.y);
-                const fine = async () => { const image = await F.picture(cut.still, this.sizes(entry.cuts.length), alt); if (face.isConnected || !entry.soon) await F.lay(cam, image); };
+                if (cut.whole) face.style.setProperty('--tone', '#' + (entry.fact || entry.film).tone); // It stands on its own color, also while a finger brings it.
+                const fine = async () => { const image = await F.picture(cut.still, F.wide(cut, this.sizes(entry.cuts.length)), alt); if (face.isConnected || !entry.soon) await F.lay(cam, image); };
                 if (!entry.soon) { await fine().catch(() => {}); return; }
-                F.crumb(cam.appendChild(make('i')), cut);
+                if (!cut.whole) F.crumb(cam.appendChild(make('i')), cut);
                 await F.picture(cut.still, 768, alt).then(image => { F.lay(cam, image); }, () => {});
                 F.rest(60).then(() => { if (this.now === entry) return fine(); }).catch(() => {});
             }));

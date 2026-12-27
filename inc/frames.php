@@ -252,7 +252,25 @@ function lunara_frames_film_row( $row ) {
 	) + lunara_frames_still( lunara_frames_scene( $row['id'], $row['key'] ) ) + array( 'still' => '', 'x' => .5, 'y' => .3 );
 }
 
-/** @return array<string,array<string,mixed>> The films of the ledger with an Oscar, or with 4 nominations or more, that have a still and no review. */
+/**
+ * The scene of a film that somebody chose by eye, else its poster. What a program brought from TMDB is often a
+ * photo from the studio, or the art of the poster in the shape of a scene, and nobody sees that in the film.
+ *
+ * @param string $film IMDb number.
+ * @return array<string,mixed> lunara_frames_still(), or empty. A poster has `whole`: nothing of it is cut off.
+ */
+function lunara_frames_film_still( $film ) {
+	$scene = is_callable( array( 'AAT_Film_Stills', 'chosen' ) ) ? AAT_Film_Stills::chosen( $film ) : array();
+	return $scene ? lunara_frames_still( lunara_calls_art( $scene['url'], $scene['width'], $scene['height'] ) ) : lunara_frames_poster( $film );
+}
+
+/** @return array<string,mixed> The poster of a film, whole. */
+function lunara_frames_poster( $film ) {
+	$still = lunara_frames_still( lunara_search_picture( 'title:' . $film ) );
+	return $still ? array( 'x' => .5, 'y' => .5, 'whole' => 1 ) + $still : array();
+}
+
+/** @return array<string,array<string,mixed>> The films of the ledger with an Oscar, or with 4 nominations or more, that have a picture and no review. */
 function lunara_frames_others() {
 	global $wpdb;
 	if ( ! class_exists( 'AAT_Film_Stills' ) ) {
@@ -261,8 +279,7 @@ function lunara_frames_others() {
 	$reviewed = array_flip( array_column( lunara_review_wall_rows(), 'key' ) );
 	$rows     = array();
 	foreach ( (array) $wpdb->get_results( "SELECT entity_id, label, nominations, wins, first_ceremony FROM {$wpdb->prefix}aat_entity_stats WHERE entity_type = 'title' AND ( wins > 0 OR nominations > 3 ) ORDER BY wins DESC, nominations DESC, entity_id", ARRAY_A ) as $film ) { // phpcs:ignore WordPress.DB -- a table of the ledger, one time in a build.
-		$picture = isset( $reviewed[ $film['entity_id'] ] ) ? array() : AAT_Film_Stills::of( $film['entity_id'] );
-		$still   = $picture ? lunara_frames_still( $picture['attachment'] ? lunara_calls_upload( $picture['attachment'] ) : lunara_calls_art( $picture['url'], $picture['width'], $picture['height'] ) ) : array();
+		$still = isset( $reviewed[ $film['entity_id'] ] ) ? array() : lunara_frames_film_still( $film['entity_id'] );
 		if ( $still ) {
 			$rows[ $film['entity_id'] ] = array(
 				'tt'   => $film['entity_id'],

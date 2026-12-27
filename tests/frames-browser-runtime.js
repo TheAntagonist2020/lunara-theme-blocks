@@ -40,7 +40,8 @@ const same = (actual, expected, message) => yes(isDeepStrictEqual(actual, expect
 
 /** The copy of a still that the image server sends: in the width that the page asks for. */
 function still(name, asked) {
-    const [color, x, y] = made.stills[name] || ['#3a5a6a', .5, .5], [width, height] = { 'wide-108.jpg': [2400, 800], 'own-fact.jpg': [1800, 1000] }[name] || [1600, 900], wide = Math.min(width, Number(asked) || width);
+    const [color, x, y] = made.stills[name] || ['#3a5a6a', .5, .5], [width, height] = { 'wide-108.jpg': [2400, 800], 'own-fact.jpg': [1800, 1000] }[name] || (/-poster\.jpg$/.test(name) ? [780, 1170] : [1600, 900]), wide = Math.min(width, Number(asked) || width);
+    if (width < height) return `<svg xmlns="http://www.w3.org/2000/svg" width="${wide}" height="${wide * 1.5}" viewBox="0 0 780 1170"><path d="M0 0h780v1170H0z" fill="${color}"/><path d="M0 0h78v78H0zM702 0h78v78h-78zM0 1092h78v78H0zM702 1092h78v78h-78z" fill="#f0f"/></svg>`; // A poster has a mark in each corner.
     return `<svg xmlns="http://www.w3.org/2000/svg" width="${wide}" height="${Math.round(wide * height / width)}" viewBox="0 0 ${width} ${height}"><rect width="${width}" height="${height}" fill="${color}"/><circle cx="${x * width}" cy="${y * height}" r="${height * .05}" fill="#f0f"/></svg>`;
 }
 
@@ -149,6 +150,15 @@ const discs = (page, places) => pixels(page, (read, all) => all.map(({ x, y, wid
     for (let top = Math.max(0, y); top < Math.min(innerHeight, y + height) - 1; top += 2) for (let left = Math.max(0, x); left < Math.min(innerWidth, x + width) - 1; left += 2) { const [red, green, blue] = read(left, top); if (red > 90 && blue > 90 && green < red * .5) count++; }
     return count;
 }), places);
+/** The poster of a film without a scene stands in the place of a still, and nothing of it is cut off: how much of the mark in each of its corners is on the screen. */
+const corners = async (page, name) => {
+    const places = await page.evaluate(part => [...document.querySelectorAll(part + ' .is-whole .lunara-frames-cam')].flatMap(node => {
+        const { x, y, width, height } = node.getBoundingClientRect(), high = Math.min(height, width * 1.5), wide = high / 1.5, left = x + (width - wide) / 2, top = y + (height - high) / 2, side = wide / 10;
+        return [[left, top], [left + wide - side, top], [left, top + high - side], [left + wide - side, top + high - side]].map(([a, b]) => ({ x: a, y: b, width: side, height: side }));
+    }), name);
+    return (await discs(page, places)).map((count, n) => Math.min(1, Math.round(count / Math.max(1, (places[n].width / 2 - 1) ** 2) * 10) / 10));
+};
+const COMPLETE = marks => marks.length === 4 && marks.every(share => share > .7);
 /** The place of each part of a still in the page. */
 const cuts = (page, name) => page.evaluate(part => [...document.querySelectorAll(part + ' .lunara-frames-cut')].map(node => { const { x, y, width, height } = node.getBoundingClientRect(); return { x, y, width, height }; }), name);
 /** The place of the strip that is open. */
@@ -665,6 +675,8 @@ const parts = {
             const at = name => document.querySelector('.lunara-frames-fact-' + name), say = node => node.textContent.replace(/\s+/g, ' ').trim();
             return { text: say(at('text')), mark: say(at('text').querySelector('em') || at('text')), more: at('more').hidden ? [] : [...at('more').children].map(say), count: say(at('count')), before: at('foot').querySelector('[rel="prev"]').getAttribute('href'), next: at('foot').querySelector('[rel="next"]').getAttribute('href'), cuts: document.querySelectorAll('.lunara-frames-fact-stage .lunara-frames-cut').length };
         });
+        const whole = fact => fact.cuts.some(cut => cut.whole), poster = async (page, where) => { const marks = await corners(page, '.lunara-frames-fact-stage'); yes(COMPLETE(marks), `${where}: the poster is complete: ${marks}`); };
+        yes(facts.filter(whole).length === 1, 'One of the facts shows a poster');
         const must = n => { const fact = facts[(n + count) % count]; return { text: fact.text, mark: fact.mark || fact.text, more: fact.more, count: `${(n + count) % count + 1} of ${count}`, before: facts[(n - 1 + count) % count].url, next: facts[(n + 1) % count].url, cuts: fact.cuts.length }; };
         await each(some([[390, 844], [844, 390], [1440, 900]]), async (width, height) => {
             const { page, done } = await open('/oscar-facts/', { width, height, calm: false }), where = `The facts at ${width}x${height}`;
@@ -673,6 +685,7 @@ const parts = {
                 await rest(page);
                 same(await state(page), must(n), `${where}, ${how}`);
                 same(await look(page), [], `${where}, ${how}`);
+                if (whole(facts[(n + count) % count])) await poster(page, `${where}, ${how}`);
             };
             const url = facts.findIndex(fact => fact.url === new URL(page.url()).pathname), start = Number((await text(page, 'fact-count')).split(' ')[0]) - 1;
             same(url, -1, `${where} start at the address of the list`);
@@ -712,15 +725,24 @@ const parts = {
             for (let n = 0; n < count; n++) {
                 await page.locator('.lunara-frames-fact-foot [rel="next"]').click();
                 await rest(page);
+                if (await page.locator('.lunara-frames-fact-stage .is-whole').count()) await poster(page, `The poster of a fact at ${width}x${height}`);
                 places.add(await page.evaluate(() => { const words = document.querySelector('.lunara-frames-fact-words'); return `${Math.round(document.querySelector('.lunara-frames-fact-foot').getBoundingClientRect().top)}px, ${Math.max(0, words.scrollHeight - words.clientHeight - 1)}px too long`; }));
             }
             yes(places.size === 1 && / 0px/.test([...places][0]), `The links of the facts stay in their place at ${width}x${height}: ${[...places]}`);
             await done();
         });
+        // On a phone on its side many words make the stage higher than the screen. The poster stays in the first view.
+        const { page: side, done: end } = await open(facts.find(whole).url, { width: 844, height: 390 });
+        await side.locator('.lunara-frames-fact-more').evaluate(node => { node.hidden = false; node.innerHTML = `<p>${'Many words. '.repeat(90)}</p>`; });
+        await rest(side);
+        yes(await side.locator('.lunara-frames-fact-stage').evaluate(node => node.offsetHeight > innerHeight + 100), 'Many words make the stage high');
+        await poster(side, 'A poster beside many words');
+        await end();
         // Every fact has a page of its own, and a link that opens in a new window stays a link.
         await each(facts.map((fact, n) => [fact, n]), async (fact, n) => {
             const { page, done } = await open(fact.url, { width: 390, height: 844 });
             same(await state(page), must(n), `The page of fact ${fact.id}`);
+            if (whole(fact)) await poster(page, `The page of fact ${fact.id}`);
             const links = await page.locator('.lunara-frames-fact-links a').evaluateAll(all => all.map(link => link.pathname));
             same(links, [...new Set(fact.cuts.filter(cut => cut.film && /^tt\d+$/.test(cut.tt)).map(cut => `/oscars/title/${cut.tt}/`))], `The films of fact ${fact.id}`);
             await page.locator('.lunara-frames-fact-foot [rel="next"]').evaluate(link => { link.addEventListener('click', event => { window.held = event.defaultPrevented; event.preventDefault(); }); link.parentElement.addEventListener('click', event => { window.kept = !event.defaultPrevented; }, true); link.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, ctrlKey: true })); });
@@ -747,6 +769,11 @@ const parts = {
                 order.push(await now(page));
                 places.add(await page.evaluate(() => ['.lunara-frames-day button', '#after'].map(name => Math.round(document.querySelector(name).getBoundingClientRect().top + scrollY)).join()));
                 same(await look(page), [], `${where}: ${order.at(-1).slice(0, 40)}`);
+                if (await page.locator('.lunara-frames-day .is-whole').count()) {
+                    await go(page, (await page.locator('.lunara-frames-day .is-whole').evaluate(node => node.getBoundingClientRect().top + scrollY)) - 80);
+                    const marks = await corners(page, '.lunara-frames-day');
+                    yes(COMPLETE(marks), `${where}: the poster is complete: ${marks}`);
+                }
             }
             same(places.size, 1, `${where}: the button stays under the finger, and the page below it does not move`);
             same([...order].sort(), texts, `${where}: the button goes through all facts`);
@@ -773,6 +800,7 @@ const parts = {
             sonny: { say: '1 review for “sonny”', film: 'Sonny', to: '/reviews/entry-103/', also: 'More by Ada Coal' },
             'harbor of kings': { say: 'No review for “harbor of kings”.', film: 'Harbor of Kings', note: 'No review yet. 11 Oscar nominations, 7 wins.', to: '/oscars/title/tt9900001/', also: 'In the same colors' },
             rosa: { say: 'No review for “rosa”.', film: 'A Bell for "Rosa"', note: 'No review yet. 5 Oscar nominations.', to: '/oscars/title/tt9900002/', also: 'In the same colors' },
+            'without a scene': { say: 'No review for “without a scene”.', film: 'A Film Without a Scene', note: 'No review yet. 4 Oscar nominations, 2 wins.', to: '/oscars/title/tt9900003/', also: 'In the same colors' },
             2025: { say: '12 reviews for “2025”', name: '2025', strips: 12 },
             2023: { say: 'No review for “2023”.', name: 'The nearest year is 2024', strips: films.filter(one => one.year === 2024).length },
             '<b id="x">zz</b>': { say: 'No review for “<b id="x">zz</b>”.' },
@@ -792,6 +820,12 @@ const parts = {
                 same(await look(page), [], where);
                 same([await field.evaluate(node => node.defaultValue), await clear.isVisible(), await page.locator('#x').count()], [words, words !== '', 0], `${where}: the field keeps the words, and has a button to empty it`);
                 if (!is.strips) yes((await discs(page, await cuts(page, '.lunara-frames-ask-one'))).every(count => count > 25) || (await box(page, '.lunara-frames-ask-one .lunara-frames-scene')).y + 60 > height, `${where}: the main point is in view`);
+                if (await page.locator('.lunara-frames-ask-one .is-whole').isVisible()) {
+                    await go(page, (await page.locator('.lunara-frames-ask-one .is-whole').evaluate(node => node.getBoundingClientRect().top + scrollY)) - 80);
+                    const marks = await corners(page, '.lunara-frames-ask-one');
+                    yes(must.film === 'A Film Without a Scene' && COMPLETE(marks), `${where}: the poster is complete: ${marks}`);
+                    await go(page, 0);
+                }
             }
             const luck = new Set([(await state(page)).film]);
             for (let n = 1; n < best.length; n++) { await page.getByRole('button', { name: 'Another film' }).click(); await rest(page); luck.add((await state(page)).film); }
@@ -879,13 +913,14 @@ const parts = {
 
     /* Without the scripts, with letters 2 times as large, and when the pictures or the data do not come: the words and the links stay. */
     async plain() {
-        const pages = ['/author/dana/', '/review-year/2025/', '/category/reviews/', '/tag/two/', '/oscar-facts/', '/oscar-facts/entry-31356/', '/oscar-facts/entry-40003/', '/oscars/', '/search/?q=ambr%20harbour', '/search/?q=coal'];
+        const pages = ['/author/dana/', '/review-year/2025/', '/category/reviews/', '/tag/two/', '/oscar-facts/', '/oscar-facts/entry-31311/', '/oscar-facts/entry-31356/', '/oscar-facts/entry-40003/', '/oscars/', '/search/?q=ambr%20harbour', '/search/?q=coal'];
         const buttons = page => page.evaluate(() => [...document.querySelectorAll('.lunara-frames button')].filter(button => button.checkVisibility({ visibilityProperty: true, checkVisibilityCSS: true })).map(button => button.textContent.trim() || button.getAttribute('aria-label')));
         await each(some([[320, 568], [390, 844], [844, 390], [1366, 650], [1440, 900], [2560, 1270]]).flatMap(([width, height]) => pages.map(address => [width, height, address])), async (width, height, address) => {
             const where = `${address} at ${width}x${height}`, bare = await open(address, { width, height, javaScriptEnabled: false }), { page } = bare;
             same(await look(page), [], `${where} without the scripts`);
             same(await buttons(page), /search/.test(address) ? ['Search'] : [], `${where} has no button that needs a script`);
             const links = await page.locator('.lunara-frames a').evaluateAll(all => new Set(all.filter(link => link.checkVisibility()).map(link => link.pathname)).size);
+            if (/31311/.test(address)) same(await page.locator('.lunara-frames-fact-stage .is-whole img').evaluate(image => { const one = image.getBoundingClientRect(), two = image.closest('.is-whole').getBoundingClientRect(); return [getComputedStyle(image).objectFit, Math.round(one.width - two.width), Math.round(one.height - two.height), two.height > 100]; }), ['contain', 0, 0, true], `${where} without the scripts: the poster is complete`);
             yes(links >= { '/author/dana/': 19, '/review-year/2025/': 21, '/category/reviews/': 11, '/tag/two/': 2, '/oscars/': 1, '/search/?q=ambr%20harbour': 2, '/search/?q=coal': 17 }[address] || (/facts/.test(address) && links > 8), `${where} has ${links} links without the scripts`);
             await bare.done();
             if (![390, 1440].includes(width)) return;

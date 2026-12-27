@@ -85,14 +85,17 @@ function lunara_oscar_fact_scenes( $post ) {
 	$cuts   = array();
 	foreach ( array_slice( $row, 2 ) as $scene ) {
 		list( $tt, $still, $x, $y, $year, $film ) = explode( ' ', $scene, 6 );
-		$cuts[] = array( 'still' => $still, 'x' => (float) $x, 'y' => (float) $y, 'tt' => $tt, 'year' => (int) $year, 'film' => $film );
+		$still = 'poster' === $still ? lunara_frames_poster( $tt ) : array( 'still' => $still, 'x' => (float) $x, 'y' => (float) $y );
+		if ( $still ) {
+			$cuts[] = $still + array( 'tt' => $tt, 'year' => (int) $year, 'film' => $film );
+		}
 	}
 	return array( 'hook' => $row[0] ?? '', 'mark' => $row[1] ?? '', 'cuts' => $cuts ? $cuts : lunara_oscar_fact_own_scene( $post ) );
 }
 
 /**
- * The picture of a fact that nobody chose scenes for: its own one when an editor approved it, else a still of the
- * film or the person that the fact is about.
+ * The picture of a fact that nobody chose scenes for: its own one when an editor approved it, else the scene or the
+ * poster of the film that the fact is about. For a person it is the film that the ledger shows for them.
  *
  * @param WP_Post $post Fact.
  * @return array<int,array<string,mixed>> One scene, or none.
@@ -108,9 +111,8 @@ function lunara_oscar_fact_own_scene( $post ) {
 		$still = $art && $art['ratio'] >= 1.2 && $art['width'] >= 1000 ? lunara_frames_still( array( 'x' => $own['focal_x'] / 100, 'y' => $own['focal_y'] / 100 ) + $art ) : array();
 	}
 	if ( ! $still && class_exists( 'AAT_Film_Stills' ) && preg_match( '#/oscars/[a-z-]+/((?:tt|nm|co)\d+)/?#', lunara_resolve_oscar_fact_ledger_url( $post->ID ), $id ) ) {
-		$picture = AAT_Film_Stills::of( $id[1] );
-		$still   = $picture ? lunara_frames_still( $picture['attachment'] ? lunara_calls_upload( $picture['attachment'] ) : lunara_calls_art( $picture['url'], $picture['width'], $picture['height'] ) ) : array();
-		$tt      = $picture ? $picture['film'] : '';
+		$tt    = AAT_Film_Stills::of( $id[1] )['film'] ?? ( 'tt' === substr( $id[1], 0, 2 ) ? $id[1] : '' );
+		$still = '' !== $tt ? lunara_frames_film_still( $tt ) : array();
 		global $wpdb;
 		$stats = '' !== $tt ? $wpdb->get_row( $wpdb->prepare( "SELECT label, first_ceremony FROM {$wpdb->prefix}aat_entity_stats WHERE entity_id = %s", $tt ), ARRAY_A ) : null; // phpcs:ignore WordPress.DB -- a table of the ledger, one time in a build.
 		$film  = $stats ? html_entity_decode( $stats['label'], ENT_QUOTES | ENT_HTML5, 'UTF-8' ) : '';

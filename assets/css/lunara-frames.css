@@ -253,6 +253,22 @@ body:has(#primary.lunara-frames) .lunara-footer {
 	-webkit-user-drag: none;
 }
 
+/* The poster of a film without a real scene. Nothing of it is cut off, and it stands on its own color. */
+.lunara-frames-cut.is-whole {
+	background: var(--tone);
+}
+
+.lunara-frames-cut.is-whole .lunara-frames-cam {
+	inset: 0;
+	width: auto;
+	height: auto;
+	animation: none;
+}
+
+.lunara-frames .lunara-frames-cut.is-whole img {
+	object-fit: contain;
+}
+
 .lunara-frames-curtain {
 	display: grid;
 	grid-template-columns: repeat(6, 1fr);
@@ -623,6 +639,11 @@ body:has(#primary.lunara-frames) .lunara-footer {
 		grid-area: 1 / 2;
 		height: auto;
 		min-height: 0;
+	}
+
+	.lunara-frames-fact-stage .is-whole .lunara-frames-cam { /* Many words make the stage higher than the screen. The poster stays in the first view. */
+		bottom: auto;
+		height: min(100%, calc(100svh - var(--head) - 18px));
 	}
 
 	.lunara-frames-fact-stage .lunara-frames-cells {
