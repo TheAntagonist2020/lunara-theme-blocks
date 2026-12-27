@@ -26,13 +26,17 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 return array(
+	104217 => array( '/pH48ud3tctXLXSPWJvlYNtuvzDf.jpg', 2700, 1519, 'Unforgiven', 'film', array( .63, .42 ) ), // Clint Eastwood Never Said Action
+	104218 => array( '/klLDpdGCylrM9TZCP5QYhlFBBG3.jpg', 1696, 954, 'Juror #2', 'film', array( .5, .3 ) ), // The Last Thing Clint Eastwood Showed Us Was a Door
 	104219 => array( '/5q77OZuCwwAefSLY1dAY11IbwjT.jpg', 1936, 1089, 'A Fistful of Dollars', 'film', array( .51, .45 ) ), // Clint Eastwood Went to Italy and Took Notes
+	104216 => array( '/iX6RRLDwbvwHouUfJL6YqK6QEQQ.jpg', 1920, 1080, 'The Outlaw Josey Wales', 'film', array( .48, .3 ) ), // Clint Eastwood Spent Fifty Years Prosecuting Clint Eastwood
 	103543 => array( '/8tGnx8xJbEsDpQFcmvBrFUBI8wA.jpg', 1920, 1080, 'Chinatown', 'film', array( .42, .43 ) ), // Casablanca and Chinatown Now Share a Landlord
-	103433 => array( 'https://lunarafilm.com/wp-content/uploads/2026/03/tt5040012-backdrop.jpg', 1280, 720, 'Nosferatu', 'film', array( .49, .35 ) ), // Of Course Robert Eggers Isn’t Modernizing Shakespeare
+	103433 => array( '/8A20APAI0ePz0L1uEdY450DCGqT.jpg', 3840, 2160, 'Nosferatu', 'film', array( .78, .35 ) ), // Of Course Robert Eggers Isn’t Modernizing Shakespeare
+	101951 => array( '/zaPzgyxua4ieJUKYR1WSX6f5VMQ.jpg', 3840, 2160, 'The Matrix', 'film', array( .52, .6 ) ), // Warner Bros. Wants The Matrix. Lilly Wachowski Holds the Plug.
 	100189 => array( '/nQL3ixhaEtk4D94A521ZLEvffRq.jpg', 2247, 1264, 'Manhunter', 'film', array( .58, .47 ) ), // The Manhunter Final Cut Problem Is Really a Director’s Cut Problem
 	32663 => array( '/qqWnwMsolugTuaNLtH9cvahset3.jpg', 1280, 720, 'Challengers', 'film', array( .54, .45 ) ), // Justin Kuritzkes Writing Spider-Man Is the Most Interesting Blockbuster Hire in Years
-	32654 => array( 'https://lunarafilm.com/wp-content/uploads/2026/03/tt0970179-backdrop.jpg', 1280, 720, 'Hugo', 'film', array( .57, .4 ) ), // Martin Scorsese Advising an AI Company Is Exactly the Fight You Think It Is
-	32617 => array( 'https://lunarafilm.com/wp-content/uploads/2026/03/tt0027125-poster.jpg', 780, 1170, 'Top Hat', 'film', array( .5, .2 ) ), // The Fred Astaire Biopic Nobody Asked For — Except Maybe Tom Holland
+	32654 => array( '/c93O61cev7RJwncPdIu4mPI50QF.jpg', 1920, 1080, 'Hugo', 'film', array( .47, .45 ) ), // Martin Scorsese Advising an AI Company Is Exactly the Fight You Think It Is
+	32617 => array( '/sQhAUwRzasCLbbfUF2JHgWGdHcP.jpg', 1474, 829, 'Top Hat', 'film', array( .66, .3 ) ), // The Fred Astaire Biopic Nobody Asked For — Except Maybe Tom Holland
 	32612 => array( '/4e2qwBA2p8zIcHKtkEUZcaXlqRL.jpg', 1920, 1080, 'Teenage Sex and Death at Camp Miasma', 'film', array( .48, .34 ) ), // Jane Schoenbrun Gets the MUBI Fest Spotlight, and Chicago Gets Lucky
 	32315 => array( '/fiKYKlCnS3FaXaWrQR0HvIs6u1a.jpg', 1920, 1080, 'The Mandalorian and Grogu', 'film', array( .45, .4 ) ), // The Mandalorian Number Tells the Real Disney Story
 	32314 => array( '/ceRlNhwGDb15vIjRVtthbWnTy2h.jpg', 2703, 1520, 'Mother Mary', 'film', array( .57, .25 ) ), // Anne Hathaway Saying “This Is Really Bad” Is the Most Interesting Thing About Mother Mary
