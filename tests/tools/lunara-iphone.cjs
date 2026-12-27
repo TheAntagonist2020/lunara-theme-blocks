@@ -497,6 +497,16 @@ async function critic(phone) {
         await phone.picture(order);
     }
 
+    // The first tap on a window gives it the light, the next one opens its film. The click of that tap must not press a part of the view.
+    await phone.touch({ x: 200, y: low });
+    await wait(900);
+    const own = await phone.run(lit);
+    if (!await phone.run('return Boolean(' + over + ')')) await phone.touch({ x: 200, y: low });
+    const opened = await overPage(phone, 'a second tap on a window');
+    if (opened.film !== own) phone.fault(`the window shows ${own}, and a tap on it opens ${opened.film}`);
+    await phone.run('history.back()');
+    await closed(phone, 0);
+
     await phone.tap('.lunara-frames-sight');
     const film = await overPage(phone, 'a tap on the name');
     await phone.picture('film');
