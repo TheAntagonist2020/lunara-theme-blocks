@@ -1,6 +1,6 @@
 <?php
 /**
- * The CSS that a visitor's page loads (5.18.0).
+ * The CSS that a visitor's page loads (5.19.0).
  *
  * The shared stylesheets hold the rules of every page of the site. `node tests/tools/build-route-css.cjs` makes
  * a small set of files for each type of page: a rule goes only when the code of that page cannot print a name in

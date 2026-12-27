@@ -129,7 +129,7 @@ sizing_assert( false === strpos( $plain_plate, 'class=' ) && false !== strpos( $
 $tmdb_person = lunara_oscars_winner_photo_img( 'https://image.tmdb.org/t/p/w500/abc.jpg', 'Someone', 'lunara-winner-photo lunara-winner-photo--person', array( 2, 3 ) );
 sizing_assert( false !== strpos( $tmdb_person, 'https://i0.wp.com/image.tmdb.org/t/p/original/abc.jpg?resize=192%2C288' ), 'A TMDB portrait is proxied and cropped like an upload.' );
 
-// ---- The uploaded logo in the header (5.18.0) --------------------------------------------------------------
+// ---- The uploaded logo in the header (5.19.0) --------------------------------------------------------------
 // The header shows a logo of 1918x576 pixels at about 134x40: a phone took 48 KB of it on each page.
 $GLOBALS['sizing_mods'] = array( 'custom_logo' => 7, 'lunara_header_logo_mode' => 'uploaded' );
 $GLOBALS['sizing_logo'] = array( 'https://i0.wp.com/lunarafilm.com/wp-content/uploads/2026/06/logo.webp?fit=1918%2C576&quality=80&ssl=1', 1918, 576 );

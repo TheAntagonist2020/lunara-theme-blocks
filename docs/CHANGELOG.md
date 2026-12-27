@@ -11,7 +11,7 @@ directly from each repo's `git log`, not reconstructed from memory.
 
 ---
 
-## 2026-12-26 — Theme 5.18.0: a page loads only its own CSS, and a small logo
+## 2026-12-26 — Theme 5.19.0: a page loads only its own CSS, and a small logo
 
 A WordPress.com speed report of the Oscars ceremonies page on a phone named four faults of the theme: rules that the page never uses, 13 stylesheets that hold the first paint, stylesheets full of comments and spaces, and a logo of 1918 pixels that a phone shows 233 pixels wide. Every page had them.
 

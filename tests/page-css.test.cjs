@@ -1,6 +1,6 @@
 'use strict';
 
-// Theme 5.18.0: the CSS files of each type of page (tests/tools/build-page-css.cjs, route-css-words.cjs).
+// Theme 5.19.0: the CSS files of each type of page (tests/tools/build-page-css.cjs, route-css-words.cjs).
 // A rule may go only when the code of the page cannot print a name in its selector.
 
 const assert = require('node:assert/strict');

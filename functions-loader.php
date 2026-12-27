@@ -22,7 +22,7 @@ require_once $lunara_inc . 'render-timing.php';
 
 // Layer 0 — Foundation (no dependencies).
 require_once $lunara_inc . 'setup.php';
-require_once $lunara_inc . 'css-delivery.php'; // 5.18.0: the CSS of each type of page, and small copies of the stylesheets.
+require_once $lunara_inc . 'css-delivery.php'; // 5.19.0: the CSS of each type of page, and small copies of the stylesheets.
 require_once $lunara_inc . 'helpers.php';
 require_once $lunara_inc . 'archive-urls.php'; // 3.2.143: archive sort and filter base URLs.
 require_once $lunara_inc . 'attachment-lookups.php'; // 3.2.143: attachment IDs without the slow scan.

@@ -1,6 +1,6 @@
 <?php
 /**
- * Theme 5.18.0: which stylesheets a page loads (inc/css-delivery.php). A page has its own small files only when
+ * Theme 5.19.0: which stylesheets a page loads (inc/css-delivery.php). A page has its own small files only when
  * all that it prints is known. In every other case it keeps the wide files, so no rule can be missing there.
  * The real functions run; WordPress is stubbed. What the files hold: tests/page-css.test.cjs.
  *
