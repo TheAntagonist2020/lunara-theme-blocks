@@ -112,7 +112,7 @@
         if (!count) return;
         const day = Math.floor((Date.now() / 36e5 + Number(band.dataset.clock)) / 24);
         const today = day * (count % 17 ? 17 : 13) % count;
-        const scene = new F.Scene(find(band, 'scene'), n => n > 3 ? '(min-width: 1000px) 500px, 60vw' : '(min-width: 1000px) min(64vw, 1040px), 100vw', ({ fact }, how) => {
+        const scene = new F.Scene(find(band, 'scene'), n => n > 3 ? '(min-width: 1000px) 420px, 60vw' : '(min-width: 1000px) min(64vw, 860px), 100vw', ({ fact }, how) => {
             F.paint(band, fact);
             F.say(text, split(fact), how === 'cut');
         });

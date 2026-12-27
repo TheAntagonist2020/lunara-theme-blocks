@@ -135,7 +135,7 @@
 .lunara-frames-cap {
 	position: relative;
 	display: block;
-	height: 100px;
+	height: 112px;
 	padding: 13px calc(var(--side) + 44px) 0 var(--side);
 }
 
@@ -180,11 +180,17 @@
 	white-space: nowrap;
 }
 
+.lunara-frames :is(.lunara-frames-sight, .lunara-frames-cap) .is-two { /* A title that is too long for one line (F.fit) */
+	line-height: 1.12;
+	text-wrap: balance;
+	white-space: normal;
+}
+
 .lunara-frames .lunara-frames-tour { /* In the row of the title */
 	position: absolute;
 	z-index: 2;
 	right: calc(var(--side) - 14px);
-	bottom: 27px;
+	bottom: 39px;
 	display: grid;
 	place-items: center;
 	width: 48px;
@@ -1687,5 +1693,16 @@ html.lunara-frames-is-open {
 	.lunara-frames-ways,
 	.lunara-frames-ask-stage {
 		display: none;
+	}
+
+	.lunara-frames-sight,
+	.lunara-frames-cap {
+		height: auto;
+		padding-bottom: 16px;
+	}
+
+	.lunara-frames-sight :is(b, .lunara-frames-sight-take),
+	.lunara-frames-cap :is(b, .lunara-frames-sight-take) {
+		white-space: normal;
 	}
 }

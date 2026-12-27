@@ -248,7 +248,7 @@
             open(film, link);
         });
         box.replaceChildren(link);
-        Array.from(words.children).forEach(part => F.fit(part, .78));
+        Array.from(words.children).forEach((part, n) => F.fit(part, n ? .85 : .78, true));
     };
 
     /** The button that stops the movement. */

@@ -350,7 +350,7 @@ function lunara_render_oscar_fact_of_day() {
 				<a href="<?php echo esc_url( (string) get_post_type_archive_link( LUNARA_FACTS_TYPE ) ); ?>"><?php echo esc_html( sprintf( __( 'All %s facts', 'lunara-film' ), number_format_i18n( count( lunara_frames_list( 'facts' ) ) ) ) ); ?></a>
 			</p>
 		</div>
-		<div class="lunara-frames-scene"><?php echo lunara_frames_face( $fact['cuts'], count( $fact['cuts'] ) > 3 ? '(min-width: 1000px) 500px, 60vw' : '(min-width: 1000px) min(64vw, 1040px), 100vw', lunara_oscar_fact_alt( $fact ), false ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped there. ?></div>
+		<div class="lunara-frames-scene"><?php echo lunara_frames_face( $fact['cuts'], count( $fact['cuts'] ) > 3 ? '(min-width: 1000px) 420px, 60vw' : '(min-width: 1000px) min(64vw, 860px), 100vw', lunara_oscar_fact_alt( $fact ), false ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped there. ?></div>
 	</section>
 	<?php
 	return (string) ob_get_clean();

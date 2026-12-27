@@ -519,6 +519,14 @@ body:has(#primary.lunara-frames) .lunara-footer {
 	}
 }
 
+@media (min-width: 782px) { /* As wide as the other parts of that page. */
+	.lunara-frames-day {
+		width: 100%;
+		max-width: 1360px;
+		margin-inline: auto;
+	}
+}
+
 /* ---- Wider screens ---- */
 
 @media (max-width: 699px) {

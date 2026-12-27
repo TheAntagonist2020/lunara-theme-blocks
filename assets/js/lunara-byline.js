@@ -249,8 +249,8 @@
             F.find(sight, 'stars').replaceWith(F.stars(film.score));
             name.textContent = film.film;
             take.textContent = film.take;
-            F.fit(name, .78);
-            F.fit(take, .85);
+            F.fit(name, .78, true);
+            F.fit(take, .85, true);
         }
 
         /** The tour: a light goes from window to window. */

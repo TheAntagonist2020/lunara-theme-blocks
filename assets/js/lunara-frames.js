@@ -171,11 +171,18 @@
         return box;
     };
     F.link = (text, to, name = '') => { const link = make('a', name, text); link.href = to; return link; };
-    /** Words that have to fit: the letters get smaller, down to `least` of their size. */
-    F.fit = (part, least = .74) => {
+    /** Words that have to fit: the letters get smaller, down to `least` of their size. With `two`, longer words take 2 lines. */
+    F.fit = (part, least = .74, two = false) => {
         part.style.fontSize = '';
+        part.classList.remove('is-two');
         const room = part.clientWidth, need = part.scrollWidth;
-        if (room && need > room) part.style.fontSize = (parseFloat(window.getComputedStyle(part).fontSize) * Math.max(least, room / need * .99)).toFixed(2) + 'px';
+        if (!room || need <= room) return;
+        let size = parseFloat(window.getComputedStyle(part).fontSize) * Math.max(least, room / need * .99);
+        const set = () => { part.style.fontSize = size.toFixed(2) + 'px'; };
+        set();
+        if (!two || part.scrollWidth <= room) return;
+        part.classList.add('is-two');
+        for (; size > 13 && part.offsetHeight > size * 2.6; set()) size *= .95;
     };
     /** Words that come one after the other. `parts` has pairs: a text, and whether it shines. */
     F.say = (box, parts, now) => {
