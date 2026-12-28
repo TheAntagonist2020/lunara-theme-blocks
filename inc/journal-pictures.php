@@ -33,11 +33,15 @@ return array(
 	103543 => array( '/8tGnx8xJbEsDpQFcmvBrFUBI8wA.jpg', 1920, 1080, 'Chinatown', 'film', array( .42, .43 ) ), // Casablanca and Chinatown Now Share a Landlord
 	103433 => array( '/8A20APAI0ePz0L1uEdY450DCGqT.jpg', 3840, 2160, 'Nosferatu', 'film', array( .78, .35 ) ), // Of Course Robert Eggers Isn’t Modernizing Shakespeare
 	101951 => array( '/zaPzgyxua4ieJUKYR1WSX6f5VMQ.jpg', 3840, 2160, 'The Matrix', 'film', array( .52, .6 ) ), // Warner Bros. Wants The Matrix. Lilly Wachowski Holds the Plug.
+	101571 => array( '/9MW5DR7ttNgGz4EDbvQmMmFajzj.jpg', 3724, 2092, 'Avengers: Doomsday', 'film', array( .38, .36 ) ), // The New Doomsday Trailer Still Won’t Show the Face. That’s the Whole Play.
 	100189 => array( '/nQL3ixhaEtk4D94A521ZLEvffRq.jpg', 2247, 1264, 'Manhunter', 'film', array( .58, .47 ) ), // The Manhunter Final Cut Problem Is Really a Director’s Cut Problem
+	99912 => array( '/ytrG3jjZBXMhHK9oowezQzGRZT7.jpg', 2812, 1579, 'Resident Evil', 'film', array( .42, .45 ) ), // Cregger’s Resident Evil Comes In Lean — and That’s the Most Encouraging Thing About It
+	33372 => array( 'https://lunarafilm.com/wp-content/uploads/2026/06/MCDSUPE_WB074.jpg', 1920, 1081, 'Supergirl', 'film', array( .49, .36 ) ), // The Supergirl Reactions Are Doing a Very Specific Dance
 	32663 => array( '/qqWnwMsolugTuaNLtH9cvahset3.jpg', 1280, 720, 'Challengers', 'film', array( .54, .45 ) ), // Justin Kuritzkes Writing Spider-Man Is the Most Interesting Blockbuster Hire in Years
 	32654 => array( '/c93O61cev7RJwncPdIu4mPI50QF.jpg', 1920, 1080, 'Hugo', 'film', array( .47, .45 ) ), // Martin Scorsese Advising an AI Company Is Exactly the Fight You Think It Is
 	32617 => array( '/sQhAUwRzasCLbbfUF2JHgWGdHcP.jpg', 1474, 829, 'Top Hat', 'film', array( .66, .3 ) ), // The Fred Astaire Biopic Nobody Asked For — Except Maybe Tom Holland
 	32612 => array( '/4e2qwBA2p8zIcHKtkEUZcaXlqRL.jpg', 1920, 1080, 'Teenage Sex and Death at Camp Miasma', 'film', array( .48, .34 ) ), // Jane Schoenbrun Gets the MUBI Fest Spotlight, and Chicago Gets Lucky
+	32611 => array( 'https://lunarafilm.com/wp-content/uploads/2026/07/first-trailer-adam-wingards-onslaught.jpg', 1800, 1200, 'Onslaught', 'film', array( .5, .36 ) ), // Adam Wingard’s A24 Detour Feels Like the Correction His Career Needed
 	32315 => array( '/fiKYKlCnS3FaXaWrQR0HvIs6u1a.jpg', 1920, 1080, 'The Mandalorian and Grogu', 'film', array( .45, .4 ) ), // The Mandalorian Number Tells the Real Disney Story
 	32314 => array( '/ceRlNhwGDb15vIjRVtthbWnTy2h.jpg', 2703, 1520, 'Mother Mary', 'film', array( .57, .25 ) ), // Anne Hathaway Saying “This Is Really Bad” Is the Most Interesting Thing About Mother Mary
 	32313 => array( '/xwfRSdkDe4R1dxGFVnV5F0dco9B.jpg', 1849, 1040, 'A Different Man', 'film', array( .56, .42 ) ), // Sebastian Stan Is Having the Best Week in Cannes
@@ -260,6 +264,7 @@ return array(
 	30399 => array( '/cLbMxcIGmOQBB0GDDr0nhRg8LKV.jpg', 1841, 1036, 'Carrie', 'other', array( .5, .4 ) ), // Zellweger and Spacek Break Long Silences for Julia Cox Debut
 	30387 => array( '/96JyuB6RInlm6IadPShO7k1wiPp.jpg', 3594, 2022, 'Star Wars: Starfighter', 'film', array( .5, .46 ) ), // Shawn Levy Stays Employed
 	30386 => array( '/h6OM4ljxsHtbTlJ1wEFk5t7gMcF.jpg', 1280, 720, 'War of the Worlds', 'film', array( .56, .31 ) ), // Timur Bekmambetov Would Rather Be Streaming Than Respected
+	30218 => array( '/6nB8iBTHfcB3ICSv2nKyBsHKv3D.jpg', 3676, 2068, 'Michael', 'film', array( .43, .5 ) ), // ‘Michael’ Closes In on ‘Bohemian Rhapsody’
 	30219 => array( '/6a0iDH5kuGyY6LtpFdotiWzChnf.jpg', 3840, 2158, 'Panic Carefully', 'film', array( .37, .4 ) ), // Sam Esmail Pushes ‘Panic Carefully’ to April 2027, Quietly Building Hype
 	30170 => array( '/o2wNzGCLyLyj8Q7ohihqFzoxrCd.jpg', 1824, 1026, 'City of God', 'film', array( .56, .26 ) ), // Fernando Meirelles Returns With a Ralph Fiennes Ensemble and a Netflix Film Already in the Can
 	30169 => array( '/oSrQwU3e1QtetiVX0uEmWTPqIj6.jpg', 3200, 1800, 'Do the Right Thing', 'film', array( .5, .45 ) ), // Spike Lee’s “Double Down” on Michael: A Masterclass in Creative Gymnastics

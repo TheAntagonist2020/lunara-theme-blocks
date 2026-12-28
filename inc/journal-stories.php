@@ -27,7 +27,7 @@ const LUNARA_STORIES_BUILT  = 'lunara_journal_stories_built'; // Small, because 
 const LUNARA_STORIES_EVENT  = 'lunara_journal_stories_build';
 
 /** Raise this when the stored stories, or the way to find them, change: they are then found again. */
-const LUNARA_STORIES_FORMAT = 6;
+const LUNARA_STORIES_FORMAT = 7;
 
 /** The most parts of one story on a page. */
 const LUNARA_STORIES_MOST = 8;
@@ -180,8 +180,9 @@ function lunara_stories_upload( $src, $wide, $high ) {
 
 /**
  * Article => its upload that a reader must not see: the picture of another film (Project Hail Mary, I Am Legend 2, Masters of
- * the Universe, Jimpa, a war film) or of another person, a plain portrait, one of 452 pixels, or the art of a poster or a
- * photo of the set that a program took over (Unforgiven, Juror #2, The Matrix Resurrections). The chosen picture
+ * the Universe, Jimpa, a war film) or of another person, a plain portrait, one of 452 pixels, the art of a poster or a
+ * photo of the set that a program took over (Unforgiven, Juror #2, The Matrix Resurrections), or, since 5.20.7, a poster
+ * where a real frame of the film exists (Doomsday, Resident Evil, Supergirl, Onslaught, Michael). The chosen picture
  * (inc/journal-pictures.php) stands in its place, until an editor gives the article a new one.
  */
 const LUNARA_STORIES_LEFT_UPLOADS = array(
@@ -191,10 +192,15 @@ const LUNARA_STORIES_LEFT_UPLOADS = array(
 	104216 => 100949,
 	103433 => 103435,
 	101951 => 101952,
+	101571 => 101578,
+	99912  => 99929,
+	33372  => 33369,
 	32663  => 32686,
 	32654  => 32651,
 	32617  => 32614,
 	32612  => 32609,
+	32611  => 32613,
+	30218  => 30297,
 	29556  => 28360,
 	29555  => 28360,
 	29554  => 28360,
