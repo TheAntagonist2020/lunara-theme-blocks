@@ -216,6 +216,7 @@
             root.style.setProperty('--open', (part(open, 0, 0.8) * come[0]).toFixed(3));
             root.style.setProperty('--dim', dim.toFixed(3));
             root.style.setProperty('--stage-cover', cover.toFixed(1) + 'px');
+            root.style.setProperty('--stage-shade', Math.max(150, 250 * cover / frame.offsetHeight).toFixed(0) + '%'); // Long words need a higher ground.
 
             const film = Math.min(last, Math.floor(at)), more = film < last ? at - film : scrolls ? clamp((way - last) / REST, 0, 1) : 1;
             thread.style.setProperty('--way', (beads[film] + (beads[film + 1] - beads[film]) * more).toFixed(4));

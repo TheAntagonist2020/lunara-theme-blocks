@@ -674,7 +674,7 @@ html body .lunara-pairing-desk-section.has-stage:not(#lunara) {
 		transform: translateX(calc(var(--dim, 0) * -20%)) scale(1.03);
 	}
 
-	/* Between the pictures and the words. */
+	/* Between the pictures and the words. It reaches as high as the words do, so that they stay clear on a light still. */
 	.is-live .lunara-debrief-stage-parts::after {
 		content: "";
 		position: absolute;
@@ -683,7 +683,7 @@ html body .lunara-pairing-desk-section.has-stage:not(#lunara) {
 		pointer-events: none;
 		background:
 			linear-gradient(0deg, var(--stage-ground) 0, transparent 22%),
-			radial-gradient(130% 150% at 0 100%, var(--stage-ground) 0, color-mix(in srgb, var(--stage-ground) 90%, transparent) 30%, color-mix(in srgb, var(--stage-ground) 55%, transparent) 46%, transparent 62%);
+			radial-gradient(130% var(--stage-shade, 150%) at 0 100%, var(--stage-ground) 0, color-mix(in srgb, var(--stage-ground) 90%, transparent) 30%, color-mix(in srgb, var(--stage-ground) 55%, transparent) 46%, transparent 62%);
 	}
 
 	.is-live .lunara-debrief-stage-words {
@@ -693,6 +693,11 @@ html body .lunara-pairing-desk-section.has-stage:not(#lunara) {
 		width: min(100%, calc(44% + var(--stage-gutter)));
 		padding: 0 0 clamp(18px, 2vw, 48px) var(--stage-gutter);
 		text-shadow: 0 0 22px var(--stage-ground), 0 0 5px color-mix(in srgb, var(--stage-ground) 70%, transparent);
+	}
+
+	/* The first lines are small, and they stand at the end of the ground. */
+	.is-live :is(.lunara-debrief-stage-kicker, .lunara-debrief-stage-role, .lunara-debrief-stage-question) {
+		text-shadow: 0 0 22px var(--stage-ground), 0 0 9px var(--stage-ground), 0 0 4px var(--stage-ground);
 	}
 
 	.is-live .is-on .lunara-debrief-stage-words {

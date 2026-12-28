@@ -48,7 +48,7 @@ const same = (actual, expected, message) => {
 const yes = (value, message) => same(Boolean(value), true, message);
 
 /** `slow` names pictures that come when the test calls `come`, `kept` is what this browser holds from an earlier visit. */
-async function open(address, { width = 1440, height = 900, phone = width < 900, calm = false, javaScriptEnabled = true, slow = /^$/, missing = /^$/, kept } = {}) {
+async function open(address, { width = 1440, height = 900, phone = width < 900, calm = false, javaScriptEnabled = true, slow = /^$/, missing = /^$/, kept, plain = '' } = {}) {
     const context = await browser.newContext({ viewport: { width, height }, hasTouch: phone, isMobile: phone, reducedMotion: calm ? 'reduce' : 'no-preference', javaScriptEnabled });
     const page = await context.newPage(), errors = [], late = [];
     let waits = true;
@@ -73,7 +73,7 @@ async function open(address, { width = 1440, height = 900, phone = width < 900, 
             if (waits && slow.test(url.pathname)) await new Promise(come => late.push(come));
             const asked = Number((url.pathname.match(/\/w(\d+)\//) || [])[1]) || 500; // TMDB sends a poster in exactly the width that the address names.
             const [wide, high] = /wide\.jpg$/.test(url.pathname) ? [1280, 720] : [asked, asked * 1.5];
-            return route.fulfill({ contentType: 'image/svg+xml', body: `<svg xmlns="http://www.w3.org/2000/svg" width="${wide}" height="${high}"><rect width="${wide}" height="${high}" fill="#47a"/><rect width="${wide / 2}" height="${high / 2}" fill="#c63"/></svg>` }).catch(() => {});
+            return route.fulfill({ contentType: 'image/svg+xml', body: `<svg xmlns="http://www.w3.org/2000/svg" width="${wide}" height="${high}"><rect width="${wide}" height="${high}" fill="${plain || '#47a'}"/><rect width="${wide / 2}" height="${high / 2}" fill="${plain || '#c63'}"/></svg>` }).catch(() => {});
         }
         if (!pages[url.pathname]) return route.abort();
         return route.fulfill({ contentType: 'text/html; charset=utf-8', body: `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Debrief</title><style>${shared}${/review|long|two|asks|hidden/.test(url.pathname) && url.pathname !== '/reviews/' ? reviews : ''}${stage}</style></head><body class="${bodies[url.pathname] || 'single single-review'}"><header class="lunara-header" style="height:67px"></header><main id="main">${pages[url.pathname]()}</main>${scripts}</body></html>` });
@@ -189,6 +189,36 @@ const look = () => {
     return found;
 };
 
+/** The lines of the film on the stage that are too weak on their ground. `reader` is a page whose clock runs. */
+const weak = async (page, reader) => {
+    const lines = await page.evaluate(() => {
+        const words = document.querySelector('.is-on .lunara-debrief-stage-words'), walk = document.createTreeWalker(words, NodeFilter.SHOW_TEXT), found = [];
+        for (let node; (node = walk.nextNode());) {
+            const look = getComputedStyle(node.parentElement), range = document.createRange();
+            if (!node.data.trim() || !node.parentElement.checkVisibility({ checkVisibilityCSS: true })) continue;
+            range.selectNodeContents(node);
+            for (const at of range.getClientRects()) if (at.width > 1) found.push({ text: node.data.trim().slice(0, 24), color: look.color, least: parseFloat(look.fontSize) < 24 ? 4.5 : 3, box: [at.left, at.top, at.width, at.height].map(Math.round) });
+        }
+        words.querySelectorAll('*').forEach(node => { node.style.transition = 'none'; node.style.setProperty('color', 'transparent', 'important'); }); // Their shadow stays: it is a part of the ground.
+        return found;
+    });
+    const shot = (await page.screenshot({ scale: 'css' })).toString('base64');
+    await page.evaluate(() => document.querySelectorAll('.is-on .lunara-debrief-stage-words *').forEach(node => { node.style.removeProperty('color'); node.style.removeProperty('transition'); }));
+    return reader.evaluate(async ([lines, png]) => {
+        const image = await createImageBitmap(await (await fetch('data:image/png;base64,' + png)).blob());
+        const brush = Object.assign(document.createElement('canvas'), { width: image.width, height: image.height }).getContext('2d');
+        const light = data => [...data].slice(0, 3).map(v => (v /= 255) <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4).reduce((sum, v, k) => sum + v * [.2126, .7152, .0722][k], 0);
+        const own = lines.map(line => { brush.fillStyle = line.color; brush.fillRect(0, 0, 1, 1); return light(brush.getImageData(0, 0, 1, 1).data); });
+        brush.drawImage(image, 0, 0);
+        return lines.flatMap(({ text, least, box }, k) => {
+            const data = brush.getImageData(...box).data, behind = [];
+            for (let i = 0; i < data.length; i += 4) behind.push(light(data.subarray(i, i + 3)));
+            const ratio = (own[k] + .05) / (behind.sort((a, b) => a - b)[Math.floor(behind.length * .95)] + .05);
+            return ratio < least ? [`"${text}" ${ratio.toFixed(1)}`] : [];
+        });
+    }, [lines, shot]);
+};
+
 /* The parts of the test. `node tests/debrief-stage-browser-runtime.js sizes score` runs only those. */
 const parts = {
     async sizes() {
@@ -275,6 +305,20 @@ const parts = {
         }));
         same(parts, [[true, true], [true, true], [false, true]], 'Nothing takes the place of its picture, and all words stay');
         await two.done();
+    },
+
+    // Long notes on light scenes: the ground of the words reaches as high as they do.
+    async words() {
+        const reader = await (await browser.newContext()).newPage();
+        for (const [width, height] of [[390, 844], [820, 1180], [1024, 768], [1440, 900], [1920, 940]]) {
+            const { page, done } = await open('/long/', { width, height, plain: '#ccc' });
+            for (const film of await page.locator('.lunara-debrief-stage.is-live').count() ? [0, 1, 2, 3] : []) {
+                await to(page, film);
+                same(await weak(page, reader), [], `The words of ${FILMS[film]} on a light scene at ${width}x${height}`);
+            }
+            await done();
+        }
+        await reader.context().close();
     },
 
     async score() {
