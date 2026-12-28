@@ -253,6 +253,7 @@ if ( '--request' === ( $argv[1] ?? '' ) ) {
 	require dirname( __DIR__ ) . '/inc/journal-headlines.php';
 	require dirname( __DIR__ ) . '/inc/journal-stories.php';
 	require dirname( __DIR__ ) . '/inc/journal-article.php';
+	require dirname( __DIR__ ) . '/inc/review-scenes.php'; // tests/review-scenes-browser-runtime.js looks at the scenes in an article.
 	require dirname( __DIR__ ) . '/inc/lost-pictures.php';
 
 	/** Build the stories first, as the scheduled event does, unless the site has its own. */

@@ -1,9 +1,10 @@
 <?php
 /**
- * The scenes in the text of a review, chosen by eye (inc/review-scenes.php puts them there).
+ * The scenes in the text of a review, chosen by eye (inc/review-scenes.php puts them there). The long
+ * Journal articles stand at the end.
  *
- * Review => its scenes, in the order of the text: the picture at TMDB with its size, a line of the
- * review word for word, and what the picture shows.
+ * Review or article => its scenes, in the order of the text: the picture at TMDB with its size, a line
+ * of the text word for word, and what the picture shows.
  *
  * @package Lunara_Film
  */
@@ -1607,5 +1608,113 @@ return array(
 		array( '/8G3vBykJSCnC4i1pX5LD0GkxiSm.jpg 1280 720', 'The neighbors answer by covering his porch with food and gifts, to his disgust.', 'Walt sits at the table of his neighbors. They fill his plate.' ),
 		array( '/9DYSa4aKDHzfwlCMluBstpmR6vO.jpg 1280 720', 'beer, dog, porch.', 'A porch in the evening. The dog lies on the steps, and the car stands on the street.' ),
 		array( '/vTc0Jf4d32heLQJCVj4P5ewt3yv.jpg 1280 720', 'What do you do with a lifetime of being good at one terrible thing?', 'The old hand of Walt rests on the arm of a chair in the dark.' ),
+	),
+
+
+	// Journal: Clint Eastwood Spent Fifty Years Prosecuting Clint Eastwood
+	104216 => array(
+		array( '/vbZbbmksnvZVqGg55DFjr1DozjW.jpg 2265 1274', 'a poncho, a cigar, and a draw faster than thought', 'A gunman in a green poncho stands alone in a wide, empty street, with a cigar in his mouth.' ),
+		array( '/mP9SyBQTNCU9lFsQiBjP6eqceO7.jpg 1436 808', 'the only question the movie asks is what he will do', 'A young man in the jury box listens to a lawyer in a dark courtroom.' ),
+	),
+	// Journal: Clint Eastwood Never Said Action
+	104217 => array(
+		array( '/ziaGV1MpymP2A8ZUhGs3V14DY4t.jpg 1920 1080', 'one battle filmed twice, once from each side', 'A soldier with a rifle sits on a hill and looks down at the smoke on the beach and at the ships.' ),
+	),
+	// Journal: The Last Thing Clint Eastwood Showed Us Was a Door
+	104218 => array(
+		array( '/sS64skl7b0vkl6cDZcVgulIczLd.jpg 2142 1205', 'There is Nicholas Hoult’s face, which Eastwood shoots the way other directors shoot car chases', 'Justin Kemp looks straight ahead. Another juror sits behind him, out of focus.' ),
+	),
+	// Journal: Clint Eastwood Went to Italy and Took Notes
+	104219 => array(
+		array( '/x7wqfKozbu7kjpDIZokZ1l1ysyg.jpg 1548 870', 'Rick takes the offer as a confession of defeat.', 'Rick Dalton stands with his stunt double under the green sign of the Musso & Frank Grill.' ),
+		array( '/jG4rkz9VGVsRD9WQRM6Jhak3ftz.jpg 2550 1435', 'There is never going to be another one.', 'Two riders talk in the blue light of the night, in Unforgiven.' ),
+	),
+	// Journal: Robert Eggers Made a Werewolf Movie in Middle English and I Have Never Been More In
+	34650 => array(
+		array( '/nKtwArjSVoS5EmOfVhlMid9SWRv.jpg 2048 1152', 'that thing only an Eggers film has', 'A family says its prayer by candlelight, at the table of a dark farmhouse.' ),
+		array( '/1mmzIy0VzBgxdYejTlpBEaIJeyp.jpg 2451 1379', 'Lily-Rose Depp is back after walking through the fire of Nosferatu', 'The face of a frightened woman in the blue light of the moon.' ),
+	),
+	// Journal: It Took Tom Cruise 40 Years to Become Digger Rockwell
+	99647 => array(
+		array( '/z0T8A3fkAQlx4mWZ1eTiFSZwOMX.jpg 1920 1080', 'strip an actor down to something they did not know was in there', 'One small figure walks across a frozen lake between mountains with snow.' ),
+		array( '/jrDMVTFr58kornvyzkoQ9akXTVv.jpg 3840 2160', 'the one thing his entire persona is built to never do', 'A man with a cowboy hat leans back in a wooden office, under a large oval light.' ),
+	),
+	// Journal: The new trailer for Christopher Nolan’s The Odyssey will premiere Monday on The Late Show with Stephen Colbert
+	30159 => array(
+		array( '/3SIisGXmRW0yRy7V2IIjSBonTyf.jpg 3771 2121', 'the wooden horse dragged through the gates of Troy', 'The wooden horse lies on its side in front of the gates of a city in the desert. Many men pull it.' ),
+		array( '/sHoTC2lSkoIah6TcjUHaTFUTgXD.jpg 1920 1080', 'They are in the ropes tying Odysseus to the mast.', 'Ships with dark, square sails cross the sea in the evening.' ),
+	),
+	// Journal: Paramount Let Street Fighter Be Unhinged. Thank God.
+	32937 => array(
+		array( '/3dO6wNe1jeIwRVOf8WN9Cf90cx8.jpg 3840 2160', 'the one being stalked by the thing in the house', 'Chloe sits in a dark bedroom in red light. Her family looks in from the door.' ),
+	),
+	// Journal: Marvel Cast the X-Men Like a Filmmaker’s Movie. Adam Driver as Sinister Is the Tell.
+	101570 => array(
+		array( '/2uxwilNNOT83YCnvHfsDZkn8uOu.jpg 1523 857', 'damage, depression, the actual insides of its characters', 'A man lifts one arm in front of a row of headlights in the night, in Thunderbolts*.' ),
+		array( '/hg0aMSED4lX7l2Rma2EtwphaVX8.jpg 2844 1600', 'Either he plays it dead straight and becomes genuinely frightening', 'Kylo Ren stands in a blue forest with snow, beside the glow of his red lightsaber.' ),
+	),
+	// Journal: A Quiet Place Part III Is Shooting in New York, Which Means Krasinski Is Chasing Scale Again
+	31451 => array(
+		array( '/6NL1YrLlrlEnRRmZ43OT5YLR8zp.jpg 3840 2160', 'The aliens were fast, the humans were quiet', 'A red light bulb burns in the dark.' ),
+	),
+	// Journal: The New Doomsday Trailer Still Won’t Show the Face. That’s the Whole Play.
+	101571 => array(
+		array( '/fc5YvTpyB2YnaLVhmQkef79RUzE.jpg 1422 800', 'Tony Stark died five minutes after finally getting a family', 'The first arc reactor in a case of glass, with the words: Proof that Tony Stark has a heart.' ),
+		array( '/Ad0C6CKwmp9mNz2iit2r9shuZTN.jpg 2179 1226', 'The moment the mask comes off is a moment about Tony Stark', 'Doctor Doom opens his arms in front of a low sun. He wears his mask of metal.' ),
+	),
+	// Journal: Justin Kuritzkes Writing Spider-Man Is the Most Interesting Blockbuster Hire in Years
+	32663 => array(
+		array( '/gkQkySPAvLukDDTdWD2qgalcppa.jpg 1849 1040', 'In Challengers, nobody is only saying what they mean.', 'Patrick and Art stand at a table with flowers, at a party in the evening. Both look at the same person.' ),
+		array( '/a8ySiPpSF77GnatjB8oWPDrmiZI.jpg 3840 2160', 'He needs a script that treats Peter Parker as a person', 'One wide eye behind the torn mask of Spider-Man.' ),
+	),
+	// Journal: Nathan Fielder, Lance Oppenheim, and the Staring Contest of the Century
+	102620 => array(
+		array( '/bfywiyP0aZZVbUiTt3X1rjbdU7B.jpg 2560 1440', 'set Venice buzzing with a nine-minute ovation', 'A man shouts with wide eyes, in pink and green light, in Primetime.' ),
+	),
+	// Journal: Lindelof’s Dead Star Wars Movie Sounds Like the One They Should Have Made
+	32185 => array(
+		array( '/cSmLFs4wYyugG9BmPMNjd0MqQx8.jpg 2901 1632', 'the audience wants to feel the way they felt when they were twelve', 'Luke Skywalker looks at the 2 suns of Tatooine as they go down.' ),
+	),
+	// Journal: Sebastian Stan Is Having the Best Week in Cannes
+	32313 => array(
+		array( '/tPJSOuDe8P7dcq7TxnEQOp0czl.jpg 2844 1600', 'he shaved his head, altered his appearance', 'A man with no hair and with glasses stands behind a glass door in the evening, in Fjord.' ),
+		array( '/uwYuSfExetR3XkTDvUe6JLLmrgE.jpg 2847 1601', 'That is not random casting. It is a philosophy.', 'The towers of Gotham City in the evening.' ),
+	),
+	// Journal: James Gray’s Stubbornness Is the Point
+	32055 => array(
+		array( '/4QdZ0NO258JZrapcy2E5w3RL96l.jpg 2860 1609', 'Ad Astra was a studio compromise that still had his fingerprints all over the loneliness', 'An astronaut walks alone through thick orange dust.' ),
+	),
+	// Journal: Stephen Colbert Pitched Himself to Write a Lord of the Rings Movie, and Peter Jackson Said Yes
+	31829 => array(
+		array( '/zvIk3nsk3Nws8ajbS5fgLbPfsp0.jpg 1920 1080', 'people who treated Tolkien like scripture', 'The One Ring on a dark finger of armor. Its letters glow.' ),
+		array( '/sC0QAZnT1YIsUF90872n3cZCvr5.jpg 2249 1265', 'publicly eating itself', 'Mount Doom burns behind the dark tower, under a red sky.' ),
+	),
+	// Journal: The Nightmare of Possession: How Curry Barker’s Obsession Subverts the “Hopeless Romantic”
+	31881 => array(
+		array( '/15baaheTOxyJvnzFw8Xv8otes5g.jpg 3840 2160', 'uses a supernatural novelty toy to bypass the vulnerability of rejection', 'Two hands hold a small box in red and yellow. Its name is One Wish Willow.' ),
+	),
+	// Journal: Brian Tyree Henry and Sebastian Stan Join The Batman: Part II, and Matt Reeves Keeps Building the Bench
+	31828 => array(
+		array( '/v5l8ADPYGhwToQJVqOFjxdjTk4D.jpg 2850 1603', 'the city is the character, not just the backdrop', 'The signs and screens of Gotham City in the night.' ),
+	),
+	// Journal: Almodóvar at Cannes Is Doing What Almodóvar Does Best
+	32156 => array(
+		array( '/poXZ38aoosuNWdZ59fMKHa9FRBo.jpg 1280 720', 'literally about a cult filmmaker drawing from the real tragedies of collaborators', 'A filmmaker in a yellow sweater looks at his computer, in front of red shelves with books.' ),
+	),
+	// Journal: Spielberg Walked Away from a Porgy and Bess Movie — and the Reason Matters
+	33116 => array(
+		array( '/vK4oEhMPtF19uUzZAlSfiGIBanN.jpg 2000 1125', 'Domingo is one of the best actors alive right now', 'A man in the costume of a king looks up in blue light, in Sing Sing.' ),
+	),
+	// Journal: Alex Proyas Is Making a Bahrain Leader Biopic, Which Tells You Everything About Where His Career Is Now
+	31666 => array(
+		array( '/cS992RPEJQ4S45IiNSLqlMl2ins.jpg 3840 2160', 'the audience that wanted Proyas to make another Dark City', 'A man looks down a wet street in green light. A red sign says: Food.' ),
+	),
+	// Journal: Jordana Brewster Wants Fast Forever to Shoot in Los Angeles, Which Would Be the Point
+	31847 => array(
+		array( '/nxIUvQ9Hwj3IiSUL4eM15BSY6JP.jpg 1426 802', 'a youth culture that actually existed in a real place', 'A crowd stands around a green car in the night, before a street race.' ),
+	),
+	// Journal: Michael Mann Is Treating Heat 2 Like a War Campaign
+	32275 => array(
+		array( '/bZuRxWIfZrMeXzQSqPEHRlzrrNV.jpg 3840 2160', 'Mann shot on location until the city bled through the screen', 'The lights of Los Angeles, seen through the window of a car in the night. The car glows red.' ),
 	),
 );
