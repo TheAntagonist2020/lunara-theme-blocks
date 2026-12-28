@@ -13510,6 +13510,7 @@ body.home main.lunara-front-page > .lunara-home-section,
     height: 100%;
     object-fit: cover;
     object-position: calc(var(--x, .5) * 100%) calc(var(--y, .3) * 100%);
+    scale: 1.012; /* 5.20.7: some stills carry a thin line at their edge. */
 }
 .lunara-entity-still::after {
     content: "";

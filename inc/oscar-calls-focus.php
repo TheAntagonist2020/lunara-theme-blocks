@@ -70,7 +70,7 @@ return array(
 	'eWFz1KIhWk4TOC4BCBRrAHNnP1d'                       => array( .8, .53 ),  // 12:01 PM.
 	'r8sxED3zgVBuLQFp3jvW1YRXUkn'                       => array( .65, .41 ), // 20 Days in Mariupol.
 	'gPgvC7DrjAM29MnqhmhUS7BswGa'                       => array( .64, .38 ), // 21 Grams.
-	'zb4YEI1TAPwAe15pfJ5m5mpi8oO'                       => array( .62, .54 ), // 4.1 Miles.
+	'zb4YEI1TAPwAe15pfJ5m5mpi8oO'                       => array( 0, 0 ),     // 4.1 Miles.
 	'vPji2wLZxhohcNz1wuNpfPVIgMn'                       => array( .36, .36 ), // The 40-Year-Old Virgin.
 	'fjFx4rHPHq6DP3P5Veu7PP2aRou'                       => array( .63, .19 ), // 42nd Street.
 	'hL8EkP3U095QLKW56iYwO3zJzMa'                       => array( .63, .42 ), // A.I. Artificial Intelligence.
@@ -166,7 +166,7 @@ return array(
 	'9ecSkTBcbuYGwVgWy5WD7QhXPFQ'                       => array( .64, .45 ), // Candyman.
 	'xjRRv9dipDnR4cYHwAOoMYzpt6i'                       => array( .4, .4 ),   // The Captain of Kopenick.
 	'cqI4mMqMMqs8C87YBICBLI2mOBT'                       => array( .3, .51 ),  // Carnal Knowledge.
-	'6jZCQEtfBgvals3NAA59jGk2BGw'                       => array( .39, .43 ), // CaveDigger.
+	'6jZCQEtfBgvals3NAA59jGk2BGw'                       => array( 1, .2 ),    // CaveDigger.
 	'hc5nWjnGIIv7YZ3mLsmPnUDUYZy'                       => array( .62, .41 ), // The Cell.
 	'xhrIY16rl83Hb8k8nmqdn6ttKfO'                       => array( .67, .49 ), // Centennial Summer.
 	'3NL8xaiJowtWo6aBPnlZ8u00p97'                       => array( .38, .41 ), // Central Station.
@@ -369,7 +369,6 @@ return array(
 	'oQbSyQnvFsukDMPDEuHs5VtuAsP'                       => array( .61, .55 ), // In the Heights.
 	'v8H2nAJnqUnmPJRrQInNYpXMzOL'                       => array( .84, .45 ), // In the Mood for Love.
 	'f3ATwil5vmUeTsogBaMEKbBYBth'                       => array( .64, .48 ), // Incendies.
-	'abC1mvWOESwkHxzMqcVXBdHoULJ'                       => array( .14, .61 ), // Incident.
 	'mirthPVf34CHVJg0q3lH3RbKBv4'                       => array( .71, .35 ), // Inherent Vice.
 	'2h3QKx9mXCT39iBNfrL5zVIbziP'                       => array( .62, .46 ), // Inside Man.
 	'4GWV6Q5PYKubBavmE3KNrnbT2R1'                       => array( .2, .2 ),   // Insomnia.
@@ -499,7 +498,7 @@ return array(
 	'vR55W3ERSt1s0dRBqfCtUu8s0l4'                       => array( .73, .36 ), // My Favorite Year.
 	'wduHdgcXPDlgbJXbgnlFaHoee0a'                       => array( .63, .28 ), // My Financial Career.
 	'mkXKdQN2eraLxMag6pkk2cvQYvB'                       => array( .32, .47 ), // My Foolish Heart.
-	'sj7HLtZEmF9KX61Pg7Bbuj5aAKe'                       => array( .39, .48 ), // My Grandmother Ironed the King's Shirts.
+	'sj7HLtZEmF9KX61Pg7Bbuj5aAKe'                       => array( 0, 0 ),     // My Grandmother Ironed the King’s Shirts.
 	'qffh8WpGOOJtmUr71x2m1HrBVMG'                       => array( .35, 0 ),   // My Life as a Dog.
 	'jqyvMBShBm723HDoqb7XEBeaBh1'                       => array( .39, .31 ), // My Love (Moya Lyubov).
 	'wxeNbOL1oulCKDKYY3WXnStb3mX'                       => array( .64, .02 ), // My Sweet Little Village.
@@ -1192,6 +1191,7 @@ return array(
 	'4zSp3NvGgsOSo7s18FZcwb4Juok'                       => array( .52, .46 ), // Father Goose.
 	'zba6SmjB4NV0ZJRVApCLgDqc4HG'                       => array( .51, .43 ), // The Favourite.
 	'ng5JFJ7TlixGXFIdbLXRimYTCCH'                       => array( .45, .5 ),  // Federico Fellini’s 8-1/2.
+	'ibXuXbWmPtZB2o6nYnQdK4y8HHM'                       => array( 1, 0 ),     // Feral.
 	'znaH5tNazEMv4DTc07vC5rFi7m7'                       => array( .63, .28 ), // Ferdinand the Bull.
 	'gaWa1oRHrOV2ME4CeoMRuFcxvu7'                       => array( .79, .34 ), // A Few Good Men.
 	'ejI35dDzKWyzyLRjBAvoprzogtW'                       => array( .26, .29 ), // Fiddler on the Roof.
@@ -1842,6 +1842,7 @@ return array(
 	'g8dgk8ky3Vbv0IezmXIbKZK2bXC'                       => array( .5, .1 ),   // Redux Riding Hood.
 	'gA6DuqAOJTsrVsqZQSU2qjTu9sn'                       => array( .55, .3 ),  // Remo Williams: The Adventure Begins.
 	'1MXNc4Q5jq7FMuIzGNrlVp4mjnj'                       => array( .5, 0 ),    // Report from the Aleutians.
+	'jToyymxSX9YU1iIabEa22XQucob'                       => array( .45, 0 ),   // The Rescuers.
 	'ipZjFiqy2fvWv37SeckubjA0fUL'                       => array( .49, .46 ), // Resident Evil.
 	'csa7dCDzF1as5e8mDxlnVonQC6b'                       => array( .55, .3 ),  // Restoration.
 	'pOvESqrcM8uOPFIBOloYAlidpgG'                       => array( .5, 0 ),    // Resurrection.
@@ -1902,7 +1903,7 @@ return array(
 	'lXJjCeJbSlM54F5TXXTJ4InoTIJ'                       => array( .6, .45 ),  // Sergeant York.
 	'a5NNxs0HA6CEEtCNCUDvOZiQqIK'                       => array( .5, .1 ),   // The Servant.
 	'nWYfR34gVAdHaLY3hLiz2d1Bkai'                       => array( .5, .38 ),  // Seven Brides for Seven Brothers.
-	'fYq6nVUMZaainfFKPPfpGQtuoa2'                       => array( .5, 0 ),    // The Seven-per-cent Solution.
+	'uRJ7DCHEpAAK1cLFRxgZqlCODep'                       => array( .8, .3 ),   // The Seven-per-cent Solution.
 	'raLTbKLlDAvgo1f3tVR8bkgs8jP'                       => array( .33, .35 ), // The Seventh Cross.
 	'9n8Y5NSv44Z9QlOMhPP6EPjueNs'                       => array( .56, .35 ), // The Seventh Veil.
 	's9zg7dbGbMErAOtmuFZWr0qZ7F3'                       => array( .43, .55 ), // Shaft.
