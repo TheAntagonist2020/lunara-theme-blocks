@@ -28,6 +28,7 @@ return array(
 	// Hamnet (2025)
 	7524 => array(
 		array( '/vypUDliwI0b5Tsd5bVvZydgcFDp.jpg 2880 1620', 'hands always tending, always making, always at work.', 'Hands reach into green plants and dark earth.' ),
+		array( '/xyozjtiYVFp204yx4brCmlBcPqB.jpg 3840 2160', 'who rages at a world that keeps running', 'Agnes stands alone under the roof beams of an old attic.' ),
 		array( '/dwvIpwOu0akiF4JV3doEGYW0H3u.jpg 2144 1206', 'His face during the reading is the face of a man waiting to be thanked.', 'Shakespeare looks out of the dark. Warm light falls on one side of his face.' ),
 		array( '/hSXEI0yKQufpBwwK1whpPiJIZJ3.jpg 2048 1151', 'the woman who paid for it, watching it from the cheap seats', 'A full crowd stands in a round theater of wood with an open roof.' ),
 	),
@@ -172,6 +173,7 @@ return array(
 		array( '/gIw5pL2p6Gyi7c6NW0KpM8vZfeh.jpg 3840 2160', 'the trick was never that the killer had seen horror movies.', 'Ghostface stands on a street at night. A person in a green coat looks at him.' ),
 		array( '/xVFrUxxJC5r8XL8QtkHcUyEeLvT.jpg 2861 1609', 'This one turns the audience into a quiz show', 'A young woman looks at a person in a black robe in front of her.' ),
 		array( '/eMlkZavzq68v8vyc8AXtU7ckkX9.jpg 1422 800', 'The corpse becomes the content.', 'A body hangs in the air above a stage, in cold blue light.' ),
+		array( '/8gGzTlduD5ZWOeE1WX4lYMZFyfL.jpg 1661 934', 'Self-reference is not self-awareness.', 'A figure in the Ghostface mask stands in front of a bright beam of light.' ),
 	),
 	// How to Make a Killing (2026)
 	30223 => array(
@@ -281,6 +283,7 @@ return array(
 	// Marty Supreme (2025)
 	30276 => array(
 		array( '/5QWTfnwdkVNZjDvCEHsTTALaLaz.jpg 2247 1264', 'Because the table is small enough to feel like a universe one person could actually rule.', 'Two men play at a green table in a dark hall. Men in suits watch them.' ),
+		array( '/cqe1Fu4PRea3WzQ9uBk25dmLIh0.jpg 2251 1266', 'Every line is a hustle.', '2 men kneel on a basketball court and play at a very small table.' ),
 		array( '/tQLhxHwHCClyyUPrVJMOCRRg0Lf.jpg 3840 2160', 'reminds the camera inside of a minute how to fall in love with a face', 'Kay Stone in a black hat and a white collar looks up, in black and white.' ),
 		array( '/a6pX7AN2osaxmSPL8Ce3WCb4GVz.jpg 2144 1206', 'The pairing is obscene and funny and deeply sad in the same breath.', 'Two people play table tennis against a seal with a white collar.' ),
 	),
@@ -307,10 +310,12 @@ return array(
 		array( '/kBqzpcZ022O5L0qvLL47FT4KNvq.jpg 1920 1080', 'It is a claim about families.', 'Two women lie close together on a bed. One of them holds the other.' ),
 		array( '/vOc6gfKd5t6E96aAKw4SoDJ2aUL.jpg 1956 1100', 'The house is not a location.', 'An old red house with a carved gable stands between trees.' ),
 		array( '/660wPHQtyanLAfu41n94GSu4M6H.jpg 3840 2160', 'A pathetic old man who mistakes provocation for connection.', 'Gustav stands alone on a wide beach.' ),
+		array( '/h2mWi7gKIyI5yrvFEYC7jyrBO1.jpg 1950 1097', 'Both positions get their full weight', 'An old man and a young woman sit across from each other at a small table. A window stands between them.' ),
 	),
 	// Sirat (2025)
 	30284 => array(
 		array( '/qAoYk14bEgwn6hgq7RTwB7JVdv9.jpg 1724 969', 'Hands stacking speaker cabinets into a black wall at the foot of a Moroccan canyon.', 'A long wall of speakers stands in front of a canyon.' ),
+		array( '/jaX8FSZU28POnQ1dcgPOoScgGaI.jpg 3665 2062', 'by the changed posture of people who have heard enough', 'A man in a gray undershirt stands beside a camper van in the desert and calls out.' ),
 		array( '/cDudXEyo7Czut57kDAY64J48Au6.jpg 1845 1038', 'Procedure is scarier.', 'Luis screams in the desert. A man stands behind him.' ),
 		array( '/c6LXcv9D70NpftZX1j0Z3umXhoK.jpg 2260 1271', 'Crossing is the point.', 'A woman looks over the empty desert. A man stands behind her.' ),
 	),
@@ -431,6 +436,7 @@ return array(
 		array( '/sU3RFSrwPjFtObE9XGDyV8fZMCk.jpg 3840 2160', 'surrender first, reckoning after.', 'The Statue of Liberty hangs upside down in a blue sky.' ),
 		array( '/1vL3qR3O96HwUItUpOWutYEuCk8.jpg 3840 2160', 'The one aimed at the design cannot be borne', 'A hand draws a shape with a pencil on a large sheet of paper.' ),
 		array( '/wRS9B6Ew6ryBVxFhE8DqbZJ5OjK.jpg 3840 2160', 'Meet this film on a laptop and you have met a photograph of a cathedral.', 'Three small figures walk between high walls of white marble.' ),
+		array( '/6tjEkRbsQen9IEEyxM0wcAWPxow.jpg 3840 2160', 'Nothing Brody does in the frame was made by a machine.', 'László in a vest and a dark tie stands in a bright hall and smiles.' ),
 		array( '/lC5cuFszwg0DZIfxk86aXroO8Lc.jpg 3600 2025', 'The monument stands.', 'A building grows on top of a green hill. Two cranes stand beside it.' ),
 	),
 	// The Gorge (2025)
@@ -503,6 +509,7 @@ return array(
 		array( '/h79Zfx8xN2cCRUV6SFZMwqCYX5l.jpg 1389 782', 'The gesture screens arrived.', 'Anderton stands in front of a large curved glass screen. A man watches him from the side.' ),
 		array( '/7DwuXh7wgDGggIOisjtn4JlLlTt.jpg 2177 1224', 'Is the future a recording or a forecast?', 'Hands in dark gloves hold a polished wooden ball. A name is cut into it.' ),
 		array( '/sG9xLT9B3P8Ee6bzhddkqH9Rb58.jpg 2205 1240', 'Its heart belongs to her.', 'The three precogs float in their pool, seen from above.' ),
+		array( '/teq0hnITXAOtVNyg7zAJhZtbiYJ.jpg 2221 1249', 'But the deepest rhyme is about sight.', 'Anderton looks up. The seers float in white water below him.' ),
 	),
 	// War of the Worlds (2005)
 	33123 => array(
@@ -599,6 +606,7 @@ return array(
 	// The Prestige (2006)
 	99922 => array(
 		array( '/4pQ28Zm9kdYmaYmEy1DSolLzhSH.jpg 1280 720', 'the one with real magic in his hands and no idea how to sell it', 'Borden opens his arms on a stage. Blue light falls on his face.' ),
+		array( '/3s8fvVhUl3gOITCY0HSHth8Uhrc.jpg 1453 816', 'Every line Bale delivers is written to be true from two mouths at once', 'Borden stands in a warm, dim room and looks up.' ),
 		array( '/xylqRlbGyZdUPx86TIEvdU9ZLoh.jpg 1920 1080', 'Bowie walks through the arcing current and the pretending stops', 'Blue lightning fills a dark stage in front of an audience.' ),
 		array( '/elUSy8lPCALHQTjUe4n4s9YBvAS.jpg 3840 2160', 'You want to be fooled.', 'A man stands alone in a beam of light on a stage. A full theater looks at him.' ),
 	),
@@ -712,6 +720,7 @@ return array(
 	// Captain America: Civil War (2016)
 	100034 => array(
 		array( '/lvPiuDZ1h1OqLUQ38N08bYvDyba.jpg 1436 808', '“Did you know?”', 'Captain America and Iron Man stand apart in a cold bunker.' ),
+		array( '/ndyvdmHNGEG0uG5LR0K5rNOaTBx.jpg 3840 2160', 'a certainty that shades into arrogance', 'Steve stands at a window with the shield on his back.' ),
 		array( '/vVYH05CcR3hyue3LNvvm03W39KP.jpg 1600 900', 'His hunt for Bucky is not vengeance in the abstract;', 'Black Panther stands at the airport. Dust blows behind him.' ),
 		array( '/zWSZyGXBYKijKjjqz7xOiK3t9xo.jpg 2805 1577', 'the friendship was always the true subject, and the film knows it.', 'Captain America and Iron Man fight in a dark bunker. A bright light flashes between them.' ),
 	),
@@ -736,6 +745,7 @@ return array(
 	100039 => array(
 		array( '/nKYL8ZzYCxFPsK1Ekg7SNXCdSyM.jpg 1920 1080', 'Sincerity has to land or it dies in the open, and this one lands.', 'Steve wears a brown jacket over a blue shirt with a white star.' ),
 		array( '/eTl6NIB6g5ic7F6fiUzJaIgciMD.jpg 1280 720', 'But the retreat lands somewhere genuinely clever:', 'Captain America smiles in a blue stage costume.' ),
+		array( '/feO5TIftCVVJ92nrUBzl5mDKxeY.jpg 1451 816', 'The screenplay hands Hugo Weaving a pulp caricature instead.', 'The Red Skull holds a cube of blue light.' ),
 		array( '/eSEH0SQzs38Zf4eS9Gvige1PjgG.jpg 3840 2160', 'a romance built on witness.', 'Peggy kisses Captain America in a fast car.' ),
 	),
 	// Doctor Strange (2016)
@@ -784,6 +794,7 @@ return array(
 	100048 => array(
 		array( '/3uE2GVshybzB0KN0DSsBS9aTTXv.jpg 1920 1080', 'the most important one, and the last time a blockbuster felt like a public ritual.', 'People walk through a large hall. The low sun shines through its glass wall.' ),
 		array( '/dVSMKPEaiwujXE7kQkvixPLieHR.jpg 1401 788', 'The patter is gone.', 'Tony sits in a dark ship. He is thin and tired.' ),
+		array( '/1qjS1enn14Bey78GnF0q4xWGXCm.jpg 3840 2160', 'The middle hour, the time heist, is the film’s most calculated stretch', 'A metal glove holds 6 glowing stones in 6 colors.' ),
 		array( '/xuYDe1Ntxp9OOvz4aEypxmilgvr.jpg 2560 1440', 'Then the third hour pays out everything.', 'Hundreds of fighters run out of gates of golden light.' ),
 	),
 	// The Royal Tenenbaums (2001)
@@ -855,6 +866,7 @@ return array(
 	100061 => array(
 		array( '/y0j4Z4zEkLKRDUIZyl4q0Rzu1Km.jpg 2080 1170', 'leaning in is already surrender', 'Miranda Priestly sits at her desk with a newspaper and waits.' ),
 		array( '/nsqf2nNiKXKcebSudtlUsFTnjpx.jpg 2000 1125', 'After the makeover, the spine straightens, the stride sharpens, the chin lifts.', 'Andy talks on a phone in a busy street.' ),
+		array( '/ocY117pqD0xrizR6WmOCWJrt3J6.jpg 2000 1125', 'when Andy walks into the office head to toe in Chanel', 'Emily and a colleague with glasses stare. Emily’s mouth is open.' ),
 		array( '/cySwI07u6t79w1TWisxx6p2J9CD.jpg 2080 1170', 'It is Miranda at her most cruel and Miranda at her most correct.', 'Miranda stands in a gold jacket. A man in a dark coat stands behind her.' ),
 	),
 	// Evil Dead II (1987)
@@ -872,6 +884,7 @@ return array(
 	// Guardians of the Galaxy Vol. 2 (2017)
 	100064 => array(
 		array( '/8sbCa7ziMXY9YhfNZ2xvlBAjyR.jpg 2848 1602', 'Sit with what that choice is saying.', 'Baby Groot dances beside a music player. Red and gold lights burst behind him.' ),
+		array( '/uPF8Rg9MFPzbPGXDH1sjjkPVCLw.jpg 3840 2160', 'the attention that looks like love and works like appraisal', 'Ego shows his guests a garden with waterfalls from a white platform.' ),
 		array( '/5Y7cF1VfeIQwhquEgwMnNCvlv6o.jpg 3840 2160', 'The arrow rampage through the fleet is a thrill, but the funeral is the payoff:', 'Four of the Guardians look at colored lights in the sky.' ),
 		array( '/A1qGr9HO4osbzHrgssfhtuTubq5.jpg 2848 1602', 'The Sovereign subplot is filler with a gold paint job:', 'The Guardians stand in the golden hall of the Sovereign. Gold people watch them.' ),
 	),
@@ -991,6 +1004,7 @@ return array(
 	),
 	// Ex Machina (2014)
 	100084 => array(
+		array( '/kGO3prcZ5Vso8df1YAOt1ZiYrJw.jpg 1429 804', 'It is a trap with a week-long fuse.', 'Ava sits alone on a block in red light.' ),
 		array( '/7hjzvbGOQbfnP3IIDQHI3g12g7h.jpg 1429 804', 'technology visible, humanity suspect, the eye never allowed to settle.', 'Ava kneels on the floor in a dark room. Caleb sits behind a wall of glass.' ),
 		array( '/ryJiHTcE5GdUKzCAMI58Go5lzxf.jpg 1429 804', 'The house does half the acting.', 'A person stands in a dark room, in front of a large window with green trees behind it.' ),
 		array( '/v3d6IxaSs6JieCRHPH9P3136hMM.jpg 1429 804', 'Nathan is Pygmalion with a server farm.', 'Nathan looks down through his glasses. Caleb sits beside him.' ),
@@ -999,6 +1013,7 @@ return array(
 	100085 => array(
 		array( '/svsmaXIYrp5wPmXIV3lkkk7d6mC.jpg 1920 1080', 'She laughs with all her teeth.', 'Moonee and two friends eat ice cream under a blue sky.' ),
 		array( '/4VMU1ZCWGSETfqWQL7flq47IymJ.jpg 1300 730', 'He chases wandering cranes off the walkway.', 'Bobby stands in front of three cranes.' ),
+		array( '/97G5Um3CXnbuNhEw4crwmu05PYm.jpg 1429 804', 'purples and pinks engineered to sell fantasy', 'A man lights a cigarette on a balcony of the purple motel at night.' ),
 		array( '/xIevrEwzs4zXsLqzqe00cQCVPAw.jpg 2126 1196', 'Joy as resistance, consequence as gravity.', 'Sparks fly on a parking lot, seen from above.' ),
 	),
 	// Spider-Man 2 (2004)
@@ -1162,6 +1177,7 @@ return array(
 		array( '/tXFf9Ohik42ojgMFQVyap9NmMbG.jpg 1422 800', 'The stated mission is disrupting the cartel.', 'Kate and Alejandro sit in the back of a car. She looks scared.' ),
 		array( '/mGMDJTXkdAvCwM4pE6X1YJrfrQZ.jpg 2844 1600', 'And Benicio del Toro is the film’s gravity.', 'Alejandro stands in a dark room with golden lamps.' ),
 		array( '/yIv6oVRyNNt09n6M3ky7DT10M4Z.jpg 1445 813', 'After that sentence, the phrase good guys never means the same thing again.', 'Soldiers stand on a hill at night, seen through a green night camera.' ),
+		array( '/oL0Re1UCb2D1xb0lRscu5zsT7qL.jpg 1288 724', 'Kate’s irrelevance gets logged scene by scene', '2 small figures stand on a flat roof at dusk.' ),
 	),
 	// Doctor Strange in the Multiverse of Madness (2022)
 	100114 => array(
@@ -1254,6 +1270,7 @@ return array(
 	100132 => array(
 		array( '/eRg1yeGQOnTWf2BwFnkDAfRmy9U.jpg 1920 1080', 'A father drapes a coat over his daughter’s shoulders.', 'Cooper and his daughter film a concert, in the light of a thousand phones.' ),
 		array( '/tvGb3t6c5EaFMKuCwTnRcypZn0s.jpg 3840 2160', 'Niceness, deployed with precision, is a technology.', 'The smile of Cooper, close, half in shadow.' ),
+		array( '/kJ8kLi9NxZxSYRyH6FTDwWLfrq0.jpg 3555 2000', 'a trap baited with tens of thousands of bystanders', 'The crowd in a hall of the arena, seen from above. The floor is red.' ),
 		array( '/9nNfxWl05Y7uSDtOL8tNNysv2pr.jpg 3555 2000', 'Where it falls short of what it reached for is the third act, and the wobble is real.', 'Cooper sits alone at the table of a dark kitchen.' ),
 	),
 	// Shang-Chi and the Legend of the Ten Rings (2021)
@@ -1309,6 +1326,7 @@ return array(
 	// The Marvels (2023)
 	100147 => array(
 		array( '/zINHLGXOonFPkxdD1C47EVNH2MU.jpg 2859 1608', 'A punch thrown in a New Jersey bedroom lands on a Kree warship.', 'Captain Marvel stands on a broken table in the living room of a family.' ),
+		array( '/yqPJYoHVp7C8gkzVwT9umAhokwO.jpg 1288 725', 'The Kree call her the Annihilator.', 'Carol sits alone at a lit table in the dark room of her ship.' ),
 		array( '/jm185ApHGWl8tUQU5VkuKwnDIyf.jpg 2859 1608', 'Iman Vellani is the best case the entire enterprise has.', 'Kamala stands in her costume in the living room and beams. Her family stands around her, and a man sits in chains in an armchair.' ),
 	),
 	// Triangle of Sadness (2022)
@@ -1393,6 +1411,7 @@ return array(
 	),
 	// Flow (2024)
 	100169 => array(
+		array( '/4UYCamOf8q6UWPPl2tsiZSlmDW7.jpg 3840 2160', 'the cat climbs aboard a drifting sailboat already claimed by a capybara', 'The black cat sits on the boat in warm light. Old walls stand in the green water.' ),
 		array( '/vkq14A1J0tT1VjM4cEW7oG8kDxe.jpg 3840 2160', 'The boat is the movie’s whole moral world, and its rules are the rules of any lifeboat.', 'A boat with a red sail glides through a drowned city full of green trees.' ),
 		array( '/or6VWsJMtNyr5cuBhNa9MJnIrYu.jpg 3840 2160', 'Not the promise that the flood will spare you.', 'A capybara, a lemur, a dog and the cat stand side by side.' ),
 	),
@@ -1409,6 +1428,7 @@ return array(
 	),
 	// Furiosa (2024)
 	100175 => array(
+		array( '/4F0usJjZUOk7KutimMmUpSo6TAd.jpg 1281 720', 'Out here you are always one drop from stopping.', 'A tower of dark rock stands alone in the desert.' ),
 		array( '/g2QDxkiMFtYcpnXbmLp3ywhNUBZ.jpg 3840 2160', 'Chaos burns fuel for applause.', 'Dementus spreads his arms in a cloud of red smoke.' ),
 		array( '/84j84SdeQRJqeNnqkKKExeiUAgW.jpg 3840 2160', 'they are mobile torture devices that scream as they drive.', 'A gunner on a war machine aims a harpoon in the dust.' ),
 		array( '/1PpQ7I61mlt1a1uOLCDWavV9p63.jpg 1420 799', 'Revenge heals nobody out here.', 'A small dark figure on an empty orange plain.' ),
@@ -1437,6 +1457,7 @@ return array(
 	),
 	// The Odyssey (2026)
 	100455 => array(
+		array( '/452klCrCItZhlpCXU3NEclvnX3n.jpg 3840 2160', 'played by Matt Damon as a hero so overhandled by culture', 'Odysseus with a long gray beard sits below a roof of reeds.' ),
 		array( '/jxNQS1uw9Wd7k237zv5AerO0iz8.jpg 3840 2160', 'Storms, gods, monsters, sex, pride, guilt, or the oldest excuse in the book:', 'A ship with a red sail on a dark blue sea.' ),
 		array( '/uSQiyCUEiquQDKuGSq5juFcNIzZ.jpg 1336 752', 'They survive because cultures keep stealing them back from museums.', 'A soldier in a helmet stands beside the statue of a woman. Sparks fly through the night.' ),
 		array( '/j5x3ldFBiLRB41Rxfzb9vSxeX16.jpg 2837 1596', 'Penelope’s rage is not ornamental suffering.', 'Penelope stands in a hall in a dark green dress. A person in red stands behind her.' ),
@@ -1517,6 +1538,7 @@ return array(
 	),
 	// Clayface (2026)
 	103867 => array(
+		array( '/m5QjOdBBIKZoMCJ1bfm97A1BhLH.jpg 2477 1393', 'a gruesome blob that used to be a handsome actor', 'Hagen behind a wet window. Red and green lights shine around him.' ),
 		array( '/pwWR1DRjoFxwdH0jI2elBdXTF1F.jpg 2475 1392', 'We almost never sit with Matt Hagen as an ugly thing.', 'A face in bandages on a hospital pillow. Only the eyes and the mouth are free.' ),
 		array( '/f1TVhqJJdxMvUsUDuKHS0ekgYkk.jpg 3840 2160', 'The effects themselves are cool.', 'A hand lies on a face that has no eyes and no mouth.' ),
 		array( '/zfGsAKgnxxbgwBYlo2R9TSZcXPB.jpg 2473 1391', 'Where did the grief go?', 'A hand of clay falls apart in front of a blue-green ground.' ),
@@ -1537,6 +1559,7 @@ return array(
 	// The Further Mis-Adventures of Cliff Booth (2026)
 	104099 => array(
 		array( '/qqPspJFy0XrEoVTKZdp0Em7kej6.jpg 3029 1704', 'He negotiates, he calculates, and when the math breaks, he shoots.', 'Cliff Booth sits in a green room in a brown jacket and listens.' ),
+		array( '/mqgnKCvDK7cXpfj8soHbiay4LAu.jpg 2998 1687', 'Tarantino winks. Fincher does not.', 'A man in sunglasses sits in a car in a film studio. Lamps, cameras and a blue wall stand around it.' ),
 		array( '/xo7UIi5NaxPWtKvaL6nkkCkZ5Iy.jpg 1920 1080', 'This one has a Red Apple commercial too, and it is Margot Robbie as Sharon Tate.', 'A television shows a woman in a cowboy hat with a cigarette. The words read: Sharon Tate for Red Apple.' ),
 		array( '/aRO4TuqF8dkRCb5tPlsSlpJbmQD.jpg 3840 2160', 'And the movie knows something about a man like Cliff.', 'Cliff at the wheel of his car at night, in a yellow shirt.' ),
 	),
@@ -1555,6 +1578,8 @@ return array(
 	// The Good, the Bad and the Ugly (1966)
 	104241 => array(
 		array( '/dLyBXzo28skBTp4y0qhTgtXV5TR.jpg 3840 2160', 'a hand, a holster, a pair of eyes, then closer on the eyes.', 'Two eyes under a wrinkled forehead fill the whole picture.' ),
+		array( '/mCACsUo3EvsxqL7UleTd9S439PK.jpg 3840 2160', 'Angel Eyes, played by Lee Van Cleef, is hired to kill a man', 'A woman and a boy at a table look to the door. Angel Eyes stands there against the light.' ),
+		array( '/wz3VaM0RCNTFf3Z6KYOgr2LFaBY.jpg 1451 816', 'the brother who became a priest and wants nothing to do with him', 'Tuco drinks from a bottle below a painted crucifix.' ),
 		array( '/zEweaWb2LrGmktKAGue7UFkx0O4.jpg 2880 1620', 'The filmmaking is all scale.', 'Three men stand far apart in a round clearing of stone. Hundreds of graves lie around it.' ),
 		array( '/3XEo7MxJLQhZ7RKZlFRPXu2I6Ft.jpg 3840 2160', 'It is mercy performed as a trick shot, from a distance, by a man who is already leaving.', 'Tuco on a grave marker, seen through a noose.' ),
 	),
