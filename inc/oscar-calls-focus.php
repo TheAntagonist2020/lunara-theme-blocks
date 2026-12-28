@@ -1386,7 +1386,7 @@ return array(
 	'kpXAqzqhqtq9MTAkcV9j07bCQXb'                       => array( .58, 0 ),   // In & Out.
 	'oFIiQET9qGGFDwtxZlI1cgM2CTt'                       => array( .47, .35 ), // In a Better World.
 	'uS8nnAQoT5e08i7YME25KqZlHI4'                       => array( .5, .35 ),  // In Cold Blood.
-	'5BtoHXAKtjDGwAR7l9Ca7hl7Q47'                       => array( .6, .56 ),  // In Old Chicago.
+	'jhurfZeoJFUN1SHzyNIvbygjlfb'                       => array( .45, .1 ),  // In Old Chicago.
 	'pDZ8r5HRfyp9jG5dq2ruK9cyXob'                       => array( .55, .4 ),  // In the Bedroom.
 	'ejn0nV314Ukcq3pgH967gimZ3xA'                       => array( .5, .4 ),   // In the Heat of the Night.
 	'dxNffDAReB2AHYnEJJo9UMyalqv'                       => array( .62, .5 ),  // In the Loop.
@@ -1946,6 +1946,7 @@ return array(
 	'AvdaSijPWCV0XDikddO1nsPQLeF'                       => array( .5, .1 ),   // The Sniper.
 	'hi9gefdY6CSkUgltIegiC7dYvp2'                       => array( .5, .01 ),  // Snow Falling on Cedars.
 	'kD4WbZpTm0uBJmXoyBTU0XkaIZo'                       => array( .5, 0 ),    // Snow White and the Huntsman.
+	'zBifxrooA3AyCKWwZdpUOmdjNEL'                       => array( .5, 0 ),    // The Solid Gold Cadillac.
 	'cLp8kA9o2YRoBQAeM364eLqBKH8'                       => array( .4, .45 ),  // Some Came Running.
 	'c9kSonB4AOYgBdbDxEeeITkLdZY'                       => array( .5, .51 ),  // Some Like It Hot.
 	'rLgKj2ho9OBOQX5rtIC4xGv3hY'                        => array( .55, .4 ),  // Somebody Up There Likes Me.
