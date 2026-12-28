@@ -105,15 +105,25 @@
 	}
 }
 
-/* A poster has its faces above, and its title below. */
-.lunara-debrief-stage-picture.is-poster img {
-	object-position: 50% 5%;
+/* A film without a frame: its whole poster, in the light of its own colors. */
+.lunara-debrief-stage-picture.is-poster {
+	aspect-ratio: 4 / 3;
 }
 
-/* A small one gives its colors. */
-.lunara-debrief-stage-picture.is-soft img {
-	filter: blur(clamp(18px, 2.4vw, 48px));
-	scale: 1.12;
+.lunara-debrief-stage-light {
+	filter: blur(clamp(18px, 2.4vw, 48px)) saturate(1.6) brightness(.6);
+	scale: 1.16;
+}
+
+.lunara-debrief-stage:not(#lunara) .lunara-debrief-stage-poster {
+	position: absolute;
+	inset: 0;
+	width: auto;
+	height: auto;
+	max-width: 45%;
+	max-height: 86%;
+	margin: auto;
+	box-shadow: 0 1.4em 3.4em rgba(0, 0, 0, .5);
 }
 
 .lunara-debrief-stage-words {
@@ -715,6 +725,17 @@ html body .lunara-pairing-desk-section.has-stage:not(#lunara) {
 		transform: translateX(calc(var(--back, -100%) + var(--far, 0) * -3%)) scale(1.07);
 	}
 
+	/* A poster stands on the side that the words leave free, above the dark end of the frame. The next film takes its place, and only its light stays. */
+	.is-live:not(#lunara) .lunara-debrief-stage-poster {
+		inset: 0 9% 7% auto;
+		margin-inline: 0;
+		opacity: calc(1 - var(--gone, 0));
+	}
+
+	.is-live:not(#lunara) .lunara-debrief-stage-part:not(.is-own) .lunara-debrief-stage-poster {
+		transform: translateX(calc(var(--back, -100%) + var(--far, 0) * -3%));
+	}
+
 	.is-live .lunara-debrief-stage-strip {
 		position: relative;
 		z-index: 4;
@@ -775,6 +796,14 @@ html body .lunara-pairing-desk-section.has-stage:not(#lunara) {
 
 		.is-live .lunara-debrief-stage-parts::after {
 			background: linear-gradient(0deg, var(--stage-ground) calc(var(--stage-cover, 50%) + 1px), transparent calc(var(--stage-cover, 50%) + 72px));
+		}
+
+		/* Here it stands above the words of its film, and the ground reaches a little higher than they do. Without the room for that, only its light stays. */
+		.is-live:not(#lunara) .lunara-debrief-stage-poster {
+			right: 4%;
+			bottom: calc(100% - var(--room, 100%) + 40px);
+			max-width: min(45%, (var(--room, 999px) - 170px) * 99);
+			max-height: calc(var(--room, 100%) - 56px);
 		}
 
 		.is-live .lunara-debrief-stage-words {

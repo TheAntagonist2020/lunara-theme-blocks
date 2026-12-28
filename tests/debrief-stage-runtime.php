@@ -417,8 +417,8 @@ same( find( $stage, part( 'debrief-stage-film' ) ), array( 'Low Candle 2026', 'T
 same( array( count( find( $stage, '//h2' ) ), count( find( $stage, '//h3' ) ), count( find( $stage, '//h4' ) ) ), array( 1, 3, 0 ), 'The companions stand one level under the reviewed film' );
 same( find( $stage, part( 'debrief-stage-role' ) ), array( 'Theme Echo', 'Counter Program', 'Career Context' ), 'Each companion has its part' );
 same( find( $stage, part( 'debrief-stage-note' ) ), array( 'Two sisters hear the same house, and “only one” answers.', 'The same night with every lamp on.', 'The short film where the director learned to wait.' ), 'A note does not say the film, the year and the number again' );
-same( files( $stage, part( 'debrief-stage-part', '//figure//img/@src' ) ), array( 'low-wide.jpg', 'echo-wide.jpg', 'bright-wide.jpg', 'first.jpg' ), 'The still of a review comes first, then the frame that was chosen for the film, then a poster' );
-same( find( $stage, part( 'debrief-stage-part', '//figure//img/@alt' ) ), array( 'Still from Low Candle', 'Still from The Long Echo', 'Still from Bright Room', 'Poster of First Match' ), 'Each picture has words for a reader who does not see it' );
+same( files( $stage, part( 'debrief-stage-part', '//figure//img[@alt!=""]/@src' ) ), array( 'low-wide.jpg', 'echo-wide.jpg', 'bright-wide.jpg', 'first.jpg' ), 'The still of a review comes first, then the frame that was chosen for the film, then a poster' );
+same( find( $stage, part( 'debrief-stage-part', '//figure//img/@alt' ) ), array( 'Still from Low Candle', 'Still from The Long Echo', 'Still from Bright Room', '', 'Poster of First Match' ), 'Each picture has words for a reader who does not see it' );
 same( find( $stage, part( 'debrief-stage-strip', '//img/@src' ) ), array( TMDB . 'w154/low.jpg', TMDB . 'w154/echo.jpg', TMDB . 'w154/bright.jpg', TMDB . 'w154/first.jpg' ), 'The strip has the four posters, in a small size' );
 same( find( $stage, part( 'debrief-stage-strip', '//button' ) ), array( 'The verdictLow Candle', 'Theme EchoThe Long Echo', 'Counter ProgramBright Room', 'Career ContextFirst Match' ), 'And their names' );
 same( find( $stage, part( 'debrief-stage-ways', '/p[last()]' ) ), array( 'Read the review1 Oscar nominationIMDb', '2 OscarsIMDb', 'IMDb' ), 'The ways on: a review, the Oscars, IMDb' );
@@ -470,16 +470,24 @@ same( array( find( $html, '//script' ), find( $html, '//h2' ), find( $html, part
 
 /* A tall upload is a poster, not a still. */
 $tall = $site + array( 'sizes' => array( 'echo-wide.jpg' => array( 'width' => 600, 'height' => 900 ) ) );
-same( files( ask( $tall, 'lunara_render_debrief_stage', 20 ), part( 'debrief-stage-part', '[contains(@class, "is-theme")]//figure//img/@src' ) ), array( 'echo.jpg' ), 'A tall picture is no still' );
-/* A small picture cannot fill a screen: a still gives way to the next one, and a poster gives its colors. */
+same( files( ask( $tall, 'lunara_render_debrief_stage', 20 ), part( 'debrief-stage-part', '[contains(@class, "is-theme")]//figure//img[@alt!=""]/@src' ) ), array( 'echo.jpg' ), 'A tall picture is no still' );
+/* A small picture cannot fill a screen, so a small still gives way to the next one. */
 $small = $site + array( 'sizes' => array( 'echo-wide.jpg' => array( 'width' => 640, 'height' => 360 ) ) );
-same( files( ask( $small, 'lunara_render_debrief_stage', 20 ), part( 'debrief-stage-part', '[contains(@class, "is-theme")]//figure//img/@src' ) ), array( 'echo.jpg' ), 'A small still gives way' );
-$small                         = $site + array( 'sizes' => array( 'web-series.webp' => array( 'width' => 300, 'height' => 214 ) ) );
-$small['posters']['tt1000004'] = 'https://example.test/wp-content/uploads/web-series.webp';
-$small                         = ask( $small, 'lunara_render_debrief_stage', 20 );
-same( array( files( $small, part( 'debrief-stage-picture', '[contains(@class, "is-soft")]/img/@src' ) ), find( $small, part( 'debrief-stage-picture', '[contains(@class, "is-soft")]/img/@alt' ) ), files( $small, part( 'debrief-stage-strip', '/li[last()]//img/@src' ) ) ), array( array( 'web-series.webp' ), array( '' ), array( 'web-series.webp' ) ), 'A small poster gives its colors to the stage, and stands complete on the strip' );
-$poster = find( $stage, part( 'debrief-stage-picture', '[contains(@class, "is-poster")]/img/@srcset' ) )[0];
-same( array( substr_count( $poster, 'original/first.jpg' ), strpos( $poster, '1920w' ) !== false, find( $stage, part( 'debrief-stage-picture', '[contains(@class, "is-soft")]' ) ) ), array( 4, true, array() ), 'A poster comes in the size that the screen needs' );
+same( files( ask( $small, 'lunara_render_debrief_stage', 20 ), part( 'debrief-stage-part', '[contains(@class, "is-theme")]//figure//img[@alt!=""]/@src' ) ), array( 'echo.jpg' ), 'A small still gives way' );
+/* A poster: a tiny copy gives the light, and the whole poster stands in it. No copy is larger than its file. */
+$light  = static fn( string $html ) => find( $html, part( 'debrief-stage-picture', '[contains(@class, "is-poster")]/img[@alt=""]/@src' ) );
+$whole  = static fn( string $html ) => find( $html, part( 'debrief-stage-picture', '[contains(@class, "is-poster")]/img[@alt="Poster of First Match"]/@*[name()="src" or name()="srcset"]' ) );
+$widths = static fn( string $set ) => array_map( static fn( $one ) => substr( strrchr( $one, ' ' ), 1 ), explode( ', ', $set ) );
+$upload = static function ( string $name, int $width, int $height ) use ( $site ) {
+	return ask( array( 'sizes' => array( $name => compact( 'width', 'height' ) ), 'posters' => array( 'tt1000004' => 'https://example.test/wp-content/uploads/' . $name ) ) + $site, 'lunara_render_debrief_stage', 20 );
+};
+same( array( $light( $stage ), $whole( $stage ) ), array( array( TMDB . 'w92/first.jpg' ), array( TMDB . 'w500/first.jpg', TMDB . 'w342/first.jpg 342w, ' . TMDB . 'w500/first.jpg 500w, ' . TMDB . 'w780/first.jpg 780w' ) ), 'A poster of TMDB comes in the widths that TMDB has' );
+$own = $upload( 'tall.jpg', 800, 1200 );
+same( array( count( $light( $own ) ), strpos( $light( $own )[0], 'resize=80%2C120' ) !== false || strpos( $light( $own )[0], 'resize=80,120' ) !== false, $widths( $whole( $own )[1] ) ), array( 1, true, array( '240w', '360w', '480w', '780w' ) ), 'An upload comes in the widths that its file has' );
+$own = $upload( 'web-series.webp', 200, 143 );
+same( array( files( $own, part( 'debrief-stage-picture', '[contains(@class, "is-poster")]/img[@alt!=""]/@src' ) ), count( $whole( $own ) ), files( $own, part( 'debrief-stage-strip', '/li[last()]//img/@src' ) ) ), array( array( 'web-series.webp' ), 1, array( 'web-series.webp' ) ), 'A small poster stands there in its own size' );
+/* The first poster of this film at TMDB is a sign of hate, so another one stands for it. */
+same( array( ask( site( array( 'tt4781612' => array( 'poster' => '/first-of-all.jpg' ), 'tt1000004' => array( 'poster' => '/first.jpg' ) ) ), 'lunara_film_poster', 'tt4781612' ) === '/first-of-all.jpg', ask( site( array( 'tt1000004' => array( 'poster' => '/first.jpg' ) ) ), 'lunara_film_poster', 'tt1000004' ) ), array( false, '/first.jpg' ), 'A poster that no page shows gives way to another one of its film' );
 $larger = find( $stage, part( 'debrief-stage-part', '[contains(@class, "is-own")]//img/@srcset' ) )[0];
 same( array( strpos( $larger, 'original/low-wide.jpg' ) !== false, strpos( $larger, '2560w' ) !== false ), array( true, true ), 'A large screen gets a larger copy of a still' );
 /* A phone cuts a still to its middle, and the browser test looks at what is left of it. */

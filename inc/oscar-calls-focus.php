@@ -702,6 +702,7 @@ return array(
 	'd5dHwSRTwSsLtqcqbBqgSMU3nAC'                       => array( .36, .33 ), // Tropic Thunder.
 	'y94Wc98ShL6w6AD1O6kfTbBjiY8'                       => array( .27, .25 ), // The Truce.
 	'qOg99N3cuZw3jvvgTvZpf6tI7NO'                       => array( .4, .3 ),   // True Lies.
+	'kQwQhVreo91hsm45zGlESOiygak'                       => array( .66, .4 ), // Tucker and Dale vs. Evil.
 	'3lJvJAuPq4nSXRZwGvqaZX1eM2P'                       => array( .35, .4 ),  // Tumbleweeds.
 	'vb1Dyuz68TeTu0DBQcivIgCI8Cq'                       => array( .32, .27 ), // Twin Sisters of Kyoto.
 	'nJ5assmSueooMnmi7Psc19zNFYs'                       => array( .66, .63 ), // Two Cars, One Night.

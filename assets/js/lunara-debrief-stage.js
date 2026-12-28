@@ -95,7 +95,7 @@
         const find = function (name) { return root.querySelector('.lunara-debrief-stage-' + name); };
         const screen = find('screen'), frame = find('parts'), thread = find('thread');
         const films = Array.from(root.querySelectorAll('.lunara-debrief-stage-part'), function (element) {
-            return { element: element, picture: element.querySelector('.lunara-debrief-stage-picture'), image: element.querySelector('.lunara-debrief-stage-picture img'), words: element.querySelector('.lunara-debrief-stage-words'), title: element.querySelector('.lunara-debrief-stage-film'), came: false, here: 0 };
+            return { element: element, picture: element.querySelector('.lunara-debrief-stage-picture'), image: element.querySelector('.lunara-debrief-stage-picture img:last-of-type'), words: element.querySelector('.lunara-debrief-stage-words'), title: element.querySelector('.lunara-debrief-stage-film'), came: false, here: 0 };
         });
         const buttons = Array.from(root.querySelectorAll('.lunara-debrief-stage-strip button')), last = films.length - 1;
         // Words must not stand on the picture of another film. So a stage with a film without a picture stays plain.
@@ -116,7 +116,7 @@
                 film.came = true;
                 run();
             };
-            film.image.loading = 'eager';
+            film.picture.querySelectorAll('img').forEach(function (image) { image.loading = 'eager'; }); // A poster has its light behind it.
             film.image.decoding = 'sync';
             context.on(film.image, 'load', come);
             film.image.decode().then(come, come);
@@ -162,6 +162,7 @@
                 return;
             }
             covers = films.map(function (film) { return film.words.offsetHeight - 6; });
+            films.forEach(function (film, k) { film.element.style.setProperty('--room', (room - covers[k]) + 'px'); });
             root.style.setProperty('--stage-low', Math.min.apply(null, covers) + 'px');
             step = screen.offsetHeight * (wide ? 0.6 : 0.5);
             root.style.setProperty('--stage-travel', Math.round(step * (last + REST)) + 'px');
@@ -209,6 +210,7 @@
                 }
                 film.element.style.setProperty('--say', say.toFixed(3));
                 film.element.style.setProperty('--far', clamp((scrolls ? way : at) - k, -1, 1).toFixed(4));
+                film.element.style.setProperty('--gone', (k < last ? come[k + 1] : 0).toFixed(3));
                 film.picture.style.visibility = k && (!come[k] || covered) ? 'hidden' : '';
             });
             root.style.setProperty('--open', (part(open, 0, 0.8) * come[0]).toFixed(3));

@@ -71,7 +71,8 @@ async function open(address, { width = 1440, height = 900, phone = width < 900, 
         if (missing.test(url.pathname)) return route.fulfill({ status: 404, body: '' });
         if (/\.jpg$/.test(url.pathname)) {
             if (waits && slow.test(url.pathname)) await new Promise(come => late.push(come));
-            const [wide, high] = /wide\.jpg$/.test(url.pathname) ? [1280, 720] : [500, 750];
+            const asked = Number((url.pathname.match(/\/w(\d+)\//) || [])[1]) || 500; // TMDB sends a poster in exactly the width that the address names.
+            const [wide, high] = /wide\.jpg$/.test(url.pathname) ? [1280, 720] : [asked, asked * 1.5];
             return route.fulfill({ contentType: 'image/svg+xml', body: `<svg xmlns="http://www.w3.org/2000/svg" width="${wide}" height="${high}"><rect width="${wide}" height="${high}" fill="#47a"/><rect width="${wide / 2}" height="${high / 2}" fill="#c63"/></svg>` }).catch(() => {});
         }
         if (!pages[url.pathname]) return route.abort();
@@ -147,8 +148,8 @@ const look = () => {
         });
         texts.forEach((node, n) => texts.slice(n + 1).forEach(other => { if (!node.contains(other) && !other.contains(node) && lines(node).some(at => lines(other).some(one => over(at, one, 3)))) found.push(`${say(node)} lies on ${say(other)}`); }));
         words.querySelectorAll('a').forEach(link => { if (there(link) && !link.closest('.lunara-where-source') && box(link).height < 43.5) found.push(`${say(link)} is ${Math.round(box(link).height)}px high`); });
-        const image = picture.querySelector('img'), at = box(picture);
-        if (image && !image.naturalWidth) found.push('its picture did not come');
+        const images = [...picture.querySelectorAll('img')], image = images[images.length - 1], at = box(picture);
+        if (images.some(one => !one.naturalWidth)) found.push('its picture did not come');
         if (live && getComputedStyle(picture).visibility !== 'visible') found.push('its picture is hidden');
         // The subject of 2 stills stands near one side. A narrow place cuts the sides of a still away, and the subject must stay.
         const subject = image && { low: .16, echo: .84 }[(image.currentSrc.match(/(\w+)-wide/) || [])[1]];
@@ -157,6 +158,18 @@ const look = () => {
             const from = Math.max(...getComputedStyle(image).objectPosition.match(/[\d.]+(?=%)/g).slice(0, -1).map(Number)) / 100;
             const place = (shown.left + (shown.width - all) * from + subject * all - at.left) / at.width;
             if (place < .1 || place > .92) found.push(`the subject of its picture stands at ${Math.round(place * 100)}% of its place`);
+        }
+        // A poster stands there whole, in full light, away from the words. Only a very low place on a phone has no room for it, and then its light stays alone.
+        const poster = picture.querySelector('.lunara-debrief-stage-poster');
+        if (poster) {
+            const own = box(poster), light = box(images[0]), above = live && wide < 760, room = above ? box(words).top - at.top : at.height, size = `${Math.round(own.width)}x${Math.round(own.height)}px`;
+            if (own.width < 1 ? !above || room > 180 : own.height < (above ? 100 : room * .4)) found.push(`its poster is ${size} in a place of ${Math.round(room)}px`);
+            if (own.width > 1 && Math.abs(own.height / own.width * poster.naturalWidth / poster.naturalHeight - 1) > .02) found.push(`its poster is not whole: ${size}`);
+            if (own.width > 1 && (own.left < Math.max(0, at.left) - 1 || own.right > Math.min(wide, at.right) + 1 || own.top < at.top - 1 || own.bottom > at.bottom + 1)) found.push('its poster leaves its place');
+            if (own.width > 1 && texts.some(node => lines(node).some(one => over(own, one, 1)))) found.push('words lie on its poster');
+            if (above && own.width > 1 && own.bottom > box(words).top - 24) found.push('the ground of the words covers its poster');
+            if (getComputedStyle(poster).opacity !== '1') found.push('its poster is not in full light');
+            if (light.top > at.top + 1 || light.bottom < at.bottom - 1 || light.right < Math.min(wide, at.right) - 1 || light.left > own.left) found.push('its light does not fill its place');
         }
         // On a phone the picture stands above the words. On a wide screen the words lie on its left side, or stand beside it.
         const free = wide < 760 ? box(words).top - at.top : live ? wide - Math.max(...texts.flatMap(node => lines(node).map(one => one.right))) : box(words).left - at.left;
@@ -224,6 +237,8 @@ const parts = {
             // The films stay in the frame: each one dissolves into the others.
             const seen = () => page.locator('.lunara-debrief-stage-picture').evaluateAll(all => all.map(one => getComputedStyle(one).visibility === 'visible' ? 1 : 0).join(''));
             same(await seen(), width < 760 ? '1001' : '1111', `The films that the last one shares its frame with ${size}`);
+            // A poster gives its place to the next film. A piece of it beside the next poster would be a third picture.
+            same(await page.locator('.lunara-debrief-stage-poster').evaluateAll(all => all.map(one => getComputedStyle(one).opacity)), ['0', '1'], `Only the last poster is there ${size}`);
             await to(page, 1);
             same(await seen(), '1100', `The films that did not come yet ${size}`);
             // The page goes on after the last film, and the stage gives way.

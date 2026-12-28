@@ -184,14 +184,22 @@ function lunara_debrief_stage_picture( $film ) {
 		if ( '' === $film['poster'] ) {
 			return '';
 		}
-		$size = lunara_image_upload_size( $film['poster'] );
-		if ( $size && min( $size ) < 480 ) { // Too small for a screen: it gives its colors, and the strip shows the poster itself.
-			return '<figure class="lunara-debrief-stage-picture is-poster is-soft"><img src="' . esc_url( $film['poster'] ) . '" alt="" loading="lazy" decoding="async"></figure>';
+		// 5.20.7: a wide place cuts a poster to a wall, an empty board or half a face. So it stands there whole, in the light of
+		// its own colors: a tiny copy, which the browser makes soft. It never grows beyond its file, so a small one stays sharp.
+		if ( 0 === strpos( $film['poster'], 'https://image.tmdb.org/' ) ) {
+			$light = lunara_resize_tmdb_image_url( $film['poster'], 'w92' );
+			$whole = array( 'src' => lunara_resize_tmdb_image_url( $film['poster'], 'w500' ), 'srcset' => array() );
+			foreach ( array( 342, 500, 780 ) as $width ) {
+				$whole['srcset'][] = lunara_resize_tmdb_image_url( $film['poster'], 'w' . $width ) . ' ' . $width . 'w';
+			}
+			$whole['srcset'] = implode( ', ', $whole['srcset'] );
+		} else {
+			$light = lunara_image_cdn_crop_url( $film['poster'], 80, 120 );
+			$whole = lunara_image_cdn_width_srcset( $film['poster'], array( 240, 360, 480, 780, 1080 ), 480, lunara_image_upload_size( $film['poster'] ) );
 		}
-		$tmdb  = 0 === strpos( $film['poster'], 'https://image.tmdb.org/' );
-		$large = $tmdb ? lunara_image_cdn_width_srcset( lunara_resize_tmdb_image_url( $film['poster'], 'original' ), array( 480, 780, 1280, 1920 ), 780, array( 'width' => 2000, 'height' => 3000 ) ) : array( 'src' => '', 'srcset' => '' );
-		return '<figure class="lunara-debrief-stage-picture is-poster"><img src="' . esc_url( '' !== $large['src'] ? $large['src'] : $film['poster'] ) . '"'
-			. ( '' !== $large['srcset'] ? ' srcset="' . esc_attr( $large['srcset'] ) . '" sizes="(max-width: 759px) 100vw, 80vw"' : '' )
+		return '<figure class="lunara-debrief-stage-picture is-poster"><img class="lunara-debrief-stage-light" src="' . esc_url( '' !== $light ? $light : $film['poster'] ) . '" alt="" loading="lazy" decoding="async">'
+			. '<img class="lunara-debrief-stage-poster" src="' . esc_url( '' !== $whole['src'] ? $whole['src'] : $film['poster'] ) . '"'
+			. ( '' !== $whole['srcset'] ? ' srcset="' . esc_attr( $whole['srcset'] ) . '" sizes="(max-width: 759px) 45vw, min(36vw, 40vh)"' : '' )
 			. ' alt="' . $alt . '" loading="lazy" decoding="async"></figure>';
 	}
 
