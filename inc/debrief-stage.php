@@ -199,7 +199,7 @@ function lunara_debrief_stage_picture( $film ) {
 		}
 		return '<figure class="lunara-debrief-stage-picture is-poster"><img class="lunara-debrief-stage-light" src="' . esc_url( '' !== $light ? $light : $film['poster'] ) . '" alt="" loading="lazy" decoding="async">'
 			. '<img class="lunara-debrief-stage-poster" src="' . esc_url( '' !== $whole['src'] ? $whole['src'] : $film['poster'] ) . '"'
-			. ( '' !== $whole['srcset'] ? ' srcset="' . esc_attr( $whole['srcset'] ) . '" sizes="(max-width: 759px) 45vw, min(36vw, 40vh)"' : '' )
+			. ( '' !== $whole['srcset'] ? ' srcset="' . esc_attr( $whole['srcset'] ) . '" sizes="(max-width: 759px) 58vw, min(36vw, 40vh)"' : '' )
 			. ' alt="' . $alt . '" loading="lazy" decoding="async"></figure>';
 	}
 

@@ -802,7 +802,7 @@ html body .lunara-pairing-desk-section.has-stage:not(#lunara) {
 		.is-live:not(#lunara) .lunara-debrief-stage-poster {
 			right: 4%;
 			bottom: calc(100% - var(--room, 100%) + 40px);
-			max-width: min(45%, (var(--room, 999px) - 170px) * 99);
+			max-width: min(58%, (var(--room, 999px) - 170px) * 99);
 			max-height: calc(var(--room, 100%) - 56px);
 		}
 
