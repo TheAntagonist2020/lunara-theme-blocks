@@ -70,7 +70,8 @@ async function sizes(kind) {
         await close();
         const [wide, tall] = at.scenes;
         same([before.scenes.length, at.scenes.length], [0, 2], `${where}: both scenes stand in the text`);
-        yes(at.page <= at.wide + 1, `${where}: the page does not slide to the side`, [at.page, at.wide]);
+        // The opening of an article goes under a scroll bar that takes room (100vw), and the body cuts it there.
+        yes(at.page <= Math.max(at.wide + 1, before.page), `${where}: a scene makes no page wider`, [at.page, at.wide, before.page]);
         same(at.text, before.text, `${where}: the column of the text keeps its place and its width`);
         if (width <= 760) yes(near(wide.frame.left, 0) && near(wide.frame.right, width), `${where}: the scene goes to both edges of the phone`, wide.frame);
         else yes(near(wide.frame.width, Math.min(width - 48, 'review' === kind ? 980 : 1180)) && at.top.every(top => wide.frame.width >= top.width - 1.5) && near(wide.frame.left + wide.frame.right, at.wide, 2), `${where}: the scene is wide, as the still at the top of a review, and it stands in the middle`, [wide.frame, at.top]);
