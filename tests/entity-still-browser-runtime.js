@@ -93,6 +93,8 @@ const contrast = async (page, reader) => {
                 } else {
                     assert(d.wordsRight <= d.still.left + d.still.width / 2, `${label}: the words leave the middle of the still free`, d);
                     assert(d.still.width >= width * .54 && d.still.height >= 300, `${label}: the still is large`, d.still);
+                    assert(height < 900 || d.still.height >= d.still.width * 9 / 16 * .8, `${label}: a still shows most of its height, so a head at its upper edge stays`, d.still);
+                    assert(height < 600 || d.top.height <= height * .75, `${label}: the first screen also shows what follows`, d.top);
                 }
                 for (const { name: part, ratio } of await contrast(page, reader)) assert(ratio >= (/title/.test(part) ? 3 : 4.5), `${label}: ${part} is legible on a white still`, ratio);
             }
