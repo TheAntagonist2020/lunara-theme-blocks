@@ -83,7 +83,9 @@ return array(
 	27758 => array(
 		array( '/elYL6WznmCgrLrIhtlWAgkLwd02.jpg 1429 804', 'It is a woman standing still.', 'Linda stands on a beach and opens her hands.' ),
 		array( '/68dWeIu8GmGFhQjuFAb6nBvUajU.jpg 1429 804', 'The office is gone.', 'Bradley and Linda sit on the ground in front of a hut of leaves.' ),
+		array( '/6XLMjYXumzGeG33DXjJVj9Q4SyM.jpg 2857 1607', 'every time Bradley tries to help on the island and fails catastrophically', 'The face of Bradley, very close. Green leaves shine behind him.' ),
 		array( '/bOKTGQTGt2HCHN2amXnTg8UCVYU.jpg 1429 804', 'You watched what winning required.', 'Linda screams. Her face and her shirt are full of blood.' ),
+		array( '/fWIC2lrrdDJIvPvmzYM5VBZ5YWQ.jpg 1429 804', 'The island strips these two people down to what they actually are', 'Linda and Bradley stand far apart on a beach in the evening light.' ),
 	),
 	// The Strangers: Chapter 3 (2026)
 	27770 => array(
@@ -96,6 +98,7 @@ return array(
 		array( '/pqHdlDdl99WWBoxhIdBRvxfr89K.jpg 3200 1800', 'One ear on the recording she has been sent, one ear on the room around her.', 'Evy holds her hands over her ears. She has tears in her eyes.' ),
 		array( '/2Mo2fN22DnZKOR0V3zZ3Cyd13aN.jpg 2560 1440', 'You see exactly two people on screen:', 'The mother of Evy lies in bed in a dark room.' ),
 		array( '/r3XuqXrSgdYvOwOW9ZwAWuHPGTq.jpg 3200 1800', 'doorways that show you half of what you need:', 'A wheelchair stands in a dark blue room behind an open door.' ),
+		array( '/ixDnyzJ9pelqByCe680i2FUIVim.jpg 2560 1440', 'until the listening stops being about the haunted couple’s tapes and becomes about the sound of her mother sleeping', 'Evy sits with headphones at a laptop. One lamp is on, and the rest of the house is dark.' ),
 	),
 	// The Rip (2026)
 	28019 => array(
@@ -150,6 +153,7 @@ return array(
 		array( '/jTeZiE5IW18Q7MOoJfYiynGaBrV.jpg 3840 2160', 'Then Emma speaks.', 'Emma and Charlie sit at a dinner table with friends and wine.' ),
 		array( '/qZvzyb1VoF4Vf1hmYfkLCJTjwNX.jpg 3840 2160', 'she has earned the right to detonate.', 'Rachel sits at the table in warm light and speaks.' ),
 		array( '/6gQeRuByOwHHo6e8hYeOUDD6Or0.jpg 1849 1040', 'The catastrophe is the comedy.', 'Charlie sits at a table in his wedding suit. His white shirt is full of blood.' ),
+		array( '/3QYnv5ZYwENDTDks4ccOZA7cCa7.jpg 3840 2160', 'trusting you to feel where the laughter is coming from', 'A woman laughs at a table. A couple sits across from her.' ),
 	),
 	// Get Out (2017)
 	29934 => array(
@@ -227,17 +231,20 @@ return array(
 		array( '/8Vko5ERMFuK3n8fYfq4OgcMuri9.jpg 1920 1080', 'two men on the same street, and the street cannot hold them both.', 'Joe stands in the middle of a street. Ted waits far away on the other side.' ),
 		array( '/ySxa0EenHHqt6h792Ot7bnvMqwr.jpg 2560 1440', 'The sleepless night after he understands what Ted Garcia has been to his wife Louise.', 'Joe lies awake. The blue light of a screen shines on his glasses.' ),
 		array( '/tTCBdAq08ONmOh56rBtuK4BFr5r.jpg 1920 1080', 'Whatever gets said first becomes what happened.', 'The words NO PEACE burn on the ground at night.' ),
+		array( '/78tVmj4arnW7rQtKREDNtnqh6nb.jpg 2901 1632', 'A COVID-19 Western is exactly what it says it is.', 'Joe stands in a supermarket with a full cart. He wears a white hat and no mask.' ),
 	),
 	// F1 (2025)
 	30268 => array(
 		array( '/39XBt4C3kWXTrPzXzXQJaMkXmZg.jpg 2078 1169', 'What you see is what a human being sees inside a machine running at the edge of its physics:', 'The view from the seat of a race car at night.' ),
 		array( '/nlgP4HvNJE24DOxPu2vEy3XLDpo.jpg 2840 1598', 'Space compresses at two hundred miles per hour;', 'Two black race cars fly through a curve. Everything around them is a blur.' ),
 		array( '/oibRvsl3yyn9AolqtI9D0QbKYom.jpg 3840 2160', 'Confident, damaged, charming, very good at the thing he came back to do.', 'The eyes of Sonny Hayes behind the glass of his helmet.' ),
+		array( '/54NaCNKJwRO4dUtVgmmKkGpqPRt.jpg 1920 1080', 'real cameras photographing real speed at real locations', 'A race car throws up a cloud of water on a wet track.' ),
 	),
 	// Final Destination: Bloodlines (2025)
 	30269 => array(
 		array( '/7TgqUH6VyX2Wj7wdrzZw504UGNh.jpg 3050 1716', 'Skyview Tower, 1969.', 'Iris runs through a restaurant full of fire.' ),
 		array( '/qOWWbofk0Keb2DsQD5RLMoOVWLI.jpg 3050 1716', 'Two hours of this and you distrust your own furniture.', 'The view out of the tube of a scanner. A young man stands in the dark room.' ),
+		array( '/iGsC3qjbKaW7QuUZjUa2vEwQpwd.jpg 3050 1716', 'explaining Death’s design to unlucky kids', 'A young woman looks at a thin piece of glass between her fingers.' ),
 		array( '/kskU0lXuukhY48hMeCYdJsr0KiE.jpg 3051 1716', 'Each set piece opens with a topic sentence you are desperate to ignore', 'People on a floor of glass, seen from below. A round chandelier shines over them.' ),
 	),
 	// Frankenstein (2025)
@@ -251,6 +258,7 @@ return array(
 		array( '/tEfQuycma9cS5GPvX4aH1QISCwU.jpg 1736 977', 'Five men in a finished basement.', 'Craig wears a blue boxing helmet in a basement. Other men stand behind him.' ),
 		array( '/eEMqRkX0djOkitawwhyiWg7Gh22.jpg 3840 2160', 'He stands one beat closer than the social geometry allows.', 'Craig and Austin sit close together on a sofa and smile.' ),
 		array( '/siX1fAQlR0hbxUxqef9wdcM3Gqe.jpg 1766 993', 'She is not mad at him anymore.', 'Tami works at the kitchen sink. Craig stands behind her in the dark.' ),
+		array( '/jM3BDUtD8nmjamv5RO6Dz9OltcB.jpg 1707 960', 'remains exactly the man Tami has already sized up', 'Craig and Tami stand in a dark tunnel with flashlights. The light is red.' ),
 	),
 	// If I Had Legs I’d Kick You (2025)
 	30272 => array(
@@ -316,6 +324,7 @@ return array(
 	30287 => array(
 		array( '/htg8R62nAwh8PEVFLGPwftH6WSS.jpg 3670 2064', 'Hope is a discipline, not a naivete.', 'A fortress of ice stands in the snow under a bright sun.' ),
 		array( '/pZPSTnc315zTtunHHjhQj3sJP7y.jpg 3566 2006', 'And the chemistry between her and Corenswet is not romantic-movie chemistry.', 'Lois and Superman sit face to face at a window at night. Colored light moves over the city behind them.' ),
+		array( '/iQ6HVnungWQmS6UCocQjvtbiIdB.jpg 3840 2160', 'a velocity you feel as wind actually catching him', 'A small Superman flies out of a cloud of dust that fills a whole street.' ),
 		array( '/pqZdgNmHg38vQhpnR8OPAhbhOb3.jpg 2377 1337', 'Fifteen years of genre exhaustion, and the answer was to let the guy be nice.', 'Krypto the dog looks at Superman in the snow.' ),
 	),
 	// The Secret Agent (2025)
@@ -335,6 +344,7 @@ return array(
 		array( '/wJ20rOZ1VgkCqv1jeOQB2Brny9k.jpg 3200 1800', 'Home is supposed to keep children in.', 'A boy stands at a window at night and holds the curtains open.' ),
 		array( '/8ASH1sGCR6Bwuw9BdNl7X7QzS30.jpg 3200 1800', 'He plays competence.', 'Alex sits alone in an empty classroom.' ),
 		array( '/LQEschgEJpzkQg4VJ0DLLtUOMb.jpg 2858 1608', 'Then there is Gladys.', 'Gladys wears a red wig, large glasses and bright lipstick.' ),
+		array( '/xqNaD34sDaH4JU35ALdYcFrXfMJ.jpg 1422 800', 'He treats the supernatural as one more logistical problem in an already degraded life', 'A young man in a black cap stands at the glass counter of a shop and speaks.' ),
 	),
 	// Lurker (2025)
 	30301 => array(
@@ -345,7 +355,7 @@ return array(
 	// Bring Her Back (2025)
 	30334 => array(
 		array( '/o3NSddeVvFh4iYVjHMZjPbwTEvI.jpg 3068 1724', 'His little sister Piper is half-blind.', 'Piper spreads her arms in the rain. Her hair is wet.' ),
-		array( '/gFgJmrbbb5guawXS4TDCS1h5v9U.jpg 1920 1080', 'The voice stays tender while the wrong thing happens.', 'Laura washes the hand of a boy in a dark bathroom.' ),
+		array( '/gXkSeYTfvCBcSaubV3Q94VQmHwR.jpg 2677 1505', 'The voice stays tender while the wrong thing happens.', 'Andy looks down. Laura, in sunglasses, leans close and speaks to him.' ),
 		array( '/vAYM9mbavr9qLKHQY5bllUhOFuA.jpg 3840 2160', 'It whispers, and the whisper keeps going after the lights come up.', 'The face of Laura in purple light.' ),
 	),
 	// Conclave (2024)
@@ -393,6 +403,7 @@ return array(
 	32747 => array(
 		array( '/9CNALgmKy4dz2P1jO36uVKDBDGB.jpg 1390 782', 'The horror is duration.', 'Two men hang on crosses in the surf.' ),
 		array( '/4Ec6Q8sbOfz0IY3ytiEOS7He0Se.jpg 1762 991', 'Nothing else in Scorsese’s filmography looks or moves like this.', 'A man walks alone over green hills in the fog.' ),
+		array( '/8gWNEw4sQxXpLtdsGvUDqjuqfds.jpg 1404 790', 'the moment when the image on the bronze does the one thing the heavens never have', 'The face of Christ appears in still water.' ),
 		array( '/7fC7aSZZ5n06xHgWcKWmO0uhn0T.jpg 1280 720', 'Kichijiro just keeps returning to the mud, asking.', 'A man kneels on the ground. A priest bends over him.' ),
 	),
 	// Unforgiven (1992)
@@ -403,12 +414,14 @@ return array(
 	),
 	// Bugonia (2025)
 	32856 => array(
+		array( '/eydYN5a2VQNR0C0gHHCACmH2kLM.jpg 3840 2160', 'You were told.', 'An old newspaper hangs on a door. It says WE ARE NOT ALONE!' ),
 		array( '/3HAXRFGF2a2qaqvSbnCZ8Btwe7z.jpg 1920 1080', 'Teddy was right.', 'Teddy rides a bicycle in a red jacket.' ),
 		array( '/4bf8B3lFQv9EyYt8eCfxsLlX1LC.jpg 1280 720', 'And the framework stood on a true thing.', 'Teddy looks through the net of a beekeeper hood.' ),
 		array( '/yNIJNXcMvDV7lTDjolHq0hsFKV3.jpg 1280 720', 'The basement was the altar.', 'Michelle lies on a mattress in the dark. The light falls on her bare feet.' ),
 	),
 	// Eddington (2025)
 	32857 => array(
+		array( '/tk250OICryFPN8n9Blb0EZvrdwb.jpg 1920 1080', 'the first American film to understand 2020 as the year this country lost a shared reality', 'A phone films a hand that fires a gun at night.' ),
 		array( '/onITHCzHZWnVOPHzBtxeBQP8nW9.jpg 1280 720', 'Start with the mask, because the mask is the whole movie.', 'Joe stands in a shop without a mask. Two people with masks look at him.' ),
 		array( '/o34J2BJerVeVcOVPzcWmflAGAtW.jpg 1920 1080', 'Joe frames Antifa, and the town accepts it.', 'A man with a gun walks through a burning field at night.' ),
 		array( '/Aj6ApKPP8SwdGAgD9gHTrWXZ2Fx.jpg 1920 1080', 'Aster gives the last word, the longest word, to the corporation, not the man.', 'The lights of a small town in the desert after sunset.' ),
@@ -416,6 +429,7 @@ return array(
 	// The Brutalist (2025)
 	32886 => array(
 		array( '/sU3RFSrwPjFtObE9XGDyV8fZMCk.jpg 3840 2160', 'surrender first, reckoning after.', 'The Statue of Liberty hangs upside down in a blue sky.' ),
+		array( '/1vL3qR3O96HwUItUpOWutYEuCk8.jpg 3840 2160', 'The one aimed at the design cannot be borne', 'A hand draws a shape with a pencil on a large sheet of paper.' ),
 		array( '/wRS9B6Ew6ryBVxFhE8DqbZJ5OjK.jpg 3840 2160', 'Meet this film on a laptop and you have met a photograph of a cathedral.', 'Three small figures walk between high walls of white marble.' ),
 		array( '/lC5cuFszwg0DZIfxk86aXroO8Lc.jpg 3600 2025', 'The monument stands.', 'A building grows on top of a green hill. Two cranes stand beside it.' ),
 	),
@@ -532,6 +546,7 @@ return array(
 	// Together (2025)
 	33171 => array(
 		array( '/rkViaL2ZEOWhKRtnw5njyzyPook.jpg 1778 1000', 'they begin, physically, to fuse.', 'Two people lie on a dark floor and hold on to each other.' ),
+		array( '/jlzYYWePSSMXUaz3AgZYOv2twH0.jpg 1333 750', 'the way love at its most total can start to feel like being devoured by the person devouring you back', 'Two eyes, so close that they touch.' ),
 		array( '/iIjbPwmW8lYuqZKYaEfCqYXT7bN.jpg 2080 1170', 'And that we look at that fact, all of us, and stay anyway.', 'Two people sit close together in a cave below a beam of light.' ),
 	),
 	// The Fantastic Four: First Steps (2025)
@@ -550,6 +565,7 @@ return array(
 		array( '/2sn8AT83Vt2pvpJR2MxjHrcCDH8.jpg 3672 2066', 'It is funny and bright and carefully made.', 'Jessie leans toward a green tablet with the face of a frog. Bullseye watches them.' ),
 		array( '/yT0obGZEEETHsk9s3egM3puypYw.jpg 3811 2144', 'Mostly he needs someone to remember that he used to matter.', 'An old yellow toy with a big smile leans on the floor.' ),
 		array( '/7Mve4FHiegf7niOSTnQoL9P5ARw.jpg 3840 2160', 'The toys sit nearby and watch the child they love vanish into the light.', 'Bonnie looks at a green tablet on the porch. Buzz and Woody watch from the side.' ),
+		array( '/3Ppo9OKmi9xPSlS0L2fl8R0pFLY.jpg 3822 2150', 'which toy we would trust to look after us if we were kids again', 'Woody and the other toys stand together on the floor of a dark room.' ),
 	),
 	// The Death of Robin Hood (2026)
 	33241 => array(
@@ -775,6 +791,7 @@ return array(
 		array( '/c0XN7ujaRJzhGOiRvXT9l2XuPPj.jpg 1920 1080', 'Richie won the national tennis championship three years running.', 'Richie reads a book. He wears a headband and dark glasses.' ),
 		array( '/hNmTvFmrsk3zU44UmB2jpOtbXik.jpg 1422 800', 'The style is not wallpaper over the grief.', 'Richie looks into a mirror in blue light. White foam covers half of his face.' ),
 		array( '/jq7PKqBDeGHVrYWStb6dyF7R759.jpg 1424 800', '“I always wanted to be a Tenenbaum.”', 'Eli sits on a sofa below a large painting.' ),
+		array( '/4vgbYu3d4EAjJyRFJVjy790PEpu.jpg 1422 800', 'She is the movie’s deepest wound and its thinnest file', 'Margot holds a pink phone and a cigarette. Zebras jump across the red wall behind her.' ),
 	),
 	// Miami Vice (2006)
 	100050 => array(
@@ -910,6 +927,7 @@ return array(
 		array( '/pIfAp8gKBE5HJoEiiXHukMhfYAw.jpg 1280 720', 'She has his number before the eggs hit the pan.', 'Two hands hold the ticket of a breakfast order. On it stands the name Alma.' ),
 		array( '/4SaibMAGSEh5R7vYeUvbGgSDdzr.jpg 1920 1080', 'A career of volcanic men closes on the quietest tyrant he ever built', 'Reynolds Woodcock looks up beside a candle.' ),
 		array( '/qSQPg09nzMI79HinDrBX81pVL1h.jpg 1842 1036', 'the war and the tenderness are the same climate', 'Reynolds and Alma look at each other across a dinner table. A red lamp hangs above it.' ),
+		array( '/hQEG1OhQWohP0Rle0CeaZ8YJ1sq.jpg 3698 2080', 'Every wedding already contains this film’s whole plot.', 'A white wedding dress stands beside a sofa. A man bends over somebody who sleeps there.' ),
 	),
 	// Lost in Translation (2003)
 	100074 => array(
@@ -991,6 +1009,7 @@ return array(
 	// Spider-Man 3 (2007)
 	100087 => array(
 		array( '/uKNT3nHp0qCw9RbNpKj5OeXkeHS.jpg 1280 720', 'a pile of sand trying to become a man.', 'A man of sand looks at his own hand.' ),
+		array( '/oxI6KkZi7dp0GVbXhufPnmooIC0.jpg 1426 802', 'A franchise founded on the sentence Peter caused this simply uncauses it', 'A tear runs down the face of Peter.' ),
 		array( '/fRf9tRud5mFbi3trkDPEVHipdYS.jpg 3661 2057', 'Topher Grace works hard at a Venom the director’s disinterest has already starved;', 'Venom opens a mouth full of long teeth.' ),
 	),
 	// Army of Darkness (1992)
@@ -1206,6 +1225,7 @@ return array(
 	// Men (2022)
 	100126 => array(
 		array( '/7wYSKhpSOJVzXcJ1SsHzdihPeG1.jpg 2000 1125', 'Every one of them has the same face.', 'Two eyes look through a narrow opening in a dark door.' ),
+		array( '/diuuCRPMaHGDNv2C5CbzIHwvl8B.jpg 1920 1080', 'Inside the house the light curdles from warm gold to a sickly chlorophyll', 'A woman screams in dark golden light.' ),
 		array( '/kYQEzN5ABntXlEiSl4U2zMLLPlX.jpg 3840 2160', 'Harper has outlasted them.', 'Harper holds a knife at arm’s length in a kitchen. The wall behind her is red.' ),
 	),
 	// The Order (2024)
@@ -1418,11 +1438,13 @@ return array(
 	// The Odyssey (2026)
 	100455 => array(
 		array( '/jxNQS1uw9Wd7k237zv5AerO0iz8.jpg 3840 2160', 'Storms, gods, monsters, sex, pride, guilt, or the oldest excuse in the book:', 'A ship with a red sail on a dark blue sea.' ),
+		array( '/uSQiyCUEiquQDKuGSq5juFcNIzZ.jpg 1336 752', 'They survive because cultures keep stealing them back from museums.', 'A soldier in a helmet stands beside the statue of a woman. Sparks fly through the night.' ),
 		array( '/j5x3ldFBiLRB41Rxfzb9vSxeX16.jpg 2837 1596', 'Penelope’s rage is not ornamental suffering.', 'Penelope stands in a hall in a dark green dress. A person in red stands behind her.' ),
 		array( '/ketTouMnGUrhTAPKWluBFBV6EIR.jpg 3840 2160', 'Troy’s fall is ugly enough to poison the victory without tipping into misery tourism.', 'Soldiers fight in front of a burning wall. Their shadows are black.' ),
 	),
 	// A.I. Artificial Intelligence (2001)
 	100692 => array(
+		array( '/3gLEknfJfpYLUT9BaeWBpArK6dD.jpg 3840 2160', 'He holds his eyes a beat too long where a child’s eyes would have moved.', 'David sits in blue light. His teddy bear sits beside him.' ),
 		array( '/oQvdAZ6MqgqQq0giJOtabT4QmvT.jpg 2048 1152', 'The rest of the movie is the wound healing in the wrong direction.', 'A dark figure with bright wings leans down to a small boy.' ),
 		array( '/dCjJLe2OaC4iNdG8AFnDmLW8VAg.jpg 1920 1080', 'From there the film widens into an atlas of cruelty.', 'Pink and purple neon signs shine over a city at night.' ),
 		array( '/cpZ8n5xrH4Rye1jnOmohwSlZtTJ.jpg 1280 720', 'Watch a child finally receive what he was built to seek.', 'A slim silver figure lays its hand on the head of David.' ),
@@ -1451,6 +1473,7 @@ return array(
 	// Spider-Man: Brand New Day (2026)
 	102630 => array(
 		array( '/x7lgzV34fnS2y11DCwT84e4GcjT.jpg 1522 856', 'Nobody knows Peter Parker.', 'Spider-Man hangs in the air, high over the streets of New York.' ),
+		array( '/6jo63G8kIMNNWzunMTjg0TS92mD.jpg 1795 1010', 'Bruce Banner talks about his other self the way a man talks about a disease', 'The angry face of the Hulk fills the picture.' ),
 		array( '/tdqfRXQlAXZXiWLo2bQXfirkRrz.jpg 3562 2003', 'Peter’s loneliness was the pitch;', 'Peter sits alone in an empty subway car.' ),
 		array( '/di52ST2PwEi7tHpwGJvDojYho6c.jpg 3588 2020', 'It is that apartment, the moving eyes on the mask, a kid explaining himself to nobody.', 'The mask of Spider-Man in golden light. The left eye is narrow.' ),
 	),
@@ -1502,6 +1525,7 @@ return array(
 	103966 => array(
 		array( '/cYxQ5Q9IyHf6gZoXCrzOFOErMNw.jpg 1408 792', 'Godzilla, regrown and bigger than before, surfaces offshore at the worst possible moment.', 'Godzilla stands face to face with the Statue of Liberty.' ),
 		array( '/3F93Y4R7vyaQdxSlyb6u06GMg5n.jpg 2560 1440', 'The sequel puts a plane in front of him and waits to see what he does with it.', 'A pilot in the open cockpit of a fighter plane, seen from above.' ),
+		array( '/wBW8FIG3NSZn4ChRfa8NKX9WU73.jpg 3840 2160', 'Ghidorah’s long necks let a head drop all the way to the street', 'Ghidorah spreads its wings under a gray sky. Its 3 heads look in different directions.' ),
 		array( '/3oFAurO6i0EhMM8IvivPwRqj5dA.jpg 1280 720', 'It has people under it, and you know their names.', 'A woman with a white patch on one eye looks out of a window.' ),
 	),
 	// Godzilla Minus One (2023)
@@ -1544,6 +1568,8 @@ return array(
 	104265 => array(
 		array( '/1NrZdvzoTMD6k2xQ7U0yts7Xtex.jpg 3840 2160', 'A father shoves through a police line at the edge of a city park.', 'Sean looks down between the leaves of the park. A man stands behind him.' ),
 		array( '/k3bImZSRrBUgA5Sln4TGJliwJPh.jpg 3840 2160', 'He is gone four days before he gets away.', 'A boy looks out of the back window of a car.' ),
+		array( '/mls9x1B7VTLvg1EB0hP5NLU3Npj.jpg 3840 2160', 'plays fear as something that reaches the eyes first', 'A woman holds a man in a dark kitchen. He hides his face.' ),
+		array( '/yT3wOZZCcHkBbeyOL4cnGNgr3zW.jpg 3840 2160', 'faces come up out of the dark and sink back into it', 'The face of a man comes half out of the dark.' ),
 		array( '/fri3fc2xzrA935ErKBsyv8trnG7.jpg 1280 720', 'Jimmy is not punished.', 'Jimmy sits alone on a porch in the last light.' ),
 	),
 	// Million Dollar Baby (2004)
