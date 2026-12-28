@@ -186,6 +186,8 @@ $GLOBALS['entity_meta'] += array(
 	21 => array( '_lunara_entity_id' => 'tt0000021', 'backdrop_image' => 105, 'tmdb_backdrop_url' => $at_tmdb ),
 	22 => array( '_lunara_entity_id' => 'tt0000022', 'backdrop_image' => 105, 'tmdb_backdrop_url' => $at_tmdb ),
 	23 => array( '_lunara_entity_id' => 'tt0000022', 'backdrop_image' => 106 ),
+	24 => array( '_lunara_entity_id' => 'tt0000024', 'backdrop_image' => 105, 'tmdb_backdrop_url' => $at_tmdb ),
+	25 => array( '_lunara_entity_id' => 'tt0000024', 'backdrop_image' => 106 ),
 );
 $GLOBALS['entity_thumbs'] += array( 11 => 101, 13 => 101, 14 => 101, 15 => 103 );
 entity_assert( array() === lunara_entity_still( 13 ) && '' === lunara_entity_still_frame( array() ), 'Without the Oscars Ledger nobody knows a still, and no frame stands there.' );
@@ -199,8 +201,9 @@ if ( ! class_exists( 'AAT_Film_Stills' ) ) { // From here on the ledger knows so
 				'nm0000016' => array( 'film' => 'tt0000001', 'attachment' => 105, 'url' => '', 'width' => 0, 'height' => 0 ),
 			)[ $id ] ?? array();
 		}
-		public static function chosen( $id ) {
-			return in_array( $id, array( 'tt0000011', 'tt0000020' ), true ) ? array( 'film' => $id, 'attachment' => 0, 'url' => 'https://image.tmdb.org/t/p/original/scene.jpg', 'width' => 3840, 'height' => 2160 ) : array();
+		public static function chosen( $id, $photo = false ) {
+			$path = in_array( $id, array( 'tt0000011', 'tt0000020' ), true ) ? 'scene' : ( $photo && 'tt0000024' === $id ? 'on-the-set' : '' ); // Of film 24 TMDB has only photos of the set.
+			return $path ? array( 'film' => $id, 'attachment' => 0, 'url' => 'https://image.tmdb.org/t/p/original/' . $path . '.jpg', 'width' => 3840, 'height' => 2160 ) : array();
 		}
 		public static function none( $id ) { return 'tt0000022' === $id; } // TMDB has only the art of its poster.
 	}
@@ -211,6 +214,8 @@ entity_assert( widths( $chosen ) === array( 640, 960, 1280, 1600, 1920 ) && attr
 entity_assert( attr( $chosen, 'loading' ) === 'eager' && attr( $chosen, 'fetchpriority' ) === 'high' && attr( $chosen, 'alt' ) === '', 'It loads first, and the words beside it say what it is.' );
 entity_assert( false !== strpos( attr( lunara_entity_still_frame( lunara_entity_still( 20 ) ), 'src' ), 'original/scene.jpg' ), 'The scene that was chosen by eye takes the place of a picture that a program brought.' );
 entity_assert( false !== strpos( attr( lunara_entity_still_frame( lunara_entity_still( 21 ) ), 'src' ), 'tt0000005-backdrop.jpg' ), 'Without a chosen scene the picture of the program stays.' );
+entity_assert( false !== strpos( attr( lunara_entity_still_frame( lunara_entity_still( 24 ) ), 'src' ), 'original/on-the-set.jpg' ) && array() === lunara_film_scene( 'tt0000024' ), 'So does a photo of the set that was chosen by eye, but only on the page of that film: it is no scene.' );
+entity_assert( false !== strpos( attr( lunara_entity_still_frame( lunara_entity_still( 25 ) ), 'src' ), 'chosen.jpg' ), 'What an editor uploaded comes before it.' );
 entity_assert( array() === lunara_entity_still( 22 ) && false !== strpos( attr( lunara_entity_still_frame( lunara_entity_still( 23 ) ), 'src' ), 'chosen.jpg' ), 'A film of which nobody knows a good still shows none, unless an editor uploads one.' );
 entity_assert( false !== strpos( attr( lunara_entity_still_frame( lunara_entity_still( 12 ) ), 'src' ), 'i0.wp.com/image.tmdb.org/t/p/original/abc123.jpg' ), 'The address of an older import comes next, from its original through the CDN.' );
 $library = lunara_entity_still_frame( lunara_entity_still( 13 ) );
