@@ -67,6 +67,9 @@ same( array( $lines[1][1], $lines[1][0], $lines[1][2] ), array_map( 'esc_html', 
 preg_match_all( '~ alt="([^"]+)"~', $html, $alts );
 same( array( $alts[1][1], $alts[1][0], $alts[1][2] ), array_map( 'esc_attr', array_column( $rows, 2 ) ), 'Each picture says what it shows' );
 
+$opens = '<figure><img src="https://image.tmdb.org/t/p/w1280' . $second . '"></figure>';
+same( places( lunara_place_review_scenes( $text, $id, $opens ) ), array( $first => 5, $third => 8 ), 'The picture that the page opens with does not come a second time' );
+
 foreach ( array( 7 => 4, 14 => 5 ) as $before => $place ) { // One third and two thirds of the way through the paragraph.
 	$html = lunara_place_review_scenes( text_of( 8, array( 4 => str_repeat( 'The words go on and on. ', $before ) . $written( $rows[0][1] ) . str_repeat( ' The words go on and on.', 21 - $before ) ) ), $id );
 	same( places( $html )[ $first ], $place, "The scene stands at the nearer end of its paragraph ($before)" );

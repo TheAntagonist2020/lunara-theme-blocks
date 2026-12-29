@@ -4,7 +4,7 @@ Theme URI: https://lunarafilm.com
 Author: Lunara Film
 Author URI: https://lunarafilm.com
 Description: Standalone Lunara Film Living Pulse theme — zero parent-theme dependency, live Customizer, Tiempos & Inter editorial system.
-Version: 5.20.6
+Version: 5.20.7
 Requires at least: 6.2
 Tested up to: 6.4
 Requires PHP: 7.4
@@ -13481,7 +13481,8 @@ body.home main.lunara-front-page > .lunara-home-section,
 }
 /* 5.17.1: the still stands in the light, on the right of the words, and reaches the edges of the
    screen. Only its left edge and its lower edge go dark. The words start where each section below
-   starts. A film without a still has no box for one. */
+   starts. A film without a still has no box for one.
+   5.20.7: on a wide screen the top grows with the screen, or the still is a strip that loses heads. */
 .lunara-entity-page:is(.has-still, .has-light) {
     max-width: none;
     padding-inline: 0;
@@ -13495,7 +13496,7 @@ body.home main.lunara-front-page > .lunara-home-section,
     margin-top: 0;
 }
 .has-still .lunara-entity-hero-inner {
-    min-height: clamp(300px, 34vw, 480px);
+    min-height: clamp(300px, 34vw, max(480px, 62vh));
     padding-block: clamp(28px, 4.4vw, 56px);
 }
 .has-still .lunara-entity-hero-copy {
@@ -13515,6 +13516,7 @@ body.home main.lunara-front-page > .lunara-home-section,
     height: 100%;
     object-fit: cover;
     object-position: calc(var(--x, .5) * 100%) calc(var(--y, .3) * 100%);
+    scale: 1.012; /* 5.20.7: some stills carry a thin line at their edge. */
 }
 .lunara-entity-still::after {
     content: "";

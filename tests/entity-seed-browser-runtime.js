@@ -16,6 +16,7 @@ const properties = {
     '.lunara-entity-award-state': ['marginLeft','padding'],
     '.has-still': ['maxWidth','paddingLeft'],
     '.has-still .lunara-entity-still': ['position','left','top','right','height','overflow'],
+    '.has-still .lunara-entity-still img': ['width','height','objectFit','scale'],
     '.has-still .lunara-entity-hero-inner': ['flexDirection','alignItems','gap','minHeight','maxWidth','paddingTop','paddingLeft'],
     '.has-still .lunara-entity-hero-poster': ['width','height','marginTop'],
     '.has-still .lunara-entity-hero-copy': ['maxWidth'],
