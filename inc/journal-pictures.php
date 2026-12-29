@@ -8,6 +8,9 @@
  * articles keep an official photo, because TMDB has no frame of their film yet: 29559, 30400, 31488, 31620, 31631, 31768,
  * 31769, 31815, 31820 and 32211.
  *
+ * Since 5.20.7 it is also the most striking frame that TMDB has: movement, scale, light, a strong color or a strange
+ * composition goes before a plain face. A picture that shows the person or the moment of the headline stays.
+ *
  * Article => the path of the picture at TMDB or the address of one in the media library, its width and height, what it
  * shows (the text for a screen reader), its kind, and the point that stands in the middle of the frame, from 0 to 1. A
  * subject stands best to the right of that point, because the words of the article lie on the left of a wide screen.
@@ -30,19 +33,19 @@ return array(
 	104218 => array( '/klLDpdGCylrM9TZCP5QYhlFBBG3.jpg', 1696, 954, 'Juror #2', 'film', array( .5, .3 ) ), // The Last Thing Clint Eastwood Showed Us Was a Door
 	104219 => array( '/5q77OZuCwwAefSLY1dAY11IbwjT.jpg', 1936, 1089, 'A Fistful of Dollars', 'film', array( .51, .45 ) ), // Clint Eastwood Went to Italy and Took Notes
 	104216 => array( '/iX6RRLDwbvwHouUfJL6YqK6QEQQ.jpg', 1920, 1080, 'The Outlaw Josey Wales', 'film', array( .48, .3 ) ), // Clint Eastwood Spent Fifty Years Prosecuting Clint Eastwood
-	103543 => array( '/8tGnx8xJbEsDpQFcmvBrFUBI8wA.jpg', 1920, 1080, 'Chinatown', 'film', array( .42, .43 ) ), // Casablanca and Chinatown Now Share a Landlord
+	103543 => array( '/aiWVZCrH0EuLYXL67jQ7KNOyk4W.jpg', 1920, 1080, 'Chinatown', 'film', array( .42, .3 ) ), // Casablanca and Chinatown Now Share a Landlord
 	103433 => array( '/8A20APAI0ePz0L1uEdY450DCGqT.jpg', 3840, 2160, 'Nosferatu', 'film', array( .78, .35 ) ), // Of Course Robert Eggers Isn’t Modernizing Shakespeare
 	101951 => array( '/zaPzgyxua4ieJUKYR1WSX6f5VMQ.jpg', 3840, 2160, 'The Matrix', 'film', array( .52, .6 ) ), // Warner Bros. Wants The Matrix. Lilly Wachowski Holds the Plug.
 	101571 => array( '/9MW5DR7ttNgGz4EDbvQmMmFajzj.jpg', 3724, 2092, 'Avengers: Doomsday', 'film', array( .38, .36 ) ), // The New Doomsday Trailer Still Won’t Show the Face. That’s the Whole Play.
 	100189 => array( '/nQL3ixhaEtk4D94A521ZLEvffRq.jpg', 2247, 1264, 'Manhunter', 'film', array( .58, .47 ) ), // The Manhunter Final Cut Problem Is Really a Director’s Cut Problem
 	99912 => array( '/ytrG3jjZBXMhHK9oowezQzGRZT7.jpg', 2812, 1579, 'Resident Evil', 'film', array( .42, .45 ) ), // Cregger’s Resident Evil Comes In Lean — and That’s the Most Encouraging Thing About It
 	33372 => array( 'https://lunarafilm.com/wp-content/uploads/2026/06/MCDSUPE_WB074.jpg', 1920, 1081, 'Supergirl', 'film', array( .49, .36 ) ), // The Supergirl Reactions Are Doing a Very Specific Dance
-	32663 => array( '/qqWnwMsolugTuaNLtH9cvahset3.jpg', 1280, 720, 'Challengers', 'film', array( .54, .45 ) ), // Justin Kuritzkes Writing Spider-Man Is the Most Interesting Blockbuster Hire in Years
+	32663 => array( '/cQ1JvFBIYkIA7V55iESmGcj1Ymq.jpg', 1842, 1036, 'Challengers', 'film', array( .5, .45 ) ), // Justin Kuritzkes Writing Spider-Man Is the Most Interesting Blockbuster Hire in Years
 	32654 => array( '/c93O61cev7RJwncPdIu4mPI50QF.jpg', 1920, 1080, 'Hugo', 'film', array( .47, .45 ) ), // Martin Scorsese Advising an AI Company Is Exactly the Fight You Think It Is
-	32617 => array( '/sQhAUwRzasCLbbfUF2JHgWGdHcP.jpg', 1474, 829, 'Top Hat', 'film', array( .66, .3 ) ), // The Fred Astaire Biopic Nobody Asked For — Except Maybe Tom Holland
-	32612 => array( '/4e2qwBA2p8zIcHKtkEUZcaXlqRL.jpg', 1920, 1080, 'Teenage Sex and Death at Camp Miasma', 'film', array( .48, .34 ) ), // Jane Schoenbrun Gets the MUBI Fest Spotlight, and Chicago Gets Lucky
+	32617 => array( '/x0GzImMVPNACnMxut9DAThH6xo4.jpg', 1440, 810, 'Top Hat', 'film', array( .46, .35 ) ), // The Fred Astaire Biopic Nobody Asked For — Except Maybe Tom Holland
+	32612 => array( '/6zZzdio53HX3AJbJIt8PkS52sbX.jpg', 2360, 1328, 'Teenage Sex and Death at Camp Miasma', 'film', array( .5, .45 ) ), // Jane Schoenbrun Gets the MUBI Fest Spotlight, and Chicago Gets Lucky
 	32611 => array( 'https://lunarafilm.com/wp-content/uploads/2026/07/first-trailer-adam-wingards-onslaught.jpg', 1800, 1200, 'Onslaught', 'film', array( .5, .36 ) ), // Adam Wingard’s A24 Detour Feels Like the Correction His Career Needed
-	32315 => array( '/fiKYKlCnS3FaXaWrQR0HvIs6u1a.jpg', 1920, 1080, 'The Mandalorian and Grogu', 'film', array( .45, .4 ) ), // The Mandalorian Number Tells the Real Disney Story
+	32315 => array( '/9nWfZw5tT9HnhuZpoydkJiP2MkG.jpg', 1280, 720, 'The Mandalorian and Grogu', 'film', array( .5, .35 ) ), // The Mandalorian Number Tells the Real Disney Story
 	32314 => array( '/ceRlNhwGDb15vIjRVtthbWnTy2h.jpg', 2703, 1520, 'Mother Mary', 'film', array( .57, .25 ) ), // Anne Hathaway Saying “This Is Really Bad” Is the Most Interesting Thing About Mother Mary
 	32313 => array( '/xwfRSdkDe4R1dxGFVnV5F0dco9B.jpg', 1849, 1040, 'A Different Man', 'film', array( .56, .42 ) ), // Sebastian Stan Is Having the Best Week in Cannes
 	32303 => array( '/wHbZr627WHFPMpfskRwX6NBgjxv.jpg', 2900, 1631, 'Shrek 5', 'film', array( .37, .4 ) ), // Lunara Film Journal — May 24, 2026
@@ -51,7 +54,7 @@ return array(
 	32298 => array( '/vlbTPrt664RAIeMYtgnqCYQPfgR.jpg', 3840, 2160, 'Dream Scenario', 'film', array( .37, .4 ) ), // Nicolas Cage and the Directors Who Never Call Back
 	32293 => array( '/oZp8CLwvRXgBAYGhn8P0pKOD4Ho.jpg', 3840, 2160, 'Force Majeure', 'film', array( .55, .5 ) ), // Östlund Is Still Shooting and That Should Worry Everyone
 	32292 => array( '/mV2qJGp6hb9ujqquJ8xVwcwKLTu.jpg', 1920, 1080, 'Fjord', 'film', array( .48, .31 ) ), // Mungiu Gets His Second Palme, and Neon’s Streak Stops Being a Fluke
-	32289 => array( '/1q9E5cLYympRxpxASwpBl2S6ec3.jpg', 1920, 1080, 'The Unknown', 'film', array( .55, .4 ) ), // Arthur Harari Finally Gets His Cannes Competition Slot, and It’s a Body-Swap Movie
+	32289 => array( '/t8yyiodZ2z1bVyK9kCv6DFiHVX.jpg', 1920, 1080, 'The Unknown', 'film', array( .5, .5 ) ), // Arthur Harari Finally Gets His Cannes Competition Slot, and It’s a Body-Swap Movie
 	32288 => array( '/92uzbmS3aiWDUQ9sYEG9UEhzDYX.jpg', 1424, 801, 'Roma Elastica', 'film', array( .24, .15 ) ), // Bertrand Mandico Got Marion Cotillard and Noémie Merlant Into the Same Frame
 	32287 => array( '/tW0ZxAcvLNZiSvHnBS2lpNOGB2S.jpg', 3840, 2160, 'Coward', 'film', array( .49, .37 ) ), // MUBI Keeps Building Its Dhont Bet
 	32282 => array( '/diOZbaDnB2CIilwd0527AB1qMvW.jpg', 3200, 1800, 'Obsession', 'film', array( .5, .45 ) ), // Obsession Is About to Join a Club With Three Members
@@ -69,11 +72,11 @@ return array(
 	32257 => array( '/o57I2Z3OSYDGElMmyAxR3dH75eE.jpg', 2623, 1475, 'Day Drinker', 'film', array( .4, .45 ) ), // Johnny Depp Gets a Release Date and a Very Quiet Vote of Confidence
 	32256 => array( '/fyjO8T7JazdQHD3x3vmfzreH4rc.jpg', 1920, 1080, 'Sheep in the Box', 'film', array( .56, .35 ) ), // Koreeda in Competition with a Robot-Son Drama Feels Exactly Right
 	32255 => array( '/kkkQO7IgAjWKN7rypct24tv324d.jpg', 1451, 816, 'The Bourne Identity', 'film', array( .43, .37 ) ), // Doug Liman’s Bitcoin Sounds Like a Dare He’s Making to Himself
-	32254 => array( '/ssy2OnICOLx6Yyiiy78OYoxcyvf.jpg', 3840, 2160, 'I Love Boosters', 'film', array( .77, .45 ) ), // Boots Riley Shouldn’t Have to Beg for Screens
-	32253 => array( '/vpemTGRYkgcyiFkTAeqbj6h0U4z.jpg', 2560, 1440, 'Sacrifice', 'film', array( .48, .3 ) ), // Netflix Bought Sacrifice Because Nobody Else Would
+	32254 => array( '/b57CoaxK23aw4mIYOTyBfdNxiNr.jpg', 3840, 2160, 'I Love Boosters', 'film', array( .5, .3 ) ), // Boots Riley Shouldn’t Have to Beg for Screens
+	32253 => array( '/tqEUHCfpbPaLa2KOUKHrJFDXgo4.jpg', 3053, 1716, 'Sacrifice', 'film', array( .5, .5 ) ), // Netflix Bought Sacrifice Because Nobody Else Would
 	32246 => array( '/3uHHttfzm7Re2GoEFL8XGpntgxM.jpg', 1296, 730, 'Rehearsals for a Revolution', 'film', array( .74, .33 ) ), // Pegah Ahangarani’s Iran Doc Wins the L’Oeil d’Or and Earns It
-	32245 => array( '/i7ov4AlyIY0xkDEjRcZzhb2QgQS.jpg', 3840, 2160, 'The Black Ball', 'film', array( .55, .32 ) ), // La Bola Negra Gets the Full Cannes Coronation Treatment
-	32244 => array( '/v8utOWWwNrRJqhvEdvGCRoNCRoB.jpg', 1920, 1080, 'The Mandalorian and Grogu', 'film', array( .58, .36 ) ), // The Mandalorian Is Already Limping Before the Weekend Even Starts
+	32245 => array( '/kejeOqF8HC8GoGaJk6FZsjJi5iv.jpg', 3840, 2160, 'The Black Ball', 'film', array( .52, .42 ) ), // La Bola Negra Gets the Full Cannes Coronation Treatment
+	32244 => array( '/zSe5697hNGKOpWmWA3Fuz0GjZ9u.jpg', 2859, 1608, 'The Mandalorian and Grogu', 'film', array( .52, .5 ) ), // The Mandalorian Is Already Limping Before the Weekend Even Starts
 	32236 => array( '/nxnAFiNGgwKEqgnp8ax6hNpROZu.jpg', 2840, 1598, 'Masters of the Universe', 'film', array( .58, .3 ) ), // Lunara Film Journal — May 22, 2026
 	32233 => array( '/lmWPygcmNSrkYzvTJGIbsTk4Y4k.jpg', 1285, 723, 'Mother Mary', 'film', array( .58, .29 ) ), // Anne Hathaway Almost Walking Off Mother Mary Is the Best Press the Film Could Get
 	32232 => array( '/3Mc5kTtn4fPyjpFV1bXKqAnEqGd.jpg', 3520, 1980, 'Coward', 'film', array( .37, .4 ) ), // Lukas Dhont Gets His Cannes Coronation with Coward
@@ -86,8 +89,8 @@ return array(
 	32220 => array( '/kzYJiweKMuMmFXdEbUzU8noLw5Z.jpg', 1920, 1080, 'La Gradiva', 'film', array( .83, .4 ) ), // La Gradiva Wins Critics’ Week and Exposes Cannes’ Sidebar Problem
 	32219 => array( '/kGCOfQpITTI0rKzrVMRGOFteszf.jpg', 1920, 1080, 'The Odyssey', 'film', array( .25, .45 ) ), // Nolan Gets Three Hours for Homer and Nobody Should Be Surprised
 	32211 => array( '/zpaXBJAepYXWzv6PWLJ4X52dy3m.jpg', 1920, 1080, 'Earth, Wind & Fire', 'film', array( .37, .4 ) ), // Questlove’s Earth, Wind & Fire Doc Has the Obamas and HBO Behind It — But Does It Need Them?
-	32210 => array( '/5P3wQG2GqlTSOmTDdTWzEIqzJjk.jpg', 2701, 1519, 'Vox Lux', 'film', array( .51, .4 ) ), // Brady Corbet’s Next Film Is Already Building Its Cast Like a Dare
-	32209 => array( '/hsixEPHBHqleKlSLt1BmvAoxnQA.jpg', 1280, 720, 'Victorian Psycho', 'film', array( .43, .28 ) ), // Maika Monroe Found Her Lane and Victorian Psycho Floors the Gas
+	32210 => array( '/yCWCrUTDqiott0GyeTpY7Jh1G9F.jpg', 1700, 956, 'Vox Lux', 'film', array( .45, .35 ) ), // Brady Corbet’s Next Film Is Already Building Its Cast Like a Dare
+	32209 => array( '/lO1Xggw8ysIRBzMiSW1aiTkYl7h.jpg', 1280, 720, 'Victorian Psycho', 'film', array( .56, .35 ) ), // Maika Monroe Found Her Lane and Victorian Psycho Floors the Gas
 	32208 => array( '/xN2ageAqLE0TaSCAWkUaARVJIZQ.jpg', 1625, 914, 'Monkey Man', 'film', array( .38, .28 ) ), // Dev Patel’s The Peasant Is A24’s Biggest Bet on a Body
 	32207 => array( '/vfxDfXlu4Oe6CuGYALtURZvBJ7c.jpg', 3840, 2160, 'Resident Evil', 'film', array( .51, .27 ) ), // Zach Cregger Is Betting First-Person Can Work Outside a Console
 	32200 => array( '/qSr0rMXInJHtSjUcoS6tfOnGyF3.jpg', 2526, 1421, 'Cold War', 'film', array( .53, .3 ) ), // Ewa Puszczyńska’s Filmography Is the Argument for the Producer-as-Auteur
@@ -104,19 +107,19 @@ return array(
 	32180 => array( '/eP8q3oLdPzuH6qO3xXpzZQULWO9.jpg', 1422, 800, '13 Hours: The Secret Soldiers of Benghazi', 'film', array( .57, .25 ) ), // Michael Bay and a Real Military Rescue Is Exactly the Film You Think It Is
 	32179 => array( '/nAUpDd7iGfESDomaeAWKeNABw4I.jpg', 2432, 1368, 'Everything Everywhere All at Once', 'other', array( .55, .45 ) ), // The Daniels Want $150 Million and Matt Damon to Do Whatever This Is
 	32178 => array( '/aUlGcPzDdtXYf6f1Ulmq8tbkK3G.jpg', 1846, 1038, 'The Worst Person in the World', 'film', array( .5, .4 ) ), // Renate Reinsve and Mia Hansen-Løve Is the Pairing Nobody Called but Everybody Should Want
-	32177 => array( '/aRO4TuqF8dkRCb5tPlsSlpJbmQD.jpg', 3840, 2160, 'The Further Mis-Adventures of Cliff Booth', 'film', array( .42, .4 ) ), // Fincher Gets the Thanksgiving Slot Because Netflix Finally Learned the Room
+	32177 => array( '/i41m2x88wpACCDh9WpsPd6tDR6B.jpg', 3840, 2160, 'The Further Mis-Adventures of Cliff Booth', 'film', array( .55, .5 ) ), // Fincher Gets the Thanksgiving Slot Because Netflix Finally Learned the Room
 	32169 => array( '/zyZIrwq8X5NvSA0fI2pqvBmtZoS.jpg', 3840, 2160, 'Propeller One-Way Night Coach', 'film', array( .47, .4 ) ), // John Travolta Directing Himself at 72 Is Either a Victory Lap or a Vanity Reel
-	32168 => array( '/woYGBHERSMhIHqmkkRCbCXp81l4.jpg', 1846, 1038, 'The Worst Person in the World', 'film', array( .5, .5 ) ), // Renate Reinsve as Mary Wollstonecraft Feels Like Mia Hansen-Løve’s Sharpest Instinct Yet
+	32168 => array( '/zzTuJFKS5jSoZ2PvzVwFnR0yHsn.jpg', 3840, 2160, 'The Worst Person in the World', 'film', array( .58, .4 ) ), // Renate Reinsve as Mary Wollstonecraft Feels Like Mia Hansen-Løve’s Sharpest Instinct Yet
 	32167 => array( '/9HInonNO0agzykrck37hqFRqNz0.jpg', 1280, 720, 'Annette', 'other', array( .57, .33 ) ), // Leos Carax and Jenna Ortega Is the Strangest Pairing of the Year and I’m Completely In
-	32166 => array( '/eBJVLGlkKQYlEElWfZtLxoeG0ap.jpg', 3051, 1716, 'Digger', 'film', array( .42, .45 ) ), // Sandra Hüller Calling Digger the Best Thing She’s Ever Seen Is Either a Tell or a Trap
+	32166 => array( '/rrII8v7ExyX9KzyHopW6B9mfrOD.jpg', 1920, 1080, 'Digger', 'film', array( .52, .45 ) ), // Sandra Hüller Calling Digger the Best Thing She’s Ever Seen Is Either a Tell or a Trap
 	32165 => array( '/82SKuJFo7PlUnlaTlPAQeza1MqJ.jpg', 3840, 2160, 'Backrooms', 'film', array( .58, .41 ) ), // A24’s Backrooms Is About to Prove Something the Studios Already Fear
 	32158 => array( '/haTl6bnicCkkKQjBj18GDSwaDZr.jpg', 1849, 1040, 'A River Runs Through It', 'film', array( .62, .29 ) ), // A Location Manager Gets a Lifetime Achievement Award and Honestly, Good
-	32157 => array( '/8E1o8wSy5SL59WtIPe55UOrLJZs.jpg', 3840, 2160, 'Little Brother', 'film', array( .33, .43 ) ), // Matt Spicer Resurfaces After Eight Years and the Trailer Isn’t Helping
-	32156 => array( '/9QCfXRBGyQA5G9nBjWw1eute3TB.jpg', 3200, 1800, 'Bitter Christmas', 'film', array( .95, .47 ) ), // Almodóvar at Cannes Is Doing What Almodóvar Does Best
+	32157 => array( '/r28XLnas0SLebR9DqoHdT3MJq9y.jpg', 3840, 2160, 'Little Brother', 'film', array( .5, .4 ) ), // Matt Spicer Resurfaces After Eight Years and the Trailer Isn’t Helping
+	32156 => array( '/n89fBjctFpUyg1ggXvng61pDKhn.jpg', 3200, 1800, 'Bitter Christmas', 'film', array( .5, .3 ) ), // Almodóvar at Cannes Is Doing What Almodóvar Does Best
 	32151 => array( '/VSY6yZpkBOnFpKqNBdzQ1QEztY.jpg', 2658, 1494, 'Possible Love', 'film', array( .4, .35 ) ), // Venice 2026 Speculation Has Started Before Cannes 2026 Has Even Ended
 	32150 => array( '/ynH1Po0eSs0YzzUUrfONZQJrLD0.jpg', 1761, 991, 'The Unknown', 'film', array( .51, .58 ) ), // Arthur Harari Made a Body Swap Film That Apparently Feels Like a Séance
 	32149 => array( '/8ZpIZvmXfWL31tSbBCl0P0Ei9IX.jpg', 3469, 1951, 'Obsession', 'film', array( .49, .25 ) ), // Obsession Didn’t Just Overperform — It Embarrassed the Big Swing
-	32148 => array( '/7bRtarz0OGkfB6usS0BrDSSfABk.jpg', 1512, 850, 'No Other Choice', 'film', array( .5, .45 ) ), // Park Chan-wook Sells His Western and Warner Bros. Gets to Pretend It’s Still in the Auteur Business
+	32148 => array( '/tifJ2lojgdZLOqVd6UZvN8vUTJ8.jpg', 1920, 1080, 'No Other Choice', 'film', array( .56, .5 ) ), // Park Chan-wook Sells His Western and Warner Bros. Gets to Pretend It’s Still in the Auteur Business
 	32143 => array( '/hKclH9FzCjwOo1DV8ORoIUhsZfM.jpg', 1920, 1080, 'The Godfather Part III', 'film', array( .38, .47 ) ), // Andy Garcia Got His Nine Minutes in Cannes, but Diamond Still Has to Get Home
 	32142 => array( '/At7d4IHmqNFJJ7jnhwAXdGOSlgj.jpg', 1920, 1080, 'Rick and Morty', 'film', array( .45, .4 ) ), // Warner Bros. Wants a Rick and Morty Movie, and the Quiet Part Is the Interesting Part
 	32139 => array( '/xkXkllboofdlfhaRvJGSmykrH3q.jpg', 1742, 980, 'Pluribus', 'film', array( .34, .45 ) ), // Rhea Seehorn Keeps Picking Smart, and Running Could Be the Breakout
@@ -135,7 +138,7 @@ return array(
 	32099 => array( '/3WT2NU7qXuvA3umFG2iEAeKfj1u.jpg', 2560, 1440, 'Athena', 'film', array( .37, .4 ) ), // Romain Gavras Gets the Louvre Heist Before the Paint Dries
 	32096 => array( '/jyhelA5T9OkB1vodmmDXYtFZFF8.jpg', 2844, 1600, 'Fjord', 'film', array( .54, .27 ) ), // Cristian Mungiu Might Have Made the Best Film at Cannes by Refusing to Pick a Side
 	32095 => array( '/ioh5YxWxN5cXtWmuG9PitZfgKQw.jpg', 1300, 730, 'Taxi Driver', 'other', array( .6, .51 ) ), // Schrader vs. Travolta’s Palme d’Or Is the Realest Thing at Cannes
-	32094 => array( '/6yJIlMy1WyzTEdbx2t1FStooFAI.jpg', 3840, 2160, 'Her Private Hell', 'film', array( .55, .28 ) ), // Nicolas Winding Refn Returns to Film by Going Deeper Into the Void
+	32094 => array( '/616017kdAzqaSOIv8J0XSkOVOaN.jpg', 3200, 1800, 'Her Private Hell', 'film', array( .5, .3 ) ), // Nicolas Winding Refn Returns to Film by Going Deeper Into the Void
 	32089 => array( '/k0IlEEJ8lF3SfVmD2VzY1pqJF1p.jpg', 3840, 2160, 'Son of Saul', 'film', array( .37, .4 ) ), // Lunara Film Journal — May 18, 2026
 	32084 => array( '/99W1PoOluc0Si7Vkhu5KpO1G94I.jpg', 1280, 720, 'Black Swan', 'film', array( .6, .57 ) ), // Lunara Film Journal — May 18, 2026
 	32080 => array( '/2RxFCDsy6dumZxRrsd2966HKXst.jpg', 3840, 2160, 'Hope', 'film', array( .37, .4 ) ), // Lunara Film Journal — May 18, 2026
@@ -145,12 +148,12 @@ return array(
 	32070 => array( '/inZGMS7lpouwhJEcqtbnXV0hdfD.jpg', 3840, 2160, 'The Brutalist', 'film', array( .59, .34 ) ), // Lunara Film Journal — May 17, 2026
 	32067 => array( '/hsuq45eZmrkWc2WNSM7HqOy1K3h.jpg', 3640, 2048, 'Russian Doll', 'film', array( .66, .21 ) ), // Natasha Lyonne Started a Studio and Named It Like a Grad School Thesis
 	32066 => array( '/cgPBweZVt7mNx5NKpixmNvi3jkS.jpg', 3840, 2160, 'The Beloved', 'film', array( .91, .17 ) ), // Bardem at Cannes, Saying the Quiet Part at Full Volume
-	32065 => array( '/jdq7OCti2W1N4wimTWAXYjRntM0.jpg', 1426, 802, 'Skyfall', 'film', array( .53, .34 ) ), // The James Bond Audition Leak Is the Audition
+	32065 => array( '/dUUTC8NfEZYdpKhZH08AJ2M5elW.jpg', 1920, 1080, 'Skyfall', 'film', array( .42, .5 ) ), // The James Bond Audition Leak Is the Audition
 	32064 => array( '/zaF7svm9rA4vnZNFdQWlE2OE2gD.jpg', 2085, 1173, 'The Fast and the Furious', 'film', array( .6, .33 ) ), // Vin Diesel Wrote a Cannes Op-Ed and It’s Exactly What You Think
 	32058 => array( '/urnjWgyzMA6vz7irUqzfNqgqdMU.jpg', 3840, 2160, 'Trouble Every Day', 'film', array( .38, .45 ) ), // Lunara Film Journal — May 17, 2026
 	32056 => array( '/5h4KorxBTdTs063SLGHzbpuegZG.jpg', 3840, 2160, 'The Beloved', 'film', array( .67, .41 ) ), // Sorogoyen Finally Gets His Cannes Competition Slot, and Bardem Sounds Like the Reason
 	32055 => array( '/1cdswzLAHX4ocsEZC9qeHRiAhYt.jpg', 2811, 1580, 'Paper Tiger', 'film', array( .52, .41 ) ), // James Gray’s Stubbornness Is the Point
-	32050 => array( '/m992n3hkPkncKK2n2UDi5FJabRv.jpg', 3840, 2160, 'Minotaur', 'film', array( .56, .38 ) ), // Zvyagintsev Remaking Chabrol Is the Most Interesting Source-Material Choice at Cannes
+	32050 => array( '/uZtF2h8N7lr5nXxTCiwuJp9HiOQ.jpg', 3840, 2160, 'Minotaur', 'film', array( .5, .42 ) ), // Zvyagintsev Remaking Chabrol Is the Most Interesting Source-Material Choice at Cannes
 	32049 => array( '/77TmEoda7jAnniKfbxCBxQL3gjP.jpg', 3840, 2160, 'Sheep in the Box', 'film', array( .48, .27 ) ), // Kore-eda’s Cannes Entry Got Three Minutes of Applause, and That’s Not the Compliment It Sounds Like
 	32048 => array( '/jC2q4rRXoXsuiwIXq2qhgLk792x.jpg', 2048, 1152, 'There Will Be Blood', 'film', array( .52, .3 ) ), // NYFF Rejected There Will Be Blood, Which Tells You Everything About Festival Logic
 	32047 => array( '/6lpIaQr7HYXQFLB4BZzbLQs41lM.jpg', 1344, 756, 'Manchester by the Sea', 'film', array( .49, .35 ) ), // Kenneth Lonergan Returns, and the Cast Alone Is a Statement
@@ -166,12 +169,12 @@ return array(
 	31880 => array( '/l6bZIyl0ULrHskvru2pov6ZPXj.jpg', 3840, 2160, 'Propeller One-Way Night Coach', 'film', array( .42, .42 ) ), // Travolta’s 61-Minute Cannes Disaster Is the Best Thing That Could Happen to Him
 	31873 => array( '/ag75hOjLTSHyFmKbWByzSZfKW1o.jpg', 1280, 720, 'The Talented Mr. Ripley', 'other', array( .36, .31 ) ), // Jude Law as Putin in The Wizard of the Kremlin Feels Like Stunt Casting Until You Remember Olivier Assayas Directed It
 	31872 => array( '/x3juVjMMuWqEJYe71avkOkjWufm.jpg', 2822, 1587, 'Obsession', 'film', array( .6, .39 ) ), // Obsession Opens to $15M and a 79 Metacritic, Which Means It Is Already Being Underestimated
-	31871 => array( '/18wJcwTwP1HC2g5srirDAICUNUK.jpg', 1920, 1080, 'All of a Sudden', 'film', array( .22, .37 ) ), // Hamaguchi’s All of a Sudden Tests How Much Running Time Trust Can Buy
+	31871 => array( '/xrWkaiEkXKE6OcY9KEuVwOYtaKq.jpg', 1616, 909, 'All of a Sudden', 'film', array( .5, .45 ) ), // Hamaguchi’s All of a Sudden Tests How Much Running Time Trust Can Buy
 	31870 => array( '/MTKRsyB0DXhlbmJ6jQEUgjoIJK.jpg', 1920, 1080, 'Magic', 'other', array( .37, .4 ) ), // Sam Raimi Returns to Malevolent Object Horror With Magic Remake
-	31862 => array( '/7vhrcGbczR5f9FTVDSmyCT1axIv.jpg', 3691, 2076, 'The Comeback King', 'film', array( .67, .26 ) ), // Judd Apatow Assembles the Comedian Murderer’s Row for The Comeback King, Which Means the Script Is Either Great or Nonexistent
+	31862 => array( '/fCFUdpst5Zs72Ppjakhro0Tvc13.jpg', 3691, 2076, 'The Comeback King', 'film', array( .5, .4 ) ), // Judd Apatow Assembles the Comedian Murderer’s Row for The Comeback King, Which Means the Script Is Either Great or Nonexistent
 	31861 => array( '/s7NKgiFNr4QM6mUwuFggMPKx8wj.jpg', 1920, 1080, 'Saturday Night Fever', 'film', array( .5, .35 ) ), // Cannes Gives John Travolta an Honorary Palme d’Or for Showing Up With a Directorial Debut, Because That’s What Cannes Does Now
 	31860 => array( '/9fYN8Ounp8zwh8KueVfFHu6Wmqn.jpg', 3840, 2160, 'Mickey 17', 'film', array( .56, .24 ) ), // Bong Joon-ho Takes Full Blame for Mickey 17, Which Is Either Honesty or Damage Control
-	31859 => array( '/kVB7FfCHkodcUndMIxhOMyr4krR.jpg', 3840, 2160, 'Alita: Battle Angel', 'film', array( .5, .45 ) ), // Cameron and Rodriguez Planning a 17-Day Shoot Because One of Them Forgot What Year It Is
+	31859 => array( '/mWWzQe0yO13iL0bCFFPoaA0tCJv.jpg', 1721, 968, 'Alita: Battle Angel', 'film', array( .55, .35 ) ), // Cameron and Rodriguez Planning a 17-Day Shoot Because One of Them Forgot What Year It Is
 	31858 => array( '/2pV8tVvlUi5Esk585OOz4D3IrP2.jpg', 1425, 801, 'Remain', 'film', array( .47, .46 ) ), // Shyamalan Brings Back James Newton Howard for Remain, Because the Film Already Sounds Like It Needs It
 	31849 => array( '/cD9s5W1xFVIJPaUy3We1NJuMCkC.jpg', 3464, 1948, 'First Blood', 'other', array( .57, .38 ) ), // Lunara Film Journal — May 15, 2026
 	31847 => array( '/dCPIIiK1zofLSsFm6kSRDlweu5e.jpg', 2900, 1631, 'The Fast and the Furious', 'film', array( .72, .26 ) ), // Jordana Brewster Wants Fast Forever to Shoot in Los Angeles, Which Would Be the Point
@@ -179,7 +182,7 @@ return array(
 	31845 => array( '/bh5GLd9HMyYczze4r5XXRwC6N4c.jpg', 2859, 1608, 'The Mandalorian and Grogu', 'film', array( .47, .43 ) ), // Disney Pulls Press Screenings for The Mandalorian and Grogu, Which Is Either Confidence or Fear
 	31844 => array( '/65NV1HjVAfYTD2692pYmMslnVs.jpg', 1849, 1040, '127 Hours', 'film', array( .81, .4 ) ), // James Franco Says He Has a Big Studio Role Coming. The Studio Has Not Said Anything.
 	31829 => array( '/8VMyk8qcOhEwAzAtIjx0WoQmBZg.jpg', 3350, 1885, 'The Lord of the Rings: The Fellowship of the Ring', 'film', array( .76, .18 ) ), // Stephen Colbert Pitched Himself to Write a Lord of the Rings Movie, and Peter Jackson Said Yes
-	31828 => array( '/xzjSrEMDQEAsPvpjS24MZ9XAvJt.jpg', 1920, 1080, 'The Batman', 'other', array( .64, .55 ) ), // Brian Tyree Henry and Sebastian Stan Join The Batman: Part II, and Matt Reeves Keeps Building the Bench
+	31828 => array( '/9JVTQNCN4zUF0IfShUvsOFsmo1Q.jpg', 2560, 1440, 'The Batman', 'other', array( .5, .5 ) ), // Brian Tyree Henry and Sebastian Stan Join The Batman: Part II, and Matt Reeves Keeps Building the Bench
 	31820 => array( '/AiZF9poqlYoVu4T7f7ADzJe4H9W.jpg', 3840, 2160, 'Parallel Tales', 'film', array( .42, .4 ) ), // If Farhadi’s Cannes reception is this split, does that say more about the film or about how festivals decide what deserves protection?
 	31819 => array( '/1aYYijEFNpIzflAGlovna6idTfM.jpg', 2960, 1665, 'Casablanca', 'film', array( .72, .37 ) ), // WBD Staffers Toast the Upfronts While Another Merger Looms Over the Company
 	31818 => array( '/1jnEcATT0fP45Qi7XBGwJsKdNKf.jpg', 3840, 2160, 'Avatar: Fire and Ash', 'film', array( .58, .42 ) ), // James Cameron Warns That Future Avatar Films Must Cost Less, Which Means They Probably Will Not Happen
@@ -192,7 +195,7 @@ return array(
 	31790 => array( '/q1QKOzNR6uf0euCYh42ivxXuKHr.jpg', 2240, 1260, 'Ali', 'other', array( .86, .4 ) ), // Will Smith and David Gordon Green Team for Supermax, Skipping Theaters for Streaming
 	31789 => array( '/5SzONvvmpmvyQhmeHpq2zO7kVmr.jpg', 1423, 800, 'The Lord of the Rings: The Return of the King', 'film', array( .6, .4 ) ), // Peter Jackson Says The Hunt for Gollum Was Inspired by Joker
 	31781 => array( '/1LYWnmr5K3Hs3XEZ323bY0dBZsK.jpg', 2560, 1440, 'Summer of Soul', 'film', array( .4, .35 ) ), // BlackStar Film Festival Rebrands Ahead of 15th Anniversary
-	31780 => array( '/gwDSI06DXMzSefKrtXMFabQge0K.jpg', 3840, 2160, 'The Insider', 'film', array( .42, .35 ) ), // UK Film Industry Launches Independent Complaints Body
+	31780 => array( '/ve7YsCODyQ7uyF0HcaAe4HzDTZ9.jpg', 1424, 801, 'The Insider', 'film', array( .45, .3 ) ), // UK Film Industry Launches Independent Complaints Body
 	31779 => array( '/sGYqpLXCpqM0ryI5GX3MQVhKBiI.jpg', 1920, 1080, 'No Country for Old Men', 'other', array( .5, .45 ) ), // Residente Makes Feature Debut With Star-Packed Porto Rico
 	31778 => array( '/fW7LfgHZFf2ANPix7ti29LEcQ6s.jpg', 2985, 1679, 'I, Robot', 'film', array( .82, .39 ) ), // Will Smith Returns in $70M Amazon Action Package
 	31777 => array( '/jXm6DgGYlfASuc0b2SvwR25ZiXR.jpg', 1920, 1080, 'Last Summer', 'film', array( .5, .43 ) ), // Catherine Breillat Adapts Simenon
@@ -212,11 +215,11 @@ return array(
 	31703 => array( '/jpND43JypRNFLl5RAWJWCehfmTa.jpg', 2360, 1328, 'Teenage Sex and Death at Camp Miasma', 'film', array( .56, .31 ) ), // Schoenbrun Takes Orgasm Anxiety to Cannes
 	31702 => array( '/6CBW7fD4uNIVKw5mjEuYkXykqDO.jpg', 1904, 1071, 'Heart of the Beast', 'film', array( .67, .26 ) ), // Ayer, Pitt, and Paramount Bet September on a Tested Thriller
 	31676 => array( '/hvouos17lFHsVE0Ty9wGqf0XE9u.jpg', 2119, 1192, 'Heart of the Beast', 'film', array( .59, .6 ) ), // What Would Make You Show Up for a David Ayer Movie in September?
-	31675 => array( '/8y5yQvDXniISyODTFRpWWELxbnE.jpg', 3690, 2076, 'Brokeback Mountain', 'film', array( .3, .5 ) ), // Ang Lee Goes Back to the Frontier for Gold Mountain
-	31674 => array( '/k13wFPDXTbl66DlcfEFHEEoasro.jpg', 2360, 1328, 'Teenage Sex and Death at Camp Miasma', 'film', array( .45, .4 ) ), // Jane Schoenbrun’s Cannes Entry Is About Not Being Able to Come
+	31675 => array( '/slXFyQ3Qi3cSag06zUYa5oGBD2X.jpg', 3691, 2076, 'Brokeback Mountain', 'film', array( .42, .3 ) ), // Ang Lee Goes Back to the Frontier for Gold Mountain
+	31674 => array( '/zyHVjaLxEMv8IJ7Wq1K34nunFXH.jpg', 1920, 1080, 'Teenage Sex and Death at Camp Miasma', 'film', array( .45, .35 ) ), // Jane Schoenbrun’s Cannes Entry Is About Not Being Able to Come
 	31673 => array( '/dLHAfnUMaNOfdqHVyxmwfP8hno.jpg', 2119, 1192, 'Heart of the Beast', 'film', array( .56, .28 ) ), // David Ayer’s Brad Pitt Vehicle Gets September Slot After Heavy Testing
 	31666 => array( '/1dvwjXGXCKcC84B5Tgc2wIWU3at.jpg', 3840, 2160, 'The Crow', 'film', array( .43, .46 ) ), // Alex Proyas Is Making a Bahrain Leader Biopic, Which Tells You Everything About Where His Career Is Now
-	31664 => array( '/cm2nKDRVcm0K51PTfTTlK7qAIz9.jpg', 1920, 1080, 'Frankenstein', 'film', array( .55, .42 ) ), // Del Toro Says Netflix Embraces Theatrical, Which Is Convenient Now That It Does
+	31664 => array( '/lRkyCZpnGvM1eJfAtQT7jpy8pnw.jpg', 2755, 1548, 'Frankenstein', 'film', array( .52, .35 ) ), // Del Toro Says Netflix Embraces Theatrical, Which Is Convenient Now That It Does
 	31663 => array( '/5ebRNjx8NBrEjxPZoc0BT7yB6xU.jpg', 1920, 1080, 'Pan\'s Labyrinth', 'film', array( .6, .55 ) ), // Cannes Loads Up on Filmmakers Hollywood Won’t Properly Fund
 	31662 => array( '/4oYaZcYovt34sd60X2IL0ayg2js.jpg', 3840, 2160, 'Moana 2', 'other', array( .47, .33 ) ), // Josh D’Amaro Says He’s a Risk-Taker While Inheriting the Safest Studio in Hollywood
 	31661 => array( '/hMPiomqJRLhX9FNkkqQNYffbWM0.jpg', 1844, 1037, 'The Sixth Sense', 'film', array( .55, .45 ) ), // Shyamalan Claims Remain Tests Higher Than The Sixth Sense
@@ -224,7 +227,7 @@ return array(
 	31648 => array( '/wI6Ur8jQm3fU7pzDvGSbLNkOLvY.jpg', 1422, 800, 'Spring Breakers', 'film', array( .21, .13 ) ), // James Franco Says He Has Landed His First Studio Movie in a Decade, Because Redemption Arcs Are Back in Fashion
 	31646 => array( '/rdOoRz7GOakmkkI1oIufQmqkKoH.jpg', 2859, 1608, 'Behemoth!', 'film', array( .54, .4 ) ), // Tony Gilroy’s Behemoth! Screens to Positive Reactions, and Yes, It Is a Musical
 	31645 => array( '/x3CfypAK7OOP5KIbnGHX0HjH2Bt.jpg', 3200, 1800, 'Butterfly Jam', 'film', array( .5, .29 ) ), // Kantemir Balagov’s Butterfly Jam Collapses Under the Weight of Its Own Premise
-	31644 => array( '/tJGjAPoYAZLKPpi18niTVFo4wNP.jpg', 2255, 1268, 'Wildwood', 'film', array( .59, .4 ) ), // LAIKA’s Wildwood Trailer Lands as Stop-Motion’s Most Ambitious Swing This Year
+	31644 => array( '/ae8RmfrVaFkWabGHcjLd5vTcLLd.jpg', 2560, 1440, 'Wildwood', 'film', array( .5, .4 ) ), // LAIKA’s Wildwood Trailer Lands as Stop-Motion’s Most Ambitious Swing This Year
 	31634 => array( '/uRX55IogUFUoFolR059mPHs1jSG.jpg', 3200, 1800, 'The Man I Love', 'film', array( .63, .45 ) ), // Cannes 2026 Is Stacked with Palme Winners, Oscar Directors, and the Exact Kind of Prestige Anxiety the Festival Feeds On
 	31633 => array( '/tD57AJBVWgZEQpJkWIlPbRuYHNz.jpg', 3840, 2160, 'The Electric Kiss', 'film', array( .47, .38 ) ), // Pierre Salvadori’s The Electric Kiss Opens Cannes with Lush Design and No Competitive Pressure
 	31632 => array( '/3vTCu8B3nqFEmDebOV3w1C1spOb.jpg', 2080, 1170, 'Avatar: Fire and Ash', 'film', array( .61, .29 ) ), // Avatar: Fire and Ash Hits Disney+ After a 196-Day Window, Which Is the New Quiet Part Out Loud
@@ -236,14 +239,14 @@ return array(
 	31613 => array( '/kinOKufC8g1txcIA37PN5CZM9bS.jpg', 1342, 755, 'Cinema Paradiso', 'other', array( .58, .39 ) ), // Vuelta Group Hits Cannes With 15 Films and a Commitment to Theatrical That Feels Like a Rebuke
 	31612 => array( '/5l58tPlYA1JaacBvcojq3YMQyL5.jpg', 1600, 900, 'Norma Rae', 'film', array( .6, .5 ) ), // Hollywood Labor and Incentive Politics Are Converging in Ways That Should Worry Everyone
 	31611 => array( '/tfKxFPq4lel0bL80H0C6kGYKGEq.jpg', 3840, 2160, 'The Nun', 'other', array( .37, .45 ) ), // Gary Dauberman Is Adapting Nat Cassidy’s Rest Stop, and the Premise Is Already Doing the Work
-	31610 => array( '/uY0QVEFFPqWPuIYFh7O0XzoRzQO.jpg', 1300, 731, 'Carol', 'other', array( .5, .65 ) ), // Vicky Krieps and Rooney Mara Are Starring in a Paris-Set Romance, Which Sounds Exactly Like What It Sounds Like
+	31610 => array( '/ghc6HdqRCVq4exg8jMnfcTPvGa1.jpg', 3840, 2158, 'Carol', 'other', array( .56, .35 ) ), // Vicky Krieps and Rooney Mara Are Starring in a Paris-Set Romance, Which Sounds Exactly Like What It Sounds Like
 	31609 => array( '/pzUz1pvhZRXQImPSDxk94VtoVNo.jpg', 500, 750, 'Rex Reed', 'face', array( .5, .23 ) ), // Rex Reed, 1937–2026
 	31608 => array( '/1NAUkx0sDtk5X1T5JA2EzUmNVGR.jpg', 1920, 1080, 'Ally', 'film', array( .37, .4 ) ), // Bong Joon Ho Is Making a Family-Friendly Animated Film, and NEON Already Bought It
 	31607 => array( '/o6M5dAijMkJBMS8JfhrijXQvkBV.jpg', 2226, 1252, 'Is God Is', 'film', array( .57, .48 ) ), // Is God Is Opens Strong, and the Hype Might Actually Be Earning Itself
 	31606 => array( '/ts7n0CLOO356npwLr7J5tk3YVFN.jpg', 2848, 1602, 'Mission: Impossible - Fallout', 'other', array( .39, .27 ) ), // Tom Cruise Circling Aneesh Chaganty’s Doppelgänger, Because Of Course He Is
 	31518 => array( '/sa8xMTPHkAMPeiiIFZImBKjO49b.jpg', 3840, 2160, 'Silent Friend', 'film', array( .56, .5 ) ), // Lunara Film Journal — May 10, 2026
 	31488 => array( '/lbRx0NYsWg11aVho3y8P3UEM4Ur.jpg', 1280, 720, 'Pencils Down! The 100 Days of the Writers Guild Strike', 'film', array( .36, .5 ) ), // Lunara Film Journal — May 10, 2026
-	31451 => array( '/xkZIK3cxGeLdv5etnGTh7bl5rnM.jpg', 1412, 794, 'A Quiet Place Part II', 'film', array( .42, .27 ) ), // A Quiet Place Part III Is Shooting in New York, Which Means Krasinski Is Chasing Scale Again
+	31451 => array( '/lsQco8hSdbfun2ZbF2muTPcGJtw.jpg', 1369, 770, 'A Quiet Place Part II', 'film', array( .5, .3 ) ), // A Quiet Place Part III Is Shooting in New York, Which Means Krasinski Is Chasing Scale Again
 	31450 => array( '/neRLILl7WyqOjkaIhqFBkYxLxxp.jpg', 3684, 2072, 'Backrooms', 'film', array( .57, .31 ) ), // Kane Parsons Got Osgood Perkins as a Producer, Which Is Either Perfect or Very Funny
 	31449 => array( '/wnU52CWhHw1DVmm97y2CUrUO4Ir.jpg', 3840, 2160, 'Michael', 'film', array( .54, .4 ) ), // Michael Holds Like an Event, Not a Biopic
 	30789 => array( '/4oP5OJXPgUb8r9rwk1juhQSZlmU.jpg', 1451, 816, 'The Matrix Resurrections', 'film', array( .58, .28 ) ), // Village Roadshow Pays Warner Bros. $57M to Walk Away From The Matrix Resurrections
@@ -265,15 +268,15 @@ return array(
 	30387 => array( '/96JyuB6RInlm6IadPShO7k1wiPp.jpg', 3594, 2022, 'Star Wars: Starfighter', 'film', array( .5, .46 ) ), // Shawn Levy Stays Employed
 	30386 => array( '/h6OM4ljxsHtbTlJ1wEFk5t7gMcF.jpg', 1280, 720, 'War of the Worlds', 'film', array( .56, .31 ) ), // Timur Bekmambetov Would Rather Be Streaming Than Respected
 	30218 => array( '/6nB8iBTHfcB3ICSv2nKyBsHKv3D.jpg', 3676, 2068, 'Michael', 'film', array( .43, .5 ) ), // ‘Michael’ Closes In on ‘Bohemian Rhapsody’
-	30219 => array( '/6a0iDH5kuGyY6LtpFdotiWzChnf.jpg', 3840, 2158, 'Panic Carefully', 'film', array( .37, .4 ) ), // Sam Esmail Pushes ‘Panic Carefully’ to April 2027, Quietly Building Hype
-	30170 => array( '/o2wNzGCLyLyj8Q7ohihqFzoxrCd.jpg', 1824, 1026, 'City of God', 'film', array( .56, .26 ) ), // Fernando Meirelles Returns With a Ralph Fiennes Ensemble and a Netflix Film Already in the Can
+	30219 => array( '/7ESJiB3EHkouDmLSy4jdAlXxzh9.jpg', 1707, 959, 'Panic Carefully', 'film', array( .5, .4 ) ), // Sam Esmail Pushes ‘Panic Carefully’ to April 2027, Quietly Building Hype
+	30170 => array( '/5xrsoxnO5BQvPnJuGJjfJlFyh0s.jpg', 3840, 2160, 'City of God', 'film', array( .58, .5 ) ), // Fernando Meirelles Returns With a Ralph Fiennes Ensemble and a Netflix Film Already in the Can
 	30169 => array( '/oSrQwU3e1QtetiVX0uEmWTPqIj6.jpg', 3200, 1800, 'Do the Right Thing', 'film', array( .5, .45 ) ), // Spike Lee’s “Double Down” on Michael: A Masterclass in Creative Gymnastics
 	30159 => array( '/wC4Jz96xypyRi114Cq1fjemFUTw.jpg', 3840, 2160, 'The Odyssey', 'other', array( .61, .28 ) ), // The new trailer for Christopher Nolan’s The Odyssey will premiere Monday on The Late Show with Stephen Colbert
 	30158 => array( '/ioGlZohe3jmaH2TSmSWJVRjHoMT.jpg', 3724, 2093, 'Narnia: The Magician\'s Nephew', 'film', array( .56, .5 ) ), // Greta Gerwig Picks the Lock: Is Netflix’s Wardrobe Finally Swinging Open for Theaters?
 	29685 => array( '/1J9pj4uMCcd2SoBJqhHYn8ESc68.jpg', 2080, 1170, 'The Devil Wears Prada', 'film', array( .51, .31 ) ), // Streep Leveraged Prada Twice, Once in 2006, Once Last Week
 	29680 => array( '/5PPUpd6gT1z2JyPg5QL44RzXDxc.jpg', 2564, 1440, 'The Girl with the Needle', 'film', array( .67, .72 ) ), // Strong Books von Horn’s English Debut, A 1938 Adaptation Escape Picture
 	29679 => array( '/utThiPxEIswNN0QSlsP090qheqU.jpg', 1920, 1080, 'You Were Never Really Here', 'film', array( .51, .59 ) ), // Ramsay Calls It Her 2001, Phoenix Walks Into the Arctic
-	29620 => array( '/jPDDVQgluCumfqsYBr0BMNZil8B.jpg', 2834, 1594, 'The Devil Wears Prada 2', 'film', array( .6, .41 ) ), // The Prada Math Still Works
+	29620 => array( '/3Q570pbqn48RnDzR20PmpPfzyDG.jpg', 1681, 946, 'The Devil Wears Prada 2', 'film', array( .5, .5 ) ), // The Prada Math Still Works
 	29602 => array( '/pfHmfNcDpt1jc95HjCZAMianjh5.jpg', 3072, 1727, 'Parasite', 'film', array( .44, .57 ) ), // Bong Goes Animated, Neon Goes Patient
 	29578 => array( '/5z2mJLAM6pbJcjECVItZkfnPt4c.jpg', 1920, 1080, 'The Beekeeper', 'film', array( .54, .4 ) ), // Ayer and Statham Do the Math
 	29560 => array( '/9KDUV9OHXRCalfzOmk7BomqBfa1.jpg', 1545, 869, 'Lee Cronin\'s The Mummy', 'film', array( .53, .45 ) ), // Cronin’s The Mummy Struggles for Identity
@@ -290,14 +293,14 @@ return array(
 	29538 => array( '/zPEckPBA5r1dsVtSf02yG5REqtC.jpg', 1921, 1080, 'Practical Magic', 'film', array( .61, .34 ) ), // Practical Magic’s Cult Did the Studio’s Job for Them
 	29537 => array( '/9Z9n4bkwyuiovRy2ZgZl7H1QccR.jpg', 2020, 1136, 'Doctor Strange', 'film', array( .5, .5 ) ), // Marvel’s Visual Bureaucracy Finally Cracks
 	29535 => array( '/hqaIrwrAC4hfsfo8kQI269Klc7R.jpg', 2172, 1222, 'L.A. Confidential', 'film', array( .51, .18 ) ), // The Comeback Kid Industrial Complex
-	29527 => array( '/6dgF133zPjzUfhIYnwUIorm7VJ2.jpg', 1949, 1097, 'Almost Famous', 'film', array( .45, .57 ) ), // Amazon Buys the Rom-Com, Skips the Theater
+	29527 => array( '/7tgLFtYrlVuXV3AbiCRE52Ytaho.jpg', 1566, 881, 'Almost Famous', 'film', array( .48, .5 ) ), // Amazon Buys the Rom-Com, Skips the Theater
 	29526 => array( '/5EG3RmLmKUylyospU70NbWoeTEl.jpg', 2460, 1384, 'Terms of Endearment', 'film', array( .46, .3 ) ), // Terms of Endearment Returns — Daniels and Oprah Try Again
 	29525 => array( '/4kZfdomQknIN3BWXkbDRxumq8TT.jpg', 3840, 2160, 'Red Rocks', 'film', array( .5, .55 ) ), // Dumont to Fortnight — The Snub Pattern Holds
 	29524 => array( '/gZaPV53o4Fid7Xdtgp63w88FcAd.jpg', 1422, 800, 'Rush Hour 2', 'film', array( .79, .37 ) ), // Rush Hour 4’s Budget Math Doesn’t Work Yet
 	29523 => array( '/oL3UOBDr6m5lh8DeRtGL6LS0RvR.jpg', 2048, 1152, 'Take Shelter', 'film', array( .46, .28 ) ), // Nichols Stays Home Again
 	29522 => array( '/i1tyq4PGFRThadXOJwBxQIAOByV.jpg', 2222, 1250, 'Dark City', 'film', array( .55, .41 ) ), // Proyas Bets AI Can Finish What Budgets Couldn’t
-	29521 => array( '/ywvsXnRhMolVrcnwMxX2wWoIhUw.jpg', 2560, 1440, 'Crouching Tiger, Hidden Dragon', 'other', array( .8, .31 ) ), // Lubezki Out, Richards In — Lee’s Gamble Gets Sharper
-	29520 => array( '/m66CSUzBRyYSODI4503LJfc6xUi.jpg', 3840, 2160, 'Artificial', 'film', array( .57, .5 ) ), // Guadagnino’s AI Play Screens Hot
+	29521 => array( '/zWWy3iFAHyIEmvEDTQeQitu4DfB.jpg', 3840, 2160, 'Crouching Tiger, Hidden Dragon', 'other', array( .52, .45 ) ), // Lubezki Out, Richards In — Lee’s Gamble Gets Sharper
+	29520 => array( '/82oaiKCSgsXUiQ5rvMWu5HrQgiL.jpg', 3840, 2160, 'Artificial', 'film', array( .5, .3 ) ), // Guadagnino’s AI Play Screens Hot
 	29519 => array( '/dVsHY2PPAiFhhPD5x9pmOBZd8tB.jpg', 3676, 2068, 'Michael', 'film', array( .42, .4 ) ), // The Critic-Audience Gap Has Become the Story
 	29513 => array( '/i1M3omHLWzcOZxN4bblHEX0kahY.jpg', 1282, 720, 'Lady Vengeance', 'film', array( .52, .32 ) ), // Park Chan-wook Gets His Western
 	29502 => array( '/woR6ejgcER7RzjlCD1yg7ms9OfD.jpg', 1920, 1080, 'The Mummy', 'film', array( .6, .27 ) ), // Universal Reshuffles the Legacy Deck
