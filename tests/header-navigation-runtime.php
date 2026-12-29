@@ -20,6 +20,7 @@ function wp_get_attachment_image_url($id, $size = 'full') { return 'https://luna
 function wp_get_attachment_image_src($id, $size = 'full') { return $GLOBALS['logo_dims'] ?? array('https://lunara.test/wp-content/uploads/lunara.png', 1663, 490); }
 function get_post_meta($id, $key = '', $single = false) { return ''; }
 function lunara_resize_wpcom_image_url($url, $w, $h) { return $url . '?resize=' . $w . ',' . $h; }
+function lunara_first_view_picture($html) { return $html; }
 function get_bloginfo($key) { return 'Lunara Film'; }
 function is_admin() { return false; }
 function is_front_page() { return $GLOBALS['front_page'] ?? false; }

@@ -74,7 +74,7 @@ if ( ! function_exists( 'lunara_journal_archive_card_image_attributes' ) ) {
 	/**
 	 * Build one stable loading/sizing contract for Journal archive cards.
 	 *
-	 * @param bool   $is_visual_lead Whether this card owns page-one LCP priority.
+	 * @param bool   $is_visual_lead Whether this card opens the page, so its picture loads first.
 	 * @param string $alt            Editor-owned alt with post-title fallback.
 	 * @param string $slot           Image width within the edition's composition.
 	 * @return array<string,string>
