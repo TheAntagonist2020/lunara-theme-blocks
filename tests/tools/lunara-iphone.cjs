@@ -559,7 +559,8 @@ async function explorer(phone) {
     await phone.picture('name');
 
     // The scene of her film with the most Oscars hangs beside her. Only its start is on the screen, but the main thing in it is there, and the picture goes along with a finger.
-    const scene = () => phone.run('const scene = document.querySelector("[data-wall-pieces] > li.is-scene"), image = scene && scene.querySelector("img"); if (!scene) return null; const frame = scene.getBoundingClientRect(), box = image.getBoundingClientRect(); return { name: image.alt, from: Math.round(frame.left), to: Math.round(frame.right), picture: Math.round(box.left), main: Math.round(box.left + box.width * parseFloat(getComputedStyle(image).objectPosition) / 100), glass: innerWidth }');
+    // Its picture is a little larger than its frame, and the frame cuts its edges. So the place of the picture is the one of its middle.
+    const scene = () => phone.run('const scene = document.querySelector("[data-wall-pieces] > li.is-scene"), image = scene && scene.querySelector("img"); if (!scene) return null; const frame = scene.getBoundingClientRect(), box = image.getBoundingClientRect(); return { name: image.alt, from: Math.round(frame.left), to: Math.round(frame.right), picture: Math.round(box.left + (box.width - frame.width) / 2), main: Math.round(box.left + box.width * parseFloat(getComputedStyle(image).objectPosition) / 100), glass: innerWidth }');
     const start = await scene();
     phone.say('the scene beside her: ' + JSON.stringify(start));
     if (!start || start.from > start.glass - 80) phone.fault('no scene stands beside the portrait');
