@@ -97,7 +97,7 @@ function entity_extract( $file, $name ) {
 	}
 	throw new RuntimeException( 'Missing function ' . $name );
 }
-foreach ( array( 'lunara_resize_wpcom_image_url', 'lunara_image_cdn_source', 'lunara_image_cdn_crop_url', 'lunara_image_cdn_width_url', 'lunara_image_source_size_from_url', 'lunara_image_upload_size', 'lunara_image_cdn_crop_limit', 'lunara_image_cdn_crop_srcset', 'lunara_image_cdn_width_srcset', 'lunara_image_sizes_for' ) as $name ) { entity_extract( 'inc/setup.php', $name ); }
+foreach ( array( 'lunara_resize_wpcom_image_url', 'lunara_image_cdn_source', 'lunara_image_cdn_crop_url', 'lunara_image_cdn_width_url', 'lunara_image_source_size_from_url', 'lunara_image_upload_size', 'lunara_image_cdn_crop_limit', 'lunara_image_cdn_crop_srcset', 'lunara_image_cdn_width_srcset', 'lunara_image_sizes_for', 'lunara_first_view_picture' ) as $name ) { entity_extract( 'inc/setup.php', $name ); }
 entity_extract( 'inc/oscars-data.php', 'lunara_oscars_attachment_size' );
 foreach ( array( 'lunara_entity_poster_img', 'lunara_entity_still', 'lunara_film_scene', 'lunara_film_still', 'lunara_card_still', 'lunara_entity_still_frame', 'lunara_entity_light', 'lunara_entity_person_film', 'lunara_entity_film_nominee', 'lunara_entity_render_card', 'lunara_entity_render_film_card', 'lunara_entity_render_person_card', 'lunara_entity_render_grid' ) as $name ) { entity_extract( 'inc/entity-surfaces.php', $name ); }
 
@@ -158,9 +158,23 @@ entity_assert( false !== strpos( $grid, '<ul class="lunara-entity-names"><li><a 
 entity_assert( array( array( 'nm0000007', 'nm0000006' ) ) === AAT_Ledger_Media::$asked, 'One question for everybody without a portrait.' );
 entity_assert( false === strpos( lunara_entity_render_grid( array( 1, 2 ), 'lunara_entity_render_film_card' ), '<ul' ) && false === strpos( lunara_entity_render_grid( array( 5 ), 'lunara_entity_render_film_card' ), '<div' ), 'There is no empty list, and no empty grid.' );
 
+// ---- The grid of an archive opens the page (5.20.1): 2 rows of a phone load at once, from the server of the page ----
+$GLOBALS['entity_thumbs'] += array( 31 => 101, 32 => 102, 33 => 103, 34 => 101, 35 => 102, 36 => 103 );
+foreach ( array( 'film', 'person' ) as $kind ) {
+	foreach ( array( 'is-archive' => array( 'eager', 'eager', 'eager', 'eager', 'lazy', 'lazy' ), 'is-people' => array_fill( 0, 6, 'lazy' ) ) as $class => $expected ) {
+		preg_match_all( '#<img[^>]+>#', lunara_entity_render_grid( range( 31, 36 ), "lunara_entity_render_{$kind}_card", $class ), $pictures );
+		entity_assert( $expected === array_map( static fn( $picture ) => attr( $picture, 'loading' ), $pictures[0] ), "The {$class} grid of {$kind} cards loads the right pictures first." );
+		foreach ( $pictures[0] as $picture ) {
+			$first = 'eager' === attr( $picture, 'loading' );
+			entity_assert( $first === ( false === strpos( $picture, 'i0.wp.com' ) ) && $first === ( 0 !== strpos( attr( $picture, 'sizes' ), 'auto' ) ), 'A picture of the first view comes from the server of the page, and a browser knows its width at once: ' . $picture );
+		}
+	}
+}
+
 // ---- The dossier hero: eager, no auto, the hero sizes ----
 $hero = lunara_entity_poster_img( 1, 'large', array( 'loading' => 'eager', 'fetchpriority' => 'high' ), 'entity-hero', $hero_widths, 250 );
 entity_assert( attr( $hero, 'loading' ) === 'eager' && attr( $hero, 'fetchpriority' ) === 'high', 'The hero poster is eager with high priority.' );
+entity_assert( false === strpos( $hero, 'i0.wp.com' ) && false !== strpos( attr( $hero, 'src' ), 'https://lunarafilm.com/wp-content/uploads/' ), 'The hero comes from the server of the page.' );
 entity_assert( attr( $hero, 'sizes' ) === lunara_image_sizes_for( 'entity-hero' ) && 0 !== strpos( (string) attr( $hero, 'sizes' ), 'auto' ), 'An eager hero carries the measured hero sizes with no auto (got "' . attr( $hero, 'sizes' ) . '").' );
 entity_assert( widths( $hero ) === $hero_widths && false !== strpos( attr( $hero, 'src' ), 'resize=250%2C375' ), 'The hero offers crops from 160 to 500px and falls back to the 250px crop.' );
 entity_assert( '' === lunara_entity_poster_img( 5, 'large', array(), 'entity-hero', $hero_widths, 250 ), 'A record with no poster prints no hero picture.' );

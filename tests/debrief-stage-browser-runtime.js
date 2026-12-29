@@ -232,6 +232,15 @@ const parts = {
                 await (live ? to(page, film) : fetched(page));
                 same(await page.evaluate(look), [], `${address} ${FILMS[film]} at ${width}x${height}${live ? '' : ', one below the other'}`);
             }
+            // The copy that a small poster loads follows from the width that it promises. A sharp phone took one of 342 pixels for a place of 44.
+            if (live) same(await page.evaluate(() => {
+                const paper = Object.assign(document.createElement('canvas'), { width: 1000, height: 1 }).toDataURL();
+                return Promise.all([...document.querySelectorAll('.lunara-debrief-stage-strip img[srcset]')].map(async image => {
+                    const ruler = Object.assign(new Image(), { sizes: image.sizes, srcset: `${paper} 1000w` });
+                    await ruler.decode();
+                    return ruler.naturalWidth >= image.clientWidth * .95 && ruler.naturalWidth <= image.clientWidth * 1.3 || [ruler.naturalWidth, image.clientWidth];
+                })).then(all => [all.length > 0, all.filter(one => one !== true)]);
+            }), [true, []], `The small posters promise their width at ${width}x${height}`);
             await done();
         }));
         // The other pages: the heading above the stage begins where the words of the stage do.

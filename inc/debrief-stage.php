@@ -234,7 +234,7 @@ function lunara_debrief_stage_thumb( $film ) {
 		$set = lunara_image_cdn_crop_srcset( $picture, 2, 3, array( 104, 160, 240 ), 160 );
 	}
 	return '<img src="' . esc_url( '' !== $set['src'] ? $set['src'] : $picture ) . '"'
-		. ( '' !== $set['srcset'] ? ' srcset="' . esc_attr( $set['srcset'] ) . '" sizes="max(52px, 4.4vw)"' : '' )
+		. ( '' !== $set['srcset'] ? ' srcset="' . esc_attr( $set['srcset'] ) . '" sizes="(max-width: 759px) 44px, clamp(52px, 4.4vw, 120px)"' : '' )
 		. ' alt="" width="160" height="240" loading="lazy" decoding="async">';
 }
 
