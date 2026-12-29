@@ -54,7 +54,7 @@
         let seen = readSeen();
         let picked = -1, rested = -1, resting = 0, settling = 0;
         const sharp = new Map();             // Sharp posters that have arrived, by review.
-        let fine = null, finer = '';         // The sheet with more pixels for a large or dense screen, and its address until then.
+        let fine = null, finer = '';         // A sheet with more pixels than the printed one, and the address of the large one until then.
         let lens = null, finger = null;      // The large poster on the canvas, and where a finger holds it.
         let started = 0, lasting = 0, longest = 0, last = 0, running = 0;
         let arrived = false;
@@ -185,7 +185,7 @@
             const need = all.length ? to.w[all[0]] * ratio / cell[0] : 0;
             // Posters that are larger than those on the first sheet: many of them come on the fine sheet, a few come one by one.
             const few = need > 1.25 && all.length <= (need > 2.5 ? 80 : 12) ? all : [];
-            if (need > 1.25 && !few.length) refine();
+            if (need > 1.25 && !few.length) { refine(finer); finer = ''; }
             lasting = calm.matches || document.hidden ? 0 : time;
             longest = 0;
             words = 0;
@@ -396,17 +396,16 @@
             }, function () { /* The small poster stays. */ });
         }
 
-        /** Fetch the fine sheet, unless the reader saves data. */
-        function refine() {
-            if (!finer || (navigator.connection && navigator.connection.saveData)) return;
+        /** Fetch a sheet with more pixels, unless the reader saves data. */
+        function refine(address) {
+            if (!address || (navigator.connection && navigator.connection.saveData)) return;
             const picture = new Image();
-            picture.src = finer;
-            finer = '';
+            picture.src = address;
             picture.decode().then(function () {
-                if (context.signal.aborted) return;
+                if (context.signal.aborted || (fine && fine.naturalWidth > picture.naturalWidth)) return;
                 fine = picture;
                 run();
-            }, function () { /* The first sheet stays. */ });
+            }, function () { /* The sheet that is here stays. */ });
         }
 
         function average(list) {
@@ -559,15 +558,21 @@
 
         /* ---- Start ------------------------------------------------------ */
 
+        /** The printed sheet. A phone got a smaller copy of it, so that the Wall starts sooner, and the whole one follows. */
+        async function firstSheet() {
+            if (!sheet) return;
+            sheet.loading = 'eager';
+            await sheet.decode().catch(function () { /* Letters stand in for the posters. */ });
+            if (!context.signal.aborted && sheet.naturalWidth < sheet.getAttribute('width')) refine(sheet.src);
+        }
+
         async function load() {
             try {
+                const here = firstSheet();
                 const answer = await fetch(root.dataset.lunaraReviewWall, { signal: context.signal });
                 if (!answer.ok) throw new Error('No list of reviews.');
                 const list = await answer.json();
-                if (sheet) {
-                    sheet.loading = 'eager';
-                    await sheet.decode().catch(function () { /* Letters stand in for the posters. */ });
-                }
+                await here;
                 if (!context.signal.aborted) start(list);
             } catch (error) {
                 if (!context.signal.aborted) root.classList.add('is-printed');
@@ -597,7 +602,7 @@
             measure();
             // Each poster starts where the printed sheet shows it.
             const w = width / cell[2];
-            const lines = sheet && sheet.naturalHeight ? sheet.naturalHeight / cell[1] : 0;
+            const lines = sheet && sheet.naturalHeight ? sheet.naturalHeight / sheet.naturalWidth * cell[2] * cell[0] / cell[1] : 0;
             reviews.forEach(function (review, i) {
                 const place = review.place >= 0 ? review.place : i;
                 now.x[i] = place % cell[2] * w;

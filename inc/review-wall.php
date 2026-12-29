@@ -6,7 +6,9 @@
  * Three files carry it: a list of the reviews (JSON) and one sheet that holds
  * all the small posters (WebP, or JPEG where the server has no WebP), in two
  * sizes. The page prints the small sheet; the script fetches the large one for a
- * large or dense screen. They live in uploads/lunara-wall/, each under a name
+ * large or dense screen. A phone first gets a copy of the small sheet with half
+ * the width, which the server makes from the address (?w=), and the script then
+ * brings the whole one. The files live in uploads/lunara-wall/, each under a name
  * made from its content, so a browser keeps them and a changed review gets a new
  * name. A scheduled event writes them after a review changes; a visitor's
  * request never does. Before the first build the Wall is absent, and a page
@@ -533,7 +535,10 @@ function lunara_render_review_wall( $args = array() ) {
 			</header>
 			<div class="lunara-review-wall-stage">
 				<?php if ( '' !== $state['sheet'] ) : ?>
-					<img class="lunara-review-wall-sheet" src="<?php echo esc_url( $base . '/' . $state['sheet'] ); ?>" alt="" width="<?php echo (int) ( $cell_width * $columns ); ?>" height="<?php echo (int) ( $cell_height * $state['rows'] ); ?>" loading="<?php echo ! empty( $args['first'] ) ? 'eager' : 'lazy'; ?>" decoding="async">
+					<picture>
+						<source media="(max-width: 600px)" srcset="<?php echo esc_url( $base . '/' . $state['sheet'] . '?w=' . $cell_width * $columns / 2 . '&quality=50' ); ?>">
+						<img class="lunara-review-wall-sheet" src="<?php echo esc_url( $base . '/' . $state['sheet'] ); ?>" alt="" width="<?php echo (int) ( $cell_width * $columns ); ?>" height="<?php echo (int) ( $cell_height * $state['rows'] ); ?>" loading="<?php echo ! empty( $args['first'] ) ? 'eager' : 'lazy'; ?>" decoding="async">
+					</picture>
 				<?php endif; ?>
 				<canvas class="lunara-review-wall-canvas" tabindex="0" role="application" aria-label="<?php esc_attr_e( 'Wall of reviews. Use the arrow keys to move from film to film, and Enter to read the review.', 'lunara-film' ); ?>"></canvas>
 				<div class="lunara-review-wall-card">

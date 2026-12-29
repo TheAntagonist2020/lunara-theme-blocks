@@ -34,22 +34,35 @@ let checks = 0;
 const same = (actual, expected, message) => { assert.deepEqual(actual, expected, message); checks++; };
 const yes = (value, message) => { assert.ok(value, message); checks++; };
 
-async function open(address, { width = 1440, height = 900, dense = 1, phone = false, calm = true, javaScriptEnabled = true, lost = false } = {}) {
+async function open(address, { width = 1440, height = 900, dense = 1, phone = false, calm = true, javaScriptEnabled = true, lost = false, hold = null, saves = false } = {}) {
     const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: dense, hasTouch: phone, isMobile: phone, reducedMotion: calm ? 'reduce' : 'no-preference', javaScriptEnabled });
     const page = await context.newPage();
     const errors = [], asked = [];
     page.on('pageerror', error => errors.push(error.message));
-    await page.addInitScript(() => {
+    await page.addInitScript(saves => {
+        if (saves) Object.defineProperty(navigator, 'connection', { value: { saveData: true } });
+        // Where the first picture of the canvas puts each poster of the sheet, and how wide the sheet of the last one is.
+        const draw = CanvasRenderingContext2D.prototype.drawImage;
+        window.first = [];
+        CanvasRenderingContext2D.prototype.drawImage = function (picture, ...at) {
+            if (at.length === 8 && this.canvas.isConnected) {
+                window.sheet = picture.naturalWidth;
+                if (!document.querySelector('.lunara-review-wall.is-awake')) window.first.push([at[0] / picture.naturalWidth, at[1] / picture.naturalHeight, at[4], at[5]]);
+            }
+            return draw.call(this, picture, ...at);
+        };
         addEventListener('lunara:page:error', event => { throw event.detail.error; });
         // The shadow of the large poster would change the colours by which the checks know the posters around it.
         Object.defineProperty(CanvasRenderingContext2D.prototype, 'shadowColor', { set() {} });
         // A link that would open says so, and the page stays.
         document.addEventListener('click', event => { const link = event.target.closest('a'); if (link) { event.preventDefault(); window.opened = link.getAttribute('href'); } });
-    });
-    await page.route('**/*', route => {
+    }, saves);
+    await page.route('**/*', async route => {
         const url = new URL(route.request().url());
         if (url.pathname.startsWith('/wp-content/uploads/lunara-wall/')) {
-            asked.push(url.pathname.includes('/posters-large-') ? 'large sheet' : path.extname(url.pathname));
+            asked.push(url.pathname.includes('/posters-large-') ? 'large sheet' : url.searchParams.get('w') === '560' ? 'small copy' : path.extname(url.pathname));
+            if (url.searchParams.has('w')) return route.fulfill({ body: fs.readFileSync(path.join(uploads, 'lunara-wall', 'half.png')), contentType: 'image/png' });
+            if (hold && !url.pathname.endsWith('.json')) await hold;
             const file = fs.readFileSync(path.join(uploads, 'lunara-wall', path.basename(url.pathname)));
             if (!url.pathname.endsWith('.json')) return route.fulfill({ body: file, contentType: url.pathname.endsWith('.webp') ? 'image/webp' : 'image/jpeg' });
             // The large posters come from this site here, because a test may not read a canvas with pictures of another one.
@@ -342,6 +355,37 @@ async function touch(page, points) {
             same([await shows('.lunara-review-wall-read'), await shows('.lunara-review-wall-seen'), await shows('.lunara-review-wall-tools'), await shows('.lunara-review-wall-canvas'), await shows('.lunara-review-archive-utility')], [true, false, false, false, true], `${what}: only what works is there`);
             await done();
         }
+
+        // 13. A phone starts with a small copy of the sheet, and gets the whole one after it.
+        const whole = asked.includes('.jpg') ? '.jpg' : '.webp';
+        ({ page, asked, done } = await open('/reviews/', { width: 390, height: 844, phone: true, javaScriptEnabled: false }));
+        same(asked, ['small copy'], 'A phone that shows only the printed page gets the small copy');
+        await done();
+        for (const [width, copy] of [[390, 560], [1000, 1120]]) {
+            ({ page, done } = await open('/reviews/', { width, height: 844, phone: true }));
+            const printed = await page.locator('.lunara-review-wall-sheet').evaluate(sheet => { const box = sheet.getBoundingClientRect(), wall = sheet.closest('.lunara-review-wall-stage').getBoundingClientRect(); return [sheet.naturalWidth, box.width, box.height, box.top - wall.top]; });
+            await awake(page);
+            const away = await page.evaluate(([, wide, high, top]) => window.first.map(([across, down, x, y]) => Math.max(Math.abs(across * wide - x), Math.abs(down * high + top - y))), printed);
+            same([printed[0], away.length, away.filter(far => far > 1.5)], [copy, 39, []], `At ${width}px each poster leaves the printed sheet from its own place`);
+            await done();
+        }
+        let come;
+        ({ page, asked, done } = await open('/reviews/', { width: 390, height: 844, phone: true, hold: new Promise(go => { come = go; }) }));
+        await awake(page);
+        groups = columns(await posters(page), review => review.score, 140);
+        same([asked[0], [...asked].sort(), await page.evaluate(() => window.sheet), groups.length, apart(groups)], ['small copy', ['.json', whole, 'small copy'].sort(), 560, 8, true], 'The Wall does not wait for the whole sheet: all posters stand in their columns');
+        come();
+        await page.waitForFunction(() => window.sheet === 1120);
+        same((await posters(page)).size, 38, 'Then the posters come from the whole sheet');
+        await page.setViewportSize({ width: 844, height: 390 });
+        await page.waitForFunction(() => document.querySelector('.lunara-review-wall-canvas').width > 700);
+        await settle(page);
+        same((await posters(page)).size, 38, 'All posters stay when the phone is turned');
+        await done();
+        ({ page, asked, done } = await open('/reviews/', { width: 390, height: 844, phone: true, saves: true }));
+        await awake(page);
+        same([[...asked].sort(), (await posters(page)).size], [['.json', 'small copy'], 38], 'A reader who saves data keeps the small copy');
+        await done();
         console.log(`Review Wall in ${engine.name()}: ${checks} checks passed.`);
     } finally {
         await browser.close();
