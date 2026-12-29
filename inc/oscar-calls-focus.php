@@ -95,7 +95,7 @@ return array(
 	'2iDQyDVkl2g3LW98YRMQqMlJCRf'                       => array( .61, .27 ), // Arizona.
 	'ljN8rloDAE7zVc8MfdVbBwyXic'                        => array( .52, .4 ),  // Army of Darkness.
 	'dExUxMWt0UjS93waeCGYeDr1D7m'                       => array( .15, .35 ), // Asteroid City.
-	'lRYjF9uUHXJ8MTnepGDQS8eaVRG'                       => array( .56, .35 ), // Avengers: Age of Ultron.
+	'lRYjF9uUHXJ8MTnepGDQS8eaVRG'                       => array( .56, 0 ),   // Avengers: Age of Ultron.
 	'rVnyAnoVoHGQPzFHONX2SSTNMHk'                       => array( .62, .26 ), // Avengers: Endgame.
 	'zQNo3SwAoPPlpmqWpJaG2hCiqbi'                       => array( .39, .27 ), // Avengers: Infinity War.
 	'nLwJViZMXRUU0UgfYZz30UBpB0s'                       => array( .61, .38 ), // Away.
