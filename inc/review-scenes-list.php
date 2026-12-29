@@ -66,7 +66,7 @@ return array(
 	// Project Hail Mary (2026)
 	27750 => array(
 		array( '/jMv9g0gVu1OzVWHx6tAw89mVBO1.jpg 1920 1080', 'Wonder is not childish.', 'Grace floats behind a round door, far away in the dark ship.' ),
-		array( '/yEK3PNNc47Y5dKYwQ0XDwJV1ISH.jpg 3840 2160', 'This is not a deep-space survival picture.', 'An astronaut floats on a thin line above a space ship, in green and yellow light.' ),
+		array( '/qjLiHYCzCfgqeyZlcKKNHk1eLHa.jpg 1920 1080', 'This is not a deep-space survival picture.', 'An astronaut walks on a space ship through a cloud of red sparks.' ),
 		array( '/utAbS3TZkHjEKixuW5ATzO77ZtB.jpg 3840 2160', 'Two minds can choose to meet as allies instead of threats.', 'A human hand and a hand of stone meet in golden light.' ),
 	),
 	// Psycho Killer (2026)
@@ -104,7 +104,7 @@ return array(
 	),
 	// The Rip (2026)
 	28019 => array(
-		array( '/9qzAKt3q3dEAnmG93Bkk3Y5vPH8.jpg 3840 2160', 'Nobody speaks the thought. Everybody has it.', 'Two men look into a hole in a wall, seen from inside. A light shines beside them.' ),
+		array( '/LSGKNJklbgcuJfbQyi0AzjamfM.jpg 1369 770', 'The best scene in The Rip is the one where nobody does anything.', 'Two men stand still in an empty green room.' ),
 		array( '/odSTBMEd8duu3KbXj7FyQZDOV15.jpg 1401 788', 'a silence gets handed a caption.', 'Two people sit in a dark green office. Nobody turns on the light.' ),
 		array( '/oqcHRZpszc9P4eFowCokzSONOwF.jpg 1390 782', 'The money is a ghost, exactly as he wanted.', 'Two dark figures stand in front of a row of barrels in blue light.' ),
 	),
@@ -172,7 +172,7 @@ return array(
 	// Scream 7 (2026)
 	30222 => array(
 		array( '/gIw5pL2p6Gyi7c6NW0KpM8vZfeh.jpg 3840 2160', 'the trick was never that the killer had seen horror movies.', 'Ghostface stands on a street at night. A person in a green coat looks at him.' ),
-		array( '/hnn7aNeCfDNi104Gvs0fsZSHsQ3.jpg 3840 2160', 'The stabbings arrive when you expected stabbings.', 'Ghostface stands between brick columns at night with a knife in his hand.' ),
+		array( '/colYoR8Fr673Dd5sxdlaxg2uoJg.jpg 2820 1586', 'The stabbings arrive when you expected stabbings.', 'Ghostface stands in a green corridor of a house.' ),
 		array( '/eMlkZavzq68v8vyc8AXtU7ckkX9.jpg 1422 800', 'The corpse becomes the content.', 'A body hangs in the air above a stage, in cold blue light.' ),
 		array( '/8gGzTlduD5ZWOeE1WX4lYMZFyfL.jpg 1661 934', 'Self-reference is not self-awareness.', 'A figure in the Ghostface mask stands in front of a bright beam of light.' ),
 	),
@@ -270,7 +270,7 @@ return array(
 	// If I Had Legs I’d Kick You (2025)
 	30272 => array(
 		array( '/hHN4iGAu0sCYvR0oaFmemKXDnVV.jpg 3840 2160', 'You cannot stop looking at it, and neither can Linda, the woman who lives beneath it.', 'Linda leans on a green wall and looks up.' ),
-		array( '/qfX9eJOl5oxDe9GLpooI1j3y6j8.jpg 3200 1800', 'even in the one room built for her to be heard, she is not heard.', 'Linda lies on a couch and lifts one hand. A man in a blue sweater sits beside her and takes notes.' ),
+		array( '/2KJYQ6T4qubZQBdMYAI8agcQODl.jpg 1920 1080', 'Here is a person who absorbs everything', 'The mirror of a car shows the tired eyes of Linda.' ),
 		array( '/7yyLEtXPuNvujAiF14bKDsp0bu0.jpg 1920 1080', 'Byrne will not be talked about the same way after this.', 'Linda leans forward with a strained smile. A poster on the wall behind her says “Spiral of Shame”.' ),
 	),
 	// It Was Just an Accident (2025)
@@ -283,7 +283,7 @@ return array(
 	30275 => array(
 		array( '/qbbZvxC8OYT4eCYOtvXbgYog0Gw.jpg 1920 1080', 'The internet is dying in waves.', 'A glowing blue picture of Chuck fills a window at night. A woman sits in the dark below it.' ),
 		array( '/tS5jMdRLagGFipvN1YGjngst7eD.jpg 2056 1157', 'Hiddleston is not doing movie-star dancing, loose and charmed and forgiven in the edit.', 'A man in a suit walks over a sunny square. A drum set stands at the right.' ),
-		array( '/9KtFcddifzgNSrqbCwDPppyKQby.jpg 3648 2052', 'Chuck, orphaned at ten, is taken in by his grandparents', 'A boy plays with a model train on the floor. His grandparents watch him in warm lamp light.' ),
+		array( '/mF72RxmlbNZU6VbhJx2LiK2otMj.jpg 1920 1080', 'The images could walk alone there.', 'Two people sit on a dark lawn below a sky full of stars.' ),
 		array( '/xKKepOgZQv0yUrdyP23q0nDNfoN.jpg 1635 920', 'He has learned what Albie learned.', 'A boy stands in a dark attic. A beam of sunlight falls through the window to his feet.' ),
 	),
 	// Marty Supreme (2025)
@@ -749,7 +749,7 @@ return array(
 	),
 	// Captain America: The First Avenger (2011)
 	100039 => array(
-		array( '/dgTqE82MIt5sBMyyDDqF1w27oEh.jpg 1899 1068', 'the most radical thing a superhero movie could do was mean it.', 'Captain America stands in a foggy forest, seen from behind. The shield with stars and stripes is on his back.' ),
+		array( '/3makEBygg74H1KXFQk33hYOBXyk.jpg 1422 800', 'the most radical thing a superhero movie could do was mean it.', 'A young man looks at a painted army that salutes. The glass shows his own face below one of the helmets.' ),
 		array( '/eTl6NIB6g5ic7F6fiUzJaIgciMD.jpg 1280 720', 'But the retreat lands somewhere genuinely clever:', 'Captain America smiles in a blue stage costume.' ),
 		array( '/feO5TIftCVVJ92nrUBzl5mDKxeY.jpg 1451 816', 'The screenplay hands Hugo Weaving a pulp caricature instead.', 'The Red Skull holds a cube of blue light.' ),
 		array( '/eSEH0SQzs38Zf4eS9Gvige1PjgG.jpg 3840 2160', 'a romance built on witness.', 'Peggy kisses Captain America in a fast car.' ),
@@ -870,7 +870,7 @@ return array(
 	),
 	// The Devil Wears Prada (2006)
 	100061 => array(
-		array( '/1J9pj4uMCcd2SoBJqhHYn8ESc68.jpg 2080 1170', 'The scariest thing about Miranda Priestly is that she is right, and the film knows it before you do.', 'Miranda stands in an elevator with sunglasses on and an issue of Runway in her arm.' ),
+		array( '/y0j4Z4zEkLKRDUIZyl4q0Rzu1Km.jpg 2080 1170', 'leaning in is already surrender', 'Miranda Priestly sits at her desk with a newspaper and waits.' ),
 		array( '/nsqf2nNiKXKcebSudtlUsFTnjpx.jpg 2000 1125', 'After the makeover, the spine straightens, the stride sharpens, the chin lifts.', 'Andy talks on a phone in a busy street.' ),
 		array( '/ocY117pqD0xrizR6WmOCWJrt3J6.jpg 2000 1125', 'when Andy walks into the office head to toe in Chanel', 'Emily and a colleague with glasses stare. Emily’s mouth is open.' ),
 		array( '/9NlU32YJIURarOOo47TKMuwF575.jpg 2000 1125', 'the specific discomfort of having been persuaded by an argument the film then tries to take back.', 'Miranda looks at Andy on the back seat of a car. Andy looks away.' ),
@@ -950,7 +950,7 @@ return array(
 	),
 	// Lost in Translation (2003)
 	100074 => array(
-		array( '/squgFLOU4c8RpDCvblq5LOaw8Lz.jpg 3840 2160', 'feelings too near, a whole city reduced to weather made of neon.', 'Charlotte sits at a window at night. The lights of Tokyo shine far below her.' ),
+		array( '/w7gYDtPiD7IvtW065he5dW0ilVe.jpg 3839 2160', 'feelings too near, a whole city reduced to weather made of neon.', 'A face looks out of a car at night. The colored lights of the city lie on the glass.' ),
 		array( '/oL8qiU01BNEKVqPbE1ZCQEMXzuE.jpg 3839 2160', 'The hinge is the karaoke box.', 'Charlotte sits in a dark corridor in a pink wig.' ),
 		array( '/dxYOrneBX4efqWipntw8ypCM6Vo.jpg 1844 1037', 'two decades of imitators learned the shallow focus, the neon bokeh', 'Neon signs in blue, red and green shine on the towers of Tokyo at night.' ),
 	),
@@ -968,9 +968,9 @@ return array(
 	),
 	// Miller’s Crossing (1990)
 	100077 => array(
-		array( '/3EJ7lQ9VOnvFLv2KrJOtlGA3uzT.jpg 1920 1080', 'The plot from there twists like a corkscrew, but the spine underneath is simple and terrible.', 'A man stands in a forest of tall trees. Another man kneels in front of him.' ),
+		array( '/wfAwS47xP1xe9NPPzt1KF6dkeHE.jpg 1280 720', 'Everybody in this town talks a code out loud.', 'A man with a hat and a wound on his forehead talks to a policeman on a street at night.' ),
 		array( '/cDdwRLuBD2dVhLHwEupEJRpDso.jpg 1280 720', 'He dreams about it and makes the mistake of telling Verna', 'Verna puts on lipstick in front of a round mirror. Tom sits behind her in a pink room.' ),
-		array( '/qMfJPDviH3AVbZ8FMmcpdqxkj6n.jpg 1600 900', 'what it left him holding was the hat.', 'A black hat lies on the ground of a forest.' ),
+		array( '/3EJ7lQ9VOnvFLv2KrJOtlGA3uzT.jpg 1920 1080', 'The center of the film is one favor.', 'A man stands in a forest of tall trees. Another man kneels in front of him.' ),
 	),
 	// Captain America: The Winter Soldier (2014)
 	100078 => array(
@@ -1224,7 +1224,7 @@ return array(
 	),
 	// Everything Everywhere All at Once (2022)
 	100121 => array(
-		array( '/xA5TMmcWzPLekI6loXkfR6Op7Hk.jpg 1849 1040', 'It feels like her condition given a cosmology.', 'The face of Evelyn with closed eyes in red light. A net of red lines and dots covers the picture.' ),
+		array( '/IaslZEQYchMhciLZYP9GntmMJQ.jpg 1849 1040', 'It feels like her condition given a cosmology.', 'A drawn woman stands in a pink city of tall signs. The wind lifts her dark hair.' ),
 		array( '/nAUpDd7iGfESDomaeAWKeNABw4I.jpg 2432 1368', 'And then the rocks.', 'A rock with two googly eyes lies in the desert.' ),
 	),
 	// Poor Things (2023)
@@ -1247,7 +1247,6 @@ return array(
 	// Men (2022)
 	100126 => array(
 		array( '/7wYSKhpSOJVzXcJ1SsHzdihPeG1.jpg 2000 1125', 'Every one of them has the same face.', 'Two eyes look through a narrow opening in a dark door.' ),
-		array( '/diuuCRPMaHGDNv2C5CbzIHwvl8B.jpg 1920 1080', 'Inside the house the light curdles from warm gold to a sickly chlorophyll', 'A woman screams in dark golden light.' ),
 		array( '/kYQEzN5ABntXlEiSl4U2zMLLPlX.jpg 3840 2160', 'Harper has outlasted them.', 'Harper holds a knife at arm’s length in a kitchen. The wall behind her is red.' ),
 	),
 	// The Order (2024)
@@ -1265,7 +1264,7 @@ return array(
 	100130 => array(
 		array( '/3V4hOIt6lqNBQ7SDwSHc1kSmdI8.jpg 1616 909', 'What Plante has built is a serial-killer procedural with the killer removed.', 'A person with long hair stands in deep red light, only a black shape.' ),
 		array( '/j4iiHIF9CEi9DouWMSBjBdFk0o1.jpg 3840 2160', 'glass condos, vacant squash courts, a courtroom lit like an operating theater.', 'A white courtroom, seen from the last row.' ),
-		array( '/bLXG6LJB7UiVUZqCSYCcQzANvKm.jpg 1616 909', 'It is a layer of glass, and glass is thin.', 'An eye, close. A screen shines in it.' ),
+		array( '/qWQv62cAmOgme8yKBe74c2tD7x4.jpg 1616 909', 'It is a layer of glass, and glass is thin.', 'A person stands behind a door of frosted glass, only a dark shape.' ),
 	),
 	// Nope (2022)
 	100131 => array(
@@ -1358,9 +1357,8 @@ return array(
 	),
 	// Den of Thieves 2: Pantera (2025)
 	100154 => array(
-		array( '/lyMFxOlam1JWUDGPF7LFGsbkXao.jpg 3200 1800', 'He shoots the Riviera like a mirage.', 'A woman with long dark hair leans on a balcony above a pale yellow city.' ),
+		array( '/8D1uHZLwq5MvyjG4YYpM2R22Ssi.jpg 3200 1800', 'He shoots the Riviera like a mirage.', 'Five people lean on the wall of a terrace in the yellow light of the evening, seen from behind.' ),
 		array( '/aojV1ANwRNbL4DYfO4qELiXNZr6.jpg 3200 1800', 'two origin stories, one badge and one crowbar, traded by men too tired to posture.', 'A man in a black shirt sits at a café table below old trees. Two others listen to him.' ),
-		array( '/8D1uHZLwq5MvyjG4YYpM2R22Ssi.jpg 3200 1800', 'This movie orders another round and proves it.', 'Four men from behind on a terrace, in the yellow light of the evening.' ),
 	),
 	// A Quiet Place: Day One (2024)
 	100155 => array(
@@ -1375,7 +1373,7 @@ return array(
 	),
 	// Ant-Man and the Wasp: Quantumania (2023)
 	100157 => array(
-		array( '/p9jmVtmm29dCHDHBFrOR6WNNaeO.jpg 3840 2160', 'Rudd’s superpower was never really size.', 'Ant-Man and the Wasp fall through a purple space full of stars. They are very small.' ),
+		array( '/9KWyHhKxnRPnQyOItqRMqiBgWMy.jpg 1429 804', 'Rudd’s superpower was never really size.', 'A police car as small as a toy stands on a stone floor.' ),
 		array( '/1DDEFrNYz6JSIyJB8voZnkHGnO5.jpg 3840 2160', 'The Quantum Realm hands him nothing to push against.', 'One tiny person walks with a light below huge dark green whirls.' ),
 		array( '/xBWpJw4If1LGkGUdtqlZWdpVc71.jpg 3840 2160', 'Then there is Jonathan Majors, who walks off with the film in his coat pocket.', 'Kang screams. Blue beams of light leave both of his hands.' ),
 	),
@@ -1578,7 +1576,7 @@ return array(
 	// A Perfect World (1993)
 	104237 => array(
 		array( '/bHWK6aCjBdN3tzz9fn2ogAsWeaI.jpg 1422 800', 'The first shooting Clint Eastwood lets you see in this film is done by an eight-year-old.', 'The boy looks over a revolver in the front of the car. Butch talks to him.' ),
-		array( '/pYOdMD1jz61ytXLqrED2EcVvOTf.jpg 1920 1080', 'cornfield, meadow, back road, a great deal of sky.', 'Butch and the boy lean on a yellow car beside an empty road. The boy wears a ghost costume.' ),
+		array( '/A48rpwzgjCu1OEtx1KkVs0nDjFN.jpg 1422 800', 'The rule is that nobody hits a child in front of Butch Haynes.', 'Butch sits at the wheel in sunglasses and looks at the boy beside him.' ),
 		array( '/yQiw9SuyVm6WjV2GiX4Yrczu1tm.jpg 1600 900', 'Butch, gut-shot, follows the boy across a meadow and sits down against the tree he has climbed.', 'Butch and the boy sit under a tree and look over a meadow, seen from behind.' ),
 	),
 	// The Good, the Bad and the Ugly (1966)
@@ -1600,7 +1598,7 @@ return array(
 		array( '/rGMyjQm1c8M2tBnTCiAMyhezI7k.jpg 3840 2160', 'Clint Eastwood filmed what being sure does to the wrong man, and to the street that lets it happen.', 'A man walks away on the sidewalk of a wet, empty street.' ),
 		array( '/k3bImZSRrBUgA5Sln4TGJliwJPh.jpg 3840 2160', 'He is gone four days before he gets away.', 'A boy looks out of the back window of a car.' ),
 		array( '/mls9x1B7VTLvg1EB0hP5NLU3Npj.jpg 3840 2160', 'plays fear as something that reaches the eyes first', 'A woman holds a man in a dark kitchen. He hides his face.' ),
-		array( '/vem7Uy1FNCClcFdp8jLC7Aq4bj9.jpg 3840 2160', 'The look of it is half the grief.', 'Two boys stand on a lawn and look up at two men who lean over a railing.' ),
+		array( '/yT3wOZZCcHkBbeyOL4cnGNgr3zW.jpg 3840 2160', 'faces come up out of the dark and sink back into it', 'The face of a man comes half out of the dark.' ),
 		array( '/fri3fc2xzrA935ErKBsyv8trnG7.jpg 1280 720', 'Jimmy is not punished.', 'Jimmy sits alone on a porch in the last light.' ),
 	),
 	// Million Dollar Baby (2004)
@@ -1627,7 +1625,7 @@ return array(
 	),
 	// Journal: The Last Thing Clint Eastwood Showed Us Was a Door
 	104218 => array(
-		array( '/sS64skl7b0vkl6cDZcVgulIczLd.jpg 2142 1205', 'There is Nicholas Hoult’s face, which Eastwood shoots the way other directors shoot car chases', 'Justin Kemp looks straight ahead. Another juror sits behind him, out of focus.' ),
+		array( '/pAmZPEkVD7o00ATI5f9Yi8aqwEY.jpg 1422 800', 'There is Nicholas Hoult’s face, which Eastwood shoots the way other directors shoot car chases', 'A man in a tie looks out of a window, between the slats of the blinds.' ),
 	),
 	// Journal: Clint Eastwood Went to Italy and Took Notes
 	104219 => array(

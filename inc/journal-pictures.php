@@ -89,7 +89,7 @@ return array(
 	32220 => array( '/kzYJiweKMuMmFXdEbUzU8noLw5Z.jpg', 1920, 1080, 'La Gradiva', 'film', array( .83, .4 ) ), // La Gradiva Wins Critics’ Week and Exposes Cannes’ Sidebar Problem
 	32219 => array( '/kGCOfQpITTI0rKzrVMRGOFteszf.jpg', 1920, 1080, 'The Odyssey', 'film', array( .25, .45 ) ), // Nolan Gets Three Hours for Homer and Nobody Should Be Surprised
 	32211 => array( '/zpaXBJAepYXWzv6PWLJ4X52dy3m.jpg', 1920, 1080, 'Earth, Wind & Fire', 'film', array( .37, .4 ) ), // Questlove’s Earth, Wind & Fire Doc Has the Obamas and HBO Behind It — But Does It Need Them?
-	32210 => array( '/yCWCrUTDqiott0GyeTpY7Jh1G9F.jpg', 1700, 956, 'Vox Lux', 'film', array( .45, .35 ) ), // Brady Corbet’s Next Film Is Already Building Its Cast Like a Dare
+	32210 => array( '/pT0Tc4ApCRdJILiU4JeGgba2DEk.jpg', 1280, 720, 'Vox Lux', 'film', array( .5, .6 ) ), // Brady Corbet’s Next Film Is Already Building Its Cast Like a Dare
 	32209 => array( '/lO1Xggw8ysIRBzMiSW1aiTkYl7h.jpg', 1280, 720, 'Victorian Psycho', 'film', array( .56, .35 ) ), // Maika Monroe Found Her Lane and Victorian Psycho Floors the Gas
 	32208 => array( '/xN2ageAqLE0TaSCAWkUaARVJIZQ.jpg', 1625, 914, 'Monkey Man', 'film', array( .38, .28 ) ), // Dev Patel’s The Peasant Is A24’s Biggest Bet on a Body
 	32207 => array( '/vfxDfXlu4Oe6CuGYALtURZvBJ7c.jpg', 3840, 2160, 'Resident Evil', 'film', array( .51, .27 ) ), // Zach Cregger Is Betting First-Person Can Work Outside a Console
@@ -182,7 +182,7 @@ return array(
 	31845 => array( '/bh5GLd9HMyYczze4r5XXRwC6N4c.jpg', 2859, 1608, 'The Mandalorian and Grogu', 'film', array( .47, .43 ) ), // Disney Pulls Press Screenings for The Mandalorian and Grogu, Which Is Either Confidence or Fear
 	31844 => array( '/65NV1HjVAfYTD2692pYmMslnVs.jpg', 1849, 1040, '127 Hours', 'film', array( .81, .4 ) ), // James Franco Says He Has a Big Studio Role Coming. The Studio Has Not Said Anything.
 	31829 => array( '/8VMyk8qcOhEwAzAtIjx0WoQmBZg.jpg', 3350, 1885, 'The Lord of the Rings: The Fellowship of the Ring', 'film', array( .76, .18 ) ), // Stephen Colbert Pitched Himself to Write a Lord of the Rings Movie, and Peter Jackson Said Yes
-	31828 => array( '/9JVTQNCN4zUF0IfShUvsOFsmo1Q.jpg', 2560, 1440, 'The Batman', 'other', array( .5, .5 ) ), // Brian Tyree Henry and Sebastian Stan Join The Batman: Part II, and Matt Reeves Keeps Building the Bench
+	31828 => array( '/1K7jIv3vy6dIXwo0CQNwokLeJc5.jpg', 2560, 1440, 'The Batman', 'other', array( .47, .5 ) ), // Brian Tyree Henry and Sebastian Stan Join The Batman: Part II, and Matt Reeves Keeps Building the Bench
 	31820 => array( '/AiZF9poqlYoVu4T7f7ADzJe4H9W.jpg', 3840, 2160, 'Parallel Tales', 'film', array( .42, .4 ) ), // If Farhadi’s Cannes reception is this split, does that say more about the film or about how festivals decide what deserves protection?
 	31819 => array( '/1aYYijEFNpIzflAGlovna6idTfM.jpg', 2960, 1665, 'Casablanca', 'film', array( .72, .37 ) ), // WBD Staffers Toast the Upfronts While Another Merger Looms Over the Company
 	31818 => array( '/1jnEcATT0fP45Qi7XBGwJsKdNKf.jpg', 3840, 2160, 'Avatar: Fire and Ash', 'film', array( .58, .42 ) ), // James Cameron Warns That Future Avatar Films Must Cost Less, Which Means They Probably Will Not Happen
@@ -197,7 +197,7 @@ return array(
 	31781 => array( '/1LYWnmr5K3Hs3XEZ323bY0dBZsK.jpg', 2560, 1440, 'Summer of Soul', 'film', array( .4, .35 ) ), // BlackStar Film Festival Rebrands Ahead of 15th Anniversary
 	31780 => array( '/ve7YsCODyQ7uyF0HcaAe4HzDTZ9.jpg', 1424, 801, 'The Insider', 'film', array( .45, .3 ) ), // UK Film Industry Launches Independent Complaints Body
 	31779 => array( '/sGYqpLXCpqM0ryI5GX3MQVhKBiI.jpg', 1920, 1080, 'No Country for Old Men', 'other', array( .5, .45 ) ), // Residente Makes Feature Debut With Star-Packed Porto Rico
-	31778 => array( '/fW7LfgHZFf2ANPix7ti29LEcQ6s.jpg', 2985, 1679, 'I, Robot', 'film', array( .82, .39 ) ), // Will Smith Returns in $70M Amazon Action Package
+	31778 => array( '/iWA9K0HeguLk0Ku4h36UJdnm0ic.jpg', 1920, 1080, 'Independence Day', 'film', array( .66, .08 ) ), // Will Smith Returns in $70M Amazon Action Package
 	31777 => array( '/jXm6DgGYlfASuc0b2SvwR25ZiXR.jpg', 1920, 1080, 'Last Summer', 'film', array( .5, .43 ) ), // Catherine Breillat Adapts Simenon
 	31770 => array( '/xs7b0OWJ9EzF0pQIzK9sL9EVK4E.jpg', 3840, 2160, 'Triangle of Sadness', 'film', array( .5, .35 ) ), // Final question: If Östlund’s documentary about chasing a third Palme is as self-aware as his fiction, does that make it more or less unbearable than just making the movie and ke…
 	31769 => array( '/hmoNULa9OEIM5pCzXr1XnuTVgUT.jpg', 1280, 720, 'Until the End of the World', 'film', array( .42, .4 ) ), // A Spanish-Language Thriller Is Getting a Mexico Release in July, Which Only Matters If You Are in Mexico in July
@@ -261,7 +261,7 @@ return array(
 	30405 => array( '/AsnZYgCKfB4OXvzoJrw4Ld7mp89.jpg', 1920, 1080, 'Buffet Infinity', 'film', array( .36, .4 ) ), // Buffet Infinity Constructs Horror Entirely From Fake Commercials
 	30404 => array( '/nyGJjd9ALDpGFHEaGoZ1DLB0zUE.jpg', 3840, 2160, 'The Emmy Awards', 'film', array( .42, .4 ) ), // Television Academy Backs California Post-Production Tax Credit Push
 	30403 => array( '/hvqPovqDllqmgNR0Djtzcta6ToE.jpg', 3840, 2160, 'The Matrix Resurrections', 'film', array( .6, .5 ) ), // Village Roadshow Pays Warner Bros. $57 Million to Exit Matrix Resurrections
-	30402 => array( '/nu1fARVd5xx8PKSdUeQTz0wtjyo.jpg', 1920, 1080, 'The Batman', 'film', array( .37, .6 ) ), // Matt Reeves Teases Snow and Batmobile Treads for The Batman Part II
+	30402 => array( '/9JVTQNCN4zUF0IfShUvsOFsmo1Q.jpg', 2560, 1440, 'The Batman', 'film', array( .5, .5 ) ), // Matt Reeves Teases Snow and Batmobile Treads for The Batman Part II
 	30401 => array( '/hpwOMOdTb8PoQzlmu3nNwkt2Vo2.jpg', 2857, 1607, 'The Neon Demon', 'film', array( .51, .46 ) ), // Nicolas Winding Refn Says The Neon Demon Inspired NEON’s Name
 	30400 => array( '/cnuB1HfYzdAt3s5DbZybFsPuJ.jpg', 1920, 1080, 'Bucking Fastard', 'film', array( .5, .45 ) ), // Werner Herzog Pulls Bucking Fastard After Cannes Refuses Competition Slot
 	30399 => array( '/cLbMxcIGmOQBB0GDDr0nhRg8LKV.jpg', 1841, 1036, 'Carrie', 'other', array( .5, .4 ) ), // Zellweger and Spacek Break Long Silences for Julia Cox Debut
