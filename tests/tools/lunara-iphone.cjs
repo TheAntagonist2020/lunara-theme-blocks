@@ -565,10 +565,10 @@ async function explorer(phone) {
     phone.say('the scene beside her: ' + JSON.stringify(start));
     if (!start || start.from > start.glass - 80) phone.fault('no scene stands beside the portrait');
     else if (start.main < start.from || start.main > start.glass) phone.fault(`the main thing of the scene stands at ${start.main}, and the screen shows ${start.from} to ${start.glass}`);
-    await phone.film('scene', async () => { for (let turn = 0; turn < 2; turn++) {
+    for (let turn = 0; turn < 2; turn++) {
         await phone.slide({ x: 350, y: streep.wall.y }, { x: 60, y: streep.wall.y + 6 }, 0);
         await wait(1500);
-    } });
+    }
     const end = await scene();
     phone.say('after 2 movements of the finger: ' + JSON.stringify(end));
     if (end && end.to < end.glass && Math.abs(end.picture - end.from) > 1) phone.fault('the end of the scene is on the screen, and its picture does not stand still');
@@ -597,19 +597,6 @@ async function explorer(phone) {
     await phone.picture('one-film');
     const left = await phone.run('return Math.round(innerWidth - Math.max(...Array.from(document.querySelectorAll("[data-wall-pieces] > li"), piece => piece.getBoundingClientRect().right)))');
     if (left > 0) phone.fault(`the wall of one film ends ${left}px before the edge of the screen`);
-    // Temporary: 2 chosen films, whose scene stands beside the poster. A finger moves the wall forth and back.
-    for (const [id, title] of [['tt1781769', 'Anna Karenina'], ['tt0964517', 'The Fighter']]) {
-        await phone.run('setTimeout(() => { location.href = "/oscars/explore/?entity=" + arguments[0]; }, 50)'.replace('arguments[0]', JSON.stringify(id)));
-        await wait(1500);
-        await phone.until(title, 'const image = document.querySelector("[data-wall-pieces] > li.is-scene img"); return document.readyState === "complete" && location.search.includes(arguments[0]) && image && image.complete && image.naturalWidth > 0', id);
-        await wait(1200);
-        const at = await phone.run(now);
-        phone.say(`${title}: ${JSON.stringify(await scene())}`);
-        await phone.picture(id + '-before');
-        await phone.film(id, async () => { for (const [from, to] of [[350, 60], [350, 60], [60, 350]]) { await phone.slide({ x: from, y: at.wall.y }, { x: to, y: at.wall.y + 6 }, 0); await wait(1400); } });
-        phone.say('after 3 movements: ' + JSON.stringify(await scene()));
-        await phone.picture(id + '-after');
-    }
 }
 
 /**
@@ -915,7 +902,6 @@ async function visit(device, server, paths) {
             ...hand(server.run, device),
             id: field => field.replace(/^#ll[ev]-/, '').replace('wall-find', 'search'),
             picture: what => device.picture(`${name}-${what}`),
-            film: (what, job) => device.film(`${name}-film-${what}`, job),
             say: text => page.seen.push(text),
             fault: text => page.faults.push(text)
         };
@@ -1082,33 +1068,12 @@ async function openPhone({ plugin, out }) {
         // A program that cannot download the artifact can still read the picture in the log.
         if (process.env.LUNARA_PRINT === 'true') console.log(`::group::${what}.jpg as text\n${fs.readFileSync(file + '.jpg').toString('base64')}\n::endgroup::`);
     };
-    /** Temporary: films the screen while a job runs, and prints the film as text. */
-    const film = async (what, job) => {
-        const file = path.join(out, what);
-        const child = spawn('xcrun', ['simctl', 'io', udid, 'recordVideo', '--codec=h264', '--force', file + '.mov'], { stdio: ['ignore', 'pipe', 'pipe'] });
-        let said = '';
-        for (const stream of [child.stdout, child.stderr]) stream.on('data', data => { said += data; });
-        const over = new Promise(done => child.on('exit', done));
-        for (let turn = 0; turn < 80 && !/Recording started/.test(said); turn++) await wait(100);
-        try { return await job(); } finally {
-            child.kill('SIGINT');
-            await Promise.race([over, wait(20000)]);
-            const small = spawnSync('avconvert', ['--source', file + '.mov', '--output', file + '-small.mov', '--preset', 'Preset1920x1080', '--replace'], { encoding: 'utf8', timeout: 120000 });
-            const ready = fs.existsSync(file + '-small.mov') ? file + '-small.mov' : file + '.mov';
-            if (!fs.existsSync(ready)) console.log('no film: ' + said + small.stderr);
-            else {
-                const text = fs.readFileSync(ready).toString('base64');
-                console.log(`${what}: ${fs.statSync(file + '.mov').size} bytes, small ${fs.statSync(ready).size} ${small.status !== 0 ? small.stderr : ''}`);
-                if (text.length < 14e6) console.log(`::group::${what}.mov as text\n${text.match(/.{1,60000}/g).join('\n')}\n::endgroup::`);
-            }
-        }
-    };
     // A phone that has just started works on many other things, and Safari shows a tip the first time.
     // A busy Mac needs up to 7 minutes until it is calm. Before that a page can take longer than a minute.
     await show(server.url + '/oscars/race/?v=1');
     for (let turn = 0; turn < 42 && (turn < 3 || os.loadavg()[0] > os.cpus().length * 1.5); turn++) await wait(10000);
     console.log('The phone is ready. Load: ' + os.loadavg().map(value => value.toFixed(1)).join(', '));
-    return { name, runtime, server, device: { show, picture, film, order: finger.order, top: 62 }, close: async () => { await finger.stop(); server.close(); } };
+    return { name, runtime, server, device: { show, picture, order: finger.order, top: 62 }, close: async () => { await finger.stop(); server.close(); } };
 }
 
 async function main() {
