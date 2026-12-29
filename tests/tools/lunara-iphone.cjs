@@ -119,8 +119,8 @@ async function write(phone, field, typed) {
     return open;
 }
 
-/** A visitor types a name and takes a match. */
-async function choose(phone, field, typed, name) {
+/** A visitor types a name and takes a match. `stays` is what the field says after that. */
+async function choose(phone, field, typed, name, stays = name) {
     let open = await write(phone, field, typed);
     const match = await phone.until(`the match "${name}"`, 'return Array.from(document.querySelectorAll("[role=option]")).find(node => node.checkVisibility() && node.innerText.includes(arguments[0]))', name);
     await wait(900);
@@ -128,7 +128,7 @@ async function choose(phone, field, typed, name) {
         const list = arguments[0].closest("[role=listbox]"), frame = list.getBoundingClientRect();
         const all = Array.from(list.querySelectorAll("[role=option]")).filter(node => node.checkVisibility()).map(node => node.getBoundingClientRect());
         const low = Math.min(frame.bottom, start + eye.height) + 1, high = Math.max(frame.top, start) - 1;
-        return { all: all.length, seen: all.filter(box => box.top >= high && box.bottom <= low).length, field: Math.round(document.activeElement.getBoundingClientRect().top - start), free: Math.round(eye.height), scrolls: list.scrollHeight > list.clientHeight + 1 };`, match);
+        return { all: all.length, seen: all.filter(box => box.top >= high && box.bottom <= low && box.left < frame.right - 24).length, field: Math.round(document.activeElement.getBoundingClientRect().top - start), free: Math.round(eye.height), scrolls: list.scrollHeight > list.clientHeight + 1 };`, match);
     await phone.picture(`${phone.id(field)}-matches`);
     phone.say(`"${typed}": ${room.seen} of ${room.all} matches stand above the keyboard (the field is ${room.field} below the top, ${room.free} are free${room.scrolls ? ', the list scrolls' : ''})`);
     if (room.seen < Math.min(4, room.all)) phone.fault('the keyboard covers the matches');
@@ -137,7 +137,7 @@ async function choose(phone, field, typed, name) {
     for (let turn = 0; turn < 24 && open; turn++) { await wait(250); open = await phone.run(keyboard); }
     if (open) phone.fault('the keyboard stays over the answer');
     const taken = await phone.run('return document.querySelector(arguments[0]).value', field);
-    if (taken !== name) phone.fault(`a tap on "${name}" leaves "${taken}" in the field`);
+    if (taken !== stays) phone.fault(`a tap on "${name}" leaves "${taken}" in the field`);
 }
 
 async function wall(phone, typed, name) {
@@ -329,6 +329,276 @@ async function ceremony(phone) {
     await phone.picture('year');
 }
 
+/** Pictures on the screen that are not there. A page gets some seconds for them. */
+async function complete(phone, what) {
+    const empty = `return Array.from(document.querySelectorAll('main img')).filter(image => { const box = image.getBoundingClientRect(); return image.checkVisibility({ opacityProperty: true, visibilityProperty: true }) && box.width && box.bottom > 0 && box.top < innerHeight && box.right > 0 && box.left < innerWidth && !(image.complete && image.naturalWidth); }).length`;
+    const start = Date.now();
+    let left = 1;
+    while (left && Date.now() - start < 9000) { left = await phone.run(empty); if (left) await wait(250); }
+    if (left) phone.fault(`${what}: ${left} pictures on the screen are not there`);
+}
+
+/** Goes to another page with a tap, and comes back. */
+async function thereAndBack(phone, spot, way, what) {
+    const from = await phone.run('return location.pathname + location.search');
+    await phone.touch(spot);
+    await phone.until(`the page behind ${what}`, 'return document.readyState !== "loading" && new RegExp(arguments[0]).test(location.pathname)', way);
+    phone.say(`${what} opens ${await phone.run('return location.pathname')}`);
+    await phone.run('history.back()').catch(() => {});
+    await phone.until('the way back', 'return document.readyState === "complete" && location.pathname + location.search === arguments[0]', from);
+    await wait(1500);
+}
+
+/**
+ * The list of ceremonies: the journey begins by itself and a finger stops it. Then the finger goes from scene to
+ * scene, winds the years, and looks at the winners of a night and at all 98 scenes.
+ */
+async function reel(phone) {
+    const now = `const root = document.querySelector('[data-ledger-reel]'), words = document.querySelector('[data-reel-words]'), film = document.querySelector('[data-reel-film]').getBoundingClientRect(), strip = document.querySelector('[data-reel-strip]').getBoundingClientRect();
+        return { at: +document.querySelector('[data-reel-range]').value, year: document.querySelector('[data-reel-when]').textContent, film: document.querySelector('.llv-reel__title').innerText.trim(), word: document.querySelector('[data-reel-play]').innerText.trim(),
+            moves: root.classList.contains('is-moving'), clear: +getComputedStyle(words).opacity, wall: root.classList.contains('is-wall'), night: root.classList.contains('is-open'), drawn: document.querySelector('[data-reel-film]').classList.contains('is-drawn'),
+            low: Math.round(words.getBoundingClientRect().bottom), glass: innerHeight, page: Math.round(scrollY), path: location.pathname, scene: { x: Math.round(film.left + film.width / 2), y: Math.round(film.top + 150) }, strip: { x: Math.round(strip.left), y: Math.round(strip.top + strip.height / 2) } };`;
+    /** Waits until this is so and nothing moves. */
+    const rests = (what, so, ...args) => phone.until(what, `const now = (() => { ${now} })(); return !now.moves && (now.clear > 0.95 || now.night || now.wall) && (${so}) && now;`, ...args);
+
+    const first = await phone.run(now);
+    phone.say('the first screen: ' + JSON.stringify(first));
+    if (first.low > first.glass) phone.fault(`the words end ${first.low - first.glass} below the first screen`);
+
+    // The journey plays by itself. It begins at the first ceremony, and the first look of a slow phone comes some years later.
+    const way = [];
+    let seen = await rests('the journey', 'now.word === "Pause"');
+    for (let turn = 0; turn < 3; turn++) {
+        way.push(`${seen.year} ${seen.film}`);
+        await phone.picture('journey-' + turn);
+        if (!seen.drawn) phone.fault(`${seen.film} has no scene`);
+        seen = await rests('the next year', 'now.at > arguments[0]', seen.at);
+    }
+    phone.say('it plays: ' + way.join(' | '));
+
+    // A finger on the scene stops it and shows who won that night. A winner comes up below the finger, and the same tap must not open their page.
+    const spot = { x: 100, y: seen.scene.y };
+    await phone.touch(spot);
+    const night = await rests('the winners of the night', 'now.night && now.word === "Play"');
+    if (!await phone.run('return Boolean(document.elementFromPoint(arguments[0], arguments[1]).closest("a"))', spot.x, spot.y)) phone.fault('no winner came up below the finger');
+    await complete(phone, 'the winners of the night');
+    await wait(600);
+    await phone.picture('night');
+    await wait(4500);
+    if ((await phone.run(now)).at !== night.at) phone.fault('the journey goes on after a finger stopped it');
+    await thereAndBack(phone, await phone.rest(await phone.element('.llv-reel__names a')), '^/oscars/(name|title)/', 'a winner');
+    const after = await phone.run(now);
+    if (after.at !== night.at) phone.fault(`the way back shows ${after.year}, and the visitor left ${night.year}`);
+    if (after.night) await phone.tap('[data-reel-shut]');
+
+    // From scene to scene, and the way that a finger moves the page.
+    const calm = await rests('the scene', '!now.night');
+    await phone.slide({ x: 320, y: calm.scene.y }, { x: 120, y: calm.scene.y + 6 }, 0);
+    const next = await rests('the next scene', 'now.at === arguments[0]', calm.at + 1);
+    await phone.slide({ x: 80, y: calm.scene.y }, { x: 290, y: calm.scene.y + 6 }, 0);
+    const back = await rests('the scene before', 'now.at === arguments[0]', calm.at);
+    if (next.page !== calm.page || back.page !== calm.page) phone.fault(`a swipe moves the page from ${calm.page} to ${next.page} and ${back.page}`);
+    phone.say(`a finger to the left: ${next.year} ${next.film}, and to the right: ${back.year} ${back.film}`);
+    await phone.slide({ x: 200, y: calm.scene.y + 100 }, { x: 204, y: calm.scene.y - 140 }, 0);
+    await wait(900);
+    const moved = await phone.run(now);
+    if (moved.page - calm.page < 80) phone.fault(`a finger that goes up on the scene moves the page by ${moved.page - calm.page} only`);
+    if (moved.at !== calm.at) phone.fault('a finger that goes up also changes the year');
+    await phone.run('scrollTo({ top: 0, behavior: "instant" })');
+    await wait(400);
+
+    // The strip of the years: a finger winds the film, and a tap goes to a year.
+    const { strip } = await phone.run(now);
+    await phone.slide({ x: strip.x + 90, y: strip.y }, { x: strip.x + 250, y: strip.y }, 0.4);
+    const wound = await rests('the year under the finger', 'Math.abs(now.at - arguments[0]) > 8', calm.at);
+    phone.say(`the strip: ${wound.year} ${wound.film}`);
+    await phone.picture('strip');
+    await phone.touch({ x: strip.x + 330, y: strip.y });
+    const flown = await rests('a year after a tap', 'now.at > arguments[0]', wound.at + 8);
+    phone.say(`a tap on the strip: ${flown.year} ${flown.film}`);
+    await wait(700);
+    await phone.picture('flight');
+
+    // All 98 scenes, and the order of the colors.
+    await phone.tap('[data-reel-order="color"]');
+    await wait(1500);
+    await phone.picture('color');
+    const button = await phone.rest(await phone.element('[data-reel-more]'));
+    await phone.tap('[data-reel-all]');
+    await rests('all 98 scenes', 'now.wall');
+    await wait(1200);
+    await phone.picture('wall');
+    await phone.touch(button); // The scene of the wall that stands where "See who won" comes back.
+    const one = await rests('one scene of the wall', '!now.wall');
+    phone.say(`a tap on the wall: ${one.year} ${one.film}`);
+    if (one.night) phone.fault('the tap on the wall also reached "See who won"');
+    await wait(700);
+    await phone.picture('one');
+
+    // The list below.
+    await phone.tap('.llv-reel-list > summary');
+    await wait(700);
+    await complete(phone, 'the list');
+    await phone.picture('list');
+}
+
+/** The page about the ledger: the numbers count up by themselves, a finger takes one, and names a film on the wall. */
+async function about(phone) {
+    const now = `const at = document.querySelector('[data-about-go][aria-pressed=true]'), film = document.querySelector('[data-about-film]').getBoundingClientRect(), label = document.querySelector('.llv-about__label');
+        return { number: document.querySelector('[data-about-number]').innerText.trim(), unit: document.querySelector('[data-about-unit]').innerText.trim(), at: +at.dataset.aboutGo, word: document.querySelector('[data-about-play]').innerText.trim(), moves: document.querySelector('[data-ledger-about]').classList.contains('is-moving'),
+            low: Math.round(document.querySelector('.llv-about__numbers').getBoundingClientRect().bottom), glass: innerHeight, page: Math.round(scrollY), scene: { x: Math.round(film.left + film.width / 2), y: Math.round(film.top + 120) }, label: label && label.checkVisibility() ? label.innerText.trim() : '' };`;
+    const first = await phone.run(now);
+    phone.say('the first screen: ' + JSON.stringify(first));
+    if (first.low > first.glass) phone.fault(`the 4 numbers end ${first.low - first.glass} below the first screen`);
+    // It counts by itself, and then it stops. The first look of a slow phone is late for that, so a finger starts it again:
+    // the nominations, the wins, the categories, and at the end the ceremonies.
+    for (const end = Date.now() + 60000; (await phone.run(now)).word !== 'Play' && Date.now() < end;) await wait(1000);
+    const way = [[1, '12,056'], [2, '3,516'], [3, '66'], [0, '98']];
+    const counts = async ([at, number]) => { await phone.until(`the number ${number}`, `const now = (() => { ${now} })(); return now.at === arguments[0] && now.number === arguments[1] && !now.moves;`, at, number); await phone.picture('number-' + at); };
+    await phone.tap('[data-about-play]');
+    for (const one of way) await counts(one);
+    await phone.until('the end of the count', `return (() => { ${now} })().word === 'Play'`);
+    phone.say('it counts by itself: ' + way.map(one => one[1]).join(', '));
+    await phone.tap('[data-about-go="1"]');
+    await phone.until('12,056 after a tap', `const now = (() => { ${now} })(); return now.number === '12,056' && !now.moves && now.word === 'Play';`);
+    const still = await phone.run(now);
+    await phone.touch(still.scene);
+    await phone.until('the name of a film under the finger', `return (() => { ${now} })().label`);
+    const named = await phone.run(now);
+    phone.say('under the finger: ' + named.label.replace(/\s+/g, ' '));
+    await phone.picture('piece');
+    if (named.number !== still.number) phone.fault(`a finger on a piece changes the number to ${named.number}`);
+    await phone.slide({ x: 200, y: still.scene.y + 160 }, { x: 204, y: still.scene.y - 60 }, 0);
+    await wait(900);
+    const moved = await phone.run(now);
+    if (moved.page - still.page < 80) phone.fault(`a finger that goes up on the wall moves the page by ${moved.page - still.page} only`);
+    for (const part of ['.llv-about-record', '.llv-about-made__one:nth-child(1)', '.llv-about-made__one:nth-child(3)']) {
+        await phone.run('document.querySelector(arguments[0]).scrollIntoView({ block: "start", behavior: "instant" })', part);
+        await complete(phone, part);
+        await wait(500);
+        await phone.picture(part.replace(/^\.llv-about-|__one:nth-child\(|\)$/g, ''));
+    }
+}
+
+/**
+ * The Explorer: the wall plays by itself and a finger stops it, opens a picture, and goes to people, to a decade, to a
+ * year and to a name. Then it opens a closer look in the list below.
+ */
+async function explorer(phone) {
+    const now = `const list = document.querySelector('[data-wall-pieces]'), title = document.querySelector('[data-wall-title]'), frame = list.getBoundingClientRect();
+        return { title: title.getAttribute('aria-label') || title.innerText.trim(), line: document.querySelector('[data-wall-line]').innerText.trim(), word: document.querySelector('[data-wall-play]').innerText.trim(), all: list.children.length, along: Math.round(list.scrollLeft), open: Boolean(list.querySelector('li.is-open')),
+            low: Math.round(frame.bottom), glass: innerHeight, page: Math.round(scrollY), address: location.pathname + location.search, wall: { x: Math.round(frame.left + 200), y: Math.round(frame.top + frame.height / 2) } };`;
+    const says = async (what, so, ...args) => {
+        const found = await phone.until(what, `const now = (() => { ${now} })(); return (${so}) && now;`, ...args);
+        await complete(phone, what);
+        await wait(700);
+        return found;
+    };
+    const first = await phone.run(now);
+    phone.say('the first screen: ' + JSON.stringify(first));
+    await complete(phone, 'the first wall');
+
+    // It plays by itself: a new decade every 8 seconds.
+    const seen = [];
+    for (const decade of ['1920s', '1930s', '1940s']) {
+        const found = await says(`the ${decade}`, 'now.word === "Pause" && now.title === arguments[0]', decade);
+        seen.push(`${found.title}: ${found.line}`);
+        await phone.picture('plays-' + decade);
+    }
+    phone.say('it plays: ' + seen.join(' | '));
+
+    // A finger moves the wall, and it stands still after that. The page writes down what it gets from the finger.
+    const wall = await phone.run(now);
+    let moved, saw = [], tries = 0;
+    for (; !moved || (moved.along - wall.along < 100 && tries < 3); tries++) { // A slow Mac can make a long press of a slide.
+        if (moved) phone.say(`a finger that did not move the wall (${moved.along - wall.along}): ${JSON.stringify(saw)}`);
+        await phone.run(`const from = performance.now(), saw = window.fingerSaw = [];
+            ['touchstart', 'touchmove', 'touchend', 'touchcancel', 'contextmenu', 'dragstart', 'click'].forEach(name => addEventListener(name, () => { if (!saw.length || saw[saw.length - 1][0] !== name) saw.push([name, Math.round(performance.now() - from)]); }, { capture: true, passive: true }));`);
+        await phone.slide({ x: 330, y: wall.wall.y }, { x: 90, y: wall.wall.y + 6 }, 0);
+        await wait(1500);
+        moved = await phone.run(now);
+        saw = await phone.run('return window.fingerSaw');
+    }
+    if (moved.along - wall.along < 100) phone.fault(`a finger to the left moves the wall by ${moved.along - wall.along} only: ${JSON.stringify(saw)}`);
+    else phone.say(`a finger to the left moves the wall by ${moved.along - wall.along} (try ${tries})`);
+    if (moved.word !== 'Play') phone.fault('the wall plays on after a finger moved it');
+    await phone.picture('along');
+
+    // A finger opens a picture, and a second one opens its page.
+    const piece = await phone.run('const middle = innerWidth / 2; return Array.from(document.querySelectorAll("[data-wall-pieces] > li")).filter(node => { const box = node.getBoundingClientRect(); return box.left > 20 && box.right < innerWidth - 20; }).sort((a, b) => Math.abs(a.getBoundingClientRect().left - middle) - Math.abs(b.getBoundingClientRect().left - middle))[0]');
+    const name = await phone.run('return arguments[0].querySelector("img").alt', piece);
+    await phone.tap(piece);
+    const opened = await says('the open picture', 'now.open && now.title === arguments[0]', name);
+    phone.say(`a tap on a picture: ${opened.title}, ${opened.line}`);
+    await phone.picture('open-piece');
+    if (opened.page !== moved.page) phone.fault(`a tap on a picture moves the page from ${moved.page} to ${opened.page}`);
+    await thereAndBack(phone, await phone.rest(await phone.element('[data-wall-pieces] > li.is-open')), '^/oscars/title/', 'the second tap');
+    await complete(phone, 'the way back');
+    await phone.picture('back');
+
+    // People, a decade, and one of its years.
+    await phone.tap('[data-wall-kind="person"]');
+    await says('the people', 'Boolean(document.querySelector("[data-wall-kind=person][aria-current]") && document.querySelector("[data-wall-pieces] a[href*=\'/oscars/name/\']"))');
+    await phone.picture('people');
+    const pick = words => phone.run('return Array.from(document.querySelectorAll("[data-wall-when] a")).find(node => node.innerText.trim() === arguments[0])', words);
+    await phone.run('arguments[0].scrollIntoView({ block: "nearest", inline: "center", behavior: "instant" })', await pick('1970s'));
+    await phone.tap(await pick('1970s'));
+    await says('the 1970s', 'now.title === "1970s"');
+    await phone.picture('decade');
+    await phone.run('arguments[0].scrollIntoView({ block: "nearest", inline: "center", behavior: "instant" })', await pick('1972'));
+    await phone.tap(await pick('1972'));
+    await says('1972', 'now.title === "45th Academy Awards"');
+    await phone.picture('year');
+
+    // A name, with the keyboard of the phone.
+    await phone.tap('[data-lle-find]');
+    await phone.until('the focus in the field', 'return document.activeElement === document.querySelector("#lle-q")');
+    await choose(phone, '#lle-q', 'mer', 'Meryl Streep', ''); // The wall shows the name, and the field is empty again.
+    const streep = await says('the films of Meryl Streep', 'now.title === "Meryl Streep"');
+    phone.say(`${streep.title}: ${streep.line}`);
+    await phone.picture('name');
+
+    // The scene of her film with the most Oscars hangs beside her. Only its start is on the screen, but the main thing in it is there, and the picture goes along with a finger.
+    // Its picture is a little larger than its frame, and the frame cuts its edges. So the place of the picture is the one of its middle.
+    const scene = () => phone.run('const scene = document.querySelector("[data-wall-pieces] > li.is-scene"), image = scene && scene.querySelector("img"); if (!scene) return null; const frame = scene.getBoundingClientRect(), box = image.getBoundingClientRect(); return { name: image.alt, from: Math.round(frame.left), to: Math.round(frame.right), picture: Math.round(box.left + (box.width - frame.width) / 2), main: Math.round(box.left + box.width * parseFloat(getComputedStyle(image).objectPosition) / 100), glass: innerWidth }');
+    const start = await scene();
+    phone.say('the scene beside her: ' + JSON.stringify(start));
+    if (!start || start.from > start.glass - 80) phone.fault('no scene stands beside the portrait');
+    else if (start.main < start.from || start.main > start.glass) phone.fault(`the main thing of the scene stands at ${start.main}, and the screen shows ${start.from} to ${start.glass}`);
+    for (let turn = 0; turn < 2; turn++) {
+        await phone.slide({ x: 350, y: streep.wall.y }, { x: 60, y: streep.wall.y + 6 }, 0);
+        await wait(1500);
+    }
+    const end = await scene();
+    phone.say('after 2 movements of the finger: ' + JSON.stringify(end));
+    if (end && end.to < end.glass && Math.abs(end.picture - end.from) > 1) phone.fault('the end of the scene is on the screen, and its picture does not stand still');
+    await phone.picture('scene');
+
+    // The list below, and a closer look.
+    await phone.run('document.querySelector("[data-lle-region=results]").scrollIntoView({ block: "start", behavior: "instant" })');
+    await complete(phone, 'the list');
+    await wait(600);
+    await phone.picture('list');
+    await phone.tap('[data-lle-region=results] .lle-media');
+    await phone.until('the closer look', 'const look = document.querySelector("dialog.lle-look"); return look && look.open && look.querySelectorAll(".lle-look__races li").length');
+    await wait(1200);
+    await phone.picture('look');
+    await phone.tap('.lle-look__close');
+    await phone.until('the end of the closer look', 'return !document.querySelector("dialog.lle-look").open');
+
+    // A film with one nomination. Its poster and its people do not fill the wall: a scene or other films must do it.
+    await phone.run('scrollTo({ top: 0, behavior: "instant" })');
+    await wait(600);
+    await phone.tap('[data-lle-find]');
+    await phone.until('the focus in the field again', 'return document.activeElement === document.querySelector("#lle-q")');
+    await choose(phone, '#lle-q', 'pursuit', 'The Pursuit of Happyness', '');
+    const film = await says('one film', 'now.title === "The Pursuit of Happyness"');
+    phone.say(`${film.title}: ${film.line}`);
+    await phone.picture('one-film');
+    const left = await phone.run('return Math.round(innerWidth - Math.max(...Array.from(document.querySelectorAll("[data-wall-pieces] > li"), piece => piece.getBoundingClientRect().right)))');
+    if (left > 0) phone.fault(`the wall of one film ends ${left}px before the edge of the screen`);
+}
+
 /**
  * The Journal, and its list on Home: a finger reads the headlines, opens one and comes back. On the page of
  * the Journal it also follows a story, and types in the search.
@@ -426,6 +696,9 @@ async function headlines(phone) {
 
 /** What a visitor does on each page. */
 const tours = {
+    '/oscars/ceremonies-page/': reel,
+    '/oscars/about-this-database-page/': about,
+    '/oscars/explore/': explorer,
     '/oscars/ceremony/98/': ceremony,
     '/journal/': headlines,
     '/': headlines,
@@ -493,6 +766,30 @@ const tours = {
         const clicks = await phone.run('return window.lunaraClicks');
         if (clicks < 10) phone.fault(`${10 - clicks} of 10 quick taps on "Surprise me" did nothing`);
         else phone.say('10 of 10 quick taps on "Surprise me" work');
+        // An example is a picture of 2 people. A tap on a face draws their chain.
+        const face = await phone.element('[data-llv-example="nm0000658,nm1569276"] img');
+        await phone.rest(face);
+        await complete(phone, 'the examples');
+        await phone.picture('examples');
+        await phone.tap(face);
+        phone.say(await phone.until('the chain of an example', words, '.llv-result', 'connect.*Meryl Streep and Chadwick Boseman'));
+        await wait(1500);
+        const first = await phone.run('const box = document.querySelector(".llv-chain img").getBoundingClientRect(); return { top: Math.round(box.top), bottom: Math.round(box.bottom), glass: innerHeight }');
+        if (first.top < 0 || first.bottom > first.glass) phone.fault(`a tap on an example does not show its chain: the first face stands from ${first.top} to ${first.bottom}, and the glass is ${first.glass} high`);
+        await phone.picture('example');
+        // The chain comes after the browser has put the page back. So the page has to find the place of the visitor by itself.
+        const last = 'const link = document.querySelector(".llv-chain li:last-child a"); return Math.round(link.getBoundingClientRect().top);';
+        const end = await phone.rest(await phone.element('.llv-chain li:last-child a'));
+        const left = await phone.run(last);
+        await phone.touch(end); // tap() asks this page for the click, but this page is gone by then.
+        await phone.until('the page behind the last face of a chain', 'return document.readyState === "complete" && /^\\/oscars\\/(name|title)\\//.test(location.pathname)');
+        await phone.run('history.back()').catch(() => {});
+        await phone.until('the way back to the chain', 'return document.readyState === "complete" && location.pathname === "/oscars/connect/" && document.querySelector(".llv-chain li:last-child a")');
+        await wait(2500);
+        const again = await phone.run(last);
+        await phone.picture('back');
+        if (Math.abs(again - left) > 8) phone.fault(`the way back shows the last face of the chain at ${again}, and the visitor left it at ${left}`);
+        else phone.say(`the way back finds the chain at the same place: ${again}`);
     },
     '/oscars/play/': async phone => {
         await phone.until('the nominees', 'return document.querySelectorAll(".llv-nominee").length > 1');
@@ -500,6 +797,55 @@ const tours = {
         phone.say(await phone.until('the answer', words, '.llv-verdict', 'Right|won|shared'));
         await wait(900);
         await phone.picture('answer');
+        // The years below the game are a wall of scenes. A row slides under the finger, and a tap on a scene opens its year.
+        const row = `const row = document.querySelectorAll('.llv-years__row')[3], box = row.getBoundingClientRect(), cell = row.children[0].getBoundingClientRect();
+            return { along: Math.round(row.scrollLeft), page: Math.round(scrollY), y: Math.round(box.top + box.height / 2), from: Math.round(cell.left - box.left + row.scrollLeft) };`;
+        // A finger goes down to them. The scenes glide inside their places: no place is ever empty, and a scene rests when its row was 130px on the screen.
+        for (let turn = 0; turn < 9 && !await phone.run('return document.querySelectorAll(".llv-years__row")[4].getBoundingClientRect().bottom < innerHeight - 140'); turn++) {
+            await phone.slide({ x: 200, y: 600 }, { x: 204, y: 260 }, 0);
+            await wait(900);
+        }
+        await wait(900);
+        const rows = await phone.run(`return Array.from(document.querySelectorAll('.llv-years__row'), row => {
+            const box = row.getBoundingClientRect(), one = { low: Math.round(innerHeight - box.bottom), top: Math.round(box.top), larger: 0, empty: -99 };
+            row.querySelectorAll('.llv-years__item').forEach(item => {
+                const place = item.getBoundingClientRect(), scene = item.querySelector('img').getBoundingClientRect();
+                one.larger = Math.max(one.larger, Math.round(scene.width - place.width));
+                one.empty = Math.max(one.empty, ...[scene.left - place.left, place.right - scene.right, scene.top - place.top, place.bottom - scene.bottom].map(Math.round));
+            });
+            return one;
+        }).filter(row => row.top < innerHeight && row.low < innerHeight)`);
+        phone.say('the rows of the years after a finger: ' + JSON.stringify(rows));
+        rows.filter(one => one.empty > 0).forEach(one => phone.fault(`a scene of the years leaves ${one.empty} of its place empty`));
+        rows.filter(one => one.low > 130 && one.larger).forEach(one => phone.fault(`a scene of the years is ${one.larger} larger than its place after a finger moved the page`));
+        await phone.picture('years-come');
+        await phone.rest(await phone.element('.llv-years__row:nth-child(4) a'));
+        await complete(phone, 'the wall of the years');
+        await phone.picture('years');
+        const before = await phone.run(row);
+        if (before.from) phone.fault(`a row of the years stands ${before.from} beside its place`);
+        await phone.slide({ x: 330, y: before.y }, { x: 90, y: before.y + 4 });
+        const after = await phone.until('the row under the finger', `const now = (() => { ${row} })(); return now.along > arguments[0] + 90 && now;`, before.along);
+        if (Math.abs(after.page - before.page) > 2) phone.fault(`the page moves ${after.page - before.page} with the row`);
+        await wait(1500);
+        await complete(phone, 'a row of years after a finger');
+        await phone.picture('years-along');
+        const scene = await phone.run('const node = document.elementFromPoint(201, arguments[0]).closest("a"); return node && { node, says: node.innerText.replace(/\\s+/g, " ").trim(), way: new URL(node.href).pathname };', before.y);
+        await phone.touch({ x: 201, y: before.y });
+        await phone.until('the year behind a scene', 'return document.readyState === "complete" && location.pathname === arguments[0]', scene.way);
+        const year = await phone.element('.llv-years__item[aria-current]');
+        await phone.rest(year);
+        await complete(phone, 'the wall on the page of a year');
+        await phone.picture('year');
+        const { x } = await phone.place(year);
+        if (Math.abs(x - 201) > 60) phone.fault(`the year of the page stands at ${x} in its row`);
+        phone.say(`a tap on "${scene.says}" opens ${scene.way}: ${await phone.run('return document.querySelector("h1").textContent.trim()')}`);
+        // The way back finds the same scene at the same place, also in the row that was moved.
+        await phone.run('history.back()').catch(() => {});
+        await phone.until('the way back to the wall of the years', 'return document.readyState === "complete" && location.pathname === "/oscars/play/" && document.querySelector("[data-llv-ballot] h2")');
+        await wait(1500);
+        const again = await phone.run(row);
+        if (Math.abs(again.y - after.y) > 8 || Math.abs(again.along - after.along) > 8) phone.fault(`the way back shows the row at ${again.y} and ${again.along}, and the visitor left it at ${after.y} and ${after.along}`);
     },
     '/oscars/': async phone => {
         await wall(phone, 'parasi', 'Parasite');
@@ -517,14 +863,33 @@ const tours = {
     }
 };
 
+// A phone on its side keeps a part of the screen for its camera, at the left and at the right. A row that slides brings its words out from there.
 const layout = `const root = document.documentElement;
+const behindCamera = () => {
+    const probe = document.body.appendChild(document.createElement('i')), wrong = [], main = document.querySelector('main');
+    probe.style.cssText = 'position:fixed;padding:0 env(safe-area-inset-right,0px) 0 env(safe-area-inset-left,0px)';
+    const left = parseFloat(getComputedStyle(probe).paddingLeft), right = root.clientWidth - parseFloat(getComputedStyle(probe).paddingRight);
+    probe.remove();
+    if (!main || (!left && right === root.clientWidth)) return wrong;
+    const slides = node => { for (; node !== main; node = node.parentElement) if (/auto|scroll/.test(getComputedStyle(node).overflowX) && node.scrollWidth > node.clientWidth + 1) return true; return false; };
+    const walk = document.createTreeWalker(main, NodeFilter.SHOW_TEXT), range = document.createRange();
+    for (let text = walk.nextNode(); text; text = walk.nextNode()) {
+        const node = text.parentElement, style = getComputedStyle(node);
+        if (!text.data.trim() || node.closest('script, style, noscript, option') || /rect|inset/.test(style.clip + style.clipPath) || !node.checkVisibility({ visibilityProperty: true, opacityProperty: true }) || slides(node)) continue;
+        range.selectNodeContents(text);
+        const box = range.getBoundingClientRect();
+        if (box.width > 1 && (box.left < left - 6 || box.right > right + 6)) wrong.push(text.data.trim().slice(0, 40) + ' (' + Math.round(box.left) + ' to ' + Math.round(box.right) + ')');
+    }
+    return wrong.slice(0, 8);
+};
 return {
     title: document.title,
     screen: innerWidth + ' by ' + innerHeight,
     sideways: root.scrollWidth - root.clientWidth,
     height: root.scrollHeight,
     brokenPictures: Array.from(document.images).filter(image => image.complete && !image.naturalWidth && image.currentSrc).map(image => image.currentSrc.slice(0, 120)),
-    fieldsThatZoom: Array.from(document.querySelectorAll('main input, main select, main textarea')).filter(field => field.checkVisibility() && field.type !== 'range' && parseFloat(getComputedStyle(field).fontSize) < 16).map(field => field.id || field.className)
+    fieldsThatZoom: Array.from(document.querySelectorAll('main input, main select, main textarea')).filter(field => field.checkVisibility() && !/^(range|checkbox|radio)$/.test(field.type) && parseFloat(getComputedStyle(field).fontSize) < 16).map(field => field.id || field.className),
+    behindCamera: behindCamera()
 };`;
 
 /** Goes through the pages. `device` shows a page, takes a picture, and moves the finger with `order`. */
@@ -535,13 +900,13 @@ async function visit(device, server, paths) {
         const name = route.replace(/^\/|\/$/g, '').replace(/[^a-z0-9]+/gi, '-') || 'home';
         const phone = {
             ...hand(server.run, device),
-            id: field => field.replace(/^#llv-/, '').replace('wall-find', 'search'),
+            id: field => field.replace(/^#ll[ev]-/, '').replace('wall-find', 'search'),
             picture: what => device.picture(`${name}-${what}`),
             say: text => page.seen.push(text),
             fault: text => page.faults.push(text)
         };
         report.push(page);
-        try {
+        const open = async () => {
             const visitor = String(Date.now());
             await device.show(`${server.url}${route}?v=${visitor}`);
             let ready = false;
@@ -549,12 +914,16 @@ async function visit(device, server, paths) {
             if (!ready) throw new Error('The page did not load in one minute.');
             await phone.run('window.lunaraErrors = []; addEventListener("error", event => window.lunaraErrors.push(event.message))');
             await wait(3000);
-            const { sideways, brokenPictures, fieldsThatZoom, ...rest } = await phone.run(layout);
+        };
+        try {
+            await open();
+            const { sideways, brokenPictures, fieldsThatZoom, behindCamera, ...rest } = await phone.run(layout);
             Object.assign(page, rest);
             if (sideways) phone.fault(`the page is ${sideways} too wide`);
             for (const picture of brokenPictures) phone.fault('a broken picture: ' + picture);
             for (const field of fieldsThatZoom) phone.fault('Safari makes the page larger for this field: ' + field);
-            await job(phone);
+            for (const text of behindCamera) phone.fault('these words stand behind the camera: ' + text);
+            await job(phone, open);
             for (const error of await phone.run('return window.lunaraErrors || []')) phone.fault('a script error: ' + error);
         } catch (error) {
             phone.fault(error.message);
@@ -564,9 +933,10 @@ async function visit(device, server, paths) {
     };
     let level = false;
     for (const route of paths) {
-        await look(route, async phone => {
+        await look(route, async (phone, open) => {
             await phone.picture('open');
-            if (!level) { await phone.level(); level = true; }
+            // This tap is a use of the page, and a wall that plays by itself stops for it. So the tour gets a fresh page, and that page knows nothing of this one.
+            if (!level) { await phone.level(); level = true; await phone.run('sessionStorage.clear(); Storage.prototype.setItem = () => {}'); await open(); }
             if (tours[route]) await tours[route](phone);
         });
     }
@@ -646,7 +1016,8 @@ function writeProject(work) {
 
 /** Builds the finger and starts it. `order` gives it one gesture and waits until the gesture is made. */
 async function startFinger(udid, work) {
-    const xcode = (action, ...extra) => [action, '-project', path.join(work, 'Finger.xcodeproj'), '-scheme', 'Finger', '-destination', `platform=iOS Simulator,id=${udid}`, '-derivedDataPath', path.join(work, 'built'), ...extra];
+    // The phone starts at the same time, and a busy Mac can need more than the usual 30 seconds until Xcode finds it.
+    const xcode = (action, ...extra) => [action, '-project', path.join(work, 'Finger.xcodeproj'), '-scheme', 'Finger', '-destination', `platform=iOS Simulator,id=${udid}`, '-destination-timeout', '240', '-derivedDataPath', path.join(work, 'built'), ...extra];
     writeProject(work);
     const built = spawnSync('xcodebuild', xcode('build-for-testing'), { encoding: 'utf8', maxBuffer: 1 << 28, timeout: 600000 });
     if (built.status !== 0) throw new Error('Xcode did not build the finger.\n' + `${built.stdout}\n${built.stderr}`.split('\n').filter(line => /error|failed/i.test(line)).slice(0, 30).join('\n'));
