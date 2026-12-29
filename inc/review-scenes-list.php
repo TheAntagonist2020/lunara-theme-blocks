@@ -17,7 +17,7 @@ return array(
 	// RRR (2022)
 	1600 => array(
 		array( '/gJlBuKhO4UEub0sNAaBnKSudrYu.jpg 3529 1985', 'what if they had been friends?', 'Two men stand side by side. One lifts a white flag.' ),
-		array( '/43mZ64OmNVWiWQg5RryxnnaYovY.jpg 3562 2003', 'Neither hedges for a second.', 'A tiger leaps at a man in golden smoke.' ),
+		array( '/3VAMRmDUSvDfIRpSy4SIUIG6caf.jpg 3531 1986', 'Neither hedges for a second.', 'Two men fight with fire and water in front of a palace full of lights.' ),
 		array( '/ecgDcoiR8ms6ffC1t646lFK3H3l.jpg 3571 2009', 'He will not kneel.', 'Bheem jumps from a truck with 2 torches. Wild animals leap out around him.' ),
 	),
 	// Tár (2022)
@@ -128,7 +128,7 @@ return array(
 	),
 	// Wuthering Heights (2026)
 	28469 => array(
-		array( '/baZK6g06nXKuIRtWk0Q7tfIHa66.jpg 3840 2160', 'On paper, everything here should leave claw marks.', 'Heathcliff sits on a horse in front of a deep red sky.' ),
+		array( '/g1Lg6diroyAlC0YDyZuSzC4MZB9.jpg 3840 2160', 'On paper, everything here should leave claw marks.', 'Catherine stands in a red dress in the fog. A dark figure waits behind her.' ),
 		array( '/d74ouHWUhbk4Dr3qD0Rtp1EaPQz.jpg 3840 2160', 'It is a picture of obsession rather than obsession itself.', 'A woman with a long braid presses her hands against a pink wall.' ),
 		array( '/yeOj3yt4nKWHdRFIfR7yjFK9f9z.jpg 3840 2160', 'The moors should register as freedom so wild it curdles into self-destruction;', 'A man sits alone on a hill above the wide moors.' ),
 	),
@@ -193,6 +193,10 @@ return array(
 		array( '/6eiPNevgFdbVVShQF8eWhBNx5T8.jpg 2000 1125', 'Then the premise sits down, straps itself to a chair, and never gets up.', 'The accused man looks to the side. Red letters stand in the air in front of him.' ),
 		array( '/24AmQwURM0UCTsRlBcvZLkbi5mi.jpg 3840 2160', 'the sense that he might do something', 'A police officer rides a flying motorcycle.' ),
 		array( '/chlcSU66Bokhj6KkWcchBcQ4Slt.jpg 1514 851', 'Its screens are not windows;', 'A news speaker talks in front of a picture of a sunset.' ),
+	),
+	// The Wrecking Crew (2026)
+	30226 => array(
+		array( '/anZAqqI0rR8mBNk7RN53RojmkV.jpg 2866 1612', 'two people, one place, and something worth losing.', 'Two men stand close together at the sea and read a paper.' ),
 	),
 	// Obsession (2026)
 	30245 => array(
@@ -360,7 +364,7 @@ return array(
 	),
 	// Bring Her Back (2025)
 	30334 => array(
-		array( '/o3NSddeVvFh4iYVjHMZjPbwTEvI.jpg 3068 1724', 'His little sister Piper is half-blind.', 'Piper spreads her arms in the rain. Her hair is wet.' ),
+		array( '/sKTodPyxKF5FPg1GUjjITXqyR6Z.jpg 1920 1080', 'No heroes arrive.', 'A child stands in the dark in front of a lit window.' ),
 		array( '/gXkSeYTfvCBcSaubV3Q94VQmHwR.jpg 2677 1505', 'The voice stays tender while the wrong thing happens.', 'Andy looks down. Laura, in sunglasses, leans close and speaks to him.' ),
 		array( '/vAYM9mbavr9qLKHQY5bllUhOFuA.jpg 3840 2160', 'It whispers, and the whisper keeps going after the lights come up.', 'The face of Laura in purple light.' ),
 	),
@@ -434,7 +438,7 @@ return array(
 	),
 	// The Brutalist (2025)
 	32886 => array(
-		array( '/sU3RFSrwPjFtObE9XGDyV8fZMCk.jpg 3840 2160', 'surrender first, reckoning after.', 'The Statue of Liberty hangs upside down in a blue sky.' ),
+		array( '/hmZnqijPaaACjenDkrbWcCmcADI.jpg 3840 2160', 'surrender first, reckoning after.', 'László looks down through a cloud of sparks.' ),
 		array( '/1vL3qR3O96HwUItUpOWutYEuCk8.jpg 3840 2160', 'The one aimed at the design cannot be borne', 'A hand draws a shape with a pencil on a large sheet of paper.' ),
 		array( '/wRS9B6Ew6ryBVxFhE8DqbZJ5OjK.jpg 3840 2160', 'Meet this film on a laptop and you have met a photograph of a cathedral.', 'Three small figures walk between high walls of white marble.' ),
 		array( '/6tjEkRbsQen9IEEyxM0wcAWPxow.jpg 3840 2160', 'Nothing Brody does in the frame was made by a machine.', 'László in a vest and a dark tie stands in a bright hall and smiles.' ),
@@ -479,17 +483,17 @@ return array(
 	33047 => array(
 		array( '/6mQ9gmBJI94gP33UKQfFEznb7Ul.jpg 2800 1575', 'The power is out.', 'A match burns in front of two eyes in the dark.' ),
 		array( '/6LbtqMgxE7IWHquuJjZEZcjYwG5.jpg 1696 954', 'She is the reason the film is watchable at all.', 'A woman looks to the side with fear in her eyes.' ),
-		array( '/jlO1KbrJ7mSB2v235sKGqGfahOr.jpg 2288 1288', 'This movie, beautiful as it is, made me aware of my seat.', 'The woman in the black veil stands in the evening sun.' ),
+		array( '/oIhozKcFVBtEeeZDpbwcxKEd06I.jpg 1696 954', 'This movie, beautiful as it is, made me aware of my seat.', 'The woman in the black veil sits on a carved chair in a field.' ),
 	),
 	// Warfare (2025)
 	33077 => array(
 		array( '/xtE7uVbkhbsskxxSvMvNRya9TDZ.jpg 1599 899', 'The present tense is mostly waiting.', 'A soldier in a helmet sits in a dark vehicle. Others sit behind him.' ),
-		array( '/oIp5ZGWXG3NoK6I0lfbjtKuTivg.jpg 1599 899', 'It arrives as assault.', 'Soldiers with rifles walk in a line through a dusty room.' ),
+		array( '/ivYiQIDtIukx69Pz4YCtPqI3oGD.jpg 1920 1080', 'It arrives as assault.', 'The face of a soldier with a helmet and a radio microphone, in red light.' ),
 		array( '/bzemxZObEkOUGTHYxjCwynzVYlg.jpg 1920 1080', 'The film will not individuate these men the way movies usually do;', 'A soldier stands at a window. Only his shape is clear.' ),
 	),
 	// The Shrouds (2025)
 	33078 => array(
-		array( '/sgSuxUNSFVlOi3zQzZW2MN7BHbY.jpg 1600 900', 'This is GraveTech, the invention at the center of The Shrouds:', 'Screens shine on the gravestones of a cemetery at night.' ),
+		array( '/pwt9P8messp0b1ezCfyRPXMfTdv.jpg 1842 1036', 'This is GraveTech, the invention at the center of The Shrouds:', 'A figure in a dark metal shroud stands in a gray room.' ),
 		array( '/xNeRkmus5Ls9KUCjjOsR0Rgii6p.jpg 3769 2120', 'A screen you cannot stop checking, forever, for a person who is only getting further away.', 'A woman lies in the dark with closed eyes. A small light shines above her.' ),
 		array( '/rXTnHvfCxbGVSGYJEBdCmlCmHr6.jpg 1842 1036', 'Cassel holds all of it with a controlled deadness that is braver than it looks.', 'Karsh looks down. A woman with red hair speaks beside him.' ),
 	),
@@ -553,7 +557,7 @@ return array(
 	),
 	// Together (2025)
 	33171 => array(
-		array( '/rkViaL2ZEOWhKRtnw5njyzyPook.jpg 1778 1000', 'they begin, physically, to fuse.', 'Two people lie on a dark floor and hold on to each other.' ),
+		array( '/5qctiaLpHmFYQ5otwg6314kwCTx.jpg 2080 1170', 'they begin, physically, to fuse.', 'Two faces in the dark, close together. Their lips touch.' ),
 		array( '/jlzYYWePSSMXUaz3AgZYOv2twH0.jpg 1333 750', 'the way love at its most total can start to feel like being devoured by the person devouring you back', 'Two eyes, so close that they touch.' ),
 		array( '/iIjbPwmW8lYuqZKYaEfCqYXT7bN.jpg 2080 1170', 'And that we look at that fact, all of us, and stay anyway.', 'Two people sit close together in a cave below a beam of light.' ),
 	),
@@ -626,7 +630,7 @@ return array(
 	// The Dark Knight Rises (2012)
 	99925 => array(
 		array( '/6tmd5NL82JwDctIMhiogaSAUWwO.jpg 3840 2160', 'Bane is doctrine and order, a man who wants everything, on schedule.', 'Bane holds the straps of his vest in a dark hall. A black mask covers his mouth.' ),
-		array( '/9PAIdzMDE7B9lcUr9eOqXzSHBrV.jpg 3840 2160', 'The pit carries the whole notion on its back.', 'A man climbs the stone wall of a deep pit toward the light.' ),
+		array( '/kEhU2sinqjqwsYBhbO9gb2jryFV.jpg 3024 1701', 'Batman Begins said fear could be aimed.', 'A burning sign in the shape of a bat shines above the dark city.' ),
 		array( '/xcmcrGyQGncBXNh14t8pWDuU5wQ.jpg 1422 800', 'It arrived upright.', 'Batman walks through a street fight in the snow.' ),
 	),
 	// Interstellar (2014)
@@ -686,7 +690,7 @@ return array(
 	100028 => array(
 		array( '/u60is6K5my4GPVDYRlyBYKMPj4a.jpg 2880 1620', 'If God favors him, the axe bites.', 'William splits wood in front of the farm.' ),
 		array( '/gcxenmqipyPMzsNfnyF9eTe6bW.jpg 1724 970', 'shoulders back, hands busy, trying to be useful.', 'Thomasin sits at a stream and washes clothes.' ),
-		array( '/12LnLBZcYMWnbakynZbqYd0Ex81.jpg 1751 985', '“Wouldst thou like to live deliciously?”', 'The black goat stands on two legs in a field at dusk.' ),
+		array( '/x3FRUEtFBqcbVx3NbvozR4szgEC.jpg 1920 1080', '“Wouldst thou like to live deliciously?”', 'Thomasin stands between bare trees and looks up.' ),
 	),
 	// The Friends of Eddie Coyle (1973)
 	100029 => array(
@@ -770,7 +774,7 @@ return array(
 	// Straight Time (1978)
 	100043 => array(
 		array( '/bdUgr82l3g4QoPRbYOPKLYc3gMW.jpg 1810 1018', 'The test comes back clean.', 'Max stands behind bars in a blue shirt.' ),
-		array( '/GjSkbT04BfAOnvEjv6ME3k3BcV.jpg 1810 1018', 'Every location is a different cage.', 'Max stands at night in front of a pawn shop with red neon letters.' ),
+		array( '/rgWkU4I2QVsKFQuwO27VDFlfjrs.jpg 1845 1038', 'Every location is a different cage.', 'Max speaks on a pay phone in red light.' ),
 		array( '/95TD9txvhNM73GuVI62NbBp1yOb.jpg 1810 1018', 'he will not stop.', 'A robber in a black mask aims a gun in a shop.' ),
 	),
 	// Marie Antoinette (2006)
@@ -781,15 +785,15 @@ return array(
 	),
 	// Thor (2011)
 	100045 => array(
-		array( '/yDMxvflDRbqIZDzx8PhwyGxYU02.jpg 2899 1632', 'Odin stands at the mouth of the Bifrost and strips Thor down piece by piece:', 'Thor stands on a large pattern in the desert sand, seen from above.' ),
+		array( '/7afPprGYTKItB18o52E3crJa43I.jpg 3840 2160', 'The Asgard half is the franchise’s only honest attempt at dynastic tragedy.', 'Thor lifts his hammer in a golden hall. Rows of soldiers stand along the way to the throne.' ),
 		array( '/iSv79UO3X3FA47GirMYLWL488fL.jpg 1920 1080', 'The villainy never reads as evil.', 'Loki looks down in the dark.' ),
 		array( '/Aj8LmNzhyrZuPcacrilejgQ6tCP.jpg 1447 814', 'She never becomes a person whose own wants bend the story.', 'Thor walks through the desert without a shirt. A woman looks at him.' ),
 	),
 	// Hail, Caesar! (2016)
 	100047 => array(
-		array( '/3HHPZzfq2AygBH1RnRfJE4L5Qa2.jpg 2521 1418', 'DeeAnna Moran, the aquamusical mermaid, is pregnant with no husband in inventory.', 'DeeAnna rises from the pool with open arms. The camera looks down on her.' ),
+		array( '/qYvbpYOUPvO9iyD0FfhRXYAG5pF.jpg 3840 2160', 'This is the head of physical production at Capitol Pictures.', 'People work on a film set, seen from high above.' ),
 		array( '/pmoXbuprRJqL1zWjCcxWzWW52od.jpg 3840 2160', 'The clergymen never settle it.', 'A man stands in front of three large crosses under a pink evening sky.' ),
-		array( '/qYvbpYOUPvO9iyD0FfhRXYAG5pF.jpg 3840 2160', 'you are waiting through the connective tissue for the next number to start.', 'People work on a film set, seen from high above.' ),
+		array( '/aXu6Ue69PVwqV2iRzX0lgMrNRRJ.jpg 2902 1632', 'The word will not come.', 'Baird Whitlock in Roman armor looks up. An older soldier stands behind him.' ),
 	),
 	// Avengers: Endgame (2019)
 	100048 => array(
@@ -897,7 +901,7 @@ return array(
 	),
 	// Dogville (2003)
 	100066 => array(
-		array( '/mYZ6K8AZdNcKeVaZdr0caKF0fHP.jpg 2254 1268', 'Elm Street is a lettered line.', 'The town of Dogville, seen from above: white lines and words on a dark floor.' ),
+		array( '/mJRrIUZKydKULC4BljBvJq2BMJP.jpg 3028 1703', 'Dogville has no walls.', 'A dark stage with a tree and one window. One woman stands, and another one sits in a chair.' ),
 		array( '/7ADQMu1vrsvzbyNSuuUEjdtQPsk.jpg 1431 804', 'the walls were never load-bearing.', 'The whole town stands on a bare floor in front of Grace.' ),
 		array( '/k5qiom0N6Nm5qW1stFBX6CBM8Cp.jpg 1280 720', 'a father telling his daughter that her mercy is a form of contempt.', 'Grace sits beside her father in a car at night.' ),
 	),
@@ -975,7 +979,7 @@ return array(
 	),
 	// Collateral (2004)
 	100079 => array(
-		array( '/M1aut5ozimjKInYJ28yOlRECj3.jpg 2840 1598', 'The night locks the two of them in one car and makes each man the other’s verdict.', 'One taxi drives on a wide, empty road at night.' ),
+		array( '/biqGOQfNbhdrzQETveTrMTeTwoN.jpg 2260 1272', 'The night locks the two of them in one car and makes each man the other’s verdict.', 'A red taxi with bright headlights in the night traffic.' ),
 		array( '/ip63Kv0caxJUqe8JUPqsS9Fo7VE.jpg 2260 1272', 'efficiency with no adrenaline in it, violence done as clerical work.', 'Vincent sits in the dark car. The lights of the city are behind him.' ),
 		array( '/qTmHiWp1CV0SMmAyf2M1ipDopuB.jpg 2260 1272', 'a guy gets on the subway and dies, think anybody will notice?', 'Two people stand in the open door of a train at night.' ),
 	),
@@ -1169,7 +1173,7 @@ return array(
 	),
 	// Fantastic Mr. Fox (2009)
 	100112 => array(
-		array( '/lOHWmJm7uebOf8pP8knMBChqX53.jpg 1853 1042', 'every scheme is the same relapse in a new hat', 'Mr. Fox in a black mask on a motorcycle, with two helpers in the sidecar.' ),
+		array( '/jar44Lxwhhqu7wNA12AEOgvKsKR.jpg 1920 1080', 'a marriage, a nephew, an ego.', 'Mr. Fox in a white shirt and a tie reads a newspaper under a tree.' ),
 		array( '/fCJUWYVP0wCk8d30Tx9ynRJHYCl.jpg 1837 1033', 'Two puppets. Glowing water. Dead quiet.', 'Mr. and Mrs. Fox face to face in front of a waterfall.' ),
 		array( '/xIOIxViBdZHvcMUuIM1hjNsbyG.jpg 1900 1068', 'The wolf gets the horizon. Fox gets the aisle, the wife, the strange kid.', 'The animals dance in the aisle of a supermarket.' ),
 	),
@@ -1353,9 +1357,9 @@ return array(
 	),
 	// Den of Thieves 2: Pantera (2025)
 	100154 => array(
-		array( '/8D1uHZLwq5MvyjG4YYpM2R22Ssi.jpg 3200 1800', 'He shoots the Riviera like a mirage.', 'Four men from behind on a terrace, in the yellow light of the evening.' ),
+		array( '/lyMFxOlam1JWUDGPF7LFGsbkXao.jpg 3200 1800', 'He shoots the Riviera like a mirage.', 'A woman with long dark hair leans on a balcony above a pale yellow city.' ),
 		array( '/aojV1ANwRNbL4DYfO4qELiXNZr6.jpg 3200 1800', 'two origin stories, one badge and one crowbar, traded by men too tired to posture.', 'A man in a black shirt sits at a café table below old trees. Two others listen to him.' ),
-		array( '/hcLkVXPAKDmuctGhSQr1unXmDHA.jpg 3200 1800', 'Sometimes collapse tells you more than control ever could.', 'A dark figure under the wing of a plane. Two police cars shine behind it.' ),
+		array( '/8D1uHZLwq5MvyjG4YYpM2R22Ssi.jpg 3200 1800', 'This movie orders another round and proves it.', 'Four men from behind on a terrace, in the yellow light of the evening.' ),
 	),
 	// A Quiet Place: Day One (2024)
 	100155 => array(
@@ -1484,7 +1488,7 @@ return array(
 	),
 	// Tony (2026)
 	102628 => array(
-		array( '/2VX2PvaMMxjs0qAKv0d30aHOGPr.jpg 2037 1146', 'pick a summer instead of a life.', 'Two boys swing on ropes from a crane, high above the harbor.' ),
+		array( '/kg7DV23DIDsYFf7ly5ueE5FRKOA.jpg 3840 2160', 'pick a summer instead of a life.', 'Two people lean over the side of a boat at dusk. One of them holds up a lamp.' ),
 		array( '/m5AX5CSpRT5Cvuo8pLungzWI4Zu.jpg 1300 731', 'And everybody in this thing is cooking.', 'Two cooks work in a bright kitchen. Outside, two young men carry boxes along the house.' ),
 	),
 	// The Invite (2026)
@@ -1567,7 +1571,7 @@ return array(
 	// The Bridges of Madison County (1995)
 	104236 => array(
 		array( '/icKtei2gU2D6dHueIwvVEyfT8OF.jpg 3840 2160', 'the stranger who drifts into town, belongs to nobody, and leaves.', 'Robert sits at the wheel of his truck. A woman rests her head on his shoulder.' ),
-		array( '/40oM1HpoNHcJKCKjpuokneF3ejP.jpg 3840 2160', 'She carries those four days for the rest of her life.', 'Francesca walks onto a covered bridge in a white dress.' ),
+		array( '/b6JLeVKNeDEbJBaJik22yio4q8n.jpg 2516 1415', 'She carries those four days for the rest of her life.', 'Francesca lays her head on the shoulder of Robert. Her eyes are almost closed.' ),
 		array( '/4xoQmWLQrwQ820HoFbanc5z8o1l.jpg 1920 1080', 'Robert has already stood in the street in the rain', 'Robert stands in the rain. His wet hair lies on his forehead.' ),
 	),
 	// A Perfect World (1993)
