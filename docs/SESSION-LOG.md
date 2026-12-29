@@ -25,6 +25,23 @@ there; `AGENTS.md` is the single canonical copy.)
 
 ---
 
+## 2026-12-29 — The 66 Oscar races as film scenes (Oscars Ledger 2.24.0)
+
+- **Shipped:** Oscars Ledger 2.24.0 (`lunara-plugin-oscars-ledger` #96). The Theme needed no release.
+  - `/oscars/category/<race>/`: one year fills the stage with a real frame of the film that won, the winner and the other nominees. A row with a picture of every winner leads to each year. A wall shows the scene of every winner by decade, and the full record of each decade opens in place. Best Director was 29,500 pixels long on a computer, and is 3,200 now.
+  - `/oscars/categories/`: each race of today is a strip of film with one cut for every winner, and a lens shows the full scene.
+  - In the weeks before an Oscar night each nominee gets a turn in front, with a scene of their film. The winner takes the stage when the ledger knows it. This needs no work by hand.
+  - Only frames of the films (Dalton's rule of 2026-12-27), and the boldest sure one (Dalton's wish of 2026-12-29). `data/film-scenes.php` has the scene of each race for 1,165 films, `data/film-frames.php` a second frame of a film for the Oscars pages, `data/award-scenes.php` a scene for 123 awards that name no film. `data/film-photos.php` names 2,059 photos that no race shows. Of 2,794 winners and awards 1,776 show a frame of their own film, 500 a frame of another film that the page names, 393 the whole poster, 79 a face with the whole poster beside it, 44 a large portrait, and 2 have no picture anywhere.
+  - The Explorer keeps the strongest frame of a film (`AAT_Film_Stills::boldest()`). The cards "Other races" show the person who won, and never a scene that stands above on the same page.
+  - The picture of a shared link is the scene that its page opens with. Before, 7 races and 11 ceremonies sent a photo from the set.
+  - `templates/hub-page.php` only draws the pages below `/oscars/` now, and each of them has its own class. The Theme knows this name (`lunara_css_page_types()`), so these pages load its small CSS.
+- **Live:** Dalton approved it at 21:55 UTC on a decision card ("Yes, release it"). Oscars Ledger 2.23.1 went first, so PR 96 took it in and passed CI again. Live since 22:14 UTC (run 347624, main `d900ad0`). The edge cache was purged at 22:19 UTC. Back: Oscars Ledger 2.23.1 = `bd256aa`.
+- **Tested:** CI was green on the head of #96. A real WordPress with Theme 5.20.0 on a test computer: all 66 races and the list answer 200 with the small CSS, and the PHP log gets nothing new. A tour on the simulated iPhone of GitHub (iOS 26.5), upright and on its side: I looked at every picture. All 66 races with all their years on 26 screen sizes. Each scene of a winner in full size. After the release all 67 live pages have the same words, links and pictures as the pages that were drawn from the repository, the CSS and the scripts are the same files, and a stored page answers in 0.10 seconds.
+- **Next:** After the nominations of January 21, look at each of the 24 races once: a new film can lack a scene or a portrait. When TMDB gets a sure frame of a film that shows its poster now, write it into `data/film-scenes.php`.
+- **Found, not fixed:**
+  - The small poster of Million Dollar Baby on the Oscars pages is a cut piece of a wide frame. Its review has a wide featured image since today (media 105390), and `find_poster_attachment_id_for_title()` takes the featured image of a review without a look at its shape. Next release: take it only when it is upright, else the poster table.
+  - One request got a fatal error at 22:14:36 UTC, while the deployment copied the files: `academy-awards-table.php` was there 1 moment before the new `class-aat-category-page.php`. The log is empty since then. A release with a new class file can do this again.
+
 ## 2026-12-29 — 13 film pages show a scene from the middle of the film, not its end (Oscars Ledger 2.23.1, Theme 5.20.9)
 
 - **Shipped:** Oscars Ledger 2.23.1 (`lunara-plugin-oscars-ledger` #105) and Theme 5.20.9 (#452). Now, Voyager, The Third Man, Black and White in Color, The Natural, The First Wives Club, Air Force One, 8 Mile, A History of Violence, Pride & Prejudice, The Wrestler, Silver Linings Playbook, The Great Beauty and Apocalypse Now showed their last scene or a moment near it. Each row of `data/film-stills.php` takes the frame that the Explorer shows since 2.23.0 (`data/film-frames.php`); the info pages thread found them, and each pair was looked at in a large size. `inc/oscar-calls-focus.php` has the 13 points and loses 9 points of pictures that no page shows any more.
