@@ -173,7 +173,7 @@ return array(
 	30222 => array(
 		array( '/gIw5pL2p6Gyi7c6NW0KpM8vZfeh.jpg 3840 2160', 'the trick was never that the killer had seen horror movies.', 'Ghostface stands on a street at night. A person in a green coat looks at him.' ),
 		array( '/colYoR8Fr673Dd5sxdlaxg2uoJg.jpg 2820 1586', 'The stabbings arrive when you expected stabbings.', 'Ghostface stands in a green corridor of a house.' ),
-		array( '/eMlkZavzq68v8vyc8AXtU7ckkX9.jpg 1422 800', 'The corpse becomes the content.', 'A body hangs in the air above a stage, in cold blue light.' ),
+		array( '/kohZWxB1z4FwHBMP4NOuW56iDGG.jpg 1668 938', 'The corpse becomes the content.', 'A robed figure with a white mask spreads its arms on a stage. An actress swings on a wire above it.' ),
 		array( '/8gGzTlduD5ZWOeE1WX4lYMZFyfL.jpg 1661 934', 'Self-reference is not self-awareness.', 'A figure in the Ghostface mask stands in front of a bright beam of light.' ),
 	),
 	// How to Make a Killing (2026)
@@ -389,7 +389,7 @@ return array(
 	// Passenger (2026)
 	32390 => array(
 		array( '/qBGZKEIDVWhkJoqJovejWiEgbf1.jpg 3840 2160', 'It is on the next empty stretch.', 'A yellow road sign shines far away on a dark forest road.' ),
-		array( '/7pEgaC5A1EVIFnavCRuSphMPIPq.jpg 3840 2160', 'There are Hobo Code markings scratched into the edges of America.', 'A red figure of thin lines glows in the dark.' ),
+		array( '/lQ0WH1zYGyxjUjoy723xqacARcc.jpg 3840 2160', 'The entity picks up a mythology the way a windshield picks up bugs.', 'A man stands on a night road. A broken windshield frames him.' ),
 		array( '/hl7FEzMqgpsD0RfwMzskzQoiD1M.jpg 3840 2160', 'The gap between this couple is not belief versus doubt.', 'A man in a yellow jacket stands in the light of a car. Somebody looks at him from inside.' ),
 	),
 	// Star Wars: The Mandalorian and Grogu (2026)
@@ -768,7 +768,7 @@ return array(
 	),
 	// The Ballad of Buster Scruggs (2018)
 	100042 => array(
-		array( '/f1QSRkTPLNilbrJlvadKPyUhesY.jpg 3840 2160', 'The opener is the Coens at their most cartooned, and they know it.', 'Buster Scruggs plays the guitar and sings on his horse.' ),
+		array( '/jU4JFnBGfuqGZNnu87vlNNLRDuF.jpg 1844 1036', 'The opener is the Coens at their most cartooned, and they know it.', 'Buster Scruggs aims his pistol backward over his shoulder and looks into a hand mirror.' ),
 		array( '/5t3hw3VzYAvPMD3BUq3oImeslJM.jpg 3840 2160', 'And then comes Meal Ticket, the coldest twenty minutes the Coens have ever put on a screen.', 'An actor on a small lit stage at night. People watch from the dark.' ),
 		array( '/Aamm0iKvjPTQmryA5JyXtezFDWX.jpg 3840 2160', 'The closer, The Mortal Remains, then admits what the evening has been all along:', 'A coach stands in front of a dark hotel in blue fog.' ),
 	),
@@ -830,7 +830,7 @@ return array(
 	),
 	// Captain Marvel (2019)
 	100054 => array(
-		array( '/jCWeZSdlPgTDhJ8Io4shMHcuPz8.jpg 1525 858', 'That the thing which makes her dangerous is the thing she must suppress.', 'Carol’s eyes shine with white light.' ),
+		array( '/I72sPfAdGbLJN1YawBbSkhw9vg.jpg 1920 1080', 'That the thing which makes her dangerous is the thing she must suppress.', 'Carol glows with white and gold light in the corridor of a ship.' ),
 		array( '/2k68Rso1XmNusg0Pfb8ZMIOJg6D.jpg 1600 900', 'A hunted people who can look like anyone, fleeing an empire that calls them infiltrators.', 'Five soldiers of the empire walk through a large hall. Two others wait for them.' ),
 		array( '/de00IrlEgDRyxezDrii8UhDiHvv.jpg 1920 1080', 'The 1990s setting decorates all of this and feeds none of it.', 'Carol stands in front of a video store at night.' ),
 	),
@@ -848,7 +848,7 @@ return array(
 	),
 	// Doctor Sleep (2019)
 	100057 => array(
-		array( '/A1lvRqwbLz0PIs5QyivFVzCarc6.jpg 1920 1080', 'Doctor Sleep is a film about inheriting a haunted place somebody else built.', 'A boy rides over an orange carpet in a long hotel hallway.' ),
+		array( '/gKk8Bg4qpHfniAJC3phzCZpkaIg.jpg 3120 1755', 'Doctor Sleep is a film about inheriting a haunted place somebody else built.', 'A man looks through the hole in a broken door.' ),
 		array( '/gKUHNrgymzJjdtQtFLpL7iYfZQ8.jpg 1291 727', 'Some inheritances you contain.', 'Danny sits at a bar in golden light. The bartender stands in front of him.' ),
 	),
 	// Good Time (2017)
@@ -1465,7 +1465,7 @@ return array(
 		array( '/jxNQS1uw9Wd7k237zv5AerO0iz8.jpg 3840 2160', 'Storms, gods, monsters, sex, pride, guilt, or the oldest excuse in the book:', 'A ship with a red sail on a dark blue sea.' ),
 		array( '/uSQiyCUEiquQDKuGSq5juFcNIzZ.jpg 1336 752', 'They survive because cultures keep stealing them back from museums.', 'A soldier in a helmet stands beside the statue of a woman. Sparks fly through the night.' ),
 		array( '/j5x3ldFBiLRB41Rxfzb9vSxeX16.jpg 2837 1596', 'Penelope’s rage is not ornamental suffering.', 'Penelope stands in a hall in a dark green dress. A person in red stands behind her.' ),
-		array( '/ketTouMnGUrhTAPKWluBFBV6EIR.jpg 3840 2160', 'Troy’s fall is ugly enough to poison the victory without tipping into misery tourism.', 'Soldiers fight in front of a burning wall. Their shadows are black.' ),
+		array( '/ySsoNM0Bhx3Js8GPcXclkrhE3nj.jpg 3840 2160', 'Troy’s fall is ugly enough to poison the victory without tipping into misery tourism.', 'A man stands in front of a burning wall at night. Only his outline shows. Soldiers run between the fires.' ),
 	),
 	// A.I. Artificial Intelligence (2001)
 	100692 => array(

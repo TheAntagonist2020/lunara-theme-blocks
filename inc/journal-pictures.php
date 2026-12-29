@@ -85,7 +85,7 @@ return array(
 	32224 => array( '/1utykZVa70c8mL74EAyXFYpC9Rz.jpg', 2384, 1341, 'Day Drinker', 'film', array( .58, .27 ) ), // Lionsgate Bets March 2027 on Johnny Depp and Vibes
 	32223 => array( '/hpnYP5QX6bpGLklwlHtLLB0cVGk.jpg', 2041, 1148, 'I\'m Still Here', 'other', array( .47, .5 ) ), // The Bolloré Letter Crosses Borders, and That’s When It Gets Real
 	32222 => array( '/eQfsww1brf0BQfhxegtZ8zgHrVz.jpg', 3586, 2017, 'The Brutalist', 'film', array( .45, .45 ) ), // Brady Corbet Keeps Stacking His Cast Like He’s Daring the Budget to Flinch
-	32221 => array( '/wZipVlk9DkoqvSPiFggnrhhvdQn.jpg', 3840, 2160, 'The Black Ball', 'film', array( .51, .67 ) ), // The Black Ball Hype Has a Familiar, Suspicious Shape
+	32221 => array( '/8xXyZlq2VfDFYifKthbID5gvUeT.jpg', 3520, 1980, 'The Black Ball', 'film', array( .5, .5 ) ), // The Black Ball Hype Has a Familiar, Suspicious Shape
 	32220 => array( '/kzYJiweKMuMmFXdEbUzU8noLw5Z.jpg', 1920, 1080, 'La Gradiva', 'film', array( .83, .4 ) ), // La Gradiva Wins Critics’ Week and Exposes Cannes’ Sidebar Problem
 	32219 => array( '/kGCOfQpITTI0rKzrVMRGOFteszf.jpg', 1920, 1080, 'The Odyssey', 'film', array( .25, .45 ) ), // Nolan Gets Three Hours for Homer and Nobody Should Be Surprised
 	32211 => array( '/zpaXBJAepYXWzv6PWLJ4X52dy3m.jpg', 1920, 1080, 'Earth, Wind & Fire', 'film', array( .37, .4 ) ), // Questlove’s Earth, Wind & Fire Doc Has the Obamas and HBO Behind It — But Does It Need Them?
@@ -187,7 +187,7 @@ return array(
 	31819 => array( '/1aYYijEFNpIzflAGlovna6idTfM.jpg', 2960, 1665, 'Casablanca', 'film', array( .72, .37 ) ), // WBD Staffers Toast the Upfronts While Another Merger Looms Over the Company
 	31818 => array( '/1jnEcATT0fP45Qi7XBGwJsKdNKf.jpg', 3840, 2160, 'Avatar: Fire and Ash', 'film', array( .58, .42 ) ), // James Cameron Warns That Future Avatar Films Must Cost Less, Which Means They Probably Will Not Happen
 	31817 => array( '/ugZTMgekytMfXVtJs4BqEl8d09V.jpg', 1920, 1079, 'Fatherland', 'film', array( .5, .5 ) ), // Pawel Pawlikowski’s Fatherland Looks Perfect and Feels Slight
-	31816 => array( '/ilRyazdMJwN05exqhwK4tMKBYZs.jpg', 2047, 1151, 'Blade Runner 2049', 'film', array( .42, .55 ) ), // Denis Villeneuve’s Bond Search Begins, and It Already Feels Like Damage Control
+	31816 => array( '/9V3jPJyACY1AI1sYvRIwdq8fLNO.jpg', 3840, 2160, 'Blade Runner 2049', 'film', array( .5, .6 ) ), // Denis Villeneuve’s Bond Search Begins, and It Already Feels Like Damage Control
 	31815 => array( '/wrG2aLBOOZ98EeLO7Y1iH3131XF.jpg', 3840, 2160, 'Parallel Tales', 'film', array( .5, .4 ) ), // Asghar Farhadi’s Parallel Tales Divides Cannes Into Wildly Incompatible Realities
 	31793 => array( '/thnjGLTxE9n6Zl9212NnRqHex3M.jpg', 1920, 1080, 'Scream VI', 'other', array( .52, .36 ) ), // Mishka Begins Production on Debut Feature My Boyfriend Is A Demon
 	31792 => array( '/y1JMqbxHEa95Jg67bgm0F9A35SM.jpg', 1920, 1080, 'Butterfly Jam', 'film', array( .42, .5 ) ), // Riley Keough and Barry Keoghan Team for Kantemir Balagov’s Butterfly Jam
@@ -205,7 +205,7 @@ return array(
 	31767 => array( '/8TFN4lYaLv3ZODmeznH9sldHYrq.jpg', 1920, 1080, 'The Fast and the Furious', 'film', array( .36, .5 ) ), // Cannes Rolled Out The Fast and the Furious for Its 25th Anniversary, and the Dissonance Is the Point
 	31766 => array( '/kkSOj2Oi55bzUeWTmwvXKa4Gi4z.jpg', 1849, 1040, 'Sin City', 'film', array( .66, .27 ) ), // Robert Rodriguez Is Making Another Thriller in Austin, and the Ecosystem Never Blinks
 	31765 => array( '/lPpSr2DJDpepSY3XrWEd56KSX5E.jpg', 1920, 1080, 'The Square', 'film', array( .14, .54 ) ), // Ruben Östlund Made a Documentary About Going for a Third Palme d’Or, Which Is Either Genius or Unbearable
-	31759 => array( '/a3fANPhuqDDwEQ4L3crpGzDqLTU.jpg', 1380, 776, 'The Rip', 'film', array( .54, .45 ) ), // Lunara Film Journal — May 14, 2026
+	31759 => array( '/oqcHRZpszc9P4eFowCokzSONOwF.jpg', 1390, 782, 'The Rip', 'film', array( .5, .45 ) ), // Lunara Film Journal — May 14, 2026
 	31709 => array( '/mCMjoWYSP9LSVCnQBEdramXuI4u.jpg', 1422, 800, 'The Lego Movie', 'other', array( .57, .29 ) ), // Webtoon and Warner Bros. Animation Develop Four More Projects No One Asked For
 	31708 => array( '/ezk6gCvmIntgBnHPyPgnzWplXIP.jpg', 3840, 2160, 'Melancholia', 'film', array( .5, .29 ) ), // Kirsten Dunst Joins Minecraft Movie 2, and That Sentence Exists Now
 	31707 => array( '/r9Uag3612PYhxXGXZBr1biKmmOP.jpg', 1422, 800, 'MaXXXine', 'other', array( .56, .38 ) ), // Halsey, Avan Jogia, and Lilly Wachowski Walk Into a Psycho-Sexual Horror
@@ -284,7 +284,7 @@ return array(
 	29558 => array( '/v68cVspeNHIbSWKMubHAu5qRvF3.jpg', 1408, 792, 'Spaceballs: The New One', 'film', array( .47, .4 ) ), // Moranis Returns to Comedy’s Fold
 	29557 => array( '/1JTncU2aUhhs70qhuPMHnLr3svL.jpg', 2119, 1192, 'Heart of the Beast', 'film', array( .53, .28 ) ), // Ayer’s Heart of the Beast Finds Its Fall Spot
 	29556 => array( '/ozVCpUo1e4D0HB042sWbJ0b3hnV.jpg', 2080, 1170, 'Manhattan', 'film', array( .66, .28 ) ), // Allen’s Madrid Film Goes Quiet
-	29555 => array( '/r4qvNC8l7DZdyXvvEdvDObVUhGl.jpg', 1920, 1080, 'Mad Max: Fury Road', 'film', array( .42, .45 ) ), // Theron Misreads the Room
+	29555 => array( '/bY7QRXyUZIxgio6A5jAfMSk7uk6.jpg', 1424, 801, 'Mad Max: Fury Road', 'film', array( .42, .6 ) ), // Theron Misreads the Room
 	29554 => array( '/1NASQR44h6Q9DIk5y6hBuWaZxrN.jpg', 3840, 2160, 'Nope', 'film', array( .44, .37 ) ), // Peele’s Stall Is Becoming the Story
 	29553 => array( '/lIlYN2kwYCykgT2cbZOGlLwm64G.jpg', 2858, 1608, 'The Batman', 'film', array( .46, .4 ) ), // Reeves Finally Lands His Dent
 	29552 => array( '/of63w9sIa27mV83TfglafvAWp0W.jpg', 1920, 1080, 'The Running Man', 'film', array( .48, .28 ) ), // Powell Needs a Hit, Not a Nostalgia Play
