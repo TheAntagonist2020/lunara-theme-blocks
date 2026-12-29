@@ -103,9 +103,11 @@ and links to the owning Review editor. This does not alter pairing content.
   portrait stands over its lower edge or on its left. The still is the Backdrop
   Image that the editor chose, else one that the Oscars Ledger knows by the IMDb
   ID. A person stands beside a film that won for them, and the page names that
-  film. Without a still the poster and the words stand alone, with no box around
-  them. A film without a poster stands beside the portrait of a nominee, and the
-  page names that person (5.18.0).
+  film. Without a still the poster stands there whole and larger, in the light of
+  its own colors: the same poster once more behind it, so far out of focus that
+  only its colors are left (5.20.4). The art of a poster is never cut to a wide
+  picture. A film without a poster stands beside the portrait of a nominee, and
+  the page names that person (5.18.0).
 - The page "not found" opens the same way (5.18.0), on a still of a film about
   somebody who is lost, another one each day. The page names the film. Below it
   stand the newest article, the newest review and the Oscars, each with its
