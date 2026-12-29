@@ -54,11 +54,23 @@ remains documentation-only.
 iPhone on a Mac of GitHub and uses the Oscars pages in its real Safari, with
 real taps and the real keyboard. It types names and takes the match, slides a
 finger along the Wall, taps Pause in The Race while new rows come into view,
-moves the slider, and answers a question of Beat the Academy. On the wall of the
+moves the slider, answers a question of Beat the Academy, goes down to its years
+with a finger, slides a row of them, and draws the chain of 2 faces in Connect. In the list of ceremonies
+(`/oscars/ceremonies-page/`) it stops the journey, winds the strip of the years,
+and opens a night. On the page about the ledger (`/oscars/about-this-database-page/`)
+it waits for the 4 numbers and touches a piece of the wall. In the Explorer
+(`/oscars/explore/`) it opens a picture, goes to people, a decade, a year and a
+name. Beside that person hangs a wide scene, and the first view must show the
+main thing in it. Then it opens a closer look, and a film that has no scene: its
+wall must still fill the screen. On the wall of the
 predictions (`/oscar-picks/`) it opens a call, goes from call to call with a
 finger, and takes the ways back. In the headlines of the Journal (`/journal/`,
 and their list on `/`) it reads with a finger, opens an article, comes back to
 the same place, follows a story, and types in the search.
+
+At the end it turns the phone on its side and opens the first 2 pages of the
+run again. There the camera covers 62 pixels at the left or at the right, so
+the test looks for words behind it.
 
 Start it before a release of the Oscars Ledger, with the name of the plugin
 branch: it shows the live content with the files of that branch. Without a
