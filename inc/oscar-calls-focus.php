@@ -1152,7 +1152,7 @@ return array(
 	'9tFcPUXAsY4f25ldGrHzXVO15Kl'                       => array( .5, .45 ),  // The Egyptian.
 	'whArgj3MLU5L9UnHr9JG2RzkLg8'                       => array( .5, .18 ),  // Election.
 	'cu15qQiL6V0yWh084bXYIZ37cRm'                       => array( .5, .4 ),   // The Electric Horseman.
-	'hKpzq3U7X1C1lqnYh0WQwlPyxO5'                       => array( .65, .45 ), // The Elephant Man.
+	'6huSptAsqYg3wbsi1jbMognSgmp'                       => array( .55, .4 ),  // The Elephant Man.
 	'rVJhX6qbhHyRpybeEcYXMyvlx39'                       => array( .5, .4 ),   // Elton John: Never Too Late.
 	'xruSSawyzC52BGSKdCrJhnErJrh'                       => array( .5, .5 ),   // Emilia Pérez.
 	'lPofQf1sRjCsZ5K0mbZ5V1ObC0j'                       => array( .5, 0 ),    // Emily the Criminal.
@@ -1471,7 +1471,7 @@ return array(
 	'a9msSttwYwvm6r8d0r8OCpTVBSX'                       => array( .5, .35 ),  // The Incredible Hulk.
 	'l5Ra1apT17XVMzpteguzcLpsdJg'                       => array( .55, .4 ),  // The Incredibles.
 	'g1RA3pSKwjb3ZAvm3a3H7LxAwat'                       => array( .5, .12 ),  // Incredibles 2.
-	'odpGkc73KRHeqGqy6lqh5T1xevi'                       => array( .5, .45 ),  // Independence Day.
+	'iNJgJxXaEmCVLqSKBezGDbPQgvZ'                       => array( .6, .37 ),  // Independence Day.
 	'36enmcPXoXJijxiLrygKX4XNodU'                       => array( .5, .4 ),   // Indiana Jones and the Last Crusade.
 	'o5cgAi6emVPZo7NxE2De5goOW0R'                       => array( .59, .5 ),  // Indiana Jones and the Temple of Doom.
 	'3smagwWmgpe7uFXFXAUCyABD2bx'                       => array( .55, .5 ),  // Indochine.
@@ -1889,7 +1889,7 @@ return array(
 	'3zLW4lLwc7hxuumSM7mqeoCJU4V'                       => array( .3, .4 ),   // Operation Thunderbolt.
 	'q0LFZj8RdNibhCmbl8eYJvAq0la'                       => array( .58, .5 ),  // Oppenheimer.
 	'm91JVrUq4hylro30yES7vtvOwY5'                       => array( .6, .4 ),   // The Order.
-	'x678jF9g7mfcD1cDxIUl16aPP1q'                       => array( .76, 0 ),   // Ordinary People.
+	'phAjHNfKlHU6tDZqPWHfWEYeaZf'                       => array( .6, .15 ),  // Ordinary People.
 	'kBbQ4risnFGkNd8sYB0me4uXgd1'                       => array( .5, .4 ),   // Orlando.
 	'cfDlrUu07dUTfYqw3R7jlWagMPi'                       => array( .52, .6 ),  // Orphan.
 	'eFwuX18Q7tbri9TONDEIC8wjISM'                       => array( .5, .4 ),   // Oslo, August 31st.
@@ -1976,7 +1976,7 @@ return array(
 	'qBYlmqhF13wQo0I84Xe5qxN6hC5'                       => array( .5, .1 ),   // The President’s Lady.
 	'lNxj6VWkn3hCcNKWvnMRTYq7JHY'                       => array( .5, .4 ),   // Presto.
 	'qR65BuiuYtazfO2TiUejkYeWc7V'                       => array( .36, .2 ),  // Pretty Woman.
-	'xZgDJrjoN3nlHEPDWr53jsC6bDr'                       => array( .45, .5 ),  // Pride & Prejudice.
+	'nYlNzNAjwm0dnvaVz7niP7Vk6V8'                       => array( .68, .55 ), // Pride & Prejudice.
 	'22NoMXdtMuBp8tA3g4s9YJdSxL3'                       => array( .5, .45 ),  // Primal Fear.
 	'kmcseV6H0H2l4TaYK1n3VLJvWia'                       => array( .5, .5 ),   // Primary Colors.
 	'azByK121vDh7GUgi0tFXLEIP7dJ'                       => array( .45, .18 ), // The Prime of Miss Jean Brodie.
