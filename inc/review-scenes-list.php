@@ -97,14 +97,14 @@ return array(
 	),
 	// Undertone (2026)
 	27774 => array(
-		array( '/26q1A5PnKjWhcrF4gX8wXaWmHVU.jpg 2146 1207', 'The scariest sound in this haunted-house debut is a real house, recorded while its family was dying.', 'A person stands in a dark doorway, black against blue light.' ),
+		array( '/pqHdlDdl99WWBoxhIdBRvxfr89K.jpg 3200 1800', 'One ear on the recording she has been sent, one ear on the room around her.', 'Evy holds her hands over her ears. She has tears in her eyes.' ),
 		array( '/2Mo2fN22DnZKOR0V3zZ3Cyd13aN.jpg 2560 1440', 'You see exactly two people on screen:', 'The mother of Evy lies in bed in a dark room.' ),
 		array( '/r3XuqXrSgdYvOwOW9ZwAWuHPGTq.jpg 3200 1800', 'doorways that show you half of what you need:', 'A wheelchair stands in a dark blue room behind an open door.' ),
 		array( '/ixDnyzJ9pelqByCe680i2FUIVim.jpg 2560 1440', 'until the listening stops being about the haunted couple’s tapes and becomes about the sound of her mother sleeping', 'Evy sits with headphones at a laptop. One lamp is on, and the rest of the house is dark.' ),
 	),
 	// The Rip (2026)
 	28019 => array(
-		array( '/LSGKNJklbgcuJfbQyi0AzjamfM.jpg 1369 770', 'The best scene in The Rip is the one where nobody does anything.', 'Two men stand still in an empty green room.' ),
+		array( '/9qzAKt3q3dEAnmG93Bkk3Y5vPH8.jpg 3840 2160', 'Nobody speaks the thought. Everybody has it.', 'Two men look into a hole in a wall, seen from inside. A light shines beside them.' ),
 		array( '/odSTBMEd8duu3KbXj7FyQZDOV15.jpg 1401 788', 'a silence gets handed a caption.', 'Two people sit in a dark green office. Nobody turns on the light.' ),
 		array( '/oqcHRZpszc9P4eFowCokzSONOwF.jpg 1390 782', 'The money is a ghost, exactly as he wanted.', 'Two dark figures stand in front of a row of barrels in blue light.' ),
 	),
@@ -283,7 +283,8 @@ return array(
 	30275 => array(
 		array( '/qbbZvxC8OYT4eCYOtvXbgYog0Gw.jpg 1920 1080', 'The internet is dying in waves.', 'A glowing blue picture of Chuck fills a window at night. A woman sits in the dark below it.' ),
 		array( '/tS5jMdRLagGFipvN1YGjngst7eD.jpg 2056 1157', 'Hiddleston is not doing movie-star dancing, loose and charmed and forgiven in the edit.', 'A man in a suit walks over a sunny square. A drum set stands at the right.' ),
-		array( '/tSppbJ0i9hC4kvbypurWB8oePId.jpg 3200 1800', 'Act One reaches back to where the steps came from.', 'A boy in a tailcoat and a girl in a pink dress dance at a school ball. Blue lights shine behind them.' ),
+		array( '/9KtFcddifzgNSrqbCwDPppyKQby.jpg 3648 2052', 'Chuck, orphaned at ten, is taken in by his grandparents', 'A boy plays with a model train on the floor. His grandparents watch him in warm lamp light.' ),
+		array( '/xKKepOgZQv0yUrdyP23q0nDNfoN.jpg 1635 920', 'He has learned what Albie learned.', 'A boy stands in a dark attic. A beam of sunlight falls through the window to his feet.' ),
 	),
 	// Marty Supreme (2025)
 	30276 => array(
@@ -315,7 +316,7 @@ return array(
 		array( '/kBqzpcZ022O5L0qvLL47FT4KNvq.jpg 1920 1080', 'It is a claim about families.', 'Two women lie close together on a bed. One of them holds the other.' ),
 		array( '/vOc6gfKd5t6E96aAKw4SoDJ2aUL.jpg 1956 1100', 'The house is not a location.', 'An old red house with a carved gable stands between trees.' ),
 		array( '/660wPHQtyanLAfu41n94GSu4M6H.jpg 3840 2160', 'A pathetic old man who mistakes provocation for connection.', 'Gustav stands alone on a wide beach.' ),
-		array( '/gKGTrnF5GlANZpYx38phndP2KDw.jpg 2460 1384', 'The result is a bloodletting the audience never consented to and cannot walk back, and it is worth every drop.', 'Black feathers fall on a bright stage in a dark theater, seen from the back row.' ),
+		array( '/h2mWi7gKIyI5yrvFEYC7jyrBO1.jpg 1950 1097', 'Both positions get their full weight', 'An old man and a young woman sit across from each other at a small table. A window stands between them.' ),
 	),
 	// Sirat (2025)
 	30284 => array(
@@ -354,7 +355,7 @@ return array(
 		array( '/wJ20rOZ1VgkCqv1jeOQB2Brny9k.jpg 3200 1800', 'Home is supposed to keep children in.', 'A boy stands at a window at night and holds the curtains open.' ),
 		array( '/8ASH1sGCR6Bwuw9BdNl7X7QzS30.jpg 3200 1800', 'He plays competence.', 'Alex sits alone in an empty classroom.' ),
 		array( '/LQEschgEJpzkQg4VJ0DLLtUOMb.jpg 2858 1608', 'Then there is Gladys.', 'Gladys wears a red wig, large glasses and bright lipstick.' ),
-		array( '/1cbbcaiko635P7zqjBwA0cbFdh2.jpg 3050 1716', 'The missing children give the town its nightmare.', 'Children run down a wet, dark street at night with their arms stretched out.' ),
+		array( '/xfB0Cv1Gsl6NGouJLNhO4LB9SgM.jpg 1444 812', 'Sometimes fear is not pursuit or blood.', 'A man runs with open arms, seen in the side mirror of a car.' ),
 	),
 	// Lurker (2025)
 	30301 => array(
@@ -366,7 +367,7 @@ return array(
 	30334 => array(
 		array( '/sKTodPyxKF5FPg1GUjjITXqyR6Z.jpg 1920 1080', 'No heroes arrive.', 'A child stands in the dark in front of a lit window.' ),
 		array( '/gXkSeYTfvCBcSaubV3Q94VQmHwR.jpg 2677 1505', 'The voice stays tender while the wrong thing happens.', 'Andy looks down. Laura, in sunglasses, leans close and speaks to him.' ),
-		array( '/pF8iNtsOTaAwDVWRmYPV1DsBvt4.jpg 2744 1544', 'that maybe if you prayed the right way, said the right words, lit the right candle, they would come back.', 'A person crouches in the middle of a white circle on the ground, seen from above at night.' ),
+		array( '/qXC80FGfUMVVndYsHsjY0DaVnI.jpg 2685 1510', 'that maybe if you prayed the right way, said the right words, lit the right candle, they would come back.', 'A woman in a purple cardigan stands at a coffin. A green garden shines through the glass wall behind it.' ),
 	),
 	// Conclave (2024)
 	30336 => array(
@@ -818,7 +819,7 @@ return array(
 	// The Avengers (2012)
 	100051 => array(
 		array( '/mdGuxOb73knoIiOWjRIpnJQAHJv.jpg 2080 1170', 'it refuses to cut.', 'Iron Man sends a beam of light at the shield of Captain America. Enemy soldiers attack from both sides.' ),
-		array( '/oGFyItchmAiQiMxQbm0VusCCwnP.jpg 2080 1170', 'And the performance peaks the moment the jokes stop.', 'Iron Man in flight. His mask fills the picture.' ),
+		array( '/kFYbKqQxgLe3NyDtiL9j715DTAZ.jpg 3700 2080', 'She does not pick up.', 'The face of Tony Stark in the red light of his helmet. A small picture of Pepper Potts hangs beside it.' ),
 		array( '/8jeoGCUmnw2rFRdDuOaDA9UIfqU.jpg 2080 1170', 'He blocks action like dialogue.', 'The Hulk stands between the other Avengers in a broken street.' ),
 	),
 	// The Evil Dead (1981)
@@ -957,7 +958,7 @@ return array(
 	100075 => array(
 		array( '/4wPfbuzDCMzh3ipQjQwAOgRv6mB.jpg 1600 900', '“I am Shiva, the god of death.”', 'Arthur stands in Times Square at night. Bright screens shine behind him.' ),
 		array( '/zkMlNLMCqjgdsakFyN0M9vC8CVC.jpg 2244 1262', 'When she finally authorizes a murder she cannot even say the word;', 'Karen lifts one arm in a restroom. Her blouse is wet with sweat.' ),
-		array( '/dujC1oKVYaZNfTU9IsulkylMPDf.jpg 1920 1080', 'I’m the guy you buy.”', 'Michael Clayton holds a phone to his ear in a street at night.' ),
+		array( '/iuKUqEnz3cc6MoQIyUCablZwd8W.jpg 1920 1080', 'I’m the guy you buy.”', 'Clayton sits in a dark office with one hand at his mouth.' ),
 	),
 	// Spider-Man: Far From Home (2019)
 	100076 => array(
@@ -979,8 +980,8 @@ return array(
 	),
 	// Collateral (2004)
 	100079 => array(
-		array( '/biqGOQfNbhdrzQETveTrMTeTwoN.jpg 2260 1272', 'The night locks the two of them in one car and makes each man the other’s verdict.', 'A red taxi with bright headlights in the night traffic.' ),
-		array( '/eno6q4Rpf2B5SaulpCHfjgdHXGi.jpg 2640 1485', 'What makes the film permanent is what Mann does with the city itself.', 'A red taxi drives on a highway at night.' ),
+		array( '/nzE1xN5e6FOc4CBZjcijtKifS2h.jpg 2260 1272', 'an island in the Maldives, white sand, water the color of a promise he keeps making himself.', 'Two hands hold a photo of a small green island in bright blue water.' ),
+		array( '/2Ipi8O7JGllgELnKCOD801X89kf.jpg 2260 1272', 'Vincent has not beaten the fear that runs Max’s life.', 'Vincent and Max look at each other in the taxi. The windshield above them is broken.' ),
 		array( '/qTmHiWp1CV0SMmAyf2M1ipDopuB.jpg 2260 1272', 'a guy gets on the subway and dies, think anybody will notice?', 'Two people stand in the open door of a train at night.' ),
 	),
 	// Spider-Man: Homecoming (2017)
@@ -1069,7 +1070,7 @@ return array(
 	// A Quiet Place Part II (2020)
 	100094 => array(
 		array( '/gxMxXljIM5doLDguZedsFvde9ZS.jpg 1356 763', 'They stand still and watch, because a thing that big has to be a show.', 'A boy in a baseball helmet looks up. Something burns in the bright sky.' ),
-		array( '/xbGk2E1epS3eDXvnZ7Yuw0GVttD.jpg 1371 771', 'Krasinski builds his set pieces on geography you always understand:', 'A girl walks along a railroad track between high rocks, toward a dark tunnel.' ),
+		array( '/2QJqqgo3e5sRY4iBfdw1CPwli4U.jpg 1600 900', 'Krasinski builds his set pieces on geography you always understand:', 'A dark shape with a strange head stands behind the glass of a tavern window.' ),
 		array( '/y20Xmg6oZcEX5vT5hrQu8XFmdcw.jpg 1380 776', 'The world stays broken.', 'One man sits beside a fire on a platform, high above the trees.' ),
 	),
 	// Short Cuts (1993)
@@ -1092,8 +1093,8 @@ return array(
 	// The Grand Budapest Hotel (2014)
 	100098 => array(
 		array( '/1I0hhNG5KFvAEOMw21f4nr7Kgsi.jpg 1920 1080', 'The black uniforms, the ZZ insignia, the checkpoints:', 'A striped guard house in a blue field of snow.' ),
-		array( '/wMQgG7pzfFoorL4JC0U9YKlkcSl.jpg 1712 964', 'Even the location is in on it.', 'The pink hotel stands on top of a snowy mountain full of trees.' ),
-		array( '/vw7LwVlK95uj2Br88AvdJ9sLP91.jpg 1360 765', 'The reservation worth keeping is Agatha.', 'The face of Agatha in front of soft, colored lights.' ),
+		array( '/aeNNnS1WeN9gkr7Zaatkus7Z83G.jpg 1920 1080', 'Breakfast served correctly, on trays, in defiance of the collapse of nations.', 'White tables stand in rows in a huge dining hall. A painted mountain hangs behind them.' ),
+		array( '/wMQgG7pzfFoorL4JC0U9YKlkcSl.jpg 1712 964', 'Yes, it is an illusion, sumptuously maintained.', 'The pink hotel stands on top of a snowy mountain full of trees.' ),
 	),
 	// Iron Man (2008)
 	100099 => array(
@@ -1150,8 +1151,8 @@ return array(
 	// Ant-Man and the Wasp (2018)
 	100108 => array(
 		array( '/94msMeoXTpvUIMp0f3lDZrY7nFX.jpg 1406 790', 'skip the cosmic wreckage entirely, go smaller, go warmer, keep everything moving.', 'Ant-Man rides a flying ant over the water.' ),
-		array( '/lj3RxOteLC9GLWKRMqWwRuMXYkF.jpg 1406 790', 'his problems are the size of a life.', 'Ant-Man stands in the sea as a giant. He holds a ferry with one hand.' ),
-		array( '/7XcAv8vVKegYdY2BGCTEuDrCXG.jpg 1920 1080', 'Ghost is the same story wearing a villain’s mask.', 'Ghost stands in front of a tall window. A mask and a hood hide her face.' ),
+		array( '/gfPhXW8armHnirrBffk6XtqCh0Z.jpg 1920 1080', 'Survival is a better motive than conquest', 'Ghost stands in a round golden chamber. Thin rays of colored light cross the picture.' ),
+		array( '/qQF5dObCDQ0xgsYLE2jCm7Kcd3Q.jpg 3072 1728', 'Pleasant, professional, and gone by morning.', 'A tiny Ant-Man rides a flying ant. The Wasp flies beside them.' ),
 	),
 	// Avengers: Age of Ultron (2015)
 	100109 => array(
@@ -1179,7 +1180,7 @@ return array(
 	),
 	// Sicario (2015)
 	100113 => array(
-		array( '/2nARr9yz64xLdlQts1LZd8zDOnc.jpg 2844 1600', 'The law rides along in the back seat, and it never gets out of the truck.', 'A police car with orange lights drives on a dark highway, seen from behind.' ),
+		array( '/5I378Wp0fTCK4fdMl8wnIOLRDAJ.jpg 2844 1600', 'The law rides along in the back seat, and it never gets out of the truck.', 'A man looks into the mirror of a car at night. Blue and red lights glow in the dark below it.' ),
 		array( '/wzMj4IiijGo2Z5rJHtbP1mQaBqG.jpg 2844 1600', 'Nobody answers.', 'The sun sets behind dark clouds over flat, black land. A police car stands on the road with its lights on.' ),
 		array( '/yIv6oVRyNNt09n6M3ky7DT10M4Z.jpg 1445 813', 'After that sentence, the phrase good guys never means the same thing again.', 'Soldiers stand on a hill at night, seen through a green night camera.' ),
 		array( '/oL0Re1UCb2D1xb0lRscu5zsT7qL.jpg 1288 724', 'Kate’s irrelevance gets logged scene by scene', '2 small figures stand on a flat roof at dusk.' ),
@@ -1257,7 +1258,7 @@ return array(
 	),
 	// Judas and the Black Messiah (2021)
 	100129 => array(
-		array( '/F5QEp1Y66nhVcd4608zYUBHHLP.jpg 1920 1080', 'The campaign that ended in Fred Hampton’s killing did not look like violence for most of its run.', 'A man with a rifle stands at a window. The sign below it says “Black Panther Party”.' ),
+		array( '/sndCnDTB2LsjoWVp3Ig1syA8Wxj.jpg 1920 1080', 'On stage he is fire scaled up to weather.', 'Fred Hampton speaks on a stage under a banner with his name.' ),
 		array( '/rap9CXmxZXnAg8NfqUIpPkakhcj.jpg 1920 1080', 'LaKeith Stanfield has the harder job, and he gives the film its rotting center.', 'O’Neal sits in a car in the rain and turns around.' ),
 	),
 	// Red Rooms (2023)
@@ -1274,7 +1275,7 @@ return array(
 	// Trap (2024)
 	100132 => array(
 		array( '/eRg1yeGQOnTWf2BwFnkDAfRmy9U.jpg 1920 1080', 'A father drapes a coat over his daughter’s shoulders.', 'Cooper and his daughter film a concert, in the light of a thousand phones.' ),
-		array( '/2APTMkgb09oYQJSwbxeVXDgAAo.jpg 3555 2000', 'a stadium show and a manhunt are both crowd-control exercises wearing different lighting rigs.', 'The crowd of the concert in dark red light. Cooper looks up, and his daughter sings.' ),
+		array( '/t1skmniynzjiArqdNcMW35YoLON.jpg 3555 2000', 'a stadium show and a manhunt are both crowd-control exercises wearing different lighting rigs.', 'A crowd stands behind a dark car at night. Many people film, with bright lights on their phones.' ),
 		array( '/kJ8kLi9NxZxSYRyH6FTDwWLfrq0.jpg 3555 2000', 'a trap baited with tens of thousands of bystanders', 'The crowd in a hall of the arena, seen from above. The floor is red.' ),
 		array( '/vG4cfHXv6lKIg5nuNbgfscFlGPV.jpg 3840 2160', 'but the last stretch spends tension the first two acts minted.', 'Lady Raven sings on a huge screen in purple light. Cooper and his daughter stand below her.' ),
 	),
@@ -1386,7 +1387,7 @@ return array(
 	100160 => array(
 		array( '/qYLoVe0UKahrFdFlLQaO7Ql2Mmr.jpg 3050 1716', 'The peak is America.', 'Anita turns on the street in a yellow dress. The houses behind her are a blur.' ),
 		array( '/u4hcRd8wSaLsDTNPIHrPIQL7JHl.jpg 3050 1716', 'Only the light.', 'Long shadows of two gangs stretch across a dark blue floor.' ),
-		array( '/g8kwYRczR000zWPyhIWh7sTwDDT.jpg 3050 1716', 'The dancing is what people do in its shadow, and this movie understands that the dancing is not denial.', 'Maria stands still in a white dress with a red belt. Dancers whirl around her.' ),
+		array( '/2qhPaN2tOAJSexoX923bMdgsaYr.jpg 2183 1228', 'The soft spot sits at the exact center of all this.', 'Two people in a hall full of colored light. A high window throws its pattern on the floor.' ),
 	),
 	// Barbie (2023)
 	100162 => array(
@@ -1576,8 +1577,8 @@ return array(
 	),
 	// A Perfect World (1993)
 	104237 => array(
-		array( '/2W5JoAxKwt9JqAXGQkZg5NuzLIh.jpg 1422 800', 'What is left is a man and a child in a stolen car, heading for a postcard of Alaska that the man carries like a deed.', 'Butch shows the boy a revolver in the front of the car.' ),
-		array( '/A48rpwzgjCu1OEtx1KkVs0nDjFN.jpg 1422 800', 'The rule is that nobody hits a child in front of Butch Haynes.', 'Butch sits at the wheel in sunglasses and looks at the boy beside him.' ),
+		array( '/bHWK6aCjBdN3tzz9fn2ogAsWeaI.jpg 1422 800', 'The first shooting Clint Eastwood lets you see in this film is done by an eight-year-old.', 'The boy looks over a revolver in the front of the car. Butch talks to him.' ),
+		array( '/pYOdMD1jz61ytXLqrED2EcVvOTf.jpg 1920 1080', 'cornfield, meadow, back road, a great deal of sky.', 'Butch and the boy lean on a yellow car beside an empty road. The boy wears a ghost costume.' ),
 		array( '/yQiw9SuyVm6WjV2GiX4Yrczu1tm.jpg 1600 900', 'Butch, gut-shot, follows the boy across a meadow and sits down against the tree he has climbed.', 'Butch and the boy sit under a tree and look over a meadow, seen from behind.' ),
 	),
 	// The Good, the Bad and the Ugly (1966)
@@ -1659,7 +1660,7 @@ return array(
 	),
 	// Journal: A Quiet Place Part III Is Shooting in New York, Which Means Krasinski Is Chasing Scale Again
 	31451 => array(
-		array( '/6NL1YrLlrlEnRRmZ43OT5YLR8zp.jpg 3840 2160', 'The aliens were fast, the humans were quiet', 'A red light bulb burns in the dark.' ),
+		array( '/lL0OF6YYhddODjNWKyrOy91SML6.jpg 1432 805', 'The aliens were fast, the humans were quiet', 'A person stands in a dark shelter, seen through a round steel tunnel.' ),
 	),
 	// Journal: The New Doomsday Trailer Still Won’t Show the Face. That’s the Whole Play.
 	101571 => array(
