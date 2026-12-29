@@ -25,6 +25,14 @@ there; `AGENTS.md` is the single canonical copy.)
 
 ---
 
+## 2026-12-29 — 13 film pages show a scene from the middle of the film, not its end (Oscars Ledger 2.23.1, Theme 5.20.9)
+
+- **Shipped:** Oscars Ledger 2.23.1 (`lunara-plugin-oscars-ledger` #105) and Theme 5.20.9 (#452). Now, Voyager, The Third Man, Black and White in Color, The Natural, The First Wives Club, Air Force One, 8 Mile, A History of Violence, Pride & Prejudice, The Wrestler, Silver Linings Playbook, The Great Beauty and Apocalypse Now showed their last scene or a moment near it. Each row of `data/film-stills.php` takes the frame that the Explorer shows since 2.23.0 (`data/film-frames.php`); the info pages thread found them, and each pair was looked at in a large size. `inc/oscar-calls-focus.php` has the 13 points and loses 9 points of pictures that no page shows any more.
+- **Live:** Dalton approved it at 21:55 UTC on a decision card ("Publish all 13"). Oscars Ledger 2.23.1 (`bd256aa`, run 347592) since 21:57 UTC. Theme 5.20.9 goes live with the merge of #452 (this entry is a part of it). Back: Theme 5.20.7 = `b260c84`, Oscars Ledger 2.23.0 = `f8aff1e`.
+- **Tested:** `tests/film-stills-runtime.php` (35), `tests/share-runtime.php` (65) and `tests/oscar-calls-runtime.php` (93) pass, and CI was green on both heads.
+- **Holding:** The Bourne Ultimatum keeps a gun at a head, and The Ten Commandments a picture that is no sure frame: the info pages thread named a frame for each (`placeholders/work/n97/README.md` in the project folder). The choice of frames and posters for the 97 films that TMDB answered for is paused since 21:52 UTC to save tokens; Dalton can start it again.
+- **Next:** Nothing runs. The state of the 97 films is in `placeholders/work/n97/README.md`.
+
 ## 2026-12-29 — 5 Oscars pages as film scenes and faces (Oscars Ledger 2.23.0)
 
 - **Shipped:** Oscars Ledger 2.23.0 (`lunara-plugin-oscars-ledger` #95). No change of the Theme: `templates/hub-page.php` draws the list of ceremonies and the about page, and `lunara_css_page_types()` knows that name, so both load only the small CSS of the Oscars pages.
