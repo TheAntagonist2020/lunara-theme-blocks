@@ -73,7 +73,7 @@ async function open(address, { width = 1440, height = 900, dense = 1, phone = fa
         if (!pages[url.pathname]) return route.abort();
         return route.fulfill({ contentType: 'text/html; charset=utf-8', body: `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Wall</title><style>${styles}</style><style>body.lunara-has-granular-tokens .lunara-home-section{padding-block:64px}</style></head><body class="${classes[url.pathname]} lunara-has-granular-tokens"><main id="main">${pages[url.pathname]}</main><div style="height:900px"></div>${scripts}</body></html>` });
     });
-    await page.goto(site + address.replace(/^\//, ''));
+    await page.goto(site + address.replace(/^\//, ''), { waitUntil: hold ? 'domcontentloaded' : 'load' }); // A page has not loaded while one of its pictures is on its way.
     return { page, asked, done: async () => { same(errors, [], `${address} has no script errors`); await context.close(); } };
 }
 
