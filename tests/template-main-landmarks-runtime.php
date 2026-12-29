@@ -30,6 +30,7 @@ function lunara_entity_person_film( $id ) { return array(); }
 function lunara_entity_still( $id ) { return array(); }
 function lunara_entity_film_nominee( $id ) { return array(); }
 function lunara_entity_still_frame( $still ) { return ''; }
+function lunara_entity_light( $picture ) { return ''; }
 
 $header_source = file_get_contents( $root . '/header.php' );
 $footer_source = file_get_contents( $root . '/footer.php' );
