@@ -48,7 +48,7 @@ there; `AGENTS.md` is the single canonical copy.)
   Real visitors, last 28 days: 75 of 100 see the main part after 3.5 s. On 2026-12-27 it was 4.0 s, so the first days of the new state already show. Good is below 2.5 s.
 - **Holding:** Nothing of the speed work.
 - **Next:** The first page of `/reviews/` is the slowest page now. Its main part is the wall of posters, one picture of 249 KB. The server of the site can send the same picture smaller (`?w=720&quality=60` is 115 KB).
-- **Found, not fixed:** The store of finished pages held 9,606 rows. Its limit is 6,000, but `collect_garbage()` applies it only 1 time each day, and a crawler reads up to 9,000 pages in a day. After a release the first visitor of a later list page (`/reviews/page/2/`, a director, a year) waits 1.2 s, because the job does not draw these pages. A poster of TMDB in a list has no copy of 185 pixels, so a phone with less than 2 dots for each pixel takes the one of 342.
+- **Found, not fixed:** The store of finished pages held 9,606 rows 27 hours after the release of 5.20.0. Its limit is 6,000, but `collect_garbage()` applies it only 1 time each day. After a release the first visitor of a later list page (`/reviews/page/2/`, a director, a year) waits 1.2 s, because the job does not draw these pages. A poster of TMDB in a list has no copy of 185 pixels, so a phone with less than 2 dots for each pixel takes the one of 342.
 
 **How to measure a change of the Theme before it goes live:** `site-speed/copy-of-the-site/` in the shared project files holds a small server that copies the live site, and a guide.
 
