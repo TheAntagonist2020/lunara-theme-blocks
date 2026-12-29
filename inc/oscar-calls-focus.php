@@ -1475,7 +1475,7 @@ return array(
 	'36enmcPXoXJijxiLrygKX4XNodU'                       => array( .5, .4 ),   // Indiana Jones and the Last Crusade.
 	'o5cgAi6emVPZo7NxE2De5goOW0R'                       => array( .59, .5 ),  // Indiana Jones and the Temple of Doom.
 	'3smagwWmgpe7uFXFXAUCyABD2bx'                       => array( .55, .5 ),  // Indochine.
-	'9xjj7lXiGJmCgeLuRS299c8mJ3P'                       => array( .62, .5 ),  // Inglourious Basterds.
+	'cr0aR8A8TN8rfayqsZIfiL5Gw4k'                       => array( .8, .5 ),   // Inglourious Basterds.
 	'dkY0QyjNRzjm19UKoyLOTd0vahw'                       => array( .5, .4 ),   // Inherent Vice.
 	'ba1xJYXPARSrRImIJaiclLfdOsE'                       => array( .74, .16 ), // Inherit the Wind.
 	'7lyTXpVHiZzlEE16QeZgrj41B9F'                       => array( .63, .15 ), // Inland Empire.
@@ -1524,6 +1524,7 @@ return array(
 	'8XnOMLb9U7c7A42f24D0m5F4NXU'                       => array( .55, .42 ), // Joan of Arc.
 	'ujAuAo5LklmMVJVJcOr8PyVIKb'                        => array( .5, .6 ),   // Johann Mouse.
 	'hyA6pmblHYnAxQsfnESShUPg7IB'                       => array( .5, .25 ),  // Johnny Belinda.
+	'cdwXMWxaIL0YjpSS4AVG724CMYU'                       => array( .55, .2 ),  // Johnny Eager.
 	'aG2eWuc8QLAWAd5BfQsAlaOkhPg'                       => array( .84, .5 ),  // Jojo Rabbit.
 	'78NLWEtBPgIIDdjqJtOMZjko9FV'                       => array( .1, .5 ),   // Joker.
 	'6fQKQR7UWrhNqS8E2MFk6HT8bse'                       => array( .55, .32 ), // Jonathan Livingston Seagull.
@@ -1593,7 +1594,7 @@ return array(
 	'oKtUOWTABknhMeQgsZOalPUHVSl'                       => array( .5, .45 ),  // Last Year at Marienbad.
 	'd5HjGve67GkNC9lWpzZVKSotLlT'                       => array( .3, .35 ),  // Laura.
 	'dRuW12kFQSe8j9sO6vFiDThllGy'                       => array( .5, .03 ),  // Lavatory - Lovestory.
-	'cTo1eqvRbCbqrUv4Fv8AJ6mm1w2'                       => array( .55, .05 ), // The Lavender Hill Mob.
+	'wUmZbmBYMGvMtLJ4ItaHh1Y2KYP'                       => array( .75, .2 ),  // The Lavender Hill Mob.
 	'bPWnn529uSgubNd1DRlGuXWcANw'                       => array( .5, .1 ),   // Law Abiding Citizen.
 	'e6a45UbrpAPBeI9DBRt1Bv57RFO'                       => array( .91, .1 ),  // Lawrence of Arabia.
 	'az7vj0HikpXBsAHuqMjh3MowuC'                        => array( .51, .43 ), // Le Pupille.
