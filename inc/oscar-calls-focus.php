@@ -1002,7 +1002,7 @@ return array(
 	'aiWVZCrH0EuLYXL67jQ7KNOyk4W'                       => array( .42, .4 ),  // Chinatown.
 	'lRfRTvt4o5nibxkUCZBl84OLGJl'                       => array( .69, .51 ), // Chocolat.
 	'uyaO5EDzpFhE1PNslpOxEeRdpMD'                       => array( .9, .1 ),   // The Chorus (Les Choristes).
-	'i8fgRwPAkSPi14LX2JzG1mc1pHM'                       => array( .6, .1 ),   // A Christmas Carol.
+	'ds4bx8DqPLPDGZOZC8Nu3oYTSK5'                       => array( .5, .4 ),   // A Christmas Carol.
 	'u7KWXY8LspJ2KauBOGJPauR2tYc'                       => array( .62, .5 ),  // The Chronicles of Narnia: The Lion, the Witch and the Wardrobe.
 	'p728fZQzGKXiXVH7y5ATXvBiGHe'                       => array( .5, .45 ),  // The ChubbChubbs!
 	'bgW3Tu1QOFSOahYhRUGUCuHl0K0'                       => array( .5, .45 ),  // Cinderella.
@@ -1909,6 +1909,7 @@ return array(
 	'pBW1s390zgP28yInqvhAR6jyDXb'                       => array( .68, .1 ),  // A Patch of Blue.
 	'6AjPosgdwUXzhZ3i4xZfG1gL9Ab'                       => array( .75, .4 ),  // Paths of Glory.
 	'26TPCS44Yk9rstSUxEKo8uuhQcv'                       => array( .5, .4 ),   // The Patriot.
+	'ooXgZTWyKqttTj7ppPDSUL0MVlT'                       => array( .45, .55 ), // Paul Bunyan.
 	'dWmvidc6VcTAt5CFYZXZiNdouvB'                       => array( .5, .1 ),   // Pear Cider and Cigarettes.
 	'guNXxYETAQxVGZbkgtok79xCeFN'                       => array( .59, .29 ), // Pearl Harbor.
 	'jAX7GZ8lbUCCaGJqoRcYiYKsrQ4'                       => array( .45, .6 ),  // Peggy Sue Got Married.
@@ -2325,7 +2326,7 @@ return array(
 	'bvMF2Lbjclg1Iude819x0m3rEGe'                       => array( .6, .45 ),  // tom thumb.
 	'vqcNmyto2tmrcoeKMBVoyU0z71o'                       => array( .5, .45 ),  // Tommy.
 	'xcLO7dvmpiiTfIfKVjnvynyKvXq'                       => array( .58, 0 ),   // Too Young to Kiss.
-	'9BUMQ4jybKcPRhnK8nLzU4kb6QF'                       => array( .5, .5 ),   // Toot, Whistle, Plunk and Boom.
+	'9BUMQ4jybKcPRhnK8nLzU4kb6QF'                       => array( .2, 0 ),    // Toot, Whistle, Plunk and Boom.
 	'2WeW2hQ8Bqzx4hX5dVHdeh1Ycdq'                       => array( .6, .45 ),  // Tootsie.
 	'bQqknyHo40559q7L01KQLKQw4bk'                       => array( .72, .05 ), // Top Gun.
 	'l8KZ96NOhYAxUPMhsneYup2Ti6Y'                       => array( .62, .4 ),  // Top Gun: Maverick.
