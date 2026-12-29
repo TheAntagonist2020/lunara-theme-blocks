@@ -2492,7 +2492,7 @@ return array(
 	'adTKRJF1MkPS1OkrPCRkU7YpmDd'                       => array( .55, .5 ),  // The Wizard of Oz.
 	'vCI69wvyGikI5ExnZsKyf2Wtg0'                        => array( .5, .5 ),   // The Wolf of Wall Street.
 	'tvK1RcOE35yEEabcb2T4NVIaJIH'                       => array( .42, .3 ),  // The Wolfman.
-	'16SH0XAmIpFrF6nfHqjAVwyHBZk'                       => array( .55, .35 ), // The Woman in Red.
+	'MDMaLSzrfB8tJHEfT7x6NXzKeE'                        => array( .57, .49 ), // The Woman in Red.
 	'WPsxXsiTTavvsyUUnsGs0PeZ8Z'                        => array( .62, .25 ), // Woman of the Town.
 	'ddEvDEXNfcD5GlVZo0tYzLaZN8g'                       => array( .62, .52 ), // Woman of the Year.
 	'sE7Dybs7yNwRtCZobPerxTl9jcS'                       => array( .55, .45 ), // Women in Love.
