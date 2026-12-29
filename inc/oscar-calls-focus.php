@@ -1502,6 +1502,7 @@ return array(
 	'aYzw3oauBf2seFbx26TjcH6DES5'                       => array( .62, .35 ), // Into the Woods.
 	'5oXJSUCxZC91Wjmt86RvtP8dNBa'                       => array( .72, 0 ),   // Investigation of a Citizen above Suspicion.
 	'7u3HWDMOaopu40277I6YiFsNtPn'                       => array( .66, .28 ), // Invictus.
+	'gqAEMSkWaSZGONIl8yogTPoLCbA'                       => array( .5, .42 ),  // Invincible.
 	'3d20FuufabRJ2wPGnohkEvhdP2w'                       => array( .65, .35 ), // The Invisible Woman.
 	'ydspGJN1tWU0dDd9L6JwybGYCPk'                       => array( .5, .05 ),  // Iphigenia.
 	'jXqU2UxPWJZu7FjSfQREorNqLY5'                       => array( .5, .08 ),  // Iris.
@@ -2030,7 +2031,6 @@ return array(
 	'lWoIa8af8e6SYMMQVjvzWLnRoW'                        => array( .42, .38 ), // The Red Violin.
 	'ygdW5RptCNvoQKMZWcFXcyUlKew'                       => array( .7, .14 ),  // Reds.
 	'g8dgk8ky3Vbv0IezmXIbKZK2bXC'                       => array( .5, .1 ),   // Redux Riding Hood.
-	'gA6DuqAOJTsrVsqZQSU2qjTu9sn'                       => array( .55, .3 ),  // Remo Williams: The Adventure Begins.
 	'1MXNc4Q5jq7FMuIzGNrlVp4mjnj'                       => array( .5, 0 ),    // Report from the Aleutians.
 	'jToyymxSX9YU1iIabEa22XQucob'                       => array( .45, 0 ),   // The Rescuers.
 	'ipZjFiqy2fvWv37SeckubjA0fUL'                       => array( .49, .46 ), // Resident Evil.
@@ -2102,7 +2102,7 @@ return array(
 	'b6nrEayYzc8jhrrkhQll0OPYKTx'                       => array( .5, .15 ),  // Selma.
 	'gTZNLusCKwBxcNNvrnTACaMGlFX'                       => array( .55, .5 ),  // Sense and Sensibility.
 	'h7wQajlG1XvhFOkP9x1Q6jhA9XA'                       => array( .6, .6 ),   // Sentimental Value.
-	'eE7YBQ321VYwvBgAEdyhcP3lcQE'                       => array( .6, .41 ),  // Separate Tables.
+	'vgec8WyLLl1oq2ZyY5vJncuvclU'                       => array( .5, .05 ),  // Separate Tables.
 	'2CCq9AKOMa6IsduxrkPQBX3mDGv'                       => array( .75, .3 ),  // Serenity.
 	'lXJjCeJbSlM54F5TXXTJ4InoTIJ'                       => array( .6, .45 ),  // Sergeant York.
 	'xlgxyUrF7HM6ed6DUCXHuQcNfe8'                       => array( .62, .3 ),  // A Serious Man.
@@ -2230,7 +2230,7 @@ return array(
 	'9aoVh5nkQ93TSU3kF02rI4zm0J1'                       => array( .6, .35 ),  // Suicide Squad.
 	'2CMrHiFYGyA75TZm2r1AGnpCSOb'                       => array( .62, .4 ),  // The Suicide Squad.
 	'biBlCPScfJZ2gwGolqpG9kwpgNt'                       => array( .42, .4 ),  // Summer and Smoke.
-	't0IIuPfAGPnmTgtahEW1KdKNVWK'                       => array( .3, 0 ),    // Summer of ’42.
+	'gLpNKVgqpDgfQAzoB0pYQhKhC2r'                       => array( .8, 0 ),    // Summer of ’42.
 	'uJNxBz3TSzhWpJBuVUeeNsTSr3q'                       => array( .5, .18 ),  // Sun Valley Serenade.
 	'78ps9gg3dcxjcLIIeRqhnY4k4tB'                       => array( .6, .4 ),   // Sunday Bloody Sunday.
 	'iF8PoDUPprgGAiUDBJcPZuxhHm2'                       => array( .5, 0 ),    // The Sundowners.
@@ -2380,7 +2380,7 @@ return array(
 	'40vVG2bNOLQzmCYBDZQh9rpnE51'                       => array( .55, .4 ),  // Tweetie Pie.
 	'w4Usw2dT0ckYnj38JKKuiKD6ZGw'                       => array( .5, .4 ),   // The Twilight Samurai.
 	'w2jlq1GgwJTXXNGhELqdFppyngK'                       => array( .45, .5 ),  // Twister.
-	'3VvwYXUYcBxMAW2EjhxXunBybaL'                       => array( .6, .3 ),   // Two Distant Strangers.
+	'mlG1Gj00E5S5bhCSiyQiS6uvp7B'                       => array( .9, .1 ),   // Two Distant Strangers.
 	'xtMIwm05x5xnzT5F0WtW4qkex19'                       => array( .69, .26 ), // Two for the Road.
 	'qjvqr9ity08QamJDfdXMv8lMSE8'                       => array( .48, 0 ),   // Two Girls and a Sailor.
 	'l8NrmjmSSQjPLnRHQ4bBJWqdMLY'                       => array( .45, .4 ),  // The Two Mouseketeers.
