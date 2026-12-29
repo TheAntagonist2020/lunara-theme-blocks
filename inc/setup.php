@@ -105,9 +105,10 @@ function lunara_css_route_bucket() {
 }
 
 /**
- * Enqueue base reset and theme stylesheet (route-sliced when available).
+ * The base reset and the theme stylesheet for a page without files of its own (inc/css-delivery.php):
+ * route-sliced when available.
  */
-function lunara_enqueue_styles() {
+function lunara_enqueue_wide_styles() {
     // Base reset (replaces Blocksy parent base styles).
     $base_css = lunara_resolve_theme_asset( 'assets/css/lunara-base.css' );
     if ( ! empty( $base_css['uri'] ) ) {
@@ -136,6 +137,20 @@ function lunara_enqueue_styles() {
         array( 'lunara-base' ),
         $style_version
     );
+}
+
+/**
+ * Enqueue base reset and theme stylesheet.
+ */
+function lunara_enqueue_styles() {
+    $page_css = lunara_resolve_theme_asset( lunara_css_page_file( 'core' ) );
+    if ( ! empty( $page_css['uri'] ) ) {
+        // The base reset is the first part of this file. Its name stays for a stylesheet that depends on it.
+        wp_register_style( 'lunara-base', false, array(), null );
+        wp_enqueue_style( 'lunara-style', $page_css['uri'], array( 'lunara-base' ), lunara_theme_asset_version( $page_css['path'] ) );
+    } else {
+        lunara_enqueue_wide_styles();
+    }
 
     if ( defined( 'STACKABLE_VERSION' ) || defined( 'STACKABLE_FILE' ) ) {
         $stackable_css = lunara_resolve_theme_asset( 'assets/css/lunara-stackable.css' );
@@ -179,9 +194,10 @@ function lunara_shell_uses_non_portal_variant() {
  * position preserves the existing cascade and lets browsers reuse the file.
  */
 function lunara_enqueue_shell_styles() {
-    $shell_css = lunara_resolve_theme_asset( 'assets/css/lunara-shell.css' );
+    $page_css  = lunara_css_page_file( 'shell' );
+    $shell_css = lunara_resolve_theme_asset( '' !== $page_css ? $page_css : 'assets/css/lunara-shell.css' );
 
-    if ( lunara_shell_uses_non_portal_variant() ) {
+    if ( '' === $page_css && lunara_shell_uses_non_portal_variant() ) {
         // Built from the canonical shell without moving any retained rules.
         $non_portal_css = lunara_resolve_theme_asset( 'assets/css/lunara-shell-non-portal.css' );
         if ( ! empty( $non_portal_css['uri'] ) ) {
@@ -227,12 +243,14 @@ function lunara_enqueue_editorial_dynamics() {
         lunara_theme_asset_version( $editorial_js['path'] ),
         true
     );
+    // It starts once, through lunara-page-lifecycle, which is a deferred script before it.
+    wp_script_add_data( 'lunara-editorial-dynamics', 'strategy', 'defer' );
 }
 add_action( 'wp_enqueue_scripts', 'lunara_enqueue_editorial_dynamics', 120 );
 
 /**
  * Print a cacheable stylesheet at the same late cascade point previously used
- * by its inline PHP emitter.
+ * by its inline PHP emitter. A very small one is printed in the page.
  *
  * @param string $handle        WordPress style handle.
  * @param string $relative_path Theme-relative asset path.
@@ -244,12 +262,19 @@ function lunara_print_cacheable_stylesheet( $handle, $relative_path ) {
         return;
     }
 
-    wp_enqueue_style(
-        $handle,
-        $asset['uri'],
-        array(),
-        lunara_theme_asset_version( $asset['path'] )
-    );
+    $text = lunara_css_very_small_text( $asset['uri'] );
+    if ( '' !== $text ) {
+        wp_register_style( $handle, false, array(), null );
+        wp_add_inline_style( $handle, $text );
+        wp_enqueue_style( $handle );
+    } else {
+        wp_enqueue_style(
+            $handle,
+            $asset['uri'],
+            array(),
+            lunara_theme_asset_version( $asset['path'] )
+        );
+    }
     wp_print_styles( $handle );
 }
 
@@ -261,9 +286,10 @@ function lunara_print_public_guardrail_styles() {
         return;
     }
 
-    $relative     = 'assets/css/lunara-public-guardrails.css';
+    $page_css     = lunara_css_page_file( 'late' );
+    $relative     = '' !== $page_css ? $page_css : 'assets/css/lunara-public-guardrails.css';
     $route_bucket = lunara_css_route_bucket();
-    if ( '' !== $route_bucket ) {
+    if ( '' === $page_css && '' !== $route_bucket ) {
         $candidate = 'assets/css/generated/guardrails-' . $route_bucket . '.css';
         $resolved  = lunara_resolve_theme_asset( $candidate );
         if ( ! empty( $resolved['uri'] ) ) {
@@ -285,7 +311,11 @@ function lunara_print_editorial_cinema_styles() {
         return;
     }
 
-    lunara_print_cacheable_stylesheet( 'lunara-editorial-cinema', 'assets/css/lunara-editorial-cinema.css' );
+    // On a page with files of its own, these rules are the end of the file above, or a file named `last`.
+    $relative = '' === lunara_css_page_type() ? 'assets/css/lunara-editorial-cinema.css' : lunara_css_page_file( 'last' );
+    if ( '' !== $relative ) {
+        lunara_print_cacheable_stylesheet( 'lunara-editorial-cinema', $relative );
+    }
 }
 add_action( 'wp_head', 'lunara_print_editorial_cinema_styles', 1010 );
 
@@ -724,6 +754,26 @@ if ( ! function_exists( 'lunara_image_cdn_source' ) ) {
     }
 }
 
+if ( ! function_exists( 'lunara_first_view_picture' ) ) {
+    /**
+     * A picture of the first view comes from the server of the page (5.20.1).
+     *
+     * Jetpack gives an upload the address of i0.wp.com. A phone must connect to
+     * that second server before it can ask for the picture, and the picture
+     * comes about half a second later on a slow line. The server of the page
+     * makes the same copies from the same `w`, `fit` and `resize`
+     * (https://wp.cloud/images-now-support-dynamic-site-accelerator-api-parameters).
+     *
+     * @param string $html Markup of a picture.
+     * @return string
+     */
+    function lunara_first_view_picture( $html ) {
+        $uploads = wp_parse_url( home_url( '/' ), PHP_URL_HOST ) . '/wp-content/uploads/';
+
+        return (string) preg_replace( '#https://i[0-3]\.wp\.com/' . preg_quote( $uploads, '#' ) . '#', 'https://' . $uploads, (string) $html );
+    }
+}
+
 if ( ! function_exists( 'lunara_image_cdn_crop_url' ) ) {
     /**
      * One CDN crop of an image to an exact frame, or '' when it cannot resize.
@@ -1031,8 +1081,16 @@ if ( ! function_exists( 'lunara_image_sizes_for' ) ) {
             'lost-way-on'          => '(max-width: 640px) 110vw, (max-width: 1440px) 36vw, 500px',
             'debrief-poster'       => '(max-width: 420px) 88px, (max-width: 640px) 104px, (max-width: 900px) 128px, 220px',
             'pair-card'            => '(max-width: 640px) 96px, 128px',
+            // 5.20.0: the still at the top of a review, and a scene in its text: to the edges of a phone, else past the reading column.
+            'review-still'         => '(max-width: 1300px) 90vw, 1180px',
+            'review-scene'         => '(max-width: 760px) 100vw, (max-width: 1228px) calc(100vw - 48px), 1180px',
             // 5.13.1: the posters below a review. They slide up to 899px, then five share the width.
             'related-grid'         => '(max-width: 460px) max(148px, 41vw), (max-width: 899px) 190px, 18vw',
+            // 5.20.1: the cards of the list of reviews, those of one director, and the review that leads both, measured at 30 widths. A phone shows a small poster beside the words.
+            // The top poster of a phone is 118px wide. It says 114: a screen with 3 dots then takes the copy of 342 pixels, half the weight of the next one.
+            'review-list'          => '(max-width: 820px) 104px, (max-width: 1240px) 27.5vw, 336px',
+            'review-director'      => '(max-width: 820px) 104px, (max-width: 1410px) 29vw, 411px',
+            'review-feature'       => '(max-width: 520px) 114px, (max-width: 820px) 25vw, (max-width: 1180px) 308px, (max-width: 1410px) 26vw, 368px',
             'front-desk-companion' => '(max-width: 820px) calc(100vw - 64px), (max-width: 1100px) 440px, (max-width: 1280px) 340px, 420px',
             // 5.17.1: a 16:9 picture that covers its frame: 100vw by min(75vw, 42svh) to 820px, 76vw by two thirds of the screen above.
             'front-desk-lead'      => '(max-width: 820px) max(100vw, min(134vw, 75vh)), max(76vw, min(118vh, 100vw))',
@@ -1043,9 +1101,9 @@ if ( ! function_exists( 'lunara_image_sizes_for' ) ) {
             // to 389px, then a fluid auto-fill grid of 158px minimums: 172-241px
             // two-up, 175-187px three-up, 163-194px four-up, 166-172px from
             // 1024px) and the dossier hero poster (min(58vw, 220px) to 760px,
-            // then clamp(160px, 18vw, 250px)), measured at 15 widths on live.
+            // then clamp(180px, 22vw, 320px)), measured at 15 widths on live.
             'entity-card'          => '(max-width: 389px) calc(100vw - 32px), (max-width: 599px) 50vw, (max-width: 759px) 34vw, (max-width: 1023px) 25vw, 170px',
-            'entity-hero'          => '(max-width: 760px) min(58vw, 220px), clamp(160px, 18vw, 250px)',
+            'entity-hero'          => '(max-width: 760px) min(58vw, 220px), clamp(180px, 22vw, 320px)',
             // 5.17.1: the still at the top of such a page, 16:9 in a frame of 3:2 to 760px and 66vw wide above. The poster beside it.
             'entity-still'         => '(max-width: 760px) 119vw, (max-width: 1024px) and (orientation: portrait) 119vw, (max-width: 1100px) 74vw, 66vw',
             'entity-beside'        => '(max-width: 760px) min(30vw, 150px), clamp(160px, 18vw, 250px)',

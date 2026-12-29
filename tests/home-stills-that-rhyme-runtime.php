@@ -41,7 +41,6 @@ function lunara_test_reset(): void {
 		'review_for_movie' => array(),
 		'thumbs'    => array(),
 		'tt_posters' => array( 'tt1000003' => 'https://image.tmdb.org/t/p/w500/dry-poster.jpg' ), // Dry Season: a poster by IMDb id only
-		'ledger'    => array(),
 		'calls'     => array(),
 	);
 }
@@ -101,6 +100,7 @@ function attachment_url_to_postid( $url ) { return 0; }
 function lunara_get_home_front_door_lead() { return array( 'kicker' => 'Lead Editorial', 'title' => 'x', 'excerpt' => '', 'url' => $GLOBALS['lunara_test']['lead_url'], 'cta' => 'Read', 'image' => '' ); }
 function lunara_get_latest_review_post() { $id = (int) $GLOBALS['lunara_test']['latest']; return $id ? get_post( $id ) : null; }
 function lunara_get_review_hero_image_url( $id ) { return (string) ( $GLOBALS['lunara_test']['stills'][ (int) $id ] ?? '' ); }
+function lunara_film_scene( $tt ) { return isset( $GLOBALS['lunara_test']['scenes'][ $tt ] ) ? array( 'src' => $GLOBALS['lunara_test']['scenes'][ $tt ] ) : array(); }
 function lunara_rightsize_backdrop_url( $url ) { return str_replace( '/original/', '/w1280/', (string) $url ); }
 function lunara_entity_review_for_movie( $movie_id ) { return $GLOBALS['lunara_test']['review_for_movie'][ (int) $movie_id ] ?? null; }
 class WP_Query { public $posts = array(); public function __construct( array $args = array() ) { $this->posts = array_map( 'intval', (array) ( $GLOBALS['lunara_test']['recent'] ?? array() ) ); } }
@@ -127,26 +127,23 @@ function lunara_debrief_method_read_pairing( $review_id, $role ) {
 	}
 	return $GLOBALS['lunara_test']['pairings'][ (int) $review_id ][ $role['meta'] ] ?? null;
 }
-class Academy_Awards_Table {
-	public static function get_instance() { return new self(); }
-	public function get_title_visual_package( $tt, $size ) { return $GLOBALS['lunara_test']['ledger'][ $tt ] ?? array(); }
-}
-
 require dirname( __DIR__ ) . '/inc/helpers.php';
 require dirname( __DIR__ ) . '/inc/home-stills-that-rhyme.php';
 
 // A helper: give review 21 (Harbor Light) its full Debrief trio.
-//   Theme Echo      Night Ferry (501): backdrop + poster meta
-//   Counter Program Dry Season (503): backdrop; poster only by IMDb id
-//   Career Context  Salt Road  (502): no still, no poster anywhere
+//   Theme Echo      Night Ferry (501): the backdrop of an old import, and a poster
+//   Counter Program Dry Season (503): such a backdrop too; poster only by IMDb id
+//   Career Context  Salt Road  (502): no picture anywhere
 function lunara_test_trio( int $review_id = 21 ): void {
 	$GLOBALS['lunara_test']['posts'][ $review_id ]['meta']['theme_echo_movie']      = 501;
 	$GLOBALS['lunara_test']['posts'][ $review_id ]['meta']['counter_program_movie'] = 503;
 	$GLOBALS['lunara_test']['posts'][ $review_id ]['meta']['career_context_movie']  = 502;
 }
-// Give every film in the trio a still, so the stills option can be taken.
+// Give every film in the trio a frame that was chosen by eye, so the stills option can be taken.
 function lunara_test_all_stills(): void {
-	$GLOBALS['lunara_test']['posts'][502]['meta']['tmdb_backdrop_url'] = 'https://image.tmdb.org/t/p/original/salt-backdrop.jpg';
+	foreach ( array( 'tt1000001' => 'ferry', 'tt1000002' => 'salt', 'tt1000003' => 'dry' ) as $tt => $film ) {
+		$GLOBALS['lunara_test']['scenes'][ $tt ] = "https://image.tmdb.org/t/p/original/{$film}-scene.jpg";
+	}
 }
 
 // ---- Scenario 1: posters are the default face ----
@@ -192,7 +189,7 @@ if ( in_array( '--fixture=stills', $argv ?? array(), true ) ) {
 }
 lunara_test_assert( false !== strpos( $html, 'lunara-home-stills-that-rhyme is-media-stills' ) && false !== strpos( $html, 'data-lunara-stills-media="stills"' ), 'with a still for the reviewed film and all three pairings the set shows stills' );
 lunara_test_assert( 4 === substr_count( $html, 'class="lunara-home-stills-frame is-still"' ) && 4 === substr_count( $html, '<img ' ) && false === strpos( $html, 'is-poster' ) && false === strpos( $html, 'has-no-art' ), 'four 16:9 stills, no poster' );
-lunara_test_assert( false !== strpos( $html, 'src="https://image.tmdb.org/t/p/w1280/harbor.jpg"' ) && false !== strpos( $html, 'src="https://image.tmdb.org/t/p/w1280/ferry-backdrop.jpg"' ) && false !== strpos( $html, 'src="https://image.tmdb.org/t/p/w1280/dry-backdrop.jpg"' ) && false !== strpos( $html, 'src="https://image.tmdb.org/t/p/w1280/salt-backdrop.jpg"' ), 'the stills are the right-sized backdrops' );
+lunara_test_assert( false !== strpos( $html, 'src="https://image.tmdb.org/t/p/w1280/harbor.jpg"' ) && false !== strpos( $html, 'src="https://image.tmdb.org/t/p/w1280/ferry-scene.jpg"' ) && false !== strpos( $html, 'src="https://image.tmdb.org/t/p/w1280/dry-scene.jpg"' ) && false !== strpos( $html, 'src="https://image.tmdb.org/t/p/w1280/salt-scene.jpg"' ), 'the stills are the right-sized frames' );
 
 lunara_test_reset();
 lunara_test_trio();
@@ -214,10 +211,12 @@ add_filter( 'lunara_home_stills_that_rhyme_media', static function ( $media ) { 
 $html = lunara_render_home_stills_that_rhyme();
 lunara_test_assert( false !== strpos( $html, 'is-media-posters' ), 'a request for stills the set cannot honour falls back to posters' );
 
-// ---- Partner still sources (stills media): a Lunara review of the film, the Ledger backdrop ----
+// ---- Partner still sources (stills media): the chosen frame, or a Lunara review of the film ----
 lunara_test_reset();
 lunara_test_trio();
-$GLOBALS['lunara_test']['review_for_movie'][502] = 23; // Salt Road has a Lunara review with no still...
+lunara_test_all_stills();
+$GLOBALS['lunara_test']['scenes']['tt1000002']   = null; // Nobody chose a frame of Salt Road...
+$GLOBALS['lunara_test']['review_for_movie'][502] = 23;   // ...and its Lunara review has no still...
 $html = lunara_render_home_stills_that_rhyme();
 lunara_test_assert( false !== strpos( $html, 'is-media-posters' ), 'a Lunara review without a still gives the pairing nothing, so the set stays on posters' );
 $GLOBALS['lunara_test']['stills'][23] = 'https://image.tmdb.org/t/p/original/salt-hero.jpg'; // ...until the review has one
@@ -233,9 +232,17 @@ lunara_test_assert( false !== strpos( $html, 'is-role-career has-no-art" href="h
 $GLOBALS['lunara_test']['tt_posters']['tt1000009'] = 'https://image.tmdb.org/t/p/w500/quiet-poster.jpg';
 $html = lunara_render_home_stills_that_rhyme();
 lunara_test_assert( false !== strpos( $html, 'is-media-posters' ) && false !== strpos( $html, 'src="https://image.tmdb.org/t/p/w500/quiet-poster.jpg"' ) && false !== strpos( $html, 'Quiet Harbor, 1961.' ), 'a poster found by IMDb id dresses an IMDb-only pairing' );
-$GLOBALS['lunara_test']['ledger']['tt1000009'] = array( 'poster_url' => 'https://image.tmdb.org/t/p/w500/quiet-poster.jpg', 'backdrop_url' => 'https://image.tmdb.org/t/p/original/quiet-backdrop.jpg' );
+$GLOBALS['lunara_test']['scenes'] = array_fill_keys( array( 'tt1000001', 'tt1000003', 'tt1000009' ), 'https://image.tmdb.org/t/p/original/quiet-scene.jpg' );
 $html = lunara_render_home_stills_that_rhyme();
-lunara_test_assert( false !== strpos( $html, 'is-media-stills' ) && false !== strpos( $html, 'src="https://image.tmdb.org/t/p/w1280/quiet-backdrop.jpg"' ) && false === strpos( $html, 'quiet-poster' ), 'in stills media the Ledger backdrop stands in by IMDb id, never the poster' );
+lunara_test_assert( false !== strpos( $html, 'is-media-stills' ) && false !== strpos( $html, 'src="https://image.tmdb.org/t/p/w1280/quiet-scene.jpg"' ) && false === strpos( $html, 'quiet-poster' ), 'in stills media a frame stands in by IMDb id, never the poster' );
+
+// ---- A picture that only a program brought can be the art of the poster ----
+lunara_test_reset();
+lunara_test_trio();
+lunara_test_all_stills();
+$GLOBALS['lunara_test']['scenes']['tt1000001'] = null; // Night Ferry has only the backdrop of an old import.
+$html = lunara_render_home_stills_that_rhyme();
+lunara_test_assert( false !== strpos( $html, 'is-media-posters' ) && false === strpos( $html, 'backdrop' ), 'one film without a chosen frame keeps the set on posters' );
 
 // ---- The set walks past a lead without all three (3.2.124) ----
 lunara_test_reset();

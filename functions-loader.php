@@ -22,6 +22,7 @@ require_once $lunara_inc . 'render-timing.php';
 
 // Layer 0 — Foundation (no dependencies).
 require_once $lunara_inc . 'setup.php';
+require_once $lunara_inc . 'css-delivery.php'; // 5.19.0: the CSS of each type of page, and small copies of the stylesheets.
 require_once $lunara_inc . 'helpers.php';
 require_once $lunara_inc . 'archive-urls.php'; // 3.2.143: archive sort and filter base URLs.
 require_once $lunara_inc . 'attachment-lookups.php'; // 3.2.143: attachment IDs without the slow scan.
@@ -99,6 +100,7 @@ require_once $lunara_inc . 'ballot-night.php'; // 5.8.0: the winners of that nig
 require_once $lunara_inc . 'film-facts.php'; // 5.12.0: where each film of a Debrief plays now, and a still of it, asked in the background.
 require_once $lunara_inc . 'debrief-stage.php'; // 5.12.0: the Debrief on one stage, where each companion comes to the reviewed film in its own way.
 require_once $lunara_inc . 'more-reviews.php'; // 5.13.1: the posters below the Debrief of a review.
+require_once $lunara_inc . 'review-scenes.php'; // 5.20.0: scenes of the film in the text of its review.
 require_once $lunara_inc . 'oscar-calls.php'; // 5.13.0: every Oscar prediction on one wall of pictures, and a page for each one.
 require_once $lunara_inc . 'journal-headlines.php'; // 5.14.0: the Journal as large headlines, with one picture that follows the reader.
 require_once $lunara_inc . 'journal-stories.php'; // 5.14.0: the articles that follow one person or one film, and the page of such a story.

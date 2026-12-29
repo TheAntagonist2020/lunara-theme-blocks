@@ -139,6 +139,26 @@
     window.addEventListener('pagehide', function () { place = window.scrollY; });
     window.addEventListener('pageshow', again);
     window.addEventListener('pagereveal', again);
+    /*
+     * Lost pictures. Safari drops each picture that is still on its way when a reader leaves, and shows a "?" on the
+     * way back. A lost connection does the same everywhere. To ask again, the address must go away and come back.
+     */
+    function askForLost(event) {
+        document.querySelectorAll('img').forEach(function (img) {
+            // Not complete means on its way, but not after the way back.
+            if (img.naturalWidth || !img.complete && !event.persisted) return;
+            Array.from(img.closest('picture') ? img.parentNode.children : [img]).flatMap(function (part) {
+                return ['srcset', 'src'].map(function (name) {
+                    var file = part.getAttribute(name);
+                    part.removeAttribute(name);
+                    return function () { if (file !== null) part.setAttribute(name, file); };
+                });
+            }).forEach(function (give) { give(); });
+        });
+    }
+    window.addEventListener('pageshow', function (event) { if (event.persisted) askForLost(event); });
+    window.addEventListener('online', askForLost);
+    document.addEventListener('visibilitychange', function (event) { if (!document.hidden) askForLost(event); });
     function start() { app.mount(document.querySelector('#main'), { reason: 'initial', initial: true }); }
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, { once: true });
     else start();

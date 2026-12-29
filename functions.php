@@ -14277,15 +14277,15 @@ if ( ! function_exists( 'lunara_hero_qualify_or_blank' ) ) {
 }
 
 /**
- * Resolve a review's hero/backdrop image URL via the same meta chain the
- * single hero uses (hero banner -> TMDB backdrop -> card image -> poster ->
- * featured image). Returns '' if none found.
+ * Resolve a review's hero/backdrop image URL: the picture that stands at the top
+ * of its page (5.20.0), then TMDB backdrop -> card image -> poster -> featured
+ * image. Returns '' if none found.
  */
 if ( ! function_exists( 'lunara_get_review_hero_image_url' ) ) {
 	function lunara_get_review_hero_image_url( $review_id ) {
 		$review_id  = (int) $review_id;
 		$candidates = array(
-			get_post_meta( $review_id, '_lunara_review_hero_banner', true ),
+			html_entity_decode( (string) ( lunara_get_review_visual_slot_data( $review_id, 'hero_banner' )['url'] ?? '' ), ENT_QUOTES, 'UTF-8' ),
 			get_post_meta( $review_id, '_lunara_tmdb_backdrop_url', true ),
 			get_post_meta( $review_id, '_lunara_review_card_image', true ),
 			get_post_meta( $review_id, '_lunara_tmdb_poster_url', true ),

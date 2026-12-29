@@ -39,6 +39,7 @@ class Lunara_Review_Image_Studio {
     }
 }
 
+review_meta_load_function( 'inc/helpers.php', 'lunara_split_review_headline' );
 review_meta_load_function( 'inc/review-rendering.php', 'lunara_get_review_card_meta' );
 review_meta_load_function( 'inc/review-rendering.php', 'lunara_get_review_visual_slot_data' );
 review_meta_load_function( 'inc/review-rendering.php', 'lunara_render_review_visual_slot' );
@@ -101,6 +102,20 @@ $legacy = review_meta_real_shortcode( array() );
 review_meta_assert( false === strpos( $legacy, 'field_' ) && false !== strpos( $legacy, '2026' ) && false !== strpos( $legacy, 'Cinema' ), 'The real legacy signature reads actual ACF values.' );
 $pairs = lunara_debrief_render_legacy_pairing_cards( 33224 );
 review_meta_assert( false !== strpos( $pairs, 'A Real Film' ) && false === strpos( $pairs, 'field_' ), 'An actual ACF pairing still renders through the existing legacy path.' );
+// 5.20.0: words for a reader who does not see the picture. An import can bring the art of a poster, so only the film gives that a name.
+$GLOBALS['lunara_test']['meta'][33224]['lunara_review_hero_banner_caption'] = '';
+$GLOBALS['lunara_test']['titles'][33224] = 'Two Lamps &#8211; The Night Keeps Both';
+$scene = array( 'mode' => 'auto', 'url' => 'https://example.com/scene.jpg', 'source' => 'chosen_scene', 'attachment_id' => 0, 'width' => 3840, 'height' => 2160 );
+$own   = array( 'mode' => 'custom', 'url' => 'https://example.com/own.jpg', 'source' => 'attachment', 'attachment_id' => 71 );
+foreach ( array(
+    array( 'hero_banner', $scene, 'A scene from Two Lamps', 0, array( 'width' => 3840, 'height' => 2160 ) ),
+    array( 'hero_banner', $own, 'Two Lamps', 71, array() ),
+    array( 'context_shot', $own, 'A scene from Two Lamps', 71, array() ),
+) as list( $place, $source, $words, $id, $size ) ) {
+    $GLOBALS['meta_image_slot'] = $source;
+    $slot                       = lunara_get_review_visual_slot_data( 33224, $place );
+    review_meta_assert( array( $words, $id, $size ) === array( $slot['alt'], $slot['id'], $slot['size'] ), 'The words, the upload and the size of the picture in ' . $place . ' from ' . $source['source'] . ' (got ' . $slot['alt'] . ').' );
+}
 $GLOBALS['meta_image_slot']['mode'] = 'off';
 review_meta_assert( '' === lunara_render_review_visual_slot( 33224, 'hero_banner' ), 'The Image Studio off setting remains authoritative.' );
 

@@ -36,7 +36,7 @@ const LUNARA_LIVE_NAMES_INDEX  = 'lunara_live_names_index';
 const LUNARA_LIVE_NAMES_EVENT  = 'lunara_live_names_build';
 
 /** Raise this when the list, or the index, changes shape or holds an old number: both are then built again. */
-const LUNARA_LIVE_NAMES_FORMAT = 2;
+const LUNARA_LIVE_NAMES_FORMAT = 3;
 
 /** The texts that are read and marked. */
 const LUNARA_LIVE_NAMES_TYPES = array( 'review', 'journal', 'post' );
@@ -912,7 +912,7 @@ function lunara_live_names_write( $folder, $name, $content ) {
 function lunara_live_names_faces( $ids ) {
 	$faces = array();
 	foreach ( class_exists( 'AAT_Atlas' ) && method_exists( 'AAT_Atlas', 'faces' ) ? array_chunk( array_values( array_unique( $ids ) ), AAT_Atlas::FACES_MAX ) : array() as $some ) {
-		foreach ( AAT_Atlas::faces( $some ) as $id => $url ) {
+		foreach ( AAT_Atlas::faces( $some )['faces'] ?? array() as $id => $url ) {
 			$url  = html_entity_decode( (string) $url, ENT_QUOTES, 'UTF-8' );
 			$wide = lunara_image_source_size_from_url( $url )['width'];
 			// Most portraits are 200 pixels wide. The CDN would only blow those up.

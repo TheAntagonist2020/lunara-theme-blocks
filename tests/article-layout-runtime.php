@@ -122,8 +122,13 @@ function wp_get_attachment_image( $id, $size, $icon = false, $attrs = array() ) 
 function get_the_post_thumbnail( $id, $size, $attrs = array() ) { return wp_get_attachment_image( 101, $size, false, $attrs ); }
 function lunara_get_review_card_meta() { return '2026 · Film review'; }
 function lunara_get_review_visual_slot_data( $id, $slot ) {
+    // LUNARA_TEST_SCENES="landscape,poster" puts these 2 pictures of an editor into the text (tests/review-scenes-browser-runtime.js).
+    if ( 'hero_banner' !== $slot ) {
+        $scene = explode( ',', getenv( 'LUNARA_TEST_SCENES' ) ?: '' )[ array( 'context_shot' => 0, 'visual_evidence' => 1, 'thematic_echo' => 2 )[ $slot ] ] ?? '';
+        return $scene ? array( 'url' => "https://example.test/$scene.svg", 'alt' => 'A scene', 'caption' => 'One line of the review in large letters, long enough for two rows on a phone.', 'id' => 'poster' === $scene ? 101 : 102 ) : array();
+    }
     if ( 'missing' === $GLOBALS['article_case']['art'] ) { return array(); }
-    return array( 'url' => 'https://example.test/' . $GLOBALS['article_case']['art'] . '.svg', 'alt' => 'A film ' . $GLOBALS['article_case']['art'], 'caption' => '', 'label' => 'Film still' );
+    return array( 'url' => 'https://example.test/' . $GLOBALS['article_case']['art'] . '.svg', 'alt' => 'A film ' . $GLOBALS['article_case']['art'], 'caption' => '', 'label' => 'Film still', 'id' => 0, 'size' => array() );
 }
 function lunara_get_review_image_profile( $classes ) {
     $poster = false !== strpos( $classes, 'poster-hero' );
@@ -182,6 +187,10 @@ function strip_shortcodes( $value ) { return $value; }
 function wptexturize( $value ) { return $value; }
 foreach ( array( 'lunara_headline_words', 'lunara_headline_sentences', 'lunara_headline_lines', 'lunara_headline_text', 'lunara_headline_shape', 'lunara_headline_picture' ) as $headline_helper ) { article_fixture_function( $root . '/inc/journal-headlines.php', $headline_helper ); }
 article_fixture_function( $root . '/inc/oscar-calls.php', 'lunara_calls_image' );
+// A scene of the film in the text of a review. tests/review-scenes-runtime.php checks its place.
+function lunara_calls_upload( $id ) { return 101 === $id ? array( 'src' => 'https://example.test/poster.svg', 'width' => 1000, 'height' => 1500, 'ratio' => .667, 'x' => .5, 'y' => .3 ) : array( 'src' => 'https://example.test/landscape.svg', 'width' => 1920, 'height' => 1080, 'ratio' => 1.778, 'x' => .5, 'y' => .3 ); }
+if ( ! function_exists( 'lunara_image_sizes_for' ) ) { article_fixture_function( $root . '/inc/setup.php', 'lunara_image_sizes_for' ); }
+require_once $root . '/inc/review-scenes.php';
 require_once $root . '/inc/journal-article.php';
 // Include the actual late Review authorities; static CSS alone missed the old
 // priority-1008 second-column restoration. No Customizer Additional CSS is used.

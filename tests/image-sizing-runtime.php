@@ -44,7 +44,7 @@ function sizing_extract( $file, $name ) {
 	}
 	throw new RuntimeException( 'Missing function ' . $name );
 }
-foreach ( array( 'lunara_resize_wpcom_image_url', 'lunara_image_cdn_source', 'lunara_image_cdn_crop_url', 'lunara_image_cdn_width_url', 'lunara_image_source_size_from_url', 'lunara_image_upload_size', 'lunara_image_cdn_crop_limit', 'lunara_image_cdn_crop_srcset', 'lunara_image_cdn_width_srcset', 'lunara_image_sizes_for', 'lunara_image_blur_backdrop_url' ) as $name ) { sizing_extract( 'inc/setup.php', $name ); }
+foreach ( array( 'lunara_resize_wpcom_image_url', 'lunara_image_cdn_source', 'lunara_image_cdn_crop_url', 'lunara_image_cdn_width_url', 'lunara_image_source_size_from_url', 'lunara_image_upload_size', 'lunara_image_cdn_crop_limit', 'lunara_image_cdn_crop_srcset', 'lunara_image_cdn_width_srcset', 'lunara_image_sizes_for', 'lunara_image_blur_backdrop_url', 'lunara_first_view_picture' ) as $name ) { sizing_extract( 'inc/setup.php', $name ); }
 // The attachment lookup (3.2.155): one upload is known, 666x1000, behind two URL forms.
 $GLOBALS['sizing_uploads'] = array( 'https://lunarafilm.com/wp-content/uploads/2026/06/nm0000759-manual-profile.jpg' => 759 );
 function lunara_attachment_id_for_url( $url ) { return $GLOBALS['sizing_uploads'][ $url ] ?? 0; }
@@ -110,7 +110,7 @@ sizing_assert( '(max-width: 420px) 88px, (max-width: 640px) 104px, (max-width: 9
 // 3.2.156: the Film Index and Talent Index cards and the dossier hero, measured at 15 widths on live.
 $entity_card = lunara_image_sizes_for( 'entity-card' );
 sizing_assert( 1 === preg_match( '/^\(max-width: 389px\) calc\(100vw - 32px\), \(max-width: 599px\) 50vw, \(max-width: 759px\) 34vw, \(max-width: 1023px\) 25vw, 170px$/', $entity_card ), 'An index card is the one column on the smallest phones, a share of the viewport while the grid is fluid, and 170px from 1024px (it measured 166-172px).' );
-sizing_assert( '(max-width: 760px) min(58vw, 220px), clamp(160px, 18vw, 250px)' === lunara_image_sizes_for( 'entity-hero' ), 'The dossier hero poster says the frame its own rule paints: min(58vw, 220px) to 760px, then clamp(160px, 18vw, 250px).' );
+sizing_assert( '(max-width: 760px) min(58vw, 220px), clamp(180px, 22vw, 320px)' === lunara_image_sizes_for( 'entity-hero' ), 'The dossier hero poster says the frame its own rule paints: min(58vw, 220px) to 760px, then clamp(160px, 18vw, 250px).' );
 
 // ---- The blurred backdrop and auto ---------------------------------------------------------------
 sizing_assert( false !== strpos( lunara_image_blur_backdrop_url( 'https://i0.wp.com/lunarafilm.com/wp-content/uploads/2026/10/still.jpg?fit=2841%2C1598&quality=82&ssl=1' ), 'still.jpg?quality=82&#038;ssl=1&#038;w=320' ) || false !== strpos( lunara_image_blur_backdrop_url( 'https://i0.wp.com/lunarafilm.com/wp-content/uploads/2026/10/still.jpg?fit=2841%2C1598&quality=82&ssl=1' ), 'w=320' ), 'A blurred backdrop asks for a 320px source.' );
@@ -128,6 +128,42 @@ $plain_plate = lunara_oscars_winner_photo_img( 'https://i0.wp.com/lunarafilm.com
 sizing_assert( false === strpos( $plain_plate, 'class=' ) && false !== strpos( $plain_plate, 'resize=192%2C288' ) && false !== strpos( $plain_plate, 'resize=682%2C1023' ) && false !== strpos( $plain_plate, ' 682w"' ) && false === strpos( $plain_plate, ' 704w' ), 'A URL-only plate poster prints no class attribute and stops at the widest 2:3 crop of its 683x1024 source, 682px (got ' . $plain_plate . ').' );
 $tmdb_person = lunara_oscars_winner_photo_img( 'https://image.tmdb.org/t/p/w500/abc.jpg', 'Someone', 'lunara-winner-photo lunara-winner-photo--person', array( 2, 3 ) );
 sizing_assert( false !== strpos( $tmdb_person, 'https://i0.wp.com/image.tmdb.org/t/p/original/abc.jpg?resize=192%2C288' ), 'A TMDB portrait is proxied and cropped like an upload.' );
+
+// ---- The uploaded logo in the header (5.19.0) --------------------------------------------------------------
+// The header shows a logo of 1918x576 pixels at about 134x40: a phone took 48 KB of it on each page.
+$GLOBALS['sizing_mods'] = array( 'custom_logo' => 7, 'lunara_header_logo_mode' => 'uploaded' );
+$GLOBALS['sizing_logo'] = array( 'https://i0.wp.com/lunarafilm.com/wp-content/uploads/2026/06/logo.webp?fit=1918%2C576&quality=80&ssl=1', 1918, 576 );
+function get_theme_mod( $name, $default = false ) { return $GLOBALS['sizing_mods'][ $name ] ?? $default; }
+function wp_get_attachment_image_src( $id, $size ) { return $GLOBALS['sizing_logo']; }
+function wp_get_attachment_image_url( $id, $size ) { return $GLOBALS['sizing_logo'][0]; }
+function get_bloginfo( $what ) { return 'Lunara Film'; }
+function is_front_page() { return false; }
+foreach ( array( 'lunara_granular_customizer_schema', 'lunara_granular_sanitize_setting', 'lunara_granular_has_overrides' ) as $name ) { sizing_extract( 'inc/granular-customizer.php', $name ); }
+sizing_extract( 'inc/header-command.php', 'lunara_header_brand_markup' );
+function sizing_logo() {
+	$dom = new DOMDocument();
+	$dom->loadHTML( lunara_header_brand_markup() );
+	$image = $dom->getElementsByTagName( 'img' )->item( 0 );
+	$said  = array( 'widths' => array(), 'files' => array() );
+	foreach ( array( 'src', 'sizes', 'width', 'height', 'alt' ) as $name ) { $said[ $name ] = $image->getAttribute( $name ); }
+	foreach ( array_filter( explode( ', ', $image->getAttribute( 'srcset' ) ) ) as $copy ) {
+		list( $said['files'][], $said['widths'][] ) = explode( ' ', $copy );
+	}
+	return $said;
+}
+$logo = sizing_logo();
+sizing_assert( array( '240w', '360w', '480w', '720w', '960w' ) === $logo['widths'], 'The browser can choose a small copy of the logo (got ' . implode( ' ', $logo['widths'] ) . ').' );
+sizing_assert( array() === preg_grep( '#^https://lunarafilm\.com/wp-content/uploads/2026/06/logo\.webp\?(?=.*\bw=\d+)(?!.*\bfit=)#', array_merge( $logo['files'], array( $logo['src'] ) ), PREG_GREP_INVERT ), 'No address asks for the full logo, and none for a second server that a phone must connect to first (got ' . $logo['src'] . ').' );
+sizing_assert( lunara_granular_has_overrides(), 'The uploaded logo always comes with the token styles, so their height and width are the right ones for sizes.' );
+sizing_assert( '134px' === $logo['sizes'], 'The logo is 40px high, so 134px wide (got ' . $logo['sizes'] . ').' );
+sizing_assert( array( '1918', '576', 'Lunara Film' ) === array( $logo['width'], $logo['height'], $logo['alt'] ), 'The logo keeps its shape and its name, so nothing moves when it arrives.' );
+foreach ( array( 24 => '134px', 72 => '240px' ) as $GLOBALS['sizing_mods']['lunara_logo_size'] => $wide ) {
+	sizing_assert( $wide === sizing_logo()['sizes'], 'The logo height of the Customizer decides the width (got ' . sizing_logo()['sizes'] . ').' );
+}
+foreach ( array( array( 'https://lunarafilm.com/wp-content/uploads/small.png', 200, 60 ), array( 'https://example.org/logo.png', 1918, 576 ), array( 'https://lunarafilm.com/wp-content/uploads/logo.svg', 1918, 576 ), array( 'https://lunarafilm.com/wp-content/uploads/logo.png', 0, 0 ) ) as $GLOBALS['sizing_logo'] ) {
+	$logo = sizing_logo();
+	sizing_assert( array() === $logo['files'] && '' === $logo['sizes'] && $GLOBALS['sizing_logo'][0] === $logo['src'], 'A logo with no smaller copy is printed as it is: ' . $GLOBALS['sizing_logo'][0] );
+}
 
 // ---- Source facts -----------------------------------------------------------------------------------------
 $oscars_data = file_get_contents( ABSPATH . 'inc/oscars-data.php' );

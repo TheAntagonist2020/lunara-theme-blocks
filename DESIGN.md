@@ -103,9 +103,11 @@ and links to the owning Review editor. This does not alter pairing content.
   portrait stands over its lower edge or on its left. The still is the Backdrop
   Image that the editor chose, else one that the Oscars Ledger knows by the IMDb
   ID. A person stands beside a film that won for them, and the page names that
-  film. Without a still the poster and the words stand alone, with no box around
-  them. A film without a poster stands beside the portrait of a nominee, and the
-  page names that person (5.18.0).
+  film. Without a still the poster stands there whole and larger, in the light of
+  its own colors: the same poster once more behind it, so far out of focus that
+  only its colors are left (5.20.4). The art of a poster is never cut to a wide
+  picture. A film without a poster stands beside the portrait of a nominee, and
+  the page names that person (5.18.0).
 - The page "not found" opens the same way (5.18.0), on a still of a film about
   somebody who is lost, another one each day. The page names the film. Below it
   stand the newest article, the newest review and the Oscars, each with its
@@ -114,6 +116,16 @@ and links to the owning Review editor. This does not alter pairing content.
   own colors, square on a phone and 16:9 on a wide screen, with the title of the
   film on its lower edge. The two cards at the end of that page open with the
   picture of the newest article and of the newest review (5.18.0).
+- A review shows its film (5.20.0; Dalton, 2026-12-26: "I don't like boring text
+  no one wants to look at"). It opens on a scene of the film and not on the art
+  of the poster: the upload of an editor, else the scene that was chosen by eye
+  for the film (the Oscars Ledger keeps that list), else what an import brought.
+  Two or three more scenes stand in the text, each beside the words that speak
+  of it: as wide as the still at the top, on a phone up to both edges, never
+  cut, and never higher than the screen. One line of the review stands below
+  each scene in the signature face. The slots Context Shot, Visual Evidence and
+  Thematic Echo of the Image Studio go before that list. The column of the text
+  keeps its 760px.
 - The Journal archive, the Reviews archive, and the Oscars portal each carry
   the same three-pillar desk under the masthead: Journal, Reviews, Oscars.
   The pillar the visitor is reading is the lead: display type at headline
@@ -659,6 +671,7 @@ variables, Customizer output and first-paint styles can win over a static file.
 |---|---|
 | Ground, shared typography, legacy public primitives | `style.css`, `inc/customizer.php`, `inc/design-tokens.php` |
 | Public shell | `assets/css/lunara-shell.css`; generate the non-portal asset with `node tests/tools/build-shell-css.cjs` |
+| CSS that a visitor's page loads: the small files of each type of page, and small copies of the other stylesheets | `inc/css-delivery.php`; generate `assets/css/generated/` with `node tests/tools/build-route-css.cjs` after a change in a stylesheet, a template, `inc/` or a page script. Edit the sources, never a generated file |
 | Adopted Home carousel presentation | `inc/home-carousels.php`, `assets/css/lunara-home-carousels.css` |
 | Home Method/forecast and legacy sections | Live renderers in `functions.php`, `assets/css/lunara-home-modules.css`, `inc/debrief.php` |
 | Shared film arguments and review components | `inc/debrief.php`, `assets/css/lunara-review-components.css` |
