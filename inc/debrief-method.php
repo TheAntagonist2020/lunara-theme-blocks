@@ -407,29 +407,25 @@ if ( ! function_exists( 'lunara_debrief_method_read_pairing' ) ) {
 	 * Resolve one pairing on a review to light index data (no poster work).
 	 *
 	 * Relational Trinity (linked movie entity) wins over the legacy text field,
-	 * matching the review renderer's precedence.
+	 * matching the review renderer's precedence. A link to another film with the
+	 * same title does not count (lunara_connect_films_linked()).
 	 *
 	 * @param int                  $review_id Review post ID.
 	 * @param array<string,string> $role      Role definition.
 	 * @return array<string,string>|null
 	 */
 	function lunara_debrief_method_read_pairing( $review_id, $role ) {
-		$movie_id = (int) get_post_meta( $review_id, $role['relation'] . '_movie', true );
-		if ( $movie_id > 0 ) {
-			$movie = get_post( $movie_id );
-			if ( $movie && 'movie' === $movie->post_type && 'publish' === $movie->post_status ) {
-				$title = trim( (string) get_the_title( $movie ) );
-				if ( '' !== $title ) {
-					$tt = strtolower( trim( (string) get_post_meta( $movie_id, 'imdb_title_id', true ) ) );
-					list( $title, $year ) = lunara_debrief_method_split_title_year( $title, (string) get_post_meta( $movie_id, 'release_year', true ) );
-					return array(
-						'title' => $title,
-						'year'  => $year,
-						'tt'    => preg_match( '/^tt\d{6,10}$/', $tt ) ? $tt : '',
-						'href'  => (string) get_permalink( $movie_id ),
-					);
-				}
-			}
+		$movie_id = lunara_connect_films_linked( $review_id, $role['relation'] );
+		$title    = $movie_id ? trim( (string) get_the_title( $movie_id ) ) : '';
+		if ( '' !== $title ) {
+			$tt = strtolower( trim( (string) get_post_meta( $movie_id, 'imdb_title_id', true ) ) );
+			list( $title, $year ) = lunara_debrief_method_split_title_year( $title, (string) get_post_meta( $movie_id, 'release_year', true ) );
+			return array(
+				'title' => $title,
+				'year'  => $year,
+				'tt'    => preg_match( '/^tt\d{6,10}$/', $tt ) ? $tt : '',
+				'href'  => (string) get_permalink( $movie_id ),
+			);
 		}
 
 		// Career Context comes from the newest of its two fields.

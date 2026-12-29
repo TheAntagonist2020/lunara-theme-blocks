@@ -128,10 +128,9 @@ function lunara_debrief_stage_films( $review_id ) {
 		if ( '' === $pairing['title'] ) {
 			continue;
 		}
-		$known  = preg_match( '/^tt\d{6,10}$/', $pairing['tt'] ) && ! lunara_film_is_another( $pairing['tt'], $pairing['title'], (int) $pairing['year'] );
-		$film   = array( 'tt' => $known ? $pairing['tt'] : '' ) + $pairing;
+		$film   = array( 'tt' => lunara_connect_films_number( $pairing ) ) + $pairing;
 		$review = lunara_debrief_stage_review( $film['tt'], $review_id );
-		$movie  = (int) get_post_meta( $review_id, $roles[ $slug ]['relation'] . '_movie', true ); // The page of the film, when the review links it.
+		$movie  = lunara_connect_films_linked( $review_id, $roles[ $slug ]['relation'] );
 		$ways   = lunara_debrief_stage_ways( $film['tt'], $review );
 		$parts[ $slug ] = array(
 			'tt'       => $film['tt'],
@@ -140,7 +139,7 @@ function lunara_debrief_stage_films( $review_id ) {
 			'note'     => lunara_connect_films_words( $film['note'] ),
 			'role'     => $roles[ $slug ]['label'],
 			'question' => $roles[ $slug ]['question'],
-			'href'     => $movie && 'movie' === get_post_type( $movie ) && 'publish' === get_post_status( $movie ) ? array( '', get_permalink( $movie ), false ) : ( $ways[0] ?? array() ),
+			'href'     => $movie ? array( '', get_permalink( $movie ), false ) : ( $ways[0] ?? array() ),
 			'ways'     => $ways,
 			'still'    => lunara_debrief_stage_still( $film['tt'], $review ),
 			'poster'   => lunara_debrief_stage_poster( $film, $review ),

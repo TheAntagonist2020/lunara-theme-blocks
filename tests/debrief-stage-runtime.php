@@ -460,6 +460,21 @@ same( ask( $site, 'lunara_render_debrief_stage', 18, array( 'way' => 'scroll' ) 
 same( ask( $site, 'lunara_render_debrief_stage', 0 ), '', 'And no review has none' );
 $linked = ask( $site, 'lunara_render_debrief_stage', 17, array( 'way' => 'scroll' ) );
 same( array( find( $linked, '//h3' ), find( $linked, '//h3/a/@href' ), find( $linked, part( 'debrief-stage-note' ) ) ), array( array( 'Rope 1948', 'Metro 2003', 'Dinghy 1996' ), array( 'https://example.test/movies/film-30/', 'https://example.test/movies/film-31/', 'https://example.test/movies/film-32/' ), array( 'Salt, rope and patience.', 'A city that never waits.', 'Her first boat.' ) ), 'Films that the review links lead to their pages' );
+// Two films can share a title. The words of this review name a Metro of 1997, and its link leads to the one of 2003.
+$twins                       = $site;
+$twins['posts'][16]          = array(
+	'type'   => 'review',
+	'title'  => 'Turnstile – Last Train',
+	'fields' => array(
+		'_lunara_imdb_title_id'   => 'tt1000010',
+		'_lunara_theme_echo'      => 'Metro (1997) tt1000011. The doors close on everybody.',
+		'theme_echo_movie'        => '31',
+		'_lunara_counter_program' => 'Rope (1948) tt1000007. One room, no train.',
+		'counter_program_movie'   => '30',
+	),
+);
+$twin                        = ask( $twins, 'lunara_render_debrief_stage', 16, array( 'way' => 'scroll' ) );
+same( array( find( $twin, '//h3' ), find( $twin, '//h3/a/@href' ) ), array( array( 'Metro 1997', 'Rope 1948' ), array( 'https://www.imdb.com/title/tt1000011/', 'https://example.test/movies/film-30/' ) ), 'A link to another film with the same title does not count' );
 same( find( $linked, part( 'debrief-stage-verdict', '/p' ) ), array(), 'A review without a score shows none' );
 
 $sharp                                  = $site;
