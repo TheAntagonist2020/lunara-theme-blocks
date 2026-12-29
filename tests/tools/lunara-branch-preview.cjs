@@ -7,6 +7,17 @@ const http = require('node:http');
 const path = require('node:path');
 
 const site = 'https://lunarafilm.com';
+// Temporary: 3 new pages of the Oscars Ledger, drawn by its real code, in the frame of the live pages.
+const drawn = JSON.parse(require('node:zlib').brotliDecompressSync(fs.readFileSync(path.resolve(__dirname, '../../look/pages.json.br'))));
+const question = address => { const url = new URL(address, site); url.searchParams.delete('v'); url.searchParams.sort(); return url.pathname + (String(url.searchParams) ? '?' + url.searchParams : ''); };
+/** Puts a new page in the frame of the live one. */
+function dress(html, page) {
+    const { main, head, foot } = JSON.parse(page);
+    const old = /<(link|script)\b[^>]*\bid=['"](?:aat-[^'"]*|lunara-oscars-theme-css)['"][^>]*>(?:<\/script>)?/g;
+    const start = html.indexOf('<main id="main" class="site-main">'), end = html.indexOf('</main>', start), place = html.indexOf("<link rel='stylesheet' id='lunara-style-css'");
+    if (start < 0 || end < 0 || place < 0) throw new Error('The frame of the live page has changed.');
+    return html.slice(0, place).replace(old, '') + head + '\n' + html.slice(place, start).replace(old, '') + '<main id="main" class="site-main">' + main + html.slice(end).replace(old, '').replace('</body>', () => foot + '\n</body>');
+}
 const types = { css: 'text/css', js: 'text/javascript', svg: 'image/svg+xml', png: 'image/png', webp: 'image/webp', woff2: 'font/woff2' };
 
 /** Runs in the page. It asks for small scripts, and sends back what they return. */
@@ -91,12 +102,22 @@ function preview(plugin, port = 8080) {
                     response.end(fs.readFileSync(file));
                     return;
                 }
+                const asked = question(url), answer_ = drawn.answers[asked];
+                if (answer_) {
+                    send(response, { status: 200, type: 'application/json', body: answer_.replaceAll(site, here).replaceAll(site.replaceAll('/', '\\/'), here.replaceAll('/', '\\/')) });
+                    return;
+                }
+                if (/fragment=1|\/lunara-ledger\/v1\//.test(asked)) {
+                    if (process.env.LUNARA_OWN) { await require(process.env.LUNARA_OWN)(asked, drawn.answers); response.writeHead(307, { location: request.url }).end(); return; }
+                    console.log('not recorded: ' + asked);
+                }
                 if (request.method !== 'GET') { response.writeHead(405).end(); return; }
                 if (files.has(url.href)) { send(response, files.get(url.href)); return; }
                 const answer = await fetch(url, { headers: { accept: request.headers.accept || '*/*', 'user-agent': 'Lunara branch preview' }, signal: AbortSignal.timeout(60000) });
                 const type = answer.headers.get('content-type') || 'application/octet-stream';
                 let body = Buffer.from(await answer.arrayBuffer());
                 if (/html|css|javascript|json/.test(type)) body = body.toString('utf8').replaceAll(site, here).replaceAll(site.replaceAll('/', '\\/'), here.replaceAll('/', '\\/'));
+                if (/html/.test(type) && drawn.pages[url.pathname]) body = dress(body, drawn.pages[asked] || drawn.pages[url.pathname]).replaceAll(site, here).replaceAll(site.replaceAll('/', '\\/'), here.replaceAll('/', '\\/'));
                 if (/html/.test(type)) body = body.replace(/<head[^>]*>/, tag => `${tag}<script>(${listen})()</script>`);
                 const page = { status: answer.status, type, body };
                 if (answer.ok && !/html|json/.test(type)) files.set(url.href, page);
