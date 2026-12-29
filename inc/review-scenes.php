@@ -28,9 +28,10 @@ if ( ! defined( 'ABSPATH' ) ) {
  *
  * @param string $html      What the_content() makes of the text.
  * @param int    $review_id Review or article.
+ * @param string $top       The markup of the picture that the page opens with. That one does not come a second time.
  * @return string
  */
-function lunara_place_review_scenes( $html, $review_id ) {
+function lunara_place_review_scenes( $html, $review_id, $top = '' ) {
 	static $list = null;
 	$list  = $list ?? require __DIR__ . '/review-scenes-list.php';
 	$parts = preg_split( '~(?<=</p>)(?!\s*</)~i', (string) $html ); // Never between a paragraph and the end of a quote.
@@ -52,6 +53,9 @@ function lunara_place_review_scenes( $html, $review_id ) {
 	$rows  = $list[ $review_id ] ?? array();
 	$words = $rows ? array_map( static function ( $part ) { return html_entity_decode( wp_strip_all_tags( $part ), ENT_QUOTES, 'UTF-8' ); }, $parts ) : array();
 	foreach ( $rows as $number => list( $picture, $line, $alt ) ) {
+		if ( strpos( $top, strtok( $picture, ' ' ) ) ) {
+			continue;
+		}
 		$spot = null;
 		foreach ( $words as $place => $text ) {
 			$before = stripos( $text, rtrim( $line, '.' ) );

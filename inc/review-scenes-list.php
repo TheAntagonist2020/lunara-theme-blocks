@@ -180,7 +180,7 @@ return array(
 	30223 => array(
 		array( '/50aMgIKhDU2my8gYtdgE7s95abQ.jpg 3840 2160', 'by murdering the seven relatives standing between him and a trust fund.', 'Becket sits at a table in a dark room and talks with his hands.' ),
 		array( '/anJmdxnohaXzZ1Q3cpQ7SMk9CPI.jpg 3840 2160', 'You can see the better movie in Margaret Qualley.', 'Julia looks through the glass of a white door.' ),
-		array( '/9tXIfsgPPnqhX3yzROhnYtps8bi.jpg 1420 800', 'Becket hedges, and the film hedges with him.', 'Julia in a white coat and Becket stand close together at a door.' ),
+		array( '/sdbC2Cixv3eAoA7gnvgzicPXRcq.jpg 3840 2160', 'The craft is real.', 'A woman in a silk dress looks to the side. Behind her, a woman in gold applauds.' ),
 	),
 	// Iron Lung (2026)
 	30224 => array(
@@ -459,7 +459,7 @@ return array(
 	),
 	// Paddington in Peru (2025)
 	33043 => array(
-		array( '/pBivCeI0d1V3uFjNhH44YPHBTPu.jpg 3840 2160', 'trades the cozy London picaresque of its predecessors for a riverboat-and-jungle adventure', 'Paddington stands below an umbrella in a dark, wet field.' ),
+		array( '/dA0DAKT9LSxgMPRM7qOEx6HsY1G.jpg 3840 2160', 'trades the cozy London picaresque of its predecessors for a riverboat-and-jungle adventure', 'Paddington stands in front of the green jungle and leans on his umbrella.' ),
 		array( '/jmm7nUoNGTMtTzZx8xm5hbg8Qmw.jpg 3840 2160', 'The bear is the most clear-eyed person in the room.', 'Paddington gives a hard look from under his red hat.' ),
 		array( '/kfuhkLByw8rGymYHulZFU6hvfAA.jpg 3840 2160', 'that the gentleness at the heart of this franchise is strong enough to survive new hands.', 'Paddington holds his umbrella against the machete of a man with a hat.' ),
 	),
@@ -744,7 +744,7 @@ return array(
 	// Clerks II (2006)
 	100038 => array(
 		array( '/abFDbklRqCTwVs1TxNsGOpo8oa0.jpg 1440 810', 'It looks like a hangout comedy.', 'Elias and Randal stand behind the counter in purple shirts. Elias wears a yellow hat with horns.' ),
-		array( '/zuvgaiXOTLV9YH5xkbxvL3ab7hK.jpg 1920 1080', 'It is a choice between two scripts:', 'Dante and Becky look shocked.' ),
+		array( '/1uRyyFpvQmy4qp34F2krhdsiMLX.jpg 1920 1080', 'It is a choice between two scripts:', 'Two men in purple shirts face each other in front of a glass door.' ),
 		array( '/ccJaqGMoUXmLL8QQhnmG2f1dQap.jpg 3072 1728', 'The donkey sequence blows well past its job as a dare and curdles into an endurance test.', 'A man in a dark cap leads a donkey onto a stage in blue light.' ),
 	),
 	// Captain America: The First Avenger (2011)
@@ -1253,7 +1253,7 @@ return array(
 	100128 => array(
 		array( '/si1DmBnPtL3fgPBfnPLRmtMw1wZ.jpg 2494 1403', 'Nicholas Hoult plays Bob Mathews with nothing you could call movie villainy.', 'Bob Mathews stands in a field beside a truck.' ),
 		array( '/3ZSw7XsLbluyRgpH2sJQwwBXT8C.jpg 1920 1080', 'Then the action comes, and it lands as a rebuke to the genre it borrows from.', 'A man aims a rifle from behind a rock.' ),
-		array( '/m91JVrUq4hylro30yES7vtvOwY5.jpg 1920 1080', 'Some history lessons have to be this cold to be believed.', 'A fire burns at a dark lake.' ),
+		array( '/Aa14k7yqUfxE9RRvZBaUGxxThTo.jpg 1920 1080', 'Husk gets no restoration.', 'Husk squints into the low sun. He has a mustache and wears a tan shirt.' ),
 	),
 	// Judas and the Black Messiah (2021)
 	100129 => array(
@@ -1379,7 +1379,7 @@ return array(
 	),
 	// Argylle (2024)
 	100159 => array(
-		array( '/sCPc3SJmmBN6SaWY1XjQzB4aA3v.jpg 2852 1604', 'Locations look like the envy shots in a travel agency window.', 'A woman in a gold dress sits on a red motorbike and aims a gun. White walls and blue hills are behind her.' ),
+		array( '/8krEeO6wxtsCWvpGqtL8xKl4r7b.jpg 1920 1080', 'The camera adores its actors so completely that it forgets to give them anything to do.', 'A woman with short blond hair and a gold dress looks up at a man.' ),
 	),
 	// West Side Story (2021)
 	100160 => array(
@@ -1603,7 +1603,7 @@ return array(
 	),
 	// Million Dollar Baby (2004)
 	104266 => array(
-		array( '/5go3KeFlABoUUPbpwejG4PRfjBt.jpg 1920 800', '“I don’t train girls,” he says.', 'Maggie and Frankie shake hands beside a punching bag. Only their outlines show in front of a white wall.' ),
+		array( '/3T6xtAcb60SmyVAja6aoZAccSR6.jpg 2194 1234', '“I don’t train girls,” he says.', 'Frankie holds a book and talks to Maggie in the gym. The boxing ring is behind them.' ),
 		array( '/mqthjNTF0AYf2cMVX6nwVPqL8Ce.jpg 2191 1232', 'The film that takes over is a room.', 'Frankie sits in a waiting room with a book, beside Scrap.' ),
 	),
 	// Gran Torino (2008)
