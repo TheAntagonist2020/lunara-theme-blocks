@@ -403,7 +403,8 @@ function lunara_entity_poster_img( $post_id, $size, $attrs, $slot, $widths, $fal
             $attrs['src']    = $set['src'];
         }
     }
-    return (string) wp_get_attachment_image( $attachment_id, $size, false, $attrs );
+    $html = (string) wp_get_attachment_image( $attachment_id, $size, false, $attrs );
+    return 'eager' === $attrs['loading'] ? lunara_first_view_picture( $html ) : $html;
 }
 
 /**
@@ -530,10 +531,11 @@ function lunara_entity_film_nominee( $movie_id ) {
  * @param string $kind    `film` or `person`.
  * @param string $meta    The line below the name.
  * @param array  $film    What lunara_entity_person_film() says, for a person without a portrait.
+ * @param bool   $first   Whether the card is in the first view.
  * @return string
  */
-function lunara_entity_render_card( $post_id, $kind, $meta, $film = array() ) {
-    $attrs = array( 'loading' => 'lazy' );
+function lunara_entity_render_card( $post_id, $kind, $meta, $film = array(), $first = false ) {
+    $attrs = array( 'loading' => $first ? 'eager' : 'lazy' );
     if ( $film ) {
         /* translators: %s: film title. */
         $attrs['alt'] = sprintf( __( 'Poster of %s', 'lunara-film' ), $film['film'] );
@@ -558,27 +560,28 @@ function lunara_entity_render_card( $post_id, $kind, $meta, $film = array() ) {
 /**
  * Poster card for archive grids and filmography lanes.
  */
-function lunara_entity_render_film_card( $movie_id ) {
-    return lunara_entity_render_card( $movie_id, 'film', (string) get_post_meta( $movie_id, 'release_year', true ) );
+function lunara_entity_render_film_card( $movie_id, $first = false ) {
+    return lunara_entity_render_card( $movie_id, 'film', (string) get_post_meta( $movie_id, 'release_year', true ), array(), $first );
 }
 
 /**
  * Portrait card for the talent archive. Beside a film poster stands the title of that film.
  */
-function lunara_entity_render_person_card( $person_id ) {
+function lunara_entity_render_person_card( $person_id, $first = false ) {
     $film  = has_post_thumbnail( $person_id ) ? array() : lunara_entity_person_film( $person_id );
     $roles = get_post_meta( $person_id, 'roles', true );
     $roles = is_array( $roles ) ? $roles : ( is_string( $roles ) ? (array) maybe_unserialize( $roles ) : array() );
     $roles = array_map( 'ucfirst', array_filter( array_map( 'strval', $roles ) ) );
-    return lunara_entity_render_card( $person_id, 'person', implode( ' · ', array_filter( array_merge( $roles, array( $film['film'] ?? '' ) ) ) ), $film );
+    return lunara_entity_render_card( $person_id, 'person', implode( ' · ', array_filter( array_merge( $roles, array( $film['film'] ?? '' ) ) ) ), $film, $first );
 }
 
 /**
  * A grid of films or people. One without any picture stands below the grid as a plain name,
- * because an empty frame looks like a picture that did not load.
+ * because an empty frame looks like a picture that did not load. The grid of an archive opens the
+ * page, so its first 4 pictures, 2 rows of a phone, do not wait until the browser knows their place (5.20.1).
  *
  * @param int[]    $ids   Film or talent pages.
- * @param callable $card  What draws one of them.
+ * @param callable $card  What draws one of them. It gets the page, and whether the card is in the first view.
  * @param string   $class More classes of the grid.
  * @return string
  */
@@ -588,8 +591,9 @@ function lunara_entity_render_grid( $ids, $card, $class = '' ) {
         AAT_Ledger_Media::stand_ins( array_filter( array_map( static fn( $id ) => has_post_thumbnail( $id ) ? '' : (string) get_post_meta( $id, '_lunara_entity_id', true ), $ids ) ) );
     }
     $cards = $names = '';
+    $first = false !== strpos( $class, 'is-archive' ) ? array_slice( $ids, 0, 4 ) : array();
     foreach ( $ids as $id ) {
-        $html   = $card( $id );
+        $html   = $card( $id, in_array( $id, $first, true ) );
         $cards .= $html;
         $names .= '' === $html ? '<li><a href="' . esc_url( get_permalink( $id ) ) . '">' . esc_html( get_the_title( $id ) ) . '</a></li>' : '';
     }
