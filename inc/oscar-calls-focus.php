@@ -333,8 +333,8 @@ return array(
 	'nMW4zQvosS3qUvML5kbjMvgETd1'                       => array( .69, .38 ), // I Am Sam.
 	'dfK6asYwvpMuV2XkgfzlRDDJYDb'                       => array( .23, .36 ), // I Never Promised You a Rose Garden.
 	'ikQ4baXhIgfR1uGXrwo8uqDQ13I'                       => array( .62, .45 ), // I Think You Should Leave with Tim Robinson.
+	'qfX9eJOl5oxDe9GLpooI1j3y6j8'                       => array( .5, .1 ),   // If I Had Legs I’d Kick You.
 	'lMeS0kh4yUSb5quGzgEl2q9gNI0'                       => array( .61, .47 ), // I'll Wait for the Next One... (J'Attendrai Le Suivant...).
-	'4cgHDGyLbJlOgHsxG2MdzAhf9qR'                       => array( .53, .5 ),  // If I Had Legs I’d Kick You.
 	'7Yb5QTQyyh9Y06ifCTGMubXtNiK'                       => array( .3, .67 ),  // Imitation of Life.
 	'w8MN2lZObpBQUR4IL1s7gnzh6sh'                       => array( .71, .33 ), // The Important Man.
 	'6Bxb5A5D0xY3ETLsBumggW4s3NK'                       => array( .62, .39 ), // In Bruges.
