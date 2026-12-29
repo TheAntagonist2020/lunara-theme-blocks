@@ -36,7 +36,7 @@ const LUNARA_SCENES_OWN = array(
 	),
 	'desk'    => array(
 		'tt7131622 /p9V8ygnaFlNVnlfJh2oOvdYfTBF.jpg 3840x2160 50,45 2019 Once Upon a Time... in Hollywood',
-		'tt1285016 /m3dn1R0feE2ISIRnVUdCQSK3en3.jpg 1420x799 52,35 2010 The Social Network',
+		'tt0050083 /aaAFNDRYeGbo7nXzxrWP0zFMLnt.jpg 2916x1640 53,35 1957 12 Angry Men',
 		'tt0133093 /8K9qHeM6G6QjQN0C5XKFGvK5lzM.jpg 1920x1080 50,40 1999 The Matrix',
 	),
 	'policy'  => array( 'tt0382932 /OViX90CVJ0XKDQuQFq4wbAxP8t.jpg 1780x1000 47,45 2007 Ratatouille' ),
