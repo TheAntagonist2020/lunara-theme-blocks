@@ -46,7 +46,9 @@ function check(condition, message, evidence) { checks++; if (!condition) failure
                         return ink.left<box.left-2||ink.right>box.right+2||clip ? [{selector:label(node),text:node.textContent,box,ink:{left:ink.left,right:ink.right,bottom:ink.bottom},overflow:s.overflow,clamp:s.webkitLineClamp}] : [];
                     });
                     const controls=[...document.querySelectorAll('a[href],button,input:not([type=hidden])')].filter(visible).map(node=>({selector:label(node),text:node.textContent.trim(),...rect(node)}));
-                    const overflow=[...document.querySelectorAll('main *,footer *')].filter(visible).filter(node=>{const r=rect(node);return r.left< -1||r.right>innerWidth+1;}).map(node=>({selector:label(node),...rect(node)}));
+                    // A picture may reach beyond its frame when the frame cuts it off: only the part that shows can make a page wider.
+                    const shown = node => { const r=rect(node); for(let up=node.parentElement;up&&!up.matches('main,footer,body,html');up=up.parentElement) if(getComputedStyle(up).overflowX!=='visible'){const u=rect(up);r.left=Math.max(r.left,u.left);r.right=Math.min(r.right,u.right);} return r; };
+                    const overflow=[...document.querySelectorAll('main *,footer *')].filter(visible).filter(node=>{const r=shown(node);return r.left< -1||r.right>innerWidth+1;}).map(node=>({selector:label(node),...rect(node)}));
                     return {
                         width:innerWidth,scrollWidth:document.documentElement.scrollWidth,overflow,clipped,controls,
                         main:document.querySelectorAll('main').length,h1:document.querySelectorAll('h1').length,
@@ -129,7 +131,7 @@ function check(condition, message, evidence) { checks++; if (!condition) failure
                 }
                 if (name==='404-still') {
                     const {frame,image,title,name:film,link,source}=data.still[0];
-                    check(frame.top<=1&&frame.width>=width*.6&&frame.right>=width-1&&frame.height>=150&&Math.abs(image.width-frame.width)<1&&Math.abs(image.height-frame.height)<1, `${tag}: the still is large and opens the page`, data.still);
+                    check(frame.top<=1&&frame.width>=width*.6&&frame.right>=width-1&&frame.height>=150&&image.left<frame.left+1&&image.right>frame.right-1&&image.top<frame.top+1&&image.bottom>frame.bottom-1&&image.width<frame.width*1.05, `${tag}: the still is large, fills its frame and opens the page`, data.still);
                     check(width>768?title.right<=frame.right&&title.top<frame.bottom:title.bottom>frame.bottom-frame.height*.4, `${tag}: the words stand on the dark side of the still, or at its lower edge on a phone`, data.still);
                     check(data.cards.filter(one=>one.frame).every(({card,frame,image,words})=>Math.abs(frame.width-card.width)<1&&Math.abs(image.height-frame.height)<1&&Math.abs(frame.width/frame.height-1.5)<.02&&words.top>=frame.bottom), `${tag}: each card opens with a picture over its whole width, and the words stand below it`, data.cards);
                     check(film==='The still: A Film With a Rather Long English Title'&&source.includes(link.match(/\/oscars\/title\/(tt\d+)\/$/)[1]), `${tag}: the page names the film of its still and leads to it`, data.still);

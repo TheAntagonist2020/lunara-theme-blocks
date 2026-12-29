@@ -9,6 +9,8 @@
  * What an editor chose in the Image Studio of the review comes first: Context Shot, Visual Evidence and
  * Thematic Echo. The page of a review never printed those three before.
  *
+ * 5.20.7: the longest Journal articles have them, too. Each scene is of a film that the text names.
+ *
  * @package Lunara_Film
  */
 
@@ -17,7 +19,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * The text of a review with its scenes.
+ * The text of a review, or of a Journal article, with its scenes.
  *
  * The line under a scene stands word for word in the text, and the scene goes to the nearer end of that
  * paragraph. A line within its first or last 120 letters has its scene at the other end, because nobody
@@ -25,10 +27,11 @@ if ( ! defined( 'ABSPATH' ) ) {
  * gone, and its scene keeps its share of the text and says nothing.
  *
  * @param string $html      What the_content() makes of the text.
- * @param int    $review_id Review.
+ * @param int    $review_id Review or article.
+ * @param string $top       The markup of the picture that the page opens with. That one does not come a second time.
  * @return string
  */
-function lunara_place_review_scenes( $html, $review_id ) {
+function lunara_place_review_scenes( $html, $review_id, $top = '' ) {
 	static $list = null;
 	$list  = $list ?? require __DIR__ . '/review-scenes-list.php';
 	$parts = preg_split( '~(?<=</p>)(?!\s*</)~i', (string) $html ); // Never between a paragraph and the end of a quote.
@@ -50,6 +53,9 @@ function lunara_place_review_scenes( $html, $review_id ) {
 	$rows  = $list[ $review_id ] ?? array();
 	$words = $rows ? array_map( static function ( $part ) { return html_entity_decode( wp_strip_all_tags( $part ), ENT_QUOTES, 'UTF-8' ); }, $parts ) : array();
 	foreach ( $rows as $number => list( $picture, $line, $alt ) ) {
+		if ( strpos( $top, strtok( $picture, ' ' ) ) ) {
+			continue;
+		}
 		$spot = null;
 		foreach ( $words as $place => $text ) {
 			$before = stripos( $text, rtrim( $line, '.' ) );

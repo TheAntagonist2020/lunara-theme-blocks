@@ -163,6 +163,32 @@ function lunara_connect_films_pairings( $review_id ) {
 	return $pairings;
 }
 
+/** @return string The IMDb number of a companion film. '' when it has none, or when the number leads to another film than its title. */
+function lunara_connect_films_number( $pairing ) {
+	return preg_match( '/^tt\d{6,10}$/', $pairing['tt'] ) && ! lunara_film_is_another( $pairing['tt'], $pairing['title'], (int) $pairing['year'] ) ? $pairing['tt'] : '';
+}
+
+/**
+ * The page of a companion film, as the review links it. Two films can share a
+ * title: three reviews named the older film, and their links led to the newer
+ * one. So a link counts only when it leads to the film that the review prints.
+ *
+ * @param int    $review_id Review.
+ * @param string $relation  The field: theme_echo, counter_program or career_context.
+ * @return int Film post, 0 = none.
+ */
+function lunara_connect_films_linked( $review_id, $relation ) {
+	$movie = (int) get_post_meta( $review_id, $relation . '_movie', true );
+	if ( $movie <= 0 || 'movie' !== get_post_type( $movie ) || 'publish' !== get_post_status( $movie ) ) {
+		return 0;
+	}
+	$move    = array_search( $relation, array( 'theme_echo', 'counter_program', 'career_context' ), true );
+	$pairing = lunara_connect_films_pairings( $review_id )[ $move ] ?? null;
+	$printed = $pairing ? lunara_connect_films_number( $pairing ) : '';
+	$own     = strtolower( trim( (string) get_post_meta( $movie, 'imdb_title_id', true ) ) );
+	return '' === $printed || '' === $own || $own === $printed ? $movie : 0;
+}
+
 /** @return string Text with plain apostrophes, without entities, tags or double spaces. */
 function lunara_connect_films_plain( $html ) {
 	$text = html_entity_decode( wp_strip_all_tags( $html ), ENT_QUOTES | ENT_HTML5, 'UTF-8' );
