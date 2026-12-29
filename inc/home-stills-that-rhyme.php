@@ -211,7 +211,7 @@ if ( ! function_exists( 'lunara_home_stills_that_rhyme_linked_movie_id' ) ) {
 	 * @return int 0 when the role has no published linked movie.
 	 */
 	function lunara_home_stills_that_rhyme_linked_movie_id( $review_id, $role ) {
-		$movie_id = (int) get_post_meta( (int) $review_id, (string) ( $role['relation'] ?? '' ) . '_movie', true );
+		$movie_id = lunara_connect_films_linked( (int) $review_id, (string) ( $role['relation'] ?? '' ) );
 
 		return lunara_home_stills_that_rhyme_is_published( $movie_id, 'movie' ) ? $movie_id : 0;
 	}

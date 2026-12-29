@@ -117,6 +117,7 @@ function lunara_debrief_method_roles() {
 	);
 }
 /** The light identity the Method index reads: title, year, tt, href (relational movie first, then the legacy text). */
+function lunara_connect_films_linked( $review_id, $relation ) { return (int) get_post_meta( $review_id, $relation . '_movie', true ); }
 function lunara_debrief_method_read_pairing( $review_id, $role ) {
 	$movie_id = (int) get_post_meta( $review_id, $role['relation'] . '_movie', true );
 	if ( $movie_id > 0 ) {

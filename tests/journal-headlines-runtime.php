@@ -196,6 +196,7 @@ if ( '--request' === ( $argv[1] ?? '' ) ) {
 	function lunara_get_review_display_meta( $id, $key ) { return get_post_meta( $id, $key ); }
 	function lunara_get_review_imdb_title_id( $id ) { return get_post_meta( $id, '_lunara_imdb_title_id' ); }
 	function lunara_debrief_stage_still( $tt, $id ) { return $GLOBALS['site']['stills'][ $id ] ?? array(); }
+	function lunara_get_review_visual_slot_data( $id, $slot ) { return array(); } // Only a review has an Image Studio.
 	function lunara_theme_mod_text( $key, $default = '' ) { return trim( (string) get_theme_mod( $key, '' ) ) ?: $default; }
 	function lunara_home_dispatch_archive_url() { return home_url( '/journal/' ); }
 	function lunara_home_masthead_story_id() { return $GLOBALS['site']['top'] ?? 0; }
@@ -253,6 +254,7 @@ if ( '--request' === ( $argv[1] ?? '' ) ) {
 	require dirname( __DIR__ ) . '/inc/journal-headlines.php';
 	require dirname( __DIR__ ) . '/inc/journal-stories.php';
 	require dirname( __DIR__ ) . '/inc/journal-article.php';
+	require dirname( __DIR__ ) . '/inc/review-scenes.php'; // tests/review-scenes-browser-runtime.js looks at the scenes in an article.
 	require dirname( __DIR__ ) . '/inc/lost-pictures.php';
 
 	/** Build the stories first, as the scheduled event does, unless the site has its own. */

@@ -754,6 +754,26 @@ if ( ! function_exists( 'lunara_image_cdn_source' ) ) {
     }
 }
 
+if ( ! function_exists( 'lunara_first_view_picture' ) ) {
+    /**
+     * A picture of the first view comes from the server of the page (5.20.1).
+     *
+     * Jetpack gives an upload the address of i0.wp.com. A phone must connect to
+     * that second server before it can ask for the picture, and the picture
+     * comes about half a second later on a slow line. The server of the page
+     * makes the same copies from the same `w`, `fit` and `resize`
+     * (https://wp.cloud/images-now-support-dynamic-site-accelerator-api-parameters).
+     *
+     * @param string $html Markup of a picture.
+     * @return string
+     */
+    function lunara_first_view_picture( $html ) {
+        $uploads = wp_parse_url( home_url( '/' ), PHP_URL_HOST ) . '/wp-content/uploads/';
+
+        return (string) preg_replace( '#https://i[0-3]\.wp\.com/' . preg_quote( $uploads, '#' ) . '#', 'https://' . $uploads, (string) $html );
+    }
+}
+
 if ( ! function_exists( 'lunara_image_cdn_crop_url' ) ) {
     /**
      * One CDN crop of an image to an exact frame, or '' when it cannot resize.
@@ -1066,6 +1086,11 @@ if ( ! function_exists( 'lunara_image_sizes_for' ) ) {
             'review-scene'         => '(max-width: 760px) 100vw, (max-width: 1228px) calc(100vw - 48px), 1180px',
             // 5.13.1: the posters below a review. They slide up to 899px, then five share the width.
             'related-grid'         => '(max-width: 460px) max(148px, 41vw), (max-width: 899px) 190px, 18vw',
+            // 5.20.1: the cards of the list of reviews, those of one director, and the review that leads both, measured at 30 widths. A phone shows a small poster beside the words.
+            // The top poster of a phone is 118px wide. It says 114: a screen with 3 dots then takes the copy of 342 pixels, half the weight of the next one.
+            'review-list'          => '(max-width: 820px) 104px, (max-width: 1240px) 27.5vw, 336px',
+            'review-director'      => '(max-width: 820px) 104px, (max-width: 1410px) 29vw, 411px',
+            'review-feature'       => '(max-width: 520px) 114px, (max-width: 820px) 25vw, (max-width: 1180px) 308px, (max-width: 1410px) 26vw, 368px',
             'front-desk-companion' => '(max-width: 820px) calc(100vw - 64px), (max-width: 1100px) 440px, (max-width: 1280px) 340px, 420px',
             // 5.17.1: a 16:9 picture that covers its frame: 100vw by min(75vw, 42svh) to 820px, 76vw by two thirds of the screen above.
             'front-desk-lead'      => '(max-width: 820px) max(100vw, min(134vw, 75vh)), max(76vw, min(118vh, 100vw))',
@@ -1076,9 +1101,9 @@ if ( ! function_exists( 'lunara_image_sizes_for' ) ) {
             // to 389px, then a fluid auto-fill grid of 158px minimums: 172-241px
             // two-up, 175-187px three-up, 163-194px four-up, 166-172px from
             // 1024px) and the dossier hero poster (min(58vw, 220px) to 760px,
-            // then clamp(160px, 18vw, 250px)), measured at 15 widths on live.
+            // then clamp(180px, 22vw, 320px)), measured at 15 widths on live.
             'entity-card'          => '(max-width: 389px) calc(100vw - 32px), (max-width: 599px) 50vw, (max-width: 759px) 34vw, (max-width: 1023px) 25vw, 170px',
-            'entity-hero'          => '(max-width: 760px) min(58vw, 220px), clamp(160px, 18vw, 250px)',
+            'entity-hero'          => '(max-width: 760px) min(58vw, 220px), clamp(180px, 22vw, 320px)',
             // 5.17.1: the still at the top of such a page, 16:9 in a frame of 3:2 to 760px and 66vw wide above. The poster beside it.
             'entity-still'         => '(max-width: 760px) 119vw, (max-width: 1024px) and (orientation: portrait) 119vw, (max-width: 1100px) 74vw, 66vw',
             'entity-beside'        => '(max-width: 760px) min(30vw, 150px), clamp(160px, 18vw, 250px)',

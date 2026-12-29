@@ -35,11 +35,13 @@ function the_post() {}
 function get_the_ID() { return $GLOBALS['wtw_movie_id']; }
 function get_the_terms() { return false; }
 function has_post_thumbnail() { return false; }
+function get_post_thumbnail_id() { return 0; }
 function the_title() { echo 'Fixture Film'; }
 function get_the_content() { return ''; }
 function lunara_entity_still() { return array(); }
 function lunara_entity_film_nominee() { return array(); }
 function lunara_entity_still_frame() { return ''; }
+function lunara_entity_light() { return ''; }
 
 fpf_extract( 'inc/entity-surfaces.php', 'lunara_entity_normalize_where_to_watch_rows' );
 fpf_extract( 'inc/entity-surfaces.php', 'lunara_entity_where_to_watch_rows' );

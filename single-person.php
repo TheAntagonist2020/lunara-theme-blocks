@@ -23,15 +23,16 @@ while ( have_posts() ) :
     $roles     = array_filter( array_map( 'strval', is_array( $roles ) ? $roles : (array) maybe_unserialize( $roles ) ) );
     $still     = lunara_entity_still( $person_id );
     $film      = $still || has_post_thumbnail() ? array() : lunara_entity_person_film( $person_id );
+    $light     = $still ? '' : lunara_entity_light( (int) ( $film['attachment'] ?? get_post_thumbnail_id() ) );
     /* translators: %s: film title. */
     $hero_alt  = $film ? array( 'alt' => sprintf( __( 'Poster of %s', 'lunara-film' ), $film['film'] ) ) : array();
     ?>
-    <div id="primary" class="site-main lunara-entity-page lunara-talent-page<?php echo $still ? ' has-still' : ''; ?>">
+    <div id="primary" class="site-main lunara-entity-page lunara-talent-page<?php echo $still ? ' has-still' : ( '' !== $light ? ' has-light' : '' ); ?>">
         <header class="lunara-entity-hero">
-            <?php echo lunara_entity_still_frame( $still ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+            <?php echo $still ? lunara_entity_still_frame( $still ) : $light; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
             <div class="lunara-entity-hero-inner">
                 <?php if ( $film || has_post_thumbnail() ) : ?>
-                    <div class="lunara-entity-hero-poster<?php echo $film ? '' : ' is-portrait'; ?>"><?php echo lunara_entity_poster_img( $person_id, 'large', array( 'loading' => 'eager', 'fetchpriority' => $still ? 'auto' : 'high' ) + $hero_alt, $still ? 'entity-beside' : 'entity-hero', array( 160, 220, 250, 320, 440, 500 ), 250, $film['attachment'] ?? 0 ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></div>
+                    <div class="lunara-entity-hero-poster<?php echo $film ? '' : ' is-portrait'; ?>"><?php echo lunara_entity_poster_img( $person_id, 'large', array( 'loading' => 'eager', 'fetchpriority' => $still ? 'auto' : 'high' ) + $hero_alt, $still ? 'entity-beside' : 'entity-hero', array( 160, 220, 250, 320, 440, 500, 640 ), 250, $film['attachment'] ?? 0 ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></div>
                 <?php endif; ?>
                 <div class="lunara-entity-hero-copy">
                     <h1 class="lunara-entity-title"><?php the_title(); ?></h1>
