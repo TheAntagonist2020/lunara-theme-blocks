@@ -1446,8 +1446,12 @@ if ( ! function_exists( 'lunara_get_review_image_profile' ) ) {
                 'size'   => 'lunara-review-feature',
                 'width'  => 1500,
                 'height' => 2000,
-                'sizes'  => '(max-width: 900px) 88vw, 520px',
+                'sizes'  => lunara_image_sizes_for( 'review-feature' ),
             );
+        } elseif ( false !== stripos( $class_string, 'lunara-review-grid-poster--list' ) ) {
+            $profile['sizes'] = lunara_image_sizes_for( 'review-list' );
+        } elseif ( false !== stripos( $class_string, 'lunara-review-grid-poster--director' ) ) {
+            $profile['sizes'] = lunara_image_sizes_for( 'review-director' );
         } elseif ( false !== stripos( $class_string, 'lunara-review-grid-poster--related' ) ) {
             $profile['sizes'] = function_exists( 'lunara_image_sizes_for' ) ? lunara_image_sizes_for( 'related-grid' ) : '(max-width: 460px) max(148px, 41vw), (max-width: 899px) 190px, 18vw';
         } elseif ( false !== stripos( $class_string, 'lunara-review-single-debrief-poster' ) ) {
@@ -1650,8 +1654,9 @@ if ( ! function_exists( 'lunara_get_review_remote_image_markup' ) ) {
     /**
      * Build card markup for an external image without making a runtime API call.
      *
-     * TMDB URLs receive a small, bounded CDN srcset. Every other provider keeps
-     * the exact stored URL so the archive never guesses derivative semantics.
+     * TMDB URLs receive a small, bounded CDN srcset, and so does an upload of this
+     * site (5.20.1). Every other provider keeps the exact stored URL so the archive
+     * never guesses derivative semantics.
      */
     function lunara_get_review_remote_image_markup( $source_url, $attrs, $profile ) {
         $source_url = esc_url_raw( html_entity_decode( trim( (string) $source_url ), ENT_QUOTES, 'UTF-8' ) );
@@ -1708,6 +1713,13 @@ if ( ! function_exists( 'lunara_get_review_remote_image_markup' ) ) {
             }
             if ( ! empty( $srcset ) ) {
                 $attrs['srcset'] = implode( ', ', $srcset );
+            }
+        } else {
+            // 5.20.1: without copies a card that is 104 pixels wide took the whole poster, up to 2,000 pixels and 1 MB.
+            $copies = lunara_image_cdn_width_srcset( $source_url, array( 240, 360, 500, 780, 1000, 1500 ), 500 );
+            if ( '' !== $copies['srcset'] ) {
+                $attrs['srcset'] = $copies['srcset'];
+                $src             = $copies['src'];
             }
         }
 
@@ -1825,6 +1837,9 @@ if ( ! function_exists( 'lunara_get_review_card_image_data' ) ) {
                 if ( ! empty( $remote['html'] ) && function_exists( 'lunara_apply_post_image_framing' ) ) {
                     $remote['html'] = lunara_apply_post_image_framing( (string) $remote['html'], $post_id, 'card', 0 );
                 }
+                if ( $is_priority_image ) {
+                    $remote['html'] = lunara_first_view_picture( $remote['html'] );
+                }
                 return $remote;
             }
         }
@@ -1840,7 +1855,7 @@ if ( ! function_exists( 'lunara_get_review_card_image_data' ) ) {
 
         return array(
             'url'       => (string) $url,
-            'html'      => (string) $html,
+            'html'      => $is_priority_image ? lunara_first_view_picture( $html ) : (string) $html,
             'has_image' => '' !== $html || '' !== $url,
         );
     }
@@ -3937,7 +3952,7 @@ if ( ! function_exists( 'lunara_render_review_archive_shell' ) ) {
                             </div>
                             <div class="<?php echo esc_attr( implode( ' ', $run_grid_classes ) ); ?>">
                                 <?php foreach ( $remaining_posts as $review_index => $review_post ) : ?>
-                                    <?php echo lunara_render_review_grid_card( $review_post->ID ); ?>
+                                    <?php echo lunara_render_review_grid_card( $review_post->ID, null, array( 'poster_class' => $is_director_archive ? 'lunara-review-grid-poster--director' : 'lunara-review-grid-poster--list' ) ); ?>
                                 <?php endforeach; ?>
                                 <?php if ( $retention_span > 0 ) : ?>
                                     <aside class="lunara-review-archive-retention-card spans-<?php echo esc_attr( (string) $retention_span ); ?>" aria-label="<?php esc_attr_e( 'More Lunara Film destinations', 'lunara-film' ); ?>">

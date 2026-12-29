@@ -92,6 +92,20 @@ function lunara_home_front_door_review_still_url( $review_id ) {
 }
 
 /**
+ * The width of the picture that covers the lead frame, as `sizes` (5.20.1).
+ *
+ * The frame is 100vw by min(75vw, 42svh) to 820px, and 76vw by two thirds of
+ * the screen above. It cuts the sides of a wide still, so the still is wider
+ * than the frame. A tall picture is as wide as the frame.
+ *
+ * @param float $ratio The width of the picture divided by its height.
+ * @return string
+ */
+function lunara_front_desk_lead_sizes( $ratio ) {
+	return sprintf( '(max-width: 820px) max(100vw, min(%dvw, %dvh)), max(76vw, min(%dvh, 100vw))', ceil( 75 * $ratio ), ceil( 42 * $ratio ), ceil( 66.6 * $ratio ) );
+}
+
+/**
  * Render a front-desk still with priority reserved for the lead.
  *
  * @param string $image_url Image URL.
@@ -113,6 +127,10 @@ function lunara_home_front_door_still( $image_url, $is_lead, $post_id = 0, $slot
 	$sizes = $is_lead
 		? ( function_exists( 'lunara_image_sizes_for' ) ? lunara_image_sizes_for( 'front-desk-lead' ) : '(max-width: 820px) calc(100vw - 36px - max(32px, 8vw)), min(calc(93.2vw - clamp(32px, 8vw, 96px)), 1320px)' )
 		: ( function_exists( 'lunara_image_sizes_for' ) ? lunara_image_sizes_for( 'front-desk-companion' ) : '(max-width: 820px) calc(100vw - 64px), (max-width: 1100px) 440px, (max-width: 1280px) 340px, 420px' );
+	$known = $is_lead ? lunara_image_upload_size( $image_url ) : array();
+	if ( $known ) {
+		$sizes = lunara_front_desk_lead_sizes( $known['width'] / $known['height'] );
+	}
 	$attrs = array(
 		'class'    => $class,
 		'alt'      => '',
@@ -134,7 +152,7 @@ function lunara_home_front_door_still( $image_url, $is_lead, $post_id = 0, $slot
 			if ( $post_id > 0 && function_exists( 'lunara_apply_post_image_framing' ) ) {
 				$image_html = lunara_apply_post_image_framing( (string) $image_html, $post_id, $slot, $attachment_id );
 			}
-			return (string) $image_html;
+			return $is_lead ? lunara_first_view_picture( $image_html ) : (string) $image_html;
 		}
 	}
 
@@ -144,7 +162,7 @@ function lunara_home_front_door_still( $image_url, $is_lead, $post_id = 0, $slot
 	// its candidates are uncropped (5.17.1).
 	$still_set = array( 'src' => '', 'srcset' => '' );
 	if ( $is_lead && function_exists( 'lunara_image_cdn_width_srcset' ) ) {
-		$still_set = lunara_image_cdn_width_srcset( $image_url, array( 640, 960, 1280, 1600, 1920, 2560 ), 1280 );
+		$still_set = lunara_image_cdn_width_srcset( $image_url, array( 640, 768, 960, 1080, 1280, 1600, 1920, 2560 ), 1280 );
 	} elseif ( ! $is_lead && function_exists( 'lunara_image_cdn_crop_srcset' ) ) {
 		$still_set = lunara_image_cdn_crop_srcset( $image_url, 16, 9, array( 420, 640, 840, 1200, 1600 ), 1600 );
 	}
@@ -163,7 +181,7 @@ function lunara_home_front_door_still( $image_url, $is_lead, $post_id = 0, $slot
 		$html = lunara_apply_post_image_framing( $html, $post_id, $slot, 0 );
 	}
 
-	return $html;
+	return $is_lead ? lunara_first_view_picture( $html ) : $html;
 }
 
 /**

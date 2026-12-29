@@ -8162,6 +8162,12 @@ div[class*="likes-widget"],
     opacity: 1;
 }
 
+/* 5.20.1: a picture that opens the page shows as soon as it arrives. It does not wait for the script. */
+.lunara-review-grid-poster[loading="eager"],
+.lunara-review-feature-image[loading="eager"] {
+    opacity: 1;
+}
+
 /* ─── Wave 3: Scroll-triggered reveals ─── */
 @media (prefers-reduced-motion: no-preference) {
     .lunara-reveal {

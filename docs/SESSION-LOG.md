@@ -25,6 +25,33 @@ there; `AGENTS.md` is the single canonical copy.)
 
 ---
 
+## 2026-12-29 — The lists of reviews load small posters (Theme 5.20.1)
+
+- **Shipped:** Theme 5.20.1 (#442), the second step of the speed work.
+  - An uploaded poster in a list of reviews had no smaller copies, and each card said that it is 46% of the screen wide. It is 104 pixels wide on a phone. Pages 2 to 5 of `/reviews/` loaded 3 to 5 MB of posters there. An upload now gets copies from 240 to 1,500 pixels, like a poster of TMDB, and each kind of card says its measured width (`lunara_image_sizes_for()`: `review-list`, `review-director`, `review-feature`). The posters below a review and the small ones of the Debrief get the right copy, too.
+  - `lunara_first_view_picture()` (`inc/setup.php`) gives a picture of the first view the address of the site itself. Jetpack gives uploads the address `i0.wp.com`, and a phone must connect to that second server first. The server of the site makes the same copies from the same `w`, `fit` and `resize`. It is for the logo, the lead of Home, the poster that opens a list of reviews, and the first pictures of `/film/`, `/talent/` and the older pages of `/journal/`.
+  - The lead of Home says the width that its shape needs. The first poster of a list shows as soon as it arrives; before, it waited for a script.
+- **Live:** Dalton approved it at 01:29 UTC on a decision card. Live since 01:31 UTC (run 346170, main `0e77429`). One edge purge at 01:36 UTC. Back: Theme 5.20.0 = `0653d34`.
+- **Tested:** CI was green on the head of #442, and main is the same tree. Exact copies of the live pages, Lighthouse, slow phone:
+
+  | Page | Score | Main picture | Weight |
+  | --- | --- | --- | --- |
+  | `/reviews/page/2/` | 90, now 99 | 3.6 s, now 2.0 s | 4,134 KB, now 420 KB |
+  | `/reviews/page/3/` | 75, now 99 | 9.0 s, now 1.9 s | 3,197 KB, now 514 KB |
+  | `/reviews/page/5/` | 78, now 99 | 5.9 s, now 1.9 s | 4,939 KB, now 508 KB |
+  | `/reviews/` | 93, now 93 | no change (the wall of posters) | 1,533 KB, now 742 KB |
+  | `/film/` | 98, now 99 | 2.3 s, now 1.9 s | no change |
+  | `/talent/` | 97, now 99 | 2.5 s, now 2.2 s | no change |
+  | `/journal/page/2/` | 93, now 95 | 2.6 s, now 1.9 s | no change |
+
+  After the release: the speed test of WordPress.com gives, on a phone, page 2 of the reviews 99 points (main picture after 1.9 s), page 3 98 points (2.1 s), `/film/` 100 (1.5 s), Home 96 (2.8 s; 94 and 3.1 s on 2026-12-27) and `/reviews/` 88 (3.9 s). 27 live pages are complete, all 49 stylesheets answer 200, and the PHP log has no fatal, warning or deprecated line.
+  Real visitors, last 28 days: 75 of 100 see the main part after 3.5 s. On 2026-12-27 it was 4.0 s, so the first days of the new state already show. Good is below 2.5 s.
+- **Holding:** Nothing of the speed work.
+- **Next:** The first page of `/reviews/` is the slowest page now. Its main part is the wall of posters, one picture of 249 KB. The server of the site can send the same picture smaller (`?w=720&quality=60` is 115 KB).
+- **Found, not fixed:** The store of finished pages held 9,606 rows 27 hours after the release of 5.20.0. Its limit is 6,000, but `collect_garbage()` applies it only 1 time each day. After a release the first visitor of a later list page (`/reviews/page/2/`, a director, a year) waits 1.2 s, because the job does not draw these pages. A poster of TMDB in a list has no copy of 185 pixels, so a phone with less than 2 dots for each pixel takes the one of 342.
+
+**How to measure a change of the Theme before it goes live:** `site-speed/copy-of-the-site/` in the shared project files holds a small server that copies the live site, and a guide.
+
 ## 2026-12-27 — The pictures that Safari dropped come back (Theme 5.19.1)
 
 - **Shipped:** Theme 5.19.1 (#434).

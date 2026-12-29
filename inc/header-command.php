@@ -294,7 +294,7 @@ if ( ! function_exists( 'lunara_header_brand_markup' ) ) {
 					$height = max( 40, (int) get_theme_mod( 'lunara_logo_size', 40 ) );
 					$srcset = sprintf( ' srcset="%s" sizes="%dpx"', esc_attr( $copies['srcset'] ), min( 260, (int) ceil( $height / $ratio ) ) );
 				}
-				return sprintf(
+				$logo = sprintf(
 					'<img class="lunara-header-logo lunara-header-logo-uploaded skip-lazy no-lazy" src="%1$s"%6$s width="%2$d" height="%3$d" alt="%4$s" loading="eager" decoding="async" fetchpriority="%5$s" data-no-lazy="1" data-skip-lazy="1">',
 					esc_url( '' !== $srcset ? $copies['src'] : $source ),
 					$src_w > 0 ? $src_w : 240,
@@ -303,6 +303,7 @@ if ( ! function_exists( 'lunara_header_brand_markup' ) ) {
 					esc_attr( $fetchpriority ),
 					$srcset // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped above.
 				);
+				return lunara_first_view_picture( $logo );
 			}
 
 			// Honor an intentional square/icon custom_logo upload (0.72..1.35 aspect) with
@@ -332,7 +333,7 @@ if ( ! function_exists( 'lunara_header_brand_markup' ) ) {
 					esc_attr( $fetchpriority )
 				);
 
-				return '<span class="lunara-brand-ring-crop is-icon-mark" aria-hidden="true">' . $img . '</span>' . $wordmark;
+				return '<span class="lunara-brand-ring-crop is-icon-mark" aria-hidden="true">' . lunara_first_view_picture( $img ) . '</span>' . $wordmark;
 			}
 		}
 

@@ -41,6 +41,7 @@ function the_permalink() { echo esc_url( get_permalink( get_the_ID() ) ); }
 function get_the_ID() { return $GLOBALS['post']->ID; }
 function setup_postdata( $post ) {}
 function wp_reset_postdata() {}
+function wp_parse_url( $url, $component = -1 ) { return parse_url( $url, $component ); }
 function get_the_title( $id = 0 ) { return $GLOBALS['jp_posts'][ $id ?: get_the_ID() ]->post_title; }
 function the_title() { echo esc_html( get_the_title() ); }
 function has_excerpt() { return true; }
@@ -68,7 +69,7 @@ function lunara_get_dispatch_type_label( $id ) { return 7 === $id ? 'Trailer' : 
 function lunara_post_has_trailer( $id ) { return 7 === $id; }
 function lunara_journal_archive_studio_get_public_config() { return $GLOBALS['jp_config']; }
 function is_paged() { return ! empty( $GLOBALS['jp_paged'] ); }
-function lunara_journal_archive_card_image_markup( $id, $attrs ) { return ! empty( $GLOBALS['jp_failed_media'] ) ? '' : '<img src="/tests/fixtures/home-carousel-landscape.svg" width="1280" height="800" alt="' . esc_attr( $attrs['alt'] ) . '">'; }
+function lunara_journal_archive_card_image_markup( $id, $attrs ) { return ! empty( $GLOBALS['jp_failed_media'] ) ? '' : '<img src="' . ( $GLOBALS['jp_src'] ?? '/tests/fixtures/home-carousel-landscape.svg' ) . '" width="1280" height="800" loading="' . $attrs['loading'] . '" alt="' . esc_attr( $attrs['alt'] ) . '">'; }
 require dirname( __DIR__ ) . '/inc/journal-archive-media.php';
 function lunara_stories_picture( $id ) { return $GLOBALS['jp_found'][ $id ] ?? array(); }
 require dirname( __DIR__ ) . '/inc/archive-urls.php';
@@ -93,7 +94,7 @@ require dirname( __DIR__ ) . '/inc/site-studio-footer-navigation.php';
 foreach ( array( 'lunara_render_custom_footer', 'lunara_render_footer_link_list' ) as $fn ) { jp_extract( 'inc/frontend.php', $fn ); }
 foreach ( array( 'lunara_journal_field_has_value', 'lunara_get_journal_field_value', 'lunara_journal_should_show_public_credit' ) as $fn ) { jp_extract( 'inc/journal-family.php', $fn ); }
 jp_extract( 'functions.php', 'lunara_render_journal_card_provenance' );
-foreach ( array( 'lunara_image_cdn_width_srcset', 'lunara_image_cdn_width_url', 'lunara_image_source_size_from_url', 'lunara_image_cdn_source', 'lunara_image_upload_size' ) as $fn ) { jp_extract( 'inc/setup.php', $fn ); }
+foreach ( array( 'lunara_image_cdn_width_srcset', 'lunara_image_cdn_width_url', 'lunara_image_source_size_from_url', 'lunara_image_cdn_source', 'lunara_image_upload_size', 'lunara_first_view_picture' ) as $fn ) { jp_extract( 'inc/setup.php', $fn ); }
 jp_extract( 'inc/trailers.php', 'lunara_render_trailer_card_badge' );
 $GLOBALS['jp_config'] = lunara_journal_archive_studio_defaults();
 $titles = array( 'Gremlins 3 Slides to 2028, and It Needs to Pick a Lane', 'Of Course Robert Eggers Isn’t Modernizing Shakespeare', 'Stanley Tucci Is Stealing the Mona Lisa, and That’s All I Needed', 'Clayface Looks Like It’s Going to Be Gnarly', 'Casablanca and Chinatown Now Share a Landlord', 'Letterboxd Is Getting Treated Like a Taste Machine', 'Sacrifice Points the Knife at Famous People', 'Angel Finally Gets a Face That Can Fly' );
