@@ -246,3 +246,76 @@ body.single-journal .lunara-journal-carousel-btn:disabled {
 		scroll-behavior: auto;
 	}
 }
+
+/* ---- 5.20.7: a scene of a film in the text (inc/review-scenes.php), the same as in a review ----
+   lunara-review-single.css has these rules for a review. An article does not load that file. */
+body.single-journal .lunara-review-scene {
+	--scene: min(1180px, 100vw - 48px, 92svh * var(--r));
+	width: var(--scene);
+	max-width: none;
+	position: relative;
+	z-index: 20; /* Over the line of the names beside the text (lunara-live-names.css). */
+	margin: clamp(40px, 5vw, 72px) 0 clamp(40px, 5vw, 72px) calc((100% - var(--scene)) / 2);
+}
+
+body.single-journal .lunara-review-scene-frame {
+	overflow: clip;
+	aspect-ratio: var(--r);
+}
+
+body.single-journal .lunara-review-scene-frame .lunara-review-visual-image {
+	display: block;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	transform: scale(1.03); /* Some stills carry a thin dark line at their edge. */
+}
+
+body.single-journal .lunara-review-scene figcaption {
+	max-width: 760px;
+	margin: clamp(18px, 1.8vw, 26px) auto 0;
+	color: var(--article-ink);
+	font-family: var(--lunara-font-signature);
+	font-size: clamp(1.5rem, 1.1rem + 1.7vw, 2.4rem);
+	line-height: 1.16;
+	text-align: center;
+	text-wrap: balance;
+}
+
+body.single-journal .lunara-review-scene figcaption::first-letter {
+	text-transform: uppercase; /* A line can start in the middle of a sentence. */
+}
+
+@media (max-width: 760px) {
+	body.single-journal .lunara-review-scene {
+		--scene: min(100vw, 92svh * var(--r));
+	}
+
+	body.single-journal .lunara-review-scene figcaption {
+		padding-inline: 24px;
+	}
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	@supports (animation-timeline: view()) {
+		body.single-journal .lunara-review-scene-frame,
+		body.single-journal .lunara-review-scene-frame .lunara-review-visual-image,
+		body.single-journal .lunara-review-scene figcaption {
+			animation: lunara-scene-comes linear both;
+			animation-timeline: view();
+			animation-range: entry 0% cover 34%;
+		}
+
+		body.single-journal .lunara-review-scene-frame .lunara-review-visual-image {
+			animation-name: lunara-review-dolly; /* In style.css. */
+			animation-range: cover 0% cover 100%;
+		}
+	}
+}
+
+@keyframes lunara-scene-comes {
+	from {
+		opacity: .12;
+		scale: .94;
+	}
+}

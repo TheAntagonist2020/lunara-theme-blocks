@@ -411,7 +411,7 @@ function lunara_entity_poster_img( $post_id, $size, $attrs, $slot, $widths, $fal
  * 5.17.1: the wide picture at the top of a film page or a talent page. The Backdrop Image that an
  * editor uploaded comes first, then the scene that was chosen by eye for the film, then what an older
  * import left, then the still that the Oscars Ledger knows. An import leaves the author of its
- * uploads empty. A person stands beside a film that won for them, and the page names it.
+ * uploads empty. A person stands beside a film of theirs, and the page names it.
  *
  * 5.20.4: for some films TMDB has nothing but the art of the poster, and somebody has said so in the
  * Oscars Ledger. Their page has no still: the poster stands there whole, in its own light.

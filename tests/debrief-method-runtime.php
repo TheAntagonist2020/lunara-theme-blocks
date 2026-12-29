@@ -50,6 +50,7 @@ function set_transient( $key, $value, $ttl = 0 ) { ++$GLOBALS['dm']['transient_s
 function delete_transient( $key ) { $GLOBALS['dm']['deleted'][] = $key; unset( $GLOBALS['dm']['transients'][ $key ] ); return true; }
 function get_post( $id ) { return $GLOBALS['dm']['posts'][ (int) $id ] ?? null; }
 function get_post_type( $id ) { $post = get_post( $id ); return $post ? $post->post_type : false; }
+function get_post_status( $id ) { $post = get_post( $id ); return $post ? $post->post_status : false; }
 function get_post_meta( $id, $key, $single = false ) { return $GLOBALS['dm']['meta'][ (int) $id ][ $key ] ?? ''; }
 function update_meta_cache( $type, $ids ) { return true; }
 function get_the_title( $post = 0 ) { $post = is_object( $post ) ? $post : ( $post ? get_post( $post ) : ( $GLOBALS["post"] ?? null ) ); return $post ? $post->post_title : ''; }
@@ -66,6 +67,7 @@ function is_page_template( $template = '' ) { return false; }
 function lunara_imdb_title_map() { return array( 'barbarian|2022' => 'tt15791034' ); }
 function lunara_get_internal_title_reference_url( $tt, $post_id = 0 ) { return ''; }
 function lunara_get_oscar_ledger_counts( $tt ) { return array( 'noms' => 0, 'wins' => 0 ); }
+function lunara_film_is_another( $tt, $title, $year ) { return false; }
 
 // ---- Real code under test ---------------------------------------------------
 function dm_extract( $file, $name ) {
@@ -86,6 +88,7 @@ function dm_extract( $file, $name ) {
 $debrief_source = dirname( __DIR__ ) . '/inc/debrief.php';
 foreach ( array( 'lunara_normalize_title_key', 'lunara_parse_pair_it_with_value', 'lunara_poster_html_with_sizes' ) as $name ) { eval( dm_extract( $debrief_source, $name ) ); }
 eval( dm_extract( $debrief_source, 'lunara_get_career_context_meta' ) );
+foreach ( array( 'lunara_connect_films_note', 'lunara_connect_films_pairings', 'lunara_connect_films_number', 'lunara_connect_films_linked' ) as $name ) { eval( dm_extract( dirname( __DIR__ ) . '/inc/connect-films.php', $name ) ); }
 require dirname( __DIR__ ) . '/inc/review-display-meta.php';
 dm_reset();
 require dirname( __DIR__ ) . '/inc/debrief-method.php';
@@ -149,6 +152,15 @@ dm_review( 200, 'The Green Knight', array(
 ) );
 $rewritten = lunara_debrief_method_build_index();
 dm_assert( array( 'tt6265828' ) === wp_list_pluck( $rewritten['films'], 'tt' ), 'The newest note of a rewritten review gives the film.' );
+
+// Two films with one title: the note names the older one, and the link leads to the newer one.
+dm_reset();
+dm_movie( 503, 'Suspiria', 'tt1034415', '2018' );
+dm_review( 201, 'Climax', array( 'theme_echo_movie' => 503, '_lunara_theme_echo' => 'Suspiria (1977) tt0076786. A school with a secret below the floor.' ) );
+dm_review( 200, 'Black Swan', array( 'theme_echo_movie' => 503, '_lunara_theme_echo' => 'Suspiria (2018) tt1034415. The other one.' ) );
+$twins = array_column( lunara_debrief_method_build_index()['films'], null, 'tt' );
+dm_assert( array( 1, '1977', array( 201 ) ) === array( $twins['tt0076786']['count'], $twins['tt0076786']['year'], $twins['tt0076786']['reviews'] ), 'A link to another film with the same title does not count: the note gives the film.' );
+dm_assert( array( array( 200 ), 'https://example.test/movie/503/' ) === array( $twins['tt1034415']['reviews'], $twins['tt1034415']['href'] ), 'A link to the film of the note gives its page.' );
 
 dm_reset();
 for ( $i = 1; $i <= 30; $i++ ) { dm_review( $i, 'Review ' . $i, array( '_lunara_theme_echo' => 'Film ' . $i . ' (2001) — Note.' ) ); }

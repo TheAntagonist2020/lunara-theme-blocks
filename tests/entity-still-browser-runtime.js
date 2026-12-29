@@ -53,8 +53,11 @@ const contrast = async (page, reader) => {
                 const lines = [...words.getClientRects()].filter(b => b.width);
                 const image = document.querySelector('.lunara-entity-still img');
                 const hero = getComputedStyle(document.querySelector('.lunara-entity-hero'));
-                let asked = 0;
+                let asked = 0, over = 0;
                 if (image) {
+                    image.getAnimations().forEach(zoom => { zoom.pause(); zoom.currentTime = 0; });
+                    const a = image.getBoundingClientRect(), b = image.parentNode.getBoundingClientRect();
+                    over = Math.min((b.left - a.left) / b.width, (a.right - b.right) / b.width, (b.top - a.top) / b.height, (a.bottom - b.bottom) / b.height);
                     const [, , length] = image.sizes.split(/,\s*(?![^(]*\))/).map(s => s.match(/^(\(.+\)) (.+)$/) || [s, '', s]).find(([, when]) => !when || matchMedia(when).matches);
                     const ruler = document.body.appendChild(document.createElement('span'));
                     ruler.style.cssText = `position:absolute;visibility:hidden;width:${length}`;
@@ -64,7 +67,7 @@ const contrast = async (page, reader) => {
                 return {
                     scroll: document.documentElement.scrollWidth, still: r('.lunara-entity-still'), light: r('.lunara-entity-light'), top: r('.lunara-entity-hero'), poster: r('.lunara-entity-hero-poster'), section: r('.lunara-entity-awards'), title: r('.lunara-entity-title'),
                     wordsLeft: Math.min(...lines.map(b => b.left)), wordsRight: Math.max(...lines.map(b => b.right)), wordsTop: Math.min(...lines.map(b => b.top)),
-                    needs: image ? Math.max(image.offsetWidth, image.offsetHeight * 16 / 9) : 0, asked, box: [hero.borderTopWidth, hero.backgroundImage, hero.backgroundColor].join(' '),
+                    needs: image ? Math.max(image.offsetWidth, image.offsetHeight * 16 / 9) : 0, asked, over, box: [hero.borderTopWidth, hero.backgroundImage, hero.backgroundColor].join(' '),
                 };
             });
             if (process.env.SHOW) console.log(label, JSON.stringify({ still: d.still && [d.still.left, d.still.width, d.still.height].map(Math.round), words: [d.wordsLeft, d.wordsRight, d.wordsTop].map(Math.round), asked: Math.round(d.asked), needs: Math.round(d.needs) }));
@@ -84,6 +87,7 @@ const contrast = async (page, reader) => {
                 }
             } else {
                 assert(Math.abs(d.still.right - width) <= 1 && d.still.top <= 1, `${label}: the still reaches the right edge and the top`, d.still);
+                assert(d.over >= .005, `${label}: a thin line at the edge of a still stays outside of the frame`, d.over);
                 assert(d.asked >= d.needs * .99 && d.asked <= d.needs * 1.36, `${label}: "sizes" names the width that the still needs`, d);
                 if (above) {
                     assert(d.still.left === 0 && d.still.height >= Math.min(200, height * .6) && d.still.height <= height * .75, `${label}: the still has the full width above the words`, d.still);
@@ -93,6 +97,8 @@ const contrast = async (page, reader) => {
                 } else {
                     assert(d.wordsRight <= d.still.left + d.still.width / 2, `${label}: the words leave the middle of the still free`, d);
                     assert(d.still.width >= width * .54 && d.still.height >= 300, `${label}: the still is large`, d.still);
+                    assert(height < 900 || d.still.height >= d.still.width * 9 / 16 * .8, `${label}: a still shows most of its height, so a head at its upper edge stays`, d.still);
+                    assert(height < 600 || d.top.height <= height * .75, `${label}: the first screen also shows what follows`, d.top);
                 }
                 for (const { name: part, ratio } of await contrast(page, reader)) assert(ratio >= (/title/.test(part) ? 3 : 4.5), `${label}: ${part} is legible on a white still`, ratio);
             }
