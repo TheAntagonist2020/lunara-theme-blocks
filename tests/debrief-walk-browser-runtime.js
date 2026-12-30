@@ -154,6 +154,7 @@ const parts = {
                 await name(page, part);
                 await run(page, 200);
                 await page.evaluate(() => Promise.all(document.querySelector('.lunara-debrief-walk').getAnimations({ subtree: true }).map(one => one.finished)));
+                await page.evaluate(() => scrollTo({ left: 0, top: scrollY, behavior: 'instant' })); // The click of the test itself moves WebKit 10px to the side, the width of its scroll bar.
                 same([(await on(page)).names.length, await page.evaluate(look)], [3, []], `Part ${part} at ${width} by ${height}${long ? ' with long words' : ''}`);
             }
             await done(`The words at ${width}px`);
