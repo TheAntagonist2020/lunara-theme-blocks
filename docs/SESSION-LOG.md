@@ -25,6 +25,16 @@ there; `AGENTS.md` is the single canonical copy.)
 
 ---
 
+## 2026-12-30 — The old dates of 46 reviews (Theme 5.20.12)
+
+- **Why:** the corrections of the entry below gave 46 review cards the line "Updated December 30, 2026". Dalton does not want it, and chose "Put the old dates back" on a decision card at 08:26 UTC.
+- **In this pull request:** the field `_lunara_modified_gmt` ("2026-09-23 20:46:47", UTC) sets the date of the last change of a review (`lunara_set_review_modified_date()`). WordPress has no other way: REST and the editor cannot write this date. The field goes away at once, and the next save sets a new date as always.
+- **For the next small correction of a text:** read `modified_gmt` before it (`wp/v2/review`), and write it back with this field afterwards. A real update keeps its new date.
+- **Live:** Theme 5.20.11 (#454) since 08:24 UTC, run 348321, with Dalton's yes of 08:18 UTC. 5.20.12 goes live next, then the 46 dates.
+- **Tested:** `tests/review-modified-date-runtime.php` (new, 11).
+- **Back:** `review-conversion/dates-2026-12-30.json` in the project folder has both dates of each review.
+- **Found, not fixed:** 21 other reviews say December 24, 25 or 27, most likely from the corrections of those days. The field can repair them too, when Dalton wants it.
+
 ## 2026-12-30 — Leftovers of the conversion in the texts of the reviews (content, and Theme 5.20.11)
 
 - **Shipped (content, no release needed):** a program read all 273 reviews, the stored texts and the finished pages. Dalton approved the corrections on a decision card at 07:58 UTC ("Correct all, and add the accents").
