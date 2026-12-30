@@ -25,6 +25,24 @@ there; `AGENTS.md` is the single canonical copy.)
 
 ---
 
+## 2026-12-30 — Leftovers of the conversion in the texts of the reviews (content, and Theme 5.20.11)
+
+- **Shipped (content, no release needed):** a program read all 273 reviews, the stored texts and the finished pages. Dalton approved the corrections on a decision card at 07:58 UTC ("Correct all, and add the accents").
+  - 106 short descriptions (`_lunara_pull_quote`) were cut in the middle of a sentence, 90 of them from an older version of the review. Each one is the review's own complete excerpt now. The full spoiler of Eddington is the exception: its excerpt names the ending, so it keeps its warning, complete. The Reviews list, the pages of directors, Google and shared links show it.
+  - The excerpts of 4 reviews were empty, so WordPress showed the first words and "[…]". They have a complete one now.
+  - Round brackets in place of square ones in 59 rows of Where to Watch, 4 runtimes with "min", and small slips in 6 reviews.
+  - The accents of 49 names in 49 reviews, also in the Debrief notes with their twins and in the names of 3 directors (`lunara_director`; the addresses stay). The title of Caché has its accent, its address stays.
+- **In this pull request (Theme 5.20.11):**
+  - A card of the Reviews list shows the whole excerpt. It stopped after 26 words, on 13 cards.
+  - The description of a review ends with a whole sentence, else with a whole word (`lunara_whole_words()`). It stopped after 190 characters, also inside a word, on 29 reviews.
+  - A scene in the text of a review finds its line with and without the accent of a name. Since the correction above, the first scene of The Banshees of Inisherin stands without its line until this release is live.
+- **Live:** the content, since 08:12 UTC. The Theme release waits for Dalton's yes.
+- **Tested:** `tests/review-descriptions-runtime.php` (new, 7) and `tests/review-scenes-runtime.php` (1142). After the write a program compared every field of all 273 reviews with the list: only the planned words changed.
+- **Back:** `review-conversion/written-2026-12-30.json` in the project folder has every old and new value.
+- **Found, not fixed:**
+  - `_lunara_review_*_caption` of Conclave hold `field_lunara_review_*_caption`. That is the reference of the editor fields, not a text, and `lunara_get_review_display_meta()` never shows it. Leave it.
+  - A change of the text sets the date of a review, so its card says "Updated December 30, 2026".
+
 ## 2026-12-29 — The 66 Oscar races as film scenes (Oscars Ledger 2.24.0)
 
 - **Shipped:** Oscars Ledger 2.24.0 (`lunara-plugin-oscars-ledger` #96). The Theme needed no release.
