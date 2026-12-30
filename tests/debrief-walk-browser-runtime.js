@@ -237,6 +237,21 @@ const parts = {
         await run(phone.page, 1700);
         same((await on(phone.page)).film, 'Bright Room 2015', 'A finger that scrolls the page turns nothing');
         await phone.done('The finger');
+        for (const [width, height] of [[390, 844], [844, 390], [1440, 900]]) {
+            const { page, done } = await open({ width, height, calm: true });
+            await live(page);
+            await run(page, 3100);
+            // The click comes from the page, because the click of the test brings its button to the middle of the screen first.
+            const take = async (part, move) => {
+                await page.evaluate(([part, move]) => { scrollBy({ top: move, behavior: 'instant' }); window.before = scrollY; document.querySelector(`.lunara-debrief-walk-panel[data-part="${part}"] .lunara-debrief-walk-name`).click(); }, [part, move]);
+                await run(page, 1800);
+                return page.evaluate(() => { const at = document.querySelector('.is-on .lunara-debrief-walk-say').getBoundingClientRect(); return [at.top >= 0 && at.bottom <= innerHeight, scrollY === window.before]; });
+            };
+            if (height > 500) same(await take(1, 0), [true, true], `At ${width}px the page stands still while the words are on the screen`);
+            same(await take(2, height * .8), [true, false], `At ${width}px the page goes back to the words above the screen`);
+            same(await take(3, -height * .5), [true, false], `At ${width}px the page goes on to the words below the screen`);
+            await done(`The words on the screen at ${width}px`);
+        }
     }
 };
 

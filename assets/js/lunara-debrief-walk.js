@@ -16,6 +16,7 @@
     const REST = [0.13, 0.105];             // The room of a film that waits.
     const NARROW = 0.15;                    // The same on a tablet, where a long word needs more of the screen.
     const TURN = 1500, FOLLOW = 1250;       // How long a dissolve takes, in milliseconds.
+    const HEAD = 72;                        // The header of the site covers the top of the screen.
     const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
     const light = navigator.connection && navigator.connection.saveData; // The reader wants few pictures.
 
@@ -234,7 +235,7 @@
                 say.append(make('p', 'take', film.h), ways);
             }
             say.tabIndex = -1;
-            context.on(name, 'click', function () { stop(); turn(k); lead(); });
+            context.on(name, 'click', function () { pick(k); lead(); });
             element.append(say, name);
             words.append(element);
             return { element: element, say: say, name: name };
@@ -274,6 +275,16 @@
                 if (next) ready(next.center);
             }
             plan();
+        }
+
+        /** The reader takes a film. When its words come above or below the screen, the page goes to the scene. */
+        function pick(which) {
+            stop();
+            if (busy) return;
+            turn(which);
+            const next = places(which)[which + 1], box = stage.getBoundingClientRect();
+            const low = box.top + (wide || next === undefined ? box.height : Math.min(size, next * size));
+            if (low - panels[which].high < HEAD || low > window.innerHeight + 8) window.scrollBy({ top: box.bottom + 12 - window.innerHeight, behavior: calm.matches ? 'instant' : 'smooth' });
         }
 
         /** Put a review on the stage. `keep` is the film that stays from the review before it, and `part` its new part. */
@@ -408,9 +419,8 @@
         });
         context.on(stage, 'click', function (event) {
             if (busy || event.target.closest('a, button')) return;
-            stop();
             const film = mode === 'whole' ? 0 : under(event);
-            if (film !== mode) turn(film);
+            if (film !== mode) pick(film); else stop();
         });
         // A finger that goes to the side turns to the next film.
         let finger = null;
@@ -419,8 +429,7 @@
             const x = finger ? event.changedTouches[0].clientX - finger.clientX : 0, y = finger ? event.changedTouches[0].clientY - finger.clientY : 0;
             finger = null;
             if (Math.abs(x) < 44 || Math.abs(x) < 1.6 * Math.abs(y) || busy) return;
-            stop();
-            turn(clamp((mode === 'whole' ? 0 : mode) + (x < 0 ? 1 : -1), 0, set.length - 1));
+            pick(clamp((mode === 'whole' ? 0 : mode) + (x < 0 ? 1 : -1), 0, set.length - 1));
         }, { passive: true });
 
         context.observe(new ResizeObserver(function () { context.frame(measure); })).observe(frame);
