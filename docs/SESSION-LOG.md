@@ -29,15 +29,15 @@ there; `AGENTS.md` is the single canonical copy.)
 
 - **Why:** Dalton wants "Name the film" off the homepage (a good idea, but the readers for it are not there yet), the reviews near the top ("accreditation purposes") and the Debrief there "in a really dynamic cool way". Dalton saw a private preview and answered at 07:43 UTC: "Much better. Yes."
 - **In this pull request:**
-  - The order of the homepage: the lead story, the wall of reviews, the Debrief scene, the Journal, Stills that Rhyme, the Oscar Ledger and the Oscar lanes. The Oscar ballot ends the page in the season. "Name the film" keeps its code and its block for any other page.
+  - The order of the homepage: the lead story, the wall of reviews, the Debrief scene, the Journal, then the other sections that are on. The Oscar ballot ends the page in the season. "Name the film" keeps its code and its block for any other page.
   - The Debrief scene (`inc/debrief-walk.php`, block `lunara/debrief-walk`): a review and its 3 companions stand in one scene without borders. The film that a reader touches takes the room and shows the note of the review. "Open its Debrief" makes a companion the new center. It also goes on by itself, with a Pause button. Each day starts with another film.
   - The list of all Debriefs is a file in `uploads/lunara-walk/`, built by the event `lunara_debrief_walk_build` and again after a review changes. Until the first build the section stays off the page.
   - 6 Debrief notes started with leftover text (title, year, IMDb number): Babylon, Dogville, Marriage Story, Hail, Caesar!, True Grit and Frankenstein. The code that cleans a note reads round and straight marks now. The stored fields did not change.
   - The point that a crop keeps, chosen by eye for 235 more films (`inc/oscar-calls-focus.php`, 2,746 now).
-- **Live:** nothing yet. The release waits for Dalton's yes on a decision card.
-- **With the release (content):** another picture for Midsommar. The live one shows the flower dress from near the end. The field `_lunara_review_hero_banner` of review 100069 gets `https://image.tmdb.org/t/p/original/lXROVuH79JEyfpc5mNPZmiXbto2.jpg`. The way back: empty the field.
-- **Tested:** `tests/debrief-walk-runtime.php` and `tests/debrief-walk-browser-runtime.js` (new), the words on the 26 brightest film frames on a phone and a computer, and all 270 reviews on a copy of the live homepage.
-- **Back:** a revert of this pull request, then a deployment. That brings 5.20.12 back.
+- **Live:** Theme 5.20.13 (#453, main 96e3aad) since 2026-12-30, 09:34 UTC, run 348433, with Dalton's yes of 09:32 UTC ("Publish it all"). The list has 268 reviews and 782 films. The reviews of The End of Oak Street and Godzilla Minus One tell the ending of their film, so they do not speak in the scene. Both stand on the wall.
+- **With the release (content):** another picture for Midsommar. The old one showed the flower dress from near the end. The field `_lunara_review_hero_banner` of review 100069 has `https://image.tmdb.org/t/p/original/lXROVuH79JEyfpc5mNPZmiXbto2.jpg`. The way back: empty the field.
+- **Tested:** `tests/debrief-walk-runtime.php` and `tests/debrief-walk-browser-runtime.js` (new), the words on the 26 brightest film frames on a phone and a computer, and all reviews on a copy of the live homepage. Three tours in the Safari of a simulated iPhone: the first two found that the camera of a phone on its side hid words of the lead story, and that a tap could open words above the screen. Both are repaired in this release.
+- **Back:** a revert of #453, then a deployment. That brings 5.20.12 back.
 
 ## 2026-12-30 — The old dates of 46 reviews (Theme 5.20.12)
 
