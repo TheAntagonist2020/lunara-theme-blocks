@@ -25,6 +25,14 @@ there; `AGENTS.md` is the single canonical copy.)
 
 ---
 
+## 2026-12-30 — White titles and excerpts on the review cards (Theme 5.20.14)
+
+- **Why:** Dalton, 11:31 UTC: the title and the excerpt "needs to be in white", only "Lunara Film Review" can be gold.
+- **Shipped:** the title and the excerpt of each review card are white (#FAFBFC), on the Reviews list, the homepage and the related reviews. The small label stays gold. The Journal cards keep the color that the Customizer gives their titles.
+- **Also:** on a phone an excerpt of 4 or more lines had its dots at the end of line 3, and line 4 stood below them. Now the card shows up to 7 lines there too, as on a wide screen.
+- **Why it was gold:** `style.css` and `lunara-shell.css` both set gold with `!important`, so a color in the Customizer or in Additional CSS lost against them.
+- **Tested:** `tests/review-card-colors-runtime.js` (new).
+
 ## 2026-12-30 — The reviews and the Debrief at the top of the homepage (Theme 5.20.13)
 
 - **Why:** Dalton wants "Name the film" off the homepage (a good idea, but the readers for it are not there yet), the reviews near the top ("accreditation purposes") and the Debrief there "in a really dynamic cool way". Dalton saw a private preview and answered at 07:43 UTC: "Much better. Yes."
