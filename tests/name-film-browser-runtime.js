@@ -30,7 +30,7 @@ const words = one => one[LINE].match(/(?:\|[^|]*\||[^\s|])+/g).length; // The na
 const styles = ['style.css', 'assets/css/lunara-shell.css', 'assets/css/lunara-granular-tokens.css', 'assets/css/lunara-public-guardrails.css', 'assets/css/lunara-editorial-cinema.css', 'assets/css/lunara-name-film.css'].map(read).join('\n');
 const scripts = ['lunara-page-lifecycle', 'lunara-name-film', 'lunara-editorial-dynamics'].map(name => `<script>${read(`assets/js/${name}.js`)}</script>`).join('');
 const slot = (name, height) => `<section class="lunara-home-section lunara-home-slot-${name}"><p style="height:${height}px">Words</p></section>`;
-const home = html => `<div id="primary" class="site-main lunara-front-page">${slot('featured', 400)}${html}${slot('latest-reviews', 1200)}${slot('dispatch', 1200)}</div>`;
+const home = html => `<div id="primary" class="site-main lunara-front-page">${slot('featured', 2400)}${html}${slot('latest-reviews', 1200)}${slot('dispatch', 1200)}</div>`;
 const pages = {
     '/': url => home(made.sent[url.searchParams.get('name-the-film')] || made.today),
     '/cached/': () => home(made.old), // A page that was printed yesterday, whatever the address says.
@@ -269,7 +269,7 @@ const parts = {
         same(await visit({ kept: { ...before, day: day - 2 } }, right), [today, 'Film of the day', 1], 'A day without a film begins a new row');
         same(await visit({ kept: { ...before, right: false, days: 0 } }, right), [today, 'Film of the day', 1], 'And so does a wrong answer');
         same(await visit({ now: '2027-03-11T18:00:00Z', kept: { ...before, day } }, right), [tomorrow, '5 days in a row', 5], 'A page that a cache printed yesterday brings the film of today');
-        same(await visit({ now: '2027-03-11T18:00:00Z', kept: { ...before, day }, without: /\.json$/ }, async page => { const one = await asks(page); await choose(page, one); return [one, (await kept(page)).days, await shown(page, 'next')]; }), [today, 4, [false]], 'Without the list, its film is one of any day, and there is no other film');
+        same(await visit({ now: '2027-03-11T18:00:00Z', kept: { ...before, day }, without: /\.json$/ }, async page => { const one = await asks(page); await choose(page, one); await part(page, 'next').waitFor({ state: 'hidden' }); return [one, (await kept(page)).days, await shown(page, 'next')]; }), [today, 4, [false]], 'Without the list, its film is one of any day, and there is no other film');
         same(await visit({ now: '2027-03-11T05:00:00Z', zone: 'Asia/Tokyo' }, asks), tomorrow, 'In the east it is already tomorrow');
         same(await visit({ now: '2027-03-11T05:00:00Z', zone: 'America/Los_Angeles' }, asks), today, 'In the west it is still today');
         same(await visit({ address: '/cached/' }, asks), today, 'The list knows the film of each day');

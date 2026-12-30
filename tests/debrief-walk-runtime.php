@@ -119,6 +119,7 @@ function walk_head( $page, string $content = '', bool $canvas = false ): array {
 }
 
 if ( $fixture ) {
+	$GLOBALS['stage']['now'] = strtotime( '2026-12-30 18:00 UTC' ); // Another day opens with another film.
 	walk_run();
 	$GLOBALS['stage']['page'] = 'front';
 	echo json_encode( array( 'home' => lunara_render_home_debrief_walk(), 'list' => lunara_debrief_walk_state()['list'] ) );

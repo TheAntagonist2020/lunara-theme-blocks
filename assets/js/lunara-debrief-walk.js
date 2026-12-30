@@ -14,6 +14,7 @@
     const broad = window.matchMedia('(min-width: 760px)'); // From here on the films stand side by side, below it one above the other.
     const FIRST = [0.43, 0.5];              // The room of the first film when it has opened: side by side, and one above the other.
     const REST = [0.13, 0.105];             // The room of a film that waits.
+    const NARROW = 0.15;                    // The same on a tablet, where a long word needs more of the screen.
     const TURN = 1500, FOLLOW = 1250;       // How long a dissolve takes, in milliseconds.
     const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
     const light = navigator.connection && navigator.connection.saveData; // The reader wants few pictures.
@@ -44,7 +45,7 @@
         });
 
         let set = [], layers = [], panels = [], mode = 'whole';   // The four films, their pictures, their words, and which one has the room.
-        let size = 1, across = 1, wide = true, edge = 0, base = 1; // The way along the films, the other way, the soft edge, and the width of a picture before it is scaled.
+        let size = 1, across = 1, wide = true, edge = 0, base = 1, waits = 0; // The way along the films, the other way, the soft edge, the width of a picture before it is scaled, and the room of a film that waits.
         let running = null, moving = null;                        // The dissolve that goes on.
         let auto = !calm.matches && !light, held = false, seen = false, timer = null, busy = false, path = [];
 
@@ -53,7 +54,7 @@
         function full() { return -edge / size / 2; }
         function out() { return 1 + edge / size / 2; }
         function places(which) {
-            const last = set.length - 1, first = FIRST[wide ? 0 : 1], waits = REST[wide ? 0 : 1];
+            const last = set.length - 1, first = FIRST[wide ? 0 : 1];
             let at = 0;
             return set.map(function (key, k) {
                 if (!k) return full();
@@ -93,7 +94,7 @@
 
         /** Long words get smaller, so that the picture above them stays free. */
         function fit() {
-            const room = wide ? across * 0.7 : size * (1 - REST[1] * (set.length - 1)) * 0.76;
+            const room = wide ? across * 0.7 : size * (1 - waits * (set.length - 1)) * 0.76;
             panels.forEach(function (one, k) {
                 one.element.classList.remove('is-tight', 'is-tighter');
                 if (k && one.say.offsetHeight > room) one.element.classList.add('is-tight');
@@ -121,12 +122,13 @@
             wide = broad.matches;
             size = wide ? frame.clientWidth : frame.clientHeight;
             across = wide ? frame.clientHeight : frame.clientWidth;
+            waits = wide ? size < 1000 ? NARROW : REST[0] : REST[1];
             edge = wide ? size * 0.15 : Math.min(90, size * 0.12);
             root.style.setProperty('--walk-edge', edge.toFixed(1) + 'px');
-            root.style.setProperty('--walk-rest', (size * REST[wide ? 0 : 1]).toFixed(1) + 'px');
+            root.style.setProperty('--walk-rest', (size * waits).toFixed(1) + 'px');
             root.style.setProperty('--walk-size', size + 'px');
             // As large as an open film needs it, and not larger: a phone keeps all of them in its memory.
-            base = Math.round(wide ? Math.max(size, across * 16 / 9) : Math.max(across * 1.16, size * (1 - REST[1] * 3) * 0.74 * 16 / 9));
+            base = Math.round(wide ? Math.max(size, across * 16 / 9) : Math.max(across * 1.16, size * (1 - waits * 3) * 0.74 * 16 / 9));
             root.style.setProperty('--walk-picture', base + 'px');
             fit();
             if (running === null && !busy && layers.length) {
@@ -257,7 +259,7 @@
             context.timeout(function () {
                 const on = document.activeElement, one = panels[mode === 'whole' ? 0 : mode];
                 if ((!on || on === document.body || words.contains(on)) && one && !one.say.inert) one.say.focus({ preventScroll: true });
-            }, 750);
+            }, 1000); // The words are there after 700.
         }
 
         /* ---------------------------------------------------------- The walk ---- */
@@ -387,21 +389,21 @@
             return film;
         }
         // The mouse opens the film below it. It has to rest there for a moment.
-        let wish = null, waits = null;
+        let wish = null, soon = null;
         context.on(stage, 'pointermove', function (event) {
             if (event.pointerType !== 'mouse' || busy || mode === 'whole') return;
             const film = under(event);
             if (film === wish) return;
             wish = film;
-            window.clearTimeout(waits);
-            waits = context.timeout(function () { if (wish !== null && wish !== mode && !busy) turn(wish); }, 140);
+            window.clearTimeout(soon);
+            soon = context.timeout(function () { if (wish !== null && wish !== mode && !busy) turn(wish); }, 140);
         });
         context.on(stage, 'pointerenter', function (event) { if (event.pointerType === 'mouse') { held = true; plan(); } });
         context.on(stage, 'pointerleave', function (event) {
             if (event.pointerType !== 'mouse') return;
             held = false;
             wish = null;
-            window.clearTimeout(waits);
+            window.clearTimeout(soon);
             plan();
         });
         context.on(stage, 'click', function (event) {

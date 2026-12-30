@@ -193,9 +193,11 @@ and links to the owning Review editor. This does not alter pairing content.
   The program masthead is Home's opener. The hero carousel is a stored
   alternative (`lunara_home_opener_style` = `cinematic`), not the default, and
   whichever opener renders, the lead story appears once: no second hero below.
-- Home runs in the program's order: the masthead, the Journal lane, the
-  Debrief showcase, the Oscar Ledger intermission, the Review Wall, then the
-  Oscar lanes (3.2.167: the Journal leads below the masthead). The saved Section
+- Home runs in the program's order (5.20.11): the masthead with the lead story,
+  the Review Wall, the Debrief scene under it, the Journal lane, Stills that
+  Rhyme, the Oscar Ledger intermission, then the Oscar lanes. In the season the
+  ballot is the last section. The reviews stay near the top: they are what the
+  site is known for. The saved Section
   Order (a Studio preset, or a custom order) decides that order in PHP; no
   stylesheet reorders the sections. In block mode the section blocks print
   in that order too, whatever order the Home page stores them in. Phones
@@ -343,9 +345,8 @@ and links to the owning Review editor. This does not alter pairing content.
   Each day has one film, the same for everybody. "Another film" goes on through
   all reviews. A link to a friend holds the film and the number of words, and the
   friend reads that number first.
-  It stands under the Review Wall on Home, also on a phone, where the sections
-  have another order. The block Name the Film brings it to any page outside the
-  Oscars. With less movement all words are there at once. Without JavaScript, and
+  It is not on Home by itself (5.20.11): a quiz about reviews needs readers who know
+  them. The block Name the Film brings it to any page outside the Oscars. With less movement all words are there at once. Without JavaScript, and
   in the block editor, the line stands above four links.
 - The ballot (5.8.0): from the first calls of a season until eight days after the
   show, a reader marks a winner in each race that Lunara Film calls. One race at a
@@ -382,7 +383,7 @@ and links to the owning Review editor. This does not alter pairing content.
   Home a ballot that is done, and the night, are one line with a button, about 250px
   high on a phone.
   It takes the place of the prediction board on the front page of the Oscars, and
-  stands after Name the Film on Home. The block Oscar Ballot brings it to any other
+  stands at the end of Home. The block Oscar Ballot brings it to any other
   page. Without JavaScript, and in the block editor, the sheet of calls stands
   there.
 - Oscar night (5.8.0): the screen under Oscar Picks where an editor taps the
@@ -390,6 +391,24 @@ and links to the owning Review editor. This does not alter pairing content.
   opens it, one tap sets the winner and closes it. What happened to the last tap
   stands at the lower edge. A tie has a button of its own, so two quick taps never
   make one. Before the show the same screen is for practice and saves nothing.
+- The Debrief scene (5.20.11): a review and the three films that speak with it stand in
+  one picture over the full width of the screen, side by side, and one above the other
+  below 760px. No border, card or line parts them: each film dissolves into the next.
+  It begins with one film, its stars and its verdict, and opens after three seconds. The
+  film that a reader touches takes the room, and the note of the critic says why it
+  stands there; the others keep their part and their name.
+  The walk goes on from each film. A companion with a review of its own fills the stage
+  and becomes the next center ("Open its Debrief"). One without a review stays on the
+  screen while another review that names it speaks about it ("Also in the Debrief of
+  Fargo"). A line below the stage names the films that the reader came through, and
+  leads back. It also goes on by itself, as long as a note needs to be read; a gold line
+  shows the time, and the first touch, Pause, less movement or a saver of data stops it.
+  Each day begins with another film of a list that was chosen by eye. A picture is a
+  frame of the film, held at the point of `inc/oscar-calls-focus.php`, so a narrow part
+  shows the face. A film without a frame shows its whole poster in the light of its own
+  colors. Reviews that tell the ending are not in it. The words lie on a ground without
+  an edge. Without JavaScript the first film stands with its three notes. The block The
+  Debrief, Film by Film brings it to any page outside the Oscars.
 - The Debrief stage (5.12.0): the verdict on a film and the three films that speak
   with it, on one screen. Under a review the stage stays on the screen while the
   reader scrolls. First the still of the reviewed film fills the frame, with the
@@ -675,6 +694,7 @@ variables, Customizer output and first-paint styles can win over a static file.
 | Adopted Home carousel presentation | `inc/home-carousels.php`, `assets/css/lunara-home-carousels.css` |
 | Home Method/forecast and legacy sections | Live renderers in `functions.php`, `assets/css/lunara-home-modules.css`, `inc/debrief.php` |
 | Shared film arguments and review components | `inc/debrief.php`, `assets/css/lunara-review-components.css` |
+| Debrief scene of Home | `inc/debrief-walk.php`, `assets/css/lunara-debrief-walk.css`, `assets/js/lunara-debrief-walk.js` |
 | Debrief stage and the places where a film plays | `inc/debrief-stage.php`, `inc/film-facts.php`, `assets/css/lunara-debrief-stage.css`, `assets/js/lunara-debrief-stage.js` |
 | Reviews below a Debrief | `inc/more-reviews.php`, `assets/css/lunara-review-single.css` |
 | Single Review geometry and saved presentation | `assets/css/lunara-review-single.css`, Review Studio emitter in `inc/frontend.php` |
