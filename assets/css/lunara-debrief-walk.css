@@ -544,17 +544,28 @@ body.home .lunara-front-page > .lunara-debrief-walk::before {
 .lunara-debrief-walk:not(#lunara) .lunara-debrief-walk-trail {
 	display: flex;
 	flex: 1 1 320px;
-	flex-wrap: wrap;
 	min-width: 0;
+	min-height: 44px; /* One line from the start, so nothing below it moves when the script writes it. */
 	list-style: none;
 }
 
 .lunara-debrief-walk:not(#lunara) .lunara-debrief-walk-trail li {
 	display: flex;
 	align-items: center;
+	min-width: 0;
+}
+
+.lunara-debrief-walk:not(#lunara) .lunara-debrief-walk-trail li:last-child {
+	flex-shrink: 0;
+	max-width: 56%;
+}
+
+.lunara-debrief-walk:not(#lunara) .lunara-debrief-walk-trail li:only-child {
+	max-width: 100%;
 }
 
 .lunara-debrief-walk-trail li + li::before {
+	flex: none;
 	width: clamp(14px, 2.4vw, 44px);
 	height: 1px;
 	margin-inline: 10px;
@@ -574,6 +585,11 @@ body.home .lunara-front-page > .lunara-debrief-walk::before {
 }
 
 .lunara-debrief-walk:not(#lunara) .lunara-debrief-walk-trail button {
+	display: block;
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
 	font: 500 1.0625rem/1.25 var(--walk-display) !important;
 }
 

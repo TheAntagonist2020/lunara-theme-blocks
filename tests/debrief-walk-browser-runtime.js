@@ -125,12 +125,22 @@ const parts = {
         for (const [width, height] of [[390, 844], [820, 1180], [1440, 900]]) {
             const { page, go, done } = await open({ width, height, hold: true });
             await page.evaluate(() => { const image = document.querySelector('.lunara-debrief-walk-picture'); image.loading = 'eager'; return image.decode(); });
-            const before = await stands(page), words = await page.locator('.is-on .lunara-debrief-walk-title').boundingBox();
+            const before = await stands(page), words = await page.locator('.is-on .lunara-debrief-walk-title').boundingBox(), high = () => page.locator(SECTION).evaluate(section => Math.round(section.getBoundingClientRect().height)), room = await high();
             go();
             await page.waitForSelector(`${SECTION}.is-live`);
             const after = await stands(page), now = await page.locator('.is-on .lunara-debrief-walk-title').boundingBox();
             yes(near(before, after), `The picture stays where it was when the script takes it at ${width}px: ${before} and ${after}`);
             yes(near([words.x, words.y], [now.x, now.y]), `So do its words at ${width}px: ${words.x} ${words.y} and ${now.x} ${now.y}`);
+            for (const part of [1, 1, 1]) { // Some steps on, and the line of films below the stage has become long.
+                await run(page, 4700);
+                await name(page, part);
+                await run(page, 1800);
+                if (!await page.locator('.is-on .lunara-debrief-walk-go').count()) break;
+                await page.locator('.is-on .lunara-debrief-walk-go').click();
+                await run(page, 3500);
+                if (await page.locator('.is-on .lunara-debrief-walk-role').count()) await name(page, 0);
+            }
+            same([(await on(page)).trail.length >= 2, await high()], [true, room], `The section keeps its height at ${width}px, so nothing below it moves`);
             await done(`The start at ${width}px`);
         }
     },

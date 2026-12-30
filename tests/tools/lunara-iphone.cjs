@@ -928,7 +928,7 @@ async function headlines(phone) {
 
 /** The Debrief scene of Home: it opens by itself, a finger opens a film, and a button leads to the next Debrief. */
 async function walk(phone) {
-    const now = `const all = selector => Array.from(document.querySelectorAll('.lunara-debrief-walk ' + selector)), text = node => node ? node.innerText.replace(/\\s+/g, ' ').trim() : '', say = all('.is-on .lunara-debrief-walk-say')[0], box = say && say.getBoundingClientRect();
+    const now = `const all = selector => Array.from(document.querySelectorAll('.lunara-debrief-walk ' + selector)), text = node => node ? node.textContent.replace(/\\s+/g, ' ').trim() : '', say = all('.is-on .lunara-debrief-walk-say')[0], box = say && say.getBoundingClientRect();
         const pictures = all('.lunara-debrief-walk-film').filter(film => getComputedStyle(film).visibility === 'visible').flatMap(film => Array.from(film.querySelectorAll('img')));
         return { film: text(all('.is-on .lunara-debrief-walk-title')[0]), clear: say ? Number(getComputedStyle(say).opacity) : 0, words: box && [Math.round(box.top), Math.round(box.bottom)], names: all('.is-named .lunara-debrief-walk-name b').map(text), trail: all('.lunara-debrief-walk-trail button').map(text), play: text(all('.lunara-debrief-walk-play')[0]),
             pictures: pictures.length, missing: pictures.filter(image => !image.complete || !image.naturalWidth).length, glass: innerHeight, page: Math.round(scrollY) };`;
