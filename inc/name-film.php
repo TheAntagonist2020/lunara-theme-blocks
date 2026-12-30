@@ -461,7 +461,7 @@ function lunara_section_name_film( $attrs = array() ) {
 	);
 }
 
-/** @return bool Whether the page that starts now shows the section: a page that holds its block. Home has the Debrief scene in its place (5.20.11). */
+/** @return bool Whether the page that starts now shows the section: a page that holds its block. Home has the Debrief scene in its place (5.20.13). */
 function lunara_name_film_is_on_page() {
 	if ( ! lunara_name_film_state() ) {
 		return false;

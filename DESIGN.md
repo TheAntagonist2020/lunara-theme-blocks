@@ -193,7 +193,7 @@ and links to the owning Review editor. This does not alter pairing content.
   The program masthead is Home's opener. The hero carousel is a stored
   alternative (`lunara_home_opener_style` = `cinematic`), not the default, and
   whichever opener renders, the lead story appears once: no second hero below.
-- Home runs in the program's order (5.20.11): the masthead with the lead story,
+- Home runs in the program's order (5.20.13): the masthead with the lead story,
   the Review Wall, the Debrief scene under it, the Journal lane, Stills that
   Rhyme, the Oscar Ledger intermission, then the Oscar lanes. In the season the
   ballot is the last section. The reviews stay near the top: they are what the
@@ -345,7 +345,7 @@ and links to the owning Review editor. This does not alter pairing content.
   Each day has one film, the same for everybody. "Another film" goes on through
   all reviews. A link to a friend holds the film and the number of words, and the
   friend reads that number first.
-  It is not on Home by itself (5.20.11): a quiz about reviews needs readers who know
+  It is not on Home by itself (5.20.13): a quiz about reviews needs readers who know
   them. The block Name the Film brings it to any page outside the Oscars. With less movement all words are there at once. Without JavaScript, and
   in the block editor, the line stands above four links.
 - The ballot (5.8.0): from the first calls of a season until eight days after the
@@ -391,7 +391,7 @@ and links to the owning Review editor. This does not alter pairing content.
   opens it, one tap sets the winner and closes it. What happened to the last tap
   stands at the lower edge. A tie has a button of its own, so two quick taps never
   make one. Before the show the same screen is for practice and saves nothing.
-- The Debrief scene (5.20.11): a review and the three films that speak with it stand in
+- The Debrief scene (5.20.13): a review and the three films that speak with it stand in
   one picture over the full width of the screen, side by side, and one above the other
   below 760px. No border, card or line parts them: each film dissolves into the next.
   It begins with one film, its stars and its verdict, and opens after three seconds. The
