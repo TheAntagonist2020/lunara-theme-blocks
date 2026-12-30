@@ -91,6 +91,10 @@ function preview(plugin, port = 8080) {
                     response.end(fs.readFileSync(file));
                     return;
                 }
+                // Temporary: Home as this branch draws it, with its files.
+                const root = path.resolve(__dirname, '../..'), mine = url.pathname.match(/^\/(?:theme\/(assets\/.+)|(look\/debriefs\.json))$/);
+                if (mine) { const name = path.join(root, mine[1] || mine[2]); response.writeHead(200, { 'content-type': types[name.split('.').pop()] || 'application/json', 'cache-control': 'no-store' }); response.end(fs.readFileSync(name)); return; }
+                if (url.pathname === '/') { send(response, { status: 200, type: 'text/html; charset=UTF-8', body: fs.readFileSync(path.join(root, 'look/home.html'), 'utf8').replaceAll(site, here).replaceAll(site.replaceAll('/', '\\/'), here.replaceAll('/', '\\/')).replace(/<head[^>]*>/, tag => `${tag}<script>(${listen})()</script>`) }); return; }
                 if (request.method !== 'GET') { response.writeHead(405).end(); return; }
                 if (files.has(url.href)) { send(response, files.get(url.href)); return; }
                 const answer = await fetch(url, { headers: { accept: request.headers.accept || '*/*', 'user-agent': 'Lunara branch preview' }, signal: AbortSignal.timeout(60000) });
