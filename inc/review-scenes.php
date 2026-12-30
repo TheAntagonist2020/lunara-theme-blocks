@@ -51,16 +51,16 @@ function lunara_place_review_scenes( $html, $review_id, $top = '' ) {
 		}
 	}
 	$rows  = $list[ $review_id ] ?? array();
-	$words = $rows ? array_map( static function ( $part ) { return html_entity_decode( wp_strip_all_tags( $part ), ENT_QUOTES, 'UTF-8' ); }, $parts ) : array();
+	$words = $rows ? array_map( static function ( $part ) { return remove_accents( html_entity_decode( wp_strip_all_tags( $part ), ENT_QUOTES, 'UTF-8' ) ); }, $parts ) : array(); // A name can get its accent later than its row here.
 	foreach ( $rows as $number => list( $picture, $line, $alt ) ) {
 		if ( strpos( $top, strtok( $picture, ' ' ) ) ) {
 			continue;
 		}
 		$spot = null;
 		foreach ( $words as $place => $text ) {
-			$before = stripos( $text, rtrim( $line, '.' ) );
+			$before = stripos( $text, rtrim( remove_accents( $line ), '.' ) );
 			if ( false !== $before ) {
-				$after = strlen( $text ) - $before - strlen( $line );
+				$after = strlen( $text ) - $before - strlen( remove_accents( $line ) );
 				$spot  = $place + ( ( $before < $after ) === ( min( $before, $after ) < 120 ) ? 1 : 0 );
 				break;
 			}
