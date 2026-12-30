@@ -9,7 +9,7 @@ const card = kind => `<article class="lunara-review-grid-card ${kind}"><a class=
   <p class="lunara-review-grid-excerpt lunara-review-grid-quote">Six minutes.</p></div></a></article>`;
 
 (async () => {
-    const browser = await chromium.launch({ headless: true });
+    const browser = await chromium.launch({ headless: true, executablePath: process.env.LUNARA_BROWSER_EXECUTABLE || undefined });
     try {
         const page = await browser.newPage();
         const colors = async (type, body, kind) => {
