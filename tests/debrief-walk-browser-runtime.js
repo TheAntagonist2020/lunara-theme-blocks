@@ -91,11 +91,12 @@ const near = (one, other) => one.every((value, n) => Math.abs(value - other[n]) 
 /** What is wrong with the words that a reader sees now. */
 const look = () => {
     const found = [], stage = document.querySelector('.lunara-debrief-walk-stage').getBoundingClientRect(), wide = document.documentElement.clientWidth;
+    const bar = (innerWidth - wide) / 2; // A scroll bar that takes room is part of 100vw, so the stage goes under it.
     const say = node => `"${node.textContent.trim().replace(/\s+/g, ' ').slice(0, 24)}"`;
     const lines = node => { const range = document.createRange(); range.selectNodeContents(node); return [...range.getClientRects()].filter(at => at.width > 1); };
     const over = (one, other) => Math.min(one.right, other.right) - Math.max(one.left, other.left) > 3 && Math.min(one.bottom, other.bottom) - Math.max(one.top, other.top) > 3;
-    if (document.documentElement.scrollWidth > wide) found.push(`the page is ${document.documentElement.scrollWidth}px wide`);
-    if (Math.abs(stage.left) > 1 || Math.abs(stage.right - wide) > 1) found.push('the stage ends before the screen does');
+    if (document.documentElement.scrollWidth > Math.ceil(wide + bar)) found.push(`the page is ${document.documentElement.scrollWidth}px wide`);
+    if (Math.abs(stage.left + bar) > 1 || Math.abs(stage.right - wide - bar) > 1) found.push(`the stage goes from ${stage.left} to ${stage.right} on a screen of ${wide} (${innerWidth}, ${scrollX}, ${visualViewport.scale})`);
     const texts = [...document.querySelectorAll('.lunara-debrief-walk *')].filter(node => node.checkVisibility({ checkVisibilityCSS: true, checkOpacity: true }) && [...node.childNodes].some(one => one.nodeType === 3 && one.data.trim()));
     texts.forEach(node => {
         if (parseFloat(getComputedStyle(node).fontSize) < 13) found.push(`${say(node)} is set in ${getComputedStyle(node).fontSize}`);
@@ -153,6 +154,7 @@ const parts = {
                 await name(page, part);
                 await run(page, 200);
                 await page.evaluate(() => Promise.all(document.querySelector('.lunara-debrief-walk').getAnimations({ subtree: true }).map(one => one.finished)));
+                await page.evaluate(() => scrollTo({ left: 0, top: scrollY, behavior: 'instant' })); // The click of the test itself moves WebKit 10px to the side, the width of its scroll bar.
                 same([(await on(page)).names.length, await page.evaluate(look)], [3, []], `Part ${part} at ${width} by ${height}${long ? ' with long words' : ''}`);
             }
             await done(`The words at ${width}px`);

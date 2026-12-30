@@ -581,7 +581,7 @@ function lunara_control_desk_homepage_order_preset_specs() {
     return array(
         'editorial-default' => array(
             'label'   => __( 'Editorial default', 'lunara-film' ),
-            // 5.20.11: the reviews come first below the lead story, with the Debrief scene
+            // 5.20.13: the reviews come first below the lead story, with the Debrief scene
             // under them. The Journal and the other sections follow.
             'copy'    => __( 'The program: the lead story, the Review Wall with the Debrief scene, the Journal, Stills that Rhyme, the Oscar Ledger intermission, then the Oscar lanes. Phones read the same order.', 'lunara-film' ),
             'desktop_order' => array( 'hero', 'featured', 'dispatch', 'pairing-desk', 'ledger', 'latest-reviews', 'oscar-picks', 'oscar-facts', 'oscar-spotlight', 'database', 'deep-cuts' ),

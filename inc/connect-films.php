@@ -108,7 +108,7 @@ add_action( 'init', 'lunara_connect_films_ensure', 111 );
 
 /** @return string A note without the title, the year and the IMDb number that some notes begin with. The film stands above its note already. */
 function lunara_connect_films_note( $note, $title ) {
-	// 5.20.11: WordPress makes the marks of a title round ("Winter’s Bone", "When Harry Met Sally…"). A note has them as somebody typed them.
+	// 5.20.13: WordPress makes the marks of a title round ("Winter’s Bone", "When Harry Met Sally…"). A note has them as somebody typed them.
 	$marks = array( "'" => "['’‘]", '"' => '["“”]', '-' => '[-–—]', '…' => '(?:…|\.\.\.)' );
 	$plain = strtr( html_entity_decode( $title, ENT_QUOTES | ENT_HTML5, 'UTF-8' ), array( '’' => "'", '‘' => "'", '“' => '"', '”' => '"', '–' => '-', '—' => '-', '...' => '…' ) );
 	$film  = '/^\s*';

@@ -1359,6 +1359,28 @@ if ( ! function_exists( 'lunara_get_review_card_modified_label' ) ) {
 }
 
 /**
+ * A small correction is no news for the reader, but WordPress gives each save a new date, and no tool can
+ * change it. So the field `_lunara_modified_gmt` ("2026-09-23 20:46:47", UTC) sets the date of the last
+ * change of a review. The field goes away at once: it is an order, not a value. The next save sets a new
+ * date as always.
+ */
+function lunara_set_review_modified_date( $meta_id, $post_id, $key, $value ) {
+    if ( '_lunara_modified_gmt' !== $key ) {
+        return;
+    }
+    delete_metadata_by_mid( 'post', $meta_id );
+    $post = get_post( $post_id );
+    $time = is_string( $value ) ? DateTimeImmutable::createFromFormat( '!Y-m-d H:i:s', $value, new DateTimeZone( 'UTC' ) ) : false;
+    if ( ! $post || 'review' !== $post->post_type || ! $time || $time->format( 'Y-m-d H:i:s' ) !== $value || $value < $post->post_date_gmt || $time->getTimestamp() > time() ) {
+        return;
+    }
+    global $wpdb;
+    $wpdb->update( $wpdb->posts, array( 'post_modified' => get_date_from_gmt( $value ), 'post_modified_gmt' => $value ), array( 'ID' => $post->ID ) );
+    clean_post_cache( $post->ID );
+}
+add_action( 'added_post_meta', 'lunara_set_review_modified_date', 10, 4 );
+
+/**
  * Provide one uniform teaser line for review cards.
  */
 function lunara_get_review_card_teaser() {
@@ -2965,7 +2987,7 @@ function lunara_render_review_grid_card( $post_id, $card_index = null, $args = a
     $score        = get_post_meta( $post_id, '_lunara_score', true );
     // Always give a card a blurb: hand-set pull-quote first, otherwise fall back
     // to the review's excerpt / opening lines so no card is ever left empty.
-    $quote        = lunara_get_review_card_pull_quote( $post_id, 26, true );
+    $quote        = lunara_get_review_card_pull_quote( $post_id, 60, true ); // An excerpt that Dalton wrote fits as a whole.
     $updated      = lunara_get_review_card_modified_label( $post_id );
     $is_spoiler   = function_exists( 'lunara_is_full_spoiler_review' ) && lunara_is_full_spoiler_review( $post_id );
     $review_tt    = function_exists( 'lunara_get_review_imdb_title_id' ) ? lunara_get_review_imdb_title_id( $post_id ) : '';

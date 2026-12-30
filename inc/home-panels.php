@@ -19,7 +19,7 @@
  *
  * The plan counts only the sections that render, in the saved Section Order.
  * The first section after the opener is a panel, and panels then alternate
- * with the ground. The wall of reviews is the exception (5.20.11): where it is
+ * with the ground. The wall of reviews is the exception (5.20.13): where it is
  * the first one, it and the Debrief scene go on from the lead story on the
  * ground. The Oscar Ledger band paints its own surface, so it is
  * always a panel; two panels never touch, so the section before the band
