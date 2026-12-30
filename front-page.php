@@ -71,6 +71,8 @@ $lunara_home_canvas = function_exists( 'lunara_home_canvas_is_active' ) && lunar
 		if ( function_exists( 'lunara_home_sort_block_sections' ) && function_exists( 'lunara_get_home_section_order_map' ) ) {
 			$lunara_block_sections = lunara_home_sort_block_sections( $lunara_block_sections, lunara_get_home_section_order_map() );
 		}
+		// 5.20.11: in the season the ballot ends the page.
+		$lunara_block_sections[] = array( 'slug' => 'ballot', 'html' => lunara_render_home_ballot() );
 		$lunara_block_composition = implode( '', array_column( $lunara_block_sections, 'html' ) );
 	} else {
 		$lunara_block_composition = $lunara_uses_block_composition && function_exists( 'lunara_render_home_block_composition' )
@@ -194,6 +196,8 @@ $lunara_home_canvas = function_exists( 'lunara_home_canvas_is_active' ) && lunar
 			$lunara_time( 'section:' . $lunara_slug, 'end' );
 		}
 	}
+
+	$lunara_rendered_sections[] = array( 'slug' => 'ballot', 'html' => lunara_render_home_ballot() ); // 5.20.11: in the season it ends the page.
 
 	// Alternating panels (3.2.136, inc/home-panels.php): the sections that
 	// render alternate between the ground and the Ledger band's navy.

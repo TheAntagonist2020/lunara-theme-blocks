@@ -550,10 +550,9 @@ function lunara_ballot_is_on_home() {
 	return is_front_page() && ! lunara_home_canvas_is_active() && ! has_block( LUNARA_BALLOT_BLOCK, lunara_home_front_page_id() );
 }
 
-/** @return string The section on Home, after Name the film. */
+/** @return string The section on Home, where it is the last one (front-page.php). */
 function lunara_render_home_ballot() {
-	$orders = array( lunara_get_home_section_order_map(), lunara_get_home_section_mobile_order_map() );
-	return lunara_ballot_is_on_home() ? lunara_render_ballot( array( 'order' => array_column( $orders, 'featured' ) ) ) : '';
+	return lunara_ballot_is_on_home() ? lunara_render_ballot( array( 'order' => array( 99, 99 ) ) ) : '';
 }
 
 /** @return bool Whether the page that starts now shows the section. */

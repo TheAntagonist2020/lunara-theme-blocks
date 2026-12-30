@@ -11,11 +11,12 @@
 
     if (!window.LunaraApp) return;
 
-    const WIDE = 760;                       // From here on the films stand side by side, below it one above the other.
+    const broad = window.matchMedia('(min-width: 760px)'); // From here on the films stand side by side, below it one above the other.
     const FIRST = [0.43, 0.5];              // The room of the first film when it has opened: side by side, and one above the other.
     const REST = [0.13, 0.105];             // The room of a film that waits.
     const TURN = 1500, FOLLOW = 1250;       // How long a dissolve takes, in milliseconds.
     const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const light = navigator.connection && navigator.connection.saveData; // The reader wants few pictures.
 
     function clamp(value, low, high) { return Math.max(low, Math.min(high, value)); }
     function soft(t) { return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
@@ -43,9 +44,9 @@
         });
 
         let set = [], layers = [], panels = [], mode = 'whole';   // The four films, their pictures, their words, and which one has the room.
-        let size = 1, across = 1, wide = true, edge = 0;          // The way along the films, the other way, and the soft edge.
+        let size = 1, across = 1, wide = true, edge = 0, base = 1; // The way along the films, the other way, the soft edge, and the width of a picture before it is scaled.
         let running = null, moving = null;                        // The dissolve that goes on.
-        let auto = !calm.matches, held = false, seen = false, timer = null, busy = false, path = [];
+        let auto = !calm.matches && !light, held = false, seen = false, timer = null, busy = false, path = [];
 
         /* ---------------------------------------------------------- Where each film stands ---- */
 
@@ -71,17 +72,17 @@
                 if (wide) {
                     // The picture fills the height. It slides so that its subject stands in the middle of its room.
                     const width = Math.max(size, across * 16 / 9), height = width * 9 / 16;
-                    const x = clamp((from + to) / 2 - layer.film.x * width, Math.min(size, to + edge / 2) - width, Math.max(0, from - edge / 2)), y = clamp(across * 0.4 - layer.film.yy * height, across - height, 0);
+                    const x = clamp((from + to) / 2 - layer.film.at[0] * width, Math.min(size, to + edge / 2) - width, Math.max(0, from - edge / 2)), y = clamp(across * 0.4 - layer.film.at[1] * height, across - height, 0);
                     layer.element.style.transform = 'translate3d(' + start.toFixed(1) + 'px,0,0)';
-                    layer.image.style.transform = 'translate3d(' + (x - start).toFixed(1) + 'px,' + y.toFixed(1) + 'px,0) scale(' + (width / 1600).toFixed(4) + ')';
+                    layer.image.style.transform = 'translate3d(' + (x - start).toFixed(1) + 'px,' + y.toFixed(1) + 'px,0) scale(' + (width / base).toFixed(4) + ')';
                 } else {
                     // On a phone the picture stands above its words. It gets larger with its room.
                     const height = Math.max(across * 9 / 16 * 1.16, room * 0.74), width = height * 16 / 9;
-                    const y = height > room + edge ? clamp((from + to) / 2 - layer.film.yy * height, Math.min(size, to + edge / 2) - height, Math.max(0, from - edge / 2)) : Math.max(0, from - edge / 2);
+                    const y = height > room + edge ? clamp((from + to) / 2 - layer.film.at[1] * height, Math.min(size, to + edge / 2) - height, Math.max(0, from - edge / 2)) : Math.max(0, from - edge / 2);
                     const low = to - (panels[k] ? panels[k].high : 0) - 90; // The ground begins above the words.
-                    const x = clamp(across / 2 - layer.film.x * width, across - width, 0);
+                    const x = clamp(across / 2 - layer.film.at[0] * width, across - width, 0);
                     layer.element.style.transform = 'translate3d(0,' + start.toFixed(1) + 'px,0)';
-                    layer.image.style.transform = 'translate3d(' + x.toFixed(1) + 'px,' + (y - start).toFixed(1) + 'px,0) scale(' + (width / 1600).toFixed(4) + ')';
+                    layer.image.style.transform = 'translate3d(' + x.toFixed(1) + 'px,' + (y - start).toFixed(1) + 'px,0) scale(' + (width / base).toFixed(4) + ')';
                     layer.shade.style.transform = 'translate3d(0,' + (low - start).toFixed(1) + 'px,0) scaleY(' + ((to - low + edge) / 100).toFixed(4) + ')';
                     layer.shade.style.opacity = clamp((room / height - 0.7) / 0.35, 0, 1).toFixed(3);
                 }
@@ -117,14 +118,16 @@
         }
 
         function measure() {
-            wide = root.clientWidth >= WIDE;
-            root.classList.toggle('is-wide', wide);
+            wide = broad.matches;
             size = wide ? frame.clientWidth : frame.clientHeight;
             across = wide ? frame.clientHeight : frame.clientWidth;
             edge = wide ? size * 0.15 : Math.min(90, size * 0.12);
             root.style.setProperty('--walk-edge', edge.toFixed(1) + 'px');
             root.style.setProperty('--walk-rest', (size * REST[wide ? 0 : 1]).toFixed(1) + 'px');
             root.style.setProperty('--walk-size', size + 'px');
+            // As large as an open film needs it, and not larger: a phone keeps all of them in its memory.
+            base = Math.round(wide ? Math.max(size, across * 16 / 9) : Math.max(across * 1.16, size * (1 - REST[1] * 3) * 0.74 * 16 / 9));
+            root.style.setProperty('--walk-picture', base + 'px');
             fit();
             if (running === null && !busy && layers.length) {
                 places(mode).forEach(function (at, k) { layers[k].at = at; });
@@ -134,12 +137,34 @@
 
         /* ---------------------------------------------------------- Pictures and words ---- */
 
+        const sharp = window.matchMedia('(max-width: 1100px)').matches ? 1280 : window.matchMedia('(min-width: 1921px)').matches ? 2560 : 1920;
+        /** The address of a picture. A path belongs to TMDB. */
+        function address(film, width) {
+            return (film.p[0] === '/' ? data.picture.replace('%s', film.p) : film.p).replace(/([?&]w=)\d+/, '$1' + width);
+        }
+        /** A frame of the film, or its whole poster in the light of its own colors. */
+        function picture(film) {
+            const one = function (name, width) {
+                const image = make('img', name);
+                image.alt = '';
+                image.decoding = 'async';
+                image.src = address(film, width);
+                return image;
+            };
+            if (!film.w) return film.p ? one('picture', sharp) : make('div', 'picture');
+            const poster = make('div', 'picture is-poster');
+            poster.append(one('light', 80), one('poster', 780));
+            return poster;
+        }
+
         const pictures = new Map();
         function load(key) {
+            const film = films[key];
+            if (!film.p) return null;
             if (!pictures.has(key)) {
                 const image = new Image();
                 image.decoding = 'async';
-                image.src = films[key].p;
+                image.src = address(film, film.w ? 780 : sharp);
                 pictures.set(key, image.decode().catch(function () {}));
             }
             return pictures.get(key);
@@ -151,15 +176,11 @@
         }
 
         function layer(key, at, k) {
-            const element = make('div', 'film'), image = make('img'), shade = make('span', 'shade');
-            image.src = films[key].p;
-            image.alt = '';
-            image.width = 1600;
-            image.height = 900;
+            const film = Object.assign({ at: [0.5, 0.36] }, films[key]), element = make('div', 'film'), image = picture(film), shade = make('span', 'shade');
             element.append(image, shade);
             element.style.zIndex = k;
             frame.append(element);
-            return { key: key, film: films[key], element: element, image: image, shade: shade, at: at };
+            return { key: key, film: film, element: element, image: image, shade: shade, at: at };
         }
 
         /** Where the walk goes from a companion: to its own review, or to another review that names it. */
@@ -188,21 +209,30 @@
                 if (next) {
                     const go = make('button', 'go', next.part ? 'Also in the Debrief of ' + films[next.center].t : 'Open its Debrief');
                     go.type = 'button';
-                    context.on(go, 'click', function () { stop(); follow(k); });
+                    context.on(go, 'click', function () { stop(); leads = true; follow(k); });
                     ways.append(go);
                 }
-                if (film.u) ways.append(link('read', next && !next.part ? 'Read the review' : film.m ? 'About the film' : 'Read the review', film.u));
+                if (film.u) {
+                    const out = link('read', film.m === 2 ? 'The film on IMDb' : film.m ? 'About the film' : 'Read the review', film.u);
+                    if (film.m === 2) { out.target = '_blank'; out.rel = 'noopener noreferrer'; }
+                    ways.append(out);
+                }
                 say.append(ways);
             } else {
-                const stars = make('p', 'stars');
-                stars.setAttribute('role', 'img');
-                stars.setAttribute('aria-label', film.s + ' out of 5 stars');
-                stars.style.setProperty('--score', film.s);
+                say.append(title(film, 'h3'));
+                if (film.s) {
+                    const stars = make('p', 'stars');
+                    stars.setAttribute('role', 'img');
+                    stars.setAttribute('aria-label', film.s + ' out of 5 stars');
+                    stars.style.setProperty('--score', film.s);
+                    say.append(stars);
+                }
                 const ways = make('p', 'ways');
                 ways.append(link('read', 'Read the review', film.u));
-                say.append(title(film, 'h3'), stars, make('p', 'take', film.h), ways);
+                say.append(make('p', 'take', film.h), ways);
             }
-            context.on(name, 'click', function () { stop(); turn(k); });
+            say.tabIndex = -1;
+            context.on(name, 'click', function () { stop(); turn(k); lead(); });
             element.append(say, name);
             words.append(element);
             return { element: element, say: say, name: name };
@@ -218,6 +248,16 @@
                 one.say.inert = !says || busy;
                 one.name.inert = !calls || busy;
             });
+        }
+
+        /** A button leaves with its film. So the next key of the keyboard, and the voice of a screen reader, begin at the words that came. */
+        let leads = false;
+        function lead() {
+            leads = false;
+            context.timeout(function () {
+                const on = document.activeElement, one = panels[mode === 'whole' ? 0 : mode];
+                if ((!on || on === document.body || words.contains(on)) && one && !one.say.inert) one.say.focus({ preventScroll: true });
+            }, 750);
         }
 
         /* ---------------------------------------------------------- The walk ---- */
@@ -256,6 +296,7 @@
             void words.offsetHeight; // The new words start clear, and then come in.
             speak();
             if (part) move(goals, TURN);
+            if (leads) lead();
             plan();
         }
 
@@ -290,7 +331,7 @@
                 const item = make('li'), name = make('button', '', films[key].t);
                 name.type = 'button';
                 if (k === shown.length - 1) name.setAttribute('aria-current', 'true');
-                context.on(name, 'click', function () { stop(); path = path.slice(0, path.lastIndexOf(key) + 1); jump(key); });
+                context.on(name, 'click', function () { stop(); path = path.slice(0, path.lastIndexOf(key) + 1); leads = true; jump(key); });
                 item.append(name);
                 return item;
             }));
@@ -389,16 +430,31 @@
         }, { threshold: 0.45 })).observe(stage);
         context.on(document, 'visibilitychange', function () { plan(); });
 
+        // The page came with its first film. It stays where it stands, and the script takes it over.
+        const printed = find('film');
+        const start = films[root.dataset.start] && films[root.dataset.start].k ? root.dataset.start : Object.keys(films).find(function (key) { return films[key].k; });
         measure();
-        place(root.dataset.start, null, 0);
+        if (start === root.dataset.start) {
+            const shade = make('span', 'shade');
+            printed.append(shade);
+            layers = [{ key: start, film: films[start], element: printed, image: printed.querySelector('img'), shade: shade, at: 0 }];
+        } else printed.remove();
+        root.classList.add('is-live', 'is-first');
+        place(start, start, 0);
         show();
-        root.classList.add('is-live');
+        context.frame(function () { context.frame(function () { root.classList.remove('is-first'); }); });
     }
 
     window.LunaraApp.register('debrief-walk', function (page, context) {
-        page.querySelectorAll('[data-lunara-debrief-walk]').forEach(async function (root) {
-            const answer = await window.fetch(root.dataset.lunaraDebriefWalk, { signal: context.signal }).catch(function () { return null; });
-            if (answer && answer.ok) mount(root, context, await answer.json());
+        page.querySelectorAll('[data-lunara-debrief-walk]').forEach(function (root) {
+            // The list of all Debriefs comes when the reader comes near. Without it the first film stands there with its link.
+            const near = context.observe(new IntersectionObserver(async function (entries) {
+                if (!entries.some(function (entry) { return entry.isIntersecting; })) return;
+                near.disconnect();
+                const answer = await window.fetch(root.dataset.lunaraDebriefWalk, { signal: context.signal }).then(function (found) { return found.ok ? found.json() : null; }).catch(function () { return null; });
+                if (answer && !context.signal.aborted) mount(root, context, answer);
+            }, { rootMargin: '100% 0px' }));
+            near.observe(root);
         });
     });
 }());

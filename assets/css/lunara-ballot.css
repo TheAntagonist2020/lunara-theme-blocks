@@ -19,7 +19,7 @@
 	--ballot-gutter: max(16px, 4vw, env(safe-area-inset-left), env(safe-area-inset-right));
 	--ballot-beside: calc((100% - min(1600px, 100vw - 2 * var(--ballot-gutter))) / 2);
 	position: relative;
-	order: var(--ballot-order); /* On Home it follows Name the film. */
+	order: var(--ballot-order); /* On Home it is the last section. */
 	box-sizing: border-box;
 	width: 100%;
 	margin: 0;

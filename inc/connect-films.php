@@ -33,7 +33,7 @@ const LUNARA_CONNECT_FILMS_EVENT  = 'lunara_connect_films_build';
 const LUNARA_CONNECT_FILMS_BLOCK  = 'lunara/connect-films';
 
 /** Raise this when the files, or what is in them, change: they are then built again. */
-const LUNARA_CONNECT_FILMS_FORMAT = 3;
+const LUNARA_CONNECT_FILMS_FORMAT = 4;
 
 /** The oldest files that the pages still read. They stay on the site until the new ones are there. */
 const LUNARA_CONNECT_FILMS_READS = 1;
@@ -108,8 +108,14 @@ add_action( 'init', 'lunara_connect_films_ensure', 111 );
 
 /** @return string A note without the title, the year and the IMDb number that some notes begin with. The film stands above its note already. */
 function lunara_connect_films_note( $note, $title ) {
-	$film = '/^\s*' . preg_quote( $title, '/' );
-	$end  = '\s*[|,.:;\x{2013}\x{2014}-]*\s*';
+	// 5.20.11: WordPress makes the marks of a title round ("Winter’s Bone", "When Harry Met Sally…"). A note has them as somebody typed them.
+	$marks = array( "'" => "['’‘]", '"' => '["“”]', '-' => '[-–—]', '…' => '(?:…|\.\.\.)' );
+	$plain = strtr( html_entity_decode( $title, ENT_QUOTES | ENT_HTML5, 'UTF-8' ), array( '’' => "'", '‘' => "'", '“' => '"', '”' => '"', '–' => '-', '—' => '-', '...' => '…' ) );
+	$film  = '/^\s*';
+	foreach ( preg_split( '/([\'"…-])/u', $plain, -1, PREG_SPLIT_DELIM_CAPTURE ) as $part ) {
+		$film .= $marks[ $part ] ?? preg_quote( $part, '/' );
+	}
+	$end   = '\s*[|,.:;\x{2013}\x{2014}-]*\s*';
 	return trim( (string) preg_replace( array( $film . '\s*\(?(?:[^()]*?\d{4})?\)?' . $end . '(?:IMDb\s*:?\s*)?tt\d{6,10}' . $end . '/iu', $film . '\s*\([^()]*\d{4}\)\s*[|.:]' . $end . '/iu' ), '', $note ) );
 }
 
