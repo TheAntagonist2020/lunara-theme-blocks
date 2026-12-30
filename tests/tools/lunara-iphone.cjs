@@ -956,7 +956,8 @@ async function walk(phone) {
     phone.say('its frames: ' + await phone.run('const all = window.lunaraFrames.slice().sort((a, b) => a - b); return all.length + ", the middle one " + all[all.length >> 1] + " ms, the longest " + all.slice(-3).join(", ") + " ms"'));
     if (second.play !== 'Play') phone.fault('the scene goes on by itself after a tap');
     if (second.words[0] < 0 || second.words[1] > second.glass) phone.fault(`its words stand from ${second.words} on a glass of ${second.glass}`);
-    await phone.slide({ x: 300, y: 300 }, { x: 120, y: 306 });
+    const middle = await phone.run('const at = document.querySelector(".lunara-debrief-walk-stage").getBoundingClientRect(); return Math.round((Math.max(0, at.top) + Math.min(innerHeight, at.bottom)) / 2)');
+    await phone.slide({ x: 300, y: middle }, { x: 120, y: middle + 6 });
     await rests('a finger to the side', `now.film.startsWith(${JSON.stringify(opened.names[2])})`);
     for (const part of [3, 2, 1]) {
         if (part < 3) { await phone.tap(`.lunara-debrief-walk-panel[data-part="${part}"] .lunara-debrief-walk-name`); await rests('film ' + part, `now.film.startsWith(${JSON.stringify(opened.names[part - 1])})`); }
