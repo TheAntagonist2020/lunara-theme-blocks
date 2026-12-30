@@ -510,6 +510,9 @@ foreach ( array( 'Fargo (1996) tt0116282. Snow &amp; blood.', 'Fargo | IMDB: tt0
 	same( lunara_connect_films_note( $note, 'Fargo' ), 'Snow &amp; blood.', 'The note alone: ' . $note );
 }
 same( lunara_connect_films_note( 'Fargo (1996). Snow and blood.', 'Fargo' ), 'Snow and blood.', 'Without an IMDb number too' );
+foreach ( array( array( "Winter's Bone (2010) tt1399683. ", 'Winter’s Bone' ), array( 'When Harry Met Sally... (1989) tt0098635. ', 'When Harry Met Sally&#8230;' ), array( 'Dog-Day "Heat" (1975) | tt0072890 | ', 'Dog&#8211;Day &#8220;Heat&#8221;' ) ) as list( $start, $title ) ) {
+	same( lunara_connect_films_note( $start . 'The same year.', $title ), 'The same year.', 'The marks of a title that WordPress made round: ' . $title );
+}
 same( lunara_connect_films_note( 'Fargo (1996) is colder. See tt0116282.', 'Fargo' ), 'Fargo (1996) is colder. See tt0116282.', 'A sentence about the film stays complete' );
 
 // 10. A build does only the new work, and the map keeps its shape.

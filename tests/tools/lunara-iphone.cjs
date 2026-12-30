@@ -926,6 +926,51 @@ async function headlines(phone) {
     await phone.picture('search-again');
 }
 
+/** The Debrief scene of Home: it opens by itself, a finger opens a film, and a button leads to the next Debrief. */
+async function walk(phone) {
+    const now = `const all = selector => Array.from(document.querySelectorAll('.lunara-debrief-walk ' + selector)), text = node => node ? node.textContent.replace(/\\s+/g, ' ').trim() : '', say = all('.is-on .lunara-debrief-walk-say')[0], box = say && say.getBoundingClientRect();
+        const pictures = all('.lunara-debrief-walk-film').filter(film => getComputedStyle(film).visibility === 'visible').flatMap(film => Array.from(film.querySelectorAll('img')));
+        return { film: text(all('.is-on .lunara-debrief-walk-title')[0]), clear: say ? Number(getComputedStyle(say).opacity) : 0, words: box && [Math.round(box.top), Math.round(box.bottom)], names: all('.is-named .lunara-debrief-walk-name b').map(text), trail: all('.lunara-debrief-walk-trail button').map(text), play: text(all('.lunara-debrief-walk-play')[0]),
+            pictures: pictures.length, missing: pictures.filter(image => !image.complete || !image.naturalWidth).length, glass: innerHeight, page: Math.round(scrollY) };`;
+    /** Waits until the scene rests, and says what is not as it should be. */
+    const rests = async (what, wants) => {
+        const here = await phone.until(what, `const now = (() => { ${now} })(); return now.film && now.clear === 1 && !now.missing && (${wants || 'true'}) && now;`);
+        await wait(1200);
+        phone.say(`${what}: ${JSON.stringify(here)}`);
+        await phone.picture(what.replace(/\W+/g, '-'));
+        return here;
+    };
+    await phone.run('document.querySelector(".lunara-review-wall").scrollIntoView({ block: "start", behavior: "instant" })');
+    await wait(1500);
+    await phone.picture('reviews');
+    await phone.run('document.querySelector(".lunara-debrief-walk-stage").scrollIntoView({ block: "center", behavior: "instant" })');
+    await phone.until('the script of the scene', 'return Boolean(document.querySelector(".lunara-debrief-walk.is-live"))');
+    const first = await rests('the first film');
+    const opened = await rests('it opens by itself', 'now.names.length === 3');
+    if (opened.page !== first.page) phone.fault('the page moves while the scene opens');
+    // How many frames a dissolve gets. A slow Mac has gaps of its own.
+    await phone.run('window.lunaraFrames = []; let last = performance.now(); const count = at => { window.lunaraFrames.push(Math.round(at - last)); last = at; if (window.lunaraFrames.length < 120) requestAnimationFrame(count); }; requestAnimationFrame(count)');
+    await phone.tap('.lunara-debrief-walk-play'); // Else the scene goes on by itself while the finger is on its way.
+    await phone.tap('.lunara-debrief-walk-panel[data-part="2"] .lunara-debrief-walk-name');
+    const second = await rests('a tap on a film', `now.film.startsWith(${JSON.stringify(opened.names[1])})`);
+    phone.say('its frames: ' + await phone.run('const all = window.lunaraFrames.slice().sort((a, b) => a - b); return all.length + ", the middle one " + all[all.length >> 1] + " ms, the longest " + all.slice(-3).join(", ") + " ms"'));
+    if (second.play !== 'Play') phone.fault('the scene goes on by itself after a tap');
+    if (second.words[0] < 0 || second.words[1] > second.glass) phone.fault(`its words stand from ${second.words} on a glass of ${second.glass}`);
+    const middle = await phone.run('const at = document.querySelector(".lunara-debrief-walk-stage").getBoundingClientRect(); return Math.round((Math.max(0, at.top) + Math.min(innerHeight, at.bottom)) / 2)');
+    await phone.slide({ x: 300, y: middle }, { x: 120, y: middle + 6 });
+    await rests('a finger to the side', `now.film.startsWith(${JSON.stringify(opened.names[2])})`);
+    for (const part of [3, 2, 1]) {
+        if (part < 3) { await phone.tap(`.lunara-debrief-walk-panel[data-part="${part}"] .lunara-debrief-walk-name`); await rests('film ' + part, `now.film.startsWith(${JSON.stringify(opened.names[part - 1])})`); }
+        if (!await phone.run('return Boolean(document.querySelector(".lunara-debrief-walk .is-on .lunara-debrief-walk-go"))')) continue;
+        phone.say('the way on: ' + await phone.run('return document.querySelector(".lunara-debrief-walk .is-on .lunara-debrief-walk-go").innerText'));
+        await phone.tap('.is-on .lunara-debrief-walk-go');
+        await rests('the next Debrief', 'now.trail.length === 2');
+        break;
+    }
+    await phone.tap('.lunara-debrief-walk-other');
+    await rests('another film', 'now.trail.length === 1');
+}
+
 /** What a visitor does on each page. */
 const tours = {
     '/oscars/ceremonies-page/': reel,
@@ -933,7 +978,7 @@ const tours = {
     '/oscars/explore/': explorer,
     '/oscars/ceremony/98/': ceremony,
     '/journal/': headlines,
-    '/': headlines,
+    '/': async phone => { await walk(phone); await headlines(phone); },
     '/oscar-picks/': calls,
     '/oscars/race/': async phone => {
         const year = 'return document.querySelector("[data-llv-year]").innerText.trim()';
@@ -1175,7 +1220,12 @@ async function visit(device, server, paths) {
         });
     }
     await device.order('side');
-    for (const route of paths.slice(0, 2)) await look(route, phone => phone.picture('side'));
+    for (const route of paths.slice(0, 2)) await look(route, async phone => {
+        await phone.picture('side');
+        if (!await phone.run('const stage = document.querySelector(".lunara-debrief-walk-stage"); if (stage) stage.scrollIntoView({ block: "start", behavior: "instant" }); return Boolean(stage)')) return;
+        await wait(7000);
+        await phone.picture('side-walk');
+    });
     await device.order('upright');
     return report;
 }

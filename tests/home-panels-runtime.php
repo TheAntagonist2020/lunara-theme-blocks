@@ -89,7 +89,7 @@ foreach ( array( $slots, array_slice( $slots, 0, 5 ), array( 'featured', 'ledger
 					lunara_test_assert( $next_is_band, "two ground sections meet only before the band ({$label}, at {$i})" );
 				}
 			} else {
-				lunara_test_assert( $plan[0] === ! $next_is_band, "the first section is a panel unless the band follows it ({$label})" );
+				lunara_test_assert( $plan[0] === ( ! $next_is_band && 'featured' !== $slug ), "the first section is a panel unless the band follows it, or it is the wall of reviews ({$label})" );
 			}
 		}
 	}

@@ -48,12 +48,12 @@ function lunara_test_assert( $condition, string $message ): void {
 }
 
 $preset = lunara_control_desk_homepage_order_preset_specs()['editorial-default'] ?? array();
-lunara_test_assert( array( 'hero', 'dispatch', 'pairing-desk', 'ledger', 'featured' ) === array_slice( $preset['desktop_order'] ?? array(), 0, 5 ), 'the program runs: the Journal, the Debrief showcase, the Ledger band, then The Running Order' );
+lunara_test_assert( array( 'hero', 'featured', 'dispatch', 'pairing-desk', 'ledger' ) === array_slice( $preset['desktop_order'] ?? array(), 0, 5 ), 'the program runs: the reviews, the Journal, the Debrief showcase, then the Ledger band' );
 lunara_test_assert( ( $preset['desktop_order'] ?? null ) === ( $preset['mobile_order'] ?? array() ), 'phones read the same order as desktop' );
 lunara_test_assert( count( array_unique( $preset['desktop_order'] ) ) === count( $preset['desktop_order'] ), 'each section appears once' );
 
 // The sections the live Home renders, in the preset's order, alternate cleanly.
 $live = array_values( array_intersect( $preset['desktop_order'], array( 'dispatch', 'pairing-desk', 'ledger', 'featured', 'oscar-picks' ) ) );
-lunara_test_assert( array( 'dispatch', 'pairing-desk', 'ledger', 'featured', 'oscar-picks' ) === $live && array( true, false, true, false, true ) === lunara_home_panel_plan( $live ), 'in the program order the live sections alternate: panel, ground, band, ground, panel' );
+lunara_test_assert( array( 'featured', 'dispatch', 'pairing-desk', 'ledger', 'oscar-picks' ) === $live && array( false, true, false, true, false ) === lunara_home_panel_plan( $live ), 'in the program order the live sections alternate: ground, panel, ground, band, ground' );
 
 fwrite( STDOUT, "Home program order: {$checks} checks passed.\n" );

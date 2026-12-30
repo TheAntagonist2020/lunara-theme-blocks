@@ -189,7 +189,7 @@ jobs:
             tests/oscars-portal-live-browser.js tests/review-wall-browser-runtime.js tests/connect-films-browser-runtime.js \
             tests/live-names-browser-runtime.js tests/draw-line-browser-runtime.js tests/name-film-browser-runtime.js \
             tests/ballot-browser-runtime.js tests/oscar-calls-browser-runtime.js tests/journal-headlines-browser-runtime.js \
-            tests/debrief-stage-browser-runtime.js tests/more-reviews-browser-runtime.js tests/spoiler-gate-browser-runtime.js \
+            tests/debrief-stage-browser-runtime.js tests/debrief-walk-browser-runtime.js tests/more-reviews-browser-runtime.js tests/spoiler-gate-browser-runtime.js \
             tests/trailer-picture-browser-runtime.js tests/review-scenes-browser-runtime.js)
           test -n "$list"
           mapfile -t shard <<< "$list"

@@ -117,7 +117,7 @@ function wp_make_link_relative( $url ) { return str_replace( home_url(), '', $ur
 function wp_parse_url( $url, $part = -1 ) { return parse_url( $url, $part ); }
 function wp_strip_all_tags( $text ) { return trim( strip_tags( (string) $text ) ); }
 function wptexturize( $text ) { return preg_replace( array( '/ -- /', '/(^|\s)"/', '/"/', "/'/" ), array( ' &#8212; ', '$1&#8220;', '&#8221;', '&#8217;' ), $text ); }
-function wp_date( $format, $time = null, $zone = null ) { return ( new DateTimeImmutable( '@' . ( $time ?? time() ) ) )->setTimezone( $zone ?? new DateTimeZone( 'America/Chicago' ) )->format( $format ); }
+function wp_date( $format, $time = null, $zone = null ) { return ( new DateTimeImmutable( '@' . ( $time ?? $GLOBALS['stage']['now'] ?? time() ) ) )->setTimezone( $zone ?? new DateTimeZone( 'America/Chicago' ) )->format( $format ); }
 function number_format_i18n( $number ) { return number_format( $number ); }
 function remove_accents( $text ) { return strtr( $text, array( 'é' => 'e', 'å' => 'a' ) ); }
 function sanitize_title( $text ) { return trim( (string) preg_replace( '/[^a-z0-9]+/', '-', strtolower( $text ) ), '-' ); }

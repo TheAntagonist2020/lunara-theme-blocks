@@ -133,6 +133,7 @@ function lunara_render_homepage_journal_lane() { return '<section class="lunara-
 function lunara_render_oscar_picks_carousel() { return '<section class="lunara-home-section lunara-home-slot-oscar-picks">picks</section>'; }
 function lunara_render_oscar_facts_carousel() { return '<section class="lunara-home-section lunara-home-slot-oscar-facts">facts</section>'; }
 function lunara_render_home_pairing_desk() { return '<section class="lunara-home-section lunara-home-slot-pairing-desk">pair-it-with</section>'; }
+function lunara_render_home_ballot() { return ''; } // Out of the season.
 // No published reviews here: The Running Order (its own contract is
 // tests/home-running-order-runtime.php) has nothing to show and adds nothing.
 class WP_Query { public $posts = array(); public function __construct( array $args = array() ) {} }
@@ -224,7 +225,7 @@ foreach ( $lunara_test_rows as $lunara_test_row ) {
 	$lunara_test_marks[ $lunara_test_row[1] ] = trim( $lunara_test_row[2] );
 }
 lunara_test_assert( array( 'featured', 'pairing-desk', 'ledger', 'dispatch' ) === array_keys( $lunara_test_marks ), 'in block mode the sections print in the saved Section Order, not the stored block order' );
-lunara_test_assert( array( 'featured' => 'is-home-panel', 'pairing-desk' => 'is-after-home-panel', 'ledger' => 'lunara-home-ledger-band is-home-panel', 'dispatch' => 'is-after-home-panel' ) === $lunara_test_marks, 'in block mode front-page.php marks the section blocks in that order: panel, ground, band, ground' );
+lunara_test_assert( array( 'featured' => '', 'pairing-desk' => '', 'ledger' => 'lunara-home-ledger-band is-home-panel', 'dispatch' => 'is-after-home-panel' ) === $lunara_test_marks, 'in block mode front-page.php marks the section blocks in that order: the reviews on the ground, ground, band, ground' );
 lunara_test_assert( strpos( $html, '<p>An editor note between blocks.</p>' ) < strpos( $html, 'lunara-home-slot-featured' ), 'in block mode a block that is not a section prints before the sections' );
 lunara_test_assert( false !== strpos( $html, '<p>An editor note between blocks.</p>' ), 'in block mode a core block still renders' );
 add_filter( 'lunara_home_panels_enabled', 'lunara_test_false' );

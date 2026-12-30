@@ -59,6 +59,10 @@ const ids = (blocks) => blocks.flatMap((b) => [b.clientId, ...ids(b.innerBlocks)
   state.notices[0].actions[0].onClick();
   assert.deepEqual(names(state.blocks), ['lunara/home-masthead', 'lunara/a', 'lunara/name-the-film', 'lunara/oscar-ballot', 'lunara/b'], 'A section that prints two others under it becomes three blocks.');
 
+  ({ state } = await editor({ ...home, after: ['lunara/oscar-ballot'] }, [['lunara/b'], ['lunara/a']]));
+  state.notices[0].actions[0].onClick();
+  assert.deepEqual(names(state.blocks), ['lunara/home-masthead', 'lunara/a', 'lunara/b', 'lunara/oscar-ballot'], 'What ends the page stands at its end.');
+
   ({ state } = await editor({ ...home, brings: { 'lunara/a': ['lunara/name-the-film', 'lunara/ballot'] } }, [['lunara/a']]));
   state.notices[0].actions[0].onClick();
   assert.deepEqual(names(state.blocks), ['lunara/home-masthead', 'lunara/a', 'lunara/name-the-film', 'lunara/ballot'], 'And it can print more than one.');

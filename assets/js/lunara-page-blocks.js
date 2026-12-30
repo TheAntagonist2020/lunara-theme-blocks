@@ -316,7 +316,7 @@
             sections = sections.reduce( function ( all, block ) {
                 return all.concat( block, [].concat( ( canvas.brings || {} )[ block.name ] || [] ).map( create ) );
             }, [] );
-            return canvas.before.map( place ).concat( others, sections );
+            return canvas.before.map( place ).concat( others, sections, ( canvas.after || [] ).map( create ) );
         }
 
         return canvas.before.map( place ).concat( seatWords( canvas.words, rest ), canvas.after.map( place ) );
