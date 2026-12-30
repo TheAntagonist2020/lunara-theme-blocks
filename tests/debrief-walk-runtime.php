@@ -26,7 +26,7 @@ final class WP_Query {
 	public function __construct( $args ) { $this->posts = get_posts( $args ); }
 }
 final class Walk_Theme {
-	public function get( $name ) { return $GLOBALS['stage']['version'] ?? '5.20.14'; }
+	public function get( $name ) { return $GLOBALS['stage']['version'] ?? '5.20.15'; }
 }
 function wp_get_theme() { return new Walk_Theme(); }
 function wp_get_upload_dir() { return array( 'basedir' => $GLOBALS['folder'], 'baseurl' => 'https://example.test/wp-content/uploads', 'error' => false ); }

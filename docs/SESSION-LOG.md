@@ -25,7 +25,7 @@ there; `AGENTS.md` is the single canonical copy.)
 
 ---
 
-## 2026-12-30 — The Debrief on the homepage, easy to understand (Theme 5.20.14)
+## 2026-12-30 — The Debrief on the homepage, easy to understand (Theme 5.20.15)
 
 - **Why:** Dalton likes the idea of the Debrief scene of 5.20.13, but visitors "need it very easy to understand" (10:49 UTC). Dalton asked for an animation that shows the connections. Two private previews came first. Dalton on the second one, at 11:22 UTC: "Honestly it's pretty clean on the phone", "This is kind of what I was always talking about when I said dynamic".
 - **What:** "Seen Babylon? Watch these 3 next." A gold line goes from the film that the visitor saw to each of three others and names the reason: "Same idea" (Dalton: "the only thing to go with"), "The opposite", and for the third film the person whom both films share. Each film shows its scene and its poster, because not everybody knows a scene. Then each film opens with its note, and the next film begins.
@@ -33,7 +33,15 @@ there; `AGENTS.md` is the single canonical copy.)
 - **The reasons:** all 268 Career Context notes were read (`inc/debrief-reasons.php`). Many are not about the same director: a shared actor, a cameraman, the same story, or a film that led the way. A newer review names a person only when the reason is sure.
 - **Dalton's rule:** older reviews and their notes may tell the ending. Nothing was hidden or rewritten for that.
 - **Checked:** the 268 Debriefs with their real titles and notes on phone and computer sizes, the tests in Chrome, and a tour on a simulated iPhone.
-- **State:** the release waits for Dalton's yes on the decision card. The way back is a revert of its pull request (Theme 5.20.13).
+- **State:** the release waits for Dalton's yes on the decision card. The way back is a revert of its pull request (Theme 5.20.14).
+
+## 2026-12-30 — White titles and excerpts on the review cards (Theme 5.20.14)
+
+- **Why:** Dalton, 11:31 UTC: the title and the excerpt "needs to be in white", only "Lunara Film Review" can be gold.
+- **Shipped:** the title and the excerpt of each review card are white (#FAFBFC), on the Reviews list, the homepage and the related reviews. The small label stays gold. The Journal cards keep the color that the Customizer gives their titles.
+- **Also:** on a phone an excerpt of 4 or more lines had its dots at the end of line 3, and line 4 stood below them. Now the card shows up to 7 lines there too, as on a wide screen.
+- **Why it was gold:** `style.css` and `lunara-shell.css` both set gold with `!important`, so a color in the Customizer or in Additional CSS lost against them.
+- **Tested:** `tests/review-card-colors-runtime.js` (new).
 
 ## 2026-12-30 — The reviews and the Debrief at the top of the homepage (Theme 5.20.13)
 

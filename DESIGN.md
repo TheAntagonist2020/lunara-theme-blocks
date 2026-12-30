@@ -391,7 +391,7 @@ and links to the owning Review editor. This does not alter pairing content.
   opens it, one tap sets the winner and closes it. What happened to the last tap
   stands at the lower edge. A tie has a button of its own, so two quick taps never
   make one. Before the show the same screen is for practice and saves nothing.
-- The Debrief on Home (5.20.14; its first form came with 5.20.13): it must be clear to
+- The Debrief on Home (5.20.15; its first form came with 5.20.13): it must be clear to
   a visitor who never heard of the Debrief. The title is a question and an answer: "Seen
   Babylon? Watch these 3 next." Four films stand apart on the ground, each with its
   scene and its poster, because not everybody knows a scene. A gold line goes from the
