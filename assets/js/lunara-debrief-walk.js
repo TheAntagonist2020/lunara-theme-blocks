@@ -1,459 +1,502 @@
 /*
- * The Debrief on the homepage: one film opens into the three films that speak with it.
+ * The Debrief on the homepage: "Seen Babylon? Watch these 3 next."
  *
- * All four stand in one frame without a border between them, and each one dissolves into the next. The film that the
- * reader touches takes the room, and its note says why it stands there. From there the walk goes on: a film with a
- * review of its own becomes the new center, and a film without one stays on the screen while another review speaks
- * about it. So every step is a sentence of the critic, and every stop leads to a review.
+ * A gold line goes from the film that the reader saw to each of three others, one after another, and says in plain words
+ * why that film stands there. Then each film opens in turn: its scene grows, and the note of the critic comes. The last
+ * view shows all three together, and after it the next film begins. A tap on a film, or on Pause, stops this. A film with
+ * a review of its own can take the first place, and the row below the scene offers every reviewed film.
  */
 (function () {
     'use strict';
 
     if (!window.LunaraApp) return;
 
-    const broad = window.matchMedia('(min-width: 760px)'); // From here on the films stand side by side, below it one above the other.
-    const FIRST = [0.43, 0.5];              // The room of the first film when it has opened: side by side, and one above the other.
-    const REST = [0.13, 0.105];             // The room of a film that waits.
-    const NARROW = 0.15;                    // The same on a tablet, where a long word needs more of the screen.
-    const TURN = 1500, FOLLOW = 1250;       // How long a dissolve takes, in milliseconds.
-    const HEAD = 72;                        // The header of the site covers the top of the screen.
+    // The same line as in the stylesheet: from here on the lines go to the side, below it they go down.
+    const broad = window.matchMedia('(min-width: 900px), (min-width: 640px) and (max-height: 520px)');
     const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const light = navigator.connection && navigator.connection.saveData; // The reader wants few pictures.
+    const spare = navigator.connection && navigator.connection.saveData; // The reader wants few pictures.
+    const DRAW = 800, MOVE = 900, SHINE = 1500; // How long a line, a change of the view and a light along a line take, in milliseconds.
+    const HEAD = 72;                            // The header of the site covers the top of the screen.
+    const ALL = -1;                             // No film is open.
 
     function clamp(value, low, high) { return Math.max(low, Math.min(high, value)); }
     function soft(t) { return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
     function make(tag, name, text) {
         const element = document.createElement(tag);
-        if (name) element.className = 'lunara-debrief-walk-' + name;
+        if (name) element.className = name.replace(/(^| )(?!is-)/g, '$1lunara-debrief-walk-');
         if (text) element.textContent = text;
         return element;
     }
-    function link(name, text, href) {
-        const element = make('a', name, text);
-        element.href = href;
-        return element;
+    /** The parts of a note that can stand alone: its sentences, and the parts of a sentence between semicolons. */
+    function sentences(text) { return text.match(/\S.*?(?:[.!?;][”’"']?(?=\s|$)|$)/g) || [text]; }
+    function shut(text) { return text.replace(/;$/, ' …'); }
+    function shape(name) { return document.createElementNS('http://www.w3.org/2000/svg', name); }
+    function between(a, b, t) {
+        const now = {};
+        Object.keys(b).forEach(function (key) { now[key] = a[key] + (b[key] - a[key]) * t; });
+        return now;
     }
+    /** Titles without accents, marks and "The", so that a reader finds a film with a plain keyboard. */
+    function plain(text) { return text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^\p{L}\d]+/gu, ' ').trim().replace(/^(the|a|an) (?=.)/, ''); }
 
     function mount(root, context, data) {
         const films = data.films, find = function (name) { return root.querySelector('.lunara-debrief-walk-' + name); };
-        const stage = find('stage'), frame = find('films'), words = find('words'), trail = find('trail'), play = find('play'), other = find('other'), time = find('time');
-        const named = new Map();            // Film => the reviews that name it: [review, part].
-        Object.keys(films).forEach(function (key) {
-            (films[key].k || []).forEach(function (pair, part) {
-                if (!named.has(pair[0])) named.set(pair[0], []);
-                named.get(pair[0]).push([key, part + 1]);
-            });
-        });
+        const stage = find('stage'), head = root.querySelector('h2'), play = find('play'), field = find('find'), row = find('row'), offered = Array.from(row.children);
+        const known = Object.keys(films).filter(function (key) { return films[key].k; }).map(function (key) { return { key: key, name: plain(films[key].t) }; });
 
-        let set = [], layers = [], panels = [], mode = 'whole';   // The four films, their pictures, their words, and which one has the room.
-        let size = 1, across = 1, wide = true, edge = 0, base = 1, waits = 0; // The way along the films, the other way, the soft edge, the width of a picture before it is scaled, and the room of a film that waits.
-        let running = null, moving = null;                        // The dissolve that goes on.
-        let auto = !calm.matches && !light, held = false, seen = false, timer = null, busy = false, path = [];
+        let center, start, rows = [];            // The first film, and the three beside it.
+        let mode = ALL, told = false;            // Which film is open, and whether each one had its turn.
+        let now, aim, from = null;               // Where everything stands, where it goes, and where it came from.
+        let auto = !calm.matches && !spare, stays = false, held = false, seen = false, busy = false, timer = null, turn = 0, beam = 0;
 
-        /* ---------------------------------------------------------- Where each film stands ---- */
+        /* ---------------------------------------------------------- Pictures ---- */
 
-        function full() { return -edge / size / 2; }
-        function out() { return 1 + edge / size / 2; }
-        function places(which) {
-            const last = set.length - 1, first = FIRST[wide ? 0 : 1];
-            let at = 0;
-            return set.map(function (key, k) {
-                if (!k) return full();
-                if (which === 'whole') return out();
-                const room = which === 0 ? (k === 1 ? first : (1 - first) / last) : k - 1 === which ? 1 - waits * last : waits;
-                at += room;
-                return at;
-            });
+        const sharp = window.matchMedia('(min-width: 1921px)').matches ? 1920 : 1280;
+        function address(picture, width) { return (picture[0] === '/' ? data.picture.replace('%s', picture) : picture).replace(/([?&]w=)\d+/, '$1' + width); }
+        function image(name, picture, width) {
+            const element = make('img', name);
+            element.alt = '';
+            element.decoding = 'async';
+            element.onerror = function () { element.style.visibility = 'hidden'; };
+            element.src = address(picture, width);
+            return element;
         }
-
-        function draw() {
-            layers.forEach(function (layer, k) {
-                const start = layer.at * size - edge / 2;
-                const from = clamp(layer.at * size, 0, size), to = clamp(k + 1 < layers.length ? layers[k + 1].at * size : size, 0, size), room = Math.max(0, to - from);
-                layer.element.style.visibility = from >= size + edge / 2 - 1 || (k + 1 < layers.length && layers[k + 1].at <= full() + 0.0001) ? 'hidden' : 'visible';
-                if (wide) {
-                    // The picture fills the height. It slides so that its subject stands in the middle of its room.
-                    const width = Math.max(size, across * 16 / 9), height = width * 9 / 16;
-                    const x = clamp((from + to) / 2 - layer.film.at[0] * width, Math.min(size, to + edge / 2) - width, Math.max(0, from - edge / 2)), y = clamp(across * 0.4 - layer.film.at[1] * height, across - height, 0);
-                    layer.element.style.transform = 'translate3d(' + start.toFixed(1) + 'px,0,0)';
-                    layer.image.style.transform = 'translate3d(' + (x - start).toFixed(1) + 'px,' + y.toFixed(1) + 'px,0) scale(' + (width / base).toFixed(4) + ')';
-                } else {
-                    // On a phone the picture stands above its words. It gets larger with its room.
-                    const height = Math.max(across * 9 / 16 * 1.16, room * 0.74), width = height * 16 / 9;
-                    const y = height > room + edge ? clamp((from + to) / 2 - layer.film.at[1] * height, Math.min(size, to + edge / 2) - height, Math.max(0, from - edge / 2)) : Math.max(0, from - edge / 2);
-                    const low = to - (panels[k] ? panels[k].high : 0) - 90; // The ground begins above the words.
-                    const x = clamp(across / 2 - layer.film.at[0] * width, across - width, 0);
-                    layer.element.style.transform = 'translate3d(0,' + start.toFixed(1) + 'px,0)';
-                    layer.image.style.transform = 'translate3d(' + x.toFixed(1) + 'px,' + (y - start).toFixed(1) + 'px,0) scale(' + (width / base).toFixed(4) + ')';
-                    layer.shade.style.transform = 'translate3d(0,' + (low - start).toFixed(1) + 'px,0) scaleY(' + ((to - low + edge) / 100).toFixed(4) + ')';
-                    layer.shade.style.opacity = clamp((room / height - 0.7) / 0.35, 0, 1).toFixed(3);
-                }
-                const panel = panels[k];
-                if (panel) panel.element.style.transform = wide ? 'translate3d(' + from.toFixed(1) + 'px,0,0)' : 'translate3d(0,' + (to - size).toFixed(1) + 'px,0)';
-            });
+        /** The scene of a film, and its poster. A film without a scene stands in the colors of its poster. */
+        function frame(key, tag) {
+            const film = films[key], element = make(tag, 'film');
+            if (film.p || film.c) element.append(film.p ? image('scene', film.p, sharp) : image('scene is-soft', film.c, 80));
+            if (film.c) element.append(image('poster', film.c, 480));
+            return element;
         }
-
-        /** Long words get smaller, so that the picture above them stays free. */
-        function fit() {
-            const room = wide ? across * 0.7 : size * (1 - waits * (set.length - 1)) * 0.76;
-            panels.forEach(function (one, k) {
-                one.element.classList.remove('is-tight', 'is-tighter');
-                if (k && one.say.offsetHeight > room) one.element.classList.add('is-tight');
-                if (k && one.say.offsetHeight > room) one.element.classList.add('is-tighter');
-                one.high = one.say.offsetHeight;
-            });
-        }
-
-        /** Bring the films to their places. */
-        function move(to, length, done) {
-            const from = layers.map(function (layer) { return layer.at; }), begin = performance.now();
-            if (running !== null) window.cancelAnimationFrame(running);
-            moving = to;
-            const step = function (now) {
-                const t = calm.matches ? 1 : clamp((now - begin) / length, 0, 1);
-                layers.forEach(function (layer, k) { layer.at = from[k] + (moving[k] - from[k]) * soft(t); });
-                draw();
-                running = t < 1 ? context.frame(step) : null;
-                if (t === 1 && done) done();
-            };
-            running = context.frame(step);
-        }
-
-        function measure() {
-            wide = broad.matches;
-            size = wide ? frame.clientWidth : frame.clientHeight;
-            across = wide ? frame.clientHeight : frame.clientWidth;
-            waits = wide ? size < 1000 ? NARROW : REST[0] : REST[1];
-            edge = wide ? size * 0.15 : Math.min(90, size * 0.12);
-            root.style.setProperty('--walk-edge', edge.toFixed(1) + 'px');
-            root.style.setProperty('--walk-rest', (size * waits).toFixed(1) + 'px');
-            root.style.setProperty('--walk-size', size + 'px');
-            // As large as an open film needs it, and not larger: a phone keeps all of them in its memory.
-            base = Math.round(wide ? Math.max(size, across * 16 / 9) : Math.max(across * 1.16, size * (1 - waits * 3) * 0.74 * 16 / 9));
-            root.style.setProperty('--walk-picture', base + 'px');
-            fit();
-            if (running === null && !busy && layers.length) {
-                places(mode).forEach(function (at, k) { layers[k].at = at; });
-                draw();
-            } else if (moving && !busy) moving = places(mode);
-        }
-
-        /* ---------------------------------------------------------- Pictures and words ---- */
-
-        const sharp = window.matchMedia('(max-width: 1100px)').matches ? 1280 : window.matchMedia('(min-width: 1921px)').matches ? 2560 : 1920;
-        /** The address of a picture. A path belongs to TMDB. */
-        function address(film, width) {
-            return (film.p[0] === '/' ? data.picture.replace('%s', film.p) : film.p).replace(/([?&]w=)\d+/, '$1' + width);
-        }
-        /** A frame of the film, or its whole poster in the light of its own colors. */
-        function picture(film) {
-            const one = function (name, width) {
-                const image = make('img', name);
-                image.alt = '';
-                image.decoding = 'async';
-                image.src = address(film, width);
-                return image;
-            };
-            if (!film.w) return film.p ? one('picture', sharp) : make('div', 'picture');
-            const poster = make('div', 'picture is-poster');
-            poster.append(one('light', 80), one('poster', 780));
-            return poster;
-        }
-
         const pictures = new Map();
-        function load(key) {
-            const film = films[key];
-            if (!film.p) return null;
-            if (!pictures.has(key)) {
-                const image = new Image();
-                image.decoding = 'async';
-                image.src = address(film, film.w ? 780 : sharp);
-                pictures.set(key, image.decode().catch(function () {}));
-            }
-            return pictures.get(key);
-        }
-        /** The pictures of a review, or a wait of 2.5 seconds: a slow line does not stop the walk. */
+        /** The pictures of a review, or a wait of 2.5 seconds: a slow line does not stop the scene. */
         function ready(key) {
-            const all = [key].concat(films[key].k.map(function (pair) { return pair[0]; })).map(load);
-            return Promise.race([Promise.all(all), new Promise(function (go) { context.timeout(go, 2500); })]);
+            const all = [key].concat(films[key].k.map(function (one) { return one[0]; })).flatMap(function (one) { return [films[one].p && address(films[one].p, sharp), films[one].c && address(films[one].c, 480)]; }).filter(Boolean);
+            return Promise.race([Promise.all(all.map(function (src) {
+                if (!pictures.has(src)) {
+                    const one = new Image();
+                    one.src = src;
+                    pictures.set(src, one.decode().catch(function () {}));
+                }
+                return pictures.get(src);
+            })), new Promise(function (go) { context.timeout(go, 2500); })]);
         }
-
-        function layer(key, at, k) {
-            const film = Object.assign({ at: [0.5, 0.36] }, films[key]), element = make('div', 'film'), image = picture(film), shade = make('span', 'shade');
-            element.append(image, shade);
-            element.style.zIndex = k;
-            frame.append(element);
-            return { key: key, film: film, element: element, image: image, shade: shade, at: at };
+        /** Lay a scene into its box, with its best point in the middle of the part that the poster leaves free. */
+        function lay(element, box, card, at) {
+            const scene = element.firstElementChild, poster = element.querySelector('.lunara-debrief-walk-poster');
+            element.style.transform = 'translate(' + box.x + 'px,' + box.y + 'px)';
+            element.style.width = box.w + 'px';
+            element.style.height = box.h + 'px';
+            if (scene && scene !== poster) {
+                const room = box.w - card.off, width = Math.max(room, box.h * 16 / 9), height = width * 9 / 16;
+                scene.style.width = width + 'px';
+                scene.style.height = height + 'px';
+                scene.style.transform = 'translate(' + (card.off + clamp(room / 2 + (card.w - card.off) / 2 - at[0] * width, room - width, 0)) + 'px,' + clamp(box.h / 2 - at[1] * height, box.h - height, 0) + 'px)';
+            }
+            if (poster) {
+                poster.style.transform = 'translate(' + card.x + 'px,' + card.y + 'px)';
+                poster.style.width = card.w + 'px';
+                poster.style.height = card.w * 1.5 + 'px';
+            }
         }
+        function point(key) { return films[key].at || [0.5, 0.5]; }
 
-        /** Where the walk goes from a companion: to its own review, or to another review that names it. */
-        function onward(key) {
-            if (films[key].k) return { center: key, part: 0 };
-            const ways = (named.get(key) || []).filter(function (way) { return way[0] !== set[0]; });
-            const fresh = ways.filter(function (way) { return path.indexOf(way[0]) < 0; });
-            const way = fresh[0] || ways[0];
-            return way ? { center: way[0], part: way[1] } : null;
+        /* ---------------------------------------------------------- Words ---- */
+
+        function link(text, href, leaves) {
+            const element = make('a', 'read', text);
+            element.href = href;
+            if (leaves) { element.target = '_blank'; element.rel = 'noopener noreferrer'; }
+            return element;
         }
-
-        function title(film, tag) {
-            const element = make(tag, 'title', film.t);
+        function title(film) {
+            const element = make('h3', 'title', film.t);
             if (film.y) element.append(' ', make('span', 'year', String(film.y)));
             return element;
         }
+        function opening(key) {
+            const film = films[key], element = frame(key, 'div'), say = make('div', 'say');
+            element.classList.add('is-start', 'is-lit');
+            say.append(make('p', 'why', 'You saw'), title(film));
+            if (film.s) {
+                const score = make('p', 'score'), stars = make('span', 'stars');
+                stars.setAttribute('role', 'img');
+                stars.setAttribute('aria-label', film.s + ' out of 5 stars');
+                stars.style.setProperty('--score', film.s);
+                score.append(stars, ' from Lunara Film');
+                say.append(score);
+            }
+            say.append(make('p', 'take', film.h), link('Read the review', film.u));
+            element.append(say);
+            context.on(element, 'click', function (event) { if (!event.target.closest('a') && mode !== ALL) pick(ALL); });
+            return element;
+        }
+        function companion(one, k) {
+            const key = one[0], film = films[key], far = film.y && films[center].y ? film.y - films[center].y : null;
+            const element = frame(key, 'button'), text = make('div', 'text'), first = make('p', 'first', shut(sentences(one[1])[0])), note = make('div', 'note'), words = make('p', '', one[1]), ways = make('p', 'ways'), pill = make('span', 'pill', one[2]);
+            element.type = 'button';
+            element.setAttribute('aria-label', one[2] + ': ' + film.t);
+            element.setAttribute('aria-expanded', 'false');
+            text.append(make('p', 'why', one[2]), make('h3', 'title', film.t));
+            const years = far === null || k < 2 ? '' : far ? Math.abs(far) + (Math.abs(far) > 1 ? ' years ' : ' year ') + (far < 0 ? 'earlier' : 'later') : 'the same year';
+            if (one[3] || years) {
+                const who = make('p', one[3] ? 'who' : 'who is-years', one[3]);
+                if (years) who.append(make('span', 'years', (one[3] ? ', ' : '') + years));
+                text.append(who);
+            }
+            text.append(make('p', 'role', (film.y ? film.y + ' · ' : '') + data.roles[k]));
+            if (film.k) {
+                const go = make('button', 'go', 'What goes with it?');
+                go.type = 'button';
+                context.on(go, 'click', function () { take(key, k); });
+                ways.append(go);
+            }
+            if (film.u) ways.append(link(film.m === 2 ? 'The film on IMDb' : film.m ? 'About the film' : 'Read the review', film.u, film.m === 2));
+            note.append(words, ways);
+            pill.setAttribute('aria-hidden', 'true');
+            [element, text, first].forEach(function (node) { context.on(node, 'click', function () { pick(mode === k ? ALL : k); }); });
+            const glow = shape('path'), line = shape('path'), dot = shape('circle');
+            [glow, line].forEach(function (path) { path.setAttribute('pathLength', '1'); });
+            glow.setAttribute('class', 'is-glow');
+            dot.setAttribute('r', '5');
+            return { key: key, drawn: 0, element: element, text: text, first: first, note: note, words: words, whole: one[1], pill: pill, glow: glow, line: line, dot: dot };
+        }
 
-        function panel(key, k) {
-            const film = films[key], element = make('div', 'panel'), say = make('div', 'say'), name = make('button', 'name');
-            element.dataset.part = k;
-            name.type = 'button';
-            name.append(make('small', '', k ? data.roles[k - 1][0] : 'The review'), make('b', '', film.t));
-            if (k) {
-                say.append(make('p', 'role', data.roles[k - 1][0]), make('p', 'question', data.roles[k - 1][1]), title(film, 'h3'), make('p', 'note', films[set[0]].k[k - 1][1]));
-                const ways = make('p', 'ways'), next = onward(key);
-                if (next) {
-                    const go = make('button', 'go', next.part ? 'Also in the Debrief of ' + films[next.center].t : 'Open its Debrief');
-                    go.type = 'button';
-                    context.on(go, 'click', function () { stop(); leads = true; follow(k); });
-                    ways.append(go);
-                }
-                if (film.u) {
-                    const out = link('read', film.m === 2 ? 'The film on IMDb' : film.m ? 'About the film' : 'Read the review', film.u);
-                    if (film.m === 2) { out.target = '_blank'; out.rel = 'noopener noreferrer'; }
-                    ways.append(out);
-                }
-                say.append(ways);
+        /* ---------------------------------------------------------- Where everything stands ---- */
+
+        function high(node, width) { node.style.width = width + 'px'; return node.offsetHeight; }
+        /**
+         * Long notes get smaller, and then their picture gives them some of its room. The few that are still too long for
+         * a small screen end after a whole sentence: the review has all of it. The answer is what the picture gives.
+         */
+        function fit(one, width, room, more) {
+            const parts = sentences(one.whole);
+            one.words.textContent = one.whole;
+            one.note.classList.remove('is-tight');
+            if (high(one.note, width) <= room) return 0;
+            one.note.classList.add('is-tight');
+            while (high(one.note, width) > room + more && parts.length > 1) { parts.pop(); one.words.textContent = shut(parts.join(' ')); }
+            return clamp(one.note.offsetHeight - room, 0, more);
+        }
+        /** The poster at the full height of its box, or as a card that lies on the scene. */
+        function side(height) { return { x: 0, y: 0, w: height / 1.5, off: height / 1.5 }; }
+        function inset(height, width) { return { x: 14, y: height - 14 - width * 1.5, w: width, off: 0 }; }
+
+        /** The first film leaves out its headline, and then a part of the size of its title, before its words leave the picture. */
+        function speak(width, room) {
+            const say = start.querySelector('.lunara-debrief-walk-say');
+            say.style.width = width + 'px';
+            start.classList.remove('is-short', 'is-tight');
+            ['is-short', 'is-tight'].forEach(function (name) { if (say.offsetHeight > room) start.classList.add(name); });
+            say.style.width = '';
+        }
+        /** The words beside a film. A long title gets smaller before it is higher than its film. */
+        function words(one, width, room) {
+            one.text.classList.remove('is-tight', 'is-short', 'is-least');
+            ['is-tight', 'is-short', 'is-least'].forEach(function (name) { if (high(one.text, width) > room) one.text.classList.add(name); });
+            return high(one.text, width);
+        }
+
+        function plan(which) {
+            const W = stage.clientWidth, H = stage.clientHeight, whole = which === ALL, all = { rows: [] };
+            root.dataset.open = whole ? '' : which;
+            rows.forEach(function (one, k) { one.text.classList.toggle('is-brief', !whole && k !== which); });
+            start.classList.toggle('is-small', !whole);
+            if (broad.matches) {
+                const low = H < 480, gap = clamp(H * 0.031, 10, 34), width = W * (low ? whole ? 0.27 : 0.14 : whole ? 0.34 : 0.25), word = Math.max.apply(null, rows.map(function (one) { return one.pill.offsetWidth; }));
+                const bridge = Math.max(word + 32, clamp(W * 0.145, 0, 320)), x = width + bridge, rest = W - x, brief = low ? 44 : H * 0.163;
+                const open = whole ? 0 : H - 2 * brief - 2 * gap;
+                let y = 0;
+                all.start = { x: 0, y: 0, w: width, h: H };
+                all.card = low ? { x: 12, y: 12, w: whole ? 84 : 56, off: 0 } : inset(H, Math.min(width * (whole ? 0.29 : 0.27), 230));
+                all.say = { x: low ? 0 : all.card.x + all.card.w };
+                speak(width - all.say.x, low ? H - all.card.y - all.card.w * 1.5 - 6 : H * 0.6);
+                rows.forEach(function (one, k) {
+                    const on = k === which, h = whole ? (H - 2 * gap) / 3 : on ? open : brief;
+                    const w = on ? Math.min(open * 1.15, rest * (low ? 0.25 : 0.54)) : h / 1.5 + Math.min(h * 1.1, rest * (low ? 0.24 : 0.36)), left = x + w + 22, room = W - left, text = words(one, room, h);
+                    if (on) fit(one, room, h - text - 8, 0);
+                    const under = on ? high(one.note, room) + 8 : whole ? high(one.first, room) + 8 : 0, first = whole && text + under <= h, top = y + Math.max(0, (h - text - (on || first ? under : 0)) / 2);
+                    all.rows.push({ box: { x: x, y: y, w: w, h: h }, card: on ? inset(h, Math.min(230, h * (low ? 0.4 : 0.32))) : side(h), text: { x: left, y: top }, under: { x: left, y: top + text + 8 }, first: first });
+                    y += h + gap;
+                });
             } else {
-                say.append(title(film, 'h3'));
-                if (film.s) {
-                    const stars = make('p', 'stars');
-                    stars.setAttribute('role', 'img');
-                    stars.setAttribute('aria-label', film.s + ' out of 5 stars');
-                    stars.style.setProperty('--score', film.s);
-                    say.append(stars);
+                const trunk = 30, inner = W - trunk, each = Math.min((H - 50) * 0.2, inner * 0.312, 170), brief = 44, small = 62;
+                let open = clamp(inner * 0.27, 92, 260);
+                const text = whole ? 0 : high(rows[which].text, inner);
+                if (!whole) open -= fit(rows[which], inner, H - small - 50 - 2 * brief - open - 12 - text, open - 64);
+                if (!whole) open = Math.max(open, Math.min(inner * 0.56, H - small - 50 - 2 * brief - 12 - text - rows[which].note.offsetHeight)); // A short note leaves room for its scene.
+                const sum = 50 + (whole ? 3 * each : 2 * brief + open + 12 + text + rows[which].note.offsetHeight), top = clamp(H - sum, small, H - 50 - 3 * each);
+                let y = top + 22;
+                all.start = { x: 0, y: 0, w: W, h: top };
+                all.card = top > W * 0.72 ? inset(top, W * 0.36) : side(top); // On a tall phone the scene goes over the full width.
+                all.say = { x: all.card.x + all.card.w };
+                start.classList.toggle('is-small', !whole && top < 190);
+                speak(W - all.say.x, top - 8);
+                rows.forEach(function (one, k) {
+                    const on = k === which, h = whole ? each : on ? open : brief, w = on ? inner : h * 1.52, left = on ? trunk : trunk + w + 13, tall = on ? text : words(one, W - left, h + 8);
+                    all.rows.push({ box: { x: trunk, y: y, w: w, h: h }, card: side(h), text: { x: left, y: on ? y + h + 7 : y + (h - tall) / 2 }, under: { x: trunk, y: y + h + 12 + text }, first: false });
+                    y += (on ? h + 12 + text + one.note.offsetHeight : h) + 14;
+                });
+            }
+            return all;
+        }
+
+        function draw(t) {
+            const e = soft(t === undefined ? 1 : t), blend = function (a, b) { return from ? between(a, b, e) : b; };
+            now = {
+                start: blend(from && from.start, aim.start), card: blend(from && from.card, aim.card), say: blend(from && from.say, aim.say),
+                rows: aim.rows.map(function (one, k) {
+                    const old = from && from.rows[k];
+                    return { box: blend(old && old.box, one.box), card: blend(old && old.card, one.card), text: blend(old && old.text, one.text), under: one.under, first: one.first };
+                })
+            };
+            lay(start, now.start, now.card, point(center));
+            start.style.setProperty('--say', now.say.x + 'px');
+            rows.forEach(function (one, k) {
+                const at = now.rows[k], box = at.box, middle = box.y + box.h / 2;
+                lay(one.element, box, at.card, point(one.key));
+                one.text.style.transform = 'translate(' + at.text.x + 'px,' + at.text.y + 'px)';
+                [[one.first, at.first], [one.note, mode === k]].forEach(function (pair) { if (pair[1]) pair[0].style.transform = 'translate(' + at.under.x + 'px,' + at.under.y + 'px)'; });
+                let path;
+                if (broad.matches) {
+                    const x = now.start.w, y = now.start.h * (0.5 + (k - 1) * 0.2), bend = (box.x - x) / 2;
+                    path = 'M' + x + ',' + y + 'C' + (x + bend) + ',' + y + ' ' + (box.x - bend) + ',' + middle + ' ' + box.x + ',' + middle;
+                } else path = 'M11,' + now.start.h + 'V' + (middle - 14) + 'Q11,' + middle + ' 25,' + middle + 'H' + box.x;
+                [one.glow, one.line].forEach(function (line) {
+                    line.setAttribute('d', path);
+                    line.style.strokeDashoffset = 1 - one.drawn;
+                    line.style.visibility = one.drawn ? 'visible' : 'hidden';
+                });
+                const light = one.drawn > 0 && one.drawn < 1 ? one.drawn : mode === k ? beam : 0;
+                one.dot.style.visibility = light ? 'visible' : 'hidden';
+                if (light) {
+                    const spot = one.line.getPointAtLength(one.line.getTotalLength() * light);
+                    one.dot.setAttribute('cx', spot.x);
+                    one.dot.setAttribute('cy', spot.y);
                 }
-                const ways = make('p', 'ways');
-                ways.append(link('read', 'Read the review', film.u));
-                say.append(make('p', 'take', film.h), ways);
-            }
-            say.tabIndex = -1;
-            context.on(name, 'click', function () { pick(k); lead(); });
-            element.append(say, name);
-            words.append(element);
-            return { element: element, say: say, name: name };
-        }
-
-        /** Which words the reader sees. */
-        function speak() {
-            root.dataset.mode = mode;
-            panels.forEach(function (one, k) {
-                const says = mode === k || (!k && mode === 'whole'), calls = !says && mode !== 'whole';
-                one.element.classList.toggle('is-on', says && !busy);
-                one.element.classList.toggle('is-named', calls && !busy);
-                one.say.inert = !says || busy;
-                one.name.inert = !calls || busy;
+                if (broad.matches) one.pill.style.transform = 'translate(' + (now.start.w + box.x) / 2 + 'px,' + (now.start.h * (0.5 + (k - 1) * 0.2) + middle) / 2 + 'px) translate(-50%,-50%)';
             });
         }
 
-        /** A button leaves with its film. So the next key of the keyboard, and the voice of a screen reader, begin at the words that came. */
-        let leads = false;
-        function lead() {
-            leads = false;
-            context.timeout(function () {
-                const on = document.activeElement, one = panels[mode === 'whole' ? 0 : mode];
-                if ((!on || on === document.body || words.contains(on)) && one && !one.say.inert) one.say.focus({ preventScroll: true });
-            }, 1000); // The words are there after 700.
+        /** What the reader sees of each film. */
+        function show() {
+            rows.forEach(function (one, k) {
+                const lit = one.drawn >= 1, on = mode === k;
+                one.element.classList.toggle('is-lit', lit && (on || mode === ALL));
+                one.element.classList.toggle('is-dim', lit && !on && mode !== ALL);
+                one.element.setAttribute('aria-expanded', String(on));
+                one.text.classList.toggle('is-on', one.drawn > 0.55);
+                one.pill.classList.toggle('is-on', one.drawn > 0.55);
+                one.pill.classList.toggle('is-open', on);
+                one.first.classList.toggle('is-on', lit && mode === ALL && aim.rows[k].first);
+                one.note.classList.toggle('is-on', lit && on);
+                [one.glow, one.line].forEach(function (line) { line.classList.toggle('is-dim', mode !== ALL && !on); });
+            });
         }
 
-        /* ---------------------------------------------------------- The walk ---- */
-
-        function turn(which) {
-            if (busy) return;
+        /** One movement at a time. A new one takes over from where the last one was. */
+        function glide(length, step, done) {
+            const mine = ++turn, begin = performance.now();
+            const tick = function (at) {
+                if (mine !== turn) return;
+                const t = calm.matches ? 1 : clamp((at - begin) / length, 0, 1);
+                step(t);
+                if (t < 1) context.frame(tick); else if (done) done();
+            };
+            context.frame(tick);
+        }
+        function shine(times) {
+            if (calm.matches) return;
+            glide(SHINE, function (t) { beam = t; draw(); }, function () { beam = 0; draw(); if (times > 1) shine(times - 1); });
+        }
+        function open(which) {
+            from = now;
+            beam = 0;
             mode = which;
-            speak();
-            move(places(which), TURN);
-            if (which) {
-                const next = onward(set[which]);
-                if (next) ready(next.center);
+            aim = plan(which);
+            show();
+            glide(MOVE, draw, function () { from = null; draw(); if (which !== ALL) shine(2); });
+        }
+        function measure() {
+            if (!rows.length || busy) return;
+            ask();
+            aim = plan(mode);
+            show();
+            if (!from) draw();
+        }
+        /** The question keeps its height, so that nothing below it moves when the film changes. */
+        function ask() {
+            const room = Math.ceil(parseFloat(getComputedStyle(head).minHeight));
+            for (let size = 1; size > 0.4; size -= 0.04) {
+                head.style.setProperty('--fit', size);
+                head.classList.toggle('is-long', size < 0.88); // On a phone the 2 sentences then stand in one line after another.
+                if (head.offsetHeight <= room) break;
             }
-            plan();
-        }
-
-        /** The reader takes a film. When its words come above or below the screen, the page goes to the scene. */
-        function pick(which) {
-            stop();
-            if (busy) return;
-            turn(which);
-            const next = places(which)[which + 1], box = stage.getBoundingClientRect();
-            const low = box.top + (wide || next === undefined ? box.height : Math.min(size, next * size));
-            if (low - panels[which].high < HEAD || low > window.innerHeight + 8) window.scrollBy({ top: box.bottom + 12 - window.innerHeight, behavior: calm.matches ? 'instant' : 'smooth' });
-        }
-
-        /** Put a review on the stage. `keep` is the film that stays from the review before it, and `part` its new part. */
-        function place(center, keep, part) {
-            const next = [center].concat(films[center].k.map(function (pair) { return pair[0]; }));
-            const stays = keep ? layers.find(function (one) { return one.key === keep; }) : null;
-            layers.forEach(function (one) { if (one !== stays) one.element.remove(); });
-            words.replaceChildren();
-            set = next;
-            mode = part || 'whole';
-            const goals = places(mode);
-            layers = set.map(function (key, k) {
-                if (stays && k === part) { stays.element.style.zIndex = k; stays.at = full(); return stays; }
-                return layer(key, k < part ? goals[k] : k ? out() : full(), k);
-            });
-            if (path[path.length - 1] !== center) path.push(center);
-            panels = set.map(panel);
-            fit();
-            busy = false;
-            draw();
-            tell();
-            void words.offsetHeight; // The new words start clear, and then come in.
-            speak();
-            if (part) move(goals, TURN);
-            if (leads) lead();
-            plan();
-        }
-
-        /** Go on from a companion: it fills the stage, and the next review opens around it. */
-        function follow(k) {
-            const next = onward(set[k]);
-            if (busy || !next) return;
-            const key = set[k], goals = layers.map(function (one, n) { return n === k ? full() : n > k ? out() : one.at; });
-            busy = true;
-            window.clearTimeout(timer);
-            speak();
-            const here = ready(next.center);
-            move(goals, FOLLOW, function () { here.then(function () { place(next.center, key, next.part); }); });
-        }
-
-        /** Go to any review: its film comes in over the others. */
-        function jump(center) {
-            if (busy || center === set[0]) return;
-            busy = true;
-            window.clearTimeout(timer);
-            speak();
-            ready(center).then(function () {
-                layers.push(layer(center, out(), layers.length));
-                move(layers.map(function (one, n) { return n === layers.length - 1 ? full() : one.at; }), FOLLOW, function () { place(center, center, 0); });
-            });
-        }
-
-        /** The films that the reader came through. A tap goes back to one. */
-        function tell() {
-            const shown = path.slice(wide ? -5 : -3);
-            trail.replaceChildren.apply(trail, shown.map(function (key, k) {
-                const item = make('li'), name = make('button', '', films[key].t);
-                name.type = 'button';
-                if (k === shown.length - 1) name.setAttribute('aria-current', 'true');
-                context.on(name, 'click', function () { stop(); path = path.slice(0, path.lastIndexOf(key) + 1); leads = true; jump(key); });
-                item.append(name);
-                return item;
-            }));
         }
 
         /* ---------------------------------------------------------- By itself ---- */
 
-        /** How long the words stay: the time to read them in peace. */
-        function rest() {
-            if (mode === 'whole') return 3000;
-            if (mode === 0) return 4200;
-            return clamp(2400 + films[set[0]].k[mode - 1][1].length * 40, 6000, 16000);
-        }
-        function plan() {
+        function waits() { return rows.findIndex(function (one) { return one.drawn < 1; }); }
+        function next(delay) {
             window.clearTimeout(timer);
-            time.getAnimations().forEach(function (one) { one.cancel(); });
-            // The first film always opens. After that the walk goes on only while nobody touches it.
-            const goes = seen && !document.hidden && !busy && ((auto && !held) || mode === 'whole');
-            if (!goes) return;
-            const length = rest() + (mode === 'whole' ? 0 : TURN);
-            if (auto && mode !== 'whole') time.animate([{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }], { duration: length, fill: 'forwards' });
-            timer = context.timeout(onto, length);
+            // The lines always come. After that the scene goes on only while nobody touches it.
+            if (seen && !document.hidden && !busy && ((auto && !held) || waits() > -1)) timer = context.timeout(onward, delay);
         }
-        function onto() {
-            if (mode === 'whole') { turn(0); return; }
-            if (mode < set.length - 1) { turn(mode + 1); return; }
-            const ways = set.map(function (key, k) { return k ? { k: k, next: onward(key) } : { k: 0, next: null }; }).filter(function (way) { return way.next; });
-            const fresh = ways.filter(function (way) { return path.indexOf(way.next.center) < 0; });
-            const way = fresh.find(function (one) { return !one.next.part; }) || fresh[0];
-            if (way) follow(way.k); else another();
+        function onward() {
+            const k = waits();
+            if (k > -1) {
+                const was = rows[k].drawn;
+                glide(DRAW, function (t) {
+                    const before = rows[k].drawn;
+                    rows[k].drawn = t < 1 ? was + (1 - was) * soft(t) : 1;
+                    if (before <= 0.55 && rows[k].drawn > 0.55) show();
+                    draw();
+                }, function () { show(); next(k === 2 ? 4200 : 330); });
+            } else if (!told && mode < 2) {
+                open(mode + 1);
+                next(MOVE + clamp(2600 + films[center].k[mode][1].length * 42, 6000, 16000));
+            } else if (mode !== ALL) {
+                told = true;
+                open(ALL);
+                next(MOVE + 3500);
+            } else if (stays) stop(); // The reader chose this film.
+            else change(data.first[(data.first.indexOf(center) + 1) % data.first.length]);
         }
-        function show() {
-            play.setAttribute('aria-pressed', String(auto));
-            play.textContent = auto ? 'Pause' : 'Play';
-        }
-        function stop() { auto = false; show(); plan(); }
-        function another() {
-            const all = Object.keys(films).filter(function (key) { return films[key].k; }), fresh = all.filter(function (key) { return path.indexOf(key) < 0; });
-            const list = fresh.length ? fresh : all.filter(function (key) { return key !== set[0]; });
-            path = [];
-            jump(list[Math.floor(Math.random() * list.length)]);
-        }
-
-        context.on(play, 'click', function () { auto = !auto; held = false; show(); plan(); });
-        context.on(other, 'click', another);
+        function label() { play.textContent = auto ? 'Pause' : 'Play'; }
+        function stop() { auto = false; label(); next(0); }
+        context.on(play, 'click', function () {
+            auto = !auto;
+            held = false;
+            if (auto && mode === ALL) told = false;
+            label();
+            next(300);
+        });
 
         /* ---------------------------------------------------------- The reader ---- */
 
-        function under(event) {
-            const box = stage.getBoundingClientRect(), at = (wide ? event.clientX - box.left : event.clientY - box.top) / size, goals = places(mode);
-            let film = 0;
-            goals.forEach(function (goal, k) { if (at >= goal) film = k; });
-            return film;
+        function bring(top, bottom) {
+            const at = stage.getBoundingClientRect().top;
+            const way = at + top < HEAD ? at + top - HEAD - 12 : at + bottom > window.innerHeight - 12 ? Math.min(at + bottom - window.innerHeight + 12, at + top - HEAD - 12) : 0;
+            if (way) window.scrollBy({ top: way, behavior: calm.matches ? 'instant' : 'smooth' });
         }
-        // The mouse opens the film below it. It has to rest there for a moment.
-        let wish = null, soon = null;
-        context.on(stage, 'pointermove', function (event) {
-            if (event.pointerType !== 'mouse' || busy || mode === 'whole') return;
-            const film = under(event);
-            if (film === wish) return;
-            wish = film;
-            window.clearTimeout(soon);
-            soon = context.timeout(function () { if (wish !== null && wish !== mode && !busy) turn(wish); }, 140);
-        });
-        context.on(stage, 'pointerenter', function (event) { if (event.pointerType === 'mouse') { held = true; plan(); } });
-        context.on(stage, 'pointerleave', function (event) {
-            if (event.pointerType !== 'mouse') return;
-            held = false;
-            wish = null;
-            window.clearTimeout(soon);
-            plan();
-        });
-        context.on(stage, 'click', function (event) {
-            if (busy || event.target.closest('a, button')) return;
-            const film = mode === 'whole' ? 0 : under(event);
-            if (film !== mode) pick(film); else stop();
-        });
-        // A finger that goes to the side turns to the next film.
-        let finger = null;
-        context.on(stage, 'touchstart', function (event) { finger = event.touches.length === 1 ? event.touches[0] : null; }, { passive: true });
-        context.on(stage, 'touchend', function (event) {
-            const x = finger ? event.changedTouches[0].clientX - finger.clientX : 0, y = finger ? event.changedTouches[0].clientY - finger.clientY : 0;
-            finger = null;
-            if (Math.abs(x) < 44 || Math.abs(x) < 1.6 * Math.abs(y) || busy) return;
-            pick(clamp((mode === 'whole' ? 0 : mode) + (x < 0 ? 1 : -1), 0, set.length - 1));
-        }, { passive: true });
+        function pick(which) {
+            if (busy) return;
+            rows.forEach(function (one) { one.drawn = 1; });
+            stop();
+            open(which);
+            if (which === ALL) return;
+            const one = aim.rows[which];
+            bring(one.box.y, Math.max(one.box.y + one.box.h, one.under.y + rows[which].note.offsetHeight));
+        }
+        /** The reader has seen another film. Its lines come, then its notes, and then the scene waits. */
+        function take(key, k) {
+            if (busy) return;
+            stays = true;
+            auto = !calm.matches && !spare;
+            label();
+            question();
+            change(key, k, true);
+        }
+        /** The new question comes onto the screen. */
+        function question() {
+            const at = head.getBoundingClientRect().top;
+            if (at < HEAD || at > window.innerHeight * 0.4) window.scrollBy({ top: at - HEAD - 12, behavior: calm.matches ? 'instant' : 'smooth' });
+        }
 
-        context.observe(new ResizeObserver(function () { context.frame(measure); })).observe(frame);
+        /* ---------------------------------------------------------- Another film ---- */
+
+        /** Another film takes the first place. One of the three goes there from its own place. */
+        function change(key, k, chosen) {
+            const here = ready(key), flies = k === undefined ? null : rows[k], leave = function () { here.then(function () { place(key, Boolean(flies)); if (chosen) { head.focus({ preventScroll: true }); question(); } next(700); }); };
+            busy = true;
+            window.clearTimeout(timer);
+            stage.classList.add('is-leaving');
+            if (!flies) { ++turn; context.timeout(leave, calm.matches ? 0 : 420); return; }
+            const a = now.rows[k], goal = plan(ALL);
+            flies.element.classList.add('is-flying');
+            glide(MOVE, function (t) { lay(flies.element, between(a.box, goal.start, soft(t)), between(a.card, goal.card, soft(t)), point(key)); }, leave);
+        }
+        function place(key, lands) {
+            const wires = shape('svg');
+            ++turn;
+            center = key;
+            mode = ALL;
+            told = false;
+            from = null;
+            beam = 0;
+            start = opening(key);
+            rows = films[key].k.map(companion);
+            wires.setAttribute('class', 'lunara-debrief-walk-wires');
+            wires.setAttribute('aria-hidden', 'true');
+            rows.forEach(function (one) { wires.append(one.glow, one.line, one.dot); });
+            stage.replaceChildren(start, wires);
+            rows.forEach(function (one) { stage.append(one.element, one.text, one.first, one.note, one.pill); });
+            head.firstElementChild.textContent = 'Seen ' + films[key].t.replace(/\?+$/, '') + '?';
+            row.querySelectorAll('a').forEach(function (one) { one.toggleAttribute('aria-current', one.dataset.film === key); });
+            busy = false;
+            measure();
+            draw();
+            stage.classList.add('is-new');
+            stage.classList.toggle('is-landing', lands);
+            stage.classList.remove('is-leaving');
+            void stage.offsetHeight; // The new films start dark, and then come in.
+            stage.classList.remove('is-new');
+        }
+
+        /* ---------------------------------------------------------- The row of films ---- */
+
+        function offer(key) {
+            const item = make('li'), to = make('a'), box = make('span'), film = films[key];
+            to.href = film.u;
+            to.dataset.film = key;
+            to.toggleAttribute('aria-current', key === center);
+            if (film.c) box.append(image('', film.c, 320));
+            to.append(box, make('b', '', film.t));
+            item.append(to);
+            return item;
+        }
+        function matches() {
+            const words = plain(field.value);
+            const rank = function (one) { return one.name.startsWith(words) ? 0 : (' ' + one.name).includes(' ' + words) ? 1 : one.name.includes(words) ? 2 : 3; };
+            return known.map(function (one) { return { key: one.key, name: one.name, rank: rank(one) }; }).filter(function (one) { return one.rank < 3; }).sort(function (a, b) { return a.rank - b.rank || a.name.localeCompare(b.name); });
+        }
+        context.on(field, 'input', function () {
+            const found = plain(field.value) ? matches().slice(0, 10).map(function (one) { return offer(one.key); }) : offered;
+            row.replaceChildren.apply(row, found.length ? found : [make('li', 'none', 'Lunara Film has no review of that film yet.')]);
+            row.scrollLeft = 0;
+        });
+        context.on(field, 'keydown', function (event) {
+            if (event.key !== 'Enter') return;
+            event.preventDefault();
+            const best = plain(field.value) ? matches()[0] : null;
+            if (best) { field.blur(); take(best.key); }
+        });
+        context.on(row, 'click', function (event) {
+            const to = event.target.closest('a');
+            if (!to || event.metaKey || event.ctrlKey || event.shiftKey || event.button) return;
+            event.preventDefault();
+            take(to.dataset.film);
+        });
+
+        /* ---------------------------------------------------------- When it runs ---- */
+
+        // The mouse on the scene means that somebody reads.
+        context.on(stage, 'pointerenter', function (event) { if (event.pointerType === 'mouse') { held = true; next(0); } });
+        context.on(stage, 'pointerleave', function (event) { if (event.pointerType === 'mouse') { held = false; next(2500); } });
+        context.observe(new ResizeObserver(function () { context.frame(measure); })).observe(stage);
         context.observe(new IntersectionObserver(function (entries) {
-            const now = entries[entries.length - 1].isIntersecting;
-            if (now === seen) return;
-            seen = now;
-            if (seen) ready(set[0]).then(plan); else plan();
-        }, { threshold: 0.45 })).observe(stage);
-        context.on(document, 'visibilitychange', function () { plan(); });
+            const is = entries[entries.length - 1].intersectionRatio > 0.38;
+            if (is === seen) return;
+            seen = is;
+            if (seen) ready(center).then(function () { next(500); }); else next(0);
+        }, { threshold: 0.4 })).observe(stage);
+        context.on(document, 'visibilitychange', function () { next(2500); });
+        document.fonts.ready.then(function () { if (!context.signal.aborted) measure(); });
 
-        // The page came with its first film. It stays where it stands, and the script takes it over.
-        const printed = find('film');
-        const start = films[root.dataset.start] && films[root.dataset.start].k ? root.dataset.start : Object.keys(films).find(function (key) { return films[key].k; });
-        measure();
-        if (start === root.dataset.start) {
-            const shade = make('span', 'shade');
-            printed.append(shade);
-            layers = [{ key: start, film: films[start], element: printed, image: printed.querySelector('img'), shade: shade, at: 0 }];
-        } else printed.remove();
-        root.classList.add('is-live', 'is-first');
-        place(start, start, 0);
-        show();
-        context.frame(function () { context.frame(function () { root.classList.remove('is-first'); }); });
+        root.classList.add('is-live');
+        place(films[root.dataset.start] && films[root.dataset.start].k ? root.dataset.start : data.first[0], true);
+        if (calm.matches) { rows.forEach(function (one) { one.drawn = 1; }); show(); draw(); }
+        label();
     }
 
     window.LunaraApp.register('debrief-walk', function (page, context) {
@@ -463,7 +506,7 @@
                 if (!entries.some(function (entry) { return entry.isIntersecting; })) return;
                 near.disconnect();
                 const answer = await window.fetch(root.dataset.lunaraDebriefWalk, { signal: context.signal }).then(function (found) { return found.ok ? found.json() : null; }).catch(function () { return null; });
-                if (answer && !context.signal.aborted) mount(root, context, answer);
+                if (answer && answer.first && !context.signal.aborted) mount(root, context, answer);
             }, { rootMargin: '100% 0px' }));
             near.observe(root);
         });

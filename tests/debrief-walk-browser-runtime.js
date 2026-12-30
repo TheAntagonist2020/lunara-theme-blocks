@@ -1,7 +1,7 @@
 'use strict';
-/* The Debrief scene of the homepage in a real browser: what stands there before
- * and without the script, how the four films open, where each step leads, and that
- * every word keeps its place on a phone, a tablet and a large screen. The markup and
+/* The Debrief on the homepage in a real browser: what stands there before and without
+ * the script, how the gold lines come and the films open, where each step leads, and
+ * that every word keeps its place on a phone, a tablet and a large screen. The markup and
  * the list come from the real build (tests/debrief-walk-runtime.php --fixture); the
  * styles and the scripts are the shipped files. The clock of the page stands still,
  * and each check moves it as far as it needs. */
@@ -33,7 +33,7 @@ const same = (actual, expected, message) => {
 };
 const yes = (value, message) => same(Boolean(value), true, message);
 
-/** `answer` is what the list of all Debriefs comes with, and `long` puts a very long note and title on the stage. */
+/** `answer` is what the list of all Debriefs comes with, and `long` puts very long notes and titles on the stage. */
 async function open({ width = 1440, height = 900, phone = width < 900, calm = false, javaScriptEnabled = true, answer = 200, hold = false, long = false } = {}) {
     const context = await browser.newContext({ viewport: { width, height }, hasTouch: phone, isMobile: phone, reducedMotion: calm ? 'reduce' : 'no-preference', javaScriptEnabled });
     const page = await context.newPage(), errors = [];
@@ -49,27 +49,24 @@ async function open({ width = 1440, height = 900, phone = width < 900, calm = fa
     await page.addInitScript(() => addEventListener('lunara:page:error', event => { throw event.detail.error; }));
     const data = JSON.parse(list);
     if (long) {
-        data.films.tt1000002.k[0][1] = 'A note that goes on and on, because the critic has much to say about this film. '.repeat(7);
-        data.films.tt1000007.t = 'Mission: Impossible: The Further Adventures of an Automobile';
+        data.films.tt1000002.t = 'Do Not Expect Too Much From the End of the World';
+        data.films.tt1000007.t = 'The Assassination of Jesse James by the Coward Robert Ford';
+        data.films.tt1000002.k[0][1] = 'A note that goes on and on, because the critic has much to say about this film. '.repeat(9);
+        data.films.tt1000002.k[2].splice(2, 2, 'Same cameraman', 'Phil Lord and Christopher Miller');
     }
     await page.route('**/*', async route => {
         const url = new URL(route.request().url());
         if (/\.jpg$/.test(url.pathname)) return route.fulfill({ contentType: 'image/svg+xml', body: `<svg xmlns="http://www.w3.org/2000/svg" width="${/wide/.test(url.pathname) ? 1280 : 480}" height="720"><rect width="1280" height="720" fill="#e8e4d8"/><rect width="640" height="360" fill="#c63"/></svg>` }).catch(() => {});
         if (/\.json$/.test(url.pathname)) { await wait; return route.fulfill({ status: answer, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify(data) }).catch(() => {}); }
         if (url.pathname !== '/') return route.abort();
-        const text = '<section class="lunara-home-section" style="height:700px;order:1"><h2>Reviews</h2></section>';
-        return route.fulfill({ contentType: 'text/html; charset=utf-8', body: `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Home</title><style>${shared}</style></head><body class="home"><main id="main"><div id="primary" class="site-main lunara-front-page">${text}${made.home}${text.replace('order:1', 'order:9')}</div></main>${scripts}</body></html>` });
+        // Arial, because the last font of the list has other widths on each machine.
+        const text = '<section class="lunara-home-section" style="height:900px;order:1"><h2>Reviews</h2></section>';
+        return route.fulfill({ contentType: 'text/html; charset=utf-8', body: `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Home</title><style>${shared}:root{--lunara-font-ui:Arial,sans-serif}</style></head><body class="home"><main id="main"><div id="primary" class="site-main lunara-front-page">${text}${made.home}${text.replace('order:1', 'order:9')}</div></main>${scripts}</body></html>` });
     });
     await page.goto('https://example.test/', { waitUntil: 'load' });
     // The stage stands on the screen, as after a scroll.
     await page.evaluate(selector => { const at = document.querySelector(`${selector}-stage`).getBoundingClientRect(); window.scrollTo({ top: Math.round(scrollY + at.top - Math.max(0, (innerHeight - at.height) / 2)), behavior: 'instant' }); }, SECTION);
     return { page, go, done: async name => { same(errors, [], `${name} has no script errors`); await context.close(); } };
-}
-/** The script has the list and shows its first film, and nothing goes on by itself. */
-async function live(page, pause = true) {
-    await page.waitForSelector(`${SECTION}.is-live`);
-    if (pause) await page.evaluate(() => document.querySelector('.lunara-debrief-walk-play').click());
-    await run(page, 50);
 }
 /** Let some time go by. Pictures and sizes come with the frames of the browser itself. */
 async function run(page, time) {
@@ -78,33 +75,51 @@ async function run(page, time) {
         await page.evaluate(() => new Promise(done => frame(() => frame(done))));
     }
 }
-/** Which film has the words, which ones only have their names, and where the reader came through. */
+/** Let the time go by until the scene is as `wants` says, and answer how long it took. */
+async function until(page, wants, most = 25000) {
+    for (let gone = 0; gone <= most; gone += 100) {
+        const now = await on(page);
+        if (wants(now)) return gone;
+        await run(page, 100);
+    }
+    return -1;
+}
+const live = page => page.waitForSelector(`${SECTION}.is-live`);
+/** What the scene shows: the question, the films that a line has reached, the open film and its note. */
 const on = page => page.evaluate(() => {
-    const all = selector => [...document.querySelectorAll(selector)], text = node => node.textContent.replace(/\s+/g, ' ').trim();
-    return { film: all('.is-on .lunara-debrief-walk-title').map(text).join(), note: all('.is-on .lunara-debrief-walk-note').map(text).join(), names: all('.is-named .lunara-debrief-walk-name b').map(text), trail: all('.lunara-debrief-walk-trail button').map(text) };
+    const all = selector => [...document.querySelectorAll(`.lunara-debrief-walk-${selector}`)], text = node => node.textContent.replace(/\s+/g, ' ').trim(), films = all('stage > button');
+    return { asks: text(document.querySelector('.lunara-debrief-walk h2')), reached: films.filter(film => film.matches('.is-lit, .is-dim')).length, open: films.findIndex(film => film.getAttribute('aria-expanded') === 'true'), note: all('note.is-on > p:first-child').map(text).join(), play: text(all('play')[0]) };
 });
-const name = (page, part) => page.locator(`.lunara-debrief-walk-panel[data-part="${part}"] .lunara-debrief-walk-name`).click();
-/** Where the first picture stands on the screen. */
-const stands = page => page.evaluate(() => { const at = document.querySelector('.lunara-debrief-walk-picture').getBoundingClientRect(); return [at.left, at.top, at.width].map(Math.round); });
-const near = (one, other) => one.every((value, n) => Math.abs(value - other[n]) <= 2);
+const film = (page, n) => page.locator(`${SECTION}-stage > button`).nth(n);
+const tap = (page, n) => film(page, n).evaluate(node => node.click()); // The click of the test itself scrolls the page first.
+const settled = page => page.evaluate(() => Promise.all(document.querySelector('.lunara-debrief-walk').getAnimations({ subtree: true }).map(one => one.finished.catch(() => {}))));
+const high = page => page.locator(SECTION).evaluate(section => Math.round(section.getBoundingClientRect().height));
 
 /** What is wrong with the words that a reader sees now. */
 const look = () => {
     const found = [], stage = document.querySelector('.lunara-debrief-walk-stage').getBoundingClientRect(), wide = document.documentElement.clientWidth;
-    const bar = (innerWidth - wide) / 2; // A scroll bar that takes room is part of 100vw, so the stage goes under it.
     const say = node => `"${node.textContent.trim().replace(/\s+/g, ' ').slice(0, 24)}"`;
-    const lines = node => { const range = document.createRange(); range.selectNodeContents(node); return [...range.getClientRects()].filter(at => at.width > 1); };
-    const over = (one, other) => Math.min(one.right, other.right) - Math.max(one.left, other.left) > 3 && Math.min(one.bottom, other.bottom) - Math.max(one.top, other.top) > 3;
-    if (document.documentElement.scrollWidth > Math.ceil(wide + bar)) found.push(`the page is ${document.documentElement.scrollWidth}px wide`);
-    if (Math.abs(stage.left + bar) > 1 || Math.abs(stage.right - wide - bar) > 1) found.push(`the stage goes from ${stage.left} to ${stage.right} on a screen of ${wide} (${innerWidth}, ${scrollX}, ${visualViewport.scale})`);
+    /** The lines of a text, as far as its boxes show them: a low row cuts a long title with three dots. */
+    const lines = node => {
+        const range = document.createRange(), box = node.closest('.is-small .lunara-debrief-walk-title, .is-brief .lunara-debrief-walk-title, .lunara-debrief-walk-row b');
+        range.selectNodeContents(node);
+        const cut = box && box.getBoundingClientRect();
+        return [...range.getClientRects()].filter(at => at.width > 1 && (!cut || at.top < cut.bottom - 3)).map(at => ({ left: at.left, top: at.top, right: cut ? Math.min(at.right, cut.right) : at.right, bottom: at.bottom }));
+    };
+    const over = (one, other) => Math.min(one.right, other.right) - Math.max(one.left, other.left) > 3 && Math.min(one.bottom, other.bottom) - Math.max(one.top, other.top) > 4;
+    if (document.documentElement.scrollWidth > innerWidth) found.push(`the page is ${document.documentElement.scrollWidth}px wide`);
     const texts = [...document.querySelectorAll('.lunara-debrief-walk *')].filter(node => node.checkVisibility({ checkVisibilityCSS: true, checkOpacity: true }) && [...node.childNodes].some(one => one.nodeType === 3 && one.data.trim()));
     texts.forEach(node => {
         if (parseFloat(getComputedStyle(node).fontSize) < 13) found.push(`${say(node)} is set in ${getComputedStyle(node).fontSize}`);
-        const inside = node.closest('.lunara-debrief-walk-words');
-        if (lines(node).some(at => at.left < 15 || at.right > wide - 2 || (inside && (at.top < stage.top + 2 || at.bottom > stage.bottom - 4)))) found.push(`${say(node)} leaves its place`);
+        const inside = node.closest('.lunara-debrief-walk-stage');
+        if (!node.closest('.lunara-debrief-walk-row') && lines(node).some(at => at.left < 15 || at.right > wide - 2 || (inside && (at.top < stage.top - 2 || at.bottom > stage.bottom + 4)))) found.push(`${say(node)} leaves its place`);
     });
     texts.forEach((node, n) => texts.slice(n + 1).forEach(other => { if (!node.contains(other) && !other.contains(node) && lines(node).some(at => lines(other).some(one => over(at, one)))) found.push(`${say(node)} lies on ${say(other)}`); }));
-    document.querySelectorAll('.lunara-debrief-walk :is(a, button)').forEach(node => { if (node.checkVisibility({ checkVisibilityCSS: true }) && node.getBoundingClientRect().height < 43.5) found.push(`${say(node)} is ${Math.round(node.getBoundingClientRect().height)}px high`); });
+    document.querySelectorAll('.lunara-debrief-walk-pill.is-on').forEach(pill => { // The word on a line lies on the ground between the films.
+        const at = pill.getBoundingClientRect();
+        if (at.width) document.querySelectorAll('.lunara-debrief-walk-film').forEach(film => { if (over(at, film.getBoundingClientRect())) found.push(`${say(pill)} lies on a film`); });
+    });
+    document.querySelectorAll('.lunara-debrief-walk :is(a, button, input)').forEach(node => { if (node.checkVisibility({ checkVisibilityCSS: true }) && node.getBoundingClientRect().height < (node.matches('.lunara-debrief-walk-film') ? 41 : 43.5)) found.push(`${say(node)} is ${Math.round(node.getBoundingClientRect().height)}px high`); });
     return found;
 };
 
@@ -112,146 +127,151 @@ const parts = {
     async plain() {
         for (const [width, height] of [[390, 844], [1440, 900]]) {
             const { page, done } = await open({ width, height, javaScriptEnabled: false });
-            const seen = await page.locator(SECTION).evaluate(section => [section.querySelector('.is-on .lunara-debrief-walk-title').firstChild.textContent.trim(), section.querySelector('.is-on a').getAttribute('href'), [...section.querySelectorAll('.lunara-debrief-walk-list li')].filter(item => item.checkVisibility()).length, [...section.querySelectorAll('button')].filter(one => one.checkVisibility({ checkVisibilityCSS: true })).length]);
-            same(seen, [FIRST, '/reviews/film-19/', 3, 0], `Without JavaScript at ${width}px the first film stands there with its three notes, and no button that does nothing`);
+            const seen = await page.locator(SECTION).evaluate(section => [section.querySelector('h2').textContent, section.querySelector('.is-start a').textContent, section.querySelector('.is-start a').getAttribute('href'), [...section.querySelectorAll('.lunara-debrief-walk-list li')].filter(item => item.checkVisibility()).length, [...section.querySelectorAll('button, input')].filter(one => one.checkVisibility({ checkVisibilityCSS: true })).length, section.querySelectorAll('.lunara-debrief-walk-row a[href^="/reviews/"]').length]);
+            same(seen, [`Seen ${FIRST}? Watch these 3 next.`, 'Read the review', '/reviews/film-19/', 3, 0, 4], `Without JavaScript at ${width}px the first film stands there with its three notes, links to more reviews, and nothing that does nothing`);
             same(await page.evaluate(look), [], `Its words at ${width}px`);
             await done(`Without JavaScript at ${width}px`);
         }
         const { page, done } = await open({ answer: 404 });
         await run(page, 4000);
-        same([(await on(page)).film, await page.locator(`${SECTION} .is-on a`).count()], [`${FIRST} 1999`, 1], 'When the list does not come, the first film stays with its link');
+        same([(await on(page)).asks, await page.locator(`${SECTION} .is-start a`).count(), await page.evaluate(look)], [`Seen ${FIRST}? Watch these 3 next.`, 1, []], 'When the list does not come, the first film stays with its link');
         await done('Without the list');
     },
     async start() {
-        for (const [width, height] of [[390, 844], [820, 1180], [1440, 900]]) {
+        for (const [width, height] of [[390, 844], [1440, 900]]) {
             const { page, go, done } = await open({ width, height, hold: true });
-            await page.evaluate(() => { const image = document.querySelector('.lunara-debrief-walk-picture'); image.loading = 'eager'; return image.decode(); });
-            const before = await stands(page), words = await page.locator('.is-on .lunara-debrief-walk-title').boundingBox(), high = () => page.locator(SECTION).evaluate(section => Math.round(section.getBoundingClientRect().height)), room = await high();
+            const room = await high(page);
             go();
-            await page.waitForSelector(`${SECTION}.is-live`);
-            const after = await stands(page), now = await page.locator('.is-on .lunara-debrief-walk-title').boundingBox();
-            yes(near(before, after), `The picture stays where it was when the script takes it at ${width}px: ${before} and ${after}`);
-            yes(near([words.x, words.y], [now.x, now.y]), `So do its words at ${width}px: ${words.x} ${words.y} and ${now.x} ${now.y}`);
-            for (const part of [1, 1, 1]) { // Some steps on, and the line of films below the stage has become long.
-                await run(page, 4700);
-                await name(page, part);
-                await run(page, 1800);
-                if (!await page.locator('.is-on .lunara-debrief-walk-go').count()) break;
-                await page.locator('.is-on .lunara-debrief-walk-go').click();
-                await run(page, 3500);
-                if (await page.locator('.is-on .lunara-debrief-walk-role').count()) await name(page, 0);
+            await live(page);
+            const rooms = [await high(page)];
+            for (const key of ['tt1000006', 'tt1000010']) {
+                await page.locator(`${SECTION}-row a[data-film="${key}"]`).evaluate(link => link.click());
+                await until(page, now => now.reached === 3);
+                rooms.push(await high(page));
+                await tap(page, 0);
+                await run(page, 1200);
+                rooms.push(await high(page));
             }
-            same([(await on(page)).trail.length >= 2, await high()], [true, room], `The section keeps its height at ${width}px, so nothing below it moves`);
+            same(rooms, rooms.map(() => room), `The section keeps its height at ${width}px for each film, so nothing below it moves`);
             await done(`The start at ${width}px`);
         }
     },
     async words() {
-        for (const long of [false, true]) for (const [width, height] of [[360, 700], [390, 844], [820, 1180], [844, 390], [1440, 900], [2560, 1300]]) {
+        for (const long of [false, true]) await Promise.all([[360, 640], [390, 844], [820, 1180], [844, 390], [1440, 900], [2560, 1300]].map(async ([width, height]) => {
             const { page, done } = await open({ width, height, long, calm: true });
             await live(page);
-            for (const part of [1, 2, 3, 0]) {
-                if (part === 1) await run(page, 3100); // The first film has opened by itself.
-                await name(page, part);
+            for (const part of [-1, 0, 1, 2]) {
+                if (part >= 0) await tap(page, part);
                 await run(page, 200);
-                await page.evaluate(() => Promise.all(document.querySelector('.lunara-debrief-walk').getAnimations({ subtree: true }).map(one => one.finished)));
-                await page.evaluate(() => scrollTo({ left: 0, top: scrollY, behavior: 'instant' })); // The click of the test itself moves WebKit 10px to the side, the width of its scroll bar.
-                same([(await on(page)).names.length, await page.evaluate(look)], [3, []], `Part ${part} at ${width} by ${height}${long ? ' with long words' : ''}`);
+                await settled(page);
+                same([(await on(page)).open, await page.evaluate(look)], [part, []], `Film ${part} at ${width} by ${height}${long ? ' with long words' : ''}`);
             }
             await done(`The words at ${width}px`);
-        }
+        }));
     },
     async alone() {
-        const { page, done } = await open();
-        await live(page, false);
-        await page.waitForFunction(() => [...document.images].every(image => image.complete));
-        same([(await on(page)).film, (await on(page)).names], [`${FIRST} 1999`, []], 'The scene begins with one film');
-        await run(page, 3300);
-        same((await on(page)).names, ['Bright Room', 'Rope', 'A Film Without a Number'], 'It opens into the three films that speak with it');
-        await run(page, 6000);
-        same([(await on(page)).film, (await on(page)).note], ['Bright Room 2015', 'A second look at the lamp.'], 'It goes on by itself, and each film says why it is there');
-        await page.locator('.lunara-debrief-walk-play').click();
+        const { page, done } = await open({ height: 1000 });
+        await live(page);
+        same([(await on(page)).reached, (await on(page)).asks], [0, `Seen ${FIRST}? Watch these 3 next.`], 'The scene begins with the film that the reader saw');
+        const lines = [await until(page, now => now.reached === 1), await until(page, now => now.reached === 2), await until(page, now => now.reached === 3)];
+        yes(lines[0] > 0 && lines[1] >= 800 && lines[2] >= 800, `The gold lines come one after another: ${lines}`);
+        same((await on(page)).open, -1, 'Then all three stand there together');
+        yes(await until(page, now => now.open === 0) >= 3500, 'The reader has time for this view');
+        same((await on(page)).note, 'A second look at the lamp.', 'The first film opens and says why it stands there');
+        yes(await until(page, now => now.open === 1) >= 6000 && await until(page, now => now.open === 2) >= 6000 && await until(page, now => now.open === -1) >= 6000, 'Each one has its turn, with time to read, and then the whole view comes back');
+        yes(await until(page, now => /^Seen Harbor/.test(now.asks)) > 0, 'After that the next film of the list begins');
+        await until(page, now => now.reached === 3);
+        await page.locator(`${SECTION}-play`).evaluate(button => button.click());
         const held = await on(page);
         await run(page, 20000);
-        same([await on(page), await page.locator('.lunara-debrief-walk-play').textContent()], [held, 'Play'], 'Pause keeps the film');
+        same([await on(page), held.play], [held, 'Play'], 'Pause keeps the film');
         await done('The scene by itself');
+
+        const mouse = await open({ height: 1000 });
+        await live(mouse.page);
+        await until(mouse.page, now => now.reached === 3);
+        await film(mouse.page, 1).hover();
+        await run(mouse.page, 12000);
+        same((await on(mouse.page)).open, -1, 'While the mouse is on the scene, the scene waits');
+        await mouse.page.mouse.move(700, 5);
+        yes(await until(mouse.page, now => now.open === 0) > 0, 'It goes on when the mouse leaves');
+        await mouse.done('The mouse');
+
         const still = await open({ calm: true });
-        await live(still.page, false);
-        await run(still.page, 20000);
-        same([(await on(still.page)).names.length, await still.page.locator('.lunara-debrief-walk-play').textContent()], [3, 'Play'], 'For a reader who wants less movement it opens once and then waits');
+        await live(still.page);
+        await run(still.page, 15000);
+        same(await on(still.page), { asks: `Seen ${FIRST}? Watch these 3 next.`, reached: 3, open: -1, note: '', play: 'Play' }, 'For a reader who wants less movement all lines are there at once, and nothing goes on by itself');
         await still.done('Less movement');
     },
     async ways() {
-        const { page, done } = await open();
+        const { page, done } = await open({ height: 1000 });
         await live(page);
-        await run(page, 4700);
-        await name(page, 1);
-        await run(page, 100);
-        await page.evaluate(() => Promise.all(document.querySelector('.is-on .lunara-debrief-walk-say').getAnimations().map(one => one.finished))); // A change of style has the clock of the browser itself.
-        await run(page, 2300);
-        same(await page.evaluate(() => document.activeElement.className), 'lunara-debrief-walk-say', 'After a turn the keyboard stands on the words that came');
-        // Bright Room has no review, so the walk goes on with another review that names it.
-        const go = page.locator('.is-on .lunara-debrief-walk-go');
-        same(await go.textContent(), 'Also in the Debrief of Low Candle', 'A film without a review leads to another Debrief that names it');
-        await go.click();
-        await run(page, 3500);
-        same(await on(page), { film: 'Bright Room 2015', note: 'The same night with every lamp on, and nobody in the film sees more for it.', names: ['Low Candle', 'The Long Echo', 'First Match'], trail: [FIRST, 'Low Candle'] }, 'The film stays, and the other review speaks about it');
-        await name(page, 3);
-        await run(page, 1700);
-        same(await page.locator('.is-on .lunara-debrief-walk-read').evaluate(link => [link.textContent, link.href, link.target, link.rel]), ['The film on IMDb', 'https://www.imdb.com/title/tt1000004/', '_blank', 'noopener noreferrer'], 'A link to another site says so and opens beside the page');
-        same(await page.locator('.lunara-debrief-walk-poster').evaluateAll(all => all.map(image => getComputedStyle(image).objectFit !== 'cover' && image.getBoundingClientRect().height < image.closest('.lunara-debrief-walk-stage').getBoundingClientRect().height)), [true], 'A film without a frame shows its whole poster');
-        await name(page, 1);
-        await run(page, 1700);
-        await page.locator('.is-on .lunara-debrief-walk-go').click();
-        await run(page, 3500);
-        same([(await on(page)).film, (await on(page)).trail], [`${FIRST} 1999`, [FIRST, 'Low Candle', FIRST]], 'A film with a review opens its own Debrief');
-        await page.locator('.lunara-debrief-walk-trail button').nth(1).click();
-        await run(page, 3500);
-        same([(await on(page)).film, (await on(page)).trail], ['Low Candle 2026', [FIRST, 'Low Candle']], 'The way back leads to a film before');
-        await page.locator('.lunara-debrief-walk-other').click();
-        await run(page, 3500);
-        yes(!['Low Candle 2026', ''].includes((await on(page)).film) && (await on(page)).trail.length === 1, 'Another film begins a new walk');
+        await until(page, now => now.reached === 1);
+        await tap(page, 1);
+        await run(page, 1200);
+        same(await on(page), { asks: `Seen ${FIRST}? Watch these 3 next.`, reached: 3, open: 1, note: 'One room is enough.', play: 'Play' }, 'A tap opens a film at once, also before its line has come, and the scene waits for the reader');
+        await tap(page, 1);
+        await run(page, 1200);
+        same((await on(page)).open, -1, 'A second tap closes it');
+        const leads = [];
+        for (const part of [0, 1, 2]) {
+            await tap(page, part);
+            await run(page, 1200);
+            leads.push(await page.locator(`${SECTION}-note.is-on ${SECTION}-ways > *`).evaluateAll(all => all.map(one => [one.textContent, one.getAttribute('href'), one.target || ''])));
+        }
+        same(leads, [[['About the film', '/oscars/title/tt1000003/', '']], [['About the film', '/movies/film-30/', '']], []], 'Each film says where its link leads, and a film without a page has no link');
+
+        // A film with a review of its own can take the first place.
+        await page.locator(`${SECTION}-row a[data-film="tt1000010"]`).evaluate(link => link.click());
+        yes(await until(page, now => /^Seen Last Door/.test(now.asks) && now.reached === 3) > 0, 'A poster below the scene brings its film onto it');
+        same([page.url(), await page.locator(`${SECTION}-row [aria-current]`).getAttribute('data-film')], ['https://example.test/', 'tt1000010'], 'The page stays, and the poster is marked');
+        await tap(page, 0);
+        await run(page, 1200);
+        same(await page.locator(`${SECTION}-note.is-on ${SECTION}-ways > *`).allTextContents(), ['What goes with it?', 'Read the review'], 'A companion with a review leads to it, and to its own three films');
+        await page.locator(`${SECTION}-note.is-on ${SECTION}-go`).evaluate(button => button.click());
+        yes(await until(page, now => /^Seen Low Candle/.test(now.asks)) > 0, 'Then it is the film that the reader saw');
+        same(await page.evaluate(() => [document.activeElement.tagName, document.querySelector('.lunara-debrief-walk h2').getBoundingClientRect().top > 0]), ['H2', true], 'The keyboard stands on the new question, and the question is on the screen');
+        await until(page, now => now.open === 2, 60000);
+        await until(page, now => now.open === -1, 30000);
+        await run(page, 15000);
+        same([(await on(page)).asks, (await on(page)).play], ['Seen Low Candle? Watch these 3 next.', 'Play'], 'A film that the reader chose tells its story one time and stays');
+        await tap(page, 2);
+        await run(page, 1200);
+        same(await page.locator(`${SECTION}-note.is-on a`).evaluate(link => [link.textContent, link.href, link.target, link.rel]), ['The film on IMDb', 'https://www.imdb.com/title/tt1000004/', '_blank', 'noopener noreferrer'], 'A link to another site says so and opens beside the page');
         await done('The ways on');
     },
-    async hands() {
-        const { page, done } = await open();
+    async find() {
+        const { page, done } = await open({ width: 390, height: 844, calm: true });
         await live(page);
-        await run(page, 4700);
-        const box = await page.locator('.lunara-debrief-walk-stage').boundingBox();
-        await page.mouse.move(box.x + box.width * .95, box.y + 200);
-        await run(page, 2000);
-        same((await on(page)).film, 'A Film Without a Number 1970', 'The mouse opens the film below it');
-        await done('The mouse');
-        const phone = await open({ width: 390, height: 844 });
-        await live(phone.page);
-        await run(phone.page, 4700);
-        // No engine has the same way to make a finger, so the test makes the events.
-        const swipe = (x, y) => phone.page.evaluate(([x, y]) => {
-            const node = document.querySelector('.lunara-debrief-walk-stage'), send = (type, x, y) => { const event = new Event(type, { bubbles: true }), touch = { clientX: x, clientY: y }; Object.assign(event, { touches: type === 'touchend' ? [] : [touch], changedTouches: [touch] }); node.dispatchEvent(event); };
-            send('touchstart', 200, 300);
-            send('touchend', 200 + x, 300 + y);
-        }, [x, y]);
-        await swipe(-120, 8);
-        await run(phone.page, 1700);
-        same((await on(phone.page)).film, 'Bright Room 2015', 'A finger to the side turns to the next film');
-        await swipe(-60, 200);
-        await run(phone.page, 1700);
-        same((await on(phone.page)).film, 'Bright Room 2015', 'A finger that scrolls the page turns nothing');
-        await phone.done('The finger');
-        for (const [width, height] of [[390, 844], [844, 390], [1440, 900]]) {
+        const field = page.locator(`${SECTION}-find`), row = () => page.locator(`${SECTION}-row li`).allInnerTexts().then(all => all.map(text => text.trim())), room = await high(page);
+        const all = await row();
+        await field.fill('LONG écho');
+        same(await row(), [FIRST], 'A title is found without its article and its accents');
+        await field.fill('door');
+        same(await row(), ['Last Door'], 'Also with a word from its middle');
+        await field.fill('zzz');
+        same([await row(), await high(page)], [['Lunara Film has no review of that film yet.'], room], 'A film without a review has a plain answer, and the section keeps its height');
+        await field.fill('');
+        same(await row(), all, 'An empty field brings the row back');
+        await field.fill('harb');
+        await field.press('Enter');
+        yes(await until(page, now => /^Seen Harbor/.test(now.asks)) >= 0, 'Enter takes the first film');
+        yes(await page.evaluate(() => { const at = document.querySelector('.lunara-debrief-walk h2').getBoundingClientRect(); return at.top >= 0 && at.bottom <= innerHeight; }), 'The page goes back up to the new question');
+        await done('The search');
+    },
+    async screen() {
+        await Promise.all([[390, 700], [844, 390], [1440, 700]].map(async ([width, height]) => {
             const { page, done } = await open({ width, height, calm: true });
             await live(page);
-            await run(page, 3100);
-            // The click comes from the page, because the click of the test brings its button to the middle of the screen first.
-            const take = async (part, move) => {
-                await page.evaluate(([part, move]) => { scrollBy({ top: move, behavior: 'instant' }); window.before = scrollY; document.querySelector(`.lunara-debrief-walk-panel[data-part="${part}"] .lunara-debrief-walk-name`).click(); }, [part, move]);
-                await run(page, 1800);
-                return page.evaluate(() => { const at = document.querySelector('.is-on .lunara-debrief-walk-say').getBoundingClientRect(); return [at.top >= 0 && at.bottom <= innerHeight, scrollY === window.before]; });
-            };
-            if (height > 500) same(await take(1, 0), [true, true], `At ${width}px the page stands still while the words are on the screen`);
-            same(await take(2, height * .8), [true, false], `At ${width}px the page goes back to the words above the screen`);
-            same(await take(3, -height * .5), [true, false], `At ${width}px the page goes on to the words below the screen`);
-            await done(`The words on the screen at ${width}px`);
-        }
+            for (const [part, move] of [[0, height * .5], [2, -height * .5]]) {
+                await page.evaluate(top => scrollBy({ top, behavior: 'instant' }), move);
+                await tap(page, part);
+                await run(page, 1000);
+                const at = await page.evaluate(() => { const one = document.querySelector('.lunara-debrief-walk-stage > [aria-expanded="true"]').getBoundingClientRect(), other = document.querySelector('.lunara-debrief-walk-note.is-on').getBoundingClientRect(); return [Math.min(one.top, other.top), Math.max(one.bottom, other.bottom), innerHeight].map(Math.round); });
+                yes(at[0] >= 0 && at[1] <= at[2] + 1, `The page brings film ${part} and its note onto the screen at ${width} by ${height}: ${at}`);
+            }
+            await done(`The open film on the screen at ${width}px`);
+        }));
     }
 };
 

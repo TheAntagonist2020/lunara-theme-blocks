@@ -97,7 +97,7 @@ function lunara_page_block_specs() {
 		),
 		'lunara/debrief-walk'           => array(
 			'title'       => __( 'The Debrief, Film by Film', 'lunara-film' ),
-			'description' => __( 'All Debriefs in one scene: a film opens into the three films that speak with it, and a reader walks on from film to film. Another film opens it each day.', 'lunara-film' ),
+			'description' => __( 'A film that the visitor saw, and a gold line from it to each of the three films of its Debrief, with the reason in plain words. Another film opens it each day, and a visitor can pick any reviewed film.', 'lunara-film' ),
 			'icon'        => 'format-gallery',
 			'render'      => 'lunara_section_debrief_walk',
 			'group'       => 'any',
