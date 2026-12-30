@@ -391,24 +391,27 @@ and links to the owning Review editor. This does not alter pairing content.
   opens it, one tap sets the winner and closes it. What happened to the last tap
   stands at the lower edge. A tie has a button of its own, so two quick taps never
   make one. Before the show the same screen is for practice and saves nothing.
-- The Debrief scene (5.20.13): a review and the three films that speak with it stand in
-  one picture over the full width of the screen, side by side, and one above the other
-  below 760px. No border, card or line parts them: each film dissolves into the next.
-  It begins with one film, its stars and its verdict, and opens after three seconds. The
-  film that a reader touches takes the room, and the note of the critic says why it
-  stands there; the others keep their part and their name.
-  The walk goes on from each film. A companion with a review of its own fills the stage
-  and becomes the next center ("Open its Debrief"). One without a review stays on the
-  screen while another review that names it speaks about it ("Also in the Debrief of
-  Fargo"). A line below the stage names the films that the reader came through, and
-  leads back. It also goes on by itself, as long as a note needs to be read; a gold line
-  shows the time, and the first touch, Pause, less movement or a saver of data stops it.
-  Each day begins with another film of a list that was chosen by eye. A picture is a
-  frame of the film, held at the point of `inc/oscar-calls-focus.php`, so a narrow part
-  shows the face. A film without a frame shows its whole poster in the light of its own
-  colors. Reviews that tell the ending are not in it. The words lie on a ground without
-  an edge. Without JavaScript the first film stands with its three notes. The block The
-  Debrief, Film by Film brings it to any page outside the Oscars.
+- The Debrief on Home (5.20.14; its first form came with 5.20.13): it must be clear to
+  a visitor who never heard of the Debrief. The title is a question and an answer: "Seen
+  Babylon? Watch these 3 next." Four films stand apart on the ground, each with its
+  scene and its poster, because not everybody knows a scene. A gold line goes from the
+  first film to one film after another and names the reason in plain words: "Same idea",
+  "The opposite", and for the third one the person whom both films share ("Same actor",
+  "Heath Ledger"). The names of the three parts stay as small labels.
+  After the lines each film opens in turn with the note of the critic, then all three
+  stand together again, and the next film begins. A tap, Pause, the mouse on the scene,
+  less movement or a saver of data stops it. The first film leads to its review, and
+  "from Lunara Film" beside the stars says whose score they are.
+  From 900px the lines go to the side; below that they go down from a trunk at the left
+  edge. The stage keeps its height for each film. A long title or note gets smaller, then
+  the picture gives it room, and only then a note ends after a whole sentence. A film
+  with a review of its own can take the first place ("What goes with it?"), and a row of
+  posters with a search offers every reviewed film. The reasons of the 268 notes of 30
+  December 2026 were read by eye (`inc/debrief-reasons.php`); a newer review names a
+  person only when the reason is sure. A picture is held at the point of
+  `inc/oscar-calls-focus.php`. A film without a scene stands in the colors of its poster.
+  Without JavaScript the first film stands with its three notes. The block The Debrief,
+  Film by Film brings it to any page outside the Oscars.
 - The Debrief stage (5.12.0): the verdict on a film and the three films that speak
   with it, on one screen. Under a review the stage stays on the screen while the
   reader scrolls. First the still of the reviewed film fills the frame, with the
@@ -694,7 +697,7 @@ variables, Customizer output and first-paint styles can win over a static file.
 | Adopted Home carousel presentation | `inc/home-carousels.php`, `assets/css/lunara-home-carousels.css` |
 | Home Method/forecast and legacy sections | Live renderers in `functions.php`, `assets/css/lunara-home-modules.css`, `inc/debrief.php` |
 | Shared film arguments and review components | `inc/debrief.php`, `assets/css/lunara-review-components.css` |
-| Debrief scene of Home | `inc/debrief-walk.php`, `assets/css/lunara-debrief-walk.css`, `assets/js/lunara-debrief-walk.js` |
+| Debrief on Home | `inc/debrief-walk.php`, `inc/debrief-reasons.php`, `assets/css/lunara-debrief-walk.css`, `assets/js/lunara-debrief-walk.js` |
 | Debrief stage and the places where a film plays | `inc/debrief-stage.php`, `inc/film-facts.php`, `assets/css/lunara-debrief-stage.css`, `assets/js/lunara-debrief-stage.js` |
 | Reviews below a Debrief | `inc/more-reviews.php`, `assets/css/lunara-review-single.css` |
 | Single Review geometry and saved presentation | `assets/css/lunara-review-single.css`, Review Studio emitter in `inc/frontend.php` |

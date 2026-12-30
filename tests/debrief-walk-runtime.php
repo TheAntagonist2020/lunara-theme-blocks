@@ -26,7 +26,7 @@ final class WP_Query {
 	public function __construct( $args ) { $this->posts = get_posts( $args ); }
 }
 final class Walk_Theme {
-	public function get( $name ) { return $GLOBALS['stage']['version'] ?? '5.20.13'; }
+	public function get( $name ) { return $GLOBALS['stage']['version'] ?? '5.20.14'; }
 }
 function wp_get_theme() { return new Walk_Theme(); }
 function wp_get_upload_dir() { return array( 'basedir' => $GLOBALS['folder'], 'baseurl' => 'https://example.test/wp-content/uploads', 'error' => false ); }
@@ -119,7 +119,7 @@ function walk_head( $page, string $content = '', bool $canvas = false ): array {
 }
 
 if ( $fixture ) {
-	$GLOBALS['stage']['now'] = strtotime( '2026-12-30 18:00 UTC' ); // Another day opens with another film.
+	$GLOBALS['stage']['now'] = strtotime( '2026-12-31 18:00 UTC' ); // Another day opens with another film.
 	walk_run();
 	$GLOBALS['stage']['page'] = 'front';
 	echo json_encode( array( 'home' => lunara_render_home_debrief_walk(), 'list' => lunara_debrief_walk_state()['list'] ) );
@@ -144,7 +144,7 @@ same( array_column( $films['tt1000001']['k'], 0 ), array( 'tt1000002', 'tt100000
 same( array( $films['tt1000001']['t'], $films['tt1000001']['y'], $films['tt1000001']['s'], $films['tt1000001']['h'], $films['tt1000001']['u'] ), array( 'Low Candle', 2026, 3.5, 'The House That “Listens”', '/reviews/film-20/' ), 'A review has its film, year, score, headline and address' );
 same( array( $films['tt1000010']['h'], $films['tt1000010']['u'], $films['tt1000010']['k'][0][1] ), array( 'A Handle', '/reviews/film-15/', 'Somebody listens at each door.' ), 'Of two reviews the one speaks that keeps the ending to itself' );
 yes( isset( $films['tt1000011'] ) && ! array_filter( $films, static fn( $film ) => false !== strpos( json_encode( $film ), 'did it' ) ), 'No note tells an ending' );
-same( $films['tt1000006']['k'][0], array( 'tt1000007', 'Salt, rope and patience.' ), 'A note does not begin with the title that stands above it, also when the marks of the title are round' );
+same( array_slice( $films['tt1000006']['k'][0], 0, 2 ), array( 'tt1000007', 'Salt, rope and patience.' ), 'A note does not begin with the title that stands above it, also when the marks of the title are round' );
 same( array( $films['tt1000002']['k'][2][1], $films[ $films['tt1000002']['k'][2][0] ] ), array( 'Nobody can look this one up.', array( 't' => 'A Film Without a Number', 'y' => 1970, 'u' => '', 'm' => 0 ) ), 'A film without a number has its name and no link' );
 
 // 3. Where a companion leads.
@@ -157,12 +157,23 @@ same( array( $films['tt1000004']['u'], $films['tt1000004']['m'] ), array( 'https
 same( array( $films['tt1000001']['p'], $films['tt1000001']['at'] ), array( '/tt1000001-wide.jpg', array( .35, .45 ) ), 'A frame at TMDB is its path, with the point that stays in view' );
 same( $films['tt1000003']['at'], array( .7, .4 ), 'The point is two numbers' );
 same( $films['tt1000002']['p'], 'https://example.test/wp-content/uploads/echo-wide.jpg?w=1280&quality=86&ssl=1', 'An upload has its address' );
-same( array( $films['tt1000004']['p'], $films['tt1000004']['w'], isset( $films['tt1000004']['at'] ) ), array( '/match.jpg', 1, false ), 'A film without a frame has its whole poster' );
+same( array( $films['tt1000001']['c'], isset( $films['tt1000003']['c'] ) ), array( '/tt1000001.jpg', false ), 'A film has its poster too, when there is one' );
+same( array( $films['tt1000004']['c'], isset( $films['tt1000004']['p'] ), isset( $films['tt1000004']['at'] ) ), array( '/match.jpg', false, false ), 'A film without a frame has only its poster' );
 same( $data['picture'], 'https://i0.wp.com/image.tmdb.org/t/p/original%s?w=1280&quality=86&ssl=1', 'The list says how to ask for a picture' );
-same( array( lunara_debrief_walk_address( $data, $films['tt1000001'], 1920 ), lunara_debrief_walk_address( $data, $films['tt1000002'], 2560 ) ), array( 'https://i0.wp.com/image.tmdb.org/t/p/original/tt1000001-wide.jpg?w=1920&quality=86&ssl=1', 'https://example.test/wp-content/uploads/echo-wide.jpg?w=2560&quality=86&ssl=1' ), 'Each picture comes in the width that the screen needs' );
-same( array_column( $data['roles'], 0 ), array( 'Theme Echo', 'Counter Program', 'Career Context' ), 'The three parts have their names' );
+same( array( lunara_debrief_walk_address( $data, $films['tt1000001']['p'], 1920 ), lunara_debrief_walk_address( $data, $films['tt1000002']['p'], 2560 ) ), array( 'https://i0.wp.com/image.tmdb.org/t/p/original/tt1000001-wide.jpg?w=1920&quality=86&ssl=1', 'https://example.test/wp-content/uploads/echo-wide.jpg?w=2560&quality=86&ssl=1' ), 'Each picture comes in the width that the screen needs' );
+same( $data['roles'], array( 'Theme Echo', 'Counter Program', 'Career Context' ), 'The three parts have their names' );
+same( array( $data['first'], array_diff( $data['first'], $speaks ) ), array( lunara_debrief_walk_first( $films ), array() ), 'The list has the films that open the scene, and each one has a Debrief' );
 
-// 5. When a build runs.
+// 5. The words on the gold lines.
+same( array_map( static fn( $one ) => $one[2], $films['tt1000001']['k'] ), array( 'Same idea', 'The opposite', 'A close relative' ), 'Each line says in plain words why the film stands there' );
+$why = static fn( $key, $other, $note, $people, $others = array() ) => lunara_debrief_walk_reason( $key, $other, $note, $people, $others );
+same( $why( 'tt10640346', 'tt2582802', 'Any note.', array() ), array( 'Same director', 'Damien Chazelle' ), 'A pair that was read by eye has its reason and its person' );
+same( $why( 'tt1', 'tt2', 'Any note.', array( 'Ana Lind', 'Bo Ek' ), array( 'Bo Ek' ) ), array( 'Same director', 'Bo Ek' ), 'A newer review: the two films have one director' );
+same( $why( 'tt1', 'tt2', 'Any note.', array( 'Ana Lind', 'Bo Ek' ), array( 'Ana Lind', 'Bo Ek' ) ), array( 'Same directors', 'Ana Lind & Bo Ek' ), 'Or both of them' );
+same( $why( 'tt1', 'tt2', 'Lind’s first film. It is short.', array( 'Ana Lind' ) ), array( 'Same filmmaker', 'Ana Lind' ), 'The note begins with the work of the director' );
+same( $why( 'tt1', 'tt2', 'A film that Lind loves. Lind’s own came later.', array( 'Ana Lind' ) ), array( 'A close relative', '' ), 'Without a sure reason it claims no person' );
+
+// 6. When a build runs.
 do_action( 'init' );
 same( walk_planned(), null, 'A site with a list plans nothing' );
 do_action( LUNARA_CONNECT_FILMS_EVENT );
@@ -189,33 +200,41 @@ walk_run();
 same( array( lunara_debrief_walk_state(), walk_planned() ), array( $next, DAY_IN_SECONDS ), 'A build that cannot write keeps the last list, and tries again a day later' );
 $folder = $written;
 
-// 6. The film that opens the scene.
-$all = array_fill_keys( LUNARA_DEBRIEF_WALK_FIRST, array( 'k' => array(), 'p' => '/a.jpg' ) );
-$row = array_map( static fn( $day ) => lunara_debrief_walk_today( $all, gmdate( 'Y-m-d', strtotime( '2027-01-01 UTC' ) + $day * DAY_IN_SECONDS ) ), range( 0, 36 ) );
-same( array( count( array_unique( $row ) ), $row[0] === $row[36] ), array( 36, true ), 'Each day has another film, and after 36 days they begin again' );
-$all['tt10640346']['w'] = 1;
-unset( $all['tt0477348']['k'] );
-same( array_intersect( array_map( static fn( $day ) => lunara_debrief_walk_today( $all, gmdate( 'Y-m-d', $day * DAY_IN_SECONDS ) ), range( 0, 80 ) ), array( 'tt10640346', 'tt0477348' ) ), array(), 'A film that lost its frame or its Debrief does not open the scene' );
-same( lunara_debrief_walk_today( array( 'tt1' => array( 'p' => '/a.jpg' ) ), '2027-01-01' ), '', 'Without a review no film opens it' );
-yes( in_array( lunara_debrief_walk_today( $films, '2027-01-01' ), $speaks, true ), 'When all chosen films are gone, another review opens it' );
+// 7. The films that open the scene.
+$all   = array_fill_keys( LUNARA_DEBRIEF_WALK_FIRST, array( 'k' => array(), 'p' => '/a.jpg' ) );
+$first = lunara_debrief_walk_first( $all );
+$row   = array_map( static fn( $day ) => lunara_debrief_walk_today( $first, gmdate( 'Y-m-d', strtotime( LUNARA_DEBRIEF_WALK_BEGIN . ' UTC' ) + $day * DAY_IN_SECONDS ) ), range( 0, 36 ) );
+same( array( $row[0][0], count( array_unique( array_column( $row, 0 ) ) ), $row[36] ), array( 'tt10640346', 36, $row[0] ), 'Babylon begins, each day has another film, and after 36 days they begin again' );
+same( array( count( array_unique( $row[30] ) ), $row[30][1] ), array( LUNARA_DEBRIEF_WALK_ROW, $row[31][0] ), 'The films of the next days stand in the row, also at the end of the list' );
+same( lunara_debrief_walk_today( $first, '2020-01-01' ), array_slice( array_merge( $first, $first ), array_search( lunara_debrief_walk_today( $first, '2020-01-01' )[0], $first, true ), LUNARA_DEBRIEF_WALK_ROW ), 'A clock that is wrong still finds a film' );
+unset( $all['tt10640346']['p'], $all['tt0477348']['k'] );
+same( array_slice( lunara_debrief_walk_first( $all ), 0, 1 ), array( 'tt0118694' ), 'A film that lost its frame or its Debrief does not open the scene' );
+same( lunara_debrief_walk_today( lunara_debrief_walk_first( array( 'tt1' => array( 'p' => '/a.jpg' ) ) ), '2027-01-01' ), array(), 'Without a review no film opens it' );
+same( lunara_debrief_walk_first( $films ), array_values( array_filter( array_keys( $films ), static fn( $key ) => isset( $films[ $key ]['k'], $films[ $key ]['p'] ) ) ), 'When all chosen films are gone, the other reviews open it' );
 
-// 7. What the page prints.
+// 8. What the page prints.
 $html = lunara_render_debrief_walk();
 preg_match( '/ data-start="([^"]+)"/', $html, $start );
 $film = lunara_debrief_walk_data()['films'][ $start[1] ];
 yes( false !== strpos( $html, 'data-lunara-debrief-walk="https://example.test/wp-content/uploads/lunara-walk/' . $next['list'] . '"' ), 'It names the list' );
-yes( false !== strpos( $html, '>The Debrief</h2>' ) && false !== strpos( $html, 'A critic recommends a conversation.' ), 'It has its own words' );
-same( array( substr_count( $html, 'href="' . $film['u'] . '"' ), substr_count( $html, 'src="' . esc_url( lunara_debrief_walk_address( $data, $film, 1920 ) ) . '"' ) ), array( 1, 1 ), 'The first film is there with its picture and its review' );
+yes( false !== strpos( $html, '<span>Seen ' . $film['t'] . '?</span> <span>Watch these 3 next.</span></h2>' ), 'Its title says at once what it is for' );
+same( array( lunara_debrief_walk_asks( 'Babylon' ), lunara_debrief_walk_asks( 'O Brother, Where Art Thou?' ) ), array( 'Seen Babylon?', 'Seen O Brother, Where Art Thou?' ), 'A title that is a question has one mark' );
+$scene = strstr( strstr( $html, 'lunara-debrief-walk-stage' ), '<noscript>', true );
+yes( false !== strpos( $scene, 'href="' . $film['u'] . '">Read the review</a>' ) && false !== strpos( $scene, 'src="' . esc_url( lunara_debrief_walk_address( $data, $film['p'], 1280 ) ) . '"' ) && false !== strpos( $scene, 'src="' . esc_url( lunara_debrief_walk_address( $data, $film['c'], 480 ) ) . '"' ), 'The first film is there with its scene, its poster and the way to its review' );
+yes( false !== strpos( $scene, 'aria-label="' . $film['s'] . ' out of 5 stars"' ) && false !== strpos( $scene, '</span> from Lunara Film</p>' ), 'The stars say whose score they are' );
+$listed = lunara_debrief_walk_data()['films'];
+preg_match_all( '/<li><a href="([^"]+)" data-film="([^"]+)">/', $html, $offers, PREG_SET_ORDER );
+same( array( array_column( $offers, 2 )[0], array_filter( $offers, static fn( $one ) => $one[1] !== $listed[ $one[2] ]['u'] ), count( $offers ) ), array( $start[1], array(), count( $data['first'] ) ), 'Without a script each film of the row leads to its review' );
 $plain = html_entity_decode( strip_tags( strstr( strstr( $html, '<noscript>' ), '</noscript>', true ) ), ENT_QUOTES );
 same( count( array_filter( $film['k'], static fn( $pair ) => false !== strpos( $plain, $pair[1] ) ) ), 3, 'A reader without a script has the three notes' );
 yes( false !== strpos( $html, '>How the Debrief works</a>' ), 'It leads to the page about the Debrief' );
 yes( false === strpos( $html, '--walk-order' ), 'It has no place in an order' );
 $own = lunara_section_debrief_walk( array( 'title' => 'Mine & yours', 'copy' => 'Two words' ) );
-yes( false !== strpos( $own, '>Mine &amp; yours</h2>' ) && false !== strpos( $own, '<p>Two words</p>' ), 'The words of a block are its own' );
+yes( false !== strpos( $own, '<p><b>Mine &amp; yours</b> Two words</p>' ), 'The words of a block are its own' );
 $GLOBALS['stage']['page'] = 'debrief';
 yes( false === strpos( lunara_render_debrief_walk(), 'How the Debrief works' ), 'The page about the Debrief has no link to itself' );
 
-// 8. Where it stands.
+// 9. Where it stands.
 $block = '<!-- wp:lunara/debrief-walk /-->';
 foreach ( array(
 	'Home'                                => array( 'front', '', false, true, true ),

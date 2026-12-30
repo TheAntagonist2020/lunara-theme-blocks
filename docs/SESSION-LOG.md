@@ -25,6 +25,16 @@ there; `AGENTS.md` is the single canonical copy.)
 
 ---
 
+## 2026-12-30 — The Debrief on the homepage, easy to understand (Theme 5.20.14)
+
+- **Why:** Dalton likes the idea of the Debrief scene of 5.20.13, but visitors "need it very easy to understand" (10:49 UTC). Dalton asked for an animation that shows the connections. Two private previews came first. Dalton on the second one, at 11:22 UTC: "Honestly it's pretty clean on the phone", "This is kind of what I was always talking about when I said dynamic".
+- **What:** "Seen Babylon? Watch these 3 next." A gold line goes from the film that the visitor saw to each of three others and names the reason: "Same idea" (Dalton: "the only thing to go with"), "The opposite", and for the third film the person whom both films share. Each film shows its scene and its poster, because not everybody knows a scene. Then each film opens with its note, and the next film begins.
+- **Ways on:** the first film has "Read the review", and "from Lunara Film" beside the stars. A companion with its own review can take the first place. A row of posters and a search offer all 268 reviews that have three notes.
+- **The reasons:** all 268 Career Context notes were read (`inc/debrief-reasons.php`). Many are not about the same director: a shared actor, a cameraman, the same story, or a film that led the way. A newer review names a person only when the reason is sure.
+- **Dalton's rule:** older reviews and their notes may tell the ending. Nothing was hidden or rewritten for that.
+- **Checked:** the 268 Debriefs with their real titles and notes on phone and computer sizes, the tests in Chrome, and a tour on a simulated iPhone.
+- **State:** the release waits for Dalton's yes on the decision card. The way back is a revert of its pull request (Theme 5.20.13).
+
 ## 2026-12-30 — The reviews and the Debrief at the top of the homepage (Theme 5.20.13)
 
 - **Why:** Dalton wants "Name the film" off the homepage (a good idea, but the readers for it are not there yet), the reviews near the top ("accreditation purposes") and the Debrief there "in a really dynamic cool way". Dalton saw a private preview and answered at 07:43 UTC: "Much better. Yes."
