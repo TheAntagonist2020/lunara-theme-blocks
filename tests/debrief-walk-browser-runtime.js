@@ -130,6 +130,7 @@ const parts = {
             const seen = await page.locator(SECTION).evaluate(section => [section.querySelector('h2').textContent, section.querySelector('.is-start a').textContent, section.querySelector('.is-start a').getAttribute('href'), [...section.querySelectorAll('.lunara-debrief-walk-list li')].filter(item => item.checkVisibility()).length, [...section.querySelectorAll('button, input')].filter(one => one.checkVisibility({ checkVisibilityCSS: true })).length, section.querySelectorAll('.lunara-debrief-walk-row a[href^="/reviews/"]').length]);
             same(seen, [`Seen ${FIRST}? Watch these 3 next.`, 'Read the review', '/reviews/film-19/', 3, 0, 4], `Without JavaScript at ${width}px the first film stands there with its three notes, links to more reviews, and nothing that does nothing`);
             same(await page.evaluate(look), [], `Its words at ${width}px`);
+            yes(await page.evaluate(() => { const poster = document.querySelector('.is-start .lunara-debrief-walk-poster').getBoundingClientRect(), say = document.querySelector('.lunara-debrief-walk-say').getBoundingClientRect(); return poster.right <= say.left + 1 && Math.abs(poster.bottom - say.bottom) < 20; }), `Its poster stands beside its words at ${width}px`);
             await done(`Without JavaScript at ${width}px`);
         }
         const { page, done } = await open({ answer: 404 });
