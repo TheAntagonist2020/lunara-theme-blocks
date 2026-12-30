@@ -20,6 +20,7 @@
 	order: var(--walk-order); /* On Home it follows the reviews. */
 	box-sizing: border-box;
 	width: 100%;
+	min-width: 0;
 	margin: 0;
 	background: var(--walk-ground);
 	box-shadow: 0 0 0 100vmax var(--walk-ground);
@@ -225,12 +226,12 @@ body.home .lunara-front-page > .lunara-debrief-walk::before {
 	--say: calc(14px + clamp(110px, 16%, 230px));
 }
 
-.lunara-debrief-walk:not(.is-live, #lunara) .lunara-debrief-walk-scene {
+.lunara-debrief-walk:not(.is-live, #lunara) img.lunara-debrief-walk-scene {
 	width: 100%;
 	height: 100%;
 }
 
-.lunara-debrief-walk:not(.is-live, #lunara) .lunara-debrief-walk-poster {
+.lunara-debrief-walk:not(.is-live, #lunara) img.lunara-debrief-walk-poster {
 	top: auto;
 	bottom: 14px;
 	left: 14px;

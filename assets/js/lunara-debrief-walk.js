@@ -199,7 +199,6 @@
 
         function plan(which) {
             const W = stage.clientWidth, H = stage.clientHeight, whole = which === ALL, all = { rows: [] };
-            root.dataset.open = whole ? '' : which;
             rows.forEach(function (one, k) { one.text.classList.toggle('is-brief', !whole && k !== which); });
             start.classList.toggle('is-small', !whole);
             if (broad.matches) {
@@ -222,7 +221,7 @@
             } else {
                 const trunk = 30, inner = W - trunk, each = Math.min((H - 50) * 0.2, inner * 0.312, 170), brief = 44, small = 62;
                 let open = clamp(inner * 0.27, 92, 260);
-                const text = whole ? 0 : high(rows[which].text, inner);
+                const text = whole ? 0 : words(rows[which], inner, H);
                 if (!whole) open -= fit(rows[which], inner, H - small - 50 - 2 * brief - open - 12 - text, open - 64);
                 if (!whole) open = Math.max(open, Math.min(inner * 0.56, H - small - 50 - 2 * brief - 12 - text - rows[which].note.offsetHeight)); // A short note leaves room for its scene.
                 const sum = 50 + (whole ? 3 * each : 2 * brief + open + 12 + text + rows[which].note.offsetHeight), top = clamp(H - sum, small, H - 50 - 3 * each);

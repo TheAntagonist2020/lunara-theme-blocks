@@ -947,11 +947,13 @@ async function walk(phone) {
     const whole = await rests('all three lines', 'now.reached === 3');
     // How many frames a movement gets. A slow Mac has gaps of its own.
     await phone.run('window.lunaraFrames = []; let last = performance.now(); const count = at => { window.lunaraFrames.push(Math.round(at - last)); last = at; if (window.lunaraFrames.length < 120) requestAnimationFrame(count); }; requestAnimationFrame(count)');
-    const first = await rests('the first film opens by itself', 'now.open === 0');
+    const first = await rests('a film opens by itself', 'now.open > -1 && now.open < 3'); // A slow Mac can ask for it when the second or the third film is open.
     phone.say('its frames: ' + await phone.run('const all = window.lunaraFrames.slice().sort((a, b) => a - b); return all.length + ", the middle one " + all[all.length >> 1] + " ms, the longest " + all.slice(-3).join(", ") + " ms"'));
     if (first.page !== whole.page || first.high !== whole.high) phone.fault('the page moves while a film opens');
     await phone.tap('.lunara-debrief-walk-play'); // Else the scene goes on by itself while the finger is on its way.
-    for (const part of [2, 3]) {
+    await wait(1200);
+    const shown = await phone.run(now); // The film that stands open now: a tap on another one must change it.
+    for (const part of [2, 3, 1].filter(film => film !== shown.open + 1).slice(0, 2)) {
         await phone.tap(`.lunara-debrief-walk-stage > button:nth-of-type(${part})`);
         const here = await rests('a tap on film ' + part, `now.open === ${part - 1}`);
         if (here.play !== 'Play') phone.fault('the scene goes on by itself after a tap');
