@@ -30,7 +30,7 @@ there; `AGENTS.md` is the single canonical copy.)
 - **Why:** the corrections of the entry below gave 46 review cards the line "Updated December 30, 2026". Dalton does not want it, and chose "Put the old dates back" on a decision card at 08:26 UTC.
 - **In this pull request:** the field `_lunara_modified_gmt` ("2026-09-23 20:46:47", UTC) sets the date of the last change of a review (`lunara_set_review_modified_date()`). WordPress has no other way: REST and the editor cannot write this date. The field goes away at once, and the next save sets a new date as always.
 - **For the next small correction of a text:** read `modified_gmt` before it (`wp/v2/review`), and write it back with this field afterwards. A real update keeps its new date.
-- **Live:** Theme 5.20.11 (#454) since 08:24 UTC, run 348321, with Dalton's yes of 08:18 UTC. 5.20.12 goes live next, then the 46 dates.
+- **Live:** Theme 5.20.11 (#454) since 08:24 UTC, run 348321, with Dalton's yes of 08:18 UTC. Theme 5.20.12 (#455) since 08:35 UTC, run 348335. The 46 dates since 08:37 UTC: all 273 reviews have the date from before the corrections, and no card of the Reviews list says December 30.
 - **Tested:** `tests/review-modified-date-runtime.php` (new, 11).
 - **Back:** `review-conversion/dates-2026-12-30.json` in the project folder has both dates of each review.
 - **Found, not fixed:** 21 other reviews say December 24, 25 or 27, most likely from the corrections of those days. The field can repair them too, when Dalton wants it.
@@ -46,12 +46,12 @@ there; `AGENTS.md` is the single canonical copy.)
   - A card of the Reviews list shows the whole excerpt. It stopped after 26 words, on 13 cards.
   - The description of a review ends with a whole sentence, else with a whole word (`lunara_whole_words()`). It stopped after 190 characters, also inside a word, on 29 reviews.
   - A scene in the text of a review finds its line with and without the accent of a name. Since the correction above, the first scene of The Banshees of Inisherin stands without its line until this release is live.
-- **Live:** the content, since 08:12 UTC. The Theme release waits for Dalton's yes.
+- **Live:** the content, since 08:12 UTC. The Theme release waits for Dalton's yes. Correction: Theme 5.20.11 is live since 08:24 UTC, see the entry above.
 - **Tested:** `tests/review-descriptions-runtime.php` (new, 7) and `tests/review-scenes-runtime.php` (1142). After the write a program compared every field of all 273 reviews with the list: only the planned words changed.
 - **Back:** `review-conversion/written-2026-12-30.json` in the project folder has every old and new value.
 - **Found, not fixed:**
   - `_lunara_review_*_caption` of Conclave hold `field_lunara_review_*_caption`. That is the reference of the editor fields, not a text, and `lunara_get_review_display_meta()` never shows it. Leave it.
-  - A change of the text sets the date of a review, so its card says "Updated December 30, 2026".
+  - A change of the text sets the date of a review, so its card says "Updated December 30, 2026". Correction: the old dates are back, see the entry above.
 
 ## 2026-12-29 — The 66 Oscar races as film scenes (Oscars Ledger 2.24.0)
 
