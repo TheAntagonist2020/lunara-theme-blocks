@@ -33,7 +33,9 @@ there; `AGENTS.md` is the single canonical copy.)
 - **The reasons:** all 268 Career Context notes were read (`inc/debrief-reasons.php`). Many are not about the same director: a shared actor, a cameraman, the same story, or a film that led the way. A newer review names a person only when the reason is sure.
 - **Dalton's rule:** older reviews and their notes may tell the ending. Nothing was hidden or rewritten for that.
 - **Checked:** the 268 Debriefs with their real titles and notes on phone and computer sizes, the tests in Chrome, and a tour on a simulated iPhone.
-- **State:** the release waits for Dalton's yes on the decision card. The way back is a revert of its pull request (Theme 5.20.14).
+- **Live:** Theme 5.20.15 (#459, main 92c6b27) since 2026-12-30, 12:35 UTC, run 348744, with Dalton's yes of 12:30 UTC on the decision card. The new list was there 10 seconds later, with 268 reviews and 782 films. The error log has no new entry.
+- **The iPhone tour:** two runs. The page had no fault. The first run asked for the first film when the third one was open, and in the second run the keyboard of the search stayed open below the next steps. Both are corrected in `tests/tools/lunara-iphone.cjs`.
+- **Back:** a revert of #459, then a deployment. That brings 5.20.14 back.
 
 ## 2026-12-30 — White titles and excerpts on the review cards (Theme 5.20.14)
 

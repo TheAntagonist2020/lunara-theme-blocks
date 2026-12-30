@@ -967,6 +967,8 @@ async function walk(phone) {
     await phone.tap('.lunara-debrief-walk-find');
     await wait(1500);
     await phone.picture('the-search');
+    await phone.run('document.activeElement.blur()'); // Else the keyboard stays open, and the next finger slides over it.
+    await wait(1500);
 }
 
 /** What a visitor does on each page. */
