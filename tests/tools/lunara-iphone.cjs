@@ -926,49 +926,47 @@ async function headlines(phone) {
     await phone.picture('search-again');
 }
 
-/** The Debrief scene of Home: it opens by itself, a finger opens a film, and a button leads to the next Debrief. */
+/** The Debrief on Home: the gold lines come by themselves, a finger opens a film, and another film takes the first place. */
 async function walk(phone) {
-    const now = `const all = selector => Array.from(document.querySelectorAll('.lunara-debrief-walk ' + selector)), text = node => node ? node.textContent.replace(/\\s+/g, ' ').trim() : '', say = all('.is-on .lunara-debrief-walk-say')[0], box = say && say.getBoundingClientRect();
-        const pictures = all('.lunara-debrief-walk-film').filter(film => getComputedStyle(film).visibility === 'visible').flatMap(film => Array.from(film.querySelectorAll('img')));
-        return { film: text(all('.is-on .lunara-debrief-walk-title')[0]), clear: say ? Number(getComputedStyle(say).opacity) : 0, words: box && [Math.round(box.top), Math.round(box.bottom)], names: all('.is-named .lunara-debrief-walk-name b').map(text), trail: all('.lunara-debrief-walk-trail button').map(text), play: text(all('.lunara-debrief-walk-play')[0]),
-            pictures: pictures.length, missing: pictures.filter(image => !image.complete || !image.naturalWidth).length, glass: innerHeight, page: Math.round(scrollY) };`;
-    /** Waits until the scene rests, and says what is not as it should be. */
+    const now = `const all = selector => Array.from(document.querySelectorAll('.lunara-debrief-walk-' + selector)), text = node => node ? node.textContent.replace(/\\s+/g, ' ').trim() : '', films = all('stage > button'), stage = all('stage')[0], open = films.findIndex(film => film.getAttribute('aria-expanded') === 'true'), note = all('note.is-on')[0];
+        const pictures = Array.from(stage.querySelectorAll('img')), box = note && [films[open].getBoundingClientRect().top, note.getBoundingClientRect().bottom].map(Math.round);
+        return { asks: text(document.querySelector('.lunara-debrief-walk h2')), reached: films.filter(film => film.matches('.is-lit, .is-dim')).length, open, note: text(note).slice(0, 60), clear: note ? Number(getComputedStyle(note).opacity) : 1, box, play: text(all('play')[0]),
+            missing: pictures.filter(image => !image.complete || !image.naturalWidth).length, glass: innerHeight, page: Math.round(scrollY), high: Math.round(stage.closest('section').offsetHeight), wide: document.documentElement.scrollWidth };`;
+    /** Waits until the scene is as `wants` says, and says what stands there. */
     const rests = async (what, wants) => {
-        const here = await phone.until(what, `const now = (() => { ${now} })(); return now.film && now.clear === 1 && !now.missing && (${wants || 'true'}) && now;`);
+        const here = await phone.until(what, `const now = (() => { ${now} })(); return now.clear === 1 && !now.missing && (${wants}) && now;`);
         await wait(1200);
         phone.say(`${what}: ${JSON.stringify(here)}`);
         await phone.picture(what.replace(/\W+/g, '-'));
         return here;
     };
-    await phone.run('document.querySelector(".lunara-review-wall").scrollIntoView({ block: "start", behavior: "instant" })');
-    await wait(1500);
-    await phone.picture('reviews');
-    await phone.run('document.querySelector(".lunara-debrief-walk-stage").scrollIntoView({ block: "center", behavior: "instant" })');
+    await phone.run('document.querySelector(".lunara-debrief-walk").scrollIntoView({ block: "start", behavior: "instant" })');
     await phone.until('the script of the scene', 'return Boolean(document.querySelector(".lunara-debrief-walk.is-live"))');
-    const first = await rests('the first film');
-    const opened = await rests('it opens by itself', 'now.names.length === 3');
-    if (opened.page !== first.page) phone.fault('the page moves while the scene opens');
-    // How many frames a dissolve gets. A slow Mac has gaps of its own.
+    await phone.picture('the-question');
+    await phone.run('document.querySelector(".lunara-debrief-walk-stage").scrollIntoView({ block: "center", behavior: "instant" })');
+    const whole = await rests('all three lines', 'now.reached === 3');
+    // How many frames a movement gets. A slow Mac has gaps of its own.
     await phone.run('window.lunaraFrames = []; let last = performance.now(); const count = at => { window.lunaraFrames.push(Math.round(at - last)); last = at; if (window.lunaraFrames.length < 120) requestAnimationFrame(count); }; requestAnimationFrame(count)');
-    await phone.tap('.lunara-debrief-walk-play'); // Else the scene goes on by itself while the finger is on its way.
-    await phone.tap('.lunara-debrief-walk-panel[data-part="2"] .lunara-debrief-walk-name');
-    const second = await rests('a tap on a film', `now.film.startsWith(${JSON.stringify(opened.names[1])})`);
+    const first = await rests('a film opens by itself', 'now.open > -1 && now.open < 3'); // A slow Mac can ask for it when the second or the third film is open.
     phone.say('its frames: ' + await phone.run('const all = window.lunaraFrames.slice().sort((a, b) => a - b); return all.length + ", the middle one " + all[all.length >> 1] + " ms, the longest " + all.slice(-3).join(", ") + " ms"'));
-    if (second.play !== 'Play') phone.fault('the scene goes on by itself after a tap');
-    if (second.words[0] < 0 || second.words[1] > second.glass) phone.fault(`its words stand from ${second.words} on a glass of ${second.glass}`);
-    const middle = await phone.run('const at = document.querySelector(".lunara-debrief-walk-stage").getBoundingClientRect(); return Math.round((Math.max(0, at.top) + Math.min(innerHeight, at.bottom)) / 2)');
-    await phone.slide({ x: 300, y: middle }, { x: 120, y: middle + 6 });
-    await rests('a finger to the side', `now.film.startsWith(${JSON.stringify(opened.names[2])})`);
-    for (const part of [3, 2, 1]) {
-        if (part < 3) { await phone.tap(`.lunara-debrief-walk-panel[data-part="${part}"] .lunara-debrief-walk-name`); await rests('film ' + part, `now.film.startsWith(${JSON.stringify(opened.names[part - 1])})`); }
-        if (!await phone.run('return Boolean(document.querySelector(".lunara-debrief-walk .is-on .lunara-debrief-walk-go"))')) continue;
-        phone.say('the way on: ' + await phone.run('return document.querySelector(".lunara-debrief-walk .is-on .lunara-debrief-walk-go").innerText'));
-        await phone.tap('.is-on .lunara-debrief-walk-go');
-        await rests('the next Debrief', 'now.trail.length === 2');
-        break;
+    if (first.page !== whole.page || first.high !== whole.high) phone.fault('the page moves while a film opens');
+    await phone.tap('.lunara-debrief-walk-play'); // Else the scene goes on by itself while the finger is on its way.
+    await wait(1200);
+    const shown = await phone.run(now); // The film that stands open now: a tap on another one must change it.
+    for (const part of [2, 3, 1].filter(film => film !== shown.open + 1).slice(0, 2)) {
+        await phone.tap(`.lunara-debrief-walk-stage > button:nth-of-type(${part})`);
+        const here = await rests('a tap on film ' + part, `now.open === ${part - 1}`);
+        if (here.play !== 'Play') phone.fault('the scene goes on by itself after a tap');
+        if (here.box[0] < 0 || here.box[1] > here.glass) phone.fault(`film ${part} and its note stand from ${here.box} on a glass of ${here.glass}`);
     }
-    await phone.tap('.lunara-debrief-walk-other');
-    await rests('another film', 'now.trail.length === 1');
+    await phone.tap('.lunara-debrief-walk-row li:nth-child(3) a');
+    const next = await rests('a poster below the scene', `now.asks !== ${JSON.stringify(whole.asks)} && now.reached === 3 && now.open === -1`);
+    if (next.high !== whole.high) phone.fault(`the section is ${next.high}px high, not ${whole.high}`);
+    if (next.wide > 440) phone.fault(`the page is ${next.wide}px wide`);
+    await phone.tap('.lunara-debrief-walk-play');
+    await phone.tap('.lunara-debrief-walk-find');
+    await wait(1500);
+    await phone.picture('the-search');
 }
 
 /** What a visitor does on each page. */
