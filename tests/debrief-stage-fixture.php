@@ -183,7 +183,7 @@ function stage_borrow( string $file, string ...$names ): void {
 	}
 }
 stage_borrow( 'inc/setup.php', 'lunara_resize_tmdb_image_url', 'lunara_resize_wpcom_image_url', 'lunara_image_cdn_source', 'lunara_image_cdn_crop_url', 'lunara_image_cdn_width_url', 'lunara_image_source_size_from_url', 'lunara_image_cdn_crop_limit', 'lunara_image_cdn_crop_srcset', 'lunara_image_cdn_width_srcset' );
-stage_borrow( 'inc/debrief.php', 'lunara_normalize_title_key', 'lunara_parse_pair_it_with_value' );
+stage_borrow( 'inc/debrief.php', 'lunara_normalize_title_key', 'lunara_split_pairing_text', 'lunara_parse_pair_it_with_value' );
 stage_borrow( 'inc/live-names.php', 'lunara_live_names_key' );
 stage_borrow( 'inc/review-rendering.php', 'lunara_get_review_where_provider_catalog', 'lunara_split_review_where_entries', 'lunara_infer_review_where_label_from_url', 'lunara_normalize_review_where_entry', 'lunara_render_review_where_links' );
 stage_borrow( 'inc/site-studio-method.php', 'lunara_method_review_available', 'lunara_method_automatic_review_id' );

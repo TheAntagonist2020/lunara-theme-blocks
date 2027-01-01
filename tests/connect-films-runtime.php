@@ -236,7 +236,7 @@ function web_borrow( string $file, string ...$names ): void {
 	}
 }
 web_borrow( 'inc/setup.php', 'lunara_resize_tmdb_image_url', 'lunara_resize_wpcom_image_url', 'lunara_image_cdn_source', 'lunara_image_cdn_crop_url' );
-web_borrow( 'inc/debrief.php', 'lunara_normalize_title_key', 'lunara_parse_pair_it_with_value' );
+web_borrow( 'inc/debrief.php', 'lunara_normalize_title_key', 'lunara_split_pairing_text', 'lunara_parse_pair_it_with_value' );
 web_borrow( 'inc/debrief-method.php', 'lunara_debrief_method_roles', 'lunara_debrief_method_split_title_year', 'lunara_debrief_method_title_key', 'lunara_debrief_method_pairing_meta_keys' );
 web_borrow( 'inc/review-rendering.php', 'lunara_is_full_spoiler_review' );
 web_borrow( 'inc/page-sections.php', 'lunara_section_text' );
