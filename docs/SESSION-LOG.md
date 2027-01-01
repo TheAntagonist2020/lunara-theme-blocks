@@ -25,6 +25,25 @@ there; `AGENTS.md` is the single canonical copy.)
 
 ---
 
+## 2026-12-31 — The review fields, the periods and "Needs attention" (Core 0.14.0, Theme 5.20.16, Ledger 2.24.1, IMDb Guard 0.4.6)
+
+- **Why:** Dalton, 6:05 PM Central: an editor save wrote the names of ACF fields into the fields of review 103872, for example `field_lunara_year` into `_lunara_year`. Then: "every single unique ID is followed by a period. Thus, the importer does not read it", and "every single review is saying needs attention on the debrief section, and there's not a review that I ever put up that doesn't have all three films."
+- **The causes:**
+  - ACF had fields with the names `lunara_*` (group 103886). ACF writes its own key into `_` + name, and that is the key of our value. It happened on 2026-11-05. ACF is off since 2026-12-07, so a save today is safe. Do not turn ACF on again with these names.
+  - 260 reviews store the status `complete`, and Core did not know this word. Core also wanted a Film Dossier for each of the 3 films. 237 of 273 reviews name a film without one.
+- **Shipped:**
+  - Core 0.14.0 (#60): a film counts when its note names it with an IMDb ID. A missing Dossier is only a remark. The warning stays when a film or a reason is missing, and it is new when the chosen film is not the film of the note. The 15 review fields refuse the name of a field from every writer. A period directly after an IMDb ID goes away. One repair corrected the stored values in steps of 40 posts.
+  - Theme 5.20.16 (#461): a note needs no period after its number, also when the reason has a dash.
+  - Ledger 2.24.1 (#106): the reason on a film page no longer repeats the film and its number.
+  - IMDb Guard 0.4.6 (#20, uploaded package): the name of a field is no year and no IMDb ID.
+- **Live:** with Dalton's yes of 2027-01-01, 00:59 UTC, on the decision card ("Yes, fix it all"). Ledger 01:09 UTC (run 351374, main 56bbd0d), Theme 01:10 UTC (run 351375, main 889167b), Core 01:17 UTC (run 351386, main 4a2f6aa), IMDb Guard 01:17 UTC (main a1c1aa0, package).
+- **The order:** the Theme went live BEFORE Core this time. The older Theme used the period to find the end of the title, and it stores what it read. The new Theme reads both forms and needs no new function of Core.
+- **The repair:** it ran by itself from 01:18 to 01:28 UTC: 318 posts (published reviews, drafts and some revisions) and 2,371 values. No text of a review and no date changed. 4 reviews (30269, 30278, 30279, 30281) held one note in 2 equal rows, so the repair left them alone. The second row is gone, and a second run corrected them at 01:33 UTC.
+- **By hand:** the link of one companion film led to another film with the same title. Darkman (100071) and Titane (100156): link removed, because the right film has no Dossier. The Grand Budapest Hotel (100098): To Be or Not to Be of 1942. All Quiet on the Western Front (100165): the film of 1930. Us (100089) and Nope (100131): the ID of Get Out is tt5052448. The term `field_lunara_year` is gone. The old values are in the project files, `review-fields/single-corrections-before.json`.
+- **Still without films:** the full spoiler review of Bugonia (32856) and the draft "Heat" (1372) have no notes at all.
+- **Found, not fixed:** a review whose notes stand only in Debrief Studio, without the older note fields, counts as complete, but the public page prints no Debrief. No published review has this. The next Core release can remove `Lunara_Review_Field_Repair`.
+- **Back:** a revert of the pull request, then a deployment. Core first, then the Theme. The old values of each post are in its hidden row `_lunara_field_repair_backup`.
+
 ## 2026-12-30 — The Debrief on the homepage, easy to understand (Theme 5.20.15)
 
 - **Why:** Dalton likes the idea of the Debrief scene of 5.20.13, but visitors "need it very easy to understand" (10:49 UTC). Dalton asked for an animation that shows the connections. Two private previews came first. Dalton on the second one, at 11:22 UTC: "Honestly it's pretty clean on the phone", "This is kind of what I was always talking about when I said dynamic".
