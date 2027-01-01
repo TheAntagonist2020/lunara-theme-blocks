@@ -126,6 +126,9 @@ foreach ( array(
 	'Heat (1995) tt0113277%s Two professionals.'                                                                                     => array( 'Heat', '1995', 'Two professionals.' ),
 	'Dead Reckoning – Part One (2023) tt9603212%s A stunt - and a prayer.'                                                            => array( 'Dead Reckoning – Part One', '2023', 'A stunt - and a prayer.' ),
 	'F for Fake (1973) () tt0072962%s Welles lies to you.'                                                                           => array( 'F for Fake', '1973', 'Welles lies to you.' ),
+	'(500) Days of Summer (2009) tt1022603%s Love as a memory - out of order.'                                                       => array( '(500) Days of Summer', '2009', 'Love as a memory - out of order.' ),
+	'Birdman or (The Unexpected Virtue of Ignorance) (2014) [tt2562232]%s An ego — and a flight.'                                    => array( 'Birdman or (The Unexpected Virtue of Ignorance)', '2014', 'An ego — and a flight.' ),
+	'Heat (1995) https://www.imdb.com/title/tt0113277/%s Two men — one table. | lb: https://letterboxd.com/film/heat-1995/'          => array( 'Heat', '1995', 'Two men — one table.' ),
 ) as $form => $expected ) {
 	foreach ( array( '', '.', ' —', ':' ) as $mark ) {
 		$read = lunara_parse_pair_it_with_value( sprintf( $form, $mark ), 0, false );

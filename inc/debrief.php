@@ -1265,7 +1265,14 @@ if ( ! function_exists( 'lunara_split_pairing_text' ) ) {
      * @return string[] Title with its year, and the reason. Empty for a note of another form.
      */
     function lunara_split_pairing_text( $raw, $tt ) {
-        if ( '' === $tt || ! preg_match( '/^([^()]*\([^()]*\d{4}[^()]*\))\s*(?:\(\s*\)\s*)?' . preg_quote( $tt, '/' ) . '\b[\s.,:;|\x{2013}\x{2014}-]*(\S.*)$/isu', $raw, $parts ) ) {
+        // A Letterboxd address is a link of the film, and no part of the reason.
+        $raw = trim( (string) preg_replace( '#\s*(?:\|\s*(?:lb:\s*)?)?(?:https?://)?(?:www\.)?letterboxd\.com/film/[^\s|)\]]+/?#i', ' ', $raw ) );
+
+        // The title goes up to the first parentheses with a year: "(500) Days of Summer (2009)", "Pinocchio (Disney, 1940)".
+        $title  = '(?:[^()]*\((?![^()]*\d{4})[^()]*\))*[^()]*\([^()]*\d{4}[^()]*\)';
+        $number = '\[?(?:https?:\/\/(?:www\.)?imdb\.com\/title\/)?' . preg_quote( $tt, '/' ) . '\b[\]\/]*';
+        $marks  = '\s.,:;|\x{2013}\x{2014}-';
+        if ( '' === $tt || ! preg_match( '/^(' . $title . ')\s*(?:\(\s*\)\s*)?' . $number . '[' . $marks . ']*([^' . $marks . '].*)$/isu', $raw, $parts ) ) {
             return array();
         }
 
