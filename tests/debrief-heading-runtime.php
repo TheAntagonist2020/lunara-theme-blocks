@@ -34,6 +34,7 @@ function debrief_heading_load_function( $name, $alias = '' ) {
     throw new RuntimeException( 'Missing real renderer: ' . $name );
 }
 function lunara_pair_relational_data( $post_id, $role ) { return $GLOBALS['heading_relations'][ $role ] ?? null; }
+debrief_heading_load_function( 'lunara_split_pairing_text' );
 debrief_heading_load_function( 'lunara_get_career_context_meta' );
 debrief_heading_load_function( 'lunara_render_pair_it_with_cards' );
 debrief_heading_load_function( 'lunara_debrief_shortcode', 'debrief_heading_real_shortcode' );
@@ -60,6 +61,12 @@ foreach ( array(
     foreach ( $xpath->query( '//*[@class="lunara-pair-card-role" or @class="lunara-debrief-pair-type"]' ) as $label ) { $labels[] = trim( $label->textContent ); }
     debrief_heading_assert( $expected_roles === $labels, $surface . ' names all three complete pairing roles in their existing order.' );
 }
+// 5.20.16: a stored note has no mark between its IMDb number and the reason, and a later dash stays in the reason.
+$GLOBALS['lunara_test']['meta'][301]['_lunara_theme_echo'] = 'Under the Skin (2013) tt1441395 Glazer gives you almost nothing — a van, a road, a face — and it works.';
+$document = new DOMDocument();
+@$document->loadHTML( '<?xml encoding="UTF-8">' . debrief_heading_real_shortcode( array() ) );
+$line = trim( preg_replace( '/\s+/u', ' ', $document->textContent ) );
+debrief_heading_assert( false !== strpos( $line, 'Glazer gives you almost nothing — a van, a road, a face — and it works.' ) && false === strpos( $line, '(2013) Glazer' ) && false === strpos( $line, 'tt1441395 ' ), 'The legacy shortcode keeps the film and its reason apart (got ' . $line . ').' );
 // A curated block may occur on Journal, Home, or any ordinary page.
 function add_action( $hook, $callback, $priority = 10, $args = 1 ) {}
 function sanitize_text_field( $value ) { return trim( preg_replace( '/[\r\n\t ]+/', ' ', strip_tags( (string) $value ) ) ); }
