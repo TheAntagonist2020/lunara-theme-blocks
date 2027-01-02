@@ -186,15 +186,15 @@ function lunara_home_running_order_headline_html( $title ) {
 }
 
 /**
- * Render the `featured` slot: the Review Wall with Name the film and the ballot
- * under it, or The Running Order without them.
+ * Render the `featured` slot: the reviews with the Debrief scene under them. The
+ * reviews are the Review Wall, or The Running Order before its first build.
  *
  * @return string
  */
 function lunara_render_home_running_order() {
 	$wall = function_exists( 'lunara_render_home_review_wall' ) ? lunara_render_home_review_wall() : '';
 	if ( '' !== $wall ) {
-		return $wall . lunara_render_home_name_film() . lunara_render_home_ballot();
+		return $wall . lunara_render_home_debrief_walk();
 	}
 
 	$reviews = lunara_get_home_running_order_reviews( lunara_home_running_order_count() );

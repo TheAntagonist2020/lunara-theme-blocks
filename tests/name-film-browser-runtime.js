@@ -29,16 +29,13 @@ const words = one => one[LINE].match(/(?:\|[^|]*\||[^\s|])+/g).length; // The na
 
 const styles = ['style.css', 'assets/css/lunara-shell.css', 'assets/css/lunara-granular-tokens.css', 'assets/css/lunara-public-guardrails.css', 'assets/css/lunara-editorial-cinema.css', 'assets/css/lunara-name-film.css'].map(read).join('\n');
 const scripts = ['lunara-page-lifecycle', 'lunara-name-film', 'lunara-editorial-dynamics'].map(name => `<script>${read(`assets/js/${name}.js`)}</script>`).join('');
-// Home orders its sections by number, and on a phone in another way.
-const orders = '.lunara-home-slot-dispatch{order:1 !important}.lunara-home-slot-featured{order:2 !important}.lunara-home-slot-latest-reviews{order:10 !important}@media(max-width:820px){.lunara-home-slot-featured{order:4 !important}.lunara-home-slot-latest-reviews{order:2 !important}}';
 const slot = (name, height) => `<section class="lunara-home-section lunara-home-slot-${name}"><p style="height:${height}px">Words</p></section>`;
-const home = html => `<div id="primary" class="site-main lunara-front-page"><style>${orders}</style>${slot('featured', 400)}${html}${slot('latest-reviews', 1200)}${slot('dispatch', 1200)}</div>`;
-const plain = html => html.replace(/ style="--film-order[^"]*"/, '');
+const home = html => `<div id="primary" class="site-main lunara-front-page">${slot('featured', 2400)}${html}${slot('latest-reviews', 1200)}${slot('dispatch', 1200)}</div>`;
 const pages = {
     '/': url => home(made.sent[url.searchParams.get('name-the-film')] || made.today),
     '/cached/': () => home(made.old), // A page that was printed yesterday, whatever the address says.
-    '/games/': () => `<div id="primary" class="site-main"><div style="height:900px"></div>${plain(made.today)}<div style="height:900px"></div></div>`,
-    '/column/': () => `<div id="primary" class="site-main"><div class="wp-block-group" style="max-width:700px;margin:0 auto">${plain(made.sent[keeper[KEY]])}</div></div>`
+    '/games/': () => `<div id="primary" class="site-main"><div style="height:900px"></div>${made.today}<div style="height:900px"></div></div>`,
+    '/column/': () => `<div id="primary" class="site-main"><div class="wp-block-group" style="max-width:700px;margin:0 auto">${made.sent[keeper[KEY]]}</div></div>`
 };
 
 let browser;
@@ -272,7 +269,7 @@ const parts = {
         same(await visit({ kept: { ...before, day: day - 2 } }, right), [today, 'Film of the day', 1], 'A day without a film begins a new row');
         same(await visit({ kept: { ...before, right: false, days: 0 } }, right), [today, 'Film of the day', 1], 'And so does a wrong answer');
         same(await visit({ now: '2027-03-11T18:00:00Z', kept: { ...before, day } }, right), [tomorrow, '5 days in a row', 5], 'A page that a cache printed yesterday brings the film of today');
-        same(await visit({ now: '2027-03-11T18:00:00Z', kept: { ...before, day }, without: /\.json$/ }, async page => { const one = await asks(page); await choose(page, one); return [one, (await kept(page)).days, await shown(page, 'next')]; }), [today, 4, [false]], 'Without the list, its film is one of any day, and there is no other film');
+        same(await visit({ now: '2027-03-11T18:00:00Z', kept: { ...before, day }, without: /\.json$/ }, async page => { const one = await asks(page); await choose(page, one); await part(page, 'next').waitFor({ state: 'hidden' }); return [one, (await kept(page)).days, await shown(page, 'next')]; }), [today, 4, [false]], 'Without the list, its film is one of any day, and there is no other film');
         same(await visit({ now: '2027-03-11T05:00:00Z', zone: 'Asia/Tokyo' }, asks), tomorrow, 'In the east it is already tomorrow');
         same(await visit({ now: '2027-03-11T05:00:00Z', zone: 'America/Los_Angeles' }, asks), today, 'In the west it is still today');
         same(await visit({ address: '/cached/' }, asks), today, 'The list knows the film of each day');
@@ -484,13 +481,6 @@ const parts = {
                 if (phase === 'before') before = await height(page);
                 else same(await height(page), before, `${name}: the answer moves nothing`);
             }
-            await done();
-        }
-        // It stands under the Wall, wherever Home puts that.
-        for (const width of [390, 1440]) {
-            const { page, done } = await open('/', { width });
-            const places = await page.evaluate(() => ['.lunara-home-slot-featured', '.lunara-name-film', '.lunara-home-slot-latest-reviews'].map(name => { const box = document.querySelector(name).getBoundingClientRect(); return [Math.round(box.top), Math.round(box.bottom)]; }));
-            yes(places[1][0] >= places[0][1] && (width === 390 ? places[2][1] <= places[0][0] : places[2][0] >= places[1][1]), `On Home it follows the Wall at ${width}px (${JSON.stringify(places)})`);
             await done();
         }
     }

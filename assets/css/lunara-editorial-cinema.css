@@ -1707,7 +1707,7 @@ body.home .lunara-home-cinema-stage.is-streamlined-stage :is(.lunara-home-front-
 }
 
 body.home .lunara-home-cinema-stage.is-streamlined-stage .lunara-home-front-desk-text {
-	padding-inline: max(18px, 4vw) !important;
+	padding-inline: max(18px, 4vw, env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px)) !important; /* The camera of a phone on its side. */
 }
 
 body.home .lunara-home-cinema-stage.is-streamlined-stage .lunara-home-front-desk-frame {

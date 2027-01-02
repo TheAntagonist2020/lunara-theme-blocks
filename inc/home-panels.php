@@ -19,7 +19,9 @@
  *
  * The plan counts only the sections that render, in the saved Section Order.
  * The first section after the opener is a panel, and panels then alternate
- * with the ground. The Oscar Ledger band paints its own surface, so it is
+ * with the ground. The wall of reviews is the exception (5.20.13): where it is
+ * the first one, it and the Debrief scene go on from the lead story on the
+ * ground. The Oscar Ledger band paints its own surface, so it is
  * always a panel; two panels never touch, so the section before the band
  * stays on the ground. The hero slot is an opener, never a panel.
  *
@@ -64,7 +66,8 @@ if ( ! function_exists( 'lunara_home_panel_plan' ) ) {
 
 			$after_panel = $i > 0 && $plan[ $i - 1 ];
 			$before_band = $i + 1 < $count && 'ledger' === $slugs[ $i + 1 ];
-			$plan[ $i ]  = ! $after_panel && ! $before_band;
+			$opens_wall  = 0 === $i && 'featured' === $slugs[ $i ];
+			$plan[ $i ]  = ! $after_panel && ! $before_band && ! $opens_wall;
 		}
 
 		return $plan;

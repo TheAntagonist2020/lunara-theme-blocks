@@ -50,6 +50,7 @@ function set_transient( $key, $value, $ttl = 0 ) { ++$GLOBALS['dm']['transient_s
 function delete_transient( $key ) { $GLOBALS['dm']['deleted'][] = $key; unset( $GLOBALS['dm']['transients'][ $key ] ); return true; }
 function get_post( $id ) { return $GLOBALS['dm']['posts'][ (int) $id ] ?? null; }
 function get_post_type( $id ) { $post = get_post( $id ); return $post ? $post->post_type : false; }
+function get_post_status( $id ) { $post = get_post( $id ); return $post ? $post->post_status : false; }
 function get_post_meta( $id, $key, $single = false ) { return $GLOBALS['dm']['meta'][ (int) $id ][ $key ] ?? ''; }
 function update_meta_cache( $type, $ids ) { return true; }
 function get_the_title( $post = 0 ) { $post = is_object( $post ) ? $post : ( $post ? get_post( $post ) : ( $GLOBALS["post"] ?? null ) ); return $post ? $post->post_title : ''; }
@@ -66,6 +67,7 @@ function is_page_template( $template = '' ) { return false; }
 function lunara_imdb_title_map() { return array( 'barbarian|2022' => 'tt15791034' ); }
 function lunara_get_internal_title_reference_url( $tt, $post_id = 0 ) { return ''; }
 function lunara_get_oscar_ledger_counts( $tt ) { return array( 'noms' => 0, 'wins' => 0 ); }
+function lunara_film_is_another( $tt, $title, $year ) { return false; }
 
 // ---- Real code under test ---------------------------------------------------
 function dm_extract( $file, $name ) {
@@ -84,8 +86,9 @@ function dm_extract( $file, $name ) {
 	throw new RuntimeException( 'Missing function ' . $name );
 }
 $debrief_source = dirname( __DIR__ ) . '/inc/debrief.php';
-foreach ( array( 'lunara_normalize_title_key', 'lunara_parse_pair_it_with_value', 'lunara_poster_html_with_sizes' ) as $name ) { eval( dm_extract( $debrief_source, $name ) ); }
+foreach ( array( 'lunara_normalize_title_key', 'lunara_split_pairing_text', 'lunara_parse_pair_it_with_value', 'lunara_poster_html_with_sizes' ) as $name ) { eval( dm_extract( $debrief_source, $name ) ); }
 eval( dm_extract( $debrief_source, 'lunara_get_career_context_meta' ) );
+foreach ( array( 'lunara_connect_films_note', 'lunara_connect_films_pairings', 'lunara_connect_films_number', 'lunara_connect_films_linked' ) as $name ) { eval( dm_extract( dirname( __DIR__ ) . '/inc/connect-films.php', $name ) ); }
 require dirname( __DIR__ ) . '/inc/review-display-meta.php';
 dm_reset();
 require dirname( __DIR__ ) . '/inc/debrief-method.php';
@@ -117,6 +120,24 @@ dm_assert( array( 'Heat', '1995' ) === lunara_debrief_method_split_title_year( '
 dm_assert( array( 'Mr. Smith Goes to Washington', '1939' ) === lunara_debrief_method_split_title_year( 'Mr. Smith Goes to Washington (1939)', '' ), 'A full stop inside the title is left alone.' );
 $leak = lunara_parse_pair_it_with_value( 'Under the Skin (2013). The opposite argument about how to film something not from here. Glazer gives you almost nothing — and it works.', 0, false );
 dm_assert( 'Under the Skin' === $leak['title_base'] && '2013' === $leak['year'] && 'The opposite argument about how to film something not from here. Glazer gives you almost nothing — and it works.' === $leak['note'], 'The shared parser keeps a full-stop note out of the title and loses none of it (review cards).' );
+// 5.20.16: the number stands between the film and the reason, with or without a full stop after it.
+foreach ( array(
+	'Under the Skin (2013) tt1441395%s The opposite argument. Glazer gives you almost nothing — a van, a road, a face — and it works.' => array( 'Under the Skin', '2013', 'The opposite argument. Glazer gives you almost nothing — a van, a road, a face — and it works.' ),
+	'Heat (1995) tt0113277%s Two professionals.'                                                                                     => array( 'Heat', '1995', 'Two professionals.' ),
+	'Dead Reckoning – Part One (2023) tt9603212%s A stunt - and a prayer.'                                                            => array( 'Dead Reckoning – Part One', '2023', 'A stunt - and a prayer.' ),
+	'F for Fake (1973) () tt0072962%s Welles lies to you.'                                                                           => array( 'F for Fake', '1973', 'Welles lies to you.' ),
+	'(500) Days of Summer (2009) tt1022603%s Love as a memory - out of order.'                                                       => array( '(500) Days of Summer', '2009', 'Love as a memory - out of order.' ),
+	'Birdman or (The Unexpected Virtue of Ignorance) (2014) [tt2562232]%s An ego — and a flight.'                                    => array( 'Birdman or (The Unexpected Virtue of Ignorance)', '2014', 'An ego — and a flight.' ),
+	'Heat (1995) https://www.imdb.com/title/tt0113277/%s Two men — one table. | lb: https://letterboxd.com/film/heat-1995/'          => array( 'Heat', '1995', 'Two men — one table.' ),
+) as $form => $expected ) {
+	foreach ( array( '', '.', ' —', ':' ) as $mark ) {
+		$read = lunara_parse_pair_it_with_value( sprintf( $form, $mark ), 0, false );
+		dm_assert( $expected === array( $read['title_base'], $read['year'], $read['note'] ), 'A note with "' . $mark . '" after the number keeps its film and its reason apart (got ' . $read['title_base'] . ' | ' . $read['note'] . ').' );
+	}
+}
+foreach ( array( 'Jaws (1975) — Never counted. | tt0073195', 'Jaws (1975) tt0073195' ) as $form ) {
+	dm_assert( 'Jaws' === lunara_parse_pair_it_with_value( $form, 0, false )['title_base'], 'A number at the end stays the end of the note.' );
+}
 $plain = lunara_parse_pair_it_with_value( 'Heat (1995) — Two professionals.', 0, false );
 dm_assert( 'Heat' === $plain['title_base'] && 'Two professionals.' === $plain['note'], 'A dash-separated pairing parses as before.' );
 dm_assert( array( 'Title (Kubrick, 1968)', '1970' ) === lunara_debrief_method_split_title_year( 'Title (Kubrick, 1968)', '1970' ), 'An explicit year wins; the title is untouched.' );
@@ -149,6 +170,15 @@ dm_review( 200, 'The Green Knight', array(
 ) );
 $rewritten = lunara_debrief_method_build_index();
 dm_assert( array( 'tt6265828' ) === wp_list_pluck( $rewritten['films'], 'tt' ), 'The newest note of a rewritten review gives the film.' );
+
+// Two films with one title: the note names the older one, and the link leads to the newer one.
+dm_reset();
+dm_movie( 503, 'Suspiria', 'tt1034415', '2018' );
+dm_review( 201, 'Climax', array( 'theme_echo_movie' => 503, '_lunara_theme_echo' => 'Suspiria (1977) tt0076786. A school with a secret below the floor.' ) );
+dm_review( 200, 'Black Swan', array( 'theme_echo_movie' => 503, '_lunara_theme_echo' => 'Suspiria (2018) tt1034415. The other one.' ) );
+$twins = array_column( lunara_debrief_method_build_index()['films'], null, 'tt' );
+dm_assert( array( 1, '1977', array( 201 ) ) === array( $twins['tt0076786']['count'], $twins['tt0076786']['year'], $twins['tt0076786']['reviews'] ), 'A link to another film with the same title does not count: the note gives the film.' );
+dm_assert( array( array( 200 ), 'https://example.test/movie/503/' ) === array( $twins['tt1034415']['reviews'], $twins['tt1034415']['href'] ), 'A link to the film of the note gives its page.' );
 
 dm_reset();
 for ( $i = 1; $i <= 30; $i++ ) { dm_review( $i, 'Review ' . $i, array( '_lunara_theme_echo' => 'Film ' . $i . ' (2001) — Note.' ) ); }

@@ -99,12 +99,17 @@ require_once $lunara_inc . 'ballot.php'; // 5.8.0: a reader marks the winners of
 require_once $lunara_inc . 'ballot-night.php'; // 5.8.0: the winners of that night, and the screen where an editor taps them.
 require_once $lunara_inc . 'film-facts.php'; // 5.12.0: where each film of a Debrief plays now, and a still of it, asked in the background.
 require_once $lunara_inc . 'debrief-stage.php'; // 5.12.0: the Debrief on one stage, where each companion comes to the reviewed film in its own way.
+require_once $lunara_inc . 'debrief-walk.php'; // 5.20.13: the Debrief on the homepage, one scene where a reader walks from film to film.
 require_once $lunara_inc . 'more-reviews.php'; // 5.13.1: the posters below the Debrief of a review.
 require_once $lunara_inc . 'review-scenes.php'; // 5.20.0: scenes of the film in the text of its review.
 require_once $lunara_inc . 'oscar-calls.php'; // 5.13.0: every Oscar prediction on one wall of pictures, and a page for each one.
 require_once $lunara_inc . 'journal-headlines.php'; // 5.14.0: the Journal as large headlines, with one picture that follows the reader.
 require_once $lunara_inc . 'journal-stories.php'; // 5.14.0: the articles that follow one person or one film, and the page of such a story.
 require_once $lunara_inc . 'journal-article.php'; // 5.14.0: the opening picture of an article, and the films and people that it names.
+require_once $lunara_inc . 'page-scenes.php'; // 5.21.0: the words of a page beside a film still that changes with them.
+require_once $lunara_inc . 'page-scenes-films.php'; // 5.21.0: the films of those scenes.
+require_once $lunara_inc . 'page-scenes-scale.php'; // 5.21.0: the films of each score, for the scale.
+require_once $lunara_inc . 'page-scenes-editor.php'; // 5.21.0: where an editor chooses those films and their stills.
 require_once $lunara_inc . 'share-picture.php'; // 5.15.0: a film in place of the logo, when somebody shares a page without a picture.
 require_once $lunara_inc . 'lost-pictures.php'; // 5.16.0: a picture whose file is gone leaves the text.
 require_once $lunara_inc . 'frames-colors.php'; // The colors of a film still.

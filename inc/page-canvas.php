@@ -207,14 +207,22 @@ function lunara_page_canvas_sections( $content ) {
 
 	$sections = array();
 	$copy     = '';
-	$flush    = static function () use ( &$sections, &$copy, $finish ) {
-		if ( '' !== trim( $copy ) ) {
+	$title    = '';
+	$flush    = static function () use ( &$sections, &$copy, &$title, $finish ) {
+		if ( lunara_scenes_are_marked( $copy ) ) { // Words with films stand beside their stills, together with the title of the page.
+			$sections   = '' === $title ? $sections : array_slice( $sections, 0, -1 );
+			$sections[] = array(
+				'slug' => '',
+				'html' => '' === $title ? lunara_render_scene_words( $finish( $copy ), array( 'class' => 'is-prose' ) ) : lunara_render_scene_page( $title, $finish( $copy ) ),
+			);
+		} elseif ( '' !== trim( $copy ) ) {
 			$sections[] = array(
 				'slug' => '',
 				'html' => '<div class="lunara-canvas-copy entry-content">' . $finish( $copy ) . '</div>',
 			);
 		}
-		$copy = '';
+		$copy  = '';
+		$title = '';
 	};
 
 	foreach ( parse_blocks( $content ) as $block ) {
@@ -239,6 +247,7 @@ function lunara_page_canvas_sections( $content ) {
 				'slug' => isset( $slugs[ $name ] ) ? (string) $slugs[ $name ] : '',
 				'html' => $html,
 			);
+			$title      = 'lunara/page-title' === $name && '' === lunara_section_text( $block['attrs'], 'copy' ) ? lunara_section_text( $block['attrs'], 'title', get_the_title() ) : '';
 		}
 	}
 	$flush();
@@ -521,9 +530,9 @@ function lunara_page_canvas_editor_config( $post_id ) {
 	$is_archive = in_array( $kind, array( 'review', 'journal' ), true );
 	$classes    = array(
 		'home'    => 'site-main lunara-front-page',
-		'about'   => 'lunara-about-page',
+		'about'   => 'lunara-about-page lunara-scenes-page',
 		'debrief' => 'lunara-debrief-page',
-		'policy'  => 'lunara-policy-page',
+		'policy'  => 'lunara-policy-page lunara-scenes-page',
 		'page'    => 'site-main lunara-archive-page',
 	);
 	$config     = array(
@@ -563,19 +572,9 @@ function lunara_page_canvas_editor_config( $post_id ) {
 				ARRAY_FILTER_USE_KEY
 			)
 		);
-		// The Review Wall brings Name the film and the ballot along, until they are blocks of their own.
-		$config['brings'][ $map['featured'] ] = array_keys(
-			array_filter(
-				array(
-					LUNARA_NAME_FILM_BLOCK => (bool) lunara_name_film_state(),
-					LUNARA_BALLOT_BLOCK    => lunara_ballot_is_open(),
-				),
-				static function ( $stands, $block ) use ( $post_id ) {
-					return $stands && ! has_block( $block, $post_id );
-				},
-				ARRAY_FILTER_USE_BOTH
-			)
-		);
+		// The Review Wall brings the Debrief scene along, and the ballot ends the page, until they are blocks of their own.
+		$config['brings'][ $map['featured'] ] = lunara_debrief_walk_state() && ! has_block( LUNARA_DEBRIEF_WALK_BLOCK, $post_id ) ? array( LUNARA_DEBRIEF_WALK_BLOCK ) : array();
+		$config['after']                      = lunara_ballot_is_open() && ! has_block( LUNARA_BALLOT_BLOCK, $post_id ) ? array( LUNARA_BALLOT_BLOCK ) : array();
 		return $config;
 	}
 
@@ -588,7 +587,7 @@ function lunara_page_canvas_editor_config( $post_id ) {
 			array( 'lunara/about-method' ),
 			array(
 				'section'     => 'lunara-about-words',
-				'kickerClass' => 'lunara-about-kicker',
+				'kickerClass' => 'lunara-scenes-kicker',
 				'kicker'      => __( 'In Their Words', 'lunara-film' ),
 				'body'        => 'lunara-about-words-body',
 			),
@@ -607,7 +606,7 @@ function lunara_page_canvas_editor_config( $post_id ) {
 			array( 'lunara/policy-header' ),
 			array( 'lunara/policy-scoring', 'lunara/policy-standards' ),
 			array(
-				'section'     => 'lunara-policy-section lunara-policy-prose',
+				'section'     => 'lunara-policy-prose',
 				'kickerClass' => '',
 				'kicker'      => '',
 				'body'        => '',

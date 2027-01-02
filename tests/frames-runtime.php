@@ -438,7 +438,7 @@ frames_visit( 'kind', 'Firsts', array( 'loop' => array( 31361, 31340 ) ) );
 $page = frames_page();
 same( array( find( $page, '//h1' ), count( find( $page, part( 'fact-card' ) ) ), find( $page, part( 'fact-count' ) ), find( $page, part( 'fact-all' ) ) ), array( array( 'Firsts' ), 2, array( '1 of 2' ), array( 'All 9 facts' ) ), 'A category has its own facts, and the way to all' );
 $band = lunara_render_oscar_fact_of_day();
-same( array( find( $band, '//h2' ), find( $band, part( 'day-text' ) ), find( $band, '//section/@data-clock' ), find( $band, '//a' ), count( find( $band, '//button[@hidden]' ) ), find( $band, '//img/@loading' ) ), array( array( 'Fact of the day' ), array( $day['text'] ), array( '-6' ), array( 'All 9 facts' ), 1, array( 'lazy' ) ), 'The Oscars page has the fact of the day' );
+same( array( find( $band, '//h2' ), find( $band, part( 'day-text' ) ), find( $band, '//section/@data-clock' ), find( $band, '//a' ), count( find( $band, '//button[@hidden]' ) ), find( $band, '//img/@loading' ) ), array( array( 'Fact of the day' ), array( $day['text'] ), array( '-6' ), array( 'All 9 facts' ), 1, array_fill( 0, count( $day['cuts'] ), 'lazy' ) ), 'The Oscars page has the fact of the day' );
 
 // 14. A search that finds nothing.
 frames_visit( 'search' );

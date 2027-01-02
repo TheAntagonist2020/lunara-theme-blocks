@@ -23,7 +23,6 @@
 	--film-text: clamp(.9375rem, 4.3vw, 1.0625rem);
 	--film-small: 1rem;
 	position: relative;
-	order: var(--film-order); /* On Home it follows the Review Wall. */
 	box-sizing: border-box;
 	width: 100%;
 	margin: 0;
@@ -36,12 +35,6 @@
 /* The ground has its own space, so the section spacing of the Customizer does not add to it. */
 body .lunara-home-section.lunara-name-film[data-lunara-name-film] {
 	padding: clamp(28px, 3.2vw, 44px) 0 0;
-}
-
-@media (max-width: 820px) {
-	.lunara-name-film {
-		order: var(--film-order-phone);
-	}
 }
 
 @media (min-width: 1021px) {

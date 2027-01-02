@@ -40,6 +40,11 @@ body .lunara-home-section.lunara-review-wall[data-lunara-review-wall] {
 	padding: clamp(32px, 3.5vw, 48px) 0 0;
 }
 
+/* Directly below the lead story, whose own line ends it. */
+body.home .lunara-home-masthead + .lunara-review-wall::before {
+	content: none !important;
+}
+
 .lunara-review-wall *,
 .lunara-review-wall *::before {
 	box-sizing: border-box;

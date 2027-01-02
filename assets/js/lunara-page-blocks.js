@@ -59,6 +59,9 @@
                 __next40pxDefaultSize: true
             } );
         }
+        if ( field[ 1 ] === 'film' ) {
+            return el( window.LunaraFilmPicker.Field, { key: key, label: field[ 0 ], help: field[ 2 ], value: props.attributes[ key ] || '', onChange: set } );
+        }
         return el( field[ 1 ] === 'textarea' ? components.TextareaControl : components.TextControl, {
             key: key,
             label: field[ 0 ],
@@ -316,7 +319,7 @@
             sections = sections.reduce( function ( all, block ) {
                 return all.concat( block, [].concat( ( canvas.brings || {} )[ block.name ] || [] ).map( create ) );
             }, [] );
-            return canvas.before.map( place ).concat( others, sections );
+            return canvas.before.map( place ).concat( others, sections, ( canvas.after || [] ).map( create ) );
         }
 
         return canvas.before.map( place ).concat( seatWords( canvas.words, rest ), canvas.after.map( place ) );

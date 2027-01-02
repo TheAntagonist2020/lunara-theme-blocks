@@ -88,6 +88,7 @@ function lunara_css_find_page_type( $template ) {
 function lunara_css_page_text( $type ) {
 	$post = is_singular() ? get_queried_object() : null;
 	$text = $post instanceof WP_Post ? (string) $post->post_content : '';
+	$text = (string) preg_replace( '/<span\b[^>]*\bclass="lunara-scene"[^>]*>/', '<span>', $text ); // A film scene brings a stylesheet of its own (inc/page-scenes-films.php).
 	$own  = '';
 	if ( $post instanceof WP_Post && function_exists( 'lunara_get_essay_module_rows' ) ) {
 		$text .= ' ' . implode( ' ', array_map( static function ( $row ) { return implode( ' ', array_filter( (array) $row, 'is_string' ) ); }, (array) lunara_get_essay_module_rows( $post->ID ) ) );

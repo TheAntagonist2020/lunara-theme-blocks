@@ -213,7 +213,7 @@ if ( ! function_exists( 'lunara_oscars_portal_door_stills' ) ) {
 				'ceremonies' => 'tt3783958', // La La Land
 				'categories' => 'tt2278388', // The Grand Budapest Hotel
 				'ledger'     => 'tt1392190', // Mad Max: Fury Road
-				'method'     => 'tt1895587', // Spotlight
+				'method'     => 'tt0074119', // All the President's Men
 			)
 		);
 	}

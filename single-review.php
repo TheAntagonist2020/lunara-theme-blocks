@@ -277,7 +277,7 @@ if ( have_posts() ) :
                             </span>
                             </span>
                             <?php if ( '' !== $score ) : ?>
-                                <span class="lunara-review-single-score-wrap"><?php echo wp_kses_post( lunara_render_stars( $score ) ); ?> <a class="lunara-review-single-rubric-link" href="<?php echo esc_url( home_url( '/editorial-policy/#scoring' ) ); ?>"><?php esc_html_e( 'Scoring scale', 'lunara-film' ); ?></a></span>
+                                <span class="lunara-review-single-score-wrap"><?php echo wp_kses_post( lunara_render_stars( $score ) ); ?> <a class="lunara-review-single-rubric-link" href="<?php echo esc_url( home_url( '/editorial-policy/#' . lunara_scale_id( $score ) ) ); ?>"><?php esc_html_e( 'Scoring scale', 'lunara-film' ); ?></a></span>
                             <?php endif; ?>
                         </div>
                     </div>
@@ -323,7 +323,7 @@ if ( have_posts() ) :
                                 echo lunara_render_trailer_module( $post_id ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
                             }
 
-                            $review_content_html = lunara_place_review_scenes( apply_filters( 'the_content', $review_raw_content ), $post_id );
+                            $review_content_html = lunara_place_review_scenes( apply_filters( 'the_content', $review_raw_content ), $post_id, $hero_visual );
                             if ( function_exists( 'lunara_insert_trailer_into_content_html' ) && ! has_shortcode( $review_raw_content, 'lunara_trailer' ) ) {
                                 $review_content_html = lunara_insert_trailer_into_content_html( $review_content_html, $post_id );
                             }

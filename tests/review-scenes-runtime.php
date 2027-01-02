@@ -18,6 +18,7 @@ function same( $actual, $wanted, $message ) {
 function esc_attr( $text ) { return htmlspecialchars( (string) $text, ENT_QUOTES, 'UTF-8', false ); }
 function esc_html( $text ) { return esc_attr( $text ); }
 function wp_strip_all_tags( $text ) { return trim( strip_tags( (string) $text ) ); }
+function remove_accents( $text ) { return strtr( $text, array( 'á' => 'a', 'é' => 'e', 'Ø' => 'O', 'ö' => 'o' ) ); }
 function lunara_image_sizes_for( $slot ) { return $slot; }
 function lunara_calls_art( $src, $width = 0, $height = 0 ) { return array( 'src' => $src, 'ratio' => $width ? round( $width / $height, 3 ) : 1.778 ); }
 function lunara_calls_upload( $id ) { return 733 === $id ? array() : array( 'src' => "upload-$id.jpg", 'ratio' => 1.778 ); } // Nobody noted the size of 733.
@@ -67,6 +68,9 @@ same( array( $lines[1][1], $lines[1][0], $lines[1][2] ), array_map( 'esc_html', 
 preg_match_all( '~ alt="([^"]+)"~', $html, $alts );
 same( array( $alts[1][1], $alts[1][0], $alts[1][2] ), array_map( 'esc_attr', array_column( $rows, 2 ) ), 'Each picture says what it shows' );
 
+$opens = '<figure><img src="https://image.tmdb.org/t/p/w1280' . $second . '"></figure>';
+same( places( lunara_place_review_scenes( $text, $id, $opens ) ), array( $first => 5, $third => 8 ), 'The picture that the page opens with does not come a second time' );
+
 foreach ( array( 7 => 4, 14 => 5 ) as $before => $place ) { // One third and two thirds of the way through the paragraph.
 	$html = lunara_place_review_scenes( text_of( 8, array( 4 => str_repeat( 'The words go on and on. ', $before ) . $written( $rows[0][1] ) . str_repeat( ' The words go on and on.', 21 - $before ) ) ), $id );
 	same( places( $html )[ $first ], $place, "The scene stands at the nearer end of its paragraph ($before)" );
@@ -81,6 +85,14 @@ same( places( lunara_place_review_scenes( $late, $id ) )[ $first ], 8, 'The Debr
 $html = lunara_place_review_scenes( text_of( 8 ), $id );
 same( places( $html ), array( $first => 3, $second => 5, $third => 7 ), 'Somebody wrote the text anew: the scenes keep their share of it' );
 same( strpos( $html, '<figcaption' ), false, 'Then no scene says a line that the text does not have' );
+
+$names = array_filter( $list, static function ( $rows ) { return remove_accents( $rows[0][1] ) !== $rows[0][1]; } );
+$named = array_key_first( $names );
+$row   = $names[ $named ][0];
+foreach ( array( $row[1], remove_accents( $row[1] ) ) as $spelled ) {
+	$html = lunara_place_review_scenes( text_of( 8, array( 5 => $written( $spelled ) . $long ) ), $named );
+	same( array( places( $html )[ $at_tmdb( $row ) ], strpos( $html, '>' . esc_html( $row[1] ) . '</figcaption>' ) !== false ), array( 6, true ), "The review and the list can spell a name with and without its accent: $spelled" );
+}
 
 $near = text_of( 8, array( 4 => $written( $rows[0][1] ) . $long, 5 => $written( $rows[1][1] ) . $long ) );
 same( array_key_exists( $second, places( lunara_place_review_scenes( $near, $id ) ) ), false, 'Two scenes never stand one paragraph apart' );

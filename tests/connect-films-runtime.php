@@ -236,7 +236,7 @@ function web_borrow( string $file, string ...$names ): void {
 	}
 }
 web_borrow( 'inc/setup.php', 'lunara_resize_tmdb_image_url', 'lunara_resize_wpcom_image_url', 'lunara_image_cdn_source', 'lunara_image_cdn_crop_url' );
-web_borrow( 'inc/debrief.php', 'lunara_normalize_title_key', 'lunara_parse_pair_it_with_value' );
+web_borrow( 'inc/debrief.php', 'lunara_normalize_title_key', 'lunara_split_pairing_text', 'lunara_parse_pair_it_with_value' );
 web_borrow( 'inc/debrief-method.php', 'lunara_debrief_method_roles', 'lunara_debrief_method_split_title_year', 'lunara_debrief_method_title_key', 'lunara_debrief_method_pairing_meta_keys' );
 web_borrow( 'inc/review-rendering.php', 'lunara_is_full_spoiler_review' );
 web_borrow( 'inc/page-sections.php', 'lunara_section_text' );
@@ -510,6 +510,9 @@ foreach ( array( 'Fargo (1996) tt0116282. Snow &amp; blood.', 'Fargo | IMDB: tt0
 	same( lunara_connect_films_note( $note, 'Fargo' ), 'Snow &amp; blood.', 'The note alone: ' . $note );
 }
 same( lunara_connect_films_note( 'Fargo (1996). Snow and blood.', 'Fargo' ), 'Snow and blood.', 'Without an IMDb number too' );
+foreach ( array( array( "Winter's Bone (2010) tt1399683. ", 'Winter’s Bone' ), array( 'When Harry Met Sally... (1989) tt0098635. ', 'When Harry Met Sally&#8230;' ), array( 'Dog-Day "Heat" (1975) | tt0072890 | ', 'Dog&#8211;Day &#8220;Heat&#8221;' ) ) as list( $start, $title ) ) {
+	same( lunara_connect_films_note( $start . 'The same year.', $title ), 'The same year.', 'The marks of a title that WordPress made round: ' . $title );
+}
 same( lunara_connect_films_note( 'Fargo (1996) is colder. See tt0116282.', 'Fargo' ), 'Fargo (1996) is colder. See tt0116282.', 'A sentence about the film stays complete' );
 
 // 10. A build does only the new work, and the map keeps its shape.

@@ -266,14 +266,14 @@ if ( $fixture ) {
 	do_action( LUNARA_REVIEW_WALL_EVENT );
 	do_action( LUNARA_NAME_FILM_EVENT );
 	film_page( array( 'front' => true ) );
-	$today                    = lunara_render_home_name_film();
+	$today                    = lunara_render_name_film();
 	$GLOBALS['site']['today'] = '2027-03-09';
-	$old                      = lunara_render_home_name_film();
+	$old                      = lunara_render_name_film();
 	$GLOBALS['site']['today'] = '2027-03-10';
 	$sent                     = array();
 	foreach ( array( 104, 123, 124, 125, film_days( '2027-03-10', 1 )[0] ) as $id ) {
 		$_GET['name-the-film']       = film_rows()[ $id ][5];
-		$sent[ film_rows()[ $id ][5] ] = lunara_render_home_name_film();
+		$sent[ film_rows()[ $id ][5] ] = lunara_render_name_film();
 	}
 	echo json_encode( array( 'today' => $today, 'old' => $old, 'sent' => $sent, 'list' => lunara_name_film_state()['list'], 'day' => $GLOBALS['site']['today'] ) );
 	exit;
@@ -468,33 +468,28 @@ same( count( array_unique( $ids[1] ) ), 2, 'Two sections on a page have two head
 $block   = '<!-- wp:lunara/name-the-film /-->';
 $canvas  = new WP_Post( 7, 'Reviews', $block, 'lunara_canvas' );
 $visited = array(
-	'Home'                               => array( array( 'front' => true ), array( true, true ) ),
-	'Home in blocks, without the block'  => array( array( 'front' => true, 'canvas' => true ), array( false, false ) ),
-	'Home in blocks, with the block'     => array( array( 'front' => true, 'canvas' => true, 'post' => new WP_Post( 1, 'Home', $block, 'page' ) ), array( false, true ) ),
-	'Home with the block above the Wall' => array( array( 'front' => true, 'home' => $block, 'post' => new WP_Post( 1, 'Home', $block, 'page' ) ), array( false, true ) ),
-	'a page with the block'              => array( array( 'post' => new WP_Post( 8, 'Games', $block, 'page' ) ), array( false, true ) ),
-	'a page without it'                  => array( array( 'post' => new WP_Post( 8, 'Games', 'Hello', 'page' ) ), array( false, false ) ),
-	'the Reviews page with the block'    => array( array( 'type' => 'review', 'archive' => $canvas ), array( false, true ) ),
-	'the Reviews page without a layout'  => array( array( 'type' => 'review' ), array( false, false ) ),
-	'a review'                           => array( array( 'post' => new WP_Post( 104, 'Amber Harbor' ) ), array( false, false ) ),
+	'Home'                               => array( array( 'front' => true ), false ),
+	'Home in blocks, without the block'  => array( array( 'front' => true, 'canvas' => true ), false ),
+	'Home in blocks, with the block'     => array( array( 'front' => true, 'canvas' => true, 'post' => new WP_Post( 1, 'Home', $block, 'page' ) ), true ),
+	'Home with the block above the Wall' => array( array( 'front' => true, 'home' => $block, 'post' => new WP_Post( 1, 'Home', $block, 'page' ) ), true ),
+	'a page with the block'              => array( array( 'post' => new WP_Post( 8, 'Games', $block, 'page' ) ), true ),
+	'a page without it'                  => array( array( 'post' => new WP_Post( 8, 'Games', 'Hello', 'page' ) ), false ),
+	'the Reviews page with the block'    => array( array( 'type' => 'review', 'archive' => $canvas ), true ),
+	'the Reviews page without a layout'  => array( array( 'type' => 'review' ), false ),
+	'a review'                           => array( array( 'post' => new WP_Post( 104, 'Amber Harbor' ) ), false ),
 );
 foreach ( $visited as $name => list( $page, $expected ) ) {
 	film_page( $page );
 	lunara_name_film_head();
-	$head = $GLOBALS['site']['assets'];
-	same( array( '' !== lunara_render_home_name_film(), array( 'lunara-name-film in the head' ) === $head ), $expected, "{$name}: the section under the Wall, and the stylesheet in the head" );
+	same( array( 'lunara-name-film in the head' ) === $GLOBALS['site']['assets'], $expected, "{$name}: the stylesheet in the head" );
 }
-film_page( array( 'front' => true ) );
-yes( false !== strpos( lunara_render_home_name_film(), ' style="--film-order:2;--film-order-phone:4"' ), 'On Home it takes the place of the Wall, on a computer and on a phone' );
 yes( false !== strpos( lunara_section_name_film( array( 'title' => 'My own', 'copy' => '' ) ), '>My own</h2>' ), 'The block prints its title' );
 
 // 10. The preview of a link that a reader sends.
 $tags = array( 'og:title' => 'LUNARA FILM', 'og:url' => 'https://example.test/' );
-film_page( array( 'front' => true ), array( 'name-the-film' => 'tt1000104' ) );
-same( lunara_name_film_share_tags( $tags ), array( 'og:title' => 'Which film is it?', 'og:url' => 'https://example.test/?name-the-film=tt1000104', 'og:description' => '“The tide comes in twice, and only one man counts it. Nobody in ▇▇▇▇ asks him why.”' ), 'It asks the question, and hides the name' );
 film_page( array( 'post' => new WP_Post( 8, 'Games', $block, 'page' ) ), array( 'name-the-film' => 'tt1000104' ) );
-same( lunara_name_film_share_tags( $tags )['og:url'], 'https://example.test/games/?name-the-film=tt1000104', 'On any page with the block' );
-foreach ( array( 'an unknown film' => array( array( 'front' => true ), array( 'name-the-film' => 'tt999' ) ), 'no film' => array( array( 'front' => true ), array() ), 'a page without the section' => array( array(), array( 'name-the-film' => 'tt1000104' ) ) ) as $name => list( $page, $address ) ) {
+same( lunara_name_film_share_tags( $tags ), array( 'og:title' => 'Which film is it?', 'og:url' => 'https://example.test/games/?name-the-film=tt1000104', 'og:description' => '“The tide comes in twice, and only one man counts it. Nobody in ▇▇▇▇ asks him why.”' ), 'It asks the question, and hides the name' );
+foreach ( array( 'an unknown film' => array( array( 'post' => new WP_Post( 8, 'Games', $block, 'page' ) ), array( 'name-the-film' => 'tt999' ) ), 'no film' => array( array( 'post' => new WP_Post( 8, 'Games', $block, 'page' ) ), array() ), 'Home, which does not hold it any more' => array( array( 'front' => true ), array( 'name-the-film' => 'tt1000104' ) ), 'a page without the section' => array( array(), array( 'name-the-film' => 'tt1000104' ) ) ) as $name => list( $page, $address ) ) {
 	film_page( $page, $address );
 	same( lunara_name_film_share_tags( $tags ), $tags, "The preview stays as it is with {$name}" );
 }

@@ -1359,6 +1359,28 @@ if ( ! function_exists( 'lunara_get_review_card_modified_label' ) ) {
 }
 
 /**
+ * A small correction is no news for the reader, but WordPress gives each save a new date, and no tool can
+ * change it. So the field `_lunara_modified_gmt` ("2026-09-23 20:46:47", UTC) sets the date of the last
+ * change of a review. The field goes away at once: it is an order, not a value. The next save sets a new
+ * date as always.
+ */
+function lunara_set_review_modified_date( $meta_id, $post_id, $key, $value ) {
+    if ( '_lunara_modified_gmt' !== $key ) {
+        return;
+    }
+    delete_metadata_by_mid( 'post', $meta_id );
+    $post = get_post( $post_id );
+    $time = is_string( $value ) ? DateTimeImmutable::createFromFormat( '!Y-m-d H:i:s', $value, new DateTimeZone( 'UTC' ) ) : false;
+    if ( ! $post || 'review' !== $post->post_type || ! $time || $time->format( 'Y-m-d H:i:s' ) !== $value || $value < $post->post_date_gmt || $time->getTimestamp() > time() ) {
+        return;
+    }
+    global $wpdb;
+    $wpdb->update( $wpdb->posts, array( 'post_modified' => get_date_from_gmt( $value ), 'post_modified_gmt' => $value ), array( 'ID' => $post->ID ) );
+    clean_post_cache( $post->ID );
+}
+add_action( 'added_post_meta', 'lunara_set_review_modified_date', 10, 4 );
+
+/**
  * Provide one uniform teaser line for review cards.
  */
 function lunara_get_review_card_teaser() {
@@ -1446,8 +1468,12 @@ if ( ! function_exists( 'lunara_get_review_image_profile' ) ) {
                 'size'   => 'lunara-review-feature',
                 'width'  => 1500,
                 'height' => 2000,
-                'sizes'  => '(max-width: 900px) 88vw, 520px',
+                'sizes'  => lunara_image_sizes_for( 'review-feature' ),
             );
+        } elseif ( false !== stripos( $class_string, 'lunara-review-grid-poster--list' ) ) {
+            $profile['sizes'] = lunara_image_sizes_for( 'review-list' );
+        } elseif ( false !== stripos( $class_string, 'lunara-review-grid-poster--director' ) ) {
+            $profile['sizes'] = lunara_image_sizes_for( 'review-director' );
         } elseif ( false !== stripos( $class_string, 'lunara-review-grid-poster--related' ) ) {
             $profile['sizes'] = function_exists( 'lunara_image_sizes_for' ) ? lunara_image_sizes_for( 'related-grid' ) : '(max-width: 460px) max(148px, 41vw), (max-width: 899px) 190px, 18vw';
         } elseif ( false !== stripos( $class_string, 'lunara-review-single-debrief-poster' ) ) {
@@ -1650,8 +1676,9 @@ if ( ! function_exists( 'lunara_get_review_remote_image_markup' ) ) {
     /**
      * Build card markup for an external image without making a runtime API call.
      *
-     * TMDB URLs receive a small, bounded CDN srcset. Every other provider keeps
-     * the exact stored URL so the archive never guesses derivative semantics.
+     * TMDB URLs receive a small, bounded CDN srcset, and so does an upload of this
+     * site (5.20.1). Every other provider keeps the exact stored URL so the archive
+     * never guesses derivative semantics.
      */
     function lunara_get_review_remote_image_markup( $source_url, $attrs, $profile ) {
         $source_url = esc_url_raw( html_entity_decode( trim( (string) $source_url ), ENT_QUOTES, 'UTF-8' ) );
@@ -1708,6 +1735,13 @@ if ( ! function_exists( 'lunara_get_review_remote_image_markup' ) ) {
             }
             if ( ! empty( $srcset ) ) {
                 $attrs['srcset'] = implode( ', ', $srcset );
+            }
+        } else {
+            // 5.20.1: without copies a card that is 104 pixels wide took the whole poster, up to 2,000 pixels and 1 MB.
+            $copies = lunara_image_cdn_width_srcset( $source_url, array( 240, 360, 500, 780, 1000, 1500 ), 500 );
+            if ( '' !== $copies['srcset'] ) {
+                $attrs['srcset'] = $copies['srcset'];
+                $src             = $copies['src'];
             }
         }
 
@@ -1825,6 +1859,9 @@ if ( ! function_exists( 'lunara_get_review_card_image_data' ) ) {
                 if ( ! empty( $remote['html'] ) && function_exists( 'lunara_apply_post_image_framing' ) ) {
                     $remote['html'] = lunara_apply_post_image_framing( (string) $remote['html'], $post_id, 'card', 0 );
                 }
+                if ( $is_priority_image ) {
+                    $remote['html'] = lunara_first_view_picture( $remote['html'] );
+                }
                 return $remote;
             }
         }
@@ -1840,7 +1877,7 @@ if ( ! function_exists( 'lunara_get_review_card_image_data' ) ) {
 
         return array(
             'url'       => (string) $url,
-            'html'      => (string) $html,
+            'html'      => $is_priority_image ? lunara_first_view_picture( $html ) : (string) $html,
             'has_image' => '' !== $html || '' !== $url,
         );
     }
@@ -2950,7 +2987,7 @@ function lunara_render_review_grid_card( $post_id, $card_index = null, $args = a
     $score        = get_post_meta( $post_id, '_lunara_score', true );
     // Always give a card a blurb: hand-set pull-quote first, otherwise fall back
     // to the review's excerpt / opening lines so no card is ever left empty.
-    $quote        = lunara_get_review_card_pull_quote( $post_id, 26, true );
+    $quote        = lunara_get_review_card_pull_quote( $post_id, 60, true ); // An excerpt that Dalton wrote fits as a whole.
     $updated      = lunara_get_review_card_modified_label( $post_id );
     $is_spoiler   = function_exists( 'lunara_is_full_spoiler_review' ) && lunara_is_full_spoiler_review( $post_id );
     $review_tt    = function_exists( 'lunara_get_review_imdb_title_id' ) ? lunara_get_review_imdb_title_id( $post_id ) : '';
@@ -3937,7 +3974,7 @@ if ( ! function_exists( 'lunara_render_review_archive_shell' ) ) {
                             </div>
                             <div class="<?php echo esc_attr( implode( ' ', $run_grid_classes ) ); ?>">
                                 <?php foreach ( $remaining_posts as $review_index => $review_post ) : ?>
-                                    <?php echo lunara_render_review_grid_card( $review_post->ID ); ?>
+                                    <?php echo lunara_render_review_grid_card( $review_post->ID, null, array( 'poster_class' => $is_director_archive ? 'lunara-review-grid-poster--director' : 'lunara-review-grid-poster--list' ) ); ?>
                                 <?php endforeach; ?>
                                 <?php if ( $retention_span > 0 ) : ?>
                                     <aside class="lunara-review-archive-retention-card spans-<?php echo esc_attr( (string) $retention_span ); ?>" aria-label="<?php esc_attr_e( 'More Lunara Film destinations', 'lunara-film' ); ?>">
