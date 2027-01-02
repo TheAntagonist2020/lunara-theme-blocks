@@ -24,6 +24,13 @@ if ( '--request' === ( $argv[1] ?? '' ) ) {
 	$GLOBALS['hooks']  = array();
 	$GLOBALS['routes'] = array();
 	$GLOBALS['inline'] = '';
+	$_GET              = $site['address'] ?? array();
+	if ( isset( $site['nominees'] ) ) {
+		/** The Oscars plugin from 2.27.0 on, as far as the desk asks it. */
+		class AAT_Nominees {
+			public static function state() { return $GLOBALS['site']['nominees']; }
+		}
+	}
 
 	class WP_Post {
 		public $ID, $post_type, $post_title, $post_content, $post_date, $post_modified_gmt, $post_status, $menu_order;
@@ -127,6 +134,7 @@ if ( '--request' === ( $argv[1] ?? '' ) ) {
 	function admin_url( $path ) { return home_url( '/wp-admin/' . $path ); }
 	function is_admin() { return true; }
 	function post_type_exists() { return false; }
+	function wp_create_nonce( $action ) { return "nonce of {$action}"; }
 	function register_rest_route( $space, $route, $one ) { $GLOBALS['routes'][ $route ] = $one; }
 	function add_submenu_page( $parent, $title, $label, $can, $slug ) { $GLOBALS['site']['menu'][] = array( $parent, $label, $can, $slug ); return $slug; }
 	function wp_enqueue_media() {}
@@ -405,5 +413,21 @@ same( array_column( $GLOBALS['site']['menu'], 1 ), array( 'Oscar night', 'Oscar 
 same( array_map( static fn( $part ) => substr_count( $html, $part ), array( 'class="lunara-desk-races"', 'class="lunara-desk-panel"', 'class="lunara-desk-bar"', 'class="lunara-desk-count"', 'Nominations on January 21, show on' ) ), array( 1, 1, 1, 1, 1 ), 'The frame has each place that the script fills' );
 $known = json_decode( substr( $data, strlen( 'window.LunaraOscarDesk = ' ), -1 ), true );
 same( array( count( $known['state']['races'] ), $known['path'], $known['sure'] ), array( 24, '/lunara/v1/oscar-desk', array( 'front_runner' => 'Front-runner', 'contender' => 'Contender', 'watchlist' => 'Watchlist' ) ), 'The script starts with all races, and with the words of the wall' );
+
+/* The part "Nominees" comes with the Oscars plugin. */
+$parts = static fn( $html ) => preg_match_all( '~<a href="[^"]*?page=([^"]*)"( aria-current="page")?>([^<]*)</a>~', $html, $links, PREG_SET_ORDER ) ? array_map( static fn( $link ) => array( $link[3], html_entity_decode( $link[1] ), '' !== $link[2] ), $links ) : array();
+$empty = array( 'list' => null, 'live' => false, 'ceremony' => 99 );
+$boss  = array( 'nominees' => $empty, 'can' => array_merge( $GLOBALS['site']['can'], array( 'manage_options' ) ) );
+$open  = array( 'address' => array( 'part' => 'nominees' ) );
+same( $parts( $html ), array( array( 'My picks', 'lunara-oscar-desk', true ), array( 'Oscar night', 'lunara-oscar-night', false ) ), 'Without the plugin the desk has the picks and the night' );
+same( $parts( ask_with( $boss, 'screen' )[0] ), array( array( 'My picks', 'lunara-oscar-desk', true ), array( 'Nominees', 'lunara-oscar-desk&part=nominees', false ), array( 'Oscar night', 'lunara-oscar-night', false ) ), 'With the plugin there is a part for the nominees' );
+list( $html, $data ) = ask_with( $boss + $open, 'screen' );
+same( array( $parts( $html )[1], substr_count( $html, 'class="lunara-desk-nominees"' ), substr_count( $html, 'class="lunara-desk-races"' ) ), array( array( 'Nominees', 'lunara-oscar-desk&part=nominees', true ), 1, 0 ), 'That part has its own place' );
+$known = json_decode( substr( $data, strlen( 'window.LunaraOscarNominees = ' ), -1 ), true );
+same( array( $known['state'], $known['path'], $known['import'] ), array( $empty, '/lunara-ledger/v1/nominees', array( 'url' => 'https://example.test/wp-admin/admin-ajax.php', 'action' => 'aat_import_bundled_data', 'nonce' => 'nonce of aat_admin_nonce' ) ), 'The script knows where it sends the list, and how it starts the import of the plugin' );
+foreach ( array( 'Without the plugin' => $open, 'An editor who cannot change the database' => array( 'nominees' => $empty ) + $open, 'After the show' => array( 'opens' => -400 * DAY_IN_SECONDS ) + $boss + $open ) as $who => $facts ) {
+	$html = ask_with( $facts, 'screen' )[0];
+	same( array( substr_count( $html, 'class="lunara-desk-nominees"' ), substr_count( $html, 'class="lunara-desk-races"' ), strpos( $html, 'part=nominees' ) ), array( 0, 1, false ), $who . ' the address of that part opens the picks' );
+}
 
 echo "Oscar Desk: {$checks} checks passed.\n";

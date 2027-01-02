@@ -82,7 +82,16 @@
 	border-color: var(--gold);
 }
 
-.lunara-oscar-desk button.is-main {
+.lunara-oscar-desk a.is-main {
+	display: inline-flex;
+	align-items: center;
+	min-height: 44px;
+	padding: 0 16px;
+	font-weight: 600;
+	text-decoration: none;
+}
+
+.lunara-oscar-desk :is(button, a).is-main {
 	border-color: var(--gold);
 	background: var(--gold);
 	color: var(--ground);
@@ -151,7 +160,6 @@
 	white-space: nowrap;
 }
 
-.lunara-desk-top nav > [aria-selected="true"],
 .lunara-desk-top nav > [aria-current] {
 	border-color: var(--gold);
 	color: var(--ink);
@@ -716,8 +724,17 @@
 	width: auto !important;
 }
 
+.lunara-desk-go {
+	display: grid;
+	gap: 6px;
+}
+
 .lunara-desk-word {
+	position: sticky;
+	z-index: 2;
+	top: 40px;
 	padding: 12px 16px;
+	background: var(--ground);
 	border: 1px solid var(--gold);
 	font-weight: 600;
 }
@@ -776,4 +793,21 @@
 	display: flex;
 	flex-wrap: wrap;
 	gap: 10px;
+}
+
+.lunara-desk-lists .lunara-desk-plain {
+	grid-column: 1 / -1;
+}
+
+.lunara-desk-plain .lunara-desk-doubts {
+	gap: 0;
+	margin-top: 12px;
+}
+
+.lunara-desk-plain .lunara-desk-doubts li {
+	display: grid;
+	gap: 6px;
+	padding: 12px 0;
+	border: 0;
+	border-top: 1px solid var(--line);
 }

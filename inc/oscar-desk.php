@@ -536,12 +536,35 @@ function lunara_oscar_desk_url( $screen = LUNARA_OSCAR_DESK ) {
 	return admin_url( 'edit.php?post_type=' . LUNARA_CALLS_TYPE . '&page=' . $screen );
 }
 
+/** Whether the Oscars plugin takes the nominees from this screen, and this editor can publish them. */
+function lunara_oscar_desk_has_nominees() {
+	return class_exists( 'AAT_Nominees' ) && current_user_can( 'manage_options' ) && ! lunara_ballot_is_over();
+}
+
+/** Whether the second part of the screen is open. */
+function lunara_oscar_desk_on_nominees() {
+	return 'nominees' === ( $_GET['part'] ?? '' ) && lunara_oscar_desk_has_nominees(); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+}
+
 /** The files of the screen, and what it knows at the start. */
 function lunara_oscar_desk_assets() {
 	$style  = lunara_resolve_theme_asset( 'assets/css/lunara-oscar-desk.css' );
 	$script = lunara_resolve_theme_asset( 'assets/js/lunara-oscar-desk.js' );
-	wp_enqueue_media(); // The button "My own picture".
 	wp_enqueue_style( 'lunara-oscar-desk', $style['uri'], array(), lunara_theme_asset_version( $style['path'] ) );
+	if ( lunara_oscar_desk_on_nominees() ) {
+		$script = lunara_resolve_theme_asset( 'assets/js/lunara-oscar-nominees.js' );
+		wp_enqueue_script( 'lunara-oscar-nominees', $script['uri'], array( 'wp-api-fetch' ), lunara_theme_asset_version( $script['path'] ), true );
+		$data = array(
+			'state'  => AAT_Nominees::state(),
+			'path'   => '/lunara-ledger/v1/nominees',
+			'import' => array( 'url' => admin_url( 'admin-ajax.php' ), 'action' => 'aat_import_bundled_data', 'nonce' => wp_create_nonce( 'aat_admin_nonce' ) ), // The import of the plugin writes the published list into the ledger.
+			'picks'  => lunara_oscar_desk_url(),
+			'named'  => wp_date( 'F j', strtotime( lunara_ballot_file()['named'] . ' UTC' ), new DateTimeZone( 'UTC' ) ),
+		);
+		wp_add_inline_script( 'lunara-oscar-nominees', 'window.LunaraOscarNominees = ' . wp_json_encode( $data, JSON_HEX_TAG | JSON_HEX_AMP ) . ';', 'before' );
+		return;
+	}
+	wp_enqueue_media(); // The button "My own picture".
 	wp_enqueue_script( 'lunara-oscar-desk', $script['uri'], array( 'wp-api-fetch' ), lunara_theme_asset_version( $script['path'] ), true );
 	$data = array(
 		'state' => array( 'races' => lunara_oscar_desk_state() ),
@@ -557,6 +580,14 @@ function lunara_oscar_desk_screen() {
 	$file  = lunara_ballot_file();
 	$named = strtotime( $file['named'] . ' UTC' );
 	$show  = lunara_ballot_opens();
+	$parts = array( lunara_oscar_desk_url() => __( 'My picks', 'lunara-film' ) );
+	$here  = lunara_oscar_desk_url() . ( lunara_oscar_desk_on_nominees() ? '&part=nominees' : '' );
+	if ( lunara_oscar_desk_has_nominees() ) {
+		$parts[ lunara_oscar_desk_url() . '&part=nominees' ] = __( 'Nominees', 'lunara-film' );
+	}
+	if ( ! lunara_ballot_is_over() ) {
+		$parts[ lunara_oscar_desk_url( LUNARA_BALLOT_SCREEN ) ] = __( 'Oscar night', 'lunara-film' );
+	}
 	?>
 	<div class="wrap lunara-oscar-desk">
 		<hr class="wp-header-end">
@@ -576,20 +607,23 @@ function lunara_oscar_desk_screen() {
 				?>
 			</p>
 			<nav>
-				<a href="<?php echo esc_url( lunara_oscar_desk_url() ); ?>" aria-current="page"><?php esc_html_e( 'My picks', 'lunara-film' ); ?></a>
-				<?php if ( ! lunara_ballot_is_over() ) : ?>
-					<a href="<?php echo esc_url( lunara_oscar_desk_url( LUNARA_BALLOT_SCREEN ) ); ?>"><?php esc_html_e( 'Oscar night', 'lunara-film' ); ?></a>
-				<?php endif; ?>
+				<?php foreach ( $parts as $url => $part ) : ?>
+					<a href="<?php echo esc_url( $url ); ?>"<?php echo $url === $here ? ' aria-current="page"' : ''; ?>><?php echo esc_html( $part ); ?></a>
+				<?php endforeach; ?>
 			</nav>
 		</header>
-		<section id="picks">
-			<p class="lunara-desk-count"></p>
-			<div class="lunara-desk-body">
-				<div class="lunara-desk-races"></div>
-				<div class="lunara-desk-panel" hidden></div>
-			</div>
-			<div class="lunara-desk-bar" hidden></div>
-		</section>
+		<?php if ( lunara_oscar_desk_on_nominees() ) : ?>
+			<section class="lunara-desk-nominees"></section>
+		<?php else : ?>
+			<section id="picks">
+				<p class="lunara-desk-count"></p>
+				<div class="lunara-desk-body">
+					<div class="lunara-desk-races"></div>
+					<div class="lunara-desk-panel" hidden></div>
+				</div>
+				<div class="lunara-desk-bar" hidden></div>
+			</section>
+		<?php endif; ?>
 	</div>
 	<?php
 }

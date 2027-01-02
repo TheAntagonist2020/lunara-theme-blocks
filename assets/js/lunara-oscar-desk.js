@@ -351,6 +351,5 @@
 
     window.addEventListener('beforeunload', function (event) { if (changes().length) event.preventDefault(); });
     document.addEventListener('keydown', function (event) { if (event.key === 'Escape' && open && !document.querySelector('body.modal-open')) closeRace(); }); // The media library closes itself.
-    desk.take = function (state) { saved = copy(state); work = copy(state); draw(); };
     draw();
 }());
