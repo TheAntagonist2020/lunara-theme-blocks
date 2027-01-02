@@ -25,6 +25,19 @@ there; `AGENTS.md` is the single canonical copy.)
 
 ---
 
+## 2027-01-02 — The wall of reviews starts sooner on a phone (Theme 5.21.1)
+
+- **Why:** after Theme 5.20.1 the first page of the reviews was the slowest page in the speed test of WordPress.com. Its main part is the wall of posters, which is one picture of 243 KB.
+- **Shipped:** Theme 5.21.1 (#449), the third step of the speed work.
+  - A phone (screens up to 600 pixels) now first gets a copy of the wall with half the width. It has 76 KB, and the server of the site makes it from the address (`?w=560&quality=50`). The wall starts with it, and the script brings the whole sheet right after it. The end picture is the same, pixel for pixel. A reader who saves data keeps the small copy.
+  - The list of the reviews and the sheet load at the same time now. On Home the sheet waited for the list before.
+- **Live:** with Dalton's yes of 2027-01-02, 15:10 UTC (the answer "DO IT" to the list of 4 finished releases). Live since 15:34 UTC (run 354106, main `cc2c8c6`). One edge purge at 15:39 UTC. The PHP log has no new entry. Back: Theme 5.21.0 = `64abf18`.
+- **Tested:** CI was green on the head of #449, and main is the same tree. In exact copies of the live pages of 2026-12-29 with a real slow line (1.6 Mbit/s) the wall wakes up after 2.9 s, before after 3.8 s. After the release both live pages were drawn on an iPhone screen: the small copy comes first, the whole sheet follows, and a tap opens the card of the film. The speed test of WordPress.com, phone, at 15:27 (before) and at 15:40 UTC (after): `/reviews/` 92, now 96 points, main part 3.3 s, now 2.6 s. Home has 99 points both times, because its main part is the still of the lead story; it loads 168 KB less.
+- **Found, not fixed:**
+  - The map of films on `/debrief/` is a picture of 327 KB. A phone can start with a smaller copy there, too (`inc/connect-films.php`).
+  - The bar with the filters on the older pages of the Journal comes from a script. When the page paints before the script runs, the list below it moves down by 125 pixels (0.125 in the test, good is below 0.1).
+- **Next:** the other 2 releases of the same yes, one at a time: Oscars Ledger #97, then #438.
+
 ## 2027-01-02 — About, Contact and the scoring scale as film scenes (Theme 5.21.0)
 
 - **Why:** Dalton: "I don't like boring text no one wants to look at that they click away". About, Contact and the Editorial Policy were plain text.
