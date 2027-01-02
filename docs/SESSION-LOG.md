@@ -25,6 +25,26 @@ there; `AGENTS.md` is the single canonical copy.)
 
 ---
 
+## 2027-01-02 — The Oscars page of each film, person and company as film scenes (Oscars Ledger 2.25.0)
+
+- **Why:** Dalton wants the Oscars page of 1 film and 1 person as dynamic as the rest: real pictures of the right film or person, seamless on a phone, and fast.
+- **Shipped:** Oscars Ledger 2.25.0 (`lunara-plugin-oscars-ledger` #97).
+  - `/oscars/title/…/`, `/oscars/name/…/` and `/oscars/company/…/` (13,778 pages): 1 large scene, and below it a strip with 1 slice for each nomination. A win has color and a gold bar, a loss is grey. A finger moves over the strip, or pulls the next scene in. Below stand the nominees of that race, the people of the film, 2 rivals face to face, Dalton's Oscar facts and picks, and the reviews. A page with 1 nomination (2 of 3 pages) has no strip: the nominees of its race stand on the first screen.
+  - Only real frames of the films (Dalton's rule of December 27). `data/film-scenes.php` has the scene of each race for 1,660 films, in 5,977 rows. 700 of these rows have the key `own-page` (`'directing own-page'`): only the page of the film itself reads them, and the page of the race keeps the best scene. 123 honorary awards show a scene from a film of that person (`data/award-scenes.php`). On December 29, about 2,190 of the 5,248 films had no sure frame: they show their poster, whole and upright.
+  - The page of an actor opens with a scene of this actor. On a computer, a scene moves to the right when the words would cover its main thing. 26 pages show 1 scene beside itself, because their films have no other frame.
+  - `data/film-photos.php` names 2,059 pictures that no Oscars page may show, and a test stops each one. `data/scene-points.php` has the place of the main thing for 5,451 scenes.
+  - Between the nominations and the night, a nomination is not grey, because nobody has lost yet.
+  - Dalton's Oscar facts stood on 78 pages of films that they do not name. Each fact now stands only on the pages that it names.
+  - 77 texts with a double full stop ("Sunset Blvd..") and 81 names in capitals are correct now. The page for an unknown film, person or ceremony shows the last 12 winners in pictures.
+  - "Million Dollar Baby" shows its upright poster again: the featured image of a review counts as a poster only when it is not wider than high.
+  - 8,000 lines of the old design are gone.
+- **Live:** with Dalton's yes of 2027-01-02, 15:10 UTC (the answer "DO IT" to the list of 4 finished releases). Live since 15:49 UTC (run 354131, main `8760734`). Edge purges at 15:52 and 15:54 UTC. Back: Oscars Ledger 2.24.1 = `56bbd0d`.
+- **Tested:** CI was green on the head of #97, and main is the same tree. All 13,778 pages were drawn and compared with the ledger (1,139,858 checks), and all 10 browser test files pass. An older commit of the pages ran on the simulated iPhone. After the release, 30 live pages showed the same scenes, names and numbers of nominations as the tested pages, and the live CSS and script are the files of main.
+- **1 fault during the copy of the files:** at 15:49:33 UTC a search robot got an error 500 on 1 page. The new `class-aat-entity-page.php` was there, and `AAT_Read_API::entity_records()` was not there yet. There was no fault after that. A release that adds a method in 1 class and calls it in another class can do this for some seconds.
+- **Holding:** `/film/` and `/talent/` stay as they are and link to these pages.
+- **Next:** #438 of this repository, the last release of the same yes. After it: the cleanup of the settings, the style rules and the tests of the old Oscars pages in the Theme (its own pull request and its own yes). After the nominations of January 21: scenes for the new films in `data/film-scenes.php`.
+- **Found, not fixed:** some Oscar facts have stray asterisks, a typing error or a cut title. These are Dalton's words, so they stay until Dalton says yes.
+
 ## 2027-01-02 — The wall of reviews starts sooner on a phone (Theme 5.21.1)
 
 - **Why:** after Theme 5.20.1 the first page of the reviews was the slowest page in the speed test of WordPress.com. Its main part is the wall of posters, which is one picture of 243 KB.
