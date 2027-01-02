@@ -122,6 +122,10 @@ return array(
 		'mj49CIBG80FY5KS2hF16g4v7wqr' => array( .46, .48 ), 'lzB7ehFA3XQH1rD4kCE2aziAzFO' => array( .46, .55 ), 'gNjBBkoBHwvKJijC2ThACzTPzmS' => array( .46, .38 ), 'bpeBboBftGd2T1DzE3ZZLfVQjxq' => array( .49, .30 ),
 		'10Ufi8ZYNCRANDNukU0r2j2kZgR' => array( .54, .42 ), 'llSPqAVRBLn4RDLcB9cYyexbuQX' => array( .42, .36 ), 'eBqr8DdOxlgWdMlXZZg32P13Hrx' => array( .54, .38 ), 'biqGOQfNbhdrzQETveTrMTeTwoN' => array( .50, .40 ),
 		'gxNVpK5veZERXc0t8HIlHv7Iteu' => array( .42, .40 ), 'bnqKZvuueyLgCRDhkd4SrxxvnOH' => array( .55, .50 ),
+		'68zhBusS4Q5alEviiAnPUY7hn3x' => array( .62, .45 ), 'AeOnY1c22elRdIhBpYPSY782pwe' => array( .62, .30 ), 'aylynTxRlCdQq3lrnpNjtYgi9wL' => array( .58, .42 ), 'zuvgaiXOTLV9YH5xkbxvL3ab7hK' => array( .56, .28 ),
+		'qfX9eJOl5oxDe9GLpooI1j3y6j8' => array( .62, .28 ), 'Ap4w9leC48NxxMjOVydq9ok76v0' => array( .37, .35 ), 'lOL1wkLCw7z3gq8rZGmZSY9RP0X' => array( .60, .60 ), 'sE7Dybs7yNwRtCZobPerxTl9jcS' => array( .76, .45 ),
+		'gXiad5BvJtYNd2QN6fp15C9BRqk' => array( .30, .55 ), 'fLxVXEeiFaNKoxI98p5ikHUA8KA' => array( .35, .30 ), 'cdwXMWxaIL0YjpSS4AVG724CMYU' => array( .47, .20 ), 'dmfJKPzfMbmlboehVFcp71KeUFV' => array( .58, .35 ),
+		'5TmBRzpo0YxxallT9cK2KRMGNu1' => array( .62, .35 ),
 	),
 	'tours' => array(
 		'score' => array(

@@ -1025,7 +1025,8 @@ const parts = {
                 const must = paint(scene), seen = await pixels(first.page, (read, { x, y, wide, high }) => [.2, .5, .8].flatMap(left => [.12, .25].map(top => read(x + wide * left, y + high * top))), scene);
                 yes(seen.filter(color => Math.min(Math.abs(hue(color) - hue(must)), 360 - Math.abs(hue(color) - hue(must))) < 14 && Math.max(...color) > Math.max(...must) * .5).length > 2, `${where}: the first scene has the colors ${seen.join(' ')} before its picture, not ${must}`);
             }
-            same(scenes.length, /oscars|31311|40003|ambr/.test(address) ? 0 : /31356/.test(address) ? 2 : 1, `${where}: the first scenes`); // A poster, a page of words alone and a page that a script fills have none.
+            const fact = /facts\/(?:entry-(\d+))?/.exec(address), shown = fact && facts.find(one => one.id === Number(fact[1] || made.day)); // Without a number it is the fact of today.
+            same(scenes.length, shown ? shown.cuts.filter(cut => !cut.whole).length : /oscars|ambr/.test(address) ? 0 : 1, `${where}: the first scenes`); // A poster, a page of words alone and a page that a script fills have none.
             await first.done();
             if (/tag/.test(address)) return;
             const empty = await open(address, { width, height, lost: /\.json$/ }); // The script says that its data is lost. The page of the server stays.
