@@ -35,8 +35,9 @@ const LUNARA_CALLS_PHONE = '(max-width: 899px)';
 
 /**
  * Every published call, in the order of the wall: the newest ceremony first, then
- * the races in the order of the ballot, and in a race the strongest call first. Equal
- * calls stand newest first, and calls of one moment as they were written.
+ * the races in the order of the ballot, and in a race the order of the Oscar Desk. Without
+ * one, and after the show, the strongest call stands first. Equal calls stand newest first,
+ * and calls of one moment as they were written.
  *
  * @return array<int,array<string,mixed>> Post ID => call.
  */
@@ -100,7 +101,7 @@ function lunara_call_of_post( $post ) {
 		'year'    => $year ? $year : lunara_oscar_pick_year( $post, $status ),
 		'text'    => $post->post_content,
 		'date'    => $post->post_date,
-		'place'   => array( $order[ $slug ] ?? 99, isset( $order[ $slug ] ) ? '' : $slug, $strength[ $status ] ),
+		'place'   => array( $order[ $slug ] ?? 99, isset( $order[ $slug ] ) ? '' : $slug, $decided ? 0 : lunara_oscar_pick_turn( $post ), $strength[ $status ] ),
 	);
 }
 

@@ -103,6 +103,7 @@ require_once $lunara_inc . 'debrief-walk.php'; // 5.20.13: the Debrief on the ho
 require_once $lunara_inc . 'more-reviews.php'; // 5.13.1: the posters below the Debrief of a review.
 require_once $lunara_inc . 'review-scenes.php'; // 5.20.0: scenes of the film in the text of its review.
 require_once $lunara_inc . 'oscar-calls.php'; // 5.13.0: every Oscar prediction on one wall of pictures, and a page for each one.
+require_once $lunara_inc . 'oscar-desk.php'; // 5.22.0: the screen where an editor makes and changes all of them.
 require_once $lunara_inc . 'journal-headlines.php'; // 5.14.0: the Journal as large headlines, with one picture that follows the reader.
 require_once $lunara_inc . 'journal-stories.php'; // 5.14.0: the articles that follow one person or one film, and the page of such a story.
 require_once $lunara_inc . 'journal-article.php'; // 5.14.0: the opening picture of an article, and the films and people that it names.

@@ -214,6 +214,19 @@ if ( ! function_exists( 'lunara_oscar_pick_year' ) ) {
 	}
 }
 
+if ( ! function_exists( 'lunara_oscar_pick_turn' ) ) {
+	/**
+	 * The place of a pick in its race, as the Oscar Desk sets it (inc/oscar-desk.php). A pick
+	 * that the desk did not place comes after the others, and there the older rules decide.
+	 *
+	 * @param WP_Post $post The pick.
+	 * @return int From 1.
+	 */
+	function lunara_oscar_pick_turn( $post ) {
+		return $post->menu_order > 0 ? (int) $post->menu_order : PHP_INT_MAX;
+	}
+}
+
 /**
  * Meta box: film, person, ceremony year, status, ledger URL.
  */

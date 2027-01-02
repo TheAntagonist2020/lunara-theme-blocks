@@ -25,10 +25,11 @@ if ( '--request' === ( $argv[1] ?? '' ) ) {
 	$GLOBALS['sent']   = array();
 
 	class WP_Post {
-		public $ID, $post_type, $post_title, $post_content, $post_date, $post_status = 'publish';
+		public $ID, $post_type, $post_title, $post_content, $post_date, $post_status = 'publish', $menu_order;
 		public function __construct( int $id ) {
 			$post = $GLOBALS['site']['posts'][ $id ];
 			list( $this->ID, $this->post_type, $this->post_title, $this->post_content, $this->post_date ) = array( $id, $post['type'] ?? 'lunara_oscar_pick', $post['title'] ?? '', $post['text'] ?? '', $post['date'] ?? '2026-08-06 02:34:45' );
+			$this->menu_order = $post['turn'] ?? 0;
 		}
 	}
 	/** Posts of a type, newest first, as far as the theme asks for them. Posts of one moment can leave a database in any order: here the last one is first. */
@@ -400,6 +401,11 @@ same( $ids, array( 12, 11, 19, 13, 15, 14, 16, 17, 18, 21, 22, 23, 24 ), 'The ne
 $call = array_combine( $ids, $calls );
 $twins = static fn( $day ) => array_slice( array_column( ask_with( array( 'posts' => array( 27 => call( 'Best Picture', 'Low Candle', '', 'contender', array( 'date' => $day ) ), 28 => call( 'Best Picture', 'Quiet Pier', '', 'contender', array( 'date' => '2026-08-09 10:00:00' ) ) ) ), 'calls' ), 'id' ), 0, 4 );
 same( array( $twins( '2026-08-09 10:00:00' ), $twins( '2026-09-01 10:00:00' ) ), array( array( 12, 11, 27, 28 ), array( 12, 27, 11, 28 ) ), 'Of equal calls the newest is first, and calls of one moment stand as they were written' );
+$placed = array( 'posts' => array( 19 => array( 'turn' => 1 ), 12 => array( 'turn' => 2 ), 21 => array( 'turn' => 2 ) ) );
+same( array_slice( array_column( ask_with( $placed, 'calls' ), 'id' ), 0, 3 ), array( 19, 12, 11 ), 'In a race the order of the Oscar Desk counts, and a call that it did not place comes last' );
+$placed['posts'][12]['meta'] = array( '_lunara_pick_status' => 'won' );
+$placed['posts'][19]['meta'] = array( '_lunara_pick_status' => 'lost' );
+same( array_column( ask_with( $placed, 'calls' ), 'id' )[0], 12, 'After the show the call that won is first' );
 $year = static fn( $status, $date ) => ask_with( array( 'posts' => array( 21 => array( 'date' => $date, 'meta' => array( '_lunara_pick_status' => $status ) ) ) ), 'pictures', 21 ) ? array_column( ask_with( array( 'posts' => array( 21 => array( 'date' => $date, 'meta' => array( '_lunara_pick_status' => $status ) ) ) ), 'calls' ), 'year', 'id' )[21] : 0;
 same( array( $year( 'won', '2026-03-20 10:00:00' ), $year( 'won', '2026-08-06 10:00:00' ), $year( 'lost', '2027-02-01 10:00:00' ), $year( 'contender', '2026-02-01 10:00:00' ), $year( 'contender', '2026-08-06 10:00:00' ) ), array( 2026, 2027, 2027, 2026, 2027 ), 'A call without a year belongs to the show that its date is about, before the show and after it' );
 $empty = array( 'posts' => array( 14 => array( 'meta' => array( '_lunara_pick_ceremony_year' => '' ) ) ) );
