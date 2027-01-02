@@ -277,7 +277,7 @@ if ( have_posts() ) :
                             </span>
                             </span>
                             <?php if ( '' !== $score ) : ?>
-                                <span class="lunara-review-single-score-wrap"><?php echo wp_kses_post( lunara_render_stars( $score ) ); ?> <a class="lunara-review-single-rubric-link" href="<?php echo esc_url( home_url( '/editorial-policy/#scoring' ) ); ?>"><?php esc_html_e( 'Scoring scale', 'lunara-film' ); ?></a></span>
+                                <span class="lunara-review-single-score-wrap"><?php echo wp_kses_post( lunara_render_stars( $score ) ); ?> <a class="lunara-review-single-rubric-link" href="<?php echo esc_url( home_url( '/editorial-policy/#' . lunara_scale_id( $score ) ) ); ?>"><?php esc_html_e( 'Scoring scale', 'lunara-film' ); ?></a></span>
                             <?php endif; ?>
                         </div>
                     </div>

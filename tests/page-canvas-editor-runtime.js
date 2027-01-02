@@ -8,7 +8,7 @@ const BLOCKS = {
   'lunara/home-masthead': spec('home'), 'lunara/about-hero': spec('about'), 'lunara/about-method': spec('about'), 'lunara/page-title': spec('page'), 'lunara/review-wall': spec('any'), 'lunara/connect-films': spec('any'),
   'lunara/name-the-film': { ...spec('any'), home: true },
   'lunara/oscar-ballot': { ...spec('any'), home: true },
-  'lunara/draw-your-line': { ...spec('any'), home: true, panel: 'Films', fields: { whose: ['Which films', 'select', { '': 'The newest', marvel: 'Marvel' }], films: ['Names', 'textarea', 'One on each line'], title: ['Title', 'text'] } },
+  'lunara/draw-your-line': { ...spec('any'), home: true, panel: 'Films', fields: { whose: ['Which films', 'select', { '': 'The newest', marvel: 'Marvel' }], films: ['Names', 'textarea', 'One on each line'], title: ['Title', 'text'], film1: ['Picture', 'film', 'The still of the site'] } },
 };
 
 function editor(canvas, saved) {
@@ -33,7 +33,7 @@ function editor(canvas, saved) {
     apiFetch: { use: (fn) => { state.middleware = fn; } }, blocks: { createBlock, cloneBlock }, domReady: (fn) => fn(),
   };
   const kit = { attributes: {}, inspector: () => null, shell: () => null, register: (name, settings) => { state.registered[name] = settings; } };
-  const window = { wp, LunaraPageBlocks: { blocks: BLOCKS, canvas: { meta: '_c', viewUrl: 'https://example.test/', before: [], after: [], words: null, ...canvas } }, LunaraBlockKit: kit, setInterval: () => {} };
+  const window = { wp, LunaraPageBlocks: { blocks: BLOCKS, canvas: { meta: '_c', viewUrl: 'https://example.test/', before: [], after: [], words: null, ...canvas } }, LunaraBlockKit: kit, LunaraFilmPicker: { Field: 'film' }, setInterval: () => {} };
   vm.runInNewContext(source, { window, document: {}, fetch: () => Promise.reject(new Error('offline')), DOMParser: null, MutationObserver: null, URL, Object, Promise });
   return new Promise((resolve) => setTimeout(() => resolve({ state, start }), 5));
 }
@@ -96,12 +96,15 @@ const ids = (blocks) => blocks.flatMap((b) => [b.clientId, ...ids(b.innerBlocks)
 
   const chosen = {};
   const sidebar = state.registered['lunara/draw-your-line'].edit({ attributes: { whose: 'marvel' }, setAttributes: (change) => Object.assign(chosen, change) }).flatMap((node) => node ? node.children : []).find((node) => node && node.type === 'panel');
-  const [whose, films, title] = sidebar.children[0];
+  const [whose, films, title, still] = sidebar.children[0];
   assert.equal(sidebar.props.title, 'Films', 'The panel says what it holds.');
   assert.deepEqual([whose.type, whose.props.value, JSON.stringify(whose.props.options)], ['select', 'marvel', '[{"value":"","label":"The newest"},{"value":"marvel","label":"Marvel"}]'], 'The editor chooses the films from a list.');
   whose.props.onChange('');
   assert.deepEqual(chosen, { whose: '' }, 'A choice changes the block.');
   assert.deepEqual([films.props.help, films.props.placeholder, title.props.help, title.props.placeholder], ['One on each line', '', undefined, 'Uses the page’s own words'], 'A field says how to fill it, or what an empty one means.');
+
+  still.props.onChange('a still');
+  assert.deepEqual([still.type, still.props.label, still.props.help, still.props.value, chosen.film1], ['film', 'Picture', 'The still of the site', '', 'a still'], 'A picture field opens the window for a film still.');
 
   const lifted = state.filter({ edit: () => null }, 'academy-awards/leaders');
   assert.equal(lifted.apiVersion, 3, 'A plugin block joins the iframe canvas.');

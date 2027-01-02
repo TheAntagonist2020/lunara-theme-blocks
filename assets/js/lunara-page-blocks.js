@@ -59,6 +59,9 @@
                 __next40pxDefaultSize: true
             } );
         }
+        if ( field[ 1 ] === 'film' ) {
+            return el( window.LunaraFilmPicker.Field, { key: key, label: field[ 0 ], help: field[ 2 ], value: props.attributes[ key ] || '', onChange: set } );
+        }
         return el( field[ 1 ] === 'textarea' ? components.TextareaControl : components.TextControl, {
             key: key,
             label: field[ 0 ],

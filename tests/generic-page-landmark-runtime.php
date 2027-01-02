@@ -2,10 +2,13 @@
 /** Render the generic page inside the real header/footer main landmark shell. */
 require __DIR__ . '/site-studio-utility-recovery-fixture.php';
 function have_posts() { return empty( $GLOBALS['generic_page_consumed'] ); }
+function get_queried_object_id() { return 0; }
 function the_post() { $GLOBALS['generic_page_consumed'] = true; }
 function post_class( $class ) { echo 'class="' . esc_attr( $class ) . '"'; }
 function the_title() { echo 'Contact Lunara'; }
 function the_content() { echo '<p>Editorial enquiries and contact details.</p>'; }
+require dirname( __DIR__ ) . '/inc/page-scenes.php';
+require dirname( __DIR__ ) . '/inc/page-scenes-films.php';
 $html = utility_render( 'page.php' );
 $dom = new DOMDocument();
 $previous_errors = libxml_use_internal_errors( true );

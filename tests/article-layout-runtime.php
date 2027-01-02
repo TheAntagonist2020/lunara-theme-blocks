@@ -169,6 +169,7 @@ article_fixture_function( $root . '/inc/setup.php', 'lunara_theme_asset_version'
 article_fixture_function( $root . '/inc/review-rendering.php', 'lunara_render_review_visual_slot' );
 foreach ( array( 'lunara_is_full_spoiler_review', 'lunara_get_spoiler_free_review', 'lunara_render_full_spoiler_review_warning', 'lunara_get_linked_spoiler_review', 'lunara_render_spoiler_review_bridge' ) as $spoiler_helper ) { article_fixture_function( $root . '/inc/review-rendering.php', $spoiler_helper ); }
 article_fixture_function( $root . '/inc/debrief.php', 'lunara_render_stars' );
+article_fixture_function( $root . '/inc/page-scenes.php', 'lunara_scale_id' );
 // The Journal lead-image alt resolves through the real Journal-family helpers.
 if ( ! function_exists( 'sanitize_key' ) ) { function sanitize_key( $value ) { return preg_replace( '/[^a-z0-9_\-]/', '', strtolower( (string) $value ) ); } }
 foreach ( array( 'lunara_journal_field_has_value', 'lunara_get_journal_field_value', 'lunara_get_journal_hero_alt' ) as $journal_helper ) { article_fixture_function( $root . '/inc/journal-family.php', $journal_helper ); }

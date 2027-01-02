@@ -578,6 +578,18 @@ and links to the owning Review editor. This does not alter pairing content.
   the next headlines, never with a wall of cards. From a headline to its article the picture
   stays on the screen, and only the words change.
   Responsive image hints and synchronous route geometry must change with layout.
+- About, Contact and the Editorial Policy are words beside one large film still, and the
+  still follows the words. A film that the text names has its turn while the reader scrolls:
+  its words are bright, and its name stands on the still. The words of the page never change
+  for it. An editor marks them in the block editor with the button "Film scene", and chooses
+  the film, one of its stills and the point that stays in view. Words without a mark keep the
+  still before them. On an upright screen the still stays at the top, and the words pass
+  under it. A mail address also answers the mouse and the keys, and it is never dark.
+- The scoring scale is 5 large stars that the reader slides over. One score at a time stands
+  on the page: what it means, the posters of its films (each opens its review), and the still
+  of the film in front. `/editorial-policy/#score-4-5` opens one score, and the link under the
+  stars of a review leads there. A score without a film says so and shows no picture. Without
+  the script the 11 scores stand one under the other, with the names of their newest films.
 - Oscar records retain category, film/person, status, evidence and destinations.
   Status has words as well as color. Long names and complete records remain usable.
 - Section headings use near-white ink; gold identifies links and small accents.
@@ -704,6 +716,8 @@ variables, Customizer output and first-paint styles can win over a static file.
 | Headlines of the Journal: its first page, the list on Home, the block, the opening and the end of an article | `inc/journal-headlines.php`, `inc/journal-article.php`, `assets/css/lunara-headlines.css`, `assets/js/lunara-headlines.js`; from a headline to its article `assets/js/lunara-headlines-change.js` |
 | Stories of the Journal, and pictures for entries that have none | `inc/journal-stories.php` (built by a scheduled event); the pictures that somebody chose `inc/journal-pictures.php` |
 | Pictures in a text whose file is gone | `inc/lost-pictures.php` |
+| Scenes: the words of About, Contact and the Editorial Policy beside a film still | `inc/page-scenes.php` draws them, `inc/page-scenes-films.php` says which film stands beside which words, `assets/css/lunara-scenes.css`, `assets/js/lunara-scenes.js`; the button "Film scene" of the editor `inc/page-scenes-editor.php`, `assets/js/lunara-scenes-editor.js` |
+| The scale of the scores, with the films of each score | `inc/page-scenes-scale.php` (the list of films is built after the Review Wall, in `uploads/lunara-scale`), the same style and script |
 | Other lists of the Journal archive | `archive-journal.php`, `inc/journal-archive-studio.php`, `assets/css/lunara-journal-archive.css`, `inc/journal-archive-critical.php` |
 | Footer and shared public inline output | `inc/frontend.php`, `assets/css/lunara-public-guardrails.css` |
 | Menu and search | `inc/header-command.php`, `inc/live-search.php`, scoped public CSS |
