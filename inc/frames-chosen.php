@@ -2,9 +2,8 @@
 /**
  * What was chosen by eye for the walls of films (inc/frames.php).
  *
- * `second`: another still at TMDB than the one at the top of the review. A film with two reviews has two scenes on a
- * wall, so its older review is here. And a review is here whose top is a photo, a drawing or the art of the poster, or
- * a picture of the trailer that is not in the film.
+ * `second`: a film with two reviews has two scenes on a wall, so its older review has another still here than the
+ * one at its top.
  * `points`: file name of a still => the point that has to stay in view, from the left
  * and from the top, 0 to 1. A still that is not here uses inc/oscar-calls-focus.php.
  * `tours`: the films that light up one after the other on the page of a critic, for the
@@ -18,25 +17,6 @@ return array(
 		30264 => '/kMtUDuZnHDjiXtusgoDKL581wpq.jpg', // Bugonia
 		30267 => '/8Vko5ERMFuK3n8fYfq4OgcMuri9.jpg', // Eddington
 		33121 => '/a5KeW0xYrK6Vmf25fr2aI9uMVQO.jpg', // A.I. Artificial Intelligence
-		// From here on films with one review.
-		29429 => '/iBO0plSXxdLNsND9HSjoTIWrXXp.jpg', // The Drama
-		103735 => '/7TChBpyPBXcX8hH0b9s6TFYBGhI.jpg', // Misty Green
-		100091 => '/oxUx25drnvvxT7UpoihxYWCUlxW.jpg', // Guardians of the Galaxy
-		100106 => '/lnRBzJMLt5gF6ayHQyuZoEreYuZ.jpg', // Ant-Man
-		100168 => '/7AhxYx7FzvRsztIBi9S636vJcBp.jpg', // Babylon
-		30268 => '/bS4xMbASLGh8LdhtWWhHYT3SFLU.jpg', // F1
-		103064 => '/vfxDfXlu4Oe6CuGYALtURZvBJ7c.jpg', // Resident Evil
-		103867 => '/8nFVTRLFHuAojivUuAIGIXanASx.jpg', // Clayface
-		27754 => '/kFLNpc0Ua5ajE10FUDrJgpASBoQ.jpg', // Return to Silent Hill
-		30351 => '/zgIIVmUoJr5zn0oPq2DoQYnGJQG.jpg', // 28 Years Later: The Bone Temple
-		100165 => '/g0xaEzy1UZTq4YJHP5QpTW3l3Sq.jpg', // All Quiet on the Western Front (2022)
-		100144 => '/woqprFhGNCWLovKMEvwo1yLEq03.jpg', // The Holdovers
-		99921 => '/pDRtWsvGuZuhEN9kJ8CF6LNOHKP.jpg', // Batman Begins
-		100036 => '/m7wJhJ0jmmBKBg43hQVEIUXc8QH.jpg', // Being John Malkovich
-		100137 => '/2Hi0jLOzDHMek1uZH3SgsLDfjEh.jpg', // Spider-Man: No Way Home
-		100081 => '/gdUVg9jcPcgYmMCkz385wDOXXi0.jpg', // No Country for Old Men
-		30266 => '/3TR1K9eWbHa34hCqViyNm6oc7DV.jpg', // Die, My Love
-		100094 => '/lsQco8hSdbfun2ZbF2muTPcGJtw.jpg', // A Quiet Place Part II
 	),
 	'points' => array(
 		'1EU73uEg26IOHStWXal8hOevfcL' => array( .48, .40 ), '1J9pj4uMCcd2SoBJqhHYn8ESc68' => array( .51, .31 ), '1JTrAHnuUJfaksP5jzg3bV8Q1Hc' => array( .55, .38 ), '1RTn8Ln7noDqB7UuNIjo5b5HCXT' => array( .68, .55 ), 'vfxDfXlu4Oe6CuGYALtURZvBJ7c' => array( .46, .38 ),
