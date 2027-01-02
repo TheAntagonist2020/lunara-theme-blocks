@@ -1,0 +1,863 @@
+/*
+ * The Oscar Desk, for the editor (inc/oscar-desk.php). It has the colors of the Oscar night screen.
+ * A phone shows the races as a list, and a race over the whole screen. A computer shows both side by side.
+ */
+/* The admin keeps a light strip below each page, and its menu can be longer than the desk. */
+body:has(.lunara-oscar-desk) {
+	background: #050b12;
+}
+
+#wpbody-content:has(> .lunara-oscar-desk) {
+	padding-bottom: 0;
+}
+
+.lunara-oscar-desk.wrap {
+	--ground: #050b12;
+	--panel: #0d1620;
+	--ink: #f4efe3;
+	--quiet: #bcc5cf;
+	--gold: #e0c481;
+	--line: rgb(244 239 227 / .18);
+	--fault: #ffb4a8;
+	box-sizing: border-box;
+	min-height: calc(100vh - 32px);
+	margin: 0 0 0 -20px;
+	padding: 28px clamp(16px, 3vw, 44px) 120px;
+	background: var(--ground);
+	color: var(--ink);
+	font-size: 16px;
+	line-height: 1.45;
+}
+
+.lunara-oscar-desk *,
+.lunara-oscar-desk *::before {
+	box-sizing: border-box;
+	min-width: 0;
+}
+
+.lunara-oscar-desk [hidden] {
+	display: none !important;
+}
+
+.lunara-oscar-desk p {
+	margin: 0;
+	font-size: inherit;
+}
+
+.lunara-oscar-desk h1,
+.lunara-oscar-desk h2,
+.lunara-oscar-desk h3 {
+	margin: 0;
+	padding: 0;
+	color: inherit;
+	font: 700 28px/1.15 Georgia, serif;
+}
+
+.lunara-oscar-desk h1 {
+	font-size: clamp(30px, 3vw, 44px);
+}
+
+.lunara-oscar-desk h3 {
+	font-size: 19px;
+}
+
+.lunara-oscar-desk a {
+	color: var(--gold);
+}
+
+.lunara-oscar-desk img {
+	display: block;
+	max-width: 100%;
+}
+
+.lunara-oscar-desk .is-fault {
+	color: var(--fault);
+}
+
+.lunara-oscar-desk button {
+	min-height: 44px;
+	margin: 0;
+	padding: 8px 16px;
+	border: 1px solid var(--line);
+	background: none;
+	color: var(--ink);
+	font: 600 16px/1.3 inherit;
+	font-family: inherit;
+	cursor: pointer;
+	touch-action: manipulation;
+}
+
+.lunara-oscar-desk button:hover {
+	border-color: var(--gold);
+}
+
+.lunara-oscar-desk a.is-main {
+	display: inline-flex;
+	align-items: center;
+	min-height: 44px;
+	padding: 0 16px;
+	font-weight: 600;
+	text-decoration: none;
+}
+
+.lunara-oscar-desk :is(button, a).is-main {
+	border-color: var(--gold);
+	background: var(--gold);
+	color: var(--ground);
+}
+
+.lunara-oscar-desk button.is-quiet {
+	border-color: transparent;
+	color: var(--quiet);
+	text-decoration: underline;
+	text-underline-offset: 3px;
+}
+
+.lunara-oscar-desk button:disabled {
+	opacity: .5;
+	cursor: default;
+}
+
+.lunara-oscar-desk :is(button, a, summary, input, textarea):focus-visible {
+	outline: 3px solid var(--gold);
+	outline-offset: 2px;
+	box-shadow: none;
+}
+
+.lunara-oscar-desk :is(input[type="text"], input[type="search"], textarea) {
+	width: 100%;
+	max-width: none;
+	min-height: 48px;
+	margin: 0;
+	padding: 10px 12px;
+	border: 1px solid rgb(244 239 227 / .4);
+	border-radius: 0;
+	background: #fff;
+	color: #111;
+	font: inherit; /* 16 pixels: a phone does not make the page larger. */
+}
+
+/* The top: where the season stands, and the 3 parts. */
+.lunara-desk-top {
+	display: grid;
+	gap: 4px;
+	margin-bottom: 20px;
+}
+
+.lunara-desk-when,
+.lunara-desk-count {
+	color: var(--quiet);
+}
+
+.lunara-desk-top nav {
+	display: flex;
+	gap: 22px;
+	margin-top: 14px;
+	border-bottom: 1px solid var(--line);
+}
+
+.lunara-desk-top nav > * {
+	display: inline-flex;
+	align-items: center;
+	min-height: 44px;
+	padding: 0 0 2px;
+	border: 0;
+	border-bottom: 3px solid transparent;
+	color: var(--quiet);
+	font-weight: 600;
+	text-decoration: none;
+	white-space: nowrap;
+}
+
+.lunara-desk-top nav > [aria-current] {
+	border-color: var(--gold);
+	color: var(--ink);
+}
+
+/* All races. */
+.lunara-desk-body {
+	display: grid;
+	gap: 0 32px;
+	align-items: start;
+	margin-top: 16px;
+}
+
+.lunara-desk-races {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr));
+	gap: 12px;
+}
+
+.lunara-oscar-desk .lunara-desk-race {
+	display: grid;
+	grid-template-columns: 112px 1fr;
+	gap: 14px;
+	align-items: center;
+	position: relative;
+	min-height: 114px;
+	padding: 0 12px 0 0;
+	background: var(--panel);
+	text-align: left;
+}
+
+.lunara-desk-race > img,
+.lunara-desk-race > .is-title {
+	width: 112px;
+	height: 112px;
+	object-fit: cover;
+	object-position: 50% 25%;
+}
+
+.lunara-desk-words > * {
+	display: block;
+}
+
+.lunara-desk-words small {
+	color: var(--quiet);
+	font-size: 14px;
+	font-weight: 400;
+}
+
+.lunara-desk-words b {
+	font: 700 19px/1.2 Georgia, serif;
+}
+
+.lunara-desk-words span,
+.lunara-desk-words em {
+	color: var(--quiet);
+	font-size: 14px;
+	font-style: normal;
+	font-weight: 400;
+}
+
+.lunara-desk-words em.is-lost {
+	color: var(--fault);
+}
+
+.lunara-oscar-desk .lunara-desk-race.is-lost {
+	border-color: var(--fault);
+}
+
+.lunara-oscar-desk .lunara-desk-race.is-empty {
+	grid-template-columns: 1fr;
+	padding: 0 16px;
+	border-style: dashed;
+	background: none;
+}
+
+.lunara-desk-race.is-empty b {
+	color: var(--gold);
+}
+
+.lunara-oscar-desk .lunara-desk-race:is(.is-changed, [aria-expanded="true"]) {
+	border-color: var(--gold);
+}
+
+.lunara-desk-race > i {
+	position: absolute;
+	top: 0;
+	right: 0;
+	padding: 2px 8px;
+	background: var(--gold);
+	color: var(--ground);
+	font-size: 13px;
+	font-style: normal;
+}
+
+/* One race. */
+.lunara-desk-panel {
+	display: grid;
+	gap: 18px;
+	align-content: start;
+	background: var(--panel);
+	overscroll-behavior: contain;
+}
+
+.lunara-desk-panel header {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	position: sticky;
+	z-index: 2;
+	top: 0;
+	padding: 12px 0;
+	background: var(--panel);
+}
+
+.lunara-desk-panel h2:focus {
+	outline: 0;
+}
+
+.lunara-desk-hint {
+	margin-top: -14px !important;
+	color: var(--gold);
+}
+
+.lunara-desk-names {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+	gap: 16px 12px;
+	align-items: start;
+}
+
+.lunara-oscar-desk .lunara-desk-names button {
+	display: block;
+	padding: 0;
+	border: 0;
+	text-align: left;
+}
+
+.lunara-desk-names button > b,
+.lunara-desk-names button > span:last-child {
+	display: block;
+}
+
+.lunara-desk-names b {
+	margin-top: 8px;
+	font-size: 15px;
+	line-height: 1.25;
+}
+
+.lunara-desk-names button > span:last-child {
+	color: var(--quiet);
+	font-size: 14px;
+	font-weight: 400;
+}
+
+.lunara-desk-poster {
+	display: block;
+	position: relative;
+}
+
+.lunara-desk-poster img,
+.lunara-desk-poster .is-title {
+	width: 100%;
+	aspect-ratio: 2 / 3;
+	object-fit: cover;
+}
+
+.lunara-oscar-desk .is-title {
+	display: grid;
+	place-items: center;
+	padding: 8px;
+	border: 1px solid var(--line);
+	font: 700 14px/1.2 Georgia, serif;
+	text-align: center;
+}
+
+.lunara-desk-names [aria-pressed="true"] .lunara-desk-poster {
+	outline: 4px solid var(--gold);
+}
+
+.lunara-desk-poster i {
+	position: absolute;
+	inset: auto 0 0;
+	padding: 4px 8px;
+	background: rgb(5 11 18 / .86);
+	font-size: 14px;
+	font-style: normal;
+	text-align: center;
+}
+
+.lunara-desk-names [aria-pressed="true"] i {
+	background: var(--gold);
+	color: var(--ground);
+}
+
+.lunara-desk-find {
+	display: grid;
+	gap: 8px;
+}
+
+.lunara-desk-find > label,
+.lunara-desk-why > label,
+.lunara-desk-who label,
+.lunara-desk-details legend {
+	padding: 0;
+	font: 700 19px/1.2 Georgia, serif;
+}
+
+.lunara-desk-found {
+	display: grid;
+	gap: 6px;
+}
+
+.lunara-oscar-desk .lunara-desk-found button {
+	display: grid;
+	grid-template-columns: 44px 1fr;
+	gap: 12px;
+	align-items: center;
+	min-height: 68px;
+	padding: 0 12px 0 0;
+	text-align: left;
+}
+
+.lunara-desk-found :is(img, .is-title) {
+	width: 44px;
+	height: 66px;
+	object-fit: cover;
+}
+
+.lunara-desk-found .is-title {
+	padding: 2px;
+	overflow: hidden;
+	font-size: 10px;
+}
+
+.lunara-desk-found button span > *,
+.lunara-desk-who button > * {
+	display: block;
+}
+
+.lunara-desk-found button span span,
+.lunara-desk-who button span {
+	color: var(--quiet);
+	font-size: 14px;
+	font-weight: 400;
+}
+
+.lunara-desk-who {
+	display: grid;
+	grid-template-columns: 110px 1fr;
+	gap: 18px;
+	align-items: start;
+}
+
+.lunara-desk-who > div {
+	display: grid;
+	gap: 10px;
+}
+
+.lunara-desk-who > div > button:not(.is-quiet) {
+	text-align: left;
+}
+
+.lunara-desk-who p {
+	display: flex;
+	gap: 8px;
+}
+
+.lunara-desk-who p button {
+	flex: none;
+}
+
+.lunara-desk-details,
+.lunara-desk-more,
+.lunara-desk-picture,
+.lunara-desk-why {
+	display: grid;
+	gap: 10px;
+}
+
+.lunara-desk-details {
+	gap: 20px;
+	padding-top: 18px;
+	border-top: 1px solid var(--line);
+}
+
+.lunara-desk-off {
+	padding: 12px 14px;
+	border: 1px solid var(--line);
+}
+
+.lunara-desk-off button {
+	display: block;
+	margin-top: 8px;
+}
+
+.lunara-desk-details fieldset {
+	display: grid;
+	grid-template-columns: repeat(3, 1fr);
+	margin: 0;
+	padding: 0;
+	border: 0;
+}
+
+.lunara-desk-details legend {
+	margin-bottom: 10px;
+}
+
+.lunara-desk-details fieldset input {
+	position: absolute;
+	opacity: 0;
+}
+
+.lunara-desk-details fieldset span {
+	display: grid;
+	place-items: center;
+	min-height: 48px;
+	padding: 4px;
+	border: 1px solid var(--line);
+	font-size: 15px;
+	font-weight: 600;
+	text-align: center;
+}
+
+.lunara-desk-details fieldset :checked + span {
+	border-color: var(--gold);
+	background: var(--gold);
+	color: var(--ground);
+}
+
+.lunara-desk-details fieldset :focus-visible + span {
+	outline: 3px solid var(--gold);
+	outline-offset: 2px;
+}
+
+.lunara-desk-why small {
+	color: var(--quiet);
+	font-size: 14px;
+}
+
+.lunara-desk-picture > img {
+	width: 100%;
+	aspect-ratio: 16 / 9;
+	object-fit: cover;
+	object-position: 50% 30%;
+}
+
+.lunara-desk-picture > button,
+.lunara-desk-more > button {
+	justify-self: start;
+}
+
+.lunara-desk-stills {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+	gap: 8px;
+}
+
+.lunara-desk-stills p {
+	grid-column: 1 / -1;
+}
+
+.lunara-oscar-desk .lunara-desk-stills button {
+	padding: 0;
+	border-width: 2px;
+}
+
+.lunara-desk-stills img {
+	width: 100%;
+	aspect-ratio: 16 / 9;
+	object-fit: cover;
+}
+
+.lunara-desk-more {
+	padding-top: 18px;
+	border-top: 1px solid var(--line);
+}
+
+.lunara-desk-more ul {
+	display: grid;
+	gap: 8px;
+	margin: 0;
+}
+
+.lunara-desk-more li {
+	display: grid;
+	grid-template-columns: 44px 1fr auto;
+	gap: 12px;
+	align-items: center;
+	margin: 0;
+}
+
+.lunara-desk-more li :is(img, .is-title) {
+	width: 44px;
+	height: 66px;
+	object-fit: cover;
+}
+
+.lunara-desk-more li span > * {
+	display: block;
+}
+
+.lunara-desk-more li span span,
+.lunara-desk-more > p {
+	color: var(--quiet);
+	font-size: 14px;
+}
+
+/* What is not saved yet. */
+.lunara-desk-bar {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	position: fixed;
+	z-index: 5;
+	right: 0;
+	bottom: 0;
+	left: 0;
+	padding: 12px clamp(16px, 3vw, 44px) calc(12px + env(safe-area-inset-bottom));
+	border-top: 1px solid var(--gold);
+	background: var(--ground);
+}
+
+.lunara-desk-bar p {
+	flex: 1;
+	font-weight: 600;
+}
+
+.lunara-desk-bar p span {
+	display: block;
+	overflow: hidden;
+	color: var(--quiet);
+	font-size: 14px;
+	font-weight: 400;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.lunara-desk-bar .is-main {
+	min-width: 110px;
+}
+
+/* The nominees. */
+.lunara-desk-nominees,
+.lunara-desk-nominees form {
+	display: grid;
+	gap: 14px;
+	max-width: 980px;
+}
+
+.lunara-desk-nominees {
+	margin-top: 20px;
+}
+
+.lunara-desk-nominees form {
+	max-width: 680px;
+	justify-items: start;
+}
+
+.lunara-desk-nominees label {
+	font-weight: 600;
+}
+
+.lunara-desk-lists {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+	gap: 0 28px;
+	align-items: start;
+}
+
+.lunara-desk-lists details {
+	border-top: 1px solid var(--line);
+}
+
+.lunara-desk-lists summary {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	min-height: 48px;
+	cursor: pointer;
+	font-weight: 600;
+}
+
+.lunara-desk-lists ol {
+	display: grid;
+	gap: 8px;
+	margin: 0 0 16px;
+	list-style: none;
+}
+
+.lunara-desk-lists li {
+	display: flex;
+	gap: 12px;
+	align-items: start;
+	margin: 0;
+}
+
+.lunara-desk-lists img {
+	width: 36px;
+	height: 54px;
+	object-fit: cover;
+}
+
+.lunara-desk-lists li > div {
+	flex: 1;
+	min-width: 0;
+}
+
+.lunara-desk-lists li > div > :is(b, span) {
+	display: block;
+}
+
+.lunara-desk-lists li > div > span:not(.is-fault),
+.lunara-desk-doubts span span,
+.lunara-desk-doubts p span,
+.lunara-desk-places {
+	color: var(--quiet);
+	font-size: 14px;
+}
+
+.lunara-desk-doubts {
+	display: grid;
+	gap: 14px;
+	margin: 0;
+}
+
+.lunara-desk-doubts li {
+	display: grid;
+	gap: 10px;
+	margin: 0;
+	padding: 14px;
+	border: 1px solid var(--gold);
+}
+
+.lunara-desk-doubts div {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+}
+
+.lunara-oscar-desk .lunara-desk-doubts div button:not(.is-quiet) {
+	display: flex;
+	gap: 12px;
+	align-items: center;
+	text-align: left;
+}
+
+.lunara-desk-doubts img {
+	width: 44px;
+	height: 66px;
+	object-fit: cover;
+}
+
+.lunara-desk-doubts button span > * {
+	display: block;
+}
+
+.lunara-desk-own {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+}
+
+.lunara-desk-own input {
+	flex: 1 1 220px;
+	width: auto !important;
+}
+
+.lunara-desk-go {
+	display: grid;
+	gap: 6px;
+}
+
+.lunara-desk-word {
+	position: sticky;
+	z-index: 2;
+	top: 40px;
+	padding: 12px 16px;
+	background: var(--ground);
+	border: 1px solid var(--gold);
+	font-weight: 600;
+}
+
+@media (min-width: 1000px) {
+	.lunara-oscar-desk.is-open .lunara-desk-body {
+		grid-template-columns: minmax(280px, 1fr) minmax(440px, 1.25fr);
+	}
+
+	.lunara-desk-panel {
+		position: sticky;
+		top: 44px;
+		max-height: calc(100vh - 140px);
+		padding: 0 24px 24px;
+		overflow: auto;
+	}
+
+	.lunara-desk-bar {
+		left: 160px; /* The menu of WordPress. */
+	}
+
+	.folded .lunara-desk-bar {
+		left: 36px;
+	}
+}
+
+@media (max-width: 999px) {
+	.lunara-desk-panel {
+		position: fixed;
+		z-index: 100000; /* Above the bar of WordPress. */
+		inset: 0;
+		padding: 0 16px calc(110px + env(safe-area-inset-bottom));
+		overflow: auto;
+	}
+
+	.lunara-desk-panel header {
+		padding-top: calc(12px + env(safe-area-inset-top));
+	}
+
+	.is-open .lunara-desk-bar {
+		z-index: 100001;
+	}
+
+	.lunara-desk-names {
+		grid-template-columns: repeat(3, 1fr);
+	}
+}
+
+@media (max-width: 782px) {
+	.lunara-oscar-desk.wrap {
+		margin-left: -10px;
+	}
+}
+
+.lunara-oscar-desk .lunara-desk-picture p {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 10px;
+}
+
+.lunara-desk-lists .lunara-desk-plain {
+	grid-column: 1 / -1;
+}
+
+.lunara-oscar-desk .lunara-desk-nominees :is(p, .lunara-desk-change > div) > button.is-quiet {
+	padding-inline: 0; /* In one line with the words above it. */
+}
+
+/* The answers behind one nomination. */
+.lunara-desk-lists .lunara-desk-change {
+	border: 0;
+}
+
+.lunara-desk-lists .lunara-desk-change summary {
+	justify-content: start;
+	min-height: 44px;
+	color: var(--quiet);
+	font-size: 14px;
+	font-weight: 400;
+	text-decoration: underline;
+	text-underline-offset: 3px;
+}
+
+.lunara-desk-change > div {
+	display: grid;
+	gap: 6px;
+	justify-items: start;
+	padding: 4px 0 14px;
+}
+
+.lunara-desk-change > div > p {
+	width: 100%;
+}
+
+.lunara-desk-change p a {
+	display: inline-flex;
+	align-items: center;
+	min-height: 44px;
+}
+
+.lunara-desk-plain .lunara-desk-doubts {
+	gap: 0;
+	margin-top: 12px;
+}
+
+.lunara-desk-plain .lunara-desk-doubts li {
+	display: grid;
+	gap: 6px;
+	padding: 12px 0;
+	border: 0;
+	border-top: 1px solid var(--line);
+}

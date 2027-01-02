@@ -192,7 +192,7 @@ jobs:
             tests/ballot-browser-runtime.js tests/oscar-calls-browser-runtime.js tests/journal-headlines-browser-runtime.js \
             tests/debrief-stage-browser-runtime.js tests/debrief-walk-browser-runtime.js tests/more-reviews-browser-runtime.js tests/spoiler-gate-browser-runtime.js \
             tests/trailer-picture-browser-runtime.js tests/page-scenes-browser-runtime.js \
-            tests/review-scenes-browser-runtime.js tests/frames-browser-runtime.js)
+            tests/review-scenes-browser-runtime.js tests/frames-browser-runtime.js tests/oscar-desk-browser-runtime.js tests/oscar-nominees-browser-runtime.js)
           test -n "$list"
           mapfile -t shard <<< "$list"
           # Each of these tests has 3 pages at a time. With 3 of them side by side the picture of a large page took over 8 seconds.

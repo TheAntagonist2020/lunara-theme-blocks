@@ -87,7 +87,7 @@ function lunara_ballot_note( $text ) {
 /**
  * The calls of Lunara Film for this year.
  *
- * @return array<string,array<int,array<string,mixed>>> Race => calls, the strongest first and then the newest. Calls of one moment stand as they were written.
+ * @return array<string,array<int,array<string,mixed>>> Race => calls, in the order of the Oscar Desk. Without one: the strongest first and then the newest. Calls of one moment stand as they were written.
  */
 function lunara_ballot_calls() {
 	$strength = array_flip( array( 'front_runner', 'predicted', 'contender', 'watchlist' ) );
@@ -114,6 +114,7 @@ function lunara_ballot_calls() {
 			'tt'     => lunara_oscar_pick_sanitize_imdb_id( $meta( 'imdb_id' ), 'tt' ),
 			'nm'     => $meta( 'person_id' ),
 			'url'    => $meta( 'oscar_entity_url' ),
+			'turn'   => lunara_oscar_pick_turn( $post ),
 			'place'  => $strength[ $status ] ?? count( $strength ),
 			'date'   => $post->post_date,
 			'note'   => lunara_ballot_note( $post->post_content ),
@@ -121,7 +122,7 @@ function lunara_ballot_calls() {
 	}
 	return array_map(
 		static function ( $race ) {
-			usort( $race, static function ( $a, $b ) { return array( $a['place'], $b['date'], $a['id'] ) <=> array( $b['place'], $a['date'], $b['id'] ); } );
+			usort( $race, static function ( $a, $b ) { return array( $a['turn'], $a['place'], $b['date'], $a['id'] ) <=> array( $b['turn'], $b['place'], $a['date'], $b['id'] ); } );
 			return $race;
 		},
 		$calls
@@ -157,6 +158,11 @@ function lunara_ballot_place( $call, $names ) {
 	$film   = lunara_ballot_plain( $call['film'] );
 	$person = explode( ' ', lunara_ballot_plain( $call['person'] ) );
 	$last   = end( $person );
+	foreach ( '' !== $last ? $names : array() as $at => $name ) { // First the same name, because 2 songs of one film can end with the same word.
+		if ( '' !== $call['tt'] && $call['tt'] === $name['tt'] && lunara_ballot_plain( $name['person'] ) === implode( ' ', $person ) ) {
+			return $at;
+		}
+	}
 	foreach ( $names as $at => $name ) {
 		$same = '' !== $call['tt'] && '' !== $name['tt'] ? $call['tt'] === $name['tt'] : lunara_ballot_plain( $name['film'] ) === $film;
 		// Two people can stand for one film. A craft can have the film alone, and then the call says who made it.
@@ -299,7 +305,7 @@ function lunara_ballot_look() {
 		// A picture of another film is worse than none.
 		$stills[ $tt ]  = $same ? lunara_ballot_path( $film['backdrop_url'] ?? '' ) : '';
 		$own            = lunara_ballot_own_poster( $tt );
-		$posters[ $tt ] = $own ? $own : ( $listed[ $tt ] ?? ( $same ? lunara_ballot_path( $data['poster_full'] ?? '' ) : '' ) );
+		$posters[ $tt ] = $own ? $own : ( ! empty( $listed[ $tt ] ) ? $listed[ $tt ] : ( $same ? lunara_ballot_path( $data['poster_full'] ?? '' ) : '' ) ); // A new nominee can come without a poster.
 	}
 	update_option(
 		LUNARA_BALLOT_STILLS,

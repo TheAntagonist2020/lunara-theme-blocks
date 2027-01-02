@@ -30,9 +30,9 @@ if ( '--request' === ( $argv[1] ?? '' ) ) {
 	$_GET              = $site['address'];
 
 	class WP_Post {
-		public $ID, $post_type, $post_content, $post_date, $post_status = 'publish';
+		public $ID, $post_type, $post_content, $post_date, $post_status = 'publish', $menu_order;
 		public function __construct( int $id, string $content, string $type = 'lunara_oscar_pick' ) {
-			list( $this->ID, $this->post_content, $this->post_type, $this->post_date ) = array( $id, $content, $type, $GLOBALS['site']['date'] ?? gmdate( 'Y-m-d H:i:s', 1785900000 + $id ) );
+			list( $this->ID, $this->post_content, $this->post_type, $this->post_date, $this->menu_order ) = array( $id, $content, $type, $GLOBALS['site']['date'] ?? gmdate( 'Y-m-d H:i:s', 1785900000 + $id ), $GLOBALS['site']['picks'][ $id ]['turn'] ?? 0 );
 		}
 	}
 	/** The calls of a year leave newest first, which is the highest ID here. */
@@ -443,6 +443,7 @@ foreach ( array( 'The film\'s "quiet" rooms -- and its sea.', 'The film&#039;s &
 }
 same( ask( 'note', '<p>Black &amp; white, 4 &lt; 5.</p>' ), 'Black & white, 4 < 5.', 'A sign that is no mark stays as it is' );
 same( array( ask( 'calls' )['best-picture'], ask_with( array( 'date' => '2026-08-05 20:17:18' ), 'calls' )['best-picture'] ), array( array( 12, 13, 11 ), array( 12, 11, 13 ) ), 'Of equal calls the newest is first, and calls of one moment stand as they were written' );
+same( ask_with( array( 'picks' => array_replace_recursive( $GLOBALS['site']['picks'], array( 13 => array( 'turn' => 1 ), 11 => array( 'turn' => 2 ) ) ) ), 'calls' )['best-picture'], array( 13, 11, 12 ), 'The Oscar Desk sets the order. A call that it did not place comes last, also a strong one' );
 $whole = 'The first sentence of this call says why the film is the one to beat this year. The second one has a number in it, 1.5, and it ends with a word in quotes, “home.”';
 $one   = 'J. J. Vale made a film of one sentence that goes on and on, ' . str_repeat( 'and on, ', 20 ) . 'until it ends.';
 same(
@@ -474,6 +475,9 @@ same(
 	array( 1, 0, 1, 2, 3, 3, -1, -1, 0 ),
 	'A call finds its name by the film and the last name, with other signs and accents too'
 );
+
+$songs = array_map( static fn( $song ) => array( 'film' => 'Amber Harbor', 'tt' => 'tt1000001', 'person' => $song ), array( '“I Sang to You”', '“Waiting for You”' ) );
+same( ask( 'places', array( $call( 'Amber Harbor', '“Waiting for You”', 'tt1000001' ), $call( 'Amber Harbor', '“I Sang to You”', 'tt1000001' ) ), $songs ), array( 1, 0 ), 'Of 2 songs that end with the same word, the call finds its own' );
 
 // 3. The sheet has no gap, when a browser puts one tile after the other in its rows.
 foreach ( range( 5, 24 ) as $count ) {
@@ -613,6 +617,12 @@ same( array( $found['tt1000001'], $found['tt1000003'], $found['tt1000004'] ), ar
 same( preg_match_all( '#orchard-tall\.jpg\?w=(\d+)[^ ]* \1w#', $found['tt1000002'][1], $sizes ), 4, 'An upload has 4 sizes' );
 same( array( $sizes[1], 1 === substr_count( $found['tt1000002'][0], 'w=342&' ) ), array( array( '185', '342', '500', '780' ), true ), 'From a small phone to a large screen' );
 same( array( ask_with( array(), 'happen', 'lunara_title_poster_changed', 'tt1000002' ), ask_with( array(), 'happen', 'lunara_title_poster_changed', 'tt1000009' ) ), array( MINUTE_IN_SECONDS, null ), 'When it changes, the ballot looks again, but only for a film that it has' );
+
+// A nominee can come without a poster. The look finds it later.
+$films               = $GLOBALS['site']['file']['films'];
+$films['lantern'][2] = '';
+$found               = ask_with( file_with( compact( 'films' ) ) + array( 'tmdb' => array( $films['lantern'][1] => array( 'title' => $films['lantern'][0], 'tmdb' => array( 'poster_full' => $tmdb( 'original', 'lantern-new.jpg' ) ) ) ) ), 'look' );
+same( $found['posters'][ $films['lantern'][1] ], '/lantern-new.jpg', 'A film whose poster is not known in the list gets the one that TMDB has' );
 
 // A call can bring a film that the file does not have.
 $new = array( 'picks' => $GLOBALS['site']['picks'] + array( 22 => pick( 'Best Director', 'Quiet Meadow', 'Ines Roth', 'watchlist', array( '_lunara_pick_imdb_id' => 'tt1000009' ) ) ) );
