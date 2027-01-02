@@ -572,19 +572,9 @@ function lunara_page_canvas_editor_config( $post_id ) {
 				ARRAY_FILTER_USE_KEY
 			)
 		);
-		// The Review Wall brings Name the film and the ballot along, until they are blocks of their own.
-		$config['brings'][ $map['featured'] ] = array_keys(
-			array_filter(
-				array(
-					LUNARA_NAME_FILM_BLOCK => (bool) lunara_name_film_state(),
-					LUNARA_BALLOT_BLOCK    => lunara_ballot_is_open(),
-				),
-				static function ( $stands, $block ) use ( $post_id ) {
-					return $stands && ! has_block( $block, $post_id );
-				},
-				ARRAY_FILTER_USE_BOTH
-			)
-		);
+		// The Review Wall brings the Debrief scene along, and the ballot ends the page, until they are blocks of their own.
+		$config['brings'][ $map['featured'] ] = lunara_debrief_walk_state() && ! has_block( LUNARA_DEBRIEF_WALK_BLOCK, $post_id ) ? array( LUNARA_DEBRIEF_WALK_BLOCK ) : array();
+		$config['after']                      = lunara_ballot_is_open() && ! has_block( LUNARA_BALLOT_BLOCK, $post_id ) ? array( LUNARA_BALLOT_BLOCK ) : array();
 		return $config;
 	}
 

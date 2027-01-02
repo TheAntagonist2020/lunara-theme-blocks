@@ -106,6 +106,18 @@ function lunara_page_block_specs() {
 				'copy'  => array( __( 'Introduction', 'lunara-film' ), 'textarea' ),
 			),
 		),
+		'lunara/debrief-walk'           => array(
+			'title'       => __( 'The Debrief, Film by Film', 'lunara-film' ),
+			'description' => __( 'A film that the visitor saw, and a gold line from it to each of the three films of its Debrief, with the reason in plain words. Another film opens it each day, and a visitor can pick any reviewed film.', 'lunara-film' ),
+			'icon'        => 'format-gallery',
+			'render'      => 'lunara_section_debrief_walk',
+			'group'       => 'any',
+			'home'        => true,
+			'fields'      => array(
+				'title' => $title,
+				'copy'  => array( __( 'Introduction', 'lunara-film' ), 'textarea' ),
+			),
+		),
 		'lunara/debrief-stage'          => array(
 			'title'       => __( 'The Debrief', 'lunara-film' ),
 			'description' => __( 'The Debrief of one review on a stage: the verdict, where the film plays now, and the three films that speak with it.', 'lunara-film' ),

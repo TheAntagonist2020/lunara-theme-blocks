@@ -800,7 +800,7 @@ const parts = {
             await done();
         }
 
-        // Beside other blocks it keeps to its own place, and on Home it follows Name the film.
+        // Beside other blocks it keeps to its own place, and on Home it is the last section.
         for (const width of [390, 1440]) {
             const { page, done } = await open('/column/', { width, height: 900, kept: ballot(MINE), fonts: still });
             await awake(page);
@@ -809,8 +809,8 @@ const parts = {
             await done();
             const home = await open('/', { width, height: 900, fonts: still });
             await awake(home.page);
-            const places = await home.page.evaluate(() => ['.lunara-home-slot-featured', '.lunara-ballot', '.lunara-home-slot-latest-reviews'].map(name => { const box = document.querySelector(name).getBoundingClientRect(); return [Math.round(box.top), Math.round(box.bottom)]; }));
-            yes(places[1][0] >= places[0][1] && (width === 390 ? places[2][1] <= places[0][0] : places[2][0] >= places[1][1]), `On Home it follows the Wall at ${width}px (${JSON.stringify(places)})`);
+            const places = await home.page.evaluate(() => ['.lunara-home-slot-featured', '.lunara-home-slot-dispatch', '.lunara-home-slot-latest-reviews', '.lunara-ballot'].map(name => { const box = document.querySelector(name).getBoundingClientRect(); return [Math.round(box.top), Math.round(box.bottom)]; }));
+            yes(places.slice(0, 3).every(place => place[1] <= places[3][0]), `On Home it is the last section at ${width}px (${JSON.stringify(places)})`);
             same(await home.page.evaluate(look), [], `On Home at ${width}px`);
             await home.done();
         }

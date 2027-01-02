@@ -7,6 +7,7 @@
   "tests/connect-films-browser-runtime.js": 35.8,
   "tests/debrief-lifecycle-runtime.js": 1.5,
   "tests/debrief-stage-browser-runtime.js": 79,
+  "tests/debrief-walk-browser-runtime.js": 75,
   "tests/draw-line-browser-runtime.js": 42.5,
   "tests/editorial-annotation-layout-browser.js": 2,
   "tests/editorial-cinema-overhaul-runtime.js": 5.1,

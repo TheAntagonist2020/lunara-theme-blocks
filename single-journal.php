@@ -507,7 +507,7 @@ if ( have_posts() ) :
 						<?php
 						// Strip duplicate hero image if it appears inline (auto-generated content protection).
 						$journal_content = lunara_strip_duplicate_journal_hero_image( $journal_raw_content, $post_id );
-						$journal_content_html = apply_filters( 'the_content', $journal_content );
+						$journal_content_html = lunara_place_review_scenes( apply_filters( 'the_content', $journal_content ), $post_id ); // 5.20.7: the long articles have scenes, as a review does.
 						if ( function_exists( 'lunara_insert_trailer_into_content_html' ) && ! has_shortcode( $journal_raw_content, 'lunara_trailer' ) ) {
 							$journal_content_html = lunara_insert_trailer_into_content_html( $journal_content_html, $post_id );
 						}

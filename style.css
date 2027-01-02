@@ -1672,16 +1672,17 @@ h1, h2, h3, h4, h5, h6, .site-title, .entry-title, .lunara-site-title {
     overflow: hidden;
 }
 
+/* White, as Dalton wants it: only the small label of a review card is gold. */
+.lunara-review-grid-card:not(.lunara-journal-archive-card) .lunara-review-grid-title {
+    color: #FAFBFC !important;
+}
+
 .lunara-review-grid-excerpt {
     min-height: calc(1.58em * 3);
     display: -webkit-box;
     -webkit-line-clamp: 3;
     -webkit-box-orient: vertical;
     overflow: hidden;
-}
-
-.lunara-review-grid-quote {
-    color: var(--lunara-gold-light);
 }
 
 /* Metadata bar */
@@ -4777,10 +4778,9 @@ footer.site-footer .lunara-footer-copyright {
     min-height: 3lh !important;
     max-height: 3lh !important;
 }
-.lunara-review-grid-quote{margin-top:4px;color:var(--lunara-gold-light,#e0c481);font-size:.95rem;line-height:1.58;letter-spacing:0}
+.lunara-review-grid-quote{margin-top:4px;font-size:.95rem;line-height:1.58;letter-spacing:0}
 .lunara-review-archive-card .lunara-review-grid-quote{-webkit-line-clamp:4}
 .lunara-latest-reviews-section .lunara-review-grid-quote{-webkit-line-clamp:3}
-.lunara-review-feature-quote{color:var(--lunara-gold-light,#e0c481)}
 .lunara-review-grid-footer{display:flex;align-items:center;justify-content:flex-start;gap:12px;margin-top:14px;padding-top:14px;border-top:1px solid rgba(255,255,255,.06)}
 .lunara-review-grid-ledger{display:flex;align-items:center;min-height:32px}
 .lunara-review-grid-card .lunara-oscar-ledger{font-size:0.8125rem}
@@ -13481,26 +13481,29 @@ body.home main.lunara-front-page > .lunara-home-section,
 }
 /* 5.17.1: the still stands in the light, on the right of the words, and reaches the edges of the
    screen. Only its left edge and its lower edge go dark. The words start where each section below
-   starts. A film without a still has no box for one. */
-.lunara-entity-page.has-still {
+   starts. A film without a still has no box for one.
+   5.20.7: on a wide screen the top grows with the screen, or the still is a strip that loses heads. */
+.lunara-entity-page:is(.has-still, .has-light) {
     max-width: none;
     padding-inline: 0;
 }
-.has-still .lunara-entity-hero-inner,
-.has-still .lunara-entity-body {
+:is(.has-still, .has-light) :is(.lunara-entity-hero-inner, .lunara-entity-body) {
     max-width: 1400px;
     margin-inline: auto;
     padding-inline: clamp(16px, 4vw, 48px);
 }
-.has-still .lunara-entity-hero {
+:is(.has-still, .has-light) .lunara-entity-hero {
     margin-top: 0;
 }
 .has-still .lunara-entity-hero-inner {
-    min-height: clamp(300px, 34vw, 480px);
+    min-height: clamp(300px, 34vw, max(480px, 62vh));
     padding-block: clamp(28px, 4.4vw, 56px);
 }
 .has-still .lunara-entity-hero-copy {
     max-width: min(32vw, 26rem);
+}
+.has-still .lunara-entity-hero-poster {
+    flex-basis: clamp(160px, 18vw, 250px);
 }
 .lunara-entity-still {
     position: absolute;
@@ -13513,6 +13516,7 @@ body.home main.lunara-front-page > .lunara-home-section,
     height: 100%;
     object-fit: cover;
     object-position: calc(var(--x, .5) * 100%) calc(var(--y, .3) * 100%);
+    scale: 1.012; /* 5.20.7: some stills carry a thin line at their edge. */
 }
 .lunara-entity-still::after {
     content: "";
@@ -13522,8 +13526,35 @@ body.home main.lunara-front-page > .lunara-home-section,
         linear-gradient(90deg, #0a1520, rgba(10, 21, 32, .84) 14%, rgba(10, 21, 32, .5) 28%, rgba(10, 21, 32, .14) 44%, rgba(10, 21, 32, 0) 58%),
         linear-gradient(0deg, #0a1520, rgba(10, 21, 32, .4) 16%, rgba(10, 21, 32, 0) 38%);
 }
+/* 5.20.4: without a still the page stands in the light of its own poster, or of the portrait: the same
+   picture again, so far out of focus that only its colors are left. The dark side carries the words. */
+.has-light .lunara-entity-hero-inner {
+    padding-block: clamp(28px, 4.4vw, 56px);
+}
+.lunara-entity-light {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+}
+.lunara-entity-light img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 32%;
+    filter: blur(34px) saturate(2) brightness(.6);
+    transform: scale(1.2);
+}
+.lunara-entity-light::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background:
+        linear-gradient(90deg, rgba(10, 21, 32, .86), rgba(10, 21, 32, .78) 44%, rgba(10, 21, 32, .12)),
+        linear-gradient(0deg, #0a1520, rgba(10, 21, 32, .4) 26%, rgba(10, 21, 32, 0) 60%);
+}
 .lunara-entity-hero-poster {
-    flex: 0 0 clamp(160px, 18vw, 250px);
+    flex: 0 0 clamp(180px, 22vw, 320px);
     aspect-ratio: 2 / 3;
     overflow: hidden;
     border-radius: 0;
@@ -13544,6 +13575,7 @@ body.home main.lunara-front-page > .lunara-home-section,
     line-height: 1.08;
     color: #fff;
     text-wrap: balance;
+    overflow-wrap: anywhere;
 }
 .lunara-entity-meta {
     display: flex;
@@ -13774,7 +13806,11 @@ body.home main.lunara-front-page > .lunara-home-section,
     }
     .lunara-entity-hero-poster { flex-basis: auto; width: min(58vw, 220px); }
     .has-still .lunara-entity-hero-inner { gap: 16px; }
-    .has-still .lunara-entity-hero-poster { width: min(30vw, 150px); }
+    .has-still .lunara-entity-hero-poster { flex-basis: auto; width: min(30vw, 150px); }
+    .has-light .lunara-entity-hero-inner { padding-block: 24px 28px; }
+    .lunara-entity-light::after { background: linear-gradient(0deg, #0a1520 4%, rgba(10, 21, 32, .84) 42%, rgba(10, 21, 32, .2)); }
+    /* 5.20.4: the size of headlines from the Customizer is for a wide screen. Here the longest word of a title must fit: BlacKkKlansman, Commandments. */
+    body.lunara-has-granular-tokens .lunara-entity-page .lunara-entity-title { font-size: min(var(--lf-headline-size, 44px), 10.8vw); }
     .lunara-entity-award-state { margin-left: 0; }
 }
 /* A phone, and a tablet held upright: the still above the words, and the poster over its lower edge. */

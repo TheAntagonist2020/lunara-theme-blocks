@@ -151,8 +151,7 @@ function lunara_reviews_archive_studio_is_gallery_request() { return $GLOBALS['w
 function lunara_get_review_archive_sort() { return $GLOBALS['wall']['page']['sort']; }
 function lunara_get_review_archive_year() { return $GLOBALS['wall']['page']['year']; }
 function lunara_archive_canvas_post( $type ) { return $GLOBALS['wall']['page']['canvas']; }
-function lunara_render_home_name_film() { return '<!-- Name the film -->'; }
-function lunara_render_home_ballot() { return '<!-- The ballot -->'; }
+function lunara_render_home_debrief_walk() { return '<!-- The Debrief -->'; }
 
 /** Take one function out of a theme file. */
 function wall_borrow( string $file, string $name ): void {
@@ -299,7 +298,7 @@ if ( $drawn ) {
 // 3. What the pages print.
 $home = lunara_render_home_running_order();
 same( array( substr_count( $home, '<section' ), substr_count( $home, 'data-lunara-site-studio-section="featured"' ), substr_count( $home, 'lunara-home-running-order' ) ), array( 1, 1, 0 ), 'On Home the Wall takes the place of The Running Order' );
-same( array_map( static fn( $html ) => substr_count( $html, '<!-- Name the film --><!-- The ballot -->' ), array( $home, strstr( $home, '</section>' ), $before ) ), array( 1, 1, 0 ), 'Name the film and the ballot stand under the Wall, and wait for it' );
+same( array_map( static fn( $html ) => substr_count( $html, '<!-- The Debrief -->' ), array( $home, strstr( $home, '</section>' ), $before ) ), array( 1, 1, 0 ), 'The Debrief stands under the Wall, and waits for it' );
 preg_match_all( '#<a [^>]*href="([^"]+)"#', $home, $links );
 same( $links[1], array( '/reviews/film-140/', '/reviews/film-139/', '/reviews/film-138/', '/reviews/film-137/', 'https://example.test/reviews/' ), 'The newest review is on the card, the next three are links, and the last link is the Reviews page' );
 yes( false !== strpos( $home, 'All 40 reviews.' ), 'The introduction counts the reviews' );

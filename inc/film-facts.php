@@ -231,9 +231,14 @@ add_action( LUNARA_CONNECT_FILMS_EVENT, 'lunara_film_facts_soon', 20 );
 
 /* --------------------------------------------------------- What it says ---- */
 
+/** 5.20.7: another poster of the same film, where the first one at TMDB shows what no page of the site shows. */
+const LUNARA_FILM_POSTERS = array(
+	'tt4781612' => '/7oeqqW8rwvaArVJS2bj0oKWPlfy.jpg', // Imperium (2016): the first one is a large swastika.
+);
+
 /** @return string The path of the poster at TMDB, '' without one. A poster does not get old. */
 function lunara_film_poster( $tt ) {
-	return (string) ( lunara_film_facts()['films'][ $tt ]['poster'] ?? '' );
+	return LUNARA_FILM_POSTERS[ $tt ] ?? (string) ( lunara_film_facts()['films'][ $tt ]['poster'] ?? '' );
 }
 
 /**

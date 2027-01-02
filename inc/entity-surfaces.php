@@ -411,7 +411,12 @@ function lunara_entity_poster_img( $post_id, $size, $attrs, $slot, $widths, $fal
  * 5.17.1: the wide picture at the top of a film page or a talent page. The Backdrop Image that an
  * editor uploaded comes first, then the scene that was chosen by eye for the film, then what an older
  * import left, then the still that the Oscars Ledger knows. An import leaves the author of its
- * uploads empty. A person stands beside a film that won for them, and the page names it.
+ * uploads empty. A person stands beside a film of theirs, and the page names it.
+ *
+ * 5.20.4: for some films TMDB has nothing but the art of the poster, and somebody has said so in the
+ * Oscars Ledger. Their page has no still: the poster stands there whole, in its own light.
+ *
+ * 5.20.5: for others it has only photos of the set. The one that was chosen by eye comes before an import, too.
  *
  * @param int $post_id Film or talent page.
  * @return array<string,mixed> As lunara_calls_art(), for a person with the title of the film under `film`. Empty without a still.
@@ -419,7 +424,10 @@ function lunara_entity_poster_img( $post_id, $size, $attrs, $slot, $widths, $fal
 function lunara_entity_still( $post_id ) {
     $id     = strtolower( trim( (string) get_post_meta( $post_id, '_lunara_entity_id', true ) ) );
     $upload = absint( get_post_meta( $post_id, 'backdrop_image', true ) );
-    $still  = $upload && get_post_field( 'post_author', $upload ) ? lunara_calls_upload( $upload ) : lunara_film_scene( $id );
+    $still  = $upload && get_post_field( 'post_author', $upload ) ? lunara_calls_upload( $upload ) : lunara_film_scene( $id, true );
+    if ( ! $still && is_callable( array( 'AAT_Film_Stills', 'none' ) ) && AAT_Film_Stills::none( $id ) ) {
+        return array();
+    }
     $still  = $still ? $still : lunara_calls_upload( $upload );
     $still  = $still ? $still : lunara_calls_art( trim( (string) get_post_meta( $post_id, 'tmdb_backdrop_url', true ) ) );
     if ( $still ) {
@@ -435,11 +443,12 @@ function lunara_entity_still( $post_id ) {
 /**
  * 5.20.0: the scene that somebody chose by eye for a film (data/film-stills.php of the Oscars Ledger 2.21.0).
  *
- * @param string $id IMDb ID of a film.
+ * @param string $id    IMDb ID of a film.
+ * @param bool   $photo 5.20.5: true for the page of the film itself. Where TMDB has no frame, a photo of the set counts there, too (Oscars Ledger 2.21.2).
  * @return array<string,mixed> As lunara_calls_art(). Empty when nobody chose one.
  */
-function lunara_film_scene( $id ) {
-    $scene = is_callable( array( 'AAT_Film_Stills', 'chosen' ) ) ? AAT_Film_Stills::chosen( $id ) : array();
+function lunara_film_scene( $id, $photo = false ) {
+    $scene = is_callable( array( 'AAT_Film_Stills', 'chosen' ) ) ? AAT_Film_Stills::chosen( $id, $photo ) : array();
     return $scene ? lunara_calls_art( $scene['url'], $scene['width'], $scene['height'] ) : array();
 }
 
@@ -482,6 +491,18 @@ function lunara_card_still( $still, $slot ) {
  */
 function lunara_entity_still_frame( $still ) {
     return $still ? '<div class="lunara-entity-still" aria-hidden="true"><img' . lunara_calls_image( $still, lunara_image_sizes_for( 'entity-still' ), array( 640, 960, 1280, 1600, 1920 ) ) . ' alt="" loading="eager" fetchpriority="high" /></div>' : '';
+}
+
+/**
+ * 5.20.4: the light in which a page without a still stands: the picture beside its words once more, so
+ * far out of focus that only the colors are left. The browser makes it soft, so a tiny copy is enough.
+ *
+ * @param int $picture The poster or the portrait that the page shows.
+ * @return string Empty without a picture.
+ */
+function lunara_entity_light( $picture ) {
+    $src = $picture ? lunara_image_cdn_crop_url( (string) wp_get_attachment_image_url( $picture, 'full' ), 80, 120 ) : '';
+    return '' === $src ? '' : '<div class="lunara-entity-light" aria-hidden="true"><img src="' . esc_url( $src ) . '" width="80" height="120" alt="" loading="eager" decoding="async" /></div>';
 }
 
 /**

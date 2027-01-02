@@ -60,6 +60,7 @@ $remote = lunara_get_title_poster_html( 'tt0000001', 'medium', 'lunara-pair-prev
 poster_assert( false === strpos( $remote, 'srcset=' ) && false !== strpos( $remote, 'src="https://example.org/poster.jpg"' ), 'A remote poster keeps its one URL.' );
 
 // 5.5.0: a pairing that stands as text in the review ("Title (Year) | tt…") prints the same small crops, also when the site knows its poster as the whole file.
+poster_extract( 'inc/debrief.php', 'lunara_split_pairing_text' );
 poster_extract( 'inc/debrief.php', 'lunara_parse_pair_it_with_value' );
 $GLOBALS['poster_site']['tt0120324'] = 'https://image.tmdb.org/t/p/original/plan.jpg';
 $text = lunara_parse_pair_it_with_value( 'A Simple Plan (1998) | tt0120324', 0 );

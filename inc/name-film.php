@@ -379,12 +379,11 @@ function lunara_name_film_asked( $data ) {
  * @param array<string,mixed> $args {
  *     @type string $title Heading.
  *     @type string $copy  Introduction.
- *     @type int[]  $order Its place among the sections of Home, on a computer and on a phone.
  * }
  * @return string '' before the first build.
  */
 function lunara_render_name_film( $args = array() ) {
-	$args = wp_parse_args( $args, array( 'title' => '', 'copy' => '', 'order' => array() ) );
+	$args = wp_parse_args( $args, array( 'title' => '', 'copy' => '' ) );
 	$data = lunara_name_film_data();
 	if ( ! $data ) {
 		return '';
@@ -403,7 +402,7 @@ function lunara_render_name_film( $args = array() ) {
 
 	ob_start();
 	?>
-	<section class="lunara-home-section lunara-name-film" id="name-the-film"<?php echo $args['order'] ? vsprintf( ' style="--film-order:%d;--film-order-phone:%d"', $args['order'] ) : ''; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- two numbers. ?> data-lunara-name-film="<?php echo esc_url( $address . '/' . lunara_name_film_state()['list'] ); ?>" data-day="<?php echo esc_attr( $asked < 0 || $asked === $today ? wp_date( 'Y-m-d' ) : '' ); ?>" data-puzzle="<?php echo esc_attr( (string) wp_json_encode( $puzzle, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE ) ); ?>" aria-labelledby="<?php echo esc_attr( $heading ); ?>">
+	<section class="lunara-home-section lunara-name-film" id="name-the-film" data-lunara-name-film="<?php echo esc_url( $address . '/' . lunara_name_film_state()['list'] ); ?>" data-day="<?php echo esc_attr( $asked < 0 || $asked === $today ? wp_date( 'Y-m-d' ) : '' ); ?>" data-puzzle="<?php echo esc_attr( (string) wp_json_encode( $puzzle, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE ) ); ?>" aria-labelledby="<?php echo esc_attr( $heading ); ?>">
 		<div class="lunara-name-film-inner"><div class="lunara-name-film-table">
 			<header class="lunara-name-film-head">
 				<h2 class="lunara-name-film-title" id="<?php echo esc_attr( $heading ); ?>"><?php echo esc_html( '' !== $args['title'] ? $args['title'] : __( 'Name the film', 'lunara-film' ) ); ?></h2>
@@ -462,18 +461,7 @@ function lunara_section_name_film( $attrs = array() ) {
 	);
 }
 
-/** @return bool Whether Home shows the section by itself: until its layout is in blocks, or it holds the block. */
-function lunara_name_film_is_on_home() {
-	return is_front_page() && ! lunara_home_canvas_is_active() && ! has_block( LUNARA_NAME_FILM_BLOCK, lunara_home_front_page_id() );
-}
-
-/** @return string The section on Home, directly after the Review Wall. */
-function lunara_render_home_name_film() {
-	$orders = array( lunara_get_home_section_order_map(), lunara_get_home_section_mobile_order_map() );
-	return lunara_name_film_is_on_home() ? lunara_render_name_film( array( 'order' => array_column( $orders, 'featured' ) ) ) : '';
-}
-
-/** @return bool Whether the page that starts now shows the section. */
+/** @return bool Whether the page that starts now shows the section: a page that holds its block. Home has the Debrief scene in its place (5.20.13). */
 function lunara_name_film_is_on_page() {
 	if ( ! lunara_name_film_state() ) {
 		return false;
@@ -484,7 +472,7 @@ function lunara_name_film_is_on_page() {
 			$post = lunara_archive_canvas_post( $type );
 		}
 	}
-	return ( $post instanceof WP_Post && has_block( LUNARA_NAME_FILM_BLOCK, $post ) ) || lunara_name_film_is_on_home();
+	return $post instanceof WP_Post && has_block( LUNARA_NAME_FILM_BLOCK, $post );
 }
 
 /** The stylesheet and the script. A section in a template or a widget asks for them when it prints. */

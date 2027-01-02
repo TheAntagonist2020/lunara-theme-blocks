@@ -334,6 +334,11 @@ body.home .lunara-journal-home-card-title {
     text-decoration: none !important;
 }
 
+body.home .lunara-review-grid-title,
+body.post-type-archive-review .lunara-review-grid-title {
+    color: #FAFBFC !important;
+}
+
 body.home .lunara-journal-home-card-title {
     font-size: clamp(1.12rem, 1.8vw, 1.42rem) !important;
 }
@@ -451,12 +456,7 @@ body.post-type-archive-review .lunara-review-grid-excerpt {
 }
 
 body.post-type-archive-review .lunara-review-grid-quote {
-    color: #e0c481 !important;
     -webkit-line-clamp: 7 !important;
-}
-
-body.home .lunara-review-grid-quote {
-    color: #e0c481 !important;
 }
 
 body.home .lunara-review-grid-meta,
