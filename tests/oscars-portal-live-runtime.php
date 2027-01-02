@@ -49,7 +49,7 @@ lunara_test_assert( array( 'hero', 'navigator', 'board', 'doors', 'spotlights', 
 lunara_test_assert( array( 'spotlights', 'titles', 'research', 'winners', 'deep-cuts', 'rotating-winners' ) === lunara_test_find( $page, $lunara_folds ), 'The six long sections are closed lines.' );
 lunara_test_assert( array( 'spotlights' ) === lunara_test_find( $page, $lunara_opened ), 'Only the first one stands open.' );
 $headings = lunara_test_find( $page, '//h2' );
-lunara_test_assert( $headings === array_unique( $headings ) && 9 === count( $headings ), 'Every section has one heading: ' . implode( ' | ', $headings ) );
+lunara_test_assert( $headings === array_unique( $headings ) && 10 === count( $headings ), 'Every section has one heading: ' . implode( ' | ', $headings ) );
 lunara_test_assert( array( '98th Academy Awards', '5 films', '12,056 nominations', '12 winners', '4 records', '36th Academy Awards / 1963' ) === lunara_test_find( $page, '//summary/span' ), 'Every closed line says what is inside.' );
 lunara_test_assert( array( 'Latest Ceremony', 'Open Full Ledger', 'Browse Categories' ) === lunara_test_find( $page, '//*[@data-lunara-site-studio-section="hero"]//a' ), 'The three saved buttons stay under the Wall.' );
 lunara_test_assert( 1 === count( lunara_test_find( $page, '//*[@data-ledger-wall]' ) ) && 1 === count( lunara_test_find( $page, '//*[@data-ledger-doors]' ) ), 'The Wall and the previews are there once.' );
@@ -59,6 +59,8 @@ $doors = lunara_test_find( $page, '//a[contains(@class,"lunara-oscars-portal-lin
 $scene = lunara_test_find( $page, '//a[contains(@class,"lunara-oscars-portal-link-card")]/*[1][@class="lunara-card-still"][.//img[contains(@sizes,"vw")]]' );
 lunara_test_assert( 4 === count( $doors ) && 4 === count( array_unique( $scene ) ), 'Each link card opens with a film still of its own: ' . implode( ', ', $scene ) );
 lunara_test_assert( 1 === count( lunara_test_find( $page, '//nav[@class="lunara-pillar-desk"]//*[@class="lunara-card-still"]' ) ), 'The way on has its pictures here.' );
+$around = array( '(//*[contains(@class,"lunara-frames-day")]/preceding::*/@data-lunara-site-studio-section)[last()]', '(//*[contains(@class,"lunara-frames-day")]/following::*/@data-lunara-site-studio-section)[1]' );
+lunara_test_assert( array( array( 'doors' ), array( 'spotlights' ) ) === array( lunara_test_find( $page, $around[0] ), lunara_test_find( $page, $around[1] ) ), 'The fact of the day stands between the link cards and the first closed line.' );
 lunara_test_assert( 37 === count( lunara_test_find( $page, '//img[@sizes="auto, (max-width: 600px) 96px, 240px"]' ) ), 'The posters in the rows declare the width that they have there.' );
 
 // The records of the plugin take turns: 4 each day, and the first follows the last.

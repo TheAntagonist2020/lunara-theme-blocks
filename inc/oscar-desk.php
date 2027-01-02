@@ -1,6 +1,6 @@
 <?php
 /**
- * The Oscar Desk (5.22.0): every Oscar prediction on one screen.
+ * The Oscar Desk (5.23.0): every Oscar prediction on one screen.
  *
  * The screen stands first under Oscar Picks and is made for a phone. It shows all races
  * of the show. A race opens on the posters of its names: one tap makes a name the pick,

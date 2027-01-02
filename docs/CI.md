@@ -30,12 +30,16 @@ workflows.
 The `safari` job runs the live Oscars front page, the Review Wall, Connect two
 films, Live names, Draw your line, Name the film, the ballot, the Oscar
 predictions, the headlines of the Journal, the scenes of About, Contact and the
-scores, and the Debrief stage in the engine of Safari (WebKit), which every browser
+scores, the Debrief stage and the walls of stills (`inc/frames.php`: the page of
+a critic, a year, the Oscar facts and the search) in the engine of Safari
+(WebKit), which every browser
 on an iPhone uses. A new page that a finger drives gets its test in the list of that
 job. WebKit needs about 2 to 3 times the time of Chrome, so these tests have machines
 of their own: inside `checks` they took 7 of its 10 minutes, and a slow machine went
 over the limit. Each machine runs 2 of them at a time. With 3, a screenshot of a large
 page took more than its 8 seconds.
+Their limit is 20 minutes, not 10: the server with the packages of the engine is slow on
+some days (2027-01-02: 9 minutes), and a job that reaches its limit looks like a failure.
 Adding documentation to a code change does not reduce its checks.
 
 Missing/invalid event data, unknown events, a new branch without a previous
@@ -69,6 +73,15 @@ predictions (`/oscar-picks/`) it opens a call, goes from call to call with a
 finger, and takes the ways back. In the headlines of the Journal (`/journal/`,
 and their list on `/`) it reads with a finger, opens an article, comes back to
 the same place, follows a story, and types in the search.
+
+It also uses the walls of stills. On the page of a critic
+(`/author/lunarafilm/`) it moves the light along the city, opens a film and its
+review, comes back, and slides along the colors of the wall. In the films of a
+year (`/review-year/2025/`) it opens the strips and goes to other years. In the
+Oscar facts (`/oscar-facts/`) it takes the next fact and a picture further
+down. In a search with results (`/search/?q=spielberg`) it opens a strip and
+the page of that film, comes back, and types another word. After a search
+without a result (`/search/?q=opennheimer`) it types another word too.
 
 At the end it turns the phone on its side and opens the first 2 pages of the
 run again. There the camera covers 62 pixels at the left or at the right, so
