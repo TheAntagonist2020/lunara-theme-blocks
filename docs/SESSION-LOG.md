@@ -25,6 +25,23 @@ there; `AGENTS.md` is the single canonical copy.)
 
 ---
 
+## 2027-01-02 — The Oscar Desk: one screen for the predictions and the nominees (Oscars Ledger 2.27.0, Theme 5.23.0 and 5.23.1)
+
+- **Why:** Dalton: "There also needs to be a more streamlined process of updating the Oscar predictions and obviously coming up the nominees". Until now each pick was an editor page of its own with about 10 fields, and the nominees of January 21 needed changes in 3 files and a release.
+- **Shipped:** Oscars Ledger 2.27.0 (`lunara-plugin-oscars-ledger` #108), then Theme 5.23.0 (#466) and 5.23.1 (#468).
+  - In the WordPress admin: Oscar Picks, then **Oscar Desk** (`inc/oscar-desk.php`). It has 3 parts.
+  - **My picks:** all 24 races on 1 screen. One tap makes a name the pick. A new name is found by film or by person, and its numbers, its poster and its still come with it. One Save writes all changed races. A pick that comes off becomes a draft, and nothing is deleted.
+  - 5.23.1: the search finds a person by one word. Before, "Zendaya" gave only a documentary about that actor, because the desk asked for a person only after 2 words.
+  - **Nominees:** the editor pastes the official list one time. The plugin sorts it into the races, finds each film and person, and asks only about the open names. "Publish the nominees" writes the list into the ledger with the normal import. The ballot, the wall of the predictions, "My picks" and Oscar night read the same names (`inc/ballot-nominees.php`). No release and no change of a file is necessary on January 21.
+  - "Check or change" opens the answers of a nomination, also after the list is live. "Take the nominees off the site" is the way back.
+  - **Oscar night:** the screen for the winners, as before.
+  - `/oscars/` keeps the winners of the last night until the ledger knows the winners of the new one.
+- **Live:** with Dalton's yes of 2027-01-02, 17:21 UTC ("Yes, both parts"). Oscars Ledger 2.27.0 since 17:50 UTC (run 354341, main `e642270`), Theme 5.23.0 since 17:54 UTC (run 354347, main `e3e2e58`), and Theme 5.23.1 since 18:07 UTC (run 354377, main `d6ad747`). The edge purge comes 5 minutes after the last release. Back: the Theme first (5.23.0 = `e3e2e58`, 5.22.0 = `314081f`), then the Ledger (2.26.1 = `debda5a`).
+- **Tested:** CI was green on all 3 heads. The real press list of 2026, copied from the PDF of the Academy in 4 ways, gives 24 races and 125 nominations without a difference to the ledger. A copy that mixes the 2 columns of a page is refused. In a private WordPress the list was read, published (about 12 seconds), corrected, taken off and published again, on a phone and on a computer. After the releases 6 live pages had the same words as before, and the PHP log was empty.
+- **Holding:** no nominee is in the ledger, and no pick changed. The public pages stay the same until an editor saves a pick or publishes a list. The search of "My picks" was tried on the live site with the real TMDB. The look-up of the nominees was not, because it writes a draft: its first real use is on January 21, or before that with Dalton's yes.
+- **Next:** on January 21, `docs/NOMINATION-DAY.md` of the Oscars Ledger. Copy the list from the PDF in Chrome or Firefox on a computer.
+- **Found, not fixed:** a winner that is set on Oscar night goes to the ballot and the wall, and not into the ledger. This is an idea for after the nominations.
+
 ## 2027-01-02 — The byline, the years, the Oscar facts and the search as film stills (Theme 5.22.0)
 
 - **Why:** Dalton, 2026-12-26: "that's what I want across the site I don't like boring text no one wants to look at that they click away". These pages were lists of text.
