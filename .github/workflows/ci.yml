@@ -150,13 +150,14 @@ jobs:
   # Every browser on an iPhone uses the engine of Safari, so the pages that a finger drives run in it too: the
   # Oscars front page, the Review Wall, Connect two films, Live names, Draw your line, Name the film, the ballot,
   # the Oscar predictions, the headlines of the Journal, the scenes of About, Contact and the scores, the Debrief
-  # stage, the reviews below it, the notice about spoilers, the trailer and the scenes in the text of a review.
+  # stage, the reviews below it, the notice about spoilers, the trailer, the scenes in the text of a review and the
+  # walls of stills (the page of a critic, a year, the Oscar facts, the search).
   safari:
     name: Safari tests (${{ matrix.shard }}/3)
     needs: scope
     if: needs.scope.outputs.docs_only != 'true' && needs.scope.outputs.tested != 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20 # The tests need 5. The packages of the engine took more than 9 on 2027-01-02, because their server was slow.
     strategy:
       fail-fast: false
       matrix:
@@ -191,7 +192,7 @@ jobs:
             tests/ballot-browser-runtime.js tests/oscar-calls-browser-runtime.js tests/journal-headlines-browser-runtime.js \
             tests/debrief-stage-browser-runtime.js tests/debrief-walk-browser-runtime.js tests/more-reviews-browser-runtime.js tests/spoiler-gate-browser-runtime.js \
             tests/trailer-picture-browser-runtime.js tests/page-scenes-browser-runtime.js \
-            tests/review-scenes-browser-runtime.js)
+            tests/review-scenes-browser-runtime.js tests/frames-browser-runtime.js)
           test -n "$list"
           mapfile -t shard <<< "$list"
           # Each of these tests has 3 pages at a time. With 3 of them side by side the picture of a large page took over 8 seconds.
