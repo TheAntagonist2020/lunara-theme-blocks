@@ -158,6 +158,11 @@ function lunara_ballot_place( $call, $names ) {
 	$film   = lunara_ballot_plain( $call['film'] );
 	$person = explode( ' ', lunara_ballot_plain( $call['person'] ) );
 	$last   = end( $person );
+	foreach ( '' !== $last ? $names : array() as $at => $name ) { // First the same name, because 2 songs of one film can end with the same word.
+		if ( '' !== $call['tt'] && $call['tt'] === $name['tt'] && lunara_ballot_plain( $name['person'] ) === implode( ' ', $person ) ) {
+			return $at;
+		}
+	}
 	foreach ( $names as $at => $name ) {
 		$same = '' !== $call['tt'] && '' !== $name['tt'] ? $call['tt'] === $name['tt'] : lunara_ballot_plain( $name['film'] ) === $film;
 		// Two people can stand for one film. A craft can have the film alone, and then the call says who made it.
@@ -300,7 +305,7 @@ function lunara_ballot_look() {
 		// A picture of another film is worse than none.
 		$stills[ $tt ]  = $same ? lunara_ballot_path( $film['backdrop_url'] ?? '' ) : '';
 		$own            = lunara_ballot_own_poster( $tt );
-		$posters[ $tt ] = $own ? $own : ( $listed[ $tt ] ?? ( $same ? lunara_ballot_path( $data['poster_full'] ?? '' ) : '' ) );
+		$posters[ $tt ] = $own ? $own : ( ! empty( $listed[ $tt ] ) ? $listed[ $tt ] : ( $same ? lunara_ballot_path( $data['poster_full'] ?? '' ) : '' ) ); // A new nominee can come without a poster.
 	}
 	update_option(
 		LUNARA_BALLOT_STILLS,

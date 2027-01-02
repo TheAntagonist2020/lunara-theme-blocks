@@ -18,12 +18,13 @@ let checks = 0;
 const same = (seen, wanted, message) => { checks++; assert.deepEqual(seen, wanted, message); };
 
 const person = (film, name, options = []) => ({ what_is: 'person', film, name, options });
-const row = (film, title, line, open = [], poster = '/w185/p.jpg') => ({ film, title, line, poster, open });
+const answer = (what, film, name, id) => ({ what_is: what, film, name, id });
+const row = (film, title, line, open = [], poster = '/w185/p.jpg', known = []) => ({ film, title, line, poster, open, known });
 /** The list as the plugin knows it after the look-up: 1 film and 1 person to choose, and 1 person that nobody knows. */
 const found = () => ({
     live: false, changed: true, left: 0, missing: [],
     races: [
-        { slug: 'best-picture', name: 'Best Picture', count: 2, rows: [row('Amber Harbor', 'Amber Harbor', 'Jo Lane'), row('Lost', 'Lost', 'Max Lane', [{ what_is: 'film', film: 'Lost', name: 'Lost', options: [{ id: 'tt1', name: 'Lost', known: '2026', picture: '/w185/l.jpg' }, { id: 'tt2', name: 'Lost', known: '1999', picture: '' }] }], '')] },
+        { slug: 'best-picture', name: 'Best Picture', count: 2, rows: [row('Amber Harbor', 'Amber Harbor', 'Jo Lane', [], '/w185/p.jpg', [answer('film', 'Amber Harbor', 'Amber Harbor', 'tt1000001'), answer('person', 'Amber Harbor', 'Jo Lane', 'nm0000077')]), row('Lost', 'Lost', 'Max Lane', [{ what_is: 'film', film: 'Lost', name: 'Lost', options: [{ id: 'tt1', name: 'Lost', known: '2026', picture: '/w185/l.jpg' }, { id: 'tt2', name: 'Lost', known: '1999', picture: '' }] }], '')] },
         { slug: 'best-sound', name: 'Best Sound', count: 2, rows: [row('Amber Harbor', 'Amber Harbor', 'Kim Lund and Ida Holm', [person('Amber Harbor', 'Kim Lund', [{ id: 'nm1', name: 'Kim Lund', known: 'Sound, Glass Orchard', picture: '' }]), person('Amber Harbor', 'Ida Holm')])] },
     ],
 });
@@ -31,7 +32,7 @@ const found = () => ({
 /** The desk with its second part open. `plugin` is what the site keeps. */
 async function open(width, plugin = {}) {
     plugin = { list: null, live: false, left: 0, no: [], ...plugin };
-    const state = () => ({ list: plugin.list && { ...plugin.list, left: plugin.left, live: plugin.live }, live: plugin.live, ceremony: 99 });
+    const state = () => ({ list: plugin.list && { ...plugin.list, left: plugin.left, live: plugin.live }, live: plugin.live, ceremony: 99, import: `key ${page.asked.length}` });
     const room = await browser.newContext({ viewport: { width, height: 800 }, hasTouch: width < 700 });
     const page = await room.newPage();
     page.setDefaultTimeout(10000);
@@ -60,9 +61,13 @@ async function open(width, plugin = {}) {
             if (step === '/read') [plugin.list, plugin.left] = [found(), 3];
             if (step === '/look' && !plugin.silent) plugin.left = Math.max(0, plugin.left - 2);
             if (step === '/drop') plugin.list = null;
+            if (step === '/publish' || step === '/withdraw') plugin.next = step;
             if (step === '/fix') {
                 plugin.list.changed = true;
-                plugin.list.races.forEach(race => race.rows.forEach(one => { one.open = one.open.filter(doubt => doubt.name !== sent.name); }));
+                plugin.list.races.forEach(race => race.rows.forEach(one => {
+                    one.open = one.open.filter(doubt => doubt.name !== sent.name);
+                    one.known.filter(known => known.name === sent.name).forEach(known => { known.id = (sent.id.match(/(?:tt|nm)\d+/) || [''])[0]; });
+                }));
             }
             return say(state());
         }
@@ -76,7 +81,8 @@ async function open(width, plugin = {}) {
             }
             if (plugin.refuses) return say({ success: false, data: { message: 'The list has a race that the database does not know.' } });
             if (from === 500) await page.hold;
-            if (from >= 1000) [plugin.live, plugin.list.changed] = [true, false];
+            if (from >= 1000) plugin.live = plugin.next === '/publish';
+            if (from >= 1000 && plugin.list) plugin.list.changed = !plugin.live;
             return say({ success: true, data: { offset: from + 500, total_rows: 1200, done: from >= 1000 } });
         }
         return route.fulfill({ contentType: 'image/svg+xml', body: '<svg xmlns="http://www.w3.org/2000/svg" width="185" height="278"><rect width="100%" height="100%" fill="#47a"/></svg>' });
@@ -126,7 +132,7 @@ async function oneList(width) {
     same(await page.locator('.lunara-desk-nominees button:enabled').count(), 0, 'While it writes, no button can disturb it');
     release();
     await title(page, 'The nominees are live');
-    same([page.asked, page.form], [['/publish', 'import 0', 'import 0', 'import 500', 'import 1000', 'state'], ['aat_import_bundled_data', 'nonce of aat_admin_nonce']], 'One button writes the whole list, part after part, and a part that did not arrive goes again');
+    same([page.asked, page.form], [['/publish', 'import 0', 'import 0', 'import 500', 'import 1000', 'state'], ['aat_import_bundled_data', 'key 1']], 'One button writes the whole list, part after part, and a part that did not arrive goes again');
     same(await page.getByText('See which of your picks are nominated').getAttribute('href'), 'https://example.test/wp-admin/edit.php?post_type=lunara_oscar_pick&page=lunara-oscar-desk', 'The next step is the picks');
     same([await page.locator('.lunara-desk-word').count(), page.faults], [0, []], 'No script fails');
     await page.close();
@@ -158,6 +164,28 @@ async function faults() {
     await later.locator('.lunara-desk-doubts button', { hasText: '2026' }).click();
     await title(later, 'Publish your corrections');
     await tap(later, 'Publish the corrections');
+    await title(later, 'The nominees are live');
+
+    // An answer that was wrong.
+    await later.locator('.lunara-desk-lists summary', { hasText: 'Best Picture' }).click();
+    await later.locator('.lunara-desk-change summary').click();
+    same(await later.locator('.lunara-desk-change a').evaluateAll(all => all.map(one => one.getAttribute('href'))), ['https://www.imdb.com/title/tt1000001/', 'https://www.imdb.com/name/nm0000077/'], 'Each nomination shows who and what it is');
+    same(await form(later), { wide: 0, small: [] }, 'This fits too');
+    await later.getByLabel('IMDb address of Jo Lane').fill('https://www.imdb.com/name/nm0000078/');
+    await later.locator('.lunara-desk-change > div', { hasText: 'Jo Lane' }).getByText('Use this address').click();
+    await title(later, 'Publish your corrections');
+    same([await later.locator('.lunara-desk-change a').last().getAttribute('href'), await later.locator('.lunara-desk-change').getAttribute('open')], ['https://www.imdb.com/name/nm0000078/', ''], 'The answer is another one, and the place stays open');
+
+    // The way back.
+    later.asked.length = 0;
+    await tap(later, 'Take the nominees off the site');
+    await tap(later, 'Keep them');
+    await tap(later, 'Take the nominees off the site');
+    same(later.asked, [], 'It asks before it changes anything');
+    await tap(later, 'Yes, take them off');
+    await title(later, 'Check the list');
+    same([later.asked, later.plugin.live, await later.getByText('Take the nominees off the site').count()], [['/withdraw', 'import 0', 'import 500', 'import 1000', 'state'], false, 0], 'The nominees are off the site, and the list is still here');
+    await tap(later, 'Publish the nominees');
     await title(later, 'The nominees are live');
     await tap(later, 'Paste another list');
     await title(later, 'Paste the list one time');

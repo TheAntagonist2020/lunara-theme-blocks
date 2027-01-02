@@ -41,7 +41,9 @@ async function open(width, facts = {}) {
         const rest = url.pathname.split('/wp-json/lunara/v1/oscar-desk')[1];
         if (rest !== undefined) {
             page.asked.push(rest || 'save');
+            await (page.wait || {})[rest || 'save'];
             const answer = ask('rest', rest, request.postData() ? JSON.parse(request.postData()) : Object.fromEntries(url.searchParams));
+            if (page.lose) { page.lose = false; return route.abort(); } // The site did the work, and its answer never comes.
             return route.fulfill({ status: answer.status, contentType: 'application/json', body: JSON.stringify(answer.body) });
         }
         return route.fulfill({ contentType: 'image/svg+xml', body: '<svg xmlns="http://www.w3.org/2000/svg" width="342" height="513"><rect width="100%" height="100%" fill="#47a"/></svg>' });
@@ -144,29 +146,77 @@ async function faults() {
     await name(page, 'Amber Harbor').click();
     await race(page, 'best-actor').click();
     await name(page, 'Paul North').click();
+    await race(page, 'best-original-song').click();
+    await name(page, 'The Tide').click();
     page.change({ posts: { ...page.site().posts, 13: { ...page.site().posts[13], changed: 9 } } }); // Somebody changes the actor in another place.
     await bar(page).getByText('Save').click();
     await page.locator('.lunara-desk-bar.is-fault').waitFor();
-    same(await words(bar(page).locator('p')), 'Best Actor changed in another place. Load this page again, and make your change one more time. Actor', 'The screen says which race did not go through');
-    same([await words(race(page, 'best-picture')), await words(race(page, 'best-actor'))], ['Best Picture Amber Harbor + 1 contender', 'Best Actor Paul North Amber Harbor Changed'], 'The race before it is saved, and the change after it is still there');
+    same(await words(bar(page).locator('p')), '2 races are saved. Your readers see it in about 1 minute. Best Actor changed in another place. Load this page again, and make your change one more time. Actor', 'The screen says which race did not go through');
+    same([await words(race(page, 'best-picture')), await words(race(page, 'best-actor')), page.ask('state')['best-original-song'].calls.length], ['Best Picture Amber Harbor + 1 contender', 'Best Actor Paul North Amber Harbor Changed', 1], 'The races before and after it are saved, and its own change is still there');
     same(page.ask('state')['best-actor'].calls.map(call => call.person), ['Björn Ek'], 'The site keeps the newer pick');
     await page.close();
 
     const site = JSON.parse(fresh);
-    const named = await open(390, { file: { ...site.file, nominees: true, races: { ...site.file.races, 'best-actor': [['harbor', 'Paul North'], ['lantern', 'Otto Vale'], ['orchard', 'Tom Frost']] } } });
+    const named = await open(390, { file: { ...site.file, nominees: true, races: { ...site.file.races, 'best-actor': [['harbor', 'Paul North'], ['lantern', 'Otto Vale and Jo Lane'], ['orchard', 'Tom Frost']] } } });
     same([await words(named.locator('.lunara-desk-count')), await words(race(named, 'best-actor'))], ['2 of 24 races have a pick, and 1 pick is not nominated.', 'Best Actor Björn Ek Amber Harbor Not nominated. Pick again.'], 'After the nominations the screen shows which pick is out');
     await race(named, 'best-actor').click();
     same([await named.locator('#lunara-desk-find').count(), await words(named.locator('.lunara-desk-hint'))], [0, 'These are the nominees. Tap your winner.'], 'Then only a nominee can be chosen');
     await name(named, 'Otto Vale').click();
     same(await words(race(named, 'best-actor')), 'Best Actor Otto Vale Lantern Story Changed', 'A nominee that came off the wall before comes back with its page');
+    same(await named.locator('.lunara-desk-names button').allInnerTexts().then(all => all.map(one => one.replace(/\s+/g, ' ').trim())), ['Paul North Amber Harbor', 'Your pick Otto Vale and Jo Lane Lantern Story', 'Tom Frost Glass Orchard'], 'The Academy names one more person for the same film: it is still the same pick');
     same([...page.faults, ...named.faults], [], 'No script fails');
     await named.close();
+}
+
+/** A slow site, and a phone that loses an answer. */
+async function slow() {
+    const page = await open(390);
+    const wait = what => { let go; page.wait = { [what]: new Promise(done => { go = done; }) }; return go; };
+    let go = wait('/film');
+    await race(page, 'best-picture').click();
+    await name(page, 'Lantern Story').click();
+    await page.locator('#lunara-desk-why').pressSequentially('Nobody saw');
+    go();
+    await page.locator('.lunara-desk-picture > img').waitFor();
+    await page.keyboard.type(' it coming.');
+    same(await page.locator('#lunara-desk-why').inputValue(), 'Nobody saw it coming.', 'A picture that comes in the middle of a sentence does not stop it');
+
+    await page.locator('.lunara-desk-done').click();
+    await race(page, 'best-actor').click();
+    await name(page, 'Paul North').click();
+    go = wait('save');
+    page.lose = true;
+    await bar(page).getByText('Save').click();
+    await bar(page).getByText('Saving 1 of 2').waitFor();
+    same(await page.locator('.lunara-desk-body').evaluate(one => one.inert), true, 'While the site saves, nobody can write words that its answer would wipe away');
+    go();
+    await page.locator('.lunara-desk-bar.is-fault').waitFor();
+    same([await words(bar(page).locator('p')), page.asked.filter(one => one === 'save').length, await page.locator('.lunara-desk-body').evaluate(one => one.inert)], ['The site did not answer. Try again. Picture, Actor', 1, false], 'Without an answer it stops, and all changes are still there');
+    const posts = Object.keys(page.site().posts).length;
+    await bar(page).getByText('Save').click();
+    await page.locator('.lunara-desk-bar a').waitFor();
+    same([await words(bar(page).locator('p')), Object.keys(page.site().posts).length - posts, page.ask('state')['best-picture'].calls.map(call => call.text)], ['2 races are saved. Your readers see it in about 1 minute.', 1, ['Nobody saw it coming.', 'Amber Harbor isn\'t a guess.']], 'The next try saves both, and the pick that the site had already comes only once');
+    same(page.faults, [], 'No script fails');
+    await page.close();
+
+    // A pick that has only its film, made in the full editor.
+    const site = JSON.parse(fresh);
+    site.posts[13].meta._lunara_pick_person = '';
+    const half = await open(1280, site);
+    await race(half, 'best-actor').click();
+    same(await half.locator('.lunara-desk-names button').evaluateAll(all => all.filter(one => one.getAttribute('aria-pressed') === 'true').length), 1, 'It is one name on the screen');
+    await name(half, 'Björn Ek').click();
+    same(await words(name(half, 'Björn Ek')), 'Your pick Björn Ek Amber Harbor', 'A tap on the person gives it its person');
+    await bar(half).getByText('Save').click();
+    await half.locator('.lunara-desk-bar a').waitFor();
+    same(half.ask('state')['best-actor'].calls.map(call => [call.id, call.person]), [[13, 'Björn Ek']], 'The site has it then');
+    await half.close();
 }
 
 (async () => {
     browser = await engine.launch(engine.name() === 'chromium' ? { headless: true, executablePath: process.env.LUNARA_BROWSER_EXECUTABLE || undefined } : { headless: true });
     try {
-        await Promise.all([onePick(390), onePick(1280), newName(), faults()]);
+        await Promise.all([onePick(390), onePick(1280), newName(), faults(), slow()]);
     } finally {
         await browser.close();
     }

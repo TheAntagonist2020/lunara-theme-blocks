@@ -673,11 +673,16 @@ body:has(.lunara-oscar-desk) {
 	object-fit: cover;
 }
 
-.lunara-desk-lists li span > * {
+.lunara-desk-lists li > div {
+	flex: 1;
+	min-width: 0;
+}
+
+.lunara-desk-lists li > div > :is(b, span) {
 	display: block;
 }
 
-.lunara-desk-lists li span span,
+.lunara-desk-lists li > div > span:not(.is-fault),
 .lunara-desk-doubts span span,
 .lunara-desk-doubts p span,
 .lunara-desk-places {
@@ -806,6 +811,38 @@ body:has(.lunara-oscar-desk) {
 
 .lunara-desk-lists .lunara-desk-plain {
 	grid-column: 1 / -1;
+}
+
+/* The answers behind one nomination. */
+.lunara-desk-lists .lunara-desk-change {
+	border: 0;
+}
+
+.lunara-desk-lists .lunara-desk-change summary {
+	justify-content: start;
+	min-height: 44px;
+	color: var(--quiet);
+	font-size: 14px;
+	font-weight: 400;
+	text-decoration: underline;
+	text-underline-offset: 3px;
+}
+
+.lunara-desk-change > div {
+	display: grid;
+	gap: 6px;
+	justify-items: start;
+	padding: 4px 0 14px;
+}
+
+.lunara-desk-change > div > p {
+	width: 100%;
+}
+
+.lunara-desk-change p a {
+	display: inline-flex;
+	align-items: center;
+	min-height: 44px;
 }
 
 .lunara-desk-plain .lunara-desk-doubts {

@@ -104,9 +104,13 @@ $lunara_test_rollup = array(
 	'categories'  => array( 'BEST PICTURE', 'DIRECTING' ),
 );
 
+class AAT_Atlas {
+	public static function last_night() { return 97; }
+}
+
 class Academy_Awards_Table {
 	public static function get_instance() { static $i = null; return $i ?: $i = new self(); }
-	public function get_max_ceremony() { return 97; }
+	public function get_max_ceremony() { return 98; } // The nominees of the 98th are out, and its night has not come.
 	public function get_ceremony_rollup( $ceremony ) {
 		global $lunara_test_rollup;
 		return 97 === intval( $ceremony ) ? $lunara_test_rollup : array();

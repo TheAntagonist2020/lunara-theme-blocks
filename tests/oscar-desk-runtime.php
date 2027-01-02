@@ -115,7 +115,7 @@ if ( '--request' === ( $argv[1] ?? '' ) ) {
 	function sanitize_title( $text ) { return trim( (string) preg_replace( '/[^a-z0-9]+/', '-', strtolower( remove_accents( $text ) ) ), '-' ); }
 	function sanitize_key( $key ) { return preg_replace( '/[^a-z0-9_\-]/', '', strtolower( (string) $key ) ); }
 	function sanitize_text_field( $text ) { return trim( (string) preg_replace( '/\s+/', ' ', strip_tags( (string) $text ) ) ); }
-	function sanitize_textarea_field( $text ) { return trim( strip_tags( (string) $text ) ); }
+	function wp_check_invalid_utf8( $text ) { return $text; }
 	function remove_accents( $text ) { return strtr( $text, array( 'á' => 'a', 'é' => 'e', 'í' => 'i', 'ö' => 'o', 'ü' => 'u', 'ñ' => 'n' ) ); }
 	function is_wp_error( $thing ) { return $thing instanceof WP_Error; }
 	function wp_strip_all_tags( $text ) { return trim( strip_tags( $text ) ); }
@@ -183,7 +183,7 @@ if ( '--request' === ( $argv[1] ?? '' ) ) {
 				return array( 'status' => 403, 'body' => array( 'message' => 'No.' ) );
 			}
 			$answer = call_user_func( $one['callback'], $request );
-			return is_wp_error( $answer ) ? array( 'status' => $answer->data['status'], 'body' => array( 'message' => $answer->message ) ) : array( 'status' => 200, 'body' => $answer );
+			return is_wp_error( $answer ) ? array( 'status' => $answer->data['status'], 'body' => array( 'code' => $answer->code, 'message' => $answer->message, 'data' => $answer->data ) ) : array( 'status' => 200, 'body' => $answer );
 		},
 		'screen' => static function () {
 			do_action( 'admin_menu' );
@@ -374,13 +374,20 @@ $new     = save( 'best-actor', static fn() => array( $gosling ) )['body']['race'
 $id      = $new['calls'][0]['id'];
 $post    = $GLOBALS['site']['posts'][ $id ];
 same( array( $post['title'], $post['slug'], $post['status'], $post['race'] ), array( 'Best Actor — Ivo Stern', '99th-best-actor-ivo-stern', 'publish', 'Best Actor' ), 'A new pick is a page with a title, an address of its year and its race' );
-same( $post['meta'], array( '_lunara_pick_film' => 'Quiet Pier', '_lunara_pick_person' => 'Ivo Stern', '_lunara_pick_ceremony_year' => 2027, '_lunara_pick_status' => 'front_runner', '_lunara_pick_imdb_id' => 'tt2000001', '_lunara_pick_person_id' => 'nm2000081' ), 'The numbers of its film and its person come by themselves' );
+same( $post['meta'], array( '_lunara_pick_film' => 'Quiet Pier', '_lunara_pick_person' => 'Ivo Stern', '_lunara_pick_ceremony_year' => 2027, '_lunara_pick_imdb_id' => 'tt2000001', '_lunara_pick_person_id' => 'nm2000081', '_lunara_pick_status' => 'front_runner' ), 'The numbers of its film and its person come by themselves' );
 same( $new['calls'][0]['text'], "He isn't loud.\n\nHe is \\ right.", 'The text comes back as it was typed' );
 $own = $GLOBALS['site']['posts'][ $post['picture'] ];
 same( array( $own['meta']['_source_url'], $own['meta']['_wp_attachment_image_alt'] ), array( 'https://image.tmdb.org/t/p/original/pier.jpg', 'Still from Quiet Pier' ), 'Its still is in the library, with words for somebody who does not see it' );
 same( array( $GLOBALS['site']['posts'][13]['status'], $GLOBALS['site']['posts'][13]['text'] ), array( 'draft', '<p>Read <a href="/reviews/harbor/">the review</a>.</p>' ), 'The one before is a draft with its text' );
 same( array_column( $new['off'], 'id' ), array( 14, 13 ), 'The screen can bring it back' );
 same( array_values( array_unique( array_slice( $GLOBALS['site']['after'], -2 ) ) ), array( 13, $id ), 'Both tell the board of the Oscars pages' );
+
+// A phone lost the answer of that save, and sends it again with the stamp from before.
+$had  = count( $GLOBALS['site']['posts'] );
+$sent = static fn( $call ) => array( 'race' => 'best-actor', 'stamp' => str_repeat( '0', 32 ), 'calls' => array( $call ) );
+$back = ask( 'rest', '', $sent( $gosling ) );
+same( array( $back['status'], array_column( $back['body']['race']['calls'], 'id' ), count( $GLOBALS['site']['posts'] ) ), array( 200, array( $id ), $had ), 'The same save again changes nothing, and makes no second pick' );
+same( ask( 'rest', '', $sent( array( 'text' => 'Other words.' ) + $gosling ) )['status'], 409, 'With other words it is not the same save' );
 
 // It comes back, and the other one becomes a contender. The same still is not loaded a second time.
 $new = save( 'best-actor', static fn( $calls, $race ) => array( array_column( $race['off'], null, 'id' )[13], array( 'sure' => 'contender', 'picture' => array( 'path' => '/pier.jpg' ) ) + $calls[0] ) )['body']['race'];
@@ -395,6 +402,18 @@ same( $new['word'], 'The picture of Lantern Story did not load. Choose it again.
 same( save( 'best-animated-short', static fn() => array() )['body']['race']['calls'], array(), 'A race can lose all its picks' );
 $new = save( 'best-animated-short', static fn( $calls, $race ) => array( array( 'picture' => array( 'id' => 32 ) ) + $race['off'][0] ) )['body']['race'];
 same( $new['calls'][0]['picture']['id'], 32, 'A picture of the library hangs at once' );
+
+// The words, as they were typed, and a pick without a state.
+$words = "I <3 this one. \"Best\" of the year & more, in < 90 minutes.";
+unset( $GLOBALS['site']['posts'][12]['meta']['_lunara_pick_status'] );
+$new = save( 'best-picture', static fn( $calls ) => array( array( 'text' => $words ) + $calls[0], $calls[1] ) )['body']['race']['calls'];
+same( array( $new[0]['text'], $GLOBALS['site']['posts'][11]['text'] ), array( $words, "<!-- wp:paragraph -->\n<p>I &lt;3 this one. \"Best\" of the year &amp; more, in &lt; 90 minutes.</p>\n<!-- /wp:paragraph -->" ), 'A sign is stored one time, and comes back as it was typed' );
+same( array( $new[1]['sure'], $GLOBALS['site']['posts'][12]['meta']['_lunara_pick_status'] ?? 'none' ), array( '', 'none' ), 'A pick without a state stays without one: the wall calls it "Predicted"' );
+
+// Somebody rewrites a draft in the full editor, and the desk is still open in another tab.
+$old = ask( 'state' )['best-actor'];
+$GLOBALS['site']['posts'][14]['changed'] = 99;
+same( ask( 'rest', '', array( 'race' => 'best-actor', 'stamp' => $old['stamp'], 'calls' => array( $old['off'][0] ) ) )['status'], 409, 'The old tab cannot write over the new text of a draft' );
 
 // What the desk refuses. Nothing changes then.
 $before = $GLOBALS['site']['posts'];

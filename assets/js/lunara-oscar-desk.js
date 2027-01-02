@@ -61,10 +61,15 @@
 
     const at = function (slug, state) { return (state || work).races.find(function (race) { return race.slug === slug; }); };
     const plain = function (words) { return String(words || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim(); };
+    /** The last name of one is enough, as in lunara_ballot_place(): "Ruth De Jong", and "Ruth De Jong and Claire Kaufman". */
     const same = function (a, b) {
+        const one = plain(a.person).split(' '), other = plain(b.person).split(' ');
+        if (/^“/.test(a.person) && /^“/.test(b.person) && plain(a.person) !== plain(b.person)) return false; // 2 songs of 1 film.
         return (a.tt && b.tt ? a.tt === b.tt : plain(a.film) === plain(b.film))
-            && (!a.person || !b.person || plain(a.person) === plain(b.person) || plain(a.person).split(' ').pop() === plain(b.person).split(' ').pop());
+            && (!a.person || !b.person || other.includes(one[one.length - 1]) || one.includes(other[other.length - 1]));
     };
+    /** In a race for people, a pick that has only its film is none of the 2 actors of that film. */
+    const shown = function (race, a, b) { return same(a, b) && (race.of === 'film' || Boolean(a.person) === Boolean(b.person)); };
     const large = function (race, name) { return race.of !== 'film' && name.person ? name.person : name.film; };
     const small = function (race, name) { return race.of !== 'film' && name.person ? name.film : name.person; };
     const changed = function (race) { return JSON.stringify(race.calls) !== JSON.stringify(at(race.slug, saved).calls); };
@@ -124,12 +129,17 @@
     function choose(race, name) {
         const have = race.calls.findIndex(function (call) { return same(call, name); });
         const kept = (race.off || []).findIndex(function (call) { return same(call, name); });
+        const who = function (call) { if (race.of !== 'film' && name.person && !call.person) Object.assign(call, { person: name.person, nm: name.nm || '', pid: name.pid || 0 }); return call; };
         half = null;
-        if (have === 0 && !adding) return draw();
+        if (have === 0 && !adding) {
+            who(race.calls[0]); // The pick had only its film until now.
+            return draw();
+        }
         let call;
         if (have >= 0) call = race.calls.splice(have, 1)[0];
         else if (kept >= 0) call = race.off.splice(kept, 1)[0];
         else call = { id: 0, film: name.film, tt: name.tt || '', person: name.person || '', nm: name.nm || '', tm: name.tm || 0, pid: name.pid || 0, poster: name.poster || '', sure: '', text: '', picture: name.picture || null, nominated: race.nominees ? true : null };
+        who(call);
         if (adding) {
             call.sure = 'contender';
             race.calls.push(call);
@@ -165,9 +175,9 @@
 
     function names(race) {
         const list = race.names.slice();
-        race.calls.forEach(function (call) { if (!list.some(function (name) { return same(name, call); })) list.unshift(call); });
+        race.calls.forEach(function (call) { if (!list.some(function (name) { return shown(race, name, call); })) list.unshift(call); });
         return h('div', { class: 'lunara-desk-names' }, list.map(function (name) {
-            const place = race.calls.findIndex(function (call) { return same(call, name); });
+            const place = race.calls.findIndex(function (call) { return shown(race, call, name); });
             return h('button', { type: 'button', 'aria-pressed': String(place === 0), class: place > 0 ? 'is-contender' : null, disabled: adding && place >= 0, 'data-at': large(race, name) + '|' + small(race, name), onclick: function () { choose(race, name); } },
                 h('span', { class: 'lunara-desk-poster' }, poster(name), place === 0 ? h('i', {}, 'Your pick') : place > 0 ? h('i', {}, 'Contender') : null),
                 h('b', {}, large(race, name)),
@@ -230,12 +240,12 @@
             })),
             h('div', { class: 'lunara-desk-why' }, h('label', { for: 'lunara-desk-why' }, 'Why? One or two sentences.'),
                 call.long ? h('p', {}, 'This pick has a long text. ', h('a', { href: call.edit }, 'Open the full editor')) :
-                    h('textarea', { id: 'lunara-desk-why', rows: 4, value: call.text, oninput: function (event) { call.text = event.target.value; count(); drawRaces(); drawBar(); } }), left),
+                    h('textarea', { id: 'lunara-desk-why', 'data-at': 'why', rows: 4, value: call.text, oninput: function (event) { call.text = event.target.value; count(); drawRaces(); drawBar(); } }), left),
             picture(race, call));
     }
 
     function picture(race, call) {
-        const strip = h('div', { class: 'lunara-desk-stills' });
+        const strip = h('div', { class: 'lunara-desk-stills' }), all = h('div', { class: 'lunara-desk-picture' });
         const look = function () {
             strip.replaceChildren(h('p', {}, 'Looking for pictures…'));
             film(call, race.slug).then(function (found) {
@@ -251,13 +261,18 @@
             film(call, race.slug).then(function (found) {
                 const one = found.people.find(function (person) { return plain(person.person) === plain(call.person); });
                 if (one) call.pid = one.pid; // Its number at IMDb comes with the save.
-                if (found.stills.length && !call.picture) { call.picture = found.stills[0]; draw(); }
+                if (!found.stills.length || call.picture || busy) return;
+                call.picture = found.stills[0];
+                all.replaceWith(picture(race, call)); // Only this part: the editor can be in the middle of a sentence.
+                drawRaces();
+                drawBar();
             }, function () {});
         }
-        return h('div', { class: 'lunara-desk-picture' }, h('h3', {}, 'Picture'),
-            call.picture ? h('img', { src: call.picture.src, alt: '' }) : null,
-            h('p', {}, h('button', { type: 'button', 'data-at': 'look', onclick: look }, 'Stills of the film'),
+        all.append(h('h3', {}, 'Picture'));
+        if (call.picture) all.append(h('img', { src: call.picture.src, alt: '' }));
+        all.append(h('p', {}, h('button', { type: 'button', 'data-at': 'look', onclick: look }, 'Stills of the film'),
                 window.wp && window.wp.media ? h('button', { type: 'button', onclick: function () { library(call); } }, 'My own picture') : null), strip);
+        return all;
     }
 
     /** The media library of WordPress, for a photo of the person or a still of one's own. */
@@ -302,6 +317,7 @@
 
     function drawBar(word, fault) {
         const bar = root.querySelector('.lunara-desk-bar'), list = changes();
+        root.querySelector('.lunara-desk-body').inert = Boolean(busy); // The answer of the site takes the place of the race, so nobody writes there now.
         bar.hidden = !list.length && !word;
         bar.classList.toggle('is-fault', Boolean(fault));
         bar.replaceChildren.apply(bar, [
@@ -319,27 +335,29 @@
         draw();
     }
 
-    /** One race after the other: a new picture takes the site some seconds. What is saved stays, also when a later race meets a fault. */
+    /** One race after the other: a new picture takes the site some seconds. A fault in one race does not stop the others. */
     function save() {
-        const list = changes(), notes = [];
+        const list = changes(), notes = [], faults = [];
+        let silent = false;
         list.reduce(function (before, race, n) {
             return before.then(function () {
+                if (silent) return null;
                 busy = list.length === 1 ? 'Saving…' : 'Saving ' + (n + 1) + ' of ' + list.length + '…';
                 drawBar();
                 return ask.save({ race: race.slug, stamp: race.stamp, calls: race.calls }).then(function (answer) {
                     [saved, work].forEach(function (state) { state.races[state.races.findIndex(function (one) { return one.slug === race.slug; })] = copy(answer.race); });
                     if (answer.word) notes.push(answer.word);
+                }, function (error) {
+                    silent = !(error && error.data && error.data.status); // Without an answer for this race, the next one gets none too.
+                    faults.push(!silent && error.message || 'The site did not answer. Try again.');
                 });
             });
         }, Promise.resolve()).then(function () {
+            const left = changes().length, done = list.length - left;
             busy = '';
             draw();
-            drawBar([(list.length === 1 ? '1 race is' : list.length + ' races are') + ' saved. Your readers see it in about 1 minute.'].concat(notes).join(' '), notes.length);
-            if (document.activeElement === document.body) root.querySelector('.lunara-desk-bar a').focus({ preventScroll: true }); // The button that had the focus is gone.
-        }, function (error) {
-            busy = '';
-            draw();
-            drawBar(error && error.message || 'The site did not answer. Try again.', true);
+            drawBar((done ? [(done === 1 ? '1 race is' : done + ' races are') + ' saved. Your readers see it in about 1 minute.'] : []).concat(notes, faults).join(' '), notes.length || faults.length);
+            if (document.activeElement === document.body) root.querySelector('.lunara-desk-bar a, .lunara-desk-bar .is-main').focus({ preventScroll: true }); // The button that had the focus is gone.
         });
     }
 

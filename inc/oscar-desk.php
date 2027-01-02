@@ -178,9 +178,33 @@ function lunara_oscar_desk_pick( $post, $names, $named ) {
 	);
 }
 
-/** @return string Changes with each change of the picks of a race, so that an old screen does not write over a newer one. */
+/** @return string Changes with each change of the picks and the drafts of a race, so that an old screen does not write over a newer one. */
 function lunara_oscar_desk_stamp( $lists ) {
-	return md5( implode( ' ', array_map( static function ( $post ) { return $post->ID . ':' . $post->post_modified_gmt . ':' . $post->menu_order . ':' . lunara_oscar_desk_sure( $post->ID ); }, $lists['on'] ?? array() ) ) );
+	return md5( implode( ' ', array_map( static function ( $post ) { return $post->ID . ':' . $post->post_status . ':' . $post->post_modified_gmt . ':' . $post->menu_order . ':' . lunara_oscar_desk_sure( $post->ID ); }, array_merge( $lists['on'] ?? array(), $lists['off'] ?? array() ) ) ) );
+}
+
+/**
+ * A phone can lose the answer of a save. Then the same save comes again, with the old stamp.
+ *
+ * @param WP_Post[]                      $posts The picks as they are.
+ * @param array<int,array<string,mixed>> $calls What the screen sent, lunara_oscar_desk_clean().
+ * @return array<int,array<string,mixed>>|null The same with the IDs of the picks. Null when the site has other ones.
+ */
+function lunara_oscar_desk_again( $posts, $calls ) {
+	if ( count( $posts ) !== count( $calls ) ) {
+		return null;
+	}
+	foreach ( $posts as $n => $post ) {
+		$call = $calls[ $n ];
+		$has  = lunara_call_of_post( $post );
+		$text = lunara_oscar_desk_text( $post->post_content );
+		$told = $call['long'] || null === $text || lunara_oscar_desk_text( lunara_oscar_desk_blocks( $call['text'] ) ) === $text;
+		if ( ! $told || ( $call['id'] && $call['id'] !== $post->ID ) || $call['film'] !== $has['film'] || $call['person'] !== $has['person'] || ( '' !== $call['sure'] && $call['sure'] !== lunara_oscar_desk_sure( $post->ID ) ) ) {
+			return null;
+		}
+		$calls[ $n ]['id'] = $post->ID;
+	}
+	return $calls;
 }
 
 /**
@@ -370,7 +394,7 @@ function lunara_oscar_desk_save( $request ) {
 	$slug  = (string) $request['race'];
 	$races = lunara_oscar_desk_races();
 	$lists = lunara_oscar_desk_posts( $slug )[ $slug ] ?? array( 'on' => array(), 'off' => array() );
-	$calls = array_values( (array) $request['calls'] );
+	$calls = array_map( static function ( $call ) { return lunara_oscar_desk_clean( (array) $call ); }, array_values( (array) $request['calls'] ) );
 	$known = array_column( array_merge( $lists['on'], $lists['off'] ), null, 'ID' );
 	if ( ! isset( $races[ $slug ] ) ) {
 		return new WP_Error( 'lunara_oscar_desk_race', __( 'The site does not know this race.', 'lunara-film' ), array( 'status' => 400 ) );
@@ -378,11 +402,11 @@ function lunara_oscar_desk_save( $request ) {
 	if ( time() >= lunara_ballot_opens() ) {
 		return new WP_Error( 'lunara_oscar_desk_late', __( 'The show has begun. Your picks stay as they are.', 'lunara-film' ), array( 'status' => 409 ) );
 	}
-	if ( lunara_oscar_desk_stamp( $lists ) !== $request['stamp'] ) {
+	$calls = lunara_oscar_desk_stamp( $lists ) === $request['stamp'] ? $calls : lunara_oscar_desk_again( $lists['on'], $calls );
+	if ( null === $calls ) {
 		/* translators: %s: a race */
 		return new WP_Error( 'lunara_oscar_desk_old', sprintf( __( '%s changed in another place. Load this page again, and make your change one more time.', 'lunara-film' ), $races[ $slug ][0] ), array( 'status' => 409 ) );
 	}
-	$calls = array_map( static function ( $call ) { return lunara_oscar_desk_clean( (array) $call ); }, $calls );
 	$stay  = array_filter( array_column( $calls, 'id' ) );
 	foreach ( $calls as $call ) {
 		if ( '' === $call['film'] || count( $stay ) !== count( array_unique( $stay ) ) || ( $call['id'] && ( ! isset( $known[ $call['id'] ] ) || ! current_user_can( 'edit_post', $call['id'] ) ) ) ) {
@@ -423,8 +447,8 @@ function lunara_oscar_desk_clean( $call ) {
 		'nm'     => lunara_oscar_pick_sanitize_imdb_id( $call['nm'] ?? '', 'nm' ),
 		'tm'     => absint( $call['tm'] ?? 0 ),
 		'pid'    => absint( $call['pid'] ?? 0 ),
-		'sure'   => in_array( $sure, array( 'front_runner', 'contender', 'watchlist', 'predicted' ), true ) ? $sure : 'contender',
-		'text'   => sanitize_textarea_field( $call['text'] ?? '' ),
+		'sure'   => in_array( $sure, array( 'front_runner', 'contender', 'watchlist', 'predicted' ), true ) ? $sure : '', // '' leaves the pick as it is: the wall calls it "Predicted".
+		'text'   => trim( str_replace( "\r", '', wp_check_invalid_utf8( (string) ( $call['text'] ?? '' ) ) ) ), // lunara_oscar_desk_blocks() makes text of each sign, so "<3" is no code.
 		'long'   => ! empty( $call['long'] ),
 		'media'  => absint( $picture['id'] ?? 0 ),
 		'path'   => '' !== lunara_oscar_desk_image( $picture['path'] ?? '', 'original' ) ? (string) $picture['path'] : '',
@@ -456,11 +480,13 @@ function lunara_oscar_desk_write( $slug, $turn, $call, $post ) {
 			'_lunara_pick_film'          => wp_slash( $call['film'] ),
 			'_lunara_pick_person'        => wp_slash( $call['person'] ),
 			'_lunara_pick_ceremony_year' => LUNARA_BALLOT_YEAR,
-			'_lunara_pick_status'        => $call['sure'],
 			'_lunara_pick_imdb_id'       => $call['tt'],
 			'_lunara_pick_person_id'     => $call['nm'],
 		),
 	);
+	if ( '' !== $call['sure'] || ! $post ) {
+		$row['meta_input']['_lunara_pick_status'] = '' !== $call['sure'] ? $call['sure'] : 'contender';
+	}
 	if ( $post ) {
 		$text = lunara_oscar_desk_text( $post->post_content );
 		if ( ! $call['long'] && null !== $text && $text !== $call['text'] ) {

@@ -130,6 +130,8 @@
         const first = function (name) { return name.querySelector('b').textContent; };
         const second = function (name) { const film = name.querySelector('i'); return film ? film.textContent : ''; };
         const filmOf = function (name) { return second(name) || first(name); };
+        /** The key of a name before the site knew the number of its film: the title, and the person. */
+        const early = function (name) { return filmOf(name).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') + name.dataset.key.replace(/^[^:]*/, ''); };
         const later = function (work, time) { return context.timeout(work, calm.matches ? 0 : time); };
 
         function keep() {
@@ -728,7 +730,8 @@
 
         races.forEach(function (race, n) {
             race.tile.style.setProperty('--n', n);
-            if (nameOf(race, kept.marks[race.slug])) marked[race.slug] = kept.marks[race.slug];
+            const name = nameOf(race, kept.marks[race.slug]) || race.names.find(function (one) { return kept.marks[race.slug] === early(one); });
+            if (name) marked[race.slug] = name.dataset.key;
             marks.append(document.createElement('li'));
         });
         const code = new URLSearchParams(window.location.search).get('ballot');

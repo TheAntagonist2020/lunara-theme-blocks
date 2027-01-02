@@ -15,7 +15,7 @@
     const desk = window.LunaraOscarNominees;
     if (!root || !desk) return;
 
-    let state = desk.state, word = '', fault = false, busy = false, again = null;
+    let state = desk.state, word = '', fault = false, busy = false, again = null, leaving = false;
 
     /** An element, as in lunara-oscar-desk.js. */
     function h(tag, props) {
@@ -53,25 +53,28 @@
     }
 
     /** The import of the plugin: a second table, part after part, and then the two change in one step. */
-    function write(offset, tries) {
+    function write(doing, offset, tries) {
         const form = new FormData();
-        Object.entries({ action: desk.import.action, nonce: desk.import.nonce, offset: offset }).forEach(function (one) { form.append(one[0], one[1]); });
+        Object.entries({ action: desk.import.action, nonce: state.import || desk.import.nonce, offset: offset }).forEach(function (one) { form.append(one[0], one[1]); });
         return fetch(desk.import.url, { method: 'POST', body: form, credentials: 'same-origin' }).then(function (answer) { return answer.json(); }).then(function (answer) {
             if (!answer.success) throw Object.assign(new Error((answer.data && answer.data.message || answer.data || 'The site did not take the list.') + ' Your readers still see the old pages.'), { final: true });
             if (answer.data.done) return null;
-            say('Writing the nominees into the Oscars database: ' + Math.floor(100 * answer.data.offset / answer.data.total_rows) + '%. Keep this page open.');
-            return write(answer.data.offset, 0);
+            say(doing + Math.floor(100 * answer.data.offset / answer.data.total_rows) + '%. Keep this page open.');
+            return write(doing, answer.data.offset, 0);
         }, function () { return Promise.reject(new Error('The site did not answer.')); }).catch(function (error) {
             if (error.final || tries > 2) throw error;
-            return new Promise(function (go) { setTimeout(go, 1500 * (tries + 1)); }).then(function () { return write(offset, tries + 1); });
+            return new Promise(function (go) { setTimeout(go, 1500 * (tries + 1)); }).then(function () { return write(doing, offset, tries + 1); });
         });
     }
 
-    function publish() {
-        work('Writing the nominees into the Oscars database: 0%. Keep this page open.', function () {
-            return send('publish').then(function () { return write(0, 0); }).then(function () { return window.wp.apiFetch({ path: desk.path }); }).then(function (answer) { state = answer; });
+    /** The published list goes into the database, or comes out of it. Until the import is complete, the readers keep what they have. */
+    function change(what, doing) {
+        leaving = false;
+        work(doing + '0%. Keep this page open.', function () {
+            return send(what).then(function () { return write(doing, 0, 0); }).then(function () { return window.wp.apiFetch({ path: desk.path }); }).then(function (answer) { state = answer; });
         });
     }
+    const publish = function () { change('publish', 'Writing the nominees into the Oscars database: '); };
 
     function say(words) {
         word = words;
@@ -108,7 +111,16 @@
             h('p', {}, 'The Academy names the nominees on ' + desk.named + '. Copy the whole list with its headings, and paste it here. The screen sorts it into the races, and finds each film and person.'),
             h('label', { for: 'lunara-desk-list' }, 'The list of the Academy'), text,
             h('p', {}, h('button', { type: 'submit', class: 'is-main', disabled: busy }, 'Read the list')),
-            state.live ? h('p', { class: 'lunara-desk-places' }, 'The list from before stays live until you publish another one.') : null);
+            state.live ? h('p', { class: 'lunara-desk-places' }, 'The list from before stays live until you publish another one.') : null, off());
+    }
+
+    /** The way back. It asks one time, because it changes what the readers see. */
+    function off() {
+        if (!state.live) return null;
+        const ask = function (on) { return function () { leaving = on; draw(); }; };
+        if (!leaving) return h('p', {}, button('Take the nominees off the site', ask(true), 'is-quiet'));
+        return h('p', { class: 'lunara-desk-off' }, 'The Oscars database, the ballot and your picks then have the names from before the nominations. Your list stays on this screen.',
+            button('Yes, take them off', function () { change('withdraw', 'Taking the nominees out of the Oscars database: '); }), button('Keep them', ask(false), 'is-quiet'));
     }
 
     /** The address of a film or a person, for a name that the film database does not settle. */
@@ -129,6 +141,14 @@
                 return h('button', { type: 'button', disabled: busy, onclick: function () { fix(one, option.id); } }, option.picture ? h('img', { src: option.picture, alt: '' }) : null, h('span', {}, h('b', {}, option.name), h('span', {}, option.known)));
             }), button('None of these', function () { fix(one, ''); }, 'is-quiet')) : null,
             address(one));
+    }
+
+    /** The film and the people behind one nomination, and a way to give another answer. */
+    function answers(race, row, n) {
+        return row.known && row.known.length ? h('details', { class: 'lunara-desk-change', 'data-at': race.slug + ' ' + n }, h('summary', {}, 'Check or change'), row.known.map(function (one) {
+            return h('div', {}, h('p', {}, h('b', {}, one.name), ' ', one.id ? h('a', { href: 'https://www.imdb.com/' + (one.what_is === 'film' ? 'title' : 'name') + '/' + one.id + '/', target: '_blank', rel: 'noopener' }, 'Look at IMDb') : h('span', {}, 'No page at IMDb')),
+                address(one), one.id ? button('Remove this IMDb page', function () { fix(one, ''); }, 'is-quiet') : null);
+        })) : null;
     }
 
     /** Each open question one time, also when a film stands in many races. */
@@ -159,23 +179,23 @@
                 done ? h('p', {}, h('a', { class: 'is-main', href: desk.picks }, 'See which of your picks are nominated')) : list.left ? null : h('p', {}, button(list.live ? 'Publish the corrections' : 'Publish the nominees', publish, 'is-main')),
                 done ? null : h('p', { class: 'lunara-desk-places' }, 'One tap puts them into the Oscars database, the ballot of your readers, and the races on “My picks”. Posters and portraits come after that by themselves.' + (open.length ? ' You can publish now and answer the open names later.' : ''))),
             h('div', { class: 'lunara-desk-lists' }, list.races.map(function (race) {
-                const fits = race.rows.length === race.count;
-                return h('details', { open: !fits }, h('summary', {}, h('span', {}, race.name), h('b', { class: fits ? null : 'is-fault' }, fits ? String(race.count) : race.rows.length + ' of ' + race.count)),
-                    h('ol', {}, race.rows.map(function (row) {
-                        return h('li', {}, row.poster ? h('img', { src: row.poster, alt: '', loading: 'lazy' }) : null, h('span', {}, h('b', {}, row.title), h('span', {}, row.line)));
+                const bare = race.rows.some(function (row) { return !row.line; }), fits = race.rows.length === race.count;
+                return h('details', { open: !fits || bare, 'data-at': race.slug }, h('summary', {}, h('span', {}, race.name), h('b', { class: fits ? null : 'is-fault' }, fits ? String(race.count) : race.rows.length + ' of ' + race.count)),
+                    h('ol', {}, race.rows.map(function (row, n) {
+                        return h('li', {}, row.poster ? h('img', { src: row.poster, alt: '', loading: 'lazy' }) : null, h('div', {}, h('b', {}, row.title), row.line ? h('span', {}, row.line) : h('span', { class: 'is-fault' }, 'The text has no name for this nomination.'), answers(race, row, n)));
                     })));
-            }), plain.length && !list.left ? h('details', { class: 'lunara-desk-plain' }, h('summary', {}, h('span', {}, 'Names without a page of their own'), h('b', {}, String(plain.length))),
+            }), plain.length && !list.left ? h('details', { class: 'lunara-desk-plain', 'data-at': 'plain' }, h('summary', {}, h('span', {}, 'Names without a page of their own'), h('b', {}, String(plain.length))),
                 h('p', { class: 'lunara-desk-places' }, 'The film database does not know these people. Their names stand on the site as plain text, so there is nothing that you must do. Do you know the IMDb address of one? Then paste it here.'),
                 h('ul', { class: 'lunara-desk-doubts' }, plain.map(function (one) { return h('li', {}, h('p', {}, h('b', {}, one.name), ' ', h('span', {}, one.place)), address(one)); }))) : null),
-            h('p', {}, button('Paste another list', function () { work('One moment…', function () { return send('drop'); }); }, 'is-quiet')),
+            h('p', {}, button('Paste another list', function () { work('One moment…', function () { return send('drop'); }); }, 'is-quiet')), off(),
         ];
     }
 
     function draw() {
-        const text = root.querySelector('textarea'), kept = text ? text.value : '', opened = Array.from(root.querySelectorAll('details')).map(function (one) { return one.open; });
+        const text = root.querySelector('textarea'), kept = text ? text.value : '', opened = new Map(Array.from(root.querySelectorAll('details')).map(function (one) { return [one.dataset.at, one.open]; }));
         root.replaceChildren.apply(root, [word ? h('p', { class: 'lunara-desk-word' + (fault ? ' is-fault' : ''), role: 'status' }, word, again ? ' ' : null, again ? button('Try again', again) : null) : null, state.list ? check() : paste()].flat().filter(Boolean));
         if (kept && root.querySelector('textarea')) root.querySelector('textarea').value = kept;
-        root.querySelectorAll('details').forEach(function (one, at) { if (opened.length) one.open = opened[at]; });
+        root.querySelectorAll('details').forEach(function (one) { if (opened.has(one.dataset.at)) one.open = opened.get(one.dataset.at); });
     }
 
     window.addEventListener('beforeunload', function (event) { if (busy) event.preventDefault(); });

@@ -624,6 +624,18 @@ function lunara_build_oscars_winner_map( $winner_rows ) {
 }
 
 /**
+ * The newest ceremony that has its winners. Between the nominations and the show, the
+ * ledger has a newer one without any.
+ *
+ * @param object $aat The Oscars plugin.
+ * @return int 0 without a ceremony.
+ */
+function lunara_get_last_oscar_night( $aat ) {
+    $night = class_exists( 'AAT_Atlas' ) && is_callable( array( 'AAT_Atlas', 'last_night' ) ) ? (int) AAT_Atlas::last_night() : 0;
+    return $night > 0 ? $night : intval( $aat->get_max_ceremony() );
+}
+
+/**
  * Build a dynamic Oscars snapshot for the homepage from the active database plugin.
  */
 function lunara_get_home_oscars_snapshot() {
@@ -642,7 +654,7 @@ function lunara_get_home_oscars_snapshot() {
         return array();
     }
 
-    $ceremony = intval( $aat->get_max_ceremony() );
+    $ceremony = lunara_get_last_oscar_night( $aat );
     if ( $ceremony <= 0 ) {
         return array();
     }
@@ -961,7 +973,7 @@ function lunara_get_rotating_oscars_ceremony_showcase( $card_limit = 10 ) {
         return array();
     }
 
-    $max_ceremony = intval( $aat->get_max_ceremony() );
+    $max_ceremony = lunara_get_last_oscar_night( $aat );
     if ( $max_ceremony <= 0 ) {
         return array();
     }
@@ -1351,7 +1363,7 @@ function lunara_get_home_ledger_story_cards() {
 
             // Pool 3: Recent ceremony highlights (latest 3 ceremonies).
             $aat = lunara_get_oscars_plugin();
-            $max_ceremony = ( $aat && method_exists( $aat, 'get_max_ceremony' ) ) ? intval( $aat->get_max_ceremony() ) : 0;
+            $max_ceremony = ( $aat && method_exists( $aat, 'get_max_ceremony' ) ) ? lunara_get_last_oscar_night( $aat ) : 0;
             $recent_ids = array();
             if ( $max_ceremony > 0 ) {
                 // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared

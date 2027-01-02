@@ -476,6 +476,9 @@ same(
 	'A call finds its name by the film and the last name, with other signs and accents too'
 );
 
+$songs = array_map( static fn( $song ) => array( 'film' => 'Amber Harbor', 'tt' => 'tt1000001', 'person' => $song ), array( '“I Sang to You”', '“Waiting for You”' ) );
+same( ask( 'places', array( $call( 'Amber Harbor', '“Waiting for You”', 'tt1000001' ), $call( 'Amber Harbor', '“I Sang to You”', 'tt1000001' ) ), $songs ), array( 1, 0 ), 'Of 2 songs that end with the same word, the call finds its own' );
+
 // 3. The sheet has no gap, when a browser puts one tile after the other in its rows.
 foreach ( range( 5, 24 ) as $count ) {
 	$sizes = ask( 'sizes', $count );
@@ -614,6 +617,12 @@ same( array( $found['tt1000001'], $found['tt1000003'], $found['tt1000004'] ), ar
 same( preg_match_all( '#orchard-tall\.jpg\?w=(\d+)[^ ]* \1w#', $found['tt1000002'][1], $sizes ), 4, 'An upload has 4 sizes' );
 same( array( $sizes[1], 1 === substr_count( $found['tt1000002'][0], 'w=342&' ) ), array( array( '185', '342', '500', '780' ), true ), 'From a small phone to a large screen' );
 same( array( ask_with( array(), 'happen', 'lunara_title_poster_changed', 'tt1000002' ), ask_with( array(), 'happen', 'lunara_title_poster_changed', 'tt1000009' ) ), array( MINUTE_IN_SECONDS, null ), 'When it changes, the ballot looks again, but only for a film that it has' );
+
+// A nominee can come without a poster. The look finds it later.
+$films               = $GLOBALS['site']['file']['films'];
+$films['lantern'][2] = '';
+$found               = ask_with( file_with( compact( 'films' ) ) + array( 'tmdb' => array( $films['lantern'][1] => array( 'title' => $films['lantern'][0], 'tmdb' => array( 'poster_full' => $tmdb( 'original', 'lantern-new.jpg' ) ) ) ) ), 'look' );
+same( $found['posters'][ $films['lantern'][1] ], '/lantern-new.jpg', 'A film whose poster is not known in the list gets the one that TMDB has' );
 
 // A call can bring a film that the file does not have.
 $new = array( 'picks' => $GLOBALS['site']['picks'] + array( 22 => pick( 'Best Director', 'Quiet Meadow', 'Ines Roth', 'watchlist', array( '_lunara_pick_imdb_id' => 'tt1000009' ) ) ) );

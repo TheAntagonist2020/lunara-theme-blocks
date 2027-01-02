@@ -16,6 +16,8 @@ class AAT_Nominees {
 }
 function add_filter( $hook, $callback ) { $GLOBALS['hooks'][ $hook ] = $callback; }
 function sanitize_title( $text ) { return trim( (string) preg_replace( '/[^a-z0-9]+/', '-', strtolower( $text ) ), '-' ); }
+function lunara_ballot_plain( $name ) { return trim( (string) preg_replace( '/[^a-z0-9]+/', ' ', strtolower( (string) $name ) ) ); }
+function wp_json_encode( $data ) { return json_encode( $data ); }
 require dirname( __DIR__ ) . '/inc/ballot-nominees.php';
 
 $checks = 0;
@@ -57,7 +59,7 @@ AAT_Nominees::$live = array(
 	),
 );
 $new = $with( $file );
-same( array( $new['nominees'], $new['letter'], $new['year'] ), array( true, 'b', 2027 ), 'The names are the nominees, and a ballot that a reader sent before cannot fill them' );
+same( array( $new['nominees'], 1 === preg_match( '/^[b-z]$/', $new['letter'] ), $new['year'] ), array( true, true, 2027 ), 'The names are the nominees, and a ballot that a reader sent before cannot fill them' );
 same( seen( $new ), array(
 	'best-picture'       => array( 'Amber Harbor', 'New Pier' ),
 	'best-director'      => array( 'Amber Harbor Paul North', 'New Pier Ida Holm, Tom Frost and Kim Lund', 'Lost Film Otto Vale and Ana Reyes' ),
@@ -66,6 +68,13 @@ same( seen( $new ), array(
 ), 'The races keep the order of the file and the new ones follow. A film stands alone where the film is nominated, and a race that the list does not have goes' );
 same( $new['films']['harbor'], $file['films']['harbor'], 'A film that the file knows keeps its poster, which an eye chose' );
 same( array( $new['films']['tt1000009'], $new['films']['film-lost-film'] ), array( array( 'New Pier', 'tt1000009', '/tt1000009.jpg' ), array( 'Lost Film', '', '' ) ), 'A new film comes with its number and its poster, and a film without a number still has its name' );
+
+AAT_Nominees::$live['races']['best-director'][2]['tt'] = 'tt1000010';
+same( $with( $file )['letter'], $new['letter'], 'A number that comes later moves no name, so a ballot that a reader sent stays right' );
+$all = AAT_Nominees::$live['races'];
+AAT_Nominees::$live['races']['best-picture'] = array_reverse( $all['best-picture'] );
+same( $with( $file )['letter'] === $new['letter'], false, 'With other places, an old ballot cannot fill the names' );
+AAT_Nominees::$live['races'] = $all;
 
 AAT_Nominees::$live['year'] = 2025;
 same( $with( $file ), $file, 'The nominees of another year do not come into this ballot' );

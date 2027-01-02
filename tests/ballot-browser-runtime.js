@@ -612,6 +612,7 @@ const parts = {
 
         for (const [what, marks, words, more] of [
             ['Two lost marks', { 'best-sound': 'low-candle:nora-bell', 'best-picture': 'gone' }, 'The nominations are out. 2 of your marks are not nominated. Choose again.'],
+            ['A film that got its number after the mark', { 'best-picture': 'amber-harbor' }, 'Mark 6 winners. Compare with Lunara Film.'],
             ['A race that left the ballot', { 'best-editing': 'tt1000001:mia-snow' }, 'Mark 6 winners. Compare with Lunara Film.'],
             ['A ballot of another year', { 'best-picture': 'gone' }, 'Mark 6 winners. Compare with Lunara Film.', { year: 2026 }]
         ]) {
