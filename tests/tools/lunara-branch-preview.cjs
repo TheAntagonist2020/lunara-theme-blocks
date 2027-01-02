@@ -7,7 +7,33 @@ const http = require('node:http');
 const path = require('node:path');
 
 const site = 'https://lunarafilm.com';
-const types = { css: 'text/css', js: 'text/javascript', svg: 'image/svg+xml', png: 'image/png', webp: 'image/webp', woff2: 'font/woff2' };
+// Temporary: the walls of stills in the live pages, with the files of this branch.
+const theme = path.resolve(__dirname, '../..');
+const drawn = JSON.parse(require('node:zlib').brotliDecompressSync(fs.readFileSync(path.join(theme, 'look/walls.json.br'))));
+const whole = (html, at) => {
+    const tag = /^<([a-z]+)/.exec(html.slice(at))[1];
+    let deep = 0;
+    for (const one of html.slice(at).matchAll(new RegExp(`<(/?)${tag}\\b`, 'g'))) if (!(deep += one[1] ? -1 : 1)) return at + one.index + tag.length + 3;
+    throw new Error('This page has another frame.');
+};
+const swap = (page, { part, head, scripts, title, styles }, address) => {
+    if (styles) { // The Theme of this branch has small CSS for these pages. The live page still has the wide files.
+        const before = page;
+        page = page.replace(/<style id=['"]lunara-(?:block-canvas|base|shell)-inline-css['"][^>]*>[\s\S]*?<\/style>\s*/g, '')
+            .replace(/<link rel='stylesheet' id='lunara-(?:shell|editorial-cinema)-css'[^>]*>\s*/g, '')
+            .replace(/<link rel='stylesheet' id='lunara-style-css'[^>]*>/, () => styles[0])
+            .replace(/<style id=['"]lunara-granular-tokens-inline-css['"][^>]*>[\s\S]*?<\/style>/, tag => tag + styles[1])
+            .replace(/<link rel='stylesheet' id='lunara-public-guardrails-css'[^>]*>/, () => styles[2]);
+        if (!styles.every(tag => page.includes(tag))) throw new Error('This page has other styles: ' + before.length);
+    }
+    const door = page.search(/<section id="oscars-doors"/), main = /<main id="main"[^>]*>/.exec(page);
+    if (!main || (address === '/oscars/' && door < 0)) throw new Error('This page has another frame.');
+    const html = address === '/oscars/' ? page.slice(0, whole(page, door)) + part + page.slice(whole(page, door)) : page.slice(0, main.index + main[0].length) + part + page.slice(page.lastIndexOf('</main>'));
+    const more = scripts.filter(tag => !page.includes(/lunara-[\w-]+\.js/.exec(tag)[0]));
+    return html.replace(/<script type="speculationrules">[\s\S]*?<\/script>/g, '').replace(/<title>[^<]*/, () => '<title>' + title)
+        .replace('</head>', () => head.join('\n') + '</head>').replace(/<\/body>(?![\s\S]*<\/body>)/, () => more.join('\n') + '</body>');
+};
+const types = { css: 'text/css', js: 'text/javascript', svg: 'image/svg+xml', png: 'image/png', webp: 'image/webp', woff2: 'font/woff2', json: 'application/json' };
 
 /** Runs in the page. It asks for small scripts, and sends back what they return. */
 function listen() {
@@ -91,11 +117,19 @@ function preview(plugin, port = 8080) {
                     response.end(fs.readFileSync(file));
                     return;
                 }
+                const ours = decodeURIComponent(url.pathname).match(/\/themes\/[^/]+\/(assets\/.+|style\.css)$/), list = url.pathname.match(/\/uploads\/lunara-frames\/([\w.-]+)$/);
+                const mine = ours ? path.join(theme, ours[1]) : list ? path.join(theme, 'look/files', list[1]) : '';
+                if (mine && mine.startsWith(theme + path.sep) && fs.existsSync(mine)) {
+                    send(response, { status: 200, type: types[mine.split('.').pop()] || 'application/octet-stream', body: fs.readFileSync(mine) });
+                    return;
+                }
                 if (request.method !== 'GET') { response.writeHead(405).end(); return; }
                 if (files.has(url.href)) { send(response, files.get(url.href)); return; }
                 const answer = await fetch(url, { headers: { accept: request.headers.accept || '*/*', 'user-agent': 'Lunara branch preview' }, signal: AbortSignal.timeout(60000) });
                 const type = answer.headers.get('content-type') || 'application/octet-stream';
                 let body = Buffer.from(await answer.arrayBuffer());
+                const wall = drawn[url.pathname + (url.searchParams.has('q') ? '?q=' + url.searchParams.get('q') : '')];
+                if (/html/.test(type) && wall) body = swap(body.toString('utf8'), wall, url.pathname);
                 if (/html|css|javascript|json/.test(type)) body = body.toString('utf8').replaceAll(site, here).replaceAll(site.replaceAll('/', '\\/'), here.replaceAll('/', '\\/'));
                 if (/html/.test(type)) body = body.replace(/<head[^>]*>/, tag => `${tag}<script>(${listen})()</script>`);
                 const page = { status: answer.status, type, body };
