@@ -2,6 +2,15 @@
  * The Oscar Desk, for the editor (inc/oscar-desk.php). It has the colors of the Oscar night screen.
  * A phone shows the races as a list, and a race over the whole screen. A computer shows both side by side.
  */
+/* The admin keeps a light strip below each page, and its menu can be longer than the desk. */
+body:has(.lunara-oscar-desk) {
+	background: #050b12;
+}
+
+#wpbody-content:has(> .lunara-oscar-desk) {
+	padding-bottom: 0;
+}
+
 .lunara-oscar-desk.wrap {
 	--ground: #050b12;
 	--panel: #0d1620;
@@ -12,7 +21,7 @@
 	--fault: #ffb4a8;
 	box-sizing: border-box;
 	min-height: calc(100vh - 32px);
-	margin: 0 0 -65px -20px;
+	margin: 0 0 0 -20px;
 	padding: 28px clamp(16px, 3vw, 44px) 120px;
 	background: var(--ground);
 	color: var(--ink);
