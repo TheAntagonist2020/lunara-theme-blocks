@@ -157,7 +157,7 @@ jobs:
     needs: scope
     if: needs.scope.outputs.docs_only != 'true' && needs.scope.outputs.tested != 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20 # The tests need 5. The packages of the engine took more than 9 on 2027-01-02, because their server was slow.
     strategy:
       fail-fast: false
       matrix:

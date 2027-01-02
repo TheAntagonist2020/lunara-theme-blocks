@@ -38,6 +38,8 @@ job. WebKit needs about 2 to 3 times the time of Chrome, so these tests have mac
 of their own: inside `checks` they took 7 of its 10 minutes, and a slow machine went
 over the limit. Each machine runs 2 of them at a time. With 3, a screenshot of a large
 page took more than its 8 seconds.
+Their limit is 20 minutes, not 10: the server with the packages of the engine is slow on
+some days (2027-01-02: 9 minutes), and a job that reaches its limit looks like a failure.
 Adding documentation to a code change does not reduce its checks.
 
 Missing/invalid event data, unknown events, a new branch without a previous
