@@ -42,6 +42,27 @@ there; `AGENTS.md` is the single canonical copy.)
 - **Next:** on January 21, `docs/NOMINATION-DAY.md` of the Oscars Ledger. Copy the list from the PDF in Chrome or Firefox on a computer.
 - **Found, not fixed:** a winner that is set on Oscar night goes to the ballot and the wall, and not into the ledger. This is an idea for after the nominations.
 
+## 2027-01-02 — The byline, the years, the Oscar facts and the search as film stills (Theme 5.22.0)
+
+- **Why:** Dalton, 2026-12-26: "that's what I want across the site I don't like boring text no one wants to look at that they click away". These pages were lists of text.
+- **Shipped:** Theme 5.22.0 (#438).
+  - The page of the critic (`/author/…/`): a city with one window for each of the 273 reviews, in towers by score, year or director, or in the order of the colors. A wall of all stills stands below it. A film opens large beside its words.
+  - A year (`/review-year/…/`), a category, a tag and a date: the films as strips in the order of their colors. A year also has a line of all years, and that line is a slider.
+  - The Oscar facts (`/oscar-facts/`): one large scene for each fact, a wall of all 41 facts, and a fact of the day on the front page of the Oscars. Site Studio hides it together with the link cards.
+  - The search: with results it shows their stills, posters and faces. Without a result it shows the film with the nearest name ("opennheimer" finds Oppenheimer).
+  - Each scene is a frame of the film, chosen by eye: the still at the top of the review (`data/film-stills.php` of the Oscars Ledger), and `inc/oscar-facts-scenes.php` for the facts. `inc/frames-chosen.php` holds the point of each still that a phone must show, and a second still for the 3 films with 2 reviews. A film without a sure frame shows its whole poster.
+  - A scheduled job writes the lists and 2 sheets of small stills to `uploads/lunara-frames/` (`inc/frames.php`). Until it is done, the old pages stay. It writes its option only after a change, because a changed option makes every page in the store of the Oscars Ledger an old one.
+  - A new type of page, `frames`, in `inc/css-delivery.php`. `tests/page-css.test.cjs` now fails when a name with a wide start (`'lunara-' . $name`) brings nearly all rules into the small files.
+  - The iPhone tour (`tests/tools/lunara-iphone.cjs`) has steps for these pages. It listens for the finger as soon as a page is open, and its messages hold what the page got.
+  - The Safari tests run on 3 machines, and each has 20 minutes, not 10. On this day the server with the packages was slow, and GitHub stopped one machine before its tests were done.
+- **Live:** with Dalton's yes of 2027-01-02, 15:10 UTC (the answer "DO IT" to the list of 4 finished releases). Live since 17:29 UTC (run 354296, main `314081f`). The job wrote the facts at 17:30 UTC (41 facts, 4 of them with a whole poster), the reviews at 17:33 UTC (273, each with its still and its colors), and the films without a review at 18:03 UTC (1,578 for the search: 1,122 frames and 456 whole posters). Theme 5.23.0 went live at 17:54 UTC, while the job still worked. It went on where it stopped. One edge purge at 17:35 UTC. The PHP log has no fatal error, no warning and no deprecated call. Back: revert #438, then a deployment. The version before it is 5.21.1 (`cc2c8c6`), and 5.23.0 stands on top of it. The files in `uploads/lunara-frames/` can stay.
+- **Tested:** CI was green on the head of #438, and main is the same tree: 574 checks in PHP, 2,892 in Chrome on 10 screen sizes, and the same file in Safari on 4 sizes. The fact of the day changes the front pages, so the tests also ran on 9 different days. On the simulated iPhone 17 Pro (6 runs): the last run has no fault on any page, upright and on its side, with real taps, the real keyboard and the way back. The still of each of the 273 reviews is the one at the top of the live review. After the release: a visitor gets the new byline, facts, year, category, search and the band on `/oscars/`. The stored copies of 7 live pages look right in Chrome at 402 pixels, and 5 of them also at 1440. The live list of the 273 reviews has the stills and the points that were checked by eye (Midsommar and Toy Story 5 show the newer picture of their live review, and both cuts are right).
+- **Found, not fixed:**
+  - Texts of the Oscar facts: some titles are cut with "…", fact 31311 has "ACtor", and "Parasite (2020)" is a film of 2019. These are Dalton's words, so they stay until Dalton says yes.
+  - The review of "Once Upon a Time in Hollywood" (post 7552) has no score, so it stands in no tower by score. Asked on 2026-12-27.
+  - Oscars Ledger, `academy-awards-table.php`: `maybe_upgrade_schema()` calls `add_rewrite_rule()` before `$wp_rewrite` exists. Only a new, empty site ends in a fatal error.
+- **Next:** this was the last of the 4 releases of the same yes. The Oscar Desk came after it on the same day (Theme 5.23.0, #466).
+
 ## 2027-01-02 — Pictures for the nominees of January 21 (Oscars Ledger 2.26.0 and 2.26.1)
 
 - **Why:** the Oscar nominations come on January 21, 2027. The imports of posters, portraits and stills had ended, so a new nominee got no picture. Dalton wants no empty field, no initials and no wrong picture on the site.
