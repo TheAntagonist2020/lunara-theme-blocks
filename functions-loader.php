@@ -96,7 +96,9 @@ require_once $lunara_inc . 'live-names.php'; // 5.5.0: the people and the films 
 require_once $lunara_inc . 'draw-line.php'; // 5.6.0: a reader draws scores through the films of a director, and then sees the line of the site.
 require_once $lunara_inc . 'name-film.php'; // 5.7.0: the first words of a review, and the reader names its film. One film each day.
 require_once $lunara_inc . 'ballot.php'; // 5.8.0: a reader marks the winners of the next Oscars, beside the calls of the site.
-require_once $lunara_inc . 'ballot-nominees.php'; // 5.23.0: the nominees of the Oscars plugin take the place of the first names.
+if ( is_readable( $lunara_inc . 'ballot-nominees.php' ) ) { // 5.23.0: the nominees of the Oscars plugin take the place of the first names. The file is new: while a release copies the files, a request can come before it is there.
+	require_once $lunara_inc . 'ballot-nominees.php';
+}
 require_once $lunara_inc . 'ballot-night.php'; // 5.8.0: the winners of that night, and the screen where an editor taps them.
 require_once $lunara_inc . 'film-facts.php'; // 5.12.0: where each film of a Debrief plays now, and a still of it, asked in the background.
 require_once $lunara_inc . 'debrief-stage.php'; // 5.12.0: the Debrief on one stage, where each companion comes to the reviewed film in its own way.
@@ -104,7 +106,9 @@ require_once $lunara_inc . 'debrief-walk.php'; // 5.20.13: the Debrief on the ho
 require_once $lunara_inc . 'more-reviews.php'; // 5.13.1: the posters below the Debrief of a review.
 require_once $lunara_inc . 'review-scenes.php'; // 5.20.0: scenes of the film in the text of its review.
 require_once $lunara_inc . 'oscar-calls.php'; // 5.13.0: every Oscar prediction on one wall of pictures, and a page for each one.
-require_once $lunara_inc . 'oscar-desk.php'; // 5.23.0: the screen where an editor makes and changes all of them.
+if ( is_readable( $lunara_inc . 'oscar-desk.php' ) ) { // 5.23.0: the screen where an editor makes and changes all of them. The file is new: while a release copies the files, a request can come before it is there.
+	require_once $lunara_inc . 'oscar-desk.php';
+}
 require_once $lunara_inc . 'journal-headlines.php'; // 5.14.0: the Journal as large headlines, with one picture that follows the reader.
 require_once $lunara_inc . 'journal-stories.php'; // 5.14.0: the articles that follow one person or one film, and the page of such a story.
 require_once $lunara_inc . 'journal-article.php'; // 5.14.0: the opening picture of an article, and the films and people that it names.
