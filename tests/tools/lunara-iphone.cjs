@@ -55,28 +55,33 @@ function hand(run, glass) {
         await wait(600); // The pane takes its click too.
         await run('window.lunaraPane.remove()');
     };
+    /** From now on the page writes down what it gets from a finger. Safari tells a page about a finger only some moments after the page asks for it, so a page that asks for the first time gets time. */
+    const record = async () => {
+        const first = await run(`if (window.lunaraTape) return false;
+            window.lunaraTape = { on: null, start: 0, list: [] };
+            for (const name of ["pointerdown", "pointerup", "pointercancel", "mousemove", "mousedown", "click"]) addEventListener(name, event => {
+                const now = window.lunaraTape;
+                now.list.push({ name, at: Math.round(performance.now() - now.start), x: Math.round(event.clientX), y: Math.round(event.clientY), hit: Boolean(now.on && now.on.contains(event.target)) });
+            }, { capture: true, passive: true });
+            return true;`);
+        if (first) await wait(1000);
+    };
     /**
      * Taps an element, and keeps a tape of what the page got: Safari can take the finger and give no click.
      * `clicked` says if the click came, and `tape` what came at which millisecond.
      */
     const press = async target => {
         const node = await element(target);
+        await record();
         const spot = await rest(node);
-        await run(`const seen = window.lunaraTape = { on: arguments[0], start: performance.now(), list: [] };
-            if (!window.lunaraTapes) {
-                window.lunaraTapes = true;
-                for (const name of ["pointerdown", "pointerup", "pointercancel", "mousemove", "mousedown", "click"]) addEventListener(name, event => {
-                    const now = window.lunaraTape;
-                    now.list.push({ name, at: Math.round(performance.now() - now.start), x: Math.round(event.clientX), y: Math.round(event.clientY), hit: now.on.contains(event.target) });
-                }, { capture: true, passive: true });
-            }`, node);
+        await run('window.lunaraTape = { on: arguments[0], start: performance.now(), list: [] };', node);
         await touch(spot);
         const tape = () => run('return window.lunaraTape ? window.lunaraTape.list : []');
         let list = [];
         for (let turn = 0; turn < (list.length ? 15 : 60) && !list.some(event => event.name === 'click'); turn++) { await wait(100); list = await tape(); } // On a slow Mac the finger can come some seconds late.
         const down = list.find(event => event.name === 'pointerdown'), click = list.find(event => event.name === 'click');
-        if (!down) throw new Error(`The finger did not reach the page at ${spot.x}, ${spot.y}.`);
-        if (!down.hit || (click && !click.hit)) throw new Error(`The finger missed: it aimed at ${spot.x}, ${spot.y}. The page got ${JSON.stringify(list)}`);
+        if (!down && !click) throw new Error(`The finger did not reach the page at ${spot.x}, ${spot.y}. The page got ${JSON.stringify(list)}`);
+        if ([down, click].some(event => event && !event.hit)) throw new Error(`The finger missed: it aimed at ${spot.x}, ${spot.y}. The page got ${JSON.stringify(list)}`);
         return { clicked: Boolean(click), tape: list.map(event => `${event.name} ${event.at}`).join(', ') };
     };
     const tap = async target => {
@@ -88,7 +93,7 @@ function hand(run, glass) {
     /** Slides a finger over the glass, and lets it rest there for some seconds before it goes up. */
     const key = spot => glass.order(`tap ${spot.x} ${spot.y}`);
     const slide = (from, to, seconds = 0.1) => glass.order(`slide ${from.x} ${from.y + glass.top} ${to.x} ${to.y + glass.top} ${seconds}`);
-    return { run, until, element, place, rest, touch, key, level, press, tap, slide };
+    return { run, until, element, place, rest, touch, key, level, record, press, tap, slide };
 }
 
 const words = 'const node = Array.from(document.querySelectorAll(arguments[0])).find(node => node.checkVisibility()); const text = node ? node.innerText.replace(/\\s+/g, " ").trim() : ""; return new RegExp(arguments[1]).test(text) ? text.slice(0, 160) : "";';
@@ -1465,6 +1470,7 @@ async function visit(device, server, paths) {
             for (let turn = 0; turn < 5 && !ready; turn++) ready = await phone.until(route, 'return document.readyState === "complete" && location.search.includes(arguments[0])', visitor).catch(() => false);
             if (!ready) throw new Error('The page did not load in one minute.');
             await phone.run('window.lunaraErrors = []; addEventListener("error", event => window.lunaraErrors.push(event.message))');
+            await phone.record();
             await wait(3000);
         };
         try {

@@ -256,8 +256,8 @@ and links to the owning Review editor. This does not alter pairing content.
   stands at the top of its review, in its own colors, cut around its main point.
   No scene stands on a wall two times: the older of two reviews of one film has
   a scene of its own. The words stand on a solid ground beside or below the
-  scene, in a dark color of that scene. "Read the review" is the one gold
-  button. A row of a wall is always full.
+  scene, in a dark color of that scene. "Read the review" has a thin line around
+  it, in the color of the words. A row of a wall is always full.
   The page of a critic opens with a city: each window is one review, in towers by
   score, by year or by director, or in the order of the colors. One window has
   the light, and its scene fills the sky. The light goes on by itself, a mouse
