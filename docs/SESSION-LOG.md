@@ -25,6 +25,22 @@ there; `AGENTS.md` is the single canonical copy.)
 
 ---
 
+## 2027-01-02 — About, Contact and the scoring scale as film scenes (Theme 5.21.0)
+
+- **Why:** Dalton: "I don't like boring text no one wants to look at that they click away". About, Contact and the Editorial Policy were plain text.
+- **Shipped:** Theme 5.21.0 (#433), and the marks of the films in the text of 3 pages: About (33080), Editorial Policy (33082) and Contact (33081). No word of them changed. About has 1 new line of Dalton: "We're here to showcase the unique qualities that the language of cinema has been imbued with since its inception."
+  - One large frame of a film stands beside the words, and it changes with the words that a reader reads (`inc/page-scenes.php`, `inc/page-scenes-films.php`). The name on the still leads to the review of the film, or else to its Oscars page.
+  - The scale of the scores is 5 large stars. Each score shows the posters of all its films, and a poster opens the review (`inc/page-scenes-scale.php`). The stars of a review lead to `/editorial-policy/#score-4-5`.
+  - On Contact each of the 4 reasons to write has its own film and its own subject line.
+  - The block editor has the button "Film scene": mark words, search a film, take one of its stills.
+  - Each still is a frame of the finished film, chosen by eye. The list with all verdicts is in the project files (`real-frames/about-contact-scoring.tsv`).
+- **Live:** with Dalton's yes of 2027-01-02, 15:10 UTC (the answer "DO IT" to the list of 4 finished releases). The texts since 15:16 UTC, the Theme since 15:21 UTC (run 354092, main 64abf18). The list of films was there less than 1 minute later: 270 films, each with a still and a poster. One edge purge at 15:22 UTC. The PHP log has no new entry.
+- **Joined with main:** the scale had its own points for 30 pictures. They are gone. 5.20.13 gave a point to 24 of these pictures, and the other 6 no longer stand at the top of a review.
+- **Tested:** CI was green on the head of #433: 134 PHP tests, and 479 checks of these pages on 9 screens in Chrome and in the engine of Safari. A tour on a simulated iPhone before the last join had no fault. After the release, the saved live pages were drawn on a computer and on a phone.
+- **Back:** put the old texts into the 3 pages (project files, `whole-site-ideas/about-contact-scoring/work/text-before/`), revert #433, then a deployment. That brings 5.20.16 back.
+- **Found, not fixed:** "A.I. Artificial Intelligence" has 2 reviews with 2 scores (5 and 4.5), so it stands at both scores.
+- **Next:** the other 3 releases of the same yes, one at a time: #449, Oscars Ledger #97, #438.
+
 ## 2026-12-31 — The review fields, the periods and "Needs attention" (Core 0.14.0, Theme 5.20.16, Ledger 2.24.1, IMDb Guard 0.4.6)
 
 - **Why:** Dalton, 6:05 PM Central: an editor save wrote the names of ACF fields into the fields of review 103872, for example `field_lunara_year` into `_lunara_year`. Then: "every single unique ID is followed by a period. Thus, the importer does not read it", and "every single review is saying needs attention on the debrief section, and there's not a review that I ever put up that doesn't have all three films."
