@@ -25,6 +25,21 @@ there; `AGENTS.md` is the single canonical copy.)
 
 ---
 
+## 2027-01-02 — Pictures for the nominees of January 21 (Oscars Ledger 2.26.0 and 2.26.1)
+
+- **Why:** the Oscar nominations come on January 21, 2027. The imports of posters, portraits and stills had ended, so a new nominee got no picture. Dalton wants no empty field, no initials and no wrong picture on the site.
+- **Shipped:** Oscars Ledger 2.26.0 (`lunara-plugin-oscars-ledger` #107) and 2.26.1 (#109, only data).
+  - `AAT_Picture_Import` starts again when the ledger gets new rows. From the nominations to the night it asks TMDB again each day for the nominees without a picture.
+  - A film that is new in the ledger shows its poster until somebody chose a scene by eye. Before, a new nominee with a review showed a backdrop that nobody had looked at.
+  - `/wp-json/lunara-ledger/v1/pictures` has the new field `before_the_night`: the nominees without a picture, and the films without a chosen scene. It is empty in the rest of the year.
+  - 89 films that can get a nomination have a scene that was chosen by eye (33 with 2.26.0, 56 with 2.26.1). All of them are frames of the film. 38 films have an English poster that was chosen by eye.
+  - On the page of a film, the name of a rival without any picture was cut to 1 letter (since 2.25.0). It is complete now.
+  - No nominee is in the ledger yet, and no guess was entered as a nominee.
+- **Live:** 2.26.0 since 16:15 UTC (run 354173, main `22f209b`), with Dalton's yes of 2027-01-02, 15:55 UTC. 2.26.1 since 17:23 UTC (run 354287, main `debda5a`), with Dalton's yes of 17:22 UTC. Edge purges at 16:16 and 17:24 UTC. Back: 2.26.0 = `22f209b`, 2.25.0 = `8760734`.
+- **Tested:** CI was green on both heads. The page of a 99th ceremony, 4 race pages and 4 film pages were drawn with likely films as nominees, before and after the posters came, and no field was empty. After each release the live pages answered without an error, and the PHP log was empty.
+- **Holding:** 11 likely films have no sure frame at TMDB, and 8 have no still there. They show their poster. Do not search for them again before January 21.
+- **Next:** on January 21, the steps in `docs/NOMINATION-DAY.md` of the Oscars Ledger. First the nominees go into the ledger (the Oscar Desk, Oscars Ledger #108 and #466 of this repository). Then each nominee that `before_the_night` names gets its scene by eye, in a small release with its own yes.
+
 ## 2027-01-02 — The Oscars page of each film, person and company as film scenes (Oscars Ledger 2.25.0)
 
 - **Why:** Dalton wants the Oscars page of 1 film and 1 person as dynamic as the rest: real pictures of the right film or person, seamless on a phone, and fast.
