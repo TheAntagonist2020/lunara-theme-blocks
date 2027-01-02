@@ -303,9 +303,9 @@ function lunara_oscar_desk_find( $request ) {
 	foreach ( array_slice( array_filter( $films, static function ( $film ) { return lunara_oscar_desk_can_win( $film['release_date'] ?? '' ); } ), 0, 6 ) as $film ) {
 		$add( lunara_oscar_desk_found( $film ) );
 	}
-	if ( 'person' === $race[1] && str_word_count( $plain ) > 1 ) {
+	if ( 'person' === $race[1] && strlen( $plain ) > 3 ) { // One word is enough: Zendaya has no other, and many people are typed by their last name.
 		$people = lunara_film_facts_get( 'search/person', array( 'query' => $words ) );
-		foreach ( array_slice( (array) ( $people['results'] ?? array() ), 0, 2 ) as $person ) {
+		foreach ( array_slice( (array) ( $people['results'] ?? array() ), 0, 3 ) as $person ) {
 			$credits = lunara_film_facts_get( 'person/' . (int) $person['id'] . '/movie_credits' );
 			$credits = 'cast' === $race[2] ? ( $credits['cast'] ?? array() ) : array_filter( (array) ( $credits['crew'] ?? array() ), static function ( $work ) use ( $race ) { return preg_match( $race[2], (string) ( $work['job'] ?? '' ) ); } );
 			$credits = array_filter( $credits, static function ( $film ) { return ! empty( $film['release_date'] ) && lunara_oscar_desk_can_win( $film['release_date'] ) && (int) substr( $film['release_date'], 0, 4 ) >= LUNARA_BALLOT_YEAR - 1; } );
@@ -314,6 +314,9 @@ function lunara_oscar_desk_find( $request ) {
 				$add( array( 'person' => (string) $person['name'], 'pid' => (int) $person['id'] ) + lunara_oscar_desk_found( $film ) );
 			}
 		}
+	}
+	if ( 'person' === $race[1] && in_array( $plain, array_map( 'lunara_ballot_plain', array_column( $found, 'person' ) ), true ) ) {
+		$found = array_filter( $found, static function ( $one ) { return '' !== $one['person']; } ); // A complete name was typed. A film with this name in its title is about them.
 	}
 	$found = array_values( $found );
 	usort( $found, static function ( $a, $b ) { return ( '' === $a['person'] ) <=> ( '' === $b['person'] ); } ); // Who was typed comes first. The order of the rest stays.

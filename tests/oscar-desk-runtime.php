@@ -347,6 +347,15 @@ same( $find( 'pier', 'best-picture' ), array( 'Quiet Pier' ), 'TMDB brings a new
 same( $find( 'bjorn', 'best-director' ), array( 'Björn Ek|Amber Harbor' ), 'A name of another race is found without its accents' );
 same( $find( 'ivo stern', 'best-actor' ), array( 'Ivo Stern|Quiet Pier' ), 'A person comes with the film of this year, in the work of this race' );
 same( $find( 'ivo stern', 'best-director' ), array( 'Ivo Stern|Another Pier' ), 'In the race for directors the same person comes with the film that they directed' );
+$GLOBALS['site']['tmdb'] += array(
+	'search/person?stern'    => array( 'results' => array( array( 'id' => 81, 'name' => 'Ivo Stern' ) ) ),
+	'search/movie?stern'     => array( 'results' => array( $found( 605, 'Stern and Sea', '2026-03-01' ) ) ),
+	'search/movie?ivo stern' => array( 'results' => array( $found( 606, 'The True Story of Ivo Stern', '2026-04-01' ) ) ),
+);
+same( $find( 'stern', 'best-actor' ), array( 'Ivo Stern|Quiet Pier', 'Stern and Sea' ), 'One word finds a person too. A film with this word stays, because nobody knows yet who is meant' );
+same( $find( 'ivo stern', 'best-actor' ), array( 'Ivo Stern|Quiet Pier' ), 'After a complete name, a film about the person does not come' );
+same( $find( 'stern', 'best-picture' ), array( 'Stern and Sea' ), 'In a race for films, no person comes' );
+unset( $GLOBALS['site']['tmdb']['search/movie?ivo stern'] );
 same( $find( 'ivo stern', 'best-editing' ), array(), 'In a race for a work that they did not do, they do not come' );
 same( array( $find( 'tide', 'best-original-song' ), $find( 'tide', 'best-actor' ) ), array( array( '“The Tide”|Amber Harbor' ), array() ), 'A song is a name only in the race for songs' );
 same( ask_with( array( 'tmdb' => 'off' ), 'rest', '/find', array( 'words' => 'pier', 'race' => 'best-picture' ) )['status'], 502, 'When TMDB does not answer, the screen hears it' );
