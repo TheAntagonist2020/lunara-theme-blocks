@@ -229,6 +229,8 @@ function wall_empty(): void {
 if ( isset( $argv[1] ) && '--fixture' === $argv[1] ) {
 	$GLOBALS['wall']['uploads'] = $argv[2];
 	lunara_review_wall_build();
+	// The copy with half the width that the server of the site makes for a phone.
+	imagepng( imagescale( imagecreatefromstring( file_get_contents( $argv[2] . '/lunara-wall/' . lunara_review_wall_state()['sheet'] ) ), LUNARA_REVIEW_WALL_CELL[0] * LUNARA_REVIEW_WALL_CELL[2] / 2 ), $argv[2] . '/lunara-wall/half.png' );
 	echo json_encode(
 		array(
 			'home'    => lunara_render_home_running_order(),
