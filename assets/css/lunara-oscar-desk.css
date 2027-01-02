@@ -663,7 +663,7 @@ body:has(.lunara-oscar-desk) {
 .lunara-desk-lists li {
 	display: flex;
 	gap: 12px;
-	align-items: center;
+	align-items: start;
 	margin: 0;
 }
 
@@ -811,6 +811,10 @@ body:has(.lunara-oscar-desk) {
 
 .lunara-desk-lists .lunara-desk-plain {
 	grid-column: 1 / -1;
+}
+
+.lunara-oscar-desk .lunara-desk-nominees :is(p, .lunara-desk-change > div) > button.is-quiet {
+	padding-inline: 0; /* In one line with the words above it. */
 }
 
 /* The answers behind one nomination. */
