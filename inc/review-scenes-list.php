@@ -1160,7 +1160,7 @@ return array(
 		array( '/kdJlx50ErE0VDfA5K4EXXWjDXaq.jpg 2560 1440', 'Ultron should be the scariest thing this franchise has ever built.', 'Ultron stands in a dark workshop beside two people.' ),
 		array( '/r6QBp8Kjz7KTnrRAIuUImg3RjdJ.jpg 3840 2160', 'And Elizabeth Olsen’s Wanda plays power as affliction.', 'Wanda holds her hands around the head of Tony Stark.' ),
 	),
-	// Cache (2005)
+	// Caché (2005)
 	100110 => array(
 		array( '/iWPhliNG0AJzNTC5CLueu4BzU8K.jpg 1920 1080', 'a stick figure coughing blood, a rooster with its neck opened.', 'A child’s drawing of a face. Red blood runs from its mouth.' ),
 		array( '/8GAZVvFGy9xVPwNLPLqBAn2rgJ1.jpg 1920 1080', 'It is his innocence, which he maintains the way other men maintain property.', 'A man on a bicycle stops hard in a narrow street in Paris. Police cars stand on the right.' ),
@@ -1291,7 +1291,7 @@ return array(
 	),
 	// The Banshees of Inisherin (2022)
 	100136 => array(
-		array( '/cuUMz1yJuLSIoM6zIeA9jpY2ySV.jpg 1280 720', 'Padraic is kind, and kindness is his entire portfolio.', 'Padraic kneels beside his small donkey in the low sun.' ),
+		array( '/cuUMz1yJuLSIoM6zIeA9jpY2ySV.jpg 1280 720', 'Pádraic is kind, and kindness is his entire portfolio.', 'Pádraic kneels beside his small donkey in the low sun.' ),
 		array( '/eSaZq7INbWHqx3UsTU28Thgd0qU.jpg 1280 720', 'stillness, a granite sadness the film is careful never to fully explain.', 'The face of Colm in a round pane of glass, in the dark.' ),
 		array( '/5SdVL4XJLpwK5bpiNDhVVzoq22B.jpg 1280 720', 'The ending restores the film to its terrible best.', 'A white cottage burns at the sea at night.' ),
 	),

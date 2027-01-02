@@ -4,7 +4,7 @@ Theme URI: https://lunarafilm.com
 Author: Lunara Film
 Author URI: https://lunarafilm.com
 Description: Standalone Lunara Film Living Pulse theme — zero parent-theme dependency, live Customizer, Tiempos & Inter editorial system.
-Version: 5.20.10
+Version: 5.21.1
 Requires at least: 6.2
 Tested up to: 6.4
 Requires PHP: 7.4
@@ -1672,16 +1672,17 @@ h1, h2, h3, h4, h5, h6, .site-title, .entry-title, .lunara-site-title {
     overflow: hidden;
 }
 
+/* White, as Dalton wants it: only the small label of a review card is gold. */
+.lunara-review-grid-card:not(.lunara-journal-archive-card) .lunara-review-grid-title {
+    color: #FAFBFC !important;
+}
+
 .lunara-review-grid-excerpt {
     min-height: calc(1.58em * 3);
     display: -webkit-box;
     -webkit-line-clamp: 3;
     -webkit-box-orient: vertical;
     overflow: hidden;
-}
-
-.lunara-review-grid-quote {
-    color: var(--lunara-gold-light);
 }
 
 /* Metadata bar */
@@ -4777,10 +4778,9 @@ footer.site-footer .lunara-footer-copyright {
     min-height: 3lh !important;
     max-height: 3lh !important;
 }
-.lunara-review-grid-quote{margin-top:4px;color:var(--lunara-gold-light,#e0c481);font-size:.95rem;line-height:1.58;letter-spacing:0}
+.lunara-review-grid-quote{margin-top:4px;font-size:.95rem;line-height:1.58;letter-spacing:0}
 .lunara-review-archive-card .lunara-review-grid-quote{-webkit-line-clamp:4}
 .lunara-latest-reviews-section .lunara-review-grid-quote{-webkit-line-clamp:3}
-.lunara-review-feature-quote{color:var(--lunara-gold-light,#e0c481)}
 .lunara-review-grid-footer{display:flex;align-items:center;justify-content:flex-start;gap:12px;margin-top:14px;padding-top:14px;border-top:1px solid rgba(255,255,255,.06)}
 .lunara-review-grid-ledger{display:flex;align-items:center;min-height:32px}
 .lunara-review-grid-card .lunara-oscar-ledger{font-size:0.8125rem}

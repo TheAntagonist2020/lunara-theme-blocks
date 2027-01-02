@@ -94,6 +94,9 @@ function lunara_section_critic_card() { return '<section data-s="card"></section
 function lunara_section_about_pillars() { return '<section data-s="pillars"></section>'; }
 function lunara_section_about_method() { return '<section data-s="method"></section>'; }
 
+function lunara_scenes_assets() {}
+require dirname( __DIR__ ) . '/inc/page-scenes.php';
+function lunara_render_scene_words( $words ) { return '<section data-s="words">' . $words . '</section>'; }
 ac_extract( 'inc/page-sections.php', 'lunara_section_about_credits' );
 ac_extract( 'inc/page-canvas.php', 'lunara_render_page_canvas' );
 
@@ -126,15 +129,15 @@ function ac_in_order( $places ) {
 
 $credits = lunara_section_about_credits();
 
-ac_check( 1 === preg_match( '#^<section class="lunara-about-credits" aria-label="Data credits">.*</section>$#s', $credits ), 'The credits are one labelled section.' );
-ac_check( 1 === substr_count( $credits, '<p class="lunara-about-kicker">Data Credits</p>' ), 'The section has the kicker of the other About sections.' );
+ac_check( 1 === preg_match( '#^<section [^>]*aria-label="Data credits"[^>]*>.*</section>$#s', $credits ) && 1 === substr_count( $credits, '<section' ), 'The credits are one labelled section.' );
+ac_check( 1 === preg_match( '#<p [^>]*>Data Credits</p>#', $credits ), 'The section says what it is.' );
 
 preg_match_all( '#<a href="([^"]+)" target="_blank" rel="noopener noreferrer">([^<]+)</a>#', $credits, $links, PREG_SET_ORDER );
 ac_check( 2 === count( $links ) && 2 === substr_count( $credits, '<a ' ), 'The credits hold two links, and each opens in a new tab without a way back to this page.' );
 ac_check( 'JustWatch' === $links[0][2] && 'justwatch.com' === preg_replace( '#^www\.#', '', (string) parse_url( $links[0][1], PHP_URL_HOST ) ), 'The first link names JustWatch and goes to JustWatch.' );
 ac_check( 'TMDB' === $links[1][2] && 'themoviedb.org' === preg_replace( '#^www\.#', '', (string) parse_url( $links[1][1], PHP_URL_HOST ) ), 'The second link names TMDB and goes to TMDB.' );
 
-$words = trim( (string) preg_replace( '/\s+/', ' ', strip_tags( (string) preg_replace( '#<p class="lunara-about-kicker">.*?</p>#', '', $credits ) ) ) );
+$words = trim( (string) preg_replace( '/\s+/', ' ', strip_tags( (string) preg_replace( '#<p [^>]*>Data Credits</p>#', '', $credits ) ) ) );
 ac_check( 0 === strpos( $words, 'Streaming, rental and purchase listings on this site come from JustWatch, through TMDB.' ), 'A reader learns that the services come from JustWatch: ' . $words );
 ac_check( 'This product uses the TMDB API but is not endorsed or certified by TMDB.' === substr( $words, -72 ), 'The sentence that the terms of TMDB give stands there word for word: ' . $words );
 
@@ -144,16 +147,16 @@ ac_check( 'This product uses the TMDB API but is not endorsed or certified by TM
 
 $GLOBALS['ac']['canvas'] = false;
 $page                    = ac_render();
-$order                   = array( '<header>', 'data-s="hero"', 'data-s="card"', 'data-s="pillars"', 'class="lunara-about-words"', 'data-s="method"', 'class="lunara-about-credits"', '<footer>' );
+$order                   = array( '<header>', 'data-s="hero"', 'data-s="card"', 'data-s="pillars"', 'data-s="words"', 'data-s="method"', $credits, '<footer>' );
 
 ac_check( ac_in_order( ac_places( $page, $order ) ), 'The classic page prints its sections in their order, and the credits after the last of them.' );
-ac_check( 1 === substr_count( $page, 'class="lunara-about-credits"' ), 'The classic page prints the credits once.' );
+ac_check( 1 === substr_count( $page, 'Data Credits' ), 'The classic page prints the credits once.' );
 ac_check( false !== strpos( $page, $credits . '</div><footer>' ), 'The credits stand inside the layout of the page, as its last part.' );
-ac_check( 1 === preg_match( '#<div class="lunara-about-page">#', $page ), 'The classic page keeps its one layout.' );
+ac_check( 1 === preg_match_all( '#<div class="lunara-about-page[ "]#', $page ), 'The classic page keeps its one layout.' );
 
 $GLOBALS['ac']['content'] = '';
 $page                     = ac_render();
-ac_check( false === strpos( $page, 'lunara-about-words' ) && false !== strpos( $page, $credits . '</div><footer>' ), 'A page without words of its own still ends with the credits.' );
+ac_check( false === strpos( $page, 'data-s="words"' ) && false !== strpos( $page, $credits . '</div><footer>' ), 'A page without words of its own still ends with the credits.' );
 $GLOBALS['ac']['content'] = '<p>His own words.</p>';
 
 /* ---------------------------------------------------------------------------
@@ -167,9 +170,9 @@ $GLOBALS['ac']['sections'] = array(
 );
 $page                      = ac_render();
 
-ac_check( ac_in_order( ac_places( $page, array( '<header>', 'data-b="hero"', 'lunara-canvas-copy', 'class="lunara-about-credits"', '<footer>' ) ) ), 'The page of blocks prints its blocks, and then the credits.' );
-ac_check( 1 === substr_count( $page, 'class="lunara-about-credits"' ), 'The page of blocks prints the credits once.' );
-ac_check( false !== strpos( $page, '<div class="lunara-about-page lunara-page-canvas"><section data-b="hero">' ) && false !== strpos( $page, '</div>' . $credits . '</div><footer>' ), 'The credits stand inside the layout of the blocks, after the last block.' );
+ac_check( ac_in_order( ac_places( $page, array( '<header>', 'data-b="hero"', 'lunara-canvas-copy', $credits, '<footer>' ) ) ), 'The page of blocks prints its blocks, and then the credits.' );
+ac_check( 1 === substr_count( $page, 'Data Credits' ), 'The page of blocks prints the credits once.' );
+ac_check( 1 === preg_match( '#<div class="lunara-about-page [^"]*"><section data-b="hero">#', $page ) && false !== strpos( $page, '</div>' . $credits . '</div><footer>' ), 'The credits stand inside the layout of the blocks, after the last block.' );
 ac_check( false === strpos( $page, 'data-s="' ), 'The page of blocks prints no section of the classic page.' );
 
 // An editor deleted every section but one paragraph: the credits are not among the things that can go.

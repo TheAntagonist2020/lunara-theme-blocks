@@ -2849,6 +2849,25 @@ function lunara_output_match_cut_js() {
 // Phase 1C: behavior moved to cacheable route assets.
 
 /**
+ * A text that has to be short ends with a whole sentence, else with a whole word.
+ *
+ * @param string $text Plain text.
+ * @param int    $most The most characters.
+ * @return string
+ */
+function lunara_whole_words( $text, $most ) {
+    if ( mb_strlen( $text ) <= $most ) {
+        return $text;
+    }
+    $start = mb_substr( $text, 0, $most );
+    // A sentence of less than half the length says too little: "Hamlet exists."
+    if ( preg_match( '/^.*[.!?][”’"\')]*(?=\s)/us', $start . mb_substr( $text, $most, 1 ), $found ) && mb_strlen( $found[0] ) * 2 >= $most ) {
+        return $found[0];
+    }
+    return preg_replace( '/[\s,;:.–—-]+\S*$/u', '', mb_substr( $start, 0, $most - 1 ) ) . '…';
+}
+
+/**
  * Build review-specific SEO/social metadata from the same reader hook used by cards.
  */
 if ( ! function_exists( 'lunara_get_review_seo_summary' ) ) {
@@ -2882,7 +2901,7 @@ if ( ! function_exists( 'lunara_get_review_seo_summary' ) ) {
             return '';
         }
 
-        return wp_html_excerpt( $summary, 190, '...' );
+        return lunara_whole_words( $summary, 190 );
     }
 }
 

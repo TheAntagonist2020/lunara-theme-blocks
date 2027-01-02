@@ -581,25 +581,25 @@ function lunara_control_desk_homepage_order_preset_specs() {
     return array(
         'editorial-default' => array(
             'label'   => __( 'Editorial default', 'lunara-film' ),
-            // 3.2.167: the Journal rises to lead the program below the masthead,
-            // followed by Stills that Rhyme, the Oscar Ledger intermission, and the Review Wall.
-            'copy'    => __( 'The program: Now Showing, the Journal, Stills that Rhyme, the Oscar Ledger intermission, then the Review Wall and the Oscar lanes. Phones read the same order.', 'lunara-film' ),
-            'desktop_order' => array( 'hero', 'dispatch', 'pairing-desk', 'ledger', 'featured', 'latest-reviews', 'oscar-picks', 'oscar-facts', 'oscar-spotlight', 'database', 'deep-cuts' ),
-            'mobile_order'  => array( 'hero', 'dispatch', 'pairing-desk', 'ledger', 'featured', 'latest-reviews', 'oscar-picks', 'oscar-facts', 'oscar-spotlight', 'database', 'deep-cuts' ),
+            // 5.20.13: the reviews come first below the lead story, with the Debrief scene
+            // under them. The Journal and the other sections follow.
+            'copy'    => __( 'The program: the lead story, the Review Wall with the Debrief scene, the Journal, Stills that Rhyme, the Oscar Ledger intermission, then the Oscar lanes. Phones read the same order.', 'lunara-film' ),
+            'desktop_order' => array( 'hero', 'featured', 'dispatch', 'pairing-desk', 'ledger', 'latest-reviews', 'oscar-picks', 'oscar-facts', 'oscar-spotlight', 'database', 'deep-cuts' ),
+            'mobile_order'  => array( 'hero', 'featured', 'dispatch', 'pairing-desk', 'ledger', 'latest-reviews', 'oscar-picks', 'oscar-facts', 'oscar-spotlight', 'database', 'deep-cuts' ),
             'desktop' => array(
                 __( 'Program masthead and Now Showing', 'lunara-film' ),
+                __( 'The Review Wall and the Debrief scene', 'lunara-film' ),
                 __( 'Journal lane', 'lunara-film' ),
                 __( 'Stills that Rhyme', 'lunara-film' ),
                 __( 'The Oscar Ledger', 'lunara-film' ),
-                __( 'The Review Wall', 'lunara-film' ),
                 __( 'Oscar Picks', 'lunara-film' ),
             ),
             'mobile'  => array(
                 __( 'Program masthead and Now Showing', 'lunara-film' ),
+                __( 'The Review Wall and the Debrief scene', 'lunara-film' ),
                 __( 'Journal lane', 'lunara-film' ),
                 __( 'Stills that Rhyme', 'lunara-film' ),
                 __( 'The Oscar Ledger', 'lunara-film' ),
-                __( 'The Review Wall', 'lunara-film' ),
                 __( 'Oscar Picks', 'lunara-film' ),
             ),
         ),

@@ -272,8 +272,9 @@
             -webkit-line-clamp: var(--lunara-reviews-archive-excerpt-clamp) !important;
         }
 
+        /* The box has the height of 7 lines, so a smaller number put its dots into the middle of the text. */
         #primary.lra .lunara-review-grid-excerpt {
-            -webkit-line-clamp: var(--lunara-reviews-archive-excerpt-clamp) !important;
+            -webkit-line-clamp: 7 !important;
         }
 
         #primary.lra .lunara-review-archive-uniform.lunara-review-grid {

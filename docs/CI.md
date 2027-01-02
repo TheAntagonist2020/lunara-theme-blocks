@@ -2,7 +2,7 @@
 
 CI runs on every pull request and every push to `main`. The required check
 remains **`ci`**, including for documentation-only changes. Branch protection,
-the full behavior suites, the six browser shards, the two Safari shards and
+the full behavior suites, the six browser shards, the three Safari shards and
 `tests/ci-skip.txt` are unchanged by this routing policy.
 
 ## Documentation-only route
@@ -22,18 +22,20 @@ Review the documentation diff and links as part of the normal PR review.
 
 ## Full route
 
-Any other path runs the existing checks, all six browser shards and both Safari
+Any other path runs the existing checks, all six browser shards and all three Safari
 shards. This includes runtime code, styles, templates, assets, configuration,
 dependencies, lockfiles, test fixtures (even Markdown fixtures), CI scripts and
 workflows.
 
 The `safari` job runs the live Oscars front page, the Review Wall, Connect two
 films, Live names, Draw your line, Name the film, the ballot, the Oscar
-predictions, the headlines of the Journal and the Debrief stage in the engine of
-Safari (WebKit), which every browser on an iPhone uses. A new page that a finger
-drives gets its test in the list of that job. WebKit needs about 2 to 3 times
-the time of Chrome, so these tests have machines of their own: inside `checks`
-they took 7 of its 10 minutes, and a slow machine went over the limit.
+predictions, the headlines of the Journal, the scenes of About, Contact and the
+scores, and the Debrief stage in the engine of Safari (WebKit), which every browser
+on an iPhone uses. A new page that a finger drives gets its test in the list of that
+job. WebKit needs about 2 to 3 times the time of Chrome, so these tests have machines
+of their own: inside `checks` they took 7 of its 10 minutes, and a slow machine went
+over the limit. Each machine runs 2 of them at a time. With 3, a screenshot of a large
+page took more than its 8 seconds.
 Adding documentation to a code change does not reduce its checks.
 
 Missing/invalid event data, unknown events, a new branch without a previous
@@ -102,7 +104,7 @@ six plugin repositories use the same script in their own workflows.
 ## Browser shard balance
 
 The full route splits browser test files across the six shards (and those of the
-`safari` job across its two) by measured run time, not by name order. `.github/scripts/browser-shards.cjs` gives the
+`safari` job across its three) by measured run time, not by name order. `.github/scripts/browser-shards.cjs` gives the
 slowest files out first, each to the shard with the least planned time. Every
 shard computes the same plan, so each discovered file runs exactly once. New
 tests are included automatically at the median measured time; deleted tests

@@ -561,7 +561,7 @@ foreach ( array(
 }
 same( array( ask_with( array( 'page' => array( 'Hello' ) ), 'cost' ), ask_with( array( 'page' => 'home' ), 'cost' ) ), array( 0, 1 ), 'A page without the ballot does not ask for the calls' );
 $home = ask_with( array( 'page' => 'home' ), 'home' );
-same( array( find( $home, '//section/@style' ), 1 === substr_count( $home, ' data-home' ) ), array( array( '--ballot-order:2;--ballot-order-phone:4' ), true ), 'On Home it takes the place of the Wall, on a computer and on a phone' );
+same( array( find( $home, '//section/@style' ), 1 === substr_count( $home, ' data-home' ) ), array( array( '--ballot-order:99;--ballot-order-phone:99' ), true ), 'On Home it is the last section, on a computer and on a phone' );
 
 // 6. The preview of a link that a reader sends.
 $tags = array( 'og:title' => 'LUNARA FILM', 'og:url' => 'https://example.test/oscars/' );

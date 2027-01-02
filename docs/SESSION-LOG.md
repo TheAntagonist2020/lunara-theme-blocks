@@ -25,6 +25,120 @@ there; `AGENTS.md` is the single canonical copy.)
 
 ---
 
+## 2027-01-02 — About, Contact and the scoring scale as film scenes (Theme 5.21.0)
+
+- **Why:** Dalton: "I don't like boring text no one wants to look at that they click away". About, Contact and the Editorial Policy were plain text.
+- **Shipped:** Theme 5.21.0 (#433), and the marks of the films in the text of 3 pages: About (33080), Editorial Policy (33082) and Contact (33081). No word of them changed. About has 1 new line of Dalton: "We're here to showcase the unique qualities that the language of cinema has been imbued with since its inception."
+  - One large frame of a film stands beside the words, and it changes with the words that a reader reads (`inc/page-scenes.php`, `inc/page-scenes-films.php`). The name on the still leads to the review of the film, or else to its Oscars page.
+  - The scale of the scores is 5 large stars. Each score shows the posters of all its films, and a poster opens the review (`inc/page-scenes-scale.php`). The stars of a review lead to `/editorial-policy/#score-4-5`.
+  - On Contact each of the 4 reasons to write has its own film and its own subject line.
+  - The block editor has the button "Film scene": mark words, search a film, take one of its stills.
+  - Each still is a frame of the finished film, chosen by eye. The list with all verdicts is in the project files (`real-frames/about-contact-scoring.tsv`).
+- **Live:** with Dalton's yes of 2027-01-02, 15:10 UTC (the answer "DO IT" to the list of 4 finished releases). The texts since 15:16 UTC, the Theme since 15:21 UTC (run 354092, main 64abf18). The list of films was there less than 1 minute later: 270 films, each with a still and a poster. One edge purge at 15:22 UTC. The PHP log has no new entry.
+- **Joined with main:** the scale had its own points for 30 pictures. They are gone. 5.20.13 gave a point to 24 of these pictures, and the other 6 no longer stand at the top of a review.
+- **Tested:** CI was green on the head of #433: 134 PHP tests, and 479 checks of these pages on 9 screens in Chrome and in the engine of Safari. A tour on a simulated iPhone before the last join had no fault. After the release, the saved live pages were drawn on a computer and on a phone.
+- **Back:** put the old texts into the 3 pages (project files, `whole-site-ideas/about-contact-scoring/work/text-before/`), revert #433, then a deployment. That brings 5.20.16 back.
+- **Found, not fixed:** "A.I. Artificial Intelligence" has 2 reviews with 2 scores (5 and 4.5), so it stands at both scores.
+- **Next:** the other 3 releases of the same yes, one at a time: #449, Oscars Ledger #97, #438.
+
+## 2026-12-31 — The review fields, the periods and "Needs attention" (Core 0.14.0, Theme 5.20.16, Ledger 2.24.1, IMDb Guard 0.4.6)
+
+- **Why:** Dalton, 6:05 PM Central: an editor save wrote the names of ACF fields into the fields of review 103872, for example `field_lunara_year` into `_lunara_year`. Then: "every single unique ID is followed by a period. Thus, the importer does not read it", and "every single review is saying needs attention on the debrief section, and there's not a review that I ever put up that doesn't have all three films."
+- **The causes:**
+  - ACF had fields with the names `lunara_*` (group 103886). ACF writes its own key into `_` + name, and that is the key of our value. It happened on 2026-11-05. ACF is off since 2026-12-07, so a save today is safe. Do not turn ACF on again with these names.
+  - 260 reviews store the status `complete`, and Core did not know this word. Core also wanted a Film Dossier for each of the 3 films. 237 of 273 reviews name a film without one.
+- **Shipped:**
+  - Core 0.14.0 (#60): a film counts when its note names it with an IMDb ID. A missing Dossier is only a remark. The warning stays when a film or a reason is missing, and it is new when the chosen film is not the film of the note. The 15 review fields refuse the name of a field from every writer. A period directly after an IMDb ID goes away. One repair corrected the stored values in steps of 40 posts.
+  - Theme 5.20.16 (#461): a note needs no period after its number, also when the reason has a dash.
+  - Ledger 2.24.1 (#106): the reason on a film page no longer repeats the film and its number.
+  - IMDb Guard 0.4.6 (#20, uploaded package): the name of a field is no year and no IMDb ID.
+- **Live:** with Dalton's yes of 2027-01-01, 00:59 UTC, on the decision card ("Yes, fix it all"). Ledger 01:09 UTC (run 351374, main 56bbd0d), Theme 01:10 UTC (run 351375, main 889167b), Core 01:17 UTC (run 351386, main 4a2f6aa), IMDb Guard 01:17 UTC (main a1c1aa0, package).
+- **The order:** the Theme went live BEFORE Core this time. The older Theme used the period to find the end of the title, and it stores what it read. The new Theme reads both forms and needs no new function of Core.
+- **The repair:** it ran by itself from 01:18 to 01:28 UTC: 318 posts (published reviews, drafts and some revisions) and 2,371 values. No text of a review and no date changed. 4 reviews (30269, 30278, 30279, 30281) held one note in 2 equal rows, so the repair left them alone. The second row is gone, and a second run corrected them at 01:33 UTC.
+- **By hand:** the link of one companion film led to another film with the same title. Darkman (100071) and Titane (100156): link removed, because the right film has no Dossier. The Grand Budapest Hotel (100098): To Be or Not to Be of 1942. All Quiet on the Western Front (100165): the film of 1930. Us (100089) and Nope (100131): the ID of Get Out is tt5052448. The term `field_lunara_year` is gone. The old values are in the project files, `review-fields/single-corrections-before.json`.
+- **Still without films:** the full spoiler review of Bugonia (32856) and the draft "Heat" (1372) have no notes at all.
+- **Found, not fixed:** a review whose notes stand only in Debrief Studio, without the older note fields, counts as complete, but the public page prints no Debrief. No published review has this. The next Core release can remove `Lunara_Review_Field_Repair`.
+- **Back:** a revert of the pull request, then a deployment. Core first, then the Theme. The old values of each post are in its hidden row `_lunara_field_repair_backup`.
+
+## 2026-12-30 — The Debrief on the homepage, easy to understand (Theme 5.20.15)
+
+- **Why:** Dalton likes the idea of the Debrief scene of 5.20.13, but visitors "need it very easy to understand" (10:49 UTC). Dalton asked for an animation that shows the connections. Two private previews came first. Dalton on the second one, at 11:22 UTC: "Honestly it's pretty clean on the phone", "This is kind of what I was always talking about when I said dynamic".
+- **What:** "Seen Babylon? Watch these 3 next." A gold line goes from the film that the visitor saw to each of three others and names the reason: "Same idea" (Dalton: "the only thing to go with"), "The opposite", and for the third film the person whom both films share. Each film shows its scene and its poster, because not everybody knows a scene. Then each film opens with its note, and the next film begins.
+- **Ways on:** the first film has "Read the review", and "from Lunara Film" beside the stars. A companion with its own review can take the first place. A row of posters and a search offer all 268 reviews that have three notes.
+- **The reasons:** all 268 Career Context notes were read (`inc/debrief-reasons.php`). Many are not about the same director: a shared actor, a cameraman, the same story, or a film that led the way. A newer review names a person only when the reason is sure.
+- **Dalton's rule:** older reviews and their notes may tell the ending. Nothing was hidden or rewritten for that.
+- **Checked:** the 268 Debriefs with their real titles and notes on phone and computer sizes, the tests in Chrome, and a tour on a simulated iPhone.
+- **Live:** Theme 5.20.15 (#459, main 92c6b27) since 2026-12-30, 12:35 UTC, run 348744, with Dalton's yes of 12:30 UTC on the decision card. The new list was there 10 seconds later, with 268 reviews and 782 films. The error log has no new entry.
+- **The iPhone tour:** two runs. The page had no fault. The first run asked for the first film when the third one was open, and in the second run the keyboard of the search stayed open below the next steps. Both are corrected in `tests/tools/lunara-iphone.cjs`.
+- **Back:** a revert of #459, then a deployment. That brings 5.20.14 back.
+
+## 2026-12-30 — White titles and excerpts on the review cards (Theme 5.20.14)
+
+- **Why:** Dalton, 11:31 UTC: the title and the excerpt "needs to be in white", only "Lunara Film Review" can be gold.
+- **Shipped:** the title and the excerpt of each review card are white (#FAFBFC), on the Reviews list, the homepage and the related reviews. The small label stays gold. The Journal cards keep the color that the Customizer gives their titles.
+- **Also:** on a phone an excerpt of 4 or more lines had its dots at the end of line 3, and line 4 stood below them. Now the card shows up to 7 lines there too, as on a wide screen.
+- **Why it was gold:** `style.css` and `lunara-shell.css` both set gold with `!important`, so a color in the Customizer or in Additional CSS lost against them.
+- **Tested:** `tests/review-card-colors-runtime.js` (new).
+
+## 2026-12-30 — The reviews and the Debrief at the top of the homepage (Theme 5.20.13)
+
+- **Why:** Dalton wants "Name the film" off the homepage (a good idea, but the readers for it are not there yet), the reviews near the top ("accreditation purposes") and the Debrief there "in a really dynamic cool way". Dalton saw a private preview and answered at 07:43 UTC: "Much better. Yes."
+- **In this pull request:**
+  - The order of the homepage: the lead story, the wall of reviews, the Debrief scene, the Journal, then the other sections that are on. The Oscar ballot ends the page in the season. "Name the film" keeps its code and its block for any other page.
+  - The Debrief scene (`inc/debrief-walk.php`, block `lunara/debrief-walk`): a review and its 3 companions stand in one scene without borders. The film that a reader touches takes the room and shows the note of the review. "Open its Debrief" makes a companion the new center. It also goes on by itself, with a Pause button. Each day starts with another film.
+  - The list of all Debriefs is a file in `uploads/lunara-walk/`, built by the event `lunara_debrief_walk_build` and again after a review changes. Until the first build the section stays off the page.
+  - 6 Debrief notes started with leftover text (title, year, IMDb number): Babylon, Dogville, Marriage Story, Hail, Caesar!, True Grit and Frankenstein. The code that cleans a note reads round and straight marks now. The stored fields did not change.
+  - The point that a crop keeps, chosen by eye for 235 more films (`inc/oscar-calls-focus.php`, 2,746 now).
+- **Live:** Theme 5.20.13 (#453, main 96e3aad) since 2026-12-30, 09:34 UTC, run 348433, with Dalton's yes of 09:32 UTC ("Publish it all"). The list has 268 reviews and 782 films. The reviews of The End of Oak Street and Godzilla Minus One tell the ending of their film, so they do not speak in the scene. Both stand on the wall.
+- **With the release (content):** another picture for Midsommar. The old one showed the flower dress from near the end. The field `_lunara_review_hero_banner` of review 100069 has `https://image.tmdb.org/t/p/original/lXROVuH79JEyfpc5mNPZmiXbto2.jpg`. The way back: empty the field.
+- **Tested:** `tests/debrief-walk-runtime.php` and `tests/debrief-walk-browser-runtime.js` (new), the words on the 26 brightest film frames on a phone and a computer, and all reviews on a copy of the live homepage. Three tours in the Safari of a simulated iPhone: the first two found that the camera of a phone on its side hid words of the lead story, and that a tap could open words above the screen. Both are repaired in this release.
+- **Back:** a revert of #453, then a deployment. That brings 5.20.12 back.
+
+## 2026-12-30 — The old dates of 46 reviews (Theme 5.20.12)
+
+- **Why:** the corrections of the entry below gave 46 review cards the line "Updated December 30, 2026". Dalton does not want it, and chose "Put the old dates back" on a decision card at 08:26 UTC.
+- **In this pull request:** the field `_lunara_modified_gmt` ("2026-09-23 20:46:47", UTC) sets the date of the last change of a review (`lunara_set_review_modified_date()`). WordPress has no other way: REST and the editor cannot write this date. The field goes away at once, and the next save sets a new date as always.
+- **For the next small correction of a text:** read `modified_gmt` before it (`wp/v2/review`), and write it back with this field afterwards. A real update keeps its new date.
+- **Live:** Theme 5.20.11 (#454) since 08:24 UTC, run 348321, with Dalton's yes of 08:18 UTC. Theme 5.20.12 (#455) since 08:35 UTC, run 348335. The 46 dates since 08:37 UTC: all 273 reviews have the date from before the corrections, and no card of the Reviews list says December 30.
+- **Tested:** `tests/review-modified-date-runtime.php` (new, 11).
+- **Back:** `review-conversion/dates-2026-12-30.json` in the project folder has both dates of each review.
+- **Found, not fixed:** 21 other reviews say December 24, 25 or 27, most likely from the corrections of those days. The field can repair them too, when Dalton wants it.
+
+## 2026-12-30 — Leftovers of the conversion in the texts of the reviews (content, and Theme 5.20.11)
+
+- **Shipped (content, no release needed):** a program read all 273 reviews, the stored texts and the finished pages. Dalton approved the corrections on a decision card at 07:58 UTC ("Correct all, and add the accents").
+  - 106 short descriptions (`_lunara_pull_quote`) were cut in the middle of a sentence, 90 of them from an older version of the review. Each one is the review's own complete excerpt now. The full spoiler of Eddington is the exception: its excerpt names the ending, so it keeps its warning, complete. The Reviews list, the pages of directors, Google and shared links show it.
+  - The excerpts of 4 reviews were empty, so WordPress showed the first words and "[…]". They have a complete one now.
+  - Round brackets in place of square ones in 59 rows of Where to Watch, 4 runtimes with "min", and small slips in 6 reviews.
+  - The accents of 49 names in 49 reviews, also in the Debrief notes with their twins and in the names of 3 directors (`lunara_director`; the addresses stay). The title of Caché has its accent, its address stays.
+- **In this pull request (Theme 5.20.11):**
+  - A card of the Reviews list shows the whole excerpt. It stopped after 26 words, on 13 cards.
+  - The description of a review ends with a whole sentence, else with a whole word (`lunara_whole_words()`). It stopped after 190 characters, also inside a word, on 29 reviews.
+  - A scene in the text of a review finds its line with and without the accent of a name. Since the correction above, the first scene of The Banshees of Inisherin stands without its line until this release is live.
+- **Live:** the content, since 08:12 UTC. The Theme release waits for Dalton's yes. Correction: Theme 5.20.11 is live since 08:24 UTC, see the entry above.
+- **Tested:** `tests/review-descriptions-runtime.php` (new, 7) and `tests/review-scenes-runtime.php` (1142). After the write a program compared every field of all 273 reviews with the list: only the planned words changed.
+- **Back:** `review-conversion/written-2026-12-30.json` in the project folder has every old and new value.
+- **Found, not fixed:**
+  - `_lunara_review_*_caption` of Conclave hold `field_lunara_review_*_caption`. That is the reference of the editor fields, not a text, and `lunara_get_review_display_meta()` never shows it. Leave it.
+  - A change of the text sets the date of a review, so its card says "Updated December 30, 2026". Correction: the old dates are back, see the entry above.
+
+## 2026-12-29 — The 66 Oscar races as film scenes (Oscars Ledger 2.24.0)
+
+- **Shipped:** Oscars Ledger 2.24.0 (`lunara-plugin-oscars-ledger` #96). The Theme needed no release.
+  - `/oscars/category/<race>/`: one year fills the stage with a real frame of the film that won, the winner and the other nominees. A row with a picture of every winner leads to each year. A wall shows the scene of every winner by decade, and the full record of each decade opens in place. Best Director was 29,500 pixels long on a computer, and is 3,200 now.
+  - `/oscars/categories/`: each race of today is a strip of film with one cut for every winner, and a lens shows the full scene.
+  - In the weeks before an Oscar night each nominee gets a turn in front, with a scene of their film. The winner takes the stage when the ledger knows it. This needs no work by hand.
+  - Only frames of the films (Dalton's rule of 2026-12-27), and the boldest sure one (Dalton's wish of 2026-12-29). `data/film-scenes.php` has the scene of each race for 1,165 films, `data/film-frames.php` a second frame of a film for the Oscars pages, `data/award-scenes.php` a scene for 123 awards that name no film. `data/film-photos.php` names 2,059 photos that no race shows. Of 2,794 winners and awards 1,776 show a frame of their own film, 500 a frame of another film that the page names, 393 the whole poster, 79 a face with the whole poster beside it, 44 a large portrait, and 2 have no picture anywhere.
+  - The Explorer keeps the strongest frame of a film (`AAT_Film_Stills::boldest()`). The cards "Other races" show the person who won, and never a scene that stands above on the same page.
+  - The picture of a shared link is the scene that its page opens with. Before, 7 races and 11 ceremonies sent a photo from the set.
+  - `templates/hub-page.php` only draws the pages below `/oscars/` now, and each of them has its own class. The Theme knows this name (`lunara_css_page_types()`), so these pages load its small CSS.
+- **Live:** Dalton approved it at 21:55 UTC on a decision card ("Yes, release it"). Oscars Ledger 2.23.1 went first, so PR 96 took it in and passed CI again. Live since 22:14 UTC (run 347624, main `d900ad0`). The edge cache was purged at 22:19 UTC. Back: Oscars Ledger 2.23.1 = `bd256aa`.
+- **Tested:** CI was green on the head of #96. A real WordPress with Theme 5.20.0 on a test computer: all 66 races and the list answer 200 with the small CSS, and the PHP log gets nothing new. A tour on the simulated iPhone of GitHub (iOS 26.5), upright and on its side: I looked at every picture. All 66 races with all their years on 26 screen sizes. Each scene of a winner in full size. After the release all 67 live pages have the same words, links and pictures as the pages that were drawn from the repository, the CSS and the scripts are the same files, and a stored page answers in 0.10 seconds.
+- **Next:** After the nominations of January 21, look at each of the 24 races once: a new film can lack a scene or a portrait. When TMDB gets a sure frame of a film that shows its poster now, write it into `data/film-scenes.php`.
+- **Found, not fixed:**
+  - The small poster of Million Dollar Baby on the Oscars pages is a cut piece of a wide frame. Its review has a wide featured image since today (media 105390), and `find_poster_attachment_id_for_title()` takes the featured image of a review without a look at its shape. Next release: take it only when it is upright, else the poster table.
+  - One request got a fatal error at 22:14:36 UTC, while the deployment copied the files: `academy-awards-table.php` was there 1 moment before the new `class-aat-category-page.php`. The log is empty since then. A release with a new class file can do this again.
+
 ## 2026-12-29 — 13 film pages show a scene from the middle of the film, not its end (Oscars Ledger 2.23.1, Theme 5.20.9)
 
 - **Shipped:** Oscars Ledger 2.23.1 (`lunara-plugin-oscars-ledger` #105) and Theme 5.20.9 (#452). Now, Voyager, The Third Man, Black and White in Color, The Natural, The First Wives Club, Air Force One, 8 Mile, A History of Violence, Pride & Prejudice, The Wrestler, Silver Linings Playbook, The Great Beauty and Apocalypse Now showed their last scene or a moment near it. Each row of `data/film-stills.php` takes the frame that the Explorer shows since 2.23.0 (`data/film-frames.php`); the info pages thread found them, and each pair was looked at in a large size. `inc/oscar-calls-focus.php` has the 13 points and loses 9 points of pictures that no page shows any more.

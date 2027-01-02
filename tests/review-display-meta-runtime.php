@@ -43,6 +43,7 @@ review_meta_load_function( 'inc/helpers.php', 'lunara_split_review_headline' );
 review_meta_load_function( 'inc/review-rendering.php', 'lunara_get_review_card_meta' );
 review_meta_load_function( 'inc/review-rendering.php', 'lunara_get_review_visual_slot_data' );
 review_meta_load_function( 'inc/review-rendering.php', 'lunara_render_review_visual_slot' );
+review_meta_load_function( 'inc/debrief.php', 'lunara_split_pairing_text' );
 review_meta_load_function( 'inc/debrief.php', 'lunara_debrief_shortcode', 'review_meta_real_shortcode' );
 if ( ! function_exists( 'lunara_get_career_context_meta' ) ) { review_meta_load_function( 'inc/debrief.php', 'lunara_get_career_context_meta' ); }
 

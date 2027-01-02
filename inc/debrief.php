@@ -1253,6 +1253,38 @@ if ( ! function_exists( 'lunara_get_title_poster_url_by_search' ) ) {
     }
 }
 
+if ( ! function_exists( 'lunara_split_pairing_text' ) ) {
+    /**
+     * The film and the reason of a note in the form "Title (Year) tt1234567 Reason".
+     *
+     * 5.20.16: the IMDb number stands between the two, so nothing else has to. Until then only
+     * the full stop after the number kept a later dash in the reason out of the title.
+     *
+     * @param string $raw Note as it is stored.
+     * @param string $tt  Its IMDb number.
+     * @return string[] Title with its year, and the reason. Empty for a note of another form.
+     */
+    function lunara_split_pairing_text( $raw, $tt ) {
+        // A Letterboxd address is a link of the film, and no part of the reason.
+        $raw = trim( (string) preg_replace( '#\s*(?:\|\s*(?:lb:\s*)?)?(?:https?://)?(?:www\.)?letterboxd\.com/film/[^\s|)\]]+/?#i', ' ', $raw ) );
+
+        // The title goes up to the first parentheses with a year: "(500) Days of Summer (2009)", "Pinocchio (Disney, 1940)".
+        $title  = '(?:[^()]*\((?![^()]*\d{4})[^()]*\))*[^()]*\([^()]*\d{4}[^()]*\)';
+        $number = '\[?(?:https?:\/\/(?:www\.)?imdb\.com\/title\/)?' . preg_quote( $tt, '/' ) . '\b[\]\/]*';
+        $marks  = '\s.,:;|\x{2013}\x{2014}-';
+        if ( '' === $tt || ! preg_match( '/^(' . $title . ')\s*(?:\(\s*\)\s*)?' . $number . '[' . $marks . ']*([^' . $marks . '].*)$/isu', $raw, $parts ) ) {
+            return array();
+        }
+
+        return array_map(
+            static function ( $part ) {
+                return trim( (string) preg_replace( '/\s{2,}/u', ' ', wp_strip_all_tags( $part ) ) );
+            },
+            array( $parts[1], $parts[2] )
+        );
+    }
+}
+
 if ( ! function_exists( 'lunara_parse_pair_it_with_value' ) ) {
     /**
      * Parse a Pair It With field into the parts needed for preview and QA.
@@ -1330,6 +1362,11 @@ if ( ! function_exists( 'lunara_parse_pair_it_with_value' ) ) {
         $parts = preg_split( '/\s+(?:-|\x{2013}|\x{2014}|\x{00E2}\x{20AC}\x{201D})\s+/u', $clean, 2 );
         $title = trim( $parts[0] ?? '' );
         $note  = trim( $parts[1] ?? '' );
+
+        $split = lunara_split_pairing_text( $raw, $tt );
+        if ( $split ) {
+            list( $title, $note ) = $split;
+        }
 
         if ( '' === $note && '' !== $tt ) {
             $tail_pattern = '/^(.*?)\b' . preg_quote( $tt, '/' ) . '\b(?:\s*[.:;\-\x{2013}\x{2014}]\s*|\s+)(.+)$/iu';
@@ -1901,6 +1938,11 @@ function lunara_debrief_shortcode( $atts ) {
 
     $title = trim( $parts[0] ?? '' );
     $note  = trim( $parts[1] ?? '' );
+
+    $split = lunara_split_pairing_text( $raw, $tt );
+    if ( $split ) {
+        list( $title, $note ) = $split;
+    }
 
     // If the note starts immediately after the IMDb ID, don't require punctuation.
     if ( '' === $note && $tt !== '' ) {
