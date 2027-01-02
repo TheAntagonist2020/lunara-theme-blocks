@@ -29,6 +29,8 @@ function remove_query_arg( $key, $url ) {
 /** The stills of the cards, and what draws one (inc/oscars-portal.php, inc/entity-surfaces.php). */
 function lunara_oscars_portal_door_stills() { return array( 'ceremonies' => array( 'film' => 'Film of ceremonies' ), 'categories' => array( 'film' => 'Film of categories' ), 'ledger' => array( 'film' => 'Film of ledger' ), 'method' => array() ); }
 function lunara_card_still( $still, $slot ) { return '<span class="still">' . $slot . ': ' . $still['film'] . '</span>'; }
+/** The fact below the cards (inc/oscar-facts.php). */
+function lunara_render_oscar_fact_of_day() { return '<section class="lunara-frames-day"></section>'; }
 /** Evaluate actual live readers and markup, with only their route data supplied by the harness. */
 function lunara_test_portal_navigation_markup( $source ) {
     $start = strpos( $source, '$oscars_studio_config     =' ); $end = strpos( $source, '$rotating_', $start );

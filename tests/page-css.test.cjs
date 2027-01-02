@@ -32,6 +32,16 @@ test('each type of page has templates that exist, and no template has two types'
     assert.deepEqual(templates.filter(name => !name.includes('/') && !fs.existsSync(path.join(root, name))), []);
 });
 
+// A name that the code puts together from a wide start, such as 'lunara-' . $name, fits nearly each class of the site.
+// Then every page keeps nearly every rule, and nothing but the size of the files shows it.
+test('no type of page keeps most of the shared rules', () => {
+    const all = PARTS.core.map(file => write(postcss.parse(fs.readFileSync(path.join(root, file), 'utf8')), file)).join('').length;
+    for (const type of Object.keys(pageTypes())) {
+        const own = fs.statSync(path.join(root, `assets/css/generated/page-${type}-core.css`)).size;
+        assert.ok(own < all / 2, `${type}: ${own} of ${all} bytes. Look for a new name with a wide start in the code that this page loads.`);
+    }
+});
+
 test('a rule stays when the page can print its names, or when nobody knows', () => {
     for (const selector of [
         '.lunara-card',

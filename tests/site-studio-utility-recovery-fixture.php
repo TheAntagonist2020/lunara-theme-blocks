@@ -53,6 +53,7 @@ function locate_template($name){return dirname(__DIR__).'/'.$name;}
 function is_404(){return !empty($GLOBALS['wp_query']->is_404);}
 function status_header($status){$GLOBALS['utility_status']=$status;if(PHP_SAPI==='cli-server'){http_response_code($status);}}
 function nocache_headers(){$GLOBALS['utility_no_cache']=true;}
+function lunara_frames_ready(){return false;}
 function show_admin_bar($show){$GLOBALS['utility_admin_bar']=$show;}
 function wp_die($message,$title='',$args=array()){status_header($args['response']??403);if(PHP_SAPI==='cli-server'){echo esc_html($message);exit;}throw new RuntimeException('fixture wp_die');}
 class WP_Query {
